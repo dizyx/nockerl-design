@@ -28,7 +28,7 @@ export function draw(host: HTMLElement, moment: Moment, rests: boolean): Drawn {
     const name = content.dataset['content']!;
     const rows = [...content.querySelectorAll<HTMLElement>('.nk-ci-line__row')].map((row) => ({ row, id: row.dataset['row']!, high: (row.firstElementChild as HTMLElement).offsetHeight }));
     const full = rows.reduce((sum, { id, high }) => sum + high * partOf(id), TOP);
-    return { content, rows, full, high: name === 'running' ? Math.min(full, mostOfList(size.height)) : full, part: share(name) };
+    return { content, rows, full, high: name === 'question' ? full : Math.min(full, mostOfList(size.height)), part: share(name) };
   });
   const above = [...host.parentElement!.children].filter((other): other is HTMLElement => other !== host && other instanceof HTMLElement && other.tagName !== 'STYLE');
 
@@ -79,7 +79,7 @@ export function draw(host: HTMLElement, moment: Moment, rests: boolean): Drawn {
   }
 
   // What stands above the box makes room for the upper half of the tags, and goes up with the highest place of the line, so it never lies on it.
-  host.style.marginTop = rests || above.length === 0 ? '' : `${room}px`;
+  host.parentElement!.style.setProperty('--nk-ci-room', rests ? '' : `${room}px`);
   for (const other of above) other.style.transform = lift && peak.tag.at ? `translateY(${-lift * peak.tag.at}px)` : '';
 
   host.toggleAttribute('data-moves', !rests);

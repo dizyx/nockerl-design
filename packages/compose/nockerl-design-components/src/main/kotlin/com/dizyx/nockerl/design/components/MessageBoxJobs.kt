@@ -118,7 +118,7 @@ private fun JobRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CardTile(job.family.color(colors), job.icon)
+            CardTile(job.icon)
             Text(
                 text = words,
                 modifier = Modifier.weight(1f).clearAndSetSemantics {},
@@ -217,7 +217,7 @@ private fun StopJob(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(SquareSign, contentDescription = null, Modifier.size(11.dp.grownWith(12.sp)), tint = ink)
+        Icon(FullSquareSign, contentDescription = null, Modifier.size(11.dp.grownWith(12.sp)), tint = ink)
         Text(
             text = word,
             modifier = Modifier.clearAndSetSemantics {},

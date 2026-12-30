@@ -1,6 +1,6 @@
 ---
 title: Thinking
-description: What an agent thinks before it answers. A quiet purple card in a reply, which somebody can open.
+description: What an agent thinks before it answers. A quiet card in a reply, which somebody can open.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -16,8 +16,10 @@ import DocCallout from '../../../components/DocCallout.astro';
 <DocCallout tone="tip" title="The answer comes first">
 - **It is closed at first.** Whoever wants to know why an agent answered like that can open it.
 - **An open card grows while the text is being written,** and a closed one stays closed. Nothing opens by itself.
-- **No other card is purple.** So nobody takes it for the answer, for a subagent (orange), or for something that waits for
-  an answer (amber).
+- **It is as gray as the card of a tool.** A brain and the title say what it is, so nobody takes it for the answer.
+- **The text can come from a parser,** in a [`NockerlProse`](/components/prose/) with bold words and lists. It is small in there, and the
+  points of a list are gray.
+- **`onCopy` shows a button that copies,** at the top right in the open card.
 - **Without a text there is nothing to open,** and then there is no arrow.
 - **`label` changes the title,** for example when the model calls it reasoning.
 </DocCallout>
@@ -28,13 +30,22 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlMessage, NockerlThinking } from '@dizyx/nockerl-react';
+import { NockerlMessage, NockerlProse, NockerlThinking } from '@dizyx/nockerl-react';
+import Markdown from 'react-markdown';
 
 export function Reply() {
   return (
     <NockerlMessage from="agent" status="working">
-      {/* `text` may still be growing. The app counts the words. */}
-      <NockerlThinking detail={`${words} words`} text={thoughts} />
+      {/* `text` may still be growing. The app counts the words, and its parser finds the bold ones. */}
+      <NockerlThinking
+        detail={`${words} words`}
+        text={
+          <NockerlProse density="compact">
+            <Markdown>{thoughts}</Markdown>
+          </NockerlProse>
+        }
+        onCopy={() => navigator.clipboard.writeText(thoughts)}
+      />
       {answer}
     </NockerlMessage>
   );
@@ -54,8 +65,12 @@ NockerlMessage(
     from = NockerlMessageFrom.AGENT,
     status = NockerlMessageStatus.WORKING,
 ) {
-    // `text` may still be growing. The app counts the words.
-    NockerlThinking(detail = "$words words", text = thoughts)
+    // `text` may still be growing. The app counts the words, and writes to the clipboard.
+    NockerlThinking(
+        detail = "$words words",
+        text = thoughts,
+        onCopy = { copy(thoughts) },
+    )
     Text(answer)
 }
 ```
@@ -84,13 +99,14 @@ NockerlMessage(
     { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether the card is open, when the app keeps track of it.' },
     { name: 'defaultExpanded', type: 'Boolean', default: 'false', description: 'Whether the card is open in the beginning.' },
     { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes the card.' },
+    { name: 'onCopy', type: '(() -> Unit)?', default: 'null', description: 'Shows a button at the top end in the open card, and is called after a tap on it. Write to the clipboard there.' },
   ]}
 />
 
 **A long text stays fast while it is growing,** because only its last part is laid out again. As in a
 [tool card](/components/tool-card/), the row stays below the finger when the card opens in a list.
 
-**The calls of 2.5 still work until 3.0,** with `reasoning` and `onToggle`. The card is purple for them as well.
+**The calls of 2.5 still work until 3.0,** with `reasoning` and `onToggle`.
 
 </Fragment>
 </DocTabs>
@@ -98,5 +114,6 @@ NockerlMessage(
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same `NockerlThinking`. It opens and closes by itself, and an app can keep track of it with
   `expanded` and `onExpandedChange`.
+- **Only on the web so far:** a text that comes from a parser.
 - **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>

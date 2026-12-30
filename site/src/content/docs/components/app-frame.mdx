@@ -1,0 +1,35 @@
+---
+title: App frame
+description: What stands around everything else in an app, and which of the parts is for what.
+---
+
+import ComponentIndex from '../../../components/ComponentIndex.astro';
+
+Parts that **stand around everything else**. With them, an app is recognized before there is anything in it.
+
+### Which part is for what
+
+| What an app needs | The part |
+| --- | --- |
+| Something behind everything | [Ground](/components/faceted-background/) |
+| Its projects at the side, with a sign for what goes on in each | [Line](/components/nav-line/), an early version |
+| The page of a project, with its chat, its tasks and its files | [Project page](/components/project-page/), an early version |
+| The sessions of the open project, at the top | [Sessions](/components/sessions/) |
+| A place to write, at the bottom | [Message box](/components/chat-input/) |
+| Its name, and its sign | [Logo](/components/brand-mark/) |
+
+Not every platform has each of them. The page of a part says which ones do.
+
+An app that has a few fixed places instead of projects takes a [sidebar](/components/sidebar/).
+
+### What they have in common
+
+- **The ground is the same everywhere,** and nobody can set anything. That is why people know it again.
+- **No bar goes across the screen.** The line is thin, and the rest are single pills. So the ground is seen between them, and nearly
+  the whole screen is for the page.
+- **What stands still while the page scrolls below it has a cyan edge.** So one sees that it floats.
+- **There is no navigation at the bottom of an app,** on a phone either. That is the place for the message box.
+
+## Components
+
+<ComponentIndex group="App frame" />

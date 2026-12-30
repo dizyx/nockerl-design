@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSizeIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -23,24 +22,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
+import com.dizyx.nockerl.design.tokens.Radius
 import com.dizyx.nockerl.design.tokens.Space
 
 /**
  * Some words with an arrow, above or below what they open: "Show the whole result". What shows a touch reaches a little
- * further than the words, and what feels it further still. None of it takes any room, apart from [AROUND] above them.
+ * further than the words. A finger that comes close to them is enough, as for everything small on Android, unless it is
+ * on something else, like a link in the line above. None of it takes any room, apart from [AROUND] above them.
  *
  * @param said what a screen reader says instead of the [words].
  * @param button for what feels the touch, for example to bring the keyboard there.
+ * @param ink a color of its own, for the words and the arrow. The words are a little stronger then.
  */
 @Composable
 internal fun MoreButton(
@@ -48,6 +54,7 @@ internal fun MoreButton(
     said: String,
     isOpen: Boolean,
     button: Modifier = Modifier,
+    ink: Color = Color.Unspecified,
     onClick: () -> Unit,
 ) {
     val colors = LocalNockerlColors.current
@@ -67,13 +74,14 @@ internal fun MoreButton(
             Text(
                 text = words,
                 style = small.copy(lineHeight = 18.sp).withFullLines(),
-                color = colors.onCard,
+                fontWeight = if (ink.isSpecified) FontWeight.Normal else null,
+                color = ink.takeOrElse { colors.onCard },
             )
             Icon(
                 imageVector = ChevronSign,
                 contentDescription = null,
                 modifier = Modifier.size(14.dp.grownWith(12.sp)).rotate(turn),
-                tint = colors.onCardMuted,
+                tint = ink.takeOrElse { colors.onCardMuted },
             )
         }
         Box(
@@ -81,14 +89,13 @@ internal fun MoreButton(
                 Modifier
                     .matchParentSize()
                     .beyond(AROUND)
-                    .clip(RoundedCornerShape(Space.space2))
+                    .clip(RoundedCornerShape(Radius.small))
                     .indication(touches, LocalIndication.current),
         )
         Box(
             modifier =
                 button
                     .matchParentSize()
-                    .requiredSizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     .semantics {
                         contentDescription = said
                         stateDescription = if (isOpen) "Expanded" else "Collapsed"

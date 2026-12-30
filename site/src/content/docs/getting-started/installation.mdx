@@ -1,19 +1,16 @@
 ---
 title: Installation
-description: How Nockerl clients consume the published design system. Tokens + components on web (npm), Android (Maven), and Swift (SPM).
+description: How an app gets the parts and the colors. From npm for the web, from Maven Central for Android, and from GitHub for Swift.
 ---
 
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 import { Steps } from '@astrojs/starlight/components';
 
-Apps **consume Nockerl Design as versioned packages**. They never copy values in by
-hand. Pin a version, upgrade deliberately, and a remodel in the framework arrives with
-the next bump. All three platforms ship from **one version line** (currently `2.8.0`): the
-web npm packages, the Android Maven artifacts, and the Swift package are published in
-lockstep from the same `vX.Y.Z` tag.
+**An app takes Nockerl Design as a package,** and never copies a color or a size by hand. So a new look comes with a new version, and
+the app decides when. The version is the same on all three platforms, currently `2.11.0`, and all of them come out together.
 
-| Platform | Tokens | Components | Registry |
+| Platform | Tokens | Parts | Where it comes from |
 |---|---|---|---|
 | **Web** | `@dizyx/nockerl-tokens` | `@dizyx/nockerl-react` | npm (public) |
 | **Android** | `com.dizyx.nockerl:design-tokens` | `com.dizyx.nockerl:design-components` | Maven Central |
@@ -21,28 +18,24 @@ lockstep from the same `vX.Y.Z` tag.
 
 ## Web
 
-The web build ships as two **public npm packages** (scope `@dizyx`):
-`@dizyx/nockerl-tokens` (the CSS custom properties) and `@dizyx/nockerl-react` (the React
-components). There is no registry configuration and no token: install them like any other
-dependency.
+There are two packages, open to everybody: `@dizyx/nockerl-tokens` has the colors, sizes and fonts as CSS variables, and
+`@dizyx/nockerl-react` the parts for React.
 
-Both are published from CI by [trusted
-publishing](https://docs.npmjs.com/trusted-publishers/), so every release carries a
-provenance attestation linking it back to the commit and workflow that built it. `npm audit signatures`
-checks it after installing.
+GitHub builds both of them, and npm [keeps a proof](https://docs.npmjs.com/trusted-publishers/) from which commit they were made.
+`npm audit signatures` checks it after installing.
 
 <Steps>
 
-1. **Install the packages** with Bun (the Nockerl default runtime):
+1. **Install both,** here with Bun:
 
    ```sh
    bun add @dizyx/nockerl-react @dizyx/nockerl-tokens
    ```
 
-   `react` (>=19) is a peer dependency: React 19 takes the styles of a component into the head of
-   the page, once for all of its kind. For the tokens alone, install just `@dizyx/nockerl-tokens`.
+   React has to be 19 or newer, because it takes the styles of a part into the head of the page, once for all of its kind. For the
+   tokens alone, `@dizyx/nockerl-tokens` is enough.
 
-2. **Import the CSS variables** once, at the app's style entry point:
+2. **Import the CSS variables** once, in the main style sheet of the app:
 
    ```css title="src/styles/global.css"
    @import '@dizyx/nockerl-tokens/tokens.css';
@@ -60,36 +53,31 @@ checks it after installing.
 
    Both have `--font-weight-semibold` and `--font-weight-bold`: 500 in these tokens, 600 and 700 in
    Tailwind. In the layer, the app's own bold text is as bold as Tailwind says, as long as `dark` is on
-   `<html>`. No component uses the two. They go from the tokens with 3.0, so take
+   `<html>`. No part uses the two. They go from the tokens with 3.0, so take
    `--font-weight-medium` for 500.
 
-3. **Load the brand fonts.** The tokens name **Outfit** (`--font-family-sans`) and **Space
-   Mono** (`--font-family-mono`), but a token file cannot ship a typeface. Load the fonts
-   once, or every surface silently falls back to system fonts. Self-host with
-   [Fontsource](https://fontsource.org) (no CDN runtime dependency; this docs site loads
-   them the exact same way):
+3. **Load the two fonts,** Outfit (`--font-family-sans`) and Space Mono (`--font-family-mono`). They are not in the packages. Without
+   them, everything is in the font of the system, and nothing says so. With [Fontsource](https://fontsource.org) they come from
+   the app itself, and not from somebody else's server:
 
    ```sh
    bun add @fontsource/outfit @fontsource/space-mono
    ```
 
    ```ts title="src/main.tsx (the entry of the app)"
-   import '@fontsource/outfit/100.css';         // Outfit (sans)
+   import '@fontsource/outfit/100.css';         // for words
    import '@fontsource/outfit/200.css';
    import '@fontsource/outfit/300.css';
    import '@fontsource/outfit/400.css';
    import '@fontsource/outfit/500.css';
-   import '@fontsource/space-mono/400.css';     // Space Mono for code / mono
+   import '@fontsource/space-mono/400.css';     // for code
    import '@fontsource/space-mono/700.css';
    ```
 
-   Use `@fontsource/outfit` (family `Outfit`), **not** `@fontsource-variable/outfit` (which
-   registers the family as `Outfit Variable` and would not match the token). Nockerl draws in all
-   five weights from 100 to 500. Without 100 and 200, large headings and the name beside a logo are
-   thicker than they should be. The Fontsource family names match the token names, so
-   `--font-family-sans` / `--font-family-mono` resolve to the loaded faces.
+   Nockerl draws in all five weights from 100 to 500. Without 100 and 200, large headings and the name beside a logo are thicker
+   than they should be. `@fontsource-variable/outfit` does not work, because its font has another name, `Outfit Variable`.
 
-   Then give the page this font. Many components take it from the page around them, like the
+   Then give the page this font. Many parts take it from the page around them, like the
    words in a list, a tab or a card. Without this rule they are in the font of the system:
 
    ```css title="src/styles/global.css"
@@ -99,8 +87,7 @@ checks it after installing.
    }
    ```
 
-4. **Use a component.** Each component brings its own styles, so there is **no stylesheet
-   import and no bundler config** beyond the tokens above:
+4. **Use a part.** Each one brings its styles along, so there is nothing else to import and nothing to set up:
 
    ```tsx
    import { NockerlButton, NockerlSurface } from '@dizyx/nockerl-react';
@@ -136,25 +123,24 @@ checks it after installing.
 
 </Steps>
 
-## Theming & dark mode
+## Dark and light
 
-**Dark is the brand default.** Both themes live in the tokens. A class or an attribute on `<html>` activates one:
+**Dark comes first at Nockerl,** and both are in the tokens. A class or an attribute on `<html>` says that it is dark:
 
 ```html
 <html class="dark">        <!-- or: <html data-theme="dark"> -->
 ```
 
 Without one of them, the page is light. The class works on any other element, too, for a part of the page that is always dark.
-The attribute works only on `<html>`. Paint the page surface
-with the canvas token (otherwise the components stand on default white), and tell the browser that the
-page is dark. It draws a few things itself, like the scroll bars and the icon in a date field:
+The attribute works only on `<html>`. The page needs its ground, too, or the parts stand on white. And the browser has to know that
+the page is dark, because it draws a few things itself, like the scroll bars and the icon in a date field:
 
 ```css
 body { background: var(--color-canvas); color: var(--color-on-canvas); }
 .dark { color-scheme: dark; }
 ```
 
-To follow the OS preference, reflect it onto `<html>` once at startup:
+To follow the setting of the system, an app does this once when it starts:
 
 ```ts
 const dark = matchMedia('(prefers-color-scheme: dark)');
@@ -165,18 +151,15 @@ dark.addEventListener('change', apply);
 
 ## Android & Swift
 
-The per-platform packages follow the same publish-and-consume contract from the same DTCG
-source. **Both are available now** at the same `2.8.0` version line: tokens *and*
-components.
+Both have the same tokens and nearly the same parts as the web, at the same `2.11.0` version. The page of each part says where the platforms
+differ.
 
 <DocTabs surface={false}>
   <Fragment slot="kotlin">
 
-  **Status: available.** Two Maven artifacts on **Maven Central**: `design-tokens` (the
-  `NockerlTheme` + palettes + typography + shapes, with the Outfit variable font bundled in)
-  and `design-components` (all parts: buttons and fields, cards and sheets, the navigation, and
-  everything for a chat and for agents). Both come from **`mavenCentral()`**, like any other public
-  package: no account, no token, no extra repository.
+  There are two packages on **Maven Central**, and nobody needs an account for them. `design-tokens` has `NockerlTheme` with the
+  colors, sizes and shapes, and the font Outfit. `design-components` has all parts: buttons and fields, cards and sheets, the
+  navigation, and everything for a chat and for agents.
 
   The app needs **Kotlin 2.3** or newer. An older compiler cannot read the packages.
 
@@ -191,13 +174,12 @@ components.
 
   ```kotlin title="app/build.gradle.kts"
   dependencies {
-    implementation("com.dizyx.nockerl:design-tokens:2.8.0")
-    implementation("com.dizyx.nockerl:design-components:2.8.0")
+    implementation("com.dizyx.nockerl:design-tokens:2.11.0")
+    implementation("com.dizyx.nockerl:design-components:2.11.0")
   }
   ```
 
-  Then wrap the app in `NockerlTheme` and use the components; the bundled Outfit font
-  needs no wiring:
+  Then `NockerlTheme` goes around the whole app. The font comes along:
 
   ```kotlin
   import com.dizyx.nockerl.design.tokens.NockerlTheme
@@ -219,18 +201,15 @@ components.
   </Fragment>
   <Fragment slot="swift">
 
-  **Status: available.** Library `NockerlDesign` (tokens **and** views). The repo is itself
-  a Swift Package (root `Package.swift`), so an app consumes it by pinning a git tag on the repo
-  URL. SPM resolves it straight from GitHub, no separate registry and no authentication: the
-  repository is public.
+  There is one package, `NockerlDesign`, with the tokens and all parts. It comes straight from the repository on GitHub, by its
+  version, and nobody needs an account for it.
 
-  It supports **macOS 12** and **iOS 15** or later. macOS is where it is designed, tested and
-  used every day, in Nockerl Voice. iOS builds and is checked on every change, but no iPhone app
-  uses it yet, so expect rougher edges there.
+  It needs **macOS 12** or **iOS 15**. On the Mac it is in use every day, in Nockerl Voice. For iOS it is built with every change,
+  but no iPhone app uses it yet, so something there can still look rough.
 
   ```swift title="Package.swift"
   dependencies: [
-    .package(url: "https://github.com/dizyx/nockerl-design.git", from: "2.8.0")
+    .package(url: "https://github.com/dizyx/nockerl-design.git", from: "2.11.0")
   ],
   targets: [
     .target(name: "MyApp", dependencies: ["NockerlDesign"])
@@ -269,9 +248,11 @@ components.
 
 ## Upgrading
 
-Token and component releases follow **semver with a CHANGELOG**, and all platforms move on
-one version line. Patch and minor bumps are drop-in; a major bump signals a breaking rename
-or value change to review. Pin a version, read the
-[CHANGELOG](https://github.com/dizyx/nockerl-design/releases), and upgrade when it suits. The framework never force-pushes a value into a client. Keep
-`@dizyx/nockerl-react` and `@dizyx/nockerl-tokens` on the **same version** (they ship in
-lockstep).
+The number says how much is different:
+
+- **Only the last digit:** something was wrong, and is right now.
+- **The one in the middle:** something is new, or looks a little different. Everything that an app has written still works.
+- **The first one:** an app has to change something.
+
+The [notes of each version](https://github.com/dizyx/nockerl-design/releases) begin with what to look at. `@dizyx/nockerl-react` and
+`@dizyx/nockerl-tokens` belong together, so both always have the same version in an app.

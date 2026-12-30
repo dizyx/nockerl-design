@@ -7,7 +7,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NockerlChatInput, type NockerlChatInputProps, type NockerlRunning, type NockerlRunningJob } from '../index.js';
 import { lift } from '../layers.js';
-import { keepGone } from './lineMoment.js';
+import { keepGone } from '../kept.js';
 
 const act = (React as unknown as { act: (run: () => void) => void }).act;
 let root: Root | undefined;
@@ -184,9 +184,9 @@ test('a row says what it is, leads somewhere, and can be stopped', () => {
   expect([named(), host.querySelector('.nk-job__said')!.textContent]).toEqual([[], 'Job a, in 10 min, repeats']);
 });
 
-test('the sign has the color of its family, and is gray without one', () => {
+test('every sign stands on the same gray tile, also with the family that an app still passes', () => {
   const { host } = mount({ line: '2 running', expanded: true, jobs: [job('a', { family: 'agent', icon: <svg /> }), job('b')] });
-  expect([...host.querySelectorAll<HTMLElement>('.nk-job__sign')].map((one) => one.style.background)).toEqual(['var(--color-family-agent)', 'var(--color-family-default)']);
+  expect([...host.querySelectorAll('.nk-job__sign')].map((one) => one.getAttribute('style'))).toEqual([null, null]);
 });
 
 test.each<[string, string[], string[], string[]]>([

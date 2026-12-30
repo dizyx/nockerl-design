@@ -1,8 +1,9 @@
 /**
- * PhotosDemo: NockerlPhotos in the messages of a chat, with ten photos, with one, and with one that is no longer stored. The photos are drawn screens. Their
- * colors are the ones that no theme changes, because a photo doesn't either.
+ * PhotosDemo: NockerlPhotos in the messages of a chat, with ten photos, with one, and with one that has not loaded beside one that is no longer stored. The
+ * photos are drawn screens. Their colors are the ones that no theme changes, because a photo doesn't either.
  */
-import { NockerlFacetedBackground, NockerlMessage, NockerlPhotos, type NockerlPhoto } from '@dizyx/nockerl-react';
+import { useState } from 'react';
+import { NockerlFacetedBackground, NockerlMessage, NockerlPhotos, NockerlSkeleton, type NockerlPhoto } from '@dizyx/nockerl-react';
 
 const STYLES = `
 .nk-photosd { position: relative; overflow: hidden; padding: 0 var(--space-3) var(--space-4);
@@ -34,6 +35,9 @@ function Screen({ i, width, height, isLight }: { i: number; width: number; heigh
 
 const PHONE = { width: 390, height: 844 };
 const WINDOW = { width: 1280, height: 800 };
+const HALF = { width: 840, height: 800 };
+/** So long the one that has not loaded is on its way at the second try. */
+const ON_ITS_WAY = 900;
 const screen = (i: number, size: typeof PHONE, isLight = false): NockerlPhoto => ({
   id: `screen-${i}`,
   alt: `Screen ${i + 1}, ${size === PHONE ? 'on a phone' : 'in a window'}`,
@@ -43,6 +47,16 @@ const screen = (i: number, size: typeof PHONE, isLight = false): NockerlPhoto =>
 const TEN = [PHONE, WINDOW, PHONE, PHONE, WINDOW, PHONE, PHONE, WINDOW, PHONE, PHONE].map((size, i) => screen(i, size, i === 1 || i === 5));
 
 export default function PhotosDemo() {
+  const [last, setLast] = useState<'failed' | 'on its way' | 'there'>('failed');
+  const again = (): void => {
+    setLast('on its way');
+    window.setTimeout(() => setLast('there'), ON_ITS_WAY);
+  };
+  const pump = screen(13, HALF);
+  const lastMonth: NockerlPhoto[] = [
+    { ...pump, hasFailed: last === 'failed', content: last === 'there' ? pump.content : <NockerlSkeleton shape="thumb" width="100%" height="100%" /> },
+    { ...screen(14, HALF), isGone: true },
+  ];
   return (
     <div className="nk-photosd">
       <style>{STYLES}</style>
@@ -54,8 +68,8 @@ export default function PhotosDemo() {
       <NockerlMessage from="agent" media={<NockerlPhotos photos={[screen(11, WINDOW)]} />}>
         The title stands 56 below the upper edge now.
       </NockerlMessage>
-      <NockerlMessage from="user" status="sent" media={<NockerlPhotos photos={[screen(12, PHONE), { ...screen(13, WINDOW), isGone: true }, screen(14, PHONE, true)]} />}>
-        Three from last month.
+      <NockerlMessage from="user" status="sent" media={<NockerlPhotos photos={lastMonth} onRetry={again} />}>
+        Two from last month.
       </NockerlMessage>
     </div>
   );

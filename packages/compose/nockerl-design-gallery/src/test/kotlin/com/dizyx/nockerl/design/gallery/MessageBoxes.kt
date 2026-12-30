@@ -34,7 +34,6 @@ import com.dizyx.nockerl.design.components.NockerlNotice
 import com.dizyx.nockerl.design.components.NockerlQuestion
 import com.dizyx.nockerl.design.components.NockerlRunning
 import com.dizyx.nockerl.design.components.NockerlRunningJob
-import com.dizyx.nockerl.design.components.NockerlToolFamily
 
 /** A message box over a chat that can be tapped, and everything that an app can change about it. */
 internal class BoxOverChat {
@@ -62,7 +61,7 @@ internal class BoxOverChat {
     fun job(
         id: String,
         line: String,
-    ) = NockerlRunningJob(id, line, TerminalIcon, NockerlToolFamily.SHELL_FS, "4m 12s", onStop = { said += "stop $id" })
+    ) = NockerlRunningJob(id, line, TerminalIcon, time = "4m 12s", onStop = { said += "stop $id" })
 
     fun now(vararg jobs: NockerlRunningJob) {
         running = running!!.copy(jobs = jobs.toList(), line = "${jobs.size} running")

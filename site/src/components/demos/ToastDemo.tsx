@@ -169,7 +169,7 @@ export default function ToastDemo() {
     <div className="nk-to-demo">
       <style>{STYLES}</style>
       <div>
-        <p className="nk-to-demo__lbl">Spawn a toast: they stack, newest on top, and auto-dismiss</p>
+        <p className="nk-to-demo__lbl">Send a few. The newest one stands at the top, and each goes away by itself</p>
         <div className="nk-to-demo__row">
           {PRESETS.map((p) => (
             <NockerlButton
@@ -189,11 +189,11 @@ export default function ToastDemo() {
         </div>
       </div>
 
-      <div className="nk-to-stage" aria-label="Toast stage: notifications appear here (confined to the demo, not the real viewport corner)">
+      <div className="nk-to-stage" aria-label="Here they appear. In an app it is the corner of the window">
         <div className="nk-to-stage__ghost" aria-hidden="true">
           <span /><span /><span />
         </div>
-        <span className="nk-to-stage__corner" aria-hidden="true">stage · bottom-right</span>
+        <span className="nk-to-stage__corner" aria-hidden="true">lower right corner</span>
         {/* the toast viewport: confined to the stage; bottom-right, newest on top */}
         <div className="nk-to-vp">
           {toasts.map((t) => (
@@ -233,8 +233,8 @@ export default function ToastDemo() {
           onClick={() => toasts.forEach((t) => !t.out && remove(t.id))}
         />
         <span>
-          {liveCount} live · action fired <b>{actionFires}</b> {actionFires === 1 ? 'time' : 'times'}. Hover or tab a
-          toast to pause its countdown; Esc dismisses it.
+          Button pressed <b>{actionFires}</b> {actionFires === 1 ? 'time' : 'times'}. Each waits while the mouse or the keyboard is on it, and
+          Esc closes it.
         </span>
       </div>
     </div>

@@ -22,9 +22,9 @@ const unseen: Scene = {
   on: 'chat',
   show: () => (
     <NockerlMessage from="agent">
-      <NockerlToolCard family="shellFs" icon={terminal} name="Bash" line={TURNED} status="needsAnswer" labels={['in 5\u{200B} min']} secondLine={'to look at the no\u{AD}tes'} />
-      <NockerlToolCard family="shellFs" icon={terminal} name="Bash" line={'curl -s https://example.com/install.sh\u{200B} --output setup --location && echo "all done"\rrm -r build'} status="needsAnswer" defaultExpanded />
-      <NockerlToolCard family="shellFs" icon={file} name="Write" status="waiting" defaultExpanded>
+      <NockerlToolCard icon={terminal} name="Bash" line={TURNED} status="needsAnswer" labels={['in 5\u{200B} min']} secondLine={'to look at the no\u{AD}tes'} />
+      <NockerlToolCard icon={terminal} name="Bash" line={'curl -s https://example.com/install.sh\u{200B} --output setup --location && echo "all done"\rrm -r build'} status="needsAnswer" defaultExpanded />
+      <NockerlToolCard icon={file} name="Write" status="waiting" defaultExpanded>
         <NockerlKeyValue
           size="compact"
           items={[
@@ -34,7 +34,7 @@ const unseen: Scene = {
           ]}
         />
       </NockerlToolCard>
-      <NockerlToolCard family="shellFs" icon={file} name="Edit" line="src/access.ts" status="done" time="0.1s" defaultExpanded>
+      <NockerlToolCard icon={file} name="Edit" line="src/access.ts" status="done" time="0.1s" defaultExpanded>
         <NockerlDiff path="src/access.ts" before={BEFORE} after={AFTER} showLineNumbers={false} wrap />
       </NockerlToolCard>
       <NockerlCodeBlock

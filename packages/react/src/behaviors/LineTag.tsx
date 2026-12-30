@@ -1,6 +1,6 @@
 /**
  * LineTag is a small label on the cyan line of the message box: "2 running" opens the list, "1 question" the question, "Stop" stops the
- * reply, and a notice only says something. It is an inner part, and it is not published.
+ * reply, and a notice says something, and opens when there is more of it. It is an inner part, and it is not published.
  *
  * It lies on the line and covers the piece behind it. While the line moves, lineDrawing.ts gives it its place and its size.
  */
@@ -31,26 +31,32 @@ export interface LineTagProps {
   off?: boolean | undefined;
   /** It goes back into the line, and nobody can reach it any more. */
   gone: boolean;
-  /** Without it, the tag is no button and only says something: a notice. */
+  /** It says something. Nobody has to press it, and it can have a cross. */
+  isNotice?: boolean | undefined;
+  /** Only a notice can be without it. */
   onClick?: (() => void) | undefined;
-  /** Shows a small cross at the end of a notice. */
+  /** Shows a small cross at the end of a notice. While the box is open for it, the arrow stands there. */
   onDismiss?: (() => void) | undefined;
 }
 
 const RED = 'var(--color-status-error)';
+/** How a small label looks that lies on a cyan line, here and in the edge of a pill. The edge around it is drawn over it. */
+export const TAG_LOOK = `box-sizing: border-box; position: relative; display: flex; align-items: center; height: calc(var(--space-5) + var(--space-0-5)); padding: 0 calc(var(--space-3) - var(--space-px)); border-radius: var(--radius-pill); background: var(--color-chrome-surface); color: var(--color-on-chrome);
+  font: var(--font-weight-label) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); white-space: nowrap;`;
 export const LINE_TAG_STYLES = `
-.nk-ci-tag { all: unset; box-sizing: border-box; position: relative; flex: 0 0 auto; display: flex; align-items: center; height: calc(var(--space-5) + var(--space-0-5)); padding: 0 calc(var(--space-3) - var(--space-px)); border-radius: var(--radius-pill); background: var(--color-chrome-surface); color: var(--color-on-chrome);
-  font: var(--font-weight-label) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); white-space: nowrap; cursor: pointer; }
+.nk-ci-tag { all: unset; flex: 0 0 auto; ${TAG_LOOK} cursor: pointer; }
 /* A finger needs 48. When the box is open, something else begins right below the tag, so it reaches further up. */
-.nk-ci-tag:not(.nk-ci-tag--notice)::before { content: ""; position: absolute; inset: calc(-1 * var(--space-4)) calc(-1 * var(--space-1)) calc(-1 * var(--space-2) - var(--space-0-5)); }
-.nk-ci-line--open .nk-ci-tag:not(.nk-ci-tag--notice)::before { top: calc(-1 * var(--space-6) - var(--space-0-5)); bottom: 0; }
+:is(.nk-ci-tag:not(.nk-ci-tag--notice), .nk-ci-tag__all)::before { content: ""; position: absolute; inset: calc(-1 * var(--space-4)) calc(-1 * var(--space-1)) calc(-1 * var(--space-2) - var(--space-0-5)); }
+.nk-ci-line--open :is(.nk-ci-tag:not(.nk-ci-tag--notice), .nk-ci-tag__all)::before { top: calc(-1 * var(--space-6) - var(--space-0-5)); bottom: 0; }
 .nk-ci-tag::after { content: ""; box-sizing: border-box; position: absolute; inset: 0; border: var(--border-width-floating) solid var(--nk-ci-tone, var(--color-accent-primary)); border-radius: inherit; pointer-events: none; }
-.nk-ci-tag:focus-visible, .nk-ci-tag__cross:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(var(--space-0-5) + var(--space-px)); }
+:is(.nk-ci-tag, .nk-ci-tag__all, .nk-ci-tag__cross):focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(var(--space-0-5) + var(--space-px)); }
 .nk-ci-tag:disabled { cursor: default; color: var(--color-on-chrome-muted); }
 /* A question is yellow, and the line that it lies on stays cyan. */
 .nk-ci-tag--question { --nk-ci-tone: var(--color-status-warning); }
 .nk-ci-tag--question .nk-ci-tag__sign { color: var(--nk-ci-tone); }
 .nk-ci-tag--notice { cursor: default; }
+/* A notice that opens is no button, because the cross in it is one. This one lies over its words. */
+.nk-ci-tag__all { all: unset; position: absolute; inset: 0; border-radius: inherit; cursor: pointer; }
 .nk-ci-tag--notice .nk-ci-tag__sign { color: var(--color-on-chrome-muted); }
 .nk-ci-tag--error { --nk-ci-tone: ${RED}; }
 .nk-ci-tag--error, .nk-ci-tag--error .nk-ci-tag__sign { color: ${softInk(RED, 'var(--color-on-chrome)')}; }
@@ -67,10 +73,10 @@ export const LINE_TAG_STYLES = `
 .nk-ci-tag__words + .nk-ci-tag__time { margin-left: calc(var(--space-2) + var(--space-px)); }
 .nk-ci-line:is([data-tight="no-time"], [data-tight="number"], [data-tight="none"]) .nk-ci-tag.nk-ci-tag .nk-ci-tag__words + .nk-ci-tag__time { display: none; }
 .nk-ci-tag__arrow { display: none; flex: 0 0 auto; color: var(--color-on-chrome-muted); }
-/* Open, an arrow stands in the place of the time. */
-.nk-ci-tag[aria-expanded="true"] { padding-right: calc(var(--space-2) + var(--space-px)); }
-.nk-ci-tag[aria-expanded="true"] .nk-ci-tag__arrow { display: block; margin-left: calc(var(--space-3) + var(--space-px)); }
-.nk-ci-tag[aria-expanded="true"] .nk-ci-tag__words + .nk-ci-tag__time { display: none; }
+/* Open, an arrow stands in the place of the time, or of the cross. */
+.nk-ci-tag--open { padding-right: calc(var(--space-2) + var(--space-px)); }
+.nk-ci-tag--open .nk-ci-tag__arrow { display: block; margin-left: calc(var(--space-3) + var(--space-px)); }
+.nk-ci-tag--open :is(.nk-ci-tag__words + .nk-ci-tag__time, .nk-ci-tag__cross) { display: none; }
 /* The cross is as small as a letter, and can be hit like something of 32 by 48. */
 .nk-ci-tag__cross { all: unset; position: relative; flex: 0 0 auto; margin-left: var(--space-2); color: var(--color-on-chrome-muted); cursor: pointer; }
 .nk-ci-tag__cross::before { content: ""; position: absolute; inset: calc(-1 * var(--space-5)) calc(-1 * var(--space-3)) calc(-1 * var(--space-4)) calc(-1 * var(--space-2) - var(--space-px)); }
@@ -81,19 +87,19 @@ export const LINE_TAG_STYLES = `
 .nk-ci-line[data-moves] .nk-ci-tag.nk-ci-tag > :first-child { position: absolute; left: calc(var(--space-3) - var(--space-px)); }
 .nk-ci-line[data-moves][data-tight=""] .nk-ci-tag.nk-ci-tag .nk-ci-tag__words + .nk-ci-tag__time { display: block; position: absolute; right: calc(var(--space-3) - var(--space-px)); margin: 0; }
 .nk-ci-line[data-moves] .nk-ci-tag.nk-ci-tag .nk-ci-tag__arrow { display: block; position: absolute; right: calc(var(--space-2) + var(--space-px)); margin: 0; }
-.nk-ci-line[data-moves] .nk-ci-tag.nk-ci-tag .nk-ci-tag__cross { position: absolute; right: calc(var(--space-3) - var(--space-px)); margin: 0; }
+.nk-ci-line[data-moves] .nk-ci-tag.nk-ci-tag .nk-ci-tag__cross { display: block; position: absolute; right: calc(var(--space-3) - var(--space-px)); margin: 0; }
 `;
 
-export function LineTag({ id, sign, words, time, said, tone, open, controls, off = false, gone, onClick, onDismiss }: LineTagProps) {
+export function LineTag({ id, sign, words, time, said, tone, open, controls, off = false, gone, isNotice = false, onClick, onDismiss }: LineTagProps) {
   // Only what says how many there are may be shorter than its words.
   const number = sign === 'dot' && words ? /\d+/.exec(words)?.[0] : undefined;
-  const className = ['nk-ci-tag', tone && `nk-ci-tag--${tone}`, number && 'nk-ci-tag--counts', !onClick && 'nk-ci-tag--notice'].filter(Boolean).join(' ');
+  const className = ['nk-ci-tag', tone && `nk-ci-tag--${tone}`, number && 'nk-ci-tag--counts', isNotice && 'nk-ci-tag--notice', open && 'nk-ci-tag--open'].filter(Boolean).join(' ');
   // Whoever writes goes on writing: a click takes no focus away from the field, and the keyboard of a phone stays.
   const keepsFocus = { onMouseDown: (event: React.MouseEvent) => event.preventDefault() };
   const inside = (
     <>
       {words && (
-        <span className="nk-ci-tag__words" data-number={number}>
+        <span className="nk-ci-tag__words" data-number={number} aria-hidden={(isNotice && !!onClick) || undefined}>
           {sign === 'dot' ? <span className="nk-ci-tag__dot" /> : sign && <span className="nk-ci-tag__sign">{sign}</span>}
           <span className="nk-ci-tag__text">{unseen(words)}</span>
         </span>
@@ -107,15 +113,17 @@ export function LineTag({ id, sign, words, time, said, tone, open, controls, off
       <ComponentStyles name="line-tag" css={LINE_TAG_STYLES} />
     </>
   );
-  if (onClick)
+  const press = { type: 'button' as const, 'aria-expanded': open, 'aria-controls': controls, 'aria-label': unseenSaid(said), disabled: off, ...keepsFocus, onClick };
+  if (!isNotice)
     return (
-      <button type="button" className={className} data-tag={id} aria-expanded={open} aria-controls={controls} aria-label={unseenSaid(said)} disabled={off} inert={gone} {...keepsFocus} onClick={onClick}>
+      <button className={className} data-tag={id} inert={gone} {...press}>
         {inside}
       </button>
     );
   return (
     <div className={className} data-tag={id} title={words} inert={gone}>
       {inside}
+      {onClick && <button className="nk-ci-tag__all" {...press} />}
       {onDismiss && (
         <button type="button" className="nk-ci-tag__cross" aria-label={unseenSaid(`Dismiss: ${said}`)} {...keepsFocus} onClick={onDismiss}>
           <NockerlIcon name="x" />

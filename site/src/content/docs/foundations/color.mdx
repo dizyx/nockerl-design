@@ -6,7 +6,7 @@ description: Gray, a little cyan and rarely orange. What each color is for, and 
 import DocCallout from '../../../components/DocCallout.astro';
 
 Everything is gray, with a little **cyan**. `#0CC0DF` is the color of Nockerl, and it stands out because there is so little of it. Orange is
-rarer still, and red, yellow and green only say how something is. Each color is a token, so an app never writes one by hand.
+rarer still, and yellow and red only say [how something is](#how-something-is). Each color is a token, so an app never writes one by hand.
 
 ## Cyan
 
@@ -28,7 +28,8 @@ Six steps of the same color, from light to dark.
 ## Orange, and rarely
 
 The second color, warm beside the cool cyan. It is for an outline, for a notice that is special, and now and then for a second thing to do.
-It is never there for decoration, and never on every screen.
+It is never there for decoration, and never on every screen. In a chat, a message from [somewhere else](/components/message/#who-speaks) has
+a quiet tone of it, so nobody takes it for one of the user or of the agent.
 
 <div class="nk-swatches not-content">
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#fb923c"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">orange-400 · brand</div><div class="nk-swatch__val">#FB923C · accent.warm (dark)</div></div></div>
@@ -49,19 +50,6 @@ there, as with cyan.
 Yellow (`#FFC107`) says that something needs attention. Orange says nothing like that, it is only a color of Nockerl. So neither
 takes the place of the other.
 </DocCallout>
-
-## The color for thinking
-
-The card with what an agent thinks before it answers is **purple**, and no other card is. So nobody takes its thoughts
-for the answer, for a subagent (orange), or for something that waits for them (amber).
-
-<div class="nk-swatches not-content">
-  <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#c084fc"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">purple-400</div><div class="nk-swatch__val">#C084FC · thinking</div></div></div>
-</div>
-
-`--color-thinking` is the same in both themes, for a tile with a dark sign, a faint wash and a thin edge.
-On a light card the pure color is too pale for a small sign: it has a contrast of 2.6, and a sign needs 3.
-Mixed with 40 % of the text color it has 4.9.
 
 ## From the ground to a card, in the dark theme
 
@@ -89,8 +77,9 @@ Each ground has a color for its words, `on-…`, and one for the quieter ones. S
 
 ## How something is
 
-Green, yellow and red are only for how something is, never for decoration, and never on a large area. A sign or a word always stands with
-them, because not everybody sees the difference between two colors.
+Cyan runs, yellow waits for somebody, and red has failed. What is done or fine is gray, and green is only for a new line in a file. None of
+them is there for decoration, or on a large area. A sign or a word always stands with a color, because not everybody sees the difference
+between two of them.
 
 <div class="nk-swatches not-content">
   <div class="nk-swatch"><div class="nk-swatch__chip" style="background:#4caf50"></div><div class="nk-swatch__meta"><div class="nk-swatch__name">success</div><div class="nk-swatch__val">#4CAF50</div></div></div>
@@ -111,9 +100,9 @@ has a contrast of 2.9, and words need 4.5. So small words that have a color, lik
 | Kotlin | `LocalNockerlColors.current.softInk(tone)` | `LocalNockerlColors.current.inkOn(fill)` |
 | Swift | `NockerlPalette.resolve(colorScheme).softInk(tone)` | `NockerlPalette.resolve(colorScheme).inkOn(fill)` |
 
-The colors of the tools (`--color-family-shell-fs`, `--color-family-agent` and so on) are the same in both themes, because each
-of them is the ground of a round tile with a dark sign on it. A sign without a tile, or a word, is too pale in them on a
-light card, where none of them reaches 3. Mixed as above, all of them have more than 5.
+The colors `--color-family-shell-fs`, `--color-family-agent` and so on are for the round tiles of an app, because the one of a
+[tool](/components/tool-card/) is gray. They are the same in both themes, for a dark sign on them. A sign without a tile, or a
+word, is too pale in them on a light card, where none of them reaches 3. Mixed as above, all of them have more than 5.
 
 ## Colors for code
 
@@ -132,7 +121,7 @@ a contrast of 4.5 on that box, in both themes, also on a line that is highlighte
 
 On Kotlin they are `LocalNockerlColors.current.code.keyword` and so on, on Swift
 `NockerlPalette.resolve(colorScheme).codeKeyword`. The [code block](/components/code-block/) and the
-[code panel](/components/code-panel/) use them. On the web, the code block [finds the words](/components/code-block/#colors) by
+[editor](/components/code-block/#code-that-somebody-writes) use them. On the web, the code block [finds the words](/components/code-block/#colors) by
 itself.
 
 ## How much contrast

@@ -8,6 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -19,6 +24,7 @@ import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom
 import com.dizyx.nockerl.design.components.NockerlPhoto
 import com.dizyx.nockerl.design.components.NockerlPhotos
+import kotlinx.coroutines.delay
 
 /** The photos of a message: more than have room, a few, and one alone. */
 @ShowkaseComposable(name = "Photos · In a message", group = GROUP)
@@ -66,12 +72,46 @@ fun GalleryPhotosOther() {
     }
 }
 
+/** Photos that have not loaded, in places of any shape. A tap tries one again, and this time it works. */
+@ShowkaseComposable(name = "Photos · Not loaded", group = GROUP)
+@Preview
+@Composable
+fun GalleryPhotosNotLoaded() =
+    ChatStage {
+        val square = 600 to 600
+        val oneOfEach = photosOf(PhoneScreen, square, square).map { it.copy(isGone = it.id == "2") }
+        TriesAgain("The roof, the pump and the tank.", oneOfEach, "1")
+        TriesAgain("Narrow ones.", photosOf(PhoneScreen, PhoneScreen, 1080 to 8000), "0", "1", "2")
+        TriesAgain("A low one.", photosOf(1200 to 60), "0")
+        TriesAgain("One of a window.", photosOf(WindowScreen), "0")
+    }
+
+@Composable
+private fun TriesAgain(
+    words: String,
+    photos: List<NockerlPhoto>,
+    vararg missing: String,
+) {
+    var failed by remember { mutableStateOf(missing.toSet()) }
+    var tried by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(tried) {
+        delay(1_500)
+        tried = emptySet()
+    }
+    val now = photos.map { it.copy(hasFailed = it.id in failed, isLoading = it.id in tried) }
+    Says(words, now) { id ->
+        failed -= id
+        tried += id
+    }
+}
+
 @Composable
 private fun Says(
     words: String,
     photos: List<NockerlPhoto>,
+    onRetry: ((String) -> Unit)? = null,
 ) = Box(Modifier.padding(top = 16.dp)) {
-    NockerlMessage(from = NockerlMessageFrom.USER, media = { NockerlPhotos(photos) }) { Text(words) }
+    NockerlMessage(from = NockerlMessageFrom.USER, media = { NockerlPhotos(photos, onRetry = onRetry) }) { Text(words) }
 }
 
 internal val PhoneScreen = 390 to 844

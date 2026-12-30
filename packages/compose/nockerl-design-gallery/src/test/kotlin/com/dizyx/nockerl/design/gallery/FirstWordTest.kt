@@ -34,6 +34,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlMessagePosition
 import com.dizyx.nockerl.design.components.NockerlMessageStatus
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
+import com.dizyx.nockerl.design.components.NockerlMessageStatus.NEEDS_ANSWER
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlTheme
@@ -76,7 +77,7 @@ class FirstWordTest {
             showInChat(content = { Chat() }) { colors ->
                 val (edge, picture) = edge() to screenshot()
                 // The peak stands in it, and is 30 wide.
-                assertEquals(what, (387 - 28) / 387f, picture.cyanAt(edge), 0.02f)
+                assertEquals(what, (WIDE - 28f) / WIDE, picture.cyanAt(edge), 0.02f)
                 assertEquals("$what: to the end", 1f, picture.ranAt(edge), 0.01f)
                 assertEquals(what, colors.chatBg.toArgb(), picture.getPixel(200, edge.toInt() + 4))
                 assertEquals("$what: the words below it", edge + 7, below().top, 0.5f)
@@ -120,15 +121,36 @@ class FirstWordTest {
             isThere = true
             repeat(60) { frame() }
             val before = measured to recompositions()
-            // One way is 307 long, and that takes 1.4 seconds.
+            // One way is 276 long, and that takes 1.25 seconds.
             val ways = List(180) { frame().run { screenshot().peak(edge()).at } }
             assertEquals("nothing else happens", before, measured to recompositions())
             assertEquals("40 after the beginning", 12f + 40, ways.min(), 2f)
-            assertEquals("40 before the end", 12f + 387 - 40, ways.max(), 2f)
+            assertEquals("40 before the end", 12f + WIDE - 40, ways.max(), 2f)
             val turns = listOf(ways.indexOf(ways.min()), ways.indexOf(ways.max())).sorted()
-            assertEquals("220 in a second: $ways", 87f, (turns[1] - turns[0]).toFloat(), 8f)
+            assertEquals("220 in a second: $ways", 78f, (turns[1] - turns[0]).toFloat(), 8f)
             val steps = ways.zipWithNext { one, other -> other - one }
             assertTrue("it is calm: $steps", steps.all { it in -8f..8f })
+        }
+    }
+
+    @Test
+    fun `while it waits for somebody the peak stands still, and after the answer it wanders on from there`() {
+        isThere = false
+        showInChat(content = { Chat() }) {
+            mainClock.autoAdvance = false
+            isThere = true
+            repeat(80) { frame() }
+            status = NEEDS_ANSWER
+            repeat(3) { frame() }
+            onNodeWithText("Waits for you").assertExists()
+            val stands = List(30) { frame().run { screenshot().peak(edge()) } }
+            assertEquals("one place", 1, stands.distinct().size)
+            assertEquals("as high as before", 11f, stands.first().high.toFloat(), 1f)
+            status = WORKING
+            repeat(3) { frame() }
+            val goesOn = List(30) { frame().run { screenshot().peak(edge()).at } }
+            assertEquals("from there: $stands, $goesOn", stands.first().at, goesOn.first(), 12f)
+            assertTrue("$goesOn", goesOn.max() - goesOn.min() > 20f)
         }
     }
 
@@ -229,7 +251,7 @@ class FirstWordTest {
             repeat(4) { frame() }
             val seen = List(20) { frame().run { screenshot().peak(edge()) } }
             assertEquals("one place", 1, seen.distinct().size)
-            assertEquals("in the middle", 12 + 276 / 2f, seen.first().at, 2f)
+            assertEquals("in the middle", 12 + 254 / 2f, seen.first().at, 2f)
             assertEquals(11f, seen.first().high.toFloat(), 1f)
             reply = YES
             repeat(4) { frame() }
@@ -272,11 +294,11 @@ class FirstWordTest {
 
     /** How much of the line is cyan. Of the two rows of pixels at the edge, one has more of it. */
     private fun Bitmap.cyanAt(edge: Float): Float =
-        (12..<399).count { x -> (-1..0).any { isCyan(x, edge.toInt() + it) } } / 387f
+        (12..<12 + WIDE).count { x -> (-1..0).any { isCyan(x, edge.toInt() + it) } } / WIDE.toFloat()
 
     /** How far the line has run. */
     private fun Bitmap.ranAt(edge: Float): Float =
-        ((12..<399).lastOrNull { isCyan(it, edge.toInt() - 1) } ?: 11).minus(11) / 387f
+        ((12..<399).lastOrNull { isCyan(it, edge.toInt() - 1) } ?: 11).minus(11) / WIDE.toFloat()
 
     private data class Peak(
         val at: Float,
@@ -298,6 +320,9 @@ class FirstWordTest {
     private companion object {
         const val REPLY = "reply"
         const val NEXT = "next"
+
+        /** So wide is a reply in the chat of 387 here. */
+        const val WIDE = 356
         val YES: @Composable () -> Unit = { Text("Yes, all of them.") }
     }
 }

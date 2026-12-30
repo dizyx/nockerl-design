@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -17,10 +19,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.node.Ref
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +36,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.Space
@@ -49,6 +57,8 @@ internal data class Subagent(
     val time: String?,
     val tokens: String?,
     val trimmed: String?,
+    /** Why it goes on although somebody has stopped it. */
+    val goesOn: String?,
 ) {
     /** All of it in one sentence. */
     val said: String
@@ -98,11 +108,12 @@ internal fun SubagentCard(
 ) {
     val colors = LocalNockerlColors.current
     val said = remember(subagent) { subagent.said }
+    val place = rememberKeepsItsPlace()
     CardGround(liftedCard(colors), modifier.asWideAsCard()) {
-        InCard {
+        InCard(place.modifier) {
             CardHead(
                 behind = { CardSentence(said, isNews(subagent.status, subagent.status.isBroken, said)) },
-                tile = { CardTile(colors.family.agent, RobotSign) },
+                tile = { CardTile(RobotSign) },
                 title = {
                     HeadTitle(subagent.title)
                     if (subagent.type != null) FactPill(subagent.type)
@@ -118,6 +129,7 @@ internal fun SubagentCard(
                 },
                 kind = HeadKind.TITLE,
             )
+            GoesOn(subagent, place) { why -> Part(name = null) { why() } }
             if (texts.prompt != null) {
                 Part("Prompt") { ToldText(texts.prompt, "prompt", subagent.title, colors.onCardMuted) }
             }
@@ -146,10 +158,11 @@ internal fun SmallSubagentCard(
 ) {
     val colors = LocalNockerlColors.current
     val said = remember(subagent) { subagent.said }
+    val place = rememberKeepsItsPlace()
     CardGround(CardLook(colors.cardSurface2, colors.cardHairline), modifier.fillMaxWidth()) {
         InCard(
             modifier =
-                Modifier
+                place.modifier
                     .padding(horizontal = Space.space3)
                     .padding(top = Space.space2, bottom = if (rows.canOpen) Space.space05 else Space.space2),
         ) {
@@ -168,6 +181,7 @@ internal fun SmallSubagentCard(
             }
             val below = Modifier.padding(top = Space.space05)
             val (title, gray) = subagent.title to colors.onCardMuted
+            GoesOn(subagent, place) { why -> Box(modifier = below) { why() } }
             if (texts.result != null) ToldText(texts.result, "result", title, gray, below, isQuiet = true)
             if (texts.error != null) ToldText(texts.error, "error", title, subagent.errorInk, below, isQuiet = true)
             if (subagent.trimmed != null) Trimmed(subagent.trimmed)
@@ -177,6 +191,49 @@ internal fun SmallSubagentCard(
         }
     }
 }
+
+/**
+ * Why it goes on although somebody has stopped it. The line unfolds below the title, and keeps its words while it folds up
+ * again. A screen reader says it once, together with what it is about.
+ *
+ * @param place the one of the whole card.
+ * @param around what stands around the line.
+ */
+@Composable
+private fun GoesOn(
+    subagent: Subagent,
+    place: KeepsItsPlace,
+    around: @Composable (why: @Composable () -> Unit) -> Unit,
+) {
+    val now = subagent.goesOn
+    val last = remember { Ref<String>() }
+    if (now != null) last.value = now
+    val why = last.value.orEmpty()
+    val said = listOf(subagent.title, why).joinToString(": ") { AnnotatedString(it).asShown().said() }
+    val isNews = isNews(now, now != null, said)
+    OpensBelow(isOpen = now != null, place) {
+        around {
+            val ink = LocalNockerlColors.current.run { softInk(statusError) }
+            Row(
+                modifier =
+                    Modifier.clearAndSetSemantics {
+                        contentDescription = said
+                        if (isNews) liveRegion = LiveRegionMode.Polite
+                    },
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                // It stands below the first letter of the title, in the middle of the first line.
+                Box(modifier = Modifier.height(InCardStyle.lineInDp()), contentAlignment = Alignment.Center) {
+                    Icon(CrossSign, contentDescription = null, Modifier.size(13.dp.grownWith(LETTERS)), tint = ink)
+                }
+                val text = remember(why) { AnnotatedString(why).asShown() }
+                Text(text = text, color = ink, inlineContent = labelsIn(text))
+            }
+        }
+    }
+}
+
+private val LETTERS = 12.sp
 
 /** Nothing is broken when somebody has stopped it, so the words are gray then. */
 private val Subagent.errorInk: Color
@@ -314,10 +371,10 @@ private object FirstRowLayout : ArrangedLayout() {
     }
 }
 
-/** A part of a card that stands alone, with a line above it and its name. */
+/** A part of a card that stands alone, with a line above it and its [name]. */
 @Composable
 private fun Part(
-    name: String,
+    name: String?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalNockerlColors.current
@@ -329,12 +386,14 @@ private fun Part(
                 .padding(top = EDGE)
                 .padding(start = Space.space3, top = Space.space2, end = Space.space3, bottom = 10.dp),
     ) {
-        Text(
-            text = name,
-            modifier = Modifier.padding(bottom = Space.space05),
-            fontWeight = NockerlLabelWeight,
-            color = colors.onCardMuted,
-        )
+        if (name != null) {
+            Text(
+                text = name,
+                modifier = Modifier.padding(bottom = Space.space05),
+                fontWeight = NockerlLabelWeight,
+                color = colors.onCardMuted,
+            )
+        }
         content()
     }
 }

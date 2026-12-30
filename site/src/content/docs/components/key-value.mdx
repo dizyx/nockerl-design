@@ -1,5 +1,5 @@
 ---
-title: Key-value
+title: Facts
 description: Facts about one thing, each a label and its value. What a tool was given, or what is known about a session.
 ---
 
@@ -42,7 +42,6 @@ export function Facts() {
     <>
       {/* In a card: what a tool was given. */}
       <NockerlToolCard
-        family="shellFs"
         icon={<PencilIcon />}
         name="Edit"
         status="done"
@@ -85,7 +84,6 @@ import com.dizyx.nockerl.design.components.NockerlKeyValue
 import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlKeyValueSize
 import com.dizyx.nockerl.design.components.NockerlToolCard
-import com.dizyx.nockerl.design.components.NockerlToolFamily
 import com.dizyx.nockerl.design.components.NockerlToolStatus
 import com.dizyx.nockerl.design.tokens.NockerlCard
 
@@ -93,7 +91,6 @@ import com.dizyx.nockerl.design.tokens.NockerlCard
 NockerlToolCard(
     name = "Edit",
     icon = Icons.Outlined.Edit,
-    family = NockerlToolFamily.SHELL_FS,
     status = NockerlToolStatus.DONE,
 ) {
     NockerlKeyValue(

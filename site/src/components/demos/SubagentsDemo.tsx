@@ -114,17 +114,18 @@ const failed = <NockerlSubagentStep kind="tool" status="failed" name="bash" line
 const thought = <NockerlSubagentStep kind="thought" text="The theme already has a safe way to write, so I can use the same one here." />;
 const going = <NockerlSubagentStep kind="tool" status="running" name="bash" line="command: bun test src/search" />;
 
-/** Three that run. Each can be stopped. */
+/** Three that run. Each can be stopped, and one of them only at the second try. */
 function Running() {
-  const [state, setState] = useState<Record<string, 'stopping' | 'stopped'>>({});
-  const stop = (title: string) => {
+  const [state, setState] = useState<Record<string, 'stopping' | 'stopped' | 'goesOn'>>({});
+  const stop = (title: string, stubborn: boolean) => {
+    const ends = stubborn && state[title] !== 'goesOn' ? 'goesOn' : 'stopped';
     setState((now) => ({ ...now, [title]: 'stopping' }));
-    setTimeout(() => setState((now) => ({ ...now, [title]: 'stopped' })), 1500);
+    setTimeout(() => setState((now) => ({ ...now, [title]: ends })), 1500);
   };
   const card = (title: string, props: { type: string; model: string; place: string; placeDiffers?: boolean; latest: ReactNode; stepsLabel?: string }) => {
     const gone = state[title] === 'stopped';
     return (
-      <NockerlSubagentCard key={title} title={title} {...props} status={gone ? 'stoppedByYou' : 'running'} {...(gone && { time: '42s' })} steps={gone ? cutOff : steps} stepsActions={[REFRESH]} calls={calls} callsActions={[LOAD_MORE, REFRESH]} {...(!gone && { onStop: () => stop(title), stopping: state[title] === 'stopping' })} />
+      <NockerlSubagentCard key={title} title={title} {...props} status={gone ? 'stoppedByYou' : 'running'} {...(gone && { time: '42s' })} steps={gone ? cutOff : steps} stepsActions={[REFRESH]} calls={calls} callsActions={[LOAD_MORE, REFRESH]} {...(!gone && { onStop: () => stop(title, props.placeDiffers === true), stopping: state[title] === 'stopping' })} {...(state[title] === 'goesOn' && { stopError: WHY_NOT })} />
     );
   };
   return (
@@ -135,6 +136,8 @@ function Running() {
     </NockerlSubagentGroup>
   );
 }
+
+const WHY_NOT = 'Could not be stopped. The other side did not answer.';
 
 const ENDS: { status: NockerlSubagentStatus; time?: string; error?: string }[] = [
   { status: 'failed', time: '1m 1s', error: 'The model did not answer within 60 s' },

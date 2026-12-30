@@ -42,6 +42,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlFloatingBorderWidth
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * A small label on the line of the message box. It lies on the line and covers the piece behind it. While the line
@@ -50,7 +51,7 @@ import kotlin.math.max
  * @param edge its color, usually the one of the line.
  * @param short stands in the place of the [words] when those have no room.
  * @param time stands behind the words, and an arrow takes its place while the box is open for this tag.
- * @param cross at its end, with the area for a finger.
+ * @param cross at its end, with the area for a finger. The arrow takes its place, too.
  * @param opens what the box opens for this tag.
  * @param isLive whether somebody can use it.
  * @param isAtEnd whether it stands at the end of the line, and grows toward the middle. It always keeps its words.
@@ -134,14 +135,17 @@ private class TagLayout(
         val (above, below) = reach.above.roundToPx() to reach.below.roundToPx()
         val wide = constraints.constrainWidth((if (isOpen) open else closed) + 2 * beside)
         val whole = above + high + below
-        val dismiss = cross?.measure(Constraints.fixed(48.dp.roundToPx(), whole))
+        // Where a tap on the words does something, too, a short tag leaves half of itself to them.
+        val finger = 48.dp.roundToPx().let { if (chevron == null) it else min(it, wide / 2) }
+        val dismiss = cross?.measure(Constraints.fixed(finger, whole))
         return layout(wide, whole) {
             state.frame
             val now = state.widthOf(tag).dp.roundToPx()
             val from = if (isAtEnd) wide - beside - now else beside
             val (seen, isUp) = tag.words to state.isUpFor(tag)
+            val gives = 1 - softly(isUp, 0.02, 0.3)
 
-            // The time and the arrow stand at the end of the tag, wherever that is right now.
+            // The time, the cross and the arrow stand at the end of the tag, wherever that is right now.
             fun Placeable.at(
                 x: Int,
                 alpha: Double,
@@ -149,10 +153,10 @@ private class TagLayout(
             mark?.at(from + edge, seen)
             label?.at(from + edge + withSign, seen)
             if (clock != null && hasTime) {
-                clock.at(from + now - plain - clock.width, (1 - softly(isUp, 0.02, 0.3)) * softly(tag.part, 0.86, 1.0))
+                clock.at(from + now - plain - clock.width, gives * softly(tag.part, 0.86, 1.0))
             }
             chevron?.at(from + now - BEHIND_ARROW.roundToPx() - chevron.width, softly(isUp, 0.55, 0.95))
-            dismiss?.placeRelativeWithLayer(from + now + beside - dismiss.width, 0) { alpha = seen.toFloat() }
+            dismiss?.placeRelativeWithLayer(from + now + beside - dismiss.width, 0) { alpha = (gives * seen).toFloat() }
         }
     }
 

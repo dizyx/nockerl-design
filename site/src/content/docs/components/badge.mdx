@@ -41,7 +41,7 @@ export function InboxBell({ unread }: { unread: number }) {
 
 // Alone. A number says nothing by itself, so a screen reader
 // needs words.
-<NockerlBadge label="research" tone="warning" variant="soft" />
+<NockerlBadge label="Draft" variant="soft" />
 <NockerlBadge count={12} tone="accent" ariaLabel="12 items" />
 ```
 
@@ -50,10 +50,11 @@ export function InboxBell({ unread }: { unread: number }) {
 
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlBadge
-import com.dizyx.nockerl.design.components.NockerlBadgeDot
 import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlBadgeVariant
 import com.dizyx.nockerl.design.components.NockerlLanguageBadge
+import com.dizyx.nockerl.design.components.NockerlStatusDot
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 // On top of an icon. The badge does not position itself, so put
 // both in a Box.
@@ -61,7 +62,10 @@ Box(contentAlignment = Alignment.TopEnd) {
     Icon(Icons.Filled.Notifications, contentDescription = "Inbox")
     when {
         unreadCount > 0 -> NockerlBadge(count = unreadCount, contentDescription = "$unreadCount unread")
-        hasUnseen -> NockerlBadgeDot(contentDescription = "Unseen activity")
+        hasUnseen -> NockerlStatusDot(
+            color = LocalNockerlColors.current.dotUnread,
+            contentDescription = "Something new",
+        )
     }
 }
 
@@ -132,7 +136,7 @@ A badge with a count:
   rows={[
     { name: 'count', type: 'Int', required: true, description: 'The number. Anything over 99 shows as "99+".' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'tone', type: 'NockerlBadgeTone', default: 'DANGER', description: 'Its color: <code>ACCENT</code> and <code>INFO</code> are cyan, <code>SUCCESS</code> is green, <code>WARNING</code> yellow, <code>DANGER</code> red, <code>NEUTRAL</code> gray and <code>AGENT</code> orange.' },
+    { name: 'tone', type: 'NockerlBadgeTone', default: 'DANGER', description: 'Its color: <code>ACCENT</code> and <code>INFO</code> are cyan, <code>SUCCESS</code> is green, <code>WARNING</code> yellow, <code>DANGER</code> red, <code>NEUTRAL</code> gray and <code>AGENT</code> orange. A word with <code>SOFT</code> is gray, apart from <code>WARNING</code> and <code>DANGER</code>.' },
     { name: 'contentDescription', type: 'String?', default: 'null', description: 'What a screen reader says, like "3 unread". With <code>null</code> it is only the number.' },
   ]}
 />
@@ -151,17 +155,7 @@ A badge with text:
   ]}
 />
 
-Only a dot:
-
-<PropsTable
-  of="NockerlBadgeDot"
-  nameLabel="Parameter"
-  rows={[
-    { name: 'contentDescription', type: 'String', required: true, description: 'What a screen reader says. A dot has no words, so it can\'t go without.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'tone', type: 'NockerlBadgeTone', default: 'DANGER', description: 'Its color, as above.' },
-  ]}
-/>
+A dot without a number is a [status dot](/components/status-dot/).
 
 </Fragment>
 <Fragment slot="swift">
@@ -199,7 +193,9 @@ A badge with text:
 <DocCallout tone="note" title="Where the platforms differ">
 - **What it looks like by itself:** on the web full and cyan. On Kotlin and Swift a number is red, and a word is soft and needs a
   `tone`.
-- **The dot:** `dot` on the web, `NockerlBadgeDot` on Kotlin, `NockerlBadge.dot(…)` on Swift.
+- **A soft one:** on the web and on Kotlin only `warning` and `danger` have a color, and all others are gray. On Swift each `tone` has
+  its own color.
+- **The dot:** `dot` on the web, a [status dot](/components/status-dot/) on Kotlin, `NockerlBadge.dot(…)` on Swift.
 - **The language:** `NockerlLanguageBadge` on the web and on Kotlin, `NockerlBadge.language(…)` on Swift.
 - **On a corner:** only the web puts it there by itself, with `anchored`.
 - **What not all of them have:** `max` and `size` are only on the web, orange for agents only on Kotlin and Swift, and

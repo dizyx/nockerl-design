@@ -1,11 +1,12 @@
 ---
 title: Message
-description: One message of a conversation, from the user or from the agent, with a line below it that says how it is doing.
+description: One message of a conversation, from the user, the agent or somebody else, with a line below it that says how it is doing.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import MessageDemo from '../../../components/demos/MessageDemo.tsx';
+import MessageOthersDemo from '../../../components/demos/MessageOthersDemo.tsx';
 import MessageWaitsDemo from '../../../components/demos/MessageWaitsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
@@ -17,11 +18,13 @@ import DocCallout from '../../../components/DocCallout.astro';
 <DocCallout tone="tip" title="The words always stay">
 - **Everything about a message stands below it,** outside of the bubble: whether it arrived, when, by which
   model, and what can be done about it. So the words stay where they are, also when something went wrong.
-- **A reply has one width,** for text and for code, from its first word on: the whole column, up to
+- **One sees from which side it comes.** A reply begins at the left and stops short of the right. What the
+  user wrote ends at the right and stops short of the left, however long it is.
+- **A reply has one width,** for text and for code, from its first word on: 92 % of the chat, up to
   `--size-chat-bubble-max`. Nothing moves while it is written. A message of the user is only as wide as
-  its words.
+  its words, up to the same width.
 - **A message takes any parts:** [text](/components/prose/), [code](/components/code-block/), a
-  [tool](/components/tool-card/), text again. The page [Conversation](/components/conversation/) says which part is for what.
+  [tool](/components/tool-card/), text again. The page [Chat](/components/chat/) says which part is for what.
 - **It brings its space along,** 16 above it, or 8 inside a run. So the list around it leaves nothing free
   between its items.
 </DocCallout>
@@ -147,11 +150,11 @@ NockerlMessage(from = NockerlMessageFrom.AGENT, position = NockerlMessagePositio
   of="NockerlMessage"
   nameLabel="Parameter"
   rows={[
-    { name: 'from', type: 'NockerlMessageFrom', required: true, description: 'Who wrote it: <code>USER</code> or <code>AGENT</code>. It decides the side, the color, and where the small corners are.' },
+    { name: 'from', type: 'NockerlMessageFrom', required: true, description: 'Who wrote it: <code>USER</code>, <code>AGENT</code> or <code>OTHER</code>. It decides the side, the color, and where the small corners are.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for the whole row.' },
-    { name: 'fromLabel', type: 'String', default: 'from.label', description: 'What a screen reader says before the message, such as the name of the agent. By default "You" or "Reply".' },
+    { name: 'fromLabel', type: 'String', default: 'from.label', description: 'What a screen reader says before the message, such as the name of the agent. By default "You", "Reply", or "Message from" and the name of the <code>sender</code>.' },
     { name: 'position', type: 'NockerlMessagePosition', default: 'ALONE', description: 'Where it stands in a run, which is several in a row from the same side: <code>ALONE</code>, <code>FIRST</code>, <code>MIDDLE</code> or <code>LAST</code>. It decides the corners and the space above.' },
-    { name: 'status', type: 'NockerlMessageStatus?', default: 'null', description: 'How it is doing, as a sign and a word below it. For the user <code>SENDING</code>, <code>SENT</code>, <code>UNSURE</code> or <code>NOT_SENT</code>, for the agent <code>WORKING</code>, <code>STOPPED</code> or <code>FAILED</code>. With <code>WORKING</code> and nothing in it yet, a thin line stands in the place of its box.' },
+    { name: 'status', type: 'NockerlMessageStatus?', default: 'null', description: 'How it is doing, as a sign and a word below it. For the user <code>SENDING</code>, <code>SENT</code>, <code>UNSURE</code> or <code>NOT_SENT</code>, for the agent <code>WORKING</code>, <code>NEEDS_ANSWER</code>, <code>STOPPED</code> or <code>FAILED</code>. With <code>WORKING</code> and nothing in it yet, a thin line stands in the place of its box.' },
     { name: 'statusText', type: 'String?', default: 'null', description: 'Other words for <code>status</code> or <code>waits</code>, such as "Not sent: no connection". For <code>waits</code>, they can say why "Now" is not possible.' },
     { name: 'meta', type: 'List<String>', default: 'emptyList()', description: 'What else there is to say about it, ready to read: the time, the model, how long it took.' },
     { name: 'onCopy', type: '(() -> Unit)?', default: 'null', description: 'Shows a copy button at the start of the line. Put the text on the clipboard here.' },
@@ -159,8 +162,9 @@ NockerlMessage(from = NockerlMessageFrom.AGENT, position = NockerlMessagePositio
     { name: 'selected', type: 'Boolean', default: 'false', description: 'Draws a thin cyan line around the bubble.' },
     { name: 'bubbleModifier', type: 'Modifier', default: 'Modifier', description: 'For the bubble alone, like a long press that opens a menu.' },
     { name: 'media', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Photos and the like, above the text.' },
-    { name: 'waits', type: 'NockerlWaits?', default: 'null', description: 'Only for the user: the message has not been read yet, because a reply is still being written, and this is when it will be. <code>NEXT_STEP</code>, <code>WHEN_DONE</code> or <code>NOW</code>. It stands in the place of <code>status</code>.' },
+    { name: 'waits', type: 'NockerlWaits?', default: 'null', description: 'Not for a reply: the message has not been read yet, because one is still being written, and this is when it will be. <code>NEXT_STEP</code>, <code>WHEN_DONE</code> or <code>NOW</code>. It stands in the place of <code>status</code>.' },
     { name: 'onWaitsChange', type: '((NockerlWaits) -> Unit)?', default: 'null', description: 'Shows the other two ways as buttons, and is called with the one that somebody taps on.' },
+    { name: 'sender', type: 'NockerlMessageSender?', default: 'null', description: 'Only for <code>OTHER</code>: who has written it, with a <code>name</code>, the project that it belongs to as <code>of</code>, an <code>icon</code> and <code>onOpen</code>. It stands in the upper edge of the first message of a run, and a tap opens the chat of whoever it was.' },
     { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The message itself. Its parts stand below each other. Text without a style or a color of its own gets the right ones. As long as there is nothing, a reply has no box.' },
   ]}
 />
@@ -169,6 +173,77 @@ NockerlMessage(from = NockerlMessageFrom.AGENT, position = NockerlMessagePositio
 
 What a finger can hit is 48 by 48 dp for the copy button and for each action, although the line below a
 message is only 20 dp high. The rest lies over the empty edge of the bubble and over the space below.
+
+</Fragment>
+</DocTabs>
+
+## Who speaks
+
+| Who | Where it stands | Its color | What draws it |
+| --- | --- | --- | --- |
+| The user | Ends at the right, and stops short of the left | Cyan | A message with `user` |
+| The agent of this chat | Begins at the left, and stops short of the right | Gray | A message with `agent` |
+| Somebody else: another chat, or a script | In the middle, and reaches neither side | Warm | A message with `other`, and a `sender` |
+| The chat itself: a timer, or a summary | A thin line from one side to the other | Gray | A [system line](/components/system-line/) |
+
+<Example caption="Live · web">
+  <MessageOthersDemo client:visible />
+</Example>
+
+**A message from somewhere else** came neither from the user nor from the agent of this chat. Somebody wants to know that it came, and
+seldom reads it to the end.
+
+- **The `sender` stands in its upper edge:** a sign, a name, and the project that it belongs to when that is another one. A click on it
+  opens the chat of whoever wrote it. Without anything to open it is no button.
+- **Three lines of it can be seen,** and "Show all" opens the rest. What is only a little longer is there in full, because the button
+  would take as much room.
+- **It always has one width,** 84 % of the chat. So the same is free at both sides.
+- **Of several in a row,** only the first one has the name in its edge.
+- **When nobody knows who it was,** the name says what it is, like "A script". It never looks like a message of the user.
+- **Everything else is as with the other two:** the line below it, a copy button, and [when it will be read](#while-a-reply-is-written).
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlMessage } from '@dizyx/nockerl-react';
+
+<NockerlMessage
+  from="other"
+  sender={{
+    name: 'Releases',
+    of: 'Bookshop',                         // its project, when that is another one
+    icon: <BookIcon />,                     // 16 large, such as the sign of that project
+    onOpen: () => openChat(note.sender),    // or an address, with href
+  }}
+  meta={['10:41 AM']}
+>
+  {note.text}
+</NockerlMessage>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
+import com.dizyx.nockerl.design.components.NockerlMessageSender
+import com.dizyx.nockerl.design.components.NockerlProseText
+
+NockerlMessage(
+    from = NockerlMessageFrom.OTHER,
+    sender = NockerlMessageSender(
+        name = "Releases",
+        of = "Bookshop", // its project, when that is another one
+        icon = { BookIcon() }, // 16 large, such as the sign of that project
+        onOpen = { openChat(note.sender) },
+    ),
+    meta = listOf("10:41 AM"),
+) {
+    NockerlProseText(note.text) // so the third line ends with three dots
+}
+```
 
 </Fragment>
 </DocTabs>
@@ -182,18 +257,22 @@ message is only 20 dp high. The rest lies over the empty edge of the bubble and 
 | `unsure` | May not have sent. Nobody knows whether it arrived | user |
 | `notSent` | Not sent | user |
 | `working` | Working | agent |
+| `needsAnswer` | Waits for you. It goes on after the answer | agent |
 | `stopped` | Stopped | agent |
 | `failed` | Reply failed | agent |
 
 A reply that is done needs no status. Its time, its model and how long it took say enough.
 
+**When somebody sends a message twice,** because nobody knew whether it had arrived, the second one can lead to the first: `sent` with the words
+"Had arrived already, at 12:05 PM" as its `statusText`, and "Show it" as the only one of its `actions`.
+
 **Until the first word of a reply comes,** there is no empty box. A thin line stands in its place, and a small peak wanders along it. With
 the first word, the line becomes the upper edge of the box. A message with `working` does that by itself as long as nothing is in it: no
-text, or a `NockerlProse` without a text. So a placeholder or an empty paragraph has no place there. A reply that ends without a single
-word has no box either, only the line below it.
+text, or a `NockerlProse` without a text. So a placeholder or an empty paragraph has no place there. With `needsAnswer` the line stays, and
+its peak stands still. A reply that ends without a single word has no box either, only the line below it.
 
 A screen reader says who wrote a message, then the message, then the line below it. When a message
-changes to `unsure`, `notSent`, `stopped` or `failed` while it is on the page, that is read out once.
+changes to `unsure`, `notSent`, `needsAnswer`, `stopped` or `failed` while it is on the page, that is read out once.
 Good news and progress are not.
 
 ## While a reply is written
@@ -260,7 +339,10 @@ NockerlMessage(
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Width:** up to 730 on the web and 760 on Android.
+- **Width:** up to 730 on the web and 760 on Android. A chat needs 794 and 826 for that. A message from somewhere else is up to 666 and
+  694 wide.
+- **The third line of a message from somewhere else** ends with three dots, and fades out where they have no place, as in a table. On
+  Kotlin, only a `NockerlProseText` and what is made of it says where its lines are. Any other text fades out, too.
 - **"Nothing in it":** on Kotlin, that is everything without a height or a width, so also `Text("")`.
 - **The bubble alone:** `bubbleProps` on web, `bubbleModifier` on Kotlin. Both are for a menu that opens on a
   right click or a long press.

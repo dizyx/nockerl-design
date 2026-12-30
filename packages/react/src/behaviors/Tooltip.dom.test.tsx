@@ -107,6 +107,12 @@ test('a screen reader hears the words after what the button says about itself, a
   await show(<NockerlTooltip key="4" text="Copy link" delayMs={0}><NockerlIconButton id="a" icon="x" label="Copy link" /></NockerlTooltip>);
   await point();
   expect([words(), described()]).toEqual([['Copy link'], [null, null]]);
+
+  // Its name can say more than the words do.
+  await show(<NockerlTooltip key="5" text="Greenhouse"><NockerlIconButton id="a" icon="x" label="Greenhouse, 2 to read" /></NockerlTooltip>);
+  expect(described()).toEqual([null, null]);
+  await show(<NockerlTooltip key="6" text="Green"><NockerlIconButton id="a" icon="x" label="Greenhouse, 2 to read" /></NockerlTooltip>);
+  expect(described()).toEqual(['Green', null]);
 });
 
 test('nothing comes behind the last button of a row, because an app gives every other one a margin', async () => {

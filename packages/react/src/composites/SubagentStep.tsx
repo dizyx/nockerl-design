@@ -5,17 +5,18 @@
  * What has no room in the line opens in full with a click. In the opened list of all steps there is room, and every
  * step stands there in full from the beginning. Only the task stays closed there, because it is often long.
  */
-import { forwardRef, useContext, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useContext, useLayoutEffect, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { Opened } from '../behaviors/OpeningRow.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { cutOff, firstLine, goesOn } from '../oneLine.js';
+import { cutOff, cutsTheFirst, firstLine, goesOn } from '../oneLine.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { smallProse } from '../smallProse.js';
-import { CYAN, ERROR, MUTED, SUCCESS } from './toolStatus.js';
+import { linesHigh, useUnfolds } from '../unfolds.js';
+import { CYAN, ERROR, MUTED } from './toolStatus.js';
 import { unseen, unseenSaid } from '../unseen.js';
 
 /** `task` is what it was asked to do, `tool` a tool it used, `thought` what it thinks, and `state` what it is doing right now. */
@@ -39,23 +40,23 @@ export interface NockerlSubagentStepProps extends Omit<HTMLAttributes<HTMLDivEle
 }
 
 const STATUS: Record<NockerlSubagentStepStatus, { tone: string; sign: ReactNode; word?: string | undefined; said: string }> = {
-  done: { tone: SUCCESS, sign: SIGNS.check, said: 'Done' },
+  done: { tone: MUTED, sign: SIGNS.check, said: 'Done' },
   failed: { tone: ERROR, sign: SIGNS.x, said: 'Failed' },
-  running: { tone: CYAN, sign: SIGNS.dot, word: 'running', said: 'Running' },
-  writing: { tone: CYAN, sign: SIGNS.dot, word: 'writing', said: 'Writing' },
+  running: { tone: CYAN, sign: SIGNS.ring, word: 'running', said: 'Running' },
+  writing: { tone: CYAN, sign: SIGNS.ring, word: 'writing', said: 'Writing' },
 };
 
 export const NOCKERL_SUBAGENT_STEP_STYLES = `
 .nk-step { box-sizing: border-box; position: relative; display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: var(--space-0-5) 0; color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
-.nk-step__sign { flex: 0 0 auto; display: grid; place-items: center; width: calc(var(--space-3) + var(--space-px)); height: var(--font-line-height-16); color: var(--nk-step-tone); --nk-sign-tone: var(--nk-step-tone); }
+.nk-step__sign { flex: 0 0 auto; display: grid; place-items: center; width: calc(var(--space-3) + var(--space-px)); height: var(--font-line-height-16); color: var(--nk-step-tone); }
 .nk-step__sign svg { display: block; width: 100%; height: auto; }
-/* The purple is too pale for a small sign on a light card. */
-.nk-step__sign--thought { color: color-mix(in srgb, var(--color-thinking) 60%, var(--color-on-card)); }
-:where(.dark, :root[data-theme='dark']) .nk-step__sign--thought { color: var(--color-thinking); }
 .nk-step__words { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; tab-size: 4; }
+/* The three dots have the color of the box that cuts. When the name itself has no room, that is the one of the name. */
+.nk-step__words--name { color: var(--color-on-card); }
 .nk-step__words--all { white-space: pre-wrap; overflow-wrap: anywhere; }
 .nk-step__name, .nk-step__line { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); }
 .nk-step__name { color: var(--color-on-card); }
+.nk-step__line, .nk-step__text { color: var(--color-on-card-muted); }
 .nk-step__name + .nk-step__text { margin-left: var(--space-2); }
 .nk-step__word { flex: 0 0 auto; margin-left: auto; }
 .nk-step__all { all: unset; position: absolute; inset: 0 calc(-1 * var(--space-1)); cursor: pointer; border-radius: var(--space-1); transition: background-color var(--motion-duration-fast); }
@@ -86,23 +87,25 @@ export const NOCKERL_SUBAGENT_STEP_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-task__all, .nk-task__arrow { transition: none; } }
 `;
 
+const oneLine = (box: HTMLElement): number => linesHigh(box, 1);
+
 /** What it was asked to do: one line in a frame. A click shows all of it. */
 const Task = forwardRef<HTMLDivElement, Omit<NockerlSubagentStepProps, 'kind' | 'status' | 'line' | 'icon'>>(function Task({ name = 'Task', text, className, ...rest }, ref) {
   const [open, setOpen] = useState(false);
   const [cut, setCut] = useState(false);
-  const words = useRef<HTMLDivElement>(null);
+  const { there, box: words } = useUnfolds<HTMLDivElement>(open, { closed: oneLine });
   useLayoutEffect(() => {
-    if (open) return;
+    if (there) return;
     const box = words.current!;
     const look = (): void => setCut(box.scrollHeight > box.clientHeight + 1 || cutOff(box));
     look();
     const sizes = new ResizeObserver(look);
     sizes.observe(box);
     return () => sizes.disconnect();
-  }, [open, text]);
-  const opens = open || cut;
+  }, [there, text, words]);
+  const opens = there || cut;
   return (
-    <div {...rest} ref={ref} className={['nk-task', open ? 'nk-task--open' : '', className].filter(Boolean).join(' ')}>
+    <div {...rest} ref={ref} className={['nk-task', there ? 'nk-task--open' : '', className].filter(Boolean).join(' ')}>
       {opens && <button type="button" className="nk-task__all" aria-expanded={open} aria-label={name} onClick={() => setOpen(!open)} />}
       <span className="nk-task__word" aria-hidden={opens}>
         {name}
@@ -124,21 +127,26 @@ const Line = forwardRef<HTMLDivElement, NockerlSubagentStepProps>(function Line(
   const inFull = useContext(Opened);
   const [open, setOpen] = useState(false);
   const [cut, setCut] = useState(false);
-  const words = useRef<HTMLSpanElement>(null);
-  const all = inFull || open;
+  const [nameCut, setNameCut] = useState(false);
+  const { there, box: words } = useUnfolds<HTMLSpanElement>(open, { closed: oneLine });
+  const all = inFull || there;
   const more = goesOn(line) || (typeof text === 'string' && goesOn(text));
   useLayoutEffect(() => {
     if (all) return;
-    const look = (): void => setCut(more || cutOff(words.current!));
+    const look = (): void => {
+      const box = words.current!;
+      setCut(more || cutOff(box));
+      setNameCut(cutsTheFirst(box, box.querySelector('.nk-step__name')));
+    };
     look();
     const sizes = new ResizeObserver(look);
     sizes.observe(words.current!);
     return () => sizes.disconnect();
-  }, [all, more, name, line, text]);
-  const opens = !inFull && (open || cut);
+  }, [all, more, name, line, text, words]);
+  const opens = !inFull && (there || cut);
 
   const tool = kind === 'tool' ? STATUS[status] : undefined;
-  const [tone, sign] = icon ? [MUTED, icon] : tool ? [tool.tone, tool.sign] : kind === 'thought' ? [undefined, SIGNS.brain] : [CYAN, SIGNS.cog];
+  const [tone, sign] = icon ? [MUTED, icon] : tool ? [tool.tone, tool.sign] : kind === 'thought' ? [MUTED, SIGNS.brain] : [CYAN, SIGNS.cog];
   const shown = (words: string): ReactNode => unseen(all ? words : firstLine(words));
   // Your own content is read as it stands there. Everything else is one sentence.
   const [spoken, own] = typeof text === 'string' ? [text, false] : [undefined, Boolean(text)];
@@ -146,10 +154,10 @@ const Line = forwardRef<HTMLDivElement, NockerlSubagentStepProps>(function Line(
   return (
     <div {...rest} ref={ref} className={['nk-step', className].filter(Boolean).join(' ')}>
       {opens ? <button type="button" className="nk-step__all" aria-expanded={open} aria-label={said} onClick={() => setOpen(!open)} /> : !own && <span className="nk-step__said">{said}</span>}
-      <span className={tone ? 'nk-step__sign' : 'nk-step__sign nk-step__sign--thought'} aria-hidden="true" style={tone ? ({ '--nk-step-tone': tone } as React.CSSProperties) : undefined}>
+      <span className="nk-step__sign" aria-hidden="true" style={{ '--nk-step-tone': tone } as React.CSSProperties}>
         {sign}
       </span>
-      <span ref={words} className={all ? 'nk-step__words nk-step__words--all' : 'nk-step__words'} aria-hidden={own ? undefined : true}>
+      <span ref={words} className={['nk-step__words', all ? 'nk-step__words--all' : nameCut && 'nk-step__words--name'].filter(Boolean).join(' ')} aria-hidden={own ? undefined : true}>
         {name && <span className="nk-step__name">{unseen(name)}</span>}
         {line && <span className="nk-step__line"> {shown(line)}</span>}
         {text && <span className="nk-step__text">{typeof text === 'string' ? shown(text) : text}</span>}

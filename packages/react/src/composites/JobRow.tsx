@@ -4,9 +4,9 @@
  * NockerlListItem grammar. It maps job semantics onto shipped parts and invents no
  * new row anatomy:
  *
- *   • leading: the job STATE as the ListItem status mark (success / warning /
- *     error), a live NockerlSpinner while `running`, or a muted clock while `queued`
- *     (shape + color dual-coding, never a bare colored dot);
+ *   • leading: the job STATE as the ListItem status mark (warning / error), a live
+ *     NockerlSpinner while `running`, a yellow hand for `needsAnswer`, or a muted sign:
+ *     a clock while `queued`, and a check for `success` (never a bare colored dot);
  *   • primary: the job title; secondary: the detail line;
  *   • trailing: the relative TIMESTAMP (the Timeline time idiom: display label +
  *     machine `dateTime` on the row title) and an optional count NockerlBadge for
@@ -22,14 +22,15 @@
  * TOKEN-REACTIVE; no backticks in STYLES.
  */
 import type { ReactNode } from 'react';
-import { NockerlListItem, type NockerlListItemStatus } from '../behaviors/ListItem.js';
+import { NockerlListItem, STATUS_ICON, type NockerlListItemStatus } from '../behaviors/ListItem.js';
 import { NockerlSpinner } from '../primitives/Spinner.js';
 import { NockerlBadge } from '../primitives/Badge.js';
 import { NockerlIcon } from '../primitives/Icon.js';
+import { SIGNS } from '../primitives/SignChip.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 
-export type NockerlJobState = 'queued' | 'running' | 'success' | 'warning' | 'error';
+export type NockerlJobState = 'queued' | 'running' | 'needsAnswer' | 'success' | 'warning' | 'error';
 
 export interface NockerlJobRowProps {
   /** What it is about. */
@@ -37,8 +38,8 @@ export interface NockerlJobRowProps {
   /** One line more, in gray. */
   detail?: string | undefined;
   /**
-   * How it is going: `queued` has a gray clock, `running` a sign that turns, `success` a green check, and `warning` and `error` have their signs in
-   * yellow and red.
+   * How it is going: `queued` has a gray clock, `running` a ring that turns, `needsAnswer` a yellow hand, because it goes on when somebody has answered,
+   * `success` a gray check, `warning` a yellow triangle, and `error` a red x.
    */
   state: NockerlJobState;
   /** When it was, ready to read: "2m ago". */
@@ -70,8 +71,9 @@ export const NOCKERL_JOB_ROW_STYLES = `
 /* UNREAD is simply the ListItem's own full voice (500 primary + full ink). In this
    light-type system semibold == medium == 500, so unread/read separate by the READ
    dimming above (regular weight + muted ink), never by a rail or a wash. */
-/* the queued clock sits muted in the leading slot (not a status, just waiting) */
-.nk-jr__queued { display: inline-flex; color: var(--color-on-card-muted); }
+/* the clock of a job that waits and the check of one that is done sit muted in the leading slot */
+.nk-jr__queued, .nk-jr__done { display: inline-flex; color: var(--color-on-card-muted); }
+.nk-jr__asks { display: inline-flex; color: var(--color-status-warning); }
 `;
 
 // A muted clock for `queued`: waiting is not a status (no warm color, no cyan). Lucide: clock.
@@ -82,9 +84,8 @@ const IconClock = (
   </NockerlIcon>
 );
 
-// success / warning / error ride the ListItem status mark verbatim.
+// warning / error ride the ListItem status mark verbatim. What is done has the same check in gray.
 const STATUS_FOR: Partial<Record<NockerlJobState, NockerlListItemStatus>> = {
-  success: 'success',
   warning: 'warning',
   error: 'error',
 };
@@ -113,6 +114,10 @@ export function NockerlJobRow({
       <NockerlSpinner size="sm" label="Running" />
     ) : state === 'queued' ? (
       <span className="nk-jr__queued">{IconClock}</span>
+    ) : state === 'needsAnswer' ? (
+      <span className="nk-jr__asks">{SIGNS.hand}</span>
+    ) : state === 'success' ? (
+      <span className="nk-jr__done">{STATUS_ICON.success}</span>
     ) : undefined;
   const badge = unread && typeof count === 'number' ? <NockerlBadge count={count} tone="accent" /> : undefined;
 

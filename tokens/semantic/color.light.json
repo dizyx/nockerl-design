@@ -129,6 +129,20 @@
       "$type": "color",
       "$value": "#0b2a31"
     },
+    "otherCard": {
+      "$type": "color",
+      "$value": "#fce3d6",
+      "$description": "A message that neither the user nor the agent of this chat has written: warm, and as light as userCard (lower end of the gradient)."
+    },
+    "otherCard2": {
+      "$type": "color",
+      "$value": "#fff1e9",
+      "$description": "The upper end of the gradient of otherCard."
+    },
+    "onOtherCard": {
+      "$type": "color",
+      "$value": "#342014"
+    },
     "accentPrimary": {
       "$type": "color",
       "$value": "{color.core.cyan.800}"
@@ -228,7 +242,7 @@
     },
     "dotUnread": {
       "$type": "color",
-      "$value": "{color.core.categorical.sky600}"
+      "$value": "{color.core.cyan.800}"
     },
     "dotIdle": {
       "$type": "color",

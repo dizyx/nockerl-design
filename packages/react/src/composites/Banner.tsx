@@ -14,13 +14,14 @@
  *     now informational and non-interactive.
  *   - Law 1: depth is a neutral lift plus a top catch-light. No glow, no colored shadow.
  *   - Law 7: the dismiss animation moves interpolatable properties only, a height collapse
- *     with a fade. The disc and the surface never tween.
+ *     with a fade. What stands below it moves up with it. The disc and the surface never tween.
  *
  * Intent colors are single-sourced from ALERT_INTENT so Banner, Toast and Callout cannot
  * drift. `neutral` has no shared-map peer and passes a raw on-card override to the disc.
  * TOKEN-REACTIVE: every color, radius, space and type size is a var(--token); the intent
  * rides in on the --bn-c custom property. No backticks in STYLES.
  */
+import { useRef, useState } from 'react';
 import { ALERT_INTENT } from '../alertIntents.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIcon } from '../primitives/Icon.js';
@@ -29,6 +30,7 @@ import { NockerlStatusDisc } from '../primitives/StatusDisc.js';
 import type { ReactNode } from 'react';
 import type { AlertIntent } from '../alertIntents.js';
 import { ComponentStyles } from '../ComponentStyles.js';
+import { useComesAndGoes } from '../comesAndGoes.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 
@@ -38,8 +40,8 @@ export interface NockerlBannerProps {
   /** What it says. A string is shown exactly as it is. For a bold word or a link, pass JSX. */
   message: ReactNode;
   /**
-   * What kind of message it is. It decides the color and the icon: `info` is cyan, `success` green, `warning` yellow, `danger` red, `notice`
-   * orange, for news, and `neutral` has no color. A screen reader says a `warning` and a `danger` at once.
+   * What kind of message it is. It decides the color and the icon: `info` is cyan, `warning` yellow, `danger` red, and `notice` orange, for
+   * news. `success` and `neutral` have no color. A screen reader says a `warning` and a `danger` at once.
    */
   intent?: NockerlBannerIntent | undefined;
   /** A short heading above the message, in the color of its kind. */
@@ -52,7 +54,10 @@ export interface NockerlBannerProps {
   onAction?: (() => void) | undefined;
   /** Shows an X at the end. */
   dismissible?: boolean | undefined;
-  /** Called on a click on the X. Taking the banner away is up to the app. */
+  /**
+   * Called when somebody has closed it with the X, as soon as it has folded up. Taking it away is up to the app. Until then it stays closed, or
+   * until it says something else.
+   */
   onDismiss?: (() => void) | undefined;
 }
 
@@ -68,7 +73,7 @@ export interface NockerlBannerProps {
 // themes (no visual change). Only `neutral` stays local (it has no shared-map peer).
 const INTENT_COLOR: Record<NockerlBannerIntent, string> = {
   info: ALERT_INTENT.info.color, // cyan, the one place cyan is allowed
-  success: ALERT_INTENT.success.color,
+  success: ALERT_INTENT.success.color, // gray, and its title is as light as any other heading
   warning: ALERT_INTENT.warning.color,
   danger: ALERT_INTENT.error.color, // banner `danger` == shared `error`
   notice: ALERT_INTENT.notice.color, // the rare warm brand accent (orange), NOT a status
@@ -137,6 +142,7 @@ export const NOCKERL_BANNER_STYLES = `
 .nk-bn__body { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; display: flex; flex-direction: column; gap: var(--space-1); }
 .nk-bn__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--bn-c); }
+.nk-bn--success .nk-bn__title { color: var(--color-on-card); }
 .nk-bn__msg { color: var(--color-on-card); }
 /* when there's a title, the message steps down to the muted on-card tone. */
 .nk-bn--titled .nk-bn__msg { color: var(--color-on-card-muted); }
@@ -190,6 +196,9 @@ const ICONS: Record<NockerlBannerIntent, ReactNode> = {
 };
 const IconX = <NockerlIcon path="M6 6l12 12M18 6 6 18" />;
 
+const IT = [{ id: 'banner' }];
+const NOTHING: typeof IT = [];
+
 export function NockerlBanner({
   message,
   intent = 'info',
@@ -200,10 +209,17 @@ export function NockerlBanner({
   dismissible = false,
   onDismiss,
 }: NockerlBannerProps) {
+  // An app can show the next message in the same banner, and then that one has not been closed.
+  const says = [intent, title, typeof message === 'string' && message].join(' ');
+  const [closed, setClosed] = useState<string>();
+  const root = useRef<HTMLDivElement>(null);
+  const [it] = useComesAndGoes(closed === says ? NOTHING : IT, { elements: () => root.current && [root.current], onGone: () => onDismiss?.() });
+  if (!it) return null;
   return (
     <div
+      ref={root}
       role={INTENT_ROLE[intent]}
-      className={['nk-bn', title ? 'nk-bn--titled' : ''].filter(Boolean).join(' ')}
+      className={['nk-bn', title ? 'nk-bn--titled' : '', intent === 'success' ? 'nk-bn--success' : ''].filter(Boolean).join(' ')}
       style={{ ['--bn-c' as string]: INTENT_COLOR[intent] }}
     >
       {icon && (
@@ -233,7 +249,7 @@ export function NockerlBanner({
             <NockerlButton text={actionLabel} variant="ghost" size="sm" className="nk-bn__action" onClick={onAction} />
           )}
           {dismissible && (
-            <NockerlIconButton icon={IconX} label="Dismiss" size={28} onClick={onDismiss} />
+            <NockerlIconButton icon={IconX} label="Dismiss" size={28} onClick={() => setClosed(says)} />
           )}
         </span>
       )}

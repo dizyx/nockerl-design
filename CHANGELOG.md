@@ -2,17 +2,189 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
-## 2.9.0
+## 2.13.0
+
+More languages have colors in a code block, on the web and on Android.
 
 ### React
 
 - **More languages have colors in a `NockerlCodeBlock`:** TOML, GraphQL, Markdown, Common Lisp, Clojure, a Dockerfile, and settings like `.properties`, `.ini` and `.service`. In Markdown, code between three backticks has the colors of its own language. And more files are known by their name, like `bun.lock` as JSON, and `gradlew` and `pre-commit` as Bash.
-- **A `NockerlFacetedBackground` with something on it grows** when that needs more room than the box of 16 to 9 has, as on a narrow phone. Until now it cut off the beginning. With a height of its own it keeps that height, and with `bare` nothing changes.
 
 ### Android
 
 - **More languages have colors in a `NockerlCodeBlock`,** as on the web: TOML, GraphQL, Markdown, Common Lisp, Clojure, a Dockerfile, and settings like `.properties`, `.ini` and `.service`. In Markdown, code between three backticks has the colors of its own language. And more files are known by their name, like `bun.lock` as JSON, and `gradlew` and `pre-commit` as Bash.
+
+## 2.12.0
+
+The page of a project has a part of its own on the web. On the line two pages can stand beside each other there, and its projects can get another order.
+
+### React
+
+- **New, and an early version: `NockerlProjectPage`,** the page of one project: its chat, all of its sessions in a pill above that, and a pane beside it with its tasks and its files. In a smaller window those stand at the end of the pill, and a click there brings the same thing from below. On a phone the pill makes room while somebody reads on. What one can do with it will still change.
+- **New, and an early version: `NockerlPane`,** the card of that pane, for a page of another kind. A word at its top leads to each of its pages, and the open one is large. When something in it is open, the way `back` stands there in place of them.
+- **Beside a `NockerlNavLine`, the `title` of a `NockerlSessionChipsBar` brings all names,** also without an `onTitle`. While those stand beside the page, it is gone. And tools that come or go move, as a session does.
+- **A `NockerlBottomSheet` can have a head of the app,** with `head` in place of its title. With `detent="most"` it gets 80 percent of the window.
+- **A `NockerlNavLine` can show two pages beside each other,** with `beside`, as on Android. The second one comes from the edge of the window on a card, the first one makes room for it, and each of them has a peak of its own. A second click on its sign closes it. In a window that is narrower than 1000, it stands there alone.
+- **The projects of a `NockerlNavLine` can get another order,** with `onMove`. Whoever stays on one for a moment has it in his hand, with a mouse or with a finger, and along the line the others make room for it. With the keyboard, Alt with up or down puts it one place on. In an app with `onClose`, letting go far away from the line closes it.
+- **The three dots of a cut line have the color of the words that they cut:** gray behind a command and white behind an address in the row of a `NockerlToolCard`. In a step of a subagent it is the one of its name when that has no room.
+- **The path above a change can be copied,** with a small sign right behind it in a `NockerlDiff`.
+- **What has no room in the second line of a `NockerlToolCard` can be copied** where all of it stands in the open card. A link gives its whole address, or the `copyText` of the second line, which is new.
+- **In an open card, all signs that copy stand in one column.** The one beside a field of a compact `NockerlKeyValue` stood 13 pixels too far right.
+- **On a narrow `NockerlToolCard`, the words "Running" and "Failed" leave their room to the command.** Below a width of 480 only the sign and the time are there, and a card without a `time` keeps its word. A screen reader hears it in every width.
+- **How much has changed is easier to read in the dark theme:** "+1" and "-1" in the head of a `NockerlDiff` are lighter, with a contrast of 4.9 in place of 3.7 for the red one.
+
+## 2.11.1
+
+### Android
+
+- **"Show all" leaves what somebody has read where it is,** and the rest comes in below it, as on the web. In a list that grows from below, like a chat, it came in above, and the lines were gone. That goes for a `NockerlCodeBlock`, a `NockerlDiff`, the results in a `NockerlToolCard`, a long value and a message from somewhere else. "Show less" still stays below the finger.
+- **A finger gets the copy sign that is nearest to it.** In a compact `NockerlKeyValue` the lines are close to each other, and a tap on the lower half of a sign copied the line below. A link right above "Show less" is easier to hit, too, and so are the words below a message when they need two rows.
+- **The copy signs of a compact `NockerlKeyValue` stand in one line with the ones of the code boxes** above and below it, as in a tool card that is open. They were 14dp further right.
+
+## 2.11.0
+
+Released 2026-12-30. A chat can show a message that came neither from the user nor from the agent: from another chat, or from a script. The web has an inbox, a window that opens a file right out of its name, and an early version of the line with all projects that Android has. What to look at in an app that updates:
+
+- **Android:** `NockerlMessageFrom` has a third value, `OTHER`. An app with a `when` over it that has no `else` needs a case for that. And `NockerlColors` has three more colors, for an app that makes one of its own.
+- **Android:** a soft `NockerlBadge` is gray, unless it warns. One that has to catch the eye takes a `color` of its own.
+
+### Every platform
+
+- **New colors for a message from somewhere else:** `--color-other-card`, `--color-other-card2` and `--color-on-other-card` on the web, and `otherCard`, `otherCard2` and `onOtherCard` in Kotlin and Swift.
+
+### React
+
+- **New: `NockerlInbox`,** the messages that reach somebody while he does something else. What waits for an answer stands at the top with a yellow hand, below it what is new, and in gray what has been read. One at a time opens in its place, with a large name, all of its words and what one can do about it. A row that somebody has read keeps its place until he looks away, the row under the finger stays there while another one folds up, and whoever has scrolled down reads on when something new comes. Its head turns into a field for a search, with filters below it, and behind three dots stands what else there is. The app says which messages there are and in which order, and hundreds of them cost little.
+- **New: a message from somewhere else,** with `from="other"` and a `sender` on a `NockerlMessage`. It stands in the middle of the chat, in a warm color, and touches neither side. So nobody takes it for one of the user or of the agent. In its upper edge stands who has written it: a sign, a name, and the project that it belongs to. A click there opens that chat.
+- **Three lines of it can be seen,** and "Show all" unfolds the rest. What is only a little longer is there in full.
+- **New: a window for a file,** `NockerlFileViewer`. It grows out of the name of the file in a reply, or out of its row in a list, and goes back into it. It shows a page to read, code, or a picture, and "Preview" and "Code" for a file that has both. While a file loads, there are gray lines, and one that can't be shown says why. With less than 600 of room it takes all of it, and a finger pulls it down.
+- **New: the name of a file in a text,** `NockerlFileLink`, in cyan and with the sign of its language. `nockerlFileName` says whether a word in a reply can be one, and at which line: `src/line.ts:31` can, and `v2.8.0`, a path outside of the project and `credentials.json` can't.
+- **New: a page to read,** `density="page"` of a `NockerlProse`: letters of 18, thin headings up to 36 and more room, for a Markdown file that somebody sits down to read. `comfortable` is for a text among other things, and `compact` for a chat, as before.
+- **New: a whole file,** `size="page"` of a `NockerlCodeBlock`: from edge to edge, with larger letters, as high as its place, and it begins at the first of its `highlightLines`.
+- **New, and an early version: `NockerlNavLine`,** the frame of a whole app, as on Android. In place of a bar or a menu there is one thin line with a sign for each project, and at the open one it goes in a peak that points at the page. The signs say what goes on: a ring turns where something works, a yellow hand waits for an answer, a red x has failed, and a number says how much there is to read. A click on the line brings all names, with their organizations. In a wide window they stand beside the page, and in a small one above it. On a phone the line lies across the top. What one can do with it will still change.
+- **It has a plus with `onAdd`, and an x with `onClose`.** The plus shows all projects of all organizations, and a click puts one at the end of the line and opens it. A search finds one by its name or by its letters, and Enter takes the first. What has no room on the line stands above them. With the names, an x stands at the end of the open row and of the one under the mouse, and the Delete key does the same.
+- **An entry of a `NockerlMenu` can have a number at its end,** with `count`, like how many there are. It is cyan.
+- **A `NockerlTooltip` that says what a button is called already is no longer heard twice,** also when the name of the button says more than that: "Greenhouse, 2 to read".
+
+### Android
+
+- **New: a message from somewhere else,** as on the web, with `NockerlMessageFrom.OTHER` and a `NockerlMessageSender`. The last of its three lines ends with dots when its text is a `NockerlProseText`. Any other text fades out there.
+- **A label that nobody can press is gray, as on the web.** A soft `NockerlBadge` is cyan or orange no longer, because it looked like a chip. Only `WARNING` and `DANGER` still have their color, and one of its own with `color`. The number in a `NockerlJobRow` is full cyan now, with dark letters.
+- **A list of tasks in a message stands like every other list,** with its words below each other and not set in twice. The box of a task that is still to do can be seen, and in a card it is a little smaller.
+- **New: a `NockerlSystemLine` says how a job went,** as on the web. With a `status` its sign is a ring, a gray check or a red x.
+- **New: a button that copies,** with `onCopy` on a `NockerlThinking` and on a `NockerlSystemLine`. It stands at the top end in what has opened, where a `NockerlCodeBlock` has it. The first two lines go around it, and in a text that is cut off, all of them stop in front of it.
+- **New: why a subagent could not be stopped.** The `stopError` of a `NockerlSubagentCard` unfolds below its title as one red line, it is read out, and "Stop" is there for another try.
+- **A long error in a `NockerlRecordingHud` breaks,** as on the web. It was cut off after one line. "Cancel" keeps its room beside it.
+- **New: a notice that opens,** as on the web. With a `fullText`, a tap on the tag of a `NockerlNotice` unfolds the message box, and all of it stands there: what has happened, and what to do now. `expanded` and `onExpandedChange` are for an app that keeps track of that.
+- **New: a photo that has not loaded can be tried again.** With `hasFailed`, its place says so and stays as large as it is, and a tap calls the `onRetry` of a `NockerlPhotos`. `isGone` is only for one that is no longer stored.
+
+## 2.10.1
+
+Released 2026-12-30. One repair for Android. No app has to change anything for it. The web and Swift are the same as in 2.10.0.
+
+### Android
+
+- **A card that opens at the end of a chat stays where it is.** When a short message had a card with a lot inside, a tap on it could take the whole message out of the screen, and older ones came into view. It happened in a list that is built from its end and has a `contentPadding` there, like a chat that goes on behind the message box. The same goes for a `NockerlSystemLine` and for everything else that opens below a row.
+
+## 2.10.0
+
+Released 2026-12-30. In the browser, the tasks of a project have a list of their own, and one pill has all of its sessions, as on Android. On Android, a tap puts a project on the line and takes it off again. In a chat, one sees from which side a message comes. The same thing has the same sign in every part, and what goes away folds up. What to look at in an app that updates:
+
+- **Web and Android:** a chat gets a width of its own. An app that holds it to the width of a message takes `size.chat.columnMax` in place of `size.chat.bubbleMax`, or a reply is narrower than it could be.
+- **Android:** `NockerlMessageStatus` and `NockerlJobState` have one value more, `NEEDS_ANSWER`. A `when` over all of them needs a line for it.
+- **Android:** a `NockerlNavLine` has a plus only with `onAdd`.
+- **Web:** the `isGone` of a photo is only for one that no longer exists. One that has not loaded says so by itself, and can be tried again.
+
+### Every platform
+
+- **One sees from which side a message comes.** A reply begins at the left and stops short of the right, and what the user wrote ends at the right and stops short of the left. It takes 92 % of the chat now, up to the width it had before: 730 on the web and 760 on Android. Until now, a long one went from one side to the other, whoever had written it. The message box is as wide as the whole chat.
+- **`size.chat.columnMax` is as wide as a chat gets,** 794 on the web and in Swift, and 826 on Android. That is a message, and what is free at its side. It was 1040, and no part used it.
+
+### React
+
+- **New: `NockerlTaskList`,** the tasks of a project. Each one has the line as its sign: flat to begin with, a peak that rises with every step that is done, and a gray mountain at the end. A task that waits for somebody has a yellow line, and a yellow hand at the end of its row. Above the list, the whole project is one line, with a mountain for each task that is done and a peak for each one that somebody works on. A row that gets another place slides there, a new one unfolds, and whoever has scrolled down reads on. `NockerlTaskRow`, `NockerlTaskSign` and `NockerlTaskRange` are its parts, for an app that wants only one of them.
+- **A `NockerlSessionChipsBar` takes the `sessions` of a project as a list,** as on Android. So it knows who waits for an answer out of view, and a yellow hand stands at that edge. The open one always stays in view, and the others go by behind it. In the upper edge of the pill stands the name of the project, in the lower one what the open session runs on, yellow when its budget runs low, and at the end what belongs to the whole project, like its tasks. On a phone the pill is as wide as it can be, and otherwise at most 680. The plus stands right behind the last session and scrolls along. Chips of one's own as `children` still work.
+- **A `NockerlSessionChip` says with a sign what its session does:** a yellow hand, a red x for the new `dot="failed"`, a thin ring that turns, or a dot. Until now, two dots blinked. It can show how many `subagents` run for it, `onHold` is for a long press and the right button of the mouse, and with an `href` it is a link. The `engineGlyph` can be left out, a screen reader hears all of it, and the chip is 40 high now, and was 42.
+- **What comes or goes moves, too, and nothing around it jumps:** the rows of a folder in a `NockerlTree`, the list of a `NockerlSelect` on its way back into its field, a picture above the message box, the words of a running job, a `NockerlBanner` that somebody closes, a session in a `NockerlSessionChipsBar`, and a `NockerlJumpToLatest`. What goes gives its place back, and what follows comes along. A `NockerlAttachmentPopover` that an app uses alone stays there without a picture for that.
+- **The `onDismiss` of a `NockerlBanner` comes when it has folded up,** a quarter of a second after the click. Until the app takes it away it stays closed, also without an `onDismiss`, and it is there again as soon as it says something else.
+- **The same thing has the same sign in every part.** What runs has a ring that turns, also in the card of a tool, of a subagent and below a reply, where a dot pulsed until now. What has failed has an x, also below a message, in a row, in a field and in a stepper. What stops something is a full square, and what somebody has stopped an empty one. The words below a field that is wrong have no sign in front of them any more, because the x stands in the field.
+- **New: something that waits for an answer.** A `NockerlMessage` has the status `needsAnswer`, and a `NockerlJobRow` the state `needsAnswer`. Both show a yellow hand, as a tool does. An app that wrote "Waits for you" beside `working` or `warning` takes these now.
+- **The button at the end of a strip of photos is there in full,** also when less than 30 pixels are hidden. It was half transparent then.
+- **A label that nobody can press is gray.** A soft `NockerlBadge` is cyan no longer, because it looked like a chip. Only `warning` and `danger` still have their color, and one of its own with `color`.
+- **The open page in a `NockerlPagination` has the outline of everything that is chosen,** and cyan words. It was a gray field that was off. It keeps the focus now, and with the arrow keys the focus goes along to the page that opens.
+- **A list of tasks in a `NockerlProse` stands like every other list,** with its words below each other and not set in twice. The box of a task that is still to do can be seen, and in a card it is a little smaller.
+- **New: a `NockerlSystemLine` says how a job went.** With a `status` its sign is a ring, a gray check or a red x, in place of a colored box around the whole line.
+- **New: a button that copies,** with `onCopy` on a `NockerlThinking` and on a `NockerlSystemLine`. It stands at the top right in what has opened, where a box with code has it.
+- **The `text` of a `NockerlThinking` can come from a parser,** in a `NockerlProse` with bold words and lists. Plain text stays as it is.
+- **New: why a subagent could not be stopped.** The `stopError` of a `NockerlSubagentCard` is one red line below its title, it is read out, and "Stop" is there for another try.
+- **New: a notice at the message box that opens.** With a `fullText` on the `notice` of a `NockerlChatInput`, two or three words stand on its tag, and a click shows all of it in the box. A narrow screen cut the reason off until now. It never opens by itself, and `expanded` with `onExpandedChange` is for an app that keeps track of it.
+- **A photo that has not loaded can be tried again.** A `NockerlPhotos` said "No longer stored" about it until now. It keeps its place, says "Not loaded", and a click creates its `content` once more. An app that loads its photos itself has `hasFailed` and `onRetry` for that. `isGone` is for a photo that no longer exists.
+- **A `NockerlFacetedBackground` paints ten times a second,** and no longer with every picture of the screen, so 60 or 120 times. Nobody sees a difference, because no triangle changes by even half of one of the 255 steps of a color in that time. A page that stays open all day has a lot less to do.
+- **Three parts are outdated and go with 3.0:** `NockerlListboxOption`, because a `NockerlSelect` has all of it, `NockerlContextChip`, which a `NockerlSessionChip` replaces, and `NockerlDevStatusBar` with its `NockerlDevStatusSegment`. What goes on stands in the pill of all sessions, and in the `running` of a `NockerlChatInput`. Until then, all of them work as before.
+
+### Android
+
+- **One tap puts a project on a `NockerlNavLine`, and one takes it off.** With `onAdd`, a plus below the last project opens the list of all of them, with a search. Without it there is no plus any more, also with `groups`. Whoever is on the line already stands below the others there, in gray and with a check. With `onClose`, the open project has an x at the end of its row while the names are out. When it goes, the others close up.
+- **A session comes and goes in a `NockerlSessionChipsBar`,** as on the web. One that comes grows into the row, and one that goes gives its place back, so nobody jumps. Whoever changes his mind in between sees it turn around. A pill with another `title` belongs to another project, and all of its sessions are simply there.
+- **A `NockerlInfoTip` grows out of its button** and goes back there, as a menu does. Its shadow is no longer cut off.
+- **The round button of a `NockerlAgentTranscriptPanel` comes up from the chat** and goes back down there. A tap on it brings the whole last row, and no longer stops as soon as one sees its first bit.
+- **What went well is gray, as on the web:** a `NockerlToast` and a `NockerlBanner` with `SUCCESS`, a `NockerlJobRow` that is done, and a soft `NockerlBadge` like "Passed". `NockerlAlertIntent` says the same to an app that asks it for a color.
+- **What runs is cyan.** Something that is online runs, so a `NockerlStatusDot` with `SUCCESS` is cyan, also in a `NockerlNodeCell`. The check at "Pasted" in a `NockerlRecordingHud` is cyan, too, as on the web and on the Mac.
+- **What an agent thinks is gray.** A `NockerlThinking` was purple, and so was the sign of a thought in the card of a subagent. The signs of the rows that open there, for its steps and its model calls, were orange, and the one of a `NockerlSubagentTool` was cyan.
+- **The same thing has the same sign in every part, and the same one as on the web.** What runs has a ring that turns, also in the card of a tool, of a subagent and below a reply, where a dot pulsed until now. What has failed has an x: a message, a session, a project on a `NockerlNavLine`, a job, a step of a `NockerlStepper` and a field with an `errorText`, unless that one has a `trailingIcon`. The button that stops something has a full square.
+- **New: something that waits for an answer.** `NockerlMessageStatus` and `NockerlJobState` have `NEEDS_ANSWER`, with a yellow hand, as a tool and a session have it. Before its first word, such a reply is a line whose peak stands still.
+- **All words of a `NockerlJobRow` begin at the same place.** Beside a ring and a clock they stood 2 further to the left.
+- **A `NockerlFacetedBackground` paints ten times a second,** as on the web. It was twenty times. Nobody sees a difference, and a chat that stays open for hours has less to do.
+- **Four parts are outdated and go with 3.0,** with a warning until then:
+  - The floating buttons, `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`: take the plus of a `NockerlSessionChipsBar`, or a `NockerlButton`.
+  - `NockerlAgentWidget`: take a `NockerlSubagentCard`. `NockerlSpawnStatus` goes together with it.
+  - `NockerlApprovalSheet`: a `NockerlChatInput` takes the question. `NockerlApprovalContent` stays, for a sheet of the app's own.
+  - `NockerlBadgeDot`: take a `NockerlStatusDot`.
+
+### Swift
+
+- **`NockerlAgentWidget` and `NockerlFailedTurn` are outdated and go with 3.0,** `NockerlSpawnStatus` with them. The web and Android have a card for subagents instead, and a message that says by itself that it has failed.
+
+## 2.9.0
+
+Released 2026-12-29. What is done is gray now, on the web and on Android. So a color says that something runs, that it waits for somebody, or that it went wrong. What a button opens unfolds from there. Android gets a menu, and one pill with all sessions of a project above the chat. What to look at in an app that updates:
+
+- **Web and Android:** a check or a tile that an app draws itself keeps its color, so it looks different beside one of these parts now. The `family` of a tool changes nothing any more, and an app can leave it out.
+- **Web:** what somebody closes is still there for a quarter of a second. So a test in a real browser has to wait until it is gone.
+- **Android:** `NockerlToolFamily` still works until 3.0, with a warning. An app that has tried `NockerlNavLine` passes `projects` now, in place of `project`, `sessions` and `others`.
+- **Swift:** nothing changes in an app, unless it uses `dotUnread`.
+
+### Every platform
+
+- **`dotUnread` is the cyan of the accent,** in both themes. It was a blue of its own.
+- **New: a corner of 8 for something small,** `--radius-small` on the web, `Radius.small` in Kotlin and `NockerlRadius.small` in Swift. It is for a small button that is lower than every other one, like a `NockerlButton` with the size `xs`. The parts had it already, and look as before.
+
+### React
+
+- **What is done is gray.** "Sent" below a message, a tool or a subagent that is done, and the check of a finished step in a plan had a green of their own. Now a color says that something runs, that it needs somebody, or that it went wrong.
+- **The tile of a tool and of a subagent is gray,** also in the list above the message box. So the `family` of a `NockerlToolCard` and of a running job changes nothing any more, and an app can leave it out.
+- **What went well is gray, too:** a `NockerlToast` and a `NockerlBanner` with `success`, a `NockerlJobRow` that is done, a soft `NockerlBadge` like "Passed", and a field that is right. That one has the edge of any other field now, with a gray check and gray words. The lines of a `NockerlDiff` keep their green and red.
+- **What runs is cyan.** Something that is online runs, so a `NockerlStatusDot` with `success` is cyan, and a `NockerlProgressTrack` stays cyan when it is full. `ALERT_INTENT` and `TONE_FILL` say the same. A `NockerlSessionChip` has a gray dot when nothing happens there, also the open one.
+- **What an agent thinks is gray.** A `NockerlThinking` was purple, and so was the sign of a thought in the card of a subagent. The signs of the rows that open there, for its steps and its model calls, were orange, and the one of a `NockerlSubagentTool` was cyan.
+- **What a button opens unfolds from there, and folds up again:** the card of a tool, Thinking, the steps of a subagent, a call of a model, and the rest of a long code, a diff or a text. Until now it was suddenly there. It takes a quarter of a second, and whoever changes his mind in between sees it turn around. For somebody who wants less motion it is there at once. While it folds up, what is in it still exists, and nobody can click on it. "Show less" stays below the mouse, and the page scrolls along.
+- **A `NockerlFacetedBackground` with something on it grows** when that needs more room than the box of 16 to 9 has, as on a narrow phone. Until now it cut off the beginning. With a height of its own it keeps that height, and with `bare` nothing changes.
+
+### Android
+
+- **New: `NockerlMenu`,** what opens at a button that has more to do, with the look of the one on the web. An entry can have a sign, a check, a heading or a line above it, and a list of its own that opens below it. The menu stands below its button or above it, never leaves the part of the screen that one sees, and goes along when its button moves. For a long press on something large, `atFinger` opens it beside the finger. "Back" closes one list after the other, and a keyboard can do everything that a finger can.
+- **New: `NockerlSessionChipsBar`,** all sessions of a project in one floating pill above the chat, and `NockerlSessionChip` for one of them alone. Each says how it is doing, how many subagents run for it, and how full its context is. With more sessions than have room they scroll, but the open one always stays in view, and a yellow hand at the edge says that somebody waits further on. In the upper edge stands the name of the project, and in the lower one what the open session runs on, yellow when its budget runs low.
+- **What stands on a `NockerlNavLine` are projects now,** because the sessions of a project have a pill of their own. So `projects` takes the place of `project`, `sessions` and `others`, and `onNew` is gone. A project in which nothing goes on is gray, and one can have a `picture` in place of its letters. With the names, its organization stands below each one, and at the end of its row how many `subagents` run there and how much there is to read. A plus below the last project opens the list of all of them. `NockerlNavMark.NEW`, `says` and `time` are gone. The line is still an early version.
+- **A finger can go along a `NockerlNavLine`,** and the tip of its peak comes out by itself. So a thumb stays at the edge, and does not have to pull. The sign at the finger gets larger, and its neighbors a little, also under a mouse. Across the top, the name stands in the peak and is as large as it has room there, so a long one no longer sticks out.
+- **What is done is gray,** as on the web: "Sent" below a message, a tool or a subagent that is done, and the check of a finished step in a plan.
+- **The tile of a tool and of a subagent is gray,** also in the list above the message box. So `NockerlToolFamily` changes nothing any more. It is marked as outdated and goes with 3.0, and an app can leave it out. What an agent thinks stays purple.
+- **The number at a sign of a `NockerlNavLine` is only a number,** in cyan. It had a yellow ground.
+- **"Show all" unfolds the rest, and "Show less" folds it up again:** in a `NockerlCodeBlock`, a `NockerlDiff`, a `NockerlKeyValue` and the card of a subagent. Until now it was suddenly there. The button stays below the finger while it closes.
+- **The words in a `NockerlBadge` end with dots when there is too little room for them.** They were cut off in the middle of a letter.
 - **The edge of a `NockerlTextField` that is off is weaker than the one of a field that is on.** It was nearly five times as strong. A `NockerlCombobox` and a `NockerlSearchField` had the same edge.
+
+### Swift
+
+- **What went well is still green here:** a `NockerlBanner`, a `NockerlToast`, a `NockerlBadge`, a `NockerlStatusDot` and a `NockerlProgressBar` with `success`, a tip in a `NockerlCallout`, a number in a `NockerlStatCard` that got better, and an option of a `NockerlSelect`.
 
 ## 2.8.0
 

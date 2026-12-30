@@ -1,5 +1,5 @@
 ---
-title: Faceted background
+title: Ground
 description: The flat triangles behind everything, in nearly the same gray, with a slow wave of light.
 ---
 
@@ -106,6 +106,10 @@ numbers, and none of them can be set, so it looks the same everywhere:
 | How long one wave takes | 18 seconds |
 | The line between two triangles | 5 % of `--color-canvas-edge` |
 
+It is painted ten times a second on the web and on Android, and twenty times on a Mac. The wave is so slow that no triangle changes by even
+half of one of the 255 steps of a color in that time, so nobody would see more of it with more pictures. That matters, because it lies
+behind a page that stays open all day.
+
 Its gray is `--color-surface-facet-base`. The triangles always lie in the same place, so nothing jumps when somebody opens a page again.
 
 ## For somebody who wants less motion
@@ -121,8 +125,8 @@ Then it stands still, without anything from the app. It also hears it when someb
 | Nothing | `true` | It stands still |
 | Less motion | left out, `false` or `true` | It stands still |
 
-While it stands still, it is still drawn again when the theme changes, when it gets another size, and when it comes into view for the first
-time. A server knows nothing about the setting, so it sends the moving one, and the browser stops it at once.
+Also while it stands still, it is drawn again at once when the theme changes, when it gets another size, and when it comes into view for the
+first time. A server knows nothing about the setting, so it sends the moving one, and the browser stops it at once.
 
 <DocCallout tone="note" title="The other platforms do the same">
 **Swift** reads `@Environment(\.accessibilityReduceMotion)`, and **Compose** reads the animation

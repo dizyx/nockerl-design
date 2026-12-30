@@ -55,6 +55,7 @@ import com.dizyx.nockerl.design.tokens.NockerlSize
  * @param stopping somebody has tapped on "Stop", and the answer is not there yet.
  * @param question something that somebody has to answer. The box opens by itself for it.
  * @param notice something short to know, like that there is no connection. It takes the place of [running] on the line.
+ *   With a [NockerlNotice.fullText], a tap on it opens the box.
  * @param action what the round button does, when that is neither the microphone nor "Send".
  * @param keyboardSends whether the key of the keyboard says "Send" and does that. As long as there is nothing to send, it
  *   does nothing. Without it, that key begins a new line.
@@ -207,7 +208,7 @@ private fun ChatInput(
     // The message row always stands at the same place in here. So the field keeps its text, the focus and the keyboard
     // when something comes above it.
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-        Column(modifier = Modifier.atMostWide(NockerlSize.chatBubbleMax).fillMaxWidth()) {
+        Column(modifier = Modifier.atMostWide(NockerlSize.chatColumnMax).fillMaxWidth()) {
             if (attachments.isNotEmpty()) {
                 NockerlAttachmentPopover(
                     attachments = attachments,

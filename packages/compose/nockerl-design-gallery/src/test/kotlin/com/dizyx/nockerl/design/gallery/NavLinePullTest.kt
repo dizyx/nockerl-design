@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
-/** A finger that pulls the line around an app: "Main" stands at 132, "Builder 2" at 276, and "Weather" at 386. */
+/** A finger that pulls the line around an app: "Greenhouse" stands at 84, "Seeds" at 276, and "Compost" at 324. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -58,19 +58,19 @@ class NavLinePullTest {
     @Test
     fun `where the finger lets go, that page opens`() =
         show { colors ->
-            pull((44 to 300), (300 to 300), (330 to 280), (330 to 390))
+            pull((44 to 300), (300 to 300), (330 to 280), (330 to 328))
             assertEquals(emptyList<String>(), garden.tapped)
             finger { up() }
-            assertEquals(listOf("weather"), garden.tapped)
+            assertEquals(listOf("compost"), garden.tapped)
             repeat(60) { frame() }
-            assertEquals("the line is back, with its peak at that page", Offset(71f, 386f), tip(colors), 2f)
+            assertEquals("the line is back, with its peak at that page", Offset(71f, 324f), tip(colors), 2f)
         }
 
     @Test
     fun `each new sign can be felt once`() =
         show {
             pull((44 to 276), *Array(20) { (300 to 276f - 5 * it) })
-            assertEquals("Builder 2, Builder 1, PM", List(3) { HapticFeedbackType.SegmentFrequentTick }, felt)
+            assertEquals("Seeds, Pond, Weather", List(3) { HapticFeedbackType.SegmentFrequentTick }, felt)
         }
 
     @Test
@@ -86,21 +86,90 @@ class NavLinePullTest {
                 finger(end)
                 repeat(60) { frame() }
                 assertEquals(emptyList<String>(), garden.tapped)
-                assertEquals(Offset(71f, 132f), tip(colors), 2f)
+                assertEquals(Offset(71f, 84f), tip(colors), 2f)
             }
         }
 
     @Test
-    fun `a tap stays a tap, and a finger along the line pulls nothing`() =
+    fun `a tap stays a tap, also when the finger is not quite still`() =
         show { colors ->
             finger { down(Offset(44f, 276f)) }
             finger { moveTo(Offset(49f, 279f)).also { up() } }
-            assertEquals(listOf("builder2"), garden.tapped)
-            pull((44 to 276), (46 to 500), (48 to 700))
-            finger { up() }
-            assertEquals(listOf("builder2"), garden.tapped)
+            assertEquals(listOf("seeds"), garden.tapped)
             repeat(60) { frame() }
             assertEquals(Offset(71f, 276f), tip(colors), 2f)
+        }
+
+    @Test
+    fun `when a finger goes along the line, the tip comes out by itself`() =
+        show { colors ->
+            finger { down(Offset(44f, 84f)) }
+            finger { moveTo(Offset(46f, 110f)) }
+            val ways = List(40) { frame().tip(colors).x }
+            assertTrue(
+                "it never jumps: $ways",
+                (listOf(71f) + ways).zipWithNext { one, next -> next - one }.all {
+                    it <
+                        60
+                },
+            )
+            assertEquals(Offset(364f, 110f), tip(colors), 2f)
+            finger { moveTo(Offset(50f, 328f)) }
+            assertEquals("and the finger stays on the strip", Offset(364f, 328f), tip(colors), 2f)
+            finger { up() }
+            assertEquals(listOf("compost"), garden.tapped)
+            repeat(60) { frame() }
+            assertEquals(Offset(71f, 324f), tip(colors), 2f)
+        }
+
+    @Test
+    fun `at the open one, and at nothing, such a finger leaves everything as it was`() =
+        show { colors ->
+            for (end in listOf(88, 600)) {
+                pull((44 to 276), (46 to 240), (48 to end))
+                finger { up() }
+                repeat(60) { frame() }
+                assertEquals(emptyList<String>(), garden.tapped)
+                assertEquals("$end", Offset(71f, 84f), tip(colors), 2f)
+            }
+        }
+
+    @Test
+    fun `a finger that goes farther than the tip pulls it from then on`() =
+        show { colors ->
+            pull((44 to 276), (46 to 240), (400 to 240))
+            assertEquals(Offset(400f, 240f), tip(colors), 2f)
+            finger { moveTo(Offset(200f, 240f)) }
+            assertEquals("also when it comes closer again", Offset(200f, 240f), tip(colors), 2f)
+        }
+
+    @Test
+    fun `a second finger changes nothing`() =
+        show { colors ->
+            val files = sign("Files").fetchSemanticsNode().place.center
+            pull((44 to 276), (330 to 276))
+            finger { down(1, files) }
+            finger { up(1) }
+            finger { down(1, files) }
+            finger { moveTo(1, files.copy(x = 300f)) }
+            assertEquals(Offset(330f, 276f), tip(colors), 2f)
+            finger { up(1) }
+            assertEquals(emptyList<String>(), garden.tapped)
+            finger { up() }
+            assertEquals(listOf("seeds"), garden.tapped)
+        }
+
+    @Test
+    fun `the sign at the finger gets larger, and its neighbors a little`() =
+        show {
+            fun sizes() = listOf("Greenhouse", "Watering", "Weather", "Pond", "Seeds").map(::wide)
+            val rest = sizes()
+            pull((44 to 180), (330 to 180))
+            val now = sizes().zip(rest) { one, before -> one / before }
+            for ((goal, one) in listOf(1f, 1.075f, 1.3f, 1.075f, 1f) zip now) assertEquals("$now", goal, one, 0.01f)
+            finger { cancel() }
+            repeat(60) { frame() }
+            assertEquals(rest, sizes())
         }
 
     @Test
@@ -108,13 +177,12 @@ class NavLinePullTest {
         show {
             val before = signs()
             pull((44 to 276), (330 to 276))
-            garden.sessions = Garden.stops("Main", "Review", "PM", "Builder 1", "Builder 2")
-            garden.others = emptyList()
+            garden.projects = Garden.stops("Greenhouse", "Roof", "Watering", "Weather", "Pond")
             repeat(10) { frame() }
             assertEquals(before, signs())
             finger { cancel() }
             repeat(60) { frame() }
-            assertEquals(listOf("Main", "Review", "PM", "Builder 1", "Builder 2", "Inbox", "Files"), names())
+            assertEquals(listOf("Greenhouse", "Roof", "Watering", "Weather", "Pond", "Inbox", "Files"), names())
         }
 
     @Test
@@ -123,7 +191,7 @@ class NavLinePullTest {
             pull((44 to 276), (330 to 276))
             garden.size = 411 to 860
             repeat(2) { frame() }
-            val open = signs().getValue("Main, Greenhouse").x
+            val open = signs().getValue("Greenhouse").x
             assertEquals(Offset(open, 81f), tip(colors, isSide = false), 2f)
             finger { moveTo(Offset(300f, 300f)) }
             finger { up() }
@@ -136,9 +204,9 @@ class NavLinePullTest {
         show { colors ->
             pull((44 to 276), (330 to 276))
             finger { up() }
-            assertEquals(listOf("builder2"), garden.tapped)
+            assertEquals(listOf("seeds"), garden.tapped)
             repeat(120) { frame() }
-            assertEquals(Offset(71f, 132f), tip(colors), 2f)
+            assertEquals(Offset(71f, 84f), tip(colors), 2f)
         }
     }
 
@@ -180,11 +248,51 @@ class NavLinePullTest {
     }
 
     @Test
+    fun `across the top, a thumb stays on the strip, and the name is below it`() {
+        garden.size = 411 to 860
+        for (direction in LayoutDirection.entries) {
+            garden.open = "greenhouse"
+            garden.tapped.clear()
+            show(direction) { colors ->
+                val weather = signs().getValue("Weather").x
+
+                fun letters() =
+                    screenshot().run {
+                        val beside = (weather.toInt() - 50..weather.toInt() + 50)
+                        (84..110).sumOf { y -> beside.count { x -> isLike(getPixel(x, y), colors.accentPrimary) } }
+                    }
+                pull((80 to 27), (weather to 30))
+                assertEquals("$direction", Offset(weather, 212f), tip(colors, isSide = false), 2f)
+                assertTrue("$direction: it stands in the peak", letters() > 200)
+                finger { up() }
+                assertTrue("$direction: it goes back together with the line", letters() > 200)
+                assertEquals(listOf("weather"), garden.tapped)
+                repeat(60) { frame() }
+                assertEquals("$direction", 0, letters())
+            }
+        }
+    }
+
+    @Test
+    fun `nobody lets go of a name that is still too small to read`() {
+        garden.size = 411 to 860
+        show {
+            val weather = signs().getValue("Weather").x
+            for ((down, goal) in listOf(108 to emptyList(), 111 to listOf("weather"))) {
+                pull((weather to 27), (weather to down))
+                finger { up() }
+                repeat(60) { frame() }
+                assertEquals("$down", goal, garden.tapped)
+            }
+        }
+    }
+
+    @Test
     fun `from right to left, one pulls it to the left`() =
         show(LayoutDirection.Rtl) {
             pull((852f - 44f to 276), (852f - 200f to 276), (852f - 330f to 276))
             finger { up() }
-            assertEquals(listOf("builder2"), garden.tapped)
+            assertEquals(listOf("seeds"), garden.tapped)
         }
 
     private fun show(

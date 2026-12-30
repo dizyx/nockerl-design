@@ -12,11 +12,17 @@ import { CHAT } from './scenes-chat';
 import { CONSOLE } from './scenes-console';
 import { DIFFS } from './scenes-diff';
 import { FIELDS } from './scenes-fields';
+import { FILES as FILE_SCENES } from './scenes-files';
+import { INBOX } from './scenes-inbox';
 import { LISTS } from './scenes-lists';
+import { NAV_LINE_SCENES } from './scenes-navline';
 import { NOTHING } from './scenes-nothing';
 import { PHOTOS } from './scenes-photos';
+import { PROJECT_SCENES } from './scenes-project';
+import { SESSION_SCENES } from './scenes-sessions';
 import { SIGNS } from './scenes-signs';
 import { SUBAGENTS } from './scenes-subagents';
+import { TASKS } from './scenes-tasks';
 import { TOOLS } from './scenes-tools';
 import { UNSEEN } from './scenes-unseen';
 import {
@@ -28,12 +34,14 @@ import {
   NockerlLanguageBadge,
   NockerlLockup,
   NockerlLogo,
+  NockerlPagination,
   NockerlProductMark,
   NockerlSegmentedControl,
   NockerlSurface,
   NockerlTabs,
 } from '../packages/react/src/index';
 
+const nothing = (): void => {};
 const Column = ({ children }: { children: ReactNode }) => <div className="column">{children}</div>;
 const Row = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => (
   <div className="row" {...(style && { style })}>
@@ -115,6 +123,20 @@ const label: Scene = {
         <NockerlLanguageBadge language="kotlin" />
         <NockerlLanguageBadge language="typescript" />
       </Row>
+    </Column>
+  ),
+};
+
+/** The open page has the outline of whatever is chosen. */
+const pagination: Scene = {
+  name: 'pagination',
+  widths: [560],
+  show: () => (
+    <Column>
+      <NockerlPagination page={2} pageCount={5} onChange={nothing} />
+      <NockerlPagination page={6} pageCount={24} onChange={nothing} />
+      <NockerlPagination page={3} pageCount={12} onChange={nothing} variant="compact" />
+      <NockerlPagination page={1} pageCount={12} onChange={nothing} variant="prev-next" />
     </Column>
   ),
 };
@@ -221,4 +243,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...NOTHING, ...ABOVE, ...CONSOLE, ...CHAT, ...PHOTOS, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];
+export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...INBOX, ...TASKS, ...NOTHING, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...NAV_LINE_SCENES, ...PROJECT_SCENES, ...CHAT, ...PHOTOS, ...FILE_SCENES, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN];

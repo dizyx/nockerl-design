@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, Ref } from 'react';
+import type { AnchorHTMLAttributes, MouseEvent, Ref } from 'react';
 
 type Link = AnchorHTMLAttributes<HTMLAnchorElement>;
 
@@ -10,3 +10,6 @@ export const asLink = (props: { ref: unknown } & Record<string, unknown>): Link 
 
 /** A button resets all of this by itself, and a link takes it over from the text around it. */
 export const LINK_AS_BUTTON = 'text-decoration: none; text-transform: none; text-align: center; text-indent: 0; text-shadow: none; word-spacing: normal; font-style: normal;';
+
+/** A click that means "open it here". With a key held down, or with another button, the browser opens a link in a tab of its own. */
+export const isPlainClick = (event: MouseEvent): boolean => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;

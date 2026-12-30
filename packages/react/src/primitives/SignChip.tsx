@@ -9,12 +9,15 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { softInk } from '../softInk.js';
 import { NockerlIcon } from './Icon.js';
+import { RunningSign } from './Spinner.js';
 
 export interface SignChipProps {
   /** The color of the wash. Its words have half of it, so that they can be read. */
   tone: string;
   sign?: ReactNode;
   word?: string | undefined;
+  /** The sign says it, too. So on a narrow card the word leaves its room to the other ones. */
+  wordCanGo?: boolean | undefined;
   /** Ready to read: "6s". */
   time?: string | undefined;
 }
@@ -25,23 +28,24 @@ export const SIGN_CHIP_STYLES = `
   font: var(--font-weight-label) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
 .nk-sign svg { flex: 0 0 auto; display: block; width: 13px; aspect-ratio: 1; }
 .nk-sign__time { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); white-space: nowrap; }
-.nk-sign__dot { flex: 0 0 auto; width: 7px; aspect-ratio: 1; border-radius: var(--radius-pill); background: var(--nk-sign-tone);
-  animation: nk-sign-pulse var(--motion-duration-pulse) ease-in-out infinite alternate; }
-@keyframes nk-sign-pulse { from { opacity: 1; } to { opacity: .3; } }
-@media (prefers-reduced-motion: reduce) { .nk-sign__dot { animation: none; } }
 `;
 
 /** The signs, all from the same set of drawings. Lucide: circle-alert, triangle-alert, zap, corner-down-right, clock, square, hand, scissors, brain, cog, bot, git-branch, cpu, ban. */
 export const SIGNS = {
-  dot: <span className="nk-sign__dot" />,
+  /** Something runs. */
+  ring: <RunningSign />,
+  /** It is done. */
   check: <NockerlIcon name="check" />,
+  /** It has failed. */
   x: <NockerlIcon name="x" />,
+  /** Something to read, because it did not go as somebody wanted. */
   alert: (
     <NockerlIcon>
       <circle cx="12" cy="12" r="10" />
       <path d="M12 8v4M12 16h.01" />
     </NockerlIcon>
   ),
+  /** Careful. */
   risk: <NockerlIcon path="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01" />,
   flash: <NockerlIcon path="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />,
   turn: <NockerlIcon path="m15 10 5 5-5 5M4 4v7a4 4 0 0 0 4 4h12" />,
@@ -51,11 +55,19 @@ export const SIGNS = {
       <path d="M12 6v6l4 2" />
     </NockerlIcon>
   ),
+  /** Somebody has stopped it. The square is empty. */
   square: (
     <NockerlIcon>
       <rect x="3" y="3" width="18" height="18" rx="2" />
     </NockerlIcon>
   ),
+  /** To press: this one is full, and stops something. */
+  stop: (
+    <NockerlIcon>
+      <rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" />
+    </NockerlIcon>
+  ),
+  /** It waits for somebody. */
   hand: (
     <NockerlIcon path="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
   ),
@@ -104,11 +116,11 @@ export const SIGNS = {
   ),
 };
 
-export function SignChip({ tone, sign, word, time }: SignChipProps) {
+export function SignChip({ tone, sign, word, wordCanGo = false, time }: SignChipProps) {
   return (
     <span className="nk-sign" style={{ '--nk-sign-tone': tone } as CSSProperties}>
       {sign}
-      {word && <span>{word}</span>}
+      {word && <span className={wordCanGo ? 'nk-sign__can-go' : undefined}>{word}</span>}
       {time && <span className="nk-sign__time">{time}</span>}
       <ComponentStyles name="sign-chip" css={SIGN_CHIP_STYLES} />
     </span>

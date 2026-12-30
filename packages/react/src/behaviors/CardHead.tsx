@@ -12,11 +12,11 @@
  * says what.
  */
 import { useLayoutEffect, useRef } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
-import { cutOff, firstLine, goesOn } from '../oneLine.js';
+import { cutOff, cutsTheFirst, firstLine, goesOn } from '../oneLine.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { CardLabel } from '../primitives/CardLabel.js';
 import { NockerlIcon } from '../primitives/Icon.js';
@@ -31,6 +31,8 @@ export interface CardSecondLine {
   mono?: boolean | undefined;
   /** Behind the text, in the letters for code. */
   code?: string | undefined;
+  /** What the button copies that stands beside the whole of it. Without this it copies the address of a link, or the words. */
+  copyText?: string | undefined;
 }
 
 /** A label is gray. With `accent` it is cyan, for something that somebody should notice. */
@@ -44,11 +46,12 @@ export interface CardCut {
   labels: string[];
   secondLine: boolean;
 }
+/** Below this width of the card itself, a word at the right that its sign says already leaves its room to the words at the left. */
+const NARROW = 480;
 export const NOTHING_CUT: CardCut = { name: false, line: false, labels: [], secondLine: false };
 
 export interface CardHeadProps {
-  /** The color of the tile. */
-  color: string;
+  /** The sign in the tile. */
   icon: ReactNode;
   name: string;
   /** Behind the name, in gray. */
@@ -75,7 +78,7 @@ export const CARD_HEAD_STYLES = `
 .nk-head__all { all: unset; position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; border-radius: var(--radius-control); transition: background-color var(--motion-duration-fast); }
 .nk-head__all:hover { background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
 .nk-head__all:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
-.nk-head__tile { flex: 0 0 auto; display: grid; place-items: center; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-pill); background: var(--nk-head-tile); color: var(--color-core-black);
+.nk-head__tile { flex: 0 0 auto; display: grid; place-items: center; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-pill); background: var(--color-card-surface3); color: var(--color-on-card);
   box-shadow: ${dropShadow('level1')}, inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-core-white) 28%, transparent); }
 .nk-head__tile svg { display: block; width: var(--icon-sm); height: var(--icon-sm); }
 
@@ -87,11 +90,17 @@ export const CARD_HEAD_STYLES = `
 .nk-head__name--words { font: var(--font-weight-regular) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
 .nk-head .nk-head__name--words { white-space: normal; overflow-wrap: anywhere; }
 .nk-head__line { color: var(--color-on-card-muted); }
+/* The three dots have the color of the box that cuts. So the box has the one of the line, as long as the name has room. */
+.nk-head__name--line:not([data-cut]) { color: var(--color-on-card-muted); }
+.nk-head__name--line > .nk-head__first { color: var(--color-on-card); }
 /* Small letters in the line of larger ones: without a height of their own they would stretch it. */
 .nk-head__name--words .nk-head__line { font-size: var(--font-size-12); font-weight: var(--font-weight-light); line-height: 1; }
 /* It is as wide as its words, so that the row notices when their letters load late. */
 .nk-head__below { flex: 1 0 100%; min-width: 0; display: flex; }
 .nk-head__second { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
+/* A link has another color than the gray words, and so have the three dots in it. */
+.nk-head__second:has(> .nk-head__link) { color: var(--color-on-card); }
+.nk-head__second:has(> .nk-head__link:hover) { color: var(--color-accent-primary); }
 .nk-head__second--mono { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); }
 /* It lies above the button. */
 .nk-head__link { position: relative; z-index: 1; color: var(--color-on-card); text-decoration: underline var(--space-px) var(--color-accent-primary); text-underline-offset: calc(var(--space-0-5) + var(--space-px)); }
@@ -100,6 +109,7 @@ export const CARD_HEAD_STYLES = `
 
 /* The room of the arrow stays when there is none, so that what is at the right stands in one column in every card. */
 .nk-head__end { flex: 0 0 auto; max-width: 100%; margin-left: auto; display: flex; align-items: center; gap: var(--nk-head-gap); }
+.nk-head[data-narrow] .nk-sign__can-go { display: none; }
 .nk-head__arrow { flex: 0 0 auto; width: var(--icon-md); height: var(--icon-md); color: var(--color-on-card-muted); }
 .nk-head__arrow svg { display: block; width: 100%; height: 100%; transition: transform var(--motion-duration-base); }
 .nk-head--open .nk-head__arrow svg { transform: rotate(180deg); }
@@ -133,7 +143,7 @@ export const SecondWords = ({ text, href, code }: CardSecondLine) =>
     </>
   );
 
-export function CardHead({ color, icon, name, line, letters = 'code', labels = [], secondLine, end, actions, said, open, onToggle, onCut }: CardHeadProps) {
+export function CardHead({ icon, name, line, letters = 'code', labels = [], secondLine, end, actions, said, open, onToggle, onCut }: CardHeadProps) {
   const words = useRef<HTMLSpanElement>(null);
   const known = useRef(JSON.stringify(NOTHING_CUT));
   const texts = JSON.stringify([name, line, labels, secondLine]);
@@ -142,17 +152,18 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
     const name = words.current!.firstElementChild!;
     const labels = [...words.current!.querySelectorAll('.nk-label')];
     const second = words.current!.querySelector('.nk-head__second');
-    // The name ends before the space in front of the line.
-    const until = name.querySelector('.nk-head__line')?.previousSibling;
+    const head = words.current!.closest<HTMLElement>('.nk-head')!;
     const look = (): void => {
-      const noRoom = cutOff(name);
+      // This comes first, because it makes room. It is no container query: a card in one would no longer be as wide as its words where nobody gives it a width.
+      head.toggleAttribute('data-narrow', head.parentElement!.offsetWidth < NARROW);
       const cut: CardCut = {
-        // The three dots take the place of the last letters.
-        name: noRoom && cutOff(name, { dots: parseFloat(getComputedStyle(name).fontSize), until }),
-        line: noRoom || lineGoesOn,
+        name: cutsTheFirst(name, name.firstElementChild),
+        line: cutOff(name) || lineGoesOn,
         labels: labels.filter((one) => cutOff(one)).map((one) => one.textContent!),
         secondLine: second !== null && (cutOff(second) || secondGoesOn),
       };
+      // At once, and not when React draws the next time, or the dots would have the wrong color until then.
+      name.toggleAttribute('data-cut', cut.name);
       const next = JSON.stringify(cut);
       if (next !== known.current) onCut?.(cut);
       known.current = next;
@@ -160,21 +171,21 @@ export function CardHead({ color, icon, name, line, letters = 'code', labels = [
     look();
     // Other words, and other widths: the window changes them, and so does what stands at the right.
     const sizes = new ResizeObserver(look);
-    for (const one of [name, ...labels, second]) if (one) sizes.observe(one);
+    for (const one of [head, name, ...labels, second]) if (one) sizes.observe(one);
     return () => sizes.disconnect();
   }, [texts, lineGoesOn, secondGoesOn, onCut]);
 
   const arrow = <span className="nk-head__arrow">{onToggle && <NockerlIcon name="chevronDown" />}</span>;
   return (
-    <div className={['nk-head', open ? 'nk-head--open' : '', letters === 'words' ? 'nk-head--words' : ''].filter(Boolean).join(' ')} style={{ '--nk-head-tile': color } as CSSProperties}>
+    <div className={['nk-head', open ? 'nk-head--open' : '', letters === 'words' ? 'nk-head--words' : ''].filter(Boolean).join(' ')}>
       {onToggle ? <button type="button" className="nk-head__all" aria-expanded={open} aria-label={unseenSaid(said)} onClick={onToggle} /> : <span className="nk-head__said">{unseenSaid(said)}</span>}
       <span className="nk-head__rest">
         <span className="nk-head__tile" aria-hidden="true">
           {icon}
         </span>
         <span ref={words} className="nk-head__words">
-          <span className={letters === 'words' ? 'nk-head__name nk-head__name--words' : 'nk-head__name'} aria-hidden="true">
-            {unseen(name)}
+          <span className={['nk-head__name', letters === 'words' ? 'nk-head__name--words' : line && 'nk-head__name--line'].filter(Boolean).join(' ')} aria-hidden="true">
+            <span className="nk-head__first">{unseen(name)}</span>
             {line && ' '}
             {line && (
               <span className="nk-head__line">

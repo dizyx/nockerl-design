@@ -29,7 +29,7 @@ internal class NavSignState(
     val ring = Moving(0.0)
 
     /** How much of the line is free before and behind its middle. The ring needs a little more than letters. */
-    val free: Double get() = part.at * (sign.kind.free + ring.at * (NAV_AROUND_RING - sign.kind.free))
+    val free: Double get() = part.at * (sign.free + ring.at * (NAV_AROUND_RING - sign.free))
 
     fun step(
         goal: Double?,

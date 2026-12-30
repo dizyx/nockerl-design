@@ -1,26 +1,28 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /**
- * **What an agent thinks before it answers:** a quiet purple card in a reply. The answer comes first, so the card is
- * closed, and whoever wants to know why can open it.
+ * **What an agent thinks before it answers:** a quiet card in a reply. The answer comes first, so the card is closed, and
+ * whoever wants to know why can open it.
  *
  * The [text] may still be growing. An open card grows with it, and a closed one stays closed. Without a text there is
  * nothing to open, and no arrow.
  *
- * Only thinking is purple. So nobody takes it for a subagent, which is orange, or for something that waits for an
- * answer, which is amber.
+ * It is as gray as the card of a tool. A brain and the title say what it is, so nobody takes it for the answer.
  *
  * In a [NockerlMessage] it is as wide as the message, and alone `NockerlSize.chatToolCardMax` at most.
  *
@@ -31,6 +33,8 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  * @param expanded whether the card is open, when the app keeps track of it.
  * @param defaultExpanded whether the card is open in the beginning.
  * @param onExpandedChange called when somebody opens or closes the card.
+ * @param onCopy shows a button at the top end in the open card, and is called after a tap on it. Write to the clipboard
+ *   there.
  */
 @Composable
 fun NockerlThinking(
@@ -41,6 +45,7 @@ fun NockerlThinking(
     expanded: Boolean? = null,
     defaultExpanded: Boolean = false,
     onExpandedChange: ((Boolean) -> Unit)? = null,
+    onCopy: (() -> Unit)? = null,
 ) = ThinkingCard(
     label = label,
     modifier = modifier,
@@ -50,6 +55,7 @@ fun NockerlThinking(
     expanded = expanded,
     defaultExpanded = defaultExpanded,
     onExpandedChange = onExpandedChange,
+    onCopy = onCopy,
 )
 
 /** The call until 2.5.0. It works until 3.0. A screen reader says "Expanded" or "Collapsed" now. */
@@ -98,14 +104,11 @@ private fun ThinkingCard(
     expanded: Boolean?,
     defaultExpanded: Boolean = false,
     onExpandedChange: ((Boolean) -> Unit)?,
+    onCopy: (() -> Unit)? = null,
 ) {
     val colors = LocalNockerlColors.current
     CardFrame(
-        look =
-            CardLook(
-                ground = colors.thinking.copy(alpha = WASH).compositeOver(colors.cardAlt),
-                edge = colors.thinking.copy(alpha = EDGE_WASH).compositeOver(colors.cardHairline),
-            ),
+        look = CardLook(ground = colors.cardAlt, edge = colors.cardHairline),
         canOpen = { !text.isNullOrBlank() },
         expanded = expanded,
         defaultExpanded = defaultExpanded,
@@ -115,7 +118,7 @@ private fun ThinkingCard(
             val said = listOfNotNull(label, detail).joinToString()
             CardHead(
                 behind = { CardButton(said, isNews = false, isOpen, canOpen = hasArrow, onToggle) },
-                tile = { CardTile(colors.thinking, BrainSign) },
+                tile = { CardTile(BrainSign) },
                 title = { Title(label, detail) },
                 second = {},
                 end = { CardEnd(isOpen, canOpen = { hasArrow }) {} },
@@ -123,7 +126,16 @@ private fun ThinkingCard(
         },
     ) {
         // Most of it stays as it is while the text is growing, and only the last part has to be laid out again.
-        Column { for (part in partsOf(text.orEmpty().trim())) Text(part) }
+        Column {
+            partsOf(text.orEmpty().trim()).forEachIndexed { index, part ->
+                if (index == 0 && onCopy != null) {
+                    val words = remember(part) { AnnotatedString(part) }
+                    WordsAround(words, LocalTextStyle.current, LocalContentColor.current) { CopyCorner(label, onCopy) }
+                } else {
+                    Text(part)
+                }
+            }
+        }
     }
 }
 
@@ -160,6 +172,3 @@ private fun Title(
         style = type.bodyMedium.withFullLines(),
     )
 }
-
-private const val WASH = 0.08f
-private const val EDGE_WASH = 0.22f

@@ -49,7 +49,7 @@ const SITES: Array<{ file: string; re: RegExp; label: string }> = [
   // ── installation.mdx: the "currently X" line, the version-line line, the two Maven
   //    hard-pins (a consumer copying these gets exact-version artifacts), and the Swift pin ──
   { file: 'site/src/content/docs/getting-started/installation.mdx', re: /(currently `)[0-9]+\.[0-9]+\.[0-9]+(`)/, label: 'installation "currently"' },
-  { file: 'site/src/content/docs/getting-started/installation.mdx', re: /(at the same `)[0-9]+\.[0-9]+\.[0-9]+(` version line)/, label: 'installation version-line' },
+  { file: 'site/src/content/docs/getting-started/installation.mdx', re: /(at the same `)[0-9]+\.[0-9]+\.[0-9]+(` version)/, label: 'installation version-line' },
   { file: 'site/src/content/docs/getting-started/installation.mdx', re: /(design-tokens:)[0-9]+\.[0-9]+\.[0-9]+()/, label: 'installation Maven tokens pin' },
   { file: 'site/src/content/docs/getting-started/installation.mdx', re: /(design-components:)[0-9]+\.[0-9]+\.[0-9]+()/, label: 'installation Maven components pin' },
   { file: 'site/src/content/docs/getting-started/installation.mdx', re: /(\.package\(url: "https:\/\/github\.com\/dizyx\/nockerl-design\.git", from: ")[0-9]+\.[0-9]+\.[0-9]+("\))/, label: 'installation Swift pin' },

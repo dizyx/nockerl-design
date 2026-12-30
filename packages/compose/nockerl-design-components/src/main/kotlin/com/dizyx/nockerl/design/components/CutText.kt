@@ -16,12 +16,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 /**
@@ -39,6 +43,8 @@ import kotlin.math.roundToInt
  *   when it is open.
  * @param whole all of it as the app shows it, for example with lists and code. It stands there instead of the text as
  *   soon as nothing is cut off.
+ * @param corner what stands in its top corner, like the button that copies. A short text goes around it. A long one is
+ *   narrower, so that no word moves when it opens.
  */
 @Composable
 internal fun CutText(
@@ -52,30 +58,34 @@ internal fun CutText(
     moreOf: ((Int) -> String)? = null,
     isQuiet: Boolean = false,
     whole: (@Composable () -> Unit)? = null,
+    corner: (@Composable () -> Unit)? = null,
 ) {
     val most = lines.coerceAtLeast(1)
-    val all: @Composable () -> Unit = {
-        if (whole == null) Words(text, Int.MAX_VALUE, style, color) else Column { whole() }
+    val all: @Composable (Modifier) -> Unit = {
+        if (whole == null) Words(text, Int.MAX_VALUE, style, color, it) else Column(it) { whole() }
     }
     val hasFewLetters = text.length / SHORT < most
     if (hasFewLetters && (moreOf == null || text.count { it == '\n' } < most)) {
-        Box(modifier) { all() }
+        Box(modifier) { if (corner == null) all(Modifier) else WordsAround(text, style, color, corner) }
         return
     }
     var isOpen by rememberSaveable { mutableStateOf(false) }
     val place = rememberKeepsItsPlace()
+    val unfolding = rememberUnfolding(isOpen, place)
+    val isThere = isOpen || unfolding.isSeen
     // A very long text is not laid out as long as only its beginning can be seen.
     val start = remember(text, most) { if (text.length / LONG < most) text else text.subSequence(0, most * LONG) }
     val isPart = start.length < text.length
     val isCounted = moreOf != null && !isPart
     val count = remember { mutableIntStateOf(0) }
+    val beside = if (corner == null) 0.dp else besideCorner()
+    val line = style.lineInDp()
     val layout =
-        remember(isOpen, isPart, isQuiet, isCounted, most) {
-            CutLayout(isOpen, isPart, isQuiet, if (isCounted) most else null, count)
+        remember(isThere, isPart, isQuiet, isCounted, most, unfolding, beside, line) {
+            CutLayout(isThere, isPart, isQuiet, if (isCounted) most else null, count, unfolding, beside, line)
         }
-    val keyboard = rememberComesAlong(isOpen)
+    val keyboard = rememberComesAlong(isThere)
     val toggle = {
-        if (isOpen) place.willCloseAbove(layout.hidden) else place.willChange()
         // Only then the button is another one than before.
         keyboard.comes = isQuiet
         isOpen = !isOpen
@@ -85,23 +95,34 @@ internal fun CutText(
             listOf(
                 // Only one of the two is shown. The other one is there to say how high it would be. For a closed text
                 // that is one line more, because this tells whether there is anything else.
-                { if (isOpen) Unseen { Words(start, most, style, color, it) } else Words(start, most, style, color) },
+                { if (isThere) Unseen { Words(start, most, style, color, it) } else Words(start, most, style, color) },
                 {
                     val unseen = if (isCounted) Int.MAX_VALUE else most + 1
-                    if (isOpen) all() else Unseen { Words(start, unseen, style, color, it) }
+                    if (isThere) all(unfolding.clip()) else Unseen { Words(start, unseen, style, color, it) }
                 },
                 {
                     val here = Modifier.focusRequester(keyboard.here)
                     val opens = moreOf?.takeIf { count.intValue > most }?.invoke(count.intValue) ?: more
-                    if (isQuiet && !isOpen) {
+                    if (isQuiet && !isThere) {
                         WordsButton(remember(start) { start.said() }, isOpen = false, here, does = opens, toggle)
                     } else {
-                        val words = if (isOpen) "Show less" else opens
-                        MoreButton(words, "$words: $about", isOpen, here, toggle)
+                        // Below a quiet text it is only there to close it, and goes away together with the rest.
+                        val words = if (isOpen || isQuiet) "Show less" else opens
+                        val seen = if (isQuiet) Modifier.graphicsLayer { alpha = unfolding.part } else Modifier
+                        Box(seen) { MoreButton(words, "$words: $about", isOpen, here, onClick = toggle) }
                     }
                 },
                 // This may have room for all of it without a tap. A longer text has not, also on the largest screen.
-                { if (!isOpen && whole != null && text.length / WIDE < most) all() },
+                {
+                    if (!isThere && text.length / WIDE < most) {
+                        if (corner != null) {
+                            WordsAround(text, style, color)
+                        } else if (whole != null) {
+                            all(Modifier)
+                        }
+                    }
+                },
+                { corner?.invoke() },
             ),
         modifier = modifier.then(place.modifier),
         measurePolicy = layout,
@@ -115,9 +136,9 @@ private class ComesAlong {
 }
 
 @Composable
-private fun rememberComesAlong(isOpen: Boolean): ComesAlong {
+private fun rememberComesAlong(isThere: Boolean): ComesAlong {
     val keyboard = remember { ComesAlong() }
-    LaunchedEffect(isOpen) {
+    LaunchedEffect(isThere) {
         if (keyboard.comes) keyboard.here.requestFocus()
         keyboard.comes = false
     }
@@ -146,53 +167,63 @@ private fun Unseen(content: @Composable (Modifier) -> Unit) {
  *
  * @param isPart whether a closed text is only the beginning of all of it. Then there is always more.
  * @param most so many lines are shown at first, when somebody wants to know the [count] of all of them.
+ * @param beside so much narrower the text is, because something stands in its corner, in the middle of its first [line].
  */
 private class CutLayout(
-    private val isOpen: Boolean,
+    private val isThere: Boolean,
     private val isPart: Boolean,
     private val isQuiet: Boolean,
     private val most: Int?,
     private val count: MutableIntState,
+    private val unfolding: Unfolding,
+    private val beside: Dp,
+    private val line: Dp,
 ) : ArrangedLayout() {
-    /** How much higher an open text is than a closed one, in pixels. */
-    var hidden = 0
-        private set
-
     override fun Density.arrange(
         parts: List<List<Part>>,
         width: Int,
     ): IntSize {
-        val (short, long, more) = parts.map { it.firstOrNull() }
+        val (short, long, more, whole, corner) = parts.map { it.firstOrNull() }
         if (short == null || long == null || more == null) return IntSize.Zero
+        val room = width.without(beside.roundToPx())
         // What an app shows by itself may not be able to say beforehand how high it will be. So it is only asked for
         // that when somebody asks this one, too.
-        if (isOpen) long.fit(width)
-        val (cut, uncut) = short.heightIn(width) to if (isOpen) long.height else long.heightIn(width)
-        hidden = uncut - cut
-        if (most != null &&
-            long.isReal
-        ) {
-            count.intValue = if (hidden > 0) (uncut * most / cut.toFloat()).roundToInt() else 0
+        if (isThere) long.fit(room)
+        val (cut, uncut) = short.heightIn(room) to if (isThere) long.height else long.heightIn(room)
+        val rest = maxOf(0, uncut - cut)
+        if (long.isReal) {
+            unfolding.rest = rest
+            if (most != null) count.intValue = if (rest > 0) (uncut * most / cut.toFloat()).roundToInt() else 0
         }
-        val isWhole = hidden <= 0 && !isPart
-        val text = if (isOpen) long else parts.last().firstOrNull().takeIf { isWhole } ?: short
+        val isWhole = rest == 0 && !isPart
+        val text = if (isThere) long else whole.takeIf { isWhole } ?: short
         // In all of the room there is some behind a short line, too. Otherwise the three dots take the place of its last letter.
-        if (!isOpen) {
-            if (most != null && !isWhole) {
-                text.across(width)
-            } else {
-                text.fit(width)
+        if (!isThere) {
+            when {
+                text == whole -> text.fit(width)
+                most != null && !isWhole -> text.across(room)
+                else -> text.fit(room)
             }
         }
         text.at(0, 0)
-        val alone = IntSize(text.width, text.height)
+        val wide =
+            when {
+                corner == null || text == whole -> text.width
+                width == Constraints.Infinity -> text.width + beside.roundToPx()
+                else -> width
+            }
+        if (corner != null) putAtCorner(corner.fit(Constraints.Infinity), wide, line)
+        val alone = IntSize(wide, text.height)
         if (isWhole) return alone
-        if (isQuiet && !isOpen) {
+        if (isQuiet && !isThere) {
             more.fill(alone).at(0, 0)
             return alone
         }
-        more.fit(width).at(0, text.height)
-        return IntSize(maxOf(text.width, more.width), text.height + more.height)
+        val end = if (isThere) text.height - unfolding.hidden(rest) else text.height
+        more.fit(width).at(0, end)
+        if (isQuiet && more.isReal) unfolding.button = more.height
+        val button = if (isQuiet) (more.height * unfolding.part).roundToInt() else more.height
+        return IntSize(maxOf(wide, more.width), end + button)
     }
 }
 

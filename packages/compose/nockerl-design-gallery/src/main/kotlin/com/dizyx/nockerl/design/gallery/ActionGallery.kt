@@ -40,6 +40,7 @@ import com.dizyx.nockerl.design.components.NockerlTextField
  */
 
 /** The FAB ramp (small/standard/large + extended) on the ratified solid accent. */
+@Suppress("DEPRECATION") // they stay in the gallery until they go with 3.0
 @ShowkaseComposable(name = "Fab · Sizes + extended", group = GROUP)
 @Preview
 @Composable
@@ -76,6 +77,7 @@ fun GalleryFabs() {
 }
 
 /** The FAB speed-dial, expanded: each row is ONE cohesive lifted pill. */
+@Suppress("DEPRECATION") // it stays in the gallery until it goes with 3.0
 @ShowkaseComposable(name = "Fab · Speed-dial menu", group = GROUP)
 @Preview
 @Composable

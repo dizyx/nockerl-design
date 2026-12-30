@@ -23,7 +23,7 @@ export interface Given extends Omit<NockerlRunning, 'jobs' | 'onExpandedChange'>
   className?: string;
   /** What Nockerl asks, and how many lines each command has. An answer takes the first one away, as in a real app. */
   questions?: { id: string; lines?: number; risk?: string }[];
-  notice?: { line: string; isError?: boolean; goes?: boolean };
+  notice?: { line: string; fullText?: string; isError?: boolean; goes?: boolean };
   /** The name of what the round button does. */
   action?: string;
   jobs: { id: string; line: string; time?: string; stops?: boolean; opens?: boolean }[];
@@ -59,7 +59,7 @@ function Chat({ given, text }: { given: Given | undefined; text: string }) {
     line: given.line,
     time: given.time,
     expanded: given.expanded,
-    jobs: given.jobs.map(({ stops, opens, ...job }) => ({ icon, family: 'shellFs' as const, ...job, onStop: stops ? () => void called.push(`stop ${job.id}`) : undefined, onOpen: opens ? () => void called.push(`open ${job.id}`) : undefined })),
+    jobs: given.jobs.map(({ stops, opens, ...job }) => ({ icon, ...job, onStop: stops ? () => void called.push(`stop ${job.id}`) : undefined, onOpen: opens ? () => void called.push(`open ${job.id}`) : undefined })),
   };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: 'calc(100vh - 16px)' }}>

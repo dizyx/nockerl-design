@@ -71,7 +71,7 @@ class NavLineKeepsTest {
         for ((what, turn) in ways) {
             garden.size = SIDEWAYS
             show {
-                scroll("main", to = 30)
+                scroll("greenhouse", to = 30)
                 scroll("inbox", to = 40)
                 turn(UPRIGHT)
                 waitForIdle()
@@ -79,7 +79,7 @@ class NavLineKeepsTest {
                 scroll("inbox", to = 50)
                 turn(SIDEWAYS)
                 waitForIdle()
-                assertEquals("$what, sideways again", mapOf("main" to 30, "inbox" to 50), rows())
+                assertEquals("$what, sideways again", mapOf("greenhouse" to 30, "inbox" to 50), rows())
             }
         }
     }
@@ -95,16 +95,16 @@ class NavLineKeepsTest {
             waitForIdle()
             assertEquals(mapOf("inbox" to 40) to 3, rows() to taps("inbox"))
             // And a chat takes its place.
-            garden.open = "main"
+            garden.open = "greenhouse"
             garden.beside = "inbox"
             waitForIdle()
-            assertEquals(mapOf("main" to 0, "inbox" to 40) to 3, rows() to taps("inbox"))
+            assertEquals(mapOf("greenhouse" to 0, "inbox" to 40) to 3, rows() to taps("inbox"))
         }
 
     @Test
     fun `while one is on its way, it is only in one of the two places`() {
         val chance = Random(7)
-        val all = listOf("main", "pm", "inbox", "files")
+        val all = listOf("greenhouse", "pond", "inbox", "files")
         show {
             mainClock.autoAdvance = false
             repeat(300) { step ->
@@ -118,11 +118,11 @@ class NavLineKeepsTest {
                 for (id in all) assertTrue("$id in step $step", onAllNodesWithTag(id).fetchSemanticsNodes().size <= 1)
             }
             mainClock.autoAdvance = true
-            garden.open = "main"
+            garden.open = "greenhouse"
             garden.beside = "inbox"
             garden.size = SIDEWAYS
             waitForIdle()
-            assertEquals(setOf("main", "inbox"), rows().keys)
+            assertEquals(setOf("greenhouse", "inbox"), rows().keys)
         }
     }
 
@@ -155,7 +155,7 @@ class NavLineKeepsTest {
 
     /** Each page that is there, and the first row that one sees of its list. */
     private fun ComposeUiTest.rows(): Map<String, Int> =
-        listOf("main", "pm", "inbox", "files")
+        listOf("greenhouse", "pond", "inbox", "files")
             .filter { onAllNodesWithTag(it).fetchSemanticsNodes().isNotEmpty() }
             .associateWith { id ->
                 val top = onNodeWithTag(id).fetchSemanticsNode().place.top

@@ -1,0 +1,191 @@
+---
+title: Inbox
+description: What waits for an answer, what is new, and what came before. Each message opens in its place, one at a time. Not on Android yet.
+---
+
+import Example from '../../../components/Example.astro';
+import PropsTable from '../../../components/PropsTable.astro';
+import InboxDemo from '../../../components/demos/InboxDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+For messages that reach somebody while he does something else: a question of an agent, a check that has failed, a report. It brings its own card
+along, for a pane beside the page or for a phone. What only matters for a moment is a [toast](/components/toast/), and what happens in a chat
+stays [in the chat](/components/system-line/).
+
+<Example caption="Live · web">
+  <InboxDemo client:visible />
+</Example>
+
+<DocCallout tone="tip" title="What one sees">
+- **What waits stands at the top,** below it what is new, and in gray what somebody has read. Read means opened, and not only scrolled past.
+- **A row that somebody reads turns gray in its place.** It goes to the other gray ones when nobody is looking: after a search, after another
+  choice behind the three dots, or when the window was out of sight.
+- **Nothing jumps.** The row under the finger stays there while another one folds up, and whoever has scrolled down reads on when
+  something new comes.
+- **No message gets lost.** When something new comes into a row that somebody has read already, the whole row is new again.
+</DocCallout>
+
+## What the signs say
+
+| `state` and `kind` | The sign | What it says |
+| --- | --- | --- |
+| `waits` | A yellow hand | It needs an answer |
+| `new` | A cyan dot | Nobody has opened it |
+| `new`, `failed` | A red x | Something has failed |
+| `new`, `timer` | An alarm clock | Something was planned for this time |
+| `read` | A gray check | Somebody has opened it. One that has failed and a timer keep their sign, in gray |
+| `archived` | A gray box | It lies in the archive |
+
+## Who does what
+
+The app says which messages there are, in which order they stand, and what a button does. The inbox knows which one is open, holds the rows in
+their places, and moves what changes.
+
+- **It opens the first one that waits by itself.** That does not count as read, and `onOpen` is not called for it. With `firstOpen` it opens that
+  one, like after a tap on a notification.
+- **Many messages about the same thing are one row,** like "Checks have failed 15 times". The app puts them together. When one more comes, it
+  moves the row up again and says so in `fresh`. [What stands in such a row](#a-row-for-many) has a part of its own below.
+- **A search is up to the app.** The words are cyan in the names by themselves. For a word that is only in the text, `found` is the piece
+  around it.
+- **Without a callback there is no button for it.** An inbox without `onSearch` has no magnifier.
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import {
+  NockerlInbox,
+  type NockerlInboxEntry,
+  type NockerlInboxShow,
+} from '@dizyx/nockerl-react';
+
+const ENTRIES: NockerlInboxEntry[] = [
+  {
+    id: 'stove',
+    name: 'May the old stove go?',
+    state: 'waits',
+    from: 'Keeper',
+    ago: '5 minutes',
+    at: 'Today, 2:55 PM',
+    words: <p>The new one needs half as much wood.</p>,
+    action: { label: 'Open it', href: '/chats/stove' },
+  },
+  {
+    id: 'wood',
+    name: 'The wood runs out tonight',
+    state: 'new',
+    flag: 'important',
+    from: 'Mountain hut',
+    ago: '3 hours',
+    at: 'Today, 11:48 AM',
+    words: <p>The next load comes tomorrow at ten.</p>,
+  },
+];
+
+export function Inbox() {
+  const [show, setShow] = useState<NockerlInboxShow>('open');
+  const [search, setSearch] = useState<string>();
+  return (
+    <NockerlInbox
+      entries={ENTRIES}
+      // Also the ones that are not loaded yet.
+      count={2}
+      show={show}
+      onShow={setShow}
+      onOpen={markAsRead}
+      onRead={markAsRead}
+      onArchive={archive}
+      search={search}
+      onSearch={setSearch}
+    />
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+The card is as high as what is in it, and never higher than the room that it gets. Then the rows scroll, and the head stays. So whatever
+stands around it needs a height, or a largest one, and `display: flex` with a column.
+
+## A row for many
+
+With `each`, a row lists the messages that it stands for, the newest first. A tap opens one of them, and the one that was open folds up. The
+first eight stand there, and "Show all 15" unfolds the rest.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlInbox, type NockerlInboxOne } from '@dizyx/nockerl-react';
+
+const HOUR = 3_600_000;
+const EACH: NockerlInboxOne[] = [
+  {
+    id: 'lake',
+    name: 'The lake',
+    ago: '20 minutes',
+    when: Date.now() - HOUR / 3,
+    isNew: true,
+    words: <p>No number came from there.</p>,
+    action: { label: 'Open the report', href: '/reports/lake' },
+  },
+  {
+    id: 'forest',
+    name: 'The forest',
+    ago: '5 hours',
+    when: Date.now() - 5 * HOUR,
+    // Nothing more to say, so nobody can open it.
+    words: null,
+  },
+];
+
+export const Reports = () => (
+  <NockerlInbox
+    entries={[
+      {
+        id: 'reports',
+        name: 'The snow report has failed 2 times',
+        state: 'new',
+        kind: 'failed',
+        from: 'Cable car',
+        ago: '20 minutes',
+        at: 'Today, 2:40 PM',
+        fresh: '1 new',
+        each: EACH,
+      },
+    ]}
+  />
+);
+```
+
+</Fragment>
+</DocTabs>
+
+- **From five messages on, a line above them shows when they came.** It goes from the first one to now, and where some have come, there is a
+  peak: the more at once, the higher. Cyan is where a new one is in it. For that, each of them needs `when`. When all of them came at the same
+  moment, there is no line.
+- **What was new stays white until somebody folds up the row,** also when the app has marked all of it as read in between.
+- **`onOpenEach` says which one somebody has opened,** so an app can load its words then. Until they are there, three gray lines are.
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlInbox" of="NockerlInbox" />
+
+<PropsTable nameLabel="Field" component="NockerlInboxEntry" of="NockerlInboxEntry" />
+
+<PropsTable nameLabel="Field" component="NockerlInboxOne" of="NockerlInboxOne" />
+
+<PropsTable nameLabel="Field" component="NockerlInboxAction" of="NockerlInboxAction" />
+
+<PropsTable nameLabel="Field" component="NockerlInboxFilter" of="NockerlInboxFilter" />
+
+</Fragment>
+</DocTabs>

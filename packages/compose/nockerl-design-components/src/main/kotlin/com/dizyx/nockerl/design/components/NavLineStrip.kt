@@ -24,7 +24,7 @@ internal class NavLineStrip(
         constraints: Constraints,
     ): MeasureResult {
         val room = model.room ?: return layout(constraints.maxWidth, constraints.maxHeight) {}
-        val (signs, heads, lists, projects) = measurables
+        val (signs, heads, ends, lists, projects) = measurables
 
         fun List<Measurable>.fill(
             wide: Double,
@@ -37,7 +37,8 @@ internal class NavLineStrip(
         val wide = if (isSide && model.isOut && !model.isAll) withName else side
         val placed = signs.map { it.layoutId as NavSignState to it.measure(Constraints.fixed(wide, side)) }
         val head = heads.fill(room.outBase - NAMES, NAV_PITCH)
-        val list = lists.fill(screen.width, room.outBase)
+        val end = ends.map { it.layoutId as NavSignState to it.measure(Constraints(maxHeight = side)) }
+        val list = lists.fill(screen.width, model.listHigh)
         // All projects stand beside the signs, and across the top in the place of the names.
         val beside = if (isSide) NAV_ALL_FROM else 0.0
         val (across, down) = if (isSide) room.allBase - beside to screen.height else screen.width to room.allBase
@@ -58,13 +59,23 @@ internal class NavLineStrip(
             transformOrigin = TransformOrigin(if (isMirrored) 1 - middle else middle, 0.5f)
             val part = state.part.at.toFloat()
             alpha = part.coerceIn(0f, 1f) * if (isSide) 1f else seen { acrossSeen }
-            scaleX = GROWS_FROM + (1 - GROWS_FROM) * part
+            scaleX = (GROWS_FROM + (1 - GROWS_FROM) * part) * model.sizeAt(state.along.at).toFloat()
             scaleY = scaleX
         }
         return layout(constraints.maxWidth, constraints.maxHeight) {
             for ((state, sign) in placed) if (state.isSeen) sign.placeWithLayer(0, 0) { stand(state) }
             val firstRow = (screen.top + NAV_FIRST - NAV_PITCH / 2).dp.roundToPx()
             for (one in head) one.placeRelativeWithLayer(NAMES.dp.roundToPx(), firstRow) { alpha = seen { namesSeen } }
+            for ((state, one) in end) {
+                val x = (room.outBase - BESIDE_LINE).dp.roundToPx() - one.width
+                one.placeRelativeWithLayer(x, 0) {
+                    translationY = (state.along.at * pixels - one.height / 2.0).roundToInt().toFloat()
+                    alpha = seen { namesSeen } *
+                        state.part.at
+                            .toFloat()
+                            .coerceIn(0f, 1f)
+                }
+            }
             for (one in list) one.placeRelativeWithLayer(0, 0) { alpha = seen { namesSeen } }
             for (one in all) one.placeRelativeWithLayer(beside.dp.roundToPx(), 0) { alpha = seen { allSeen } }
         }
@@ -80,6 +91,9 @@ internal class NavLineStrip(
 /** The middle of a sign: how far from the side, and how far from the top. Across the top they stand above the line. */
 private fun NavLineRoom.signAt(along: Double): Pair<Double, Double> =
     if (shape == NavLineShape.SIDE) base to along else along to base - NAV_HEAD * screen.grown / 2
+
+/** What goes on in a project stands at the end of its row, so far from the line. */
+private const val BESIDE_LINE = 12.0
 
 /** A sign that comes is so small at first, as the sign in the round button of the message box. */
 private const val GROWS_FROM = 0.6f

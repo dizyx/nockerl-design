@@ -20,8 +20,10 @@ import {
   NockerlDrawer,
   NockerlEmptyState,
   NockerlFileExplorer,
+  NockerlFileLink,
   NockerlIcon,
   NockerlIconButton,
+  NockerlInbox,
   NockerlJobRow,
   NockerlKeyValue,
   NockerlListItem,
@@ -36,11 +38,13 @@ import {
   NockerlSubagentCall,
   NockerlSubagentCard,
   NockerlSubagentGroup,
+  NockerlSubagentStep,
   NockerlSubagentTool,
   NockerlSurface,
   NockerlSwitch,
   NockerlSystemLine,
   NockerlTabs,
+  NockerlTaskRow,
   NockerlTextArea,
   NockerlTextField,
   NockerlThinking,
@@ -48,6 +52,7 @@ import {
   NockerlTodoWidget,
   NockerlToolCard,
   NockerlTree,
+  type NockerlInboxEntry,
 } from '../packages/react/src/index';
 import { fonts } from './look';
 
@@ -65,6 +70,8 @@ function Stage({ children }: { children: (stage: HTMLElement | null) => ReactNod
     </div>
   );
 }
+
+const MESSAGE: NockerlInboxEntry = { id: 'open', name: LONG, state: 'new', flag: 'urgent', outcome: LONG, from: LONG, ago: LONG, at: LONG, fresh: LONG, found: LONG, words: <p>{LONG}</p> };
 
 const PARTS: Record<string, ReactNode> = {
   callout: <NockerlCallout title={LONG}>{LONG}</NockerlCallout>,
@@ -87,6 +94,9 @@ const PARTS: Record<string, ReactNode> = {
   'nav item': <NockerlNavItem label={LONG} icon={icon} count={{ value: 3 }} />,
   stepper: <NockerlStepper orientation="vertical" current={0} steps={[{ label: LONG, description: LONG }]} />,
   'approval content': <NockerlApprovalContent title={LONG} subtitle={LONG} />,
+  task: <NockerlTaskRow task={{ id: 'a', name: LONG, state: 'inProgress', steps: { done: 3, of: 5 }, flag: 'high', number: LONG, note: LONG }} onOpen={nothing} />,
+  inbox: <NockerlInbox firstOpen="open" count={1204} entries={[MESSAGE, { ...MESSAGE, id: 'closed' }]} onShow={nothing} onRead={nothing} onArchive={nothing} onSearch={nothing} onClose={nothing} hasFailed onRetry={nothing} />,
+  'search in an inbox': <NockerlInbox entries={[]} search={LONG} onSearch={nothing} filters={[{ id: 'a', name: 'Project', chosen: 'b', choices: [{ id: 'b', name: LONG }] }]} />,
   'to-do list': <NockerlTodoWidget title={LONG} items={[{ label: LONG, state: 'running', detail: LONG }]} />,
   tabs: <NockerlTabs label="x" tabs={[{ value: 'a', label: 'One', panel: LONG }]} value="a" />,
   dialog: (
@@ -122,18 +132,50 @@ const PARTS: Record<string, ReactNode> = {
   'empty file explorer': <NockerlFileExplorer title={LONG} nodes={[]} expandedIds={new Set()} emptyTitle={LONG} emptyMessage={LONG} />,
   tree: <NockerlTree nodes={[{ id: 'a', kind: 'file', name: LONG }]} expandedIds={new Set()} ariaLabel="x" />,
   message: <NockerlMessage from="agent" status="failed" statusText={LONG} meta={[LONG]}>{LONG}</NockerlMessage>,
+  'notice at the message box': <NockerlChatInput value={LONG} onValueChange={nothing} onSend={nothing} onMic={nothing} notice={{ line: LONG, fullText: LONG, isError: true, expanded: true, onDismiss: nothing }} />,
   'message box': <NockerlChatInput value={LONG} onValueChange={nothing} onSend={nothing} onMic={nothing} running={{ line: LONG, time: '3:30 PM', expanded: true, jobs: [{ id: 'a', icon, line: LONG, time: '4m 12s', onStop: nothing }] }} />,
   'system line': <NockerlSystemLine text={LONG} />,
-  'open system line': <NockerlSystemLine icon={icon} text={LONG} line={LONG} time="3:12 PM" fullText={`${LONG} ${LONG}`} defaultExpanded />,
-  thinking: <NockerlThinking defaultExpanded label={LONG} detail={LONG} text={LONG} />,
+  'open system line': <NockerlSystemLine icon={icon} text={LONG} line={LONG} time="3:12 PM" fullText={`${LONG} ${LONG}`} onCopy={nothing} defaultExpanded />,
+  'system line with a status': <NockerlSystemLine status="failed" text="Job failed" line={LONG} time="3:12 PM" fullText={LONG} onCopy={nothing} defaultExpanded />,
+  thinking: <NockerlThinking defaultExpanded label={LONG} detail={LONG} text={LONG} onCopy={nothing} />,
+  'thinking from a parser': (
+    <NockerlThinking
+      defaultExpanded
+      text={
+        <NockerlProse density="compact">
+          <ul>
+            <li>{LONG}</li>
+            <li>
+              <input type="checkbox" disabled readOnly /> {LONG}
+            </li>
+          </ul>
+        </NockerlProse>
+      }
+      onCopy={nothing}
+    />
+  ),
   'tool card': <NockerlToolCard icon={icon} name={LONG} line={LONG} labels={[LONG]} secondLine={LONG} status="done" time="2s" defaultExpanded />,
+  'tool card with an address': <NockerlToolCard icon={icon} name="Fetch" line={LONG} secondLine={{ text: LONG, href: '#a' }} status="done" time="2s" defaultExpanded />,
   facts: <NockerlKeyValue items={[{ label: LONG, value: LONG }]} />,
   diff: <NockerlDiff path={LONG} before="a" after={LONG} wrap />,
   'code block': <NockerlCodeBlock filename={LONG} code={LONG} wrap />,
-  subagent: <NockerlSubagentCard title={LONG} type={LONG} model={LONG} place={LONG} id={LONG} status="done" time="1s" tokens={LONG} prompt={LONG} result={LONG} error={LONG} stepsLabel="Steps" stepsFact={LONG} steps="x" />,
+  subagent: <NockerlSubagentCard title={LONG} type={LONG} model={LONG} place={LONG} id={LONG} status="done" time="1s" tokens={LONG} prompt={LONG} result={LONG} error={LONG} stepsLabel="Steps" stepsFact={LONG} steps="x" onStop={nothing} stopError={LONG} />,
   'subagent group': <NockerlSubagentGroup title={LONG} label={LONG} facts={LONG} />,
+  'subagent steps': (
+    <>
+      <NockerlSubagentStep kind="tool" name={LONG} />
+      <NockerlSubagentStep kind="tool" name={LONG} line={LONG} />
+      <NockerlSubagentStep kind="tool" name="Read" line={LONG} />
+      <NockerlSubagentStep kind="thought" text={LONG} />
+    </>
+  ),
   'subagent tool': <NockerlSubagentTool icon={icon} name={LONG} input={LONG} result={LONG} status="done" />,
   'subagent call': <NockerlSubagentCall name={LONG} line={LONG} facts={LONG} when="2:03 PM" status="done" />,
+  'name of a file': (
+    <p>
+      It stands in <NockerlFileLink path={LONG} line={120} lastLine={140} onOpen={nothing} />, and nobody has looked at it.
+    </p>
+  ),
   text: (
     <NockerlProse>
       <h2>{LONG}</h2>
@@ -165,14 +207,19 @@ function wrongWith(right: number, element: Element, box: Element): string | null
   return right > box.getBoundingClientRect().right + 0.5 ? 'runs out' : null;
 }
 
-/** Shows a part, 340 wide, and says which of its words run out of it, or are cut off without dots. */
-async function runsOut(name: string): Promise<string[]> {
+/** Shows a part, 340 wide. */
+async function shown(name: string): Promise<HTMLElement> {
   await draw(
     <div key={name} id="box" style={{ width: 340 }}>
       {PARTS[name]}
     </div>,
   );
-  const box = document.getElementById('box')!;
+  return document.getElementById('box')!;
+}
+
+/** Which words of a part run out of it, or are cut off without dots. */
+async function runsOut(name: string): Promise<string[]> {
+  const box = await shown(name);
   const found = new Set<string>();
   const words = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
@@ -183,6 +230,31 @@ async function runsOut(name: string): Promise<string[]> {
     if (wrong) found.add(`${element.className || element.tagName} ${wrong}`);
   }
   return [...found];
+}
+
+/** Where the three dots of a cut line have another color than the words that they cut. They always have the one of the box that cuts. */
+async function dots(name: string): Promise<{ cut: number; wrong: string[] }> {
+  const box = await shown(name);
+  const range = document.createRange();
+  const wrong: string[] = [];
+  let cut = 0;
+  for (const line of box.querySelectorAll('*')) {
+    const { textOverflow, color, fontSize } = getComputedStyle(line);
+    if (textOverflow !== 'ellipsis' || line.scrollWidth <= line.clientWidth) continue;
+    const end = line.getBoundingClientRect().right;
+    let last = line;
+    const words = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      range.selectNodeContents(words.currentNode);
+      const { left, width } = range.getBoundingClientRect();
+      // The dots take the place of the last letters.
+      if (width > 0 && left < end - parseFloat(fontSize)) last = words.currentNode.parentElement!;
+    }
+    cut++;
+    const its = getComputedStyle(last).color;
+    if (its !== color) wrong.push(`${line.className}: ${color}, and ${last.className} is ${its}`);
+  }
+  return { cut, wrong };
 }
 
 /** How wide icon buttons are in a row that is far too narrow for them. */
@@ -198,4 +270,4 @@ async function widths(sizes: number[]): Promise<number[]> {
   return [...document.querySelectorAll('#box > button')].map((button) => button.getBoundingClientRect().width);
 }
 
-Object.assign(globalThis, { parts: Object.keys(PARTS), runsOut, widths });
+Object.assign(globalThis, { parts: Object.keys(PARTS), runsOut, dots, widths });

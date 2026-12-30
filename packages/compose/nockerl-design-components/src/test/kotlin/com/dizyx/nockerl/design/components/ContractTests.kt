@@ -150,6 +150,20 @@ class ContractTests {
     }
 
     @Test
+    fun aColorSaysThatSomethingRunsWaitsOrWentWrong() {
+        for (colors in listOf(DarkColors, LightColors)) {
+            val loud = setOf(NockerlToolStatus.RUNNING, NockerlToolStatus.NEEDS_ANSWER, NockerlToolStatus.FAILED)
+            val quiet = NockerlToolStatus.entries.filter { it.tone(colors) == colors.onCardMuted }
+            assertEquals(NockerlToolStatus.entries - loud, quiet)
+            assertEquals(colors.onCardMuted, NockerlSubagentStatus.DONE.tone(colors))
+            assertEquals(colors.onCardMuted, NockerlAlertIntent.SUCCESS.color(colors))
+            assertEquals(colors.onCard, NockerlAlertIntent.SUCCESS.titleInk(colors))
+            // What is online runs. Gray would look like "offline".
+            assertEquals(colors.dotStreaming, NockerlStatusDotStatus.SUCCESS.color(colors))
+        }
+    }
+
+    @Test
     fun inkOnAnyOtherFillGoesByLuminance() {
         // Mirrors Swift testContrastPicksInkByLuminance: light fills get near-black
         // ink, dark fills get near-white. The pick is never a hue.

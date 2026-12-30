@@ -1,4 +1,4 @@
-// The old cards for subagents stay here until they go with 3.0.
+// The old cards for subagents and the one for an agent stay here until they go with 3.0.
 @file:Suppress("DEPRECATION")
 
 package com.dizyx.nockerl.design.gallery
@@ -274,8 +274,9 @@ fun GalleryApprovalContent() {
 
 /**
  * Job / notification rows: the ListItem-grammar shell across states,
- * UNREAD success (full voice + count badge), READ warning (dimmed ink), READ
- * error, and QUEUED (muted clock). One that runs is in [GalleryWhateverRuns].
+ * UNREAD success (full voice + count badge), UNREAD that waits for an answer,
+ * READ warning (dimmed ink), READ error, and QUEUED (muted clock). One that runs
+ * is in [GalleryWhateverRuns].
  */
 @ShowkaseComposable(name = "JobRow · States + read-unread", group = GROUP)
 @Preview
@@ -293,6 +294,13 @@ fun GalleryJobRow() {
                 time = "2m ago",
                 unread = true,
                 count = 3,
+            )
+            NockerlJobRow(
+                title = "Push the release branch",
+                detail = "waits for your answer",
+                state = NockerlJobState.NEEDS_ANSWER,
+                time = "5m ago",
+                unread = true,
             )
             NockerlJobRow(
                 title = "Token budget at 85%",

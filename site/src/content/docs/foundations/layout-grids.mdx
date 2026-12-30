@@ -39,10 +39,10 @@ for a page.
 </DocCallout>
 
 <DocCallout tone="note" title="A chat has a width of its own">
-A message and the [message box](/components/chat-input/) grow to `--size-chat-bubble-max`, and no further:
-730px on web, and 760 dp on an Android tablet (`NockerlSize.chatBubbleMax`). It is one width for text and
-for code, so a message does not change it with what is in it. On a phone and on a folded screen they take
-the whole width.
+A chat grows to `--size-chat-column-max`, and no further: 794px on web, and 826 dp on an Android tablet
+(`NockerlSize.chatColumnMax`). The [message box](/components/chat-input/) is as wide as all of it. A
+[message](/components/message/) takes 92 % of it, for text and for code, so one always sees from which side it
+comes. On a phone the chat takes the whole width.
 </DocCallout>
 
 ## In a wider window
@@ -60,8 +60,8 @@ The content stands in the middle then, and what is left over goes to both sides:
 
 ## How a page is put together
 
-- **The [app shell](/components/app-shell/)** is the frame: the navigation at the side, and the content beside it. The navigation is no
-  column. The columns begin where the content begins.
+- **The navigation at the side,** a [line](/components/nav-line/) or a [sidebar](/components/sidebar/), is no column. The columns begin where
+  the content begins.
 - **Boxes beside each other** end where a column ends: 8 and 4, or 6 and 6, and never somewhere in between.
 - **A [form](/components/form-layout/)** is at most 560 wide, because nobody likes to fill in a field that goes across the whole window. Two
   fields beside each other have the same 20 between them.
@@ -70,17 +70,17 @@ Four examples:
 
 | | What it shows | How it is divided |
 | --- | --- | --- |
-| **Phone** | A chat | One column. Messages and the message box go up to the 16 at the edge |
+| **Phone** | A chat | One column. The message box goes up to the 16 at the edge, and a message stops short of the other side |
 | **Tablet** | Settings | One column, 768 wide. Two short fields may stand beside each other |
 | **Desktop** | A list of sessions, and one of them | A [table](/components/table/) over 8 columns, and a [card](/components/card/) over 4 |
-| **Wide** | An overview | Four [numbers](/components/data-display/) over 3 columns each, and two charts below them over 6 each |
+| **Wide** | An overview | Four [numbers](/components/stat-card/) over 3 columns each, and two charts below them over 6 each |
 
 ## Five rules
 
 1. **At the edge there are at least 16.** More is fine, less never.
 2. **Nobody writes down how wide a column is.** It comes from how wide the content is.
 3. **Between two columns there are 20,** always. In a part, things stand closer together, and that is up to the part.
-4. **The navigation, a drawer and the bar at the top are no columns.**
+4. **The navigation and the bar at the top are no columns,** and neither is a panel that lies above the page.
 5. **A page takes one of the three widths,** or something narrower inside of it for a long text. It never has a number of its own.
 
 ## On each platform

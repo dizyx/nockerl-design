@@ -19,6 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
@@ -26,7 +29,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
@@ -41,7 +43,6 @@ import kotlinx.coroutines.delay
 internal fun NavLineSigns(
     model: NavLineModel,
     grown: Float,
-    onNew: (() -> Unit)?,
 ) {
     val colors = LocalNockerlColors.current
     val names = rememberNavLineNames()
@@ -50,19 +51,27 @@ internal fun NavLineSigns(
     val isSide = model.room?.shape != NavLineShape.TOP
     val hasNames by remember(model) { derivedStateOf { model.isOut || model.outPart > 0 } }
     val hasAll by remember(model) { derivedStateOf { model.isAll || model.allPart > 0 } }
+    // Only the key stands in the loops below. With anything beside it, everybody behind somebody who goes would begin anew.
+    val seen = model.signs.filter { it.isSeen }
     Layout(
         contents =
             listOf(
                 {
                     WithLargeSigns(grown) {
-                        for (state in model.signs) {
-                            if (!state.isSeen) continue
+                        for (state in seen) {
                             key(state.sign.id) { NavLineSign(state, model, Modifier.layoutId(state)) }
                         }
                     }
                 },
-                { if (hasNames && isSide) NavLineHead(model, onNew, Modifier.behindLine(model, from = NAMES)) },
-                { if (hasNames && !isSide) NavLineList(model, grown, onNew) },
+                { if (hasNames && isSide) NavLineHead(Modifier.behindLine(model, from = NAMES)) },
+                {
+                    if (hasNames && isSide) {
+                        for (state in seen.filter { it.sign.leads }) {
+                            key(state.sign.id) { NavRowEnd(state.sign, model, grown, Modifier.layoutId(state)) }
+                        }
+                    }
+                },
+                { if (hasNames && !isSide) NavLineList(model, grown) },
                 { if (hasAll) NavLineAll(model, grown) },
             ),
         modifier =
@@ -70,6 +79,7 @@ internal fun NavLineSigns(
                 .semantics { isTraversalGroup = true }
                 .selectableGroup()
                 .then(model.keys.leaves())
+                .pointerInput(model, isMirrored) { hearsMouse(model, isMirrored) }
                 .pointerInput(model, isMirrored) {
                     pullsLine(
                         model = model,
@@ -126,9 +136,9 @@ private fun NavLineSign(
     Box(
         modifier =
             modifier
+                .saysNavSign(sign, model)
                 .semantics {
-                    contentDescription = sign.said()
-                    if (sign.id == model.shown || sign.kind == NavSignKind.HEAD) onClick(does, action = null)
+                    if (sign.id == model.shown) onClick(does, action = null)
                     if (sign.kind == NavSignKind.LOGO) hideFromAccessibility()
                 }.then(nothing)
                 .then(model.keys.reaches(state, isSide, isMirrored))
@@ -144,7 +154,22 @@ private fun NavLineSign(
             // At the side, the peak of the open one is where its mark would be.
             isMarkAtStart = isOpen && isSide,
             ring = if (state.hasRing) ({ model.frame.let { state.ring.at.toFloat() } }) else null,
+            mark = { model.frame.let { 1 - model.namesStay.toFloat() } },
         )
+    }
+}
+
+/** Where a mouse is, the signs are larger. It does not have to press anything for that. */
+private suspend fun PointerInputScope.hearsMouse(
+    model: NavLineModel,
+    isMirrored: Boolean,
+) = awaitPointerEventScope {
+    while (true) {
+        val event = awaitPointerEvent()
+        val mouse = event.changes.firstOrNull { it.type == PointerType.Mouse } ?: continue
+        val room = model.room ?: continue
+        val isThere = event.type != PointerEventType.Exit && !mouse.pressed
+        model.mouseAt(if (isThere) onLine(mouse.position, room, isMirrored).along else null)
     }
 }
 

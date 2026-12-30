@@ -124,8 +124,12 @@ enum class NockerlCalloutTone(
                 NOTICE -> NockerlAlertIntent.NOTICE
             }
 
-    /** The tone hue (neutral tones fall back to the on-card ink). */
-    fun color(colors: NockerlColors): Color = intent?.color(colors) ?: colors.onCard
+    /**
+     * The tone hue (neutral tones fall back to the on-card ink). [TIP] has its own green: it is advice, and says
+     * nothing about how something went.
+     */
+    fun color(colors: NockerlColors): Color =
+        if (this == TIP) colors.statusSuccess else intent?.color(colors) ?: colors.onCard
 }
 
 /** The callout body shared by the plain well and the framed IMPORTANT form. */
@@ -175,7 +179,7 @@ private fun CalloutCore(
                 color = hue.copy(alpha = QUOTE_MARK_MIX),
             )
         } else if (showIcon && intent != null) {
-            NockerlStatusDisc(intent = intent)
+            NockerlStatusDisc(intent = intent, color = hue)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

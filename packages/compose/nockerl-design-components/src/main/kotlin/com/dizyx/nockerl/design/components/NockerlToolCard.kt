@@ -18,6 +18,7 @@ import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.nockerlMono
 
 /** What a tool is for. It decides the color of the tile on a [NockerlToolCard]. */
+@Deprecated("The tile of every tool is gray, so nothing depends on it any more. It goes with 3.0.")
 enum class NockerlToolFamily {
     /** Files and commands: "Bash", "Read", "Grep". */
     SHELL_FS,
@@ -36,17 +37,6 @@ enum class NockerlToolFamily {
 
     /** Everything else, like a skill. */
     DEFAULT,
-    ;
-
-    internal fun color(colors: NockerlColors): Color =
-        when (this) {
-            SHELL_FS -> colors.family.shellFs
-            AGENT -> colors.family.agent
-            SCHEDULING -> colors.family.scheduling
-            PLANNING -> colors.family.planning
-            EXTERNAL -> colors.family.external
-            DEFAULT -> colors.family.default
-        }
 }
 
 /** How a call of a tool is doing. */
@@ -83,7 +73,7 @@ enum class NockerlToolStatus(
 
     internal val isWorthHearing: Boolean get() = this == FAILED || this == NEEDS_ANSWER
 
-    /** `null` for the one that has a dot, because something is going on, and for the one without any sign. */
+    /** `null` for the one that has a ring, because it is going on, and for the one without any sign. */
     internal val sign: ImageVector?
         get() =
             when (this) {
@@ -99,10 +89,9 @@ enum class NockerlToolStatus(
     internal fun tone(colors: NockerlColors): Color =
         when (this) {
             RUNNING -> colors.accentPrimary
-            DONE -> colors.statusSuccess
             FAILED -> colors.statusError
             NEEDS_ANSWER -> colors.statusWarning
-            WAITING, STOPPED, DENIED, UNKNOWN -> colors.onCardMuted
+            WAITING, DONE, STOPPED, DENIED, UNKNOWN -> colors.onCardMuted
         }
 }
 
@@ -133,7 +122,7 @@ data class NockerlToolSecondLine(
  * @param modifier outer modifier.
  * @param line what it does, behind the name: the command, or the file. Of several lines, the row shows the first, and
  *   all of them stand inside.
- * @param family what the tool is for. It decides the color of the tile.
+ * @param family outdated: the tile of every tool is gray, so this changes nothing any more.
  * @param labels short facts beside the name: "in 10 min".
  * @param secondLine stands below the name.
  * @param status how the call is doing, as a sign, a word and a color.
@@ -147,6 +136,7 @@ data class NockerlToolSecondLine(
  * @param content what is inside: values, output, a text. It only exists while the card is open. Without anything to
  *   show, pass `null`, so that there is no arrow.
  */
+@Suppress("DEPRECATION") // the family
 @Composable
 fun NockerlToolCard(
     name: String,
@@ -194,7 +184,7 @@ fun NockerlToolCard(
         head = { isOpen, onToggle ->
             CardHead(
                 behind = { CardButton(said, isNews, isOpen, canOpen(), onToggle) },
-                tile = { CardTile(family.color(colors), icon) },
+                tile = { CardTile(icon) },
                 title = {
                     NameAndLine(words, noRoom)
                     for ((place, label) in words.labels.withIndex()) CardLabel(label, place, noRoom)

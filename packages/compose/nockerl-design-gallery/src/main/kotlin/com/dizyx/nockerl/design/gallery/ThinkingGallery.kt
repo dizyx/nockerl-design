@@ -12,12 +12,11 @@ import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlMessageStatus
 import com.dizyx.nockerl.design.components.NockerlThinking
 import com.dizyx.nockerl.design.components.NockerlToolCard
-import com.dizyx.nockerl.design.components.NockerlToolFamily.SHELL_FS
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 
 /** Gallery entries for what an agent **thinks**. The content is the same as in the pictures of the web. */
 
-/** Closed and open, beside a text and a tool. The last one has nothing to open. */
+/** Closed and open, beside a text and a tool. The open one can be copied, and the last one has nothing to open. */
 @ShowkaseComposable(name = "Thinking · In a message", group = GROUP)
 @Preview
 @Composable
@@ -43,11 +42,10 @@ private fun ThinkingInAMessage() {
                 name = "Read",
                 icon = FileIcon,
                 line = "src/net/backoff.test.ts",
-                family = SHELL_FS,
                 status = DONE,
                 time = "0.4s",
             ) { Text("Output") }
-            NockerlThinking(label = "Reasoning", detail = "61 words", text = THOUGHTS, defaultExpanded = true)
+            NockerlThinking("Reasoning", detail = "61 words", text = THOUGHTS, defaultExpanded = true, onCopy = {})
             NockerlThinking()
         }
     }

@@ -3,6 +3,7 @@ package com.dizyx.nockerl.design.gallery
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -37,6 +38,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
@@ -49,6 +51,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlMessageStatus
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -86,7 +89,7 @@ class MessageUseTest {
 
     @Test
     fun `only a change to something that needs attention is read out`() {
-        val heard = setOf("UNSURE", "NOT_SENT", "STOPPED", "FAILED")
+        val heard = setOf("UNSURE", "NOT_SENT", "NEEDS_ANSWER", "STOPPED", "FAILED")
         for (state in NockerlMessageStatus.entries) {
             val spoken = if (state.name in heard) LiveRegionMode.Polite else null
             status = state
@@ -160,6 +163,27 @@ class MessageUseTest {
                         waitForIdle()
                         assertEquals("$name in $column, $away", listOf(name), done)
                     }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `when the actions need two rows, a finger on one never hits what stands below it`() {
+        val names = listOf("Retry", "Discard", "Edit", "Keep", "Send", "Delete")
+        val all = names.map { name -> NockerlMessageAction(name) { done += name } }
+        showInChat(content = {
+            Box(Modifier.width(200.dp)) { NockerlMessage(from = AGENT, actions = all) { Text("Yes.") } }
+        }) {
+            // What feels a touch ends 24 below the middle of the word, in each row.
+            val middles = names.map { button(it).fetchSemanticsNode().place.run { Offset(center.x, bottom - 24) } }
+            assertTrue("in two rows: $middles", middles.distinctBy { it.y }.size > 1)
+            for ((i, name) in names.withIndex()) {
+                for (away in listOf(-9f, 0f, 9f)) {
+                    done.clear()
+                    onRoot().performTouchInput { click(middles[i] + Offset(0f, away)) }
+                    waitForIdle()
+                    assertEquals("$away from the middle of $name", listOf(name), done)
                 }
             }
         }

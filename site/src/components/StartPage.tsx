@@ -20,8 +20,8 @@ const clock = (
 );
 
 const JOBS: NockerlRunningJob[] = [
-  { id: 'tests', line: 'Run all tests of the app', icon: terminal, family: 'shellFs', time: '4m 12s' },
-  { id: 'storage', line: 'Find all uses of the storage', icon: robot, family: 'agent', time: '1m 5s' },
+  { id: 'tests', line: 'Run all tests of the app', icon: terminal, time: '4m 12s' },
+  { id: 'storage', line: 'Find all uses of the storage', icon: robot, time: '1m 5s' },
   { id: 'timer', line: 'Goes on at 3:30 PM', icon: clock, time: 'in 10 min' },
 ];
 
@@ -74,7 +74,7 @@ export function StartStage(): ReactNode {
       <div className="nk-start__chat">
         <NockerlMessage from="user" status="sent">{said}</NockerlMessage>
         <NockerlMessage from="agent" meta={['3:18 PM', '1m 12s']}>
-          <NockerlToolCard name="Bash" line="bun test login" icon={terminal} family="shellFs" status="done" time="4.2s">
+          <NockerlToolCard name="Bash" line="bun test login" icon={terminal} status="done" time="4.2s">
             <NockerlCodeBlock size="slim" code={'48 pass\n0 fail'} />
           </NockerlToolCard>
           <p>It is. All 48 tests pass, also the three new ones for a wrong password.</p>
@@ -128,7 +128,7 @@ const WALL: [name: string, page: string, part: ReactNode, size?: 'half' | 'full'
   ['Typography', '/foundations/typography/', <span className="nk-wall__type">Aa</span>],
   ['Gauge', 'context-gauge', <NockerlGauge shape="ring" value={41} label="Context" centerPrimary="41%" centerSecondary="used" />],
   ['Switch', 'switch', <Setting />, 'full'],
-  ['Code block', 'code-block', <NockerlCodeBlock size="slim" code={CODE} />, 'full'],
+  ['Code', 'code-block', <NockerlCodeBlock size="slim" code={CODE} />, 'full'],
   ['Avatar', 'avatar', <div className="nk-wall__faces">{['Ada Lovelace', 'Grace Hopper', 'Alan Turing'].map((name) => <NockerlAvatar key={name} name={name} />)}</div>],
   ['Chart', 'chart', <NockerlSparkline data={[4, 6, 5, 9, 8, 12, 11, 15]} width={140} height={48} stroke="var(--color-accent-primary)" showLast ariaLabel="Going up" />],
   ['Chip', 'chip', <Chips />],

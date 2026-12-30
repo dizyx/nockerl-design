@@ -21,7 +21,6 @@ import com.dizyx.nockerl.design.components.NockerlToolStatus
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 import com.dizyx.nockerl.design.components.NockerlToolStatus.NEEDS_ANSWER
 import com.dizyx.nockerl.design.components.NockerlToolStatus.STOPPED
-import com.dizyx.nockerl.design.tokens.NockerlDarkColors
 import com.dizyx.nockerl.design.tokens.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -92,25 +91,17 @@ class ToolCardTest {
     }
 
     @Test
-    fun `each family has its own tile, with a dark sign`() {
+    @Suppress("DEPRECATION")
+    fun `the tile is gray for every tool, whatever its family`() {
         for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
-            for (family in NockerlToolFamily.entries) {
+            for (family in listOf(NockerlToolFamily.DEFAULT, NockerlToolFamily.SHELL_FS)) {
                 showInChat(mode, density = 4f, content = {
                     NockerlToolCard("Bash", TerminalIcon, family = family)
                 }) { colors ->
-                    val expected =
-                        when (family) {
-                            NockerlToolFamily.SHELL_FS -> colors.family.shellFs
-                            NockerlToolFamily.AGENT -> colors.family.agent
-                            NockerlToolFamily.SCHEDULING -> colors.family.scheduling
-                            NockerlToolFamily.PLANNING -> colors.family.planning
-                            NockerlToolFamily.EXTERNAL -> colors.family.external
-                            NockerlToolFamily.DEFAULT -> colors.family.default
-                        }
                     // The sign is in the middle of the tile, and that is round and 24 dp wide.
                     val sign = Rect(18 * 4f, 18 * 4f, 32 * 4f, 32 * 4f)
                     val (ground, ink) = screenshot().groundAndInk(sign)
-                    assertEquals("$mode, $family", listOf(expected, NockerlDarkColors.canvas), listOf(ground, ink))
+                    assertEquals("$mode, $family", listOf(colors.cardSurface3, colors.onCard), listOf(ground, ink))
                     assertTrue("$mode, $family: ${contrast(ground, ink)}", contrast(ground, ink) > 3f)
                 }
             }
@@ -126,10 +117,10 @@ class ToolCardTest {
         val inMessage: @Composable () -> Unit = { NockerlMessage(from = AGENT) { alone() } }
         val sizes =
             listOf(
-                // The message is 760 wide at most, and has 12 free at both sides.
+                // The message takes 92 % of the chat, 760 at most, and has 12 free at both sides.
                 Triple(1280, inMessage, 736f),
                 Triple(1280, alone, 560f),
-                Triple(387, inMessage, 363f),
+                Triple(387, inMessage, 332f),
                 Triple(387, alone, 387f),
             )
         for ((room, content, wide) in sizes) {

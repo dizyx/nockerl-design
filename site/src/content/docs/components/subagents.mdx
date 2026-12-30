@@ -18,8 +18,8 @@ import DocCallout from '../../../components/DocCallout.astro';
   content is only created then. So a long conversation stays fast.
 - **What is cut off opens in full with a click:** a step that has no room, a long prompt, a long result.
 - **On a narrow screen a row breaks.** The type, the model, the place and the tokens can always be read.
-- **"Stop" asks back first,** and two quick clicks stop nothing.
-- **In a card, orange is only for subagents.**
+- **"Stop" asks back first,** and two quick clicks stop nothing. When it goes on all the same, `stopError` says why, in one red line below
+  the title, and "Stop" is there for another try.
 </DocCallout>
 
 ## The five parts
@@ -74,6 +74,8 @@ export function Subagents() {
         callsActions={[{ label: 'Load more', onClick: loadMore }]}
         onStop={stop}
         stopping={stopping}
+        // Only when it goes on: "Could not be stopped. The gateway did not answer."
+        stopError={whyNot}
       />
     </NockerlSubagentGroup>
   );
@@ -149,6 +151,8 @@ fun Subagents() {
             stepsLabel = "3 earlier steps",
             onStop = { stop() },
             stopping = isStopping,
+            // Only when it goes on: "Could not be stopped. The gateway did not answer."
+            stopError = whyNot,
             latest = {
                 NockerlSubagentStep(
                     kind = NockerlSubagentStepKind.TOOL,
@@ -253,6 +257,7 @@ fun ModelCalls() {
     { name: 'callsActions', type: 'List<NockerlMessageAction>', default: 'emptyList()', description: 'The same for the model calls: "Load more".' },
     { name: 'onStop', type: '(() -> Unit)?', default: 'null', description: 'Shows "Stop", which asks back first. Called after a "Yes".' },
     { name: 'stopping', type: 'Boolean', default: 'false', description: 'It is stopping already. Then there is nothing to tap.' },
+    { name: 'stopError', type: 'String?', default: 'null', description: 'Why it goes on although somebody has stopped it. It stands in red below the title and is read out, and "Stop" is there for another try.' },
   ]}
 />
 
@@ -332,7 +337,7 @@ On Kotlin the names are written in capitals, like `NockerlSubagentStatus.RATE_LI
 | Status | What it says | |
 | --- | --- | --- |
 | `queued` | Queued | |
-| `running` | Running | The dot pulses |
+| `running` | Running | A ring that turns |
 | `done` | Done | |
 | `failed`, `rateLimited`, `timedOut` | Failed, Rate-limited, Timed out | Red, and `error` says why |
 | `depthGate`, `invalidSpec` | Depth gate, Invalid spec | Red. It was never started |

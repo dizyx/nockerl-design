@@ -17,8 +17,12 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **An arrow means that there is something to see:** a result, a longer command, or words that have no room in the row. The
   card finds that out by itself, and again when the width changes. Without an arrow, nothing is hidden.
 - **In every status,** also while a tool waits, runs or needs an answer.
-- **The row stays as it is when the card opens.** The whole text stands inside, over the full width and with a copy button.
-- **What is inside is only created while the card is open.** So a long conversation stays fast.
+- **On the web, a narrow card has more room for the command.** Below a width of 480, "Running" and "Failed" go, and their sign and
+  the time stay. That depends on the width of the card and not of the window. A screen reader hears the word in every width.
+- **The row stays as it is when the card opens.** The whole text stands inside, over the full width and with a copy button. On
+  the web, the second line has one, too, for a search or an address.
+- **What is inside unfolds from the row, and goes back into it.** It only exists while the card is open, so a long conversation stays
+  fast.
 </DocCallout>
 
 ## Code
@@ -35,7 +39,6 @@ export function Calls() {
       {/* `line` is cut off when it has no room. `fullText` is the
           whole command, also with many lines. The app formats the time. */}
       <NockerlToolCard
-        family="shellFs"
         icon={<TerminalIcon />}
         name="Bash"
         line={command}
@@ -48,7 +51,6 @@ export function Calls() {
 
       {/* Labels stand beside the name, a second line below it. */}
       <NockerlToolCard
-        family="scheduling"
         icon={<ClockIcon />}
         name="Wake-up"
         labels={['in 10 min']}
@@ -56,7 +58,6 @@ export function Calls() {
         status="done"
       />
       <NockerlToolCard
-        family="external"
         icon={<GlobeIcon />}
         name="Fetch"
         secondLine={{
@@ -77,7 +78,6 @@ export function Calls() {
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlToolCard
-import com.dizyx.nockerl.design.components.NockerlToolFamily
 import com.dizyx.nockerl.design.components.NockerlToolSecondLine
 import com.dizyx.nockerl.design.components.NockerlToolStatus
 
@@ -88,7 +88,6 @@ NockerlToolCard(
     name = "Bash",
     icon = Icons.Outlined.Terminal,
     line = command,
-    family = NockerlToolFamily.SHELL_FS,
     status = NockerlToolStatus.RUNNING,
     time = "6s",
     fullText = script,
@@ -100,7 +99,6 @@ NockerlToolCard(
 NockerlToolCard(
     name = "Wake-up",
     icon = Icons.Outlined.Schedule,
-    family = NockerlToolFamily.SCHEDULING,
     labels = listOf("in 10 min"),
     secondLine = NockerlToolSecondLine("to look at the build again"),
     status = NockerlToolStatus.DONE,
@@ -108,7 +106,6 @@ NockerlToolCard(
 NockerlToolCard(
     name = "Fetch",
     icon = Icons.Outlined.Language,
-    family = NockerlToolFamily.EXTERNAL,
     secondLine = NockerlToolSecondLine("nockerl.ai/docs", url = "https://nockerl.ai/docs"),
     status = NockerlToolStatus.DONE,
     time = "1.2s",
@@ -136,7 +133,7 @@ NockerlToolCard(
     { name: 'icon', type: 'ImageVector', required: true, description: 'The sign in the tile.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'line', type: 'String?', default: 'null', description: 'What it does, behind the name: the command, or the file. Of several lines, the row shows the first, and all of them stand inside.' },
-    { name: 'family', type: 'NockerlToolFamily', default: 'NockerlToolFamily.DEFAULT', description: 'What the tool is for. It decides the color of the tile.' },
+    { name: 'family', type: 'NockerlToolFamily', default: 'NockerlToolFamily.DEFAULT', description: 'Outdated: the tile of every tool is gray since 2.9, so this changes nothing any more.' },
     { name: 'labels', type: 'List<String>', default: 'emptyList()', description: 'Short facts beside the name: "in 10 min".' },
     { name: 'secondLine', type: 'NockerlToolSecondLine?', default: 'null', description: 'Stands below the name.' },
     { name: 'status', type: 'NockerlToolStatus', default: 'NockerlToolStatus.UNKNOWN', description: 'How the call is doing, as a sign, a word and a color.' },
@@ -171,18 +168,20 @@ up. What opens may be higher than the screen.
 
 ## How a call is doing
 
-On Kotlin the names are written in capitals, like `NockerlToolStatus.NEEDS_ANSWER` and `NockerlToolFamily.SHELL_FS`.
+On Kotlin the names are written in capitals, like `NockerlToolStatus.NEEDS_ANSWER`.
 
 | Status | What it says | |
 | --- | --- | --- |
 | `waiting` | Waiting | It is not its turn yet |
-| `running` | Running | |
-| `done` | A check without a word | A screen reader says "Done" |
-| `failed` | Failed | |
-| `stopped` | Stopped | Somebody stopped it. Gray, because nothing is broken |
-| `needsAnswer` | Needs your answer | The only one in amber |
+| `running` | Running | A ring that turns. The only one in cyan |
+| `done` | A check without a word | Gray, because nobody has to look at it. A screen reader says "Done" |
+| `failed` | Failed | An x. The only one in red |
+| `stopped` | Stopped | An empty square. Somebody stopped it. Gray, because nothing is broken |
+| `needsAnswer` | Needs your answer | A hand. The only one in amber |
 | `denied` | Denied | Somebody said no |
 | `unknown` | No sign | Its result was never written down. A screen reader says "Result not known" |
+
+Every other part has the same signs: [one sign for one thing](/foundations/iconography/#one-sign-for-one-thing).
 
 A screen reader says the row as one sentence: "Bash, bun test, Running, 6 seconds". When a call fails or needs an answer
 while it is on the page, that is read out once. A link in the second line can be reached by itself. On the web it opens in
@@ -190,14 +189,8 @@ a new tab, so that the conversation stays where it is.
 
 ## What a tool is for
 
-| Family | Color | Tools |
-| --- | --- | --- |
-| `shellFs` | Cyan | Files and commands |
-| `agent` | Orange | Only [subagents](/components/subagents/). No other card is orange |
-| `scheduling` | Indigo | Timers and everything that waits for something |
-| `planning` | Light blue | Plans and to-do lists |
-| `external` | Pink | The web and other services |
-| `default` | Gray | Everything else: a skill, a worktree, a team |
+The sign in the tile says it. The tile is gray for every tool, and for a [subagent](/components/subagents/), so that the only
+color in a row is the one that says how the call is doing.
 
 ## What stands inside
 

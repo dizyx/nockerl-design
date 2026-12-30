@@ -8,7 +8,7 @@ import { OPENING_ROW_STYLES } from '../behaviors/OpeningRow.js';
 import { NockerlSubagentCall } from './SubagentCall.js';
 import { NOCKERL_SUBAGENT_CARD_STYLES, NockerlSubagentCard, type NockerlSubagentCardProps, type NockerlSubagentStatus } from './SubagentCard.js';
 import { NockerlSubagentGroup } from './SubagentGroup.js';
-import { NOCKERL_SUBAGENT_STEP_STYLES, NockerlSubagentStep, type NockerlSubagentStepProps } from './SubagentStep.js';
+import { NockerlSubagentStep, type NockerlSubagentStepProps } from './SubagentStep.js';
 import { NockerlSubagentTool } from './SubagentTool.js';
 
 const act = (React as unknown as { act: (run: () => void) => void }).act;
@@ -139,6 +139,25 @@ test('that something went wrong is read out once, and when somebody has stopped 
   expect(announced()).toEqual(['Write the tests: Timed out', 'Write the tests: Too many requests']);
 });
 
+test('why it could not be stopped is one red line, read out once, and gone as soon as somebody tries again', () => {
+  const stopError = 'Could not be stopped. The gateway did not answer.';
+  for (const small of [true, false]) {
+    const at = (more: Partial<NockerlSubagentCardProps>) => (small ? inGroup({ status: 'running', ...more }) : <NockerlSubagentCard title="Write the tests" status="running" {...more} />);
+    // What is there from the beginning is no news.
+    const { words, render } = mount(at({ stopError }));
+    expect([words('.nk-sub__red'), announced()]).toEqual([[stopError], []]);
+    render(at({ stopping: true, stopError }));
+    expect(words('.nk-sub__red')).toEqual([]);
+    render(at({ stopError }));
+    render(at({ stopError, time: '2m 6s' }));
+    expect([words('.nk-sub__red'), announced()]).toEqual([[stopError], [`Write the tests: ${stopError}`]]);
+    render(at({}));
+    expect(words('.nk-sub__red')).toEqual([]);
+    act(() => root!.unmount());
+    document.body.replaceChildren();
+  }
+});
+
 test('why it ended is red when something is broken, and gray when somebody has stopped it', () => {
   const { words, render } = mount(inGroup({ status: 'failed', error: 'No answer' }));
   expect([words('.nk-sub__red'), words('.nk-sub__gray')]).toEqual([['No answer'], []]);
@@ -202,13 +221,9 @@ test.each([
 });
 
 test('every sign can be seen, and every word read, also on the ground of a small card', () => {
-  /** The color of a sign. In the light theme it is darker, because the pure tone would be too pale. */
-  const inkOf = (css: string, part: string, theme: string): string => {
-    const [light, dark] = [...css.matchAll(new RegExp(`${part} \\{(?: flex: [^;]+;)? color: (.+?); \\}`, 'g'))].map((rule) => rule[1]!);
-    return theme === 'dark' ? dark! : light!;
-  };
+  const robot = /nk-opens__sign \{ flex: [^;]+; color: (.+?); \}/.exec(OPENING_ROW_STYLES)![1]!;
   for (const theme of THEMES) {
-    const signs = { robot: inkOf(OPENING_ROW_STYLES, 'nk-opens__sign', theme), brain: inkOf(NOCKERL_SUBAGENT_STEP_STYLES, 'nk-step__sign--thought', theme), cog: 'var(--color-accent-primary)', check: 'var(--color-status-success)', x: 'var(--color-status-error)' };
+    const signs = { robot, cog: 'var(--color-accent-primary)', 'check and brain': 'var(--color-on-card-muted)', x: 'var(--color-status-error)' };
     for (const [sign, color] of Object.entries(signs)) expect(contrast(color, 'transparent', 'color-card-surface2', theme), `${sign} ${theme}`).toBeGreaterThan(3);
     const red = /nk-sub__red \{ color: (.+?); \}/.exec(NOCKERL_SUBAGENT_CARD_STYLES)![1]!;
     expect(contrast(red, 'transparent', 'color-card-surface2', theme), `error ${theme}`).toBeGreaterThan(4.5);

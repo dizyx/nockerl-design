@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
  *
  * Lucide: check, triangle-alert, circle-alert, circle-x, square, clock, x, hand, ban, brain, chevron-down.
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
- * Lucide: plus, search.
+ * Lucide: plus, search, rotate-cw.
  */
 
 /** Done, or arrived. */
@@ -27,20 +27,21 @@ internal val TriangleSign: ImageVector =
         "m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01",
     )
 
-/** Went wrong. */
+/** Something to read, because it did not go as somebody wanted. */
 internal val AlertSign: ImageVector = sign("Alert", "M12 8v4M12 16h.01M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0Z")
 
-/** Stopped by somebody. */
+/** The same for a coin that is round and red already. So there is no circle around it. */
+internal val MarkSign: ImageVector = sign("Mark", "M12 5v8M12 18.5h.01", thick = 2.6f)
+
+/** Somebody has stopped it. The square is empty. */
 internal val SquareSign: ImageVector =
     sign("Square", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z")
 
-/** Stops the reply that runs. It is full, so that it can be seen in a small tag. */
+/** To press: this one is full, and stops something. */
 internal val FullSquareSign: ImageVector =
     sign(
         name = "FullSquare",
-        path =
-            "M6.5 4h11a2.5 2.5 0 0 1 2.5 2.5v11a2.5 2.5 0 0 1-2.5 2.5h-11" +
-                "A2.5 2.5 0 0 1 4 17.5v-11A2.5 2.5 0 0 1 6.5 4Z",
+        path = "M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z",
         isFull = true,
     )
 
@@ -58,14 +59,14 @@ internal val BoltSign: ImageVector =
 /** At the next step. */
 internal val CornerArrowSign: ImageVector = sign("CornerArrow", "m15 10 5 5-5 5M4 4v7a4 4 0 0 0 4 4h12")
 
-/** It failed. */
+/** It has failed. On something that can be pressed, it closes that or takes it away. */
 internal val CrossSign: ImageVector = sign("Cross", "M18 6 6 18M6 6l12 12")
 
 /** The error of a code box, in front of its name. */
 internal val CrossInCircleSign: ImageVector =
     sign("CrossInCircle", "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM15 9l-6 6M9 9l6 6")
 
-/** It waits for an answer. */
+/** It waits for somebody, and goes on after the answer. */
 internal val HandSign: ImageVector =
     sign(
         "Hand",
@@ -159,6 +160,10 @@ internal val PhotoOffSign: ImageVector =
             "M2 2l20 20M10.4 10.4a2 2 0 1 1-2.8-2.8M13.5 13.5 6 21M18 12l3 3" +
                 "M3.6 3.6A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.5 0 1-.2 1.4-.6M21 15V5a2 2 0 0 0-2-2H9",
     )
+
+/** It can be tried again. */
+internal val AgainSign: ImageVector =
+    sign("Again", "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5")
 
 /** Something new. It stands alone and is larger than the others here, so its lines are thinner. */
 internal val PlusSign: ImageVector = sign("Plus", "M5 12h14M12 5v14", thick = 1.5f)

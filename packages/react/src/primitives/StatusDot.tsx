@@ -46,7 +46,7 @@ export type StatusKind =
 export type StatusSize = 'xs' | 'sm' | 'md';
 
 export interface NockerlStatusDotProps extends HTMLAttributes<HTMLSpanElement> {
-  /** How it is doing: `success` is green, `warning` yellow, `error` red, `info` cyan and `neutral` gray. */
+  /** How it is doing: `success` and `info` are cyan, `warning` yellow, `error` red and `neutral` gray. */
   status?: StatusKind | undefined;
   /** `xs` is 6 large, `sm` 8 and `md` 10. The words beside it are a little larger with `md`. */
   size?: StatusSize | undefined;
@@ -68,10 +68,11 @@ export interface NockerlStatusDotProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 // One fill per state, straight from the tokens the apps use. `info` IS the brand
-// cyan (the "live"/streaming signal, dotStreaming); the rest are warm status +
-// a neutral grey for offline/idle (dotIdle).
+// cyan (the "live"/streaming signal, dotStreaming), and so is `success`: something that is
+// online runs. In gray it would look offline. The rest are warm status + a neutral grey
+// for offline/idle (dotIdle).
 const HUE: Record<StatusKind, string> = {
-  success: 'var(--color-status-success)',
+  success: 'var(--color-dot-streaming)',
   warning: 'var(--color-status-warning)',
   error: 'var(--color-status-error)',
   info: 'var(--color-dot-streaming)',

@@ -1,6 +1,6 @@
 ---
-title: Toast / snackbar
-description: A transient floating notification that appears in a corner, stacks, and auto-dismisses on a timer, with an optional action and close.
+title: Toast
+description: A short message that comes up in a corner and goes away by itself, like "Archived". It can have a button, like "Undo".
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -12,6 +12,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Example caption="Live · web">
   <ToastDemo client:visible />
 </Example>
+
+Elsewhere it is called a snackbar.
 
 ## Code
 
@@ -198,6 +200,7 @@ Each of the three says something, and only one of them stops somebody:
 - **Placing and stacking:** `NockerlToastHost` does it on web. On Kotlin and Swift it is up to the app.
 - **Message:** web takes text or JSX, for a bold word or a link. HTML in a string is shown as text.
   Kotlin and Swift take plain text.
+- **What went well:** gray on the web and on Kotlin, and green on Swift.
 - **Intents:** the serious one is `error` on web and `danger` on Kotlin and Swift.
 - **Icon:** the prop is `icon` on web and `showIcon` on Kotlin and Swift.
 - **Closing:** web always shows a ✕. Kotlin and Swift show one with `onDismiss`.

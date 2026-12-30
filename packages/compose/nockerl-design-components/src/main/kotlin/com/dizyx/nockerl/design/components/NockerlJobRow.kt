@@ -10,19 +10,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 
 /**
@@ -31,10 +31,10 @@ import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
  * inbox notification as a list row, a THIN SHELL over the [NockerlListItemRow]
  * grammar (no new row anatomy):
  *
- * - **leading**, the job STATE: the status mark (success / warning / error,
- *   via shape + color dual-coding), a [NockerlSpinner] while [NockerlJobState.RUNNING],
- *   or a muted clock while [NockerlJobState.QUEUED] (waiting is not a status,
- *   so no warm color, no cyan).
+ * - **leading**, the job STATE: a [NockerlSpinner] while [NockerlJobState.RUNNING],
+ *   a yellow hand for [NockerlJobState.NEEDS_ANSWER], a yellow triangle for a warning,
+ *   a red x for an error, or a muted sign: a clock while [NockerlJobState.QUEUED], and
+ *   a check when it is done.
  * - **primary/secondary**: [title] / [detail].
  * - **trailing**: the relative [time] (the Timeline time idiom) and an
  *   optional unread [count] badge, then the open [trailing] slot.
@@ -87,29 +87,13 @@ fun NockerlJobRow(
 
     NockerlListItemRow(
         leadingMark = {
-            when (state) {
-                NockerlJobState.RUNNING ->
-                    NockerlSpinner(
-                        modifier = Modifier.size(16.dp),
-                        contentDescription = stateDescription(NockerlJobState.RUNNING),
-                        size = NockerlSpinnerSize.SM,
-                        color = colors.accentPrimary.copy(alpha = colors.accentPrimary.alpha * rowAlpha),
-                    )
-                NockerlJobState.QUEUED ->
-                    Icon(
-                        imageVector = NockerlJobClockIcon,
-                        contentDescription = stateDescription(NockerlJobState.QUEUED),
-                        tint = colors.onCardMuted.copy(alpha = colors.onCardMuted.alpha * rowAlpha),
-                        modifier = Modifier.size(16.dp),
-                    )
-                else -> {
-                    val (icon, tint) = state.mark(colors)
-                    NockerlLeadingStatusMark(
-                        icon = icon,
-                        tint = tint.copy(alpha = tint.alpha * rowAlpha),
-                        contentDescription = stateDescription(state),
-                    )
-                }
+            val sign = state.sign
+            val tint = state.tone(colors).run { copy(alpha = alpha * rowAlpha) }
+            val said = stateDescription(state)
+            if (sign == null) {
+                NockerlSpinner(contentDescription = said, size = NockerlSpinnerSize.SM, color = tint)
+            } else {
+                NockerlLeadingStatusMark(icon = sign, tint = tint, contentDescription = said)
             }
         },
         trailing = {
@@ -123,7 +107,7 @@ fun NockerlJobRow(
                 }
                 if (unread && count != null) {
                     Spacer(modifier = Modifier.width(8.dp))
-                    NockerlBadge(text = count.toString(), tone = NockerlBadgeTone.ACCENT)
+                    NockerlBadge(count = count, tone = NockerlBadgeTone.ACCENT)
                 }
                 if (trailing != null) {
                     Spacer(modifier = Modifier.width(8.dp))
@@ -165,6 +149,9 @@ enum class NockerlJobState {
     /** Live: the small accent spinner. */
     RUNNING,
 
+    /** It waits for somebody, and goes on after the answer: a yellow hand. */
+    NEEDS_ANSWER,
+
     /** Finished cleanly. */
     SUCCESS,
 
@@ -175,13 +162,24 @@ enum class NockerlJobState {
     ERROR,
 }
 
-private fun NockerlJobState.mark(
-    colors: com.dizyx.nockerl.design.tokens.NockerlColors,
-): Pair<ImageVector, androidx.compose.ui.graphics.Color> =
+/** The sign of a job, or `null` for the one that runs and has a ring. */
+internal val NockerlJobState.sign: ImageVector?
+    get() =
+        when (this) {
+            NockerlJobState.QUEUED -> NockerlJobClockIcon
+            NockerlJobState.RUNNING -> null
+            NockerlJobState.NEEDS_ANSWER -> HandSign
+            NockerlJobState.SUCCESS -> Icons.Filled.Check
+            NockerlJobState.WARNING -> Icons.Filled.Warning
+            NockerlJobState.ERROR -> CrossSign
+        }
+
+internal fun NockerlJobState.tone(colors: NockerlColors): Color =
     when (this) {
-        NockerlJobState.SUCCESS -> Icons.Filled.Check to colors.statusSuccess
-        NockerlJobState.WARNING -> Icons.Filled.Warning to colors.statusWarning
-        else -> Icons.Filled.Close to colors.statusError
+        NockerlJobState.QUEUED, NockerlJobState.SUCCESS -> colors.onCardMuted
+        NockerlJobState.RUNNING -> colors.accentPrimary
+        NockerlJobState.NEEDS_ANSWER, NockerlJobState.WARNING -> colors.statusWarning
+        NockerlJobState.ERROR -> colors.statusError
     }
 
 /** The default English state names (override via the row's stateDescription). */
@@ -189,6 +187,7 @@ fun nockerlJobStateDescription(state: NockerlJobState): String =
     when (state) {
         NockerlJobState.QUEUED -> "Queued"
         NockerlJobState.RUNNING -> "Running"
+        NockerlJobState.NEEDS_ANSWER -> "Needs your answer"
         NockerlJobState.SUCCESS -> "Success"
         NockerlJobState.WARNING -> "Warning"
         NockerlJobState.ERROR -> "Error"
@@ -197,7 +196,7 @@ fun nockerlJobStateDescription(state: NockerlJobState): String =
 /** Secondary/value ink: read rows fade toward 75% of the muted ink. */
 private fun dimmedInk(
     unread: Boolean,
-    colors: com.dizyx.nockerl.design.tokens.NockerlColors,
+    colors: NockerlColors,
 ) = if (unread) colors.onCardMuted else colors.onCardMuted
 
 /** The read-row secondary fade (the react 75% mix). */
@@ -225,5 +224,5 @@ private val NockerlJobClockIcon: ImageVector =
                             "-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.2" +
                             "3-4.5-2.67z",
                     ).toNodes(),
-            fill = SolidColor(androidx.compose.ui.graphics.Color.Black),
+            fill = SolidColor(Color.Black),
         ).build()

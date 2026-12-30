@@ -14,10 +14,13 @@ import {
 import { codeColors } from '../packages/react/src/codeColors';
 import EXAMPLES from '../packages/compose/nockerl-design-components/src/test/resources/code-examples.txt' with { type: 'text' };
 
+const nothing = (): void => {};
 const RETRY = { label: 'Retry', icon: <NockerlIcon path="M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" />, onClick: () => {} };
 const DISCARD = { label: 'Discard', icon: <NockerlIcon name="x" />, onClick: () => {} };
 const LONG =
   'The reconnect loop has no limit, so it hammers the gateway when the network is down. I cap the wait at 30 seconds and add a little randomness, so that not every client comes back at the same moment.';
+
+const UP = <NockerlIcon path="M12 19V5M5 12l7-7 7 7" />;
 
 const message: Scene = {
   name: 'message',
@@ -40,6 +43,9 @@ const message: Scene = {
       </NockerlMessage>
       <NockerlMessage from="agent" onCopy={() => {}} meta={['10:28 AM', 'Large 2.1', '4s']}>
         Yes, all 48.
+      </NockerlMessage>
+      <NockerlMessage from="user" status="sent" statusText="Had arrived already, at 10:28 AM" actions={[{ label: 'Show it', icon: UP, onClick: nothing }]}>
+        Do the tests pass?
       </NockerlMessage>
       <NockerlMessage from="user" status="notSent" statusText="Not sent: no connection" actions={[RETRY, DISCARD]}>
         Then write a short note for the others about what you changed and why, and how they can try it on their own machines.
@@ -64,6 +70,9 @@ const messageStates: Scene = {
         Then try it once more.
       </NockerlMessage>
       <NockerlMessage from="agent" status="working" meta={['12s']} />
+      <NockerlMessage from="agent" status="needsAnswer" meta={['10:29 AM']} onCopy={() => {}}>
+        May I push it?
+      </NockerlMessage>
       <NockerlMessage from="agent" status="stopped" meta={['10:30 AM']} onCopy={() => {}}>
         I look at the reconnect loop first.
       </NockerlMessage>
@@ -101,6 +110,81 @@ const messageLarge: Scene = {
   ),
 };
 
+const book = <NockerlIcon path="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />;
+const terminal = <NockerlIcon path="M12 19h8M4 17l6-6-6-6" />;
+/** What comes from somewhere else. A text is cut after three lines: with dots, or with an end that fades where no browser can put dots. */
+const messageOthers: Scene = {
+  name: 'message-others',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => {
+    const releases = { name: 'Releases', of: 'Bookshop', icon: book, onOpen: () => {} };
+    return (
+      <>
+        <NockerlMessage from="user" status="sent" meta={['10:25 AM']}>
+          Tell me when the new version is out. {LONG}
+        </NockerlMessage>
+        <NockerlMessage from="agent" onCopy={() => {}} meta={['10:26 AM', 'Large 2.1', '4s']}>
+          I look at it every ten minutes.
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={releases} onCopy={() => {}} meta={['10:31 AM']}>
+          <p>Version 2.4 is out.</p>
+          <p>{LONG}</p>
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={releases} position="first">
+          Version 2.5 comes on Friday.
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={releases} position="middle">
+          {LONG}
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={releases} position="last" meta={['10:33 AM']}>
+          And 2.6 a week later.
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={{ name: 'A script', icon: terminal }} waits="whenDone" onWaitsChange={() => {}}>
+          <NockerlProse>
+            <p>Three things are left:</p>
+            <ul>
+              <li>the prices of the used books</li>
+              <li>
+                the pictures for the <strong>first</strong> page, which are still the ones of last winter, and nobody has said which ones come next
+              </li>
+              <li>the opening hours</li>
+              <li>the page about the shop</li>
+            </ul>
+          </NockerlProse>
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={{ name: 'Orders', of: 'Bookshop', onOpen: () => {} }}>
+          <NockerlProse>
+            <NockerlProseTable>
+              <thead>
+                <tr>
+                  <th>Book</th>
+                  <th>Sold</th>
+                </tr>
+              </thead>
+              <tbody>
+                {['The Long Winter', 'A Walk in the Hills', 'Bread at Home', 'Small Gardens'].map((title, i) => (
+                  <tr key={title}>
+                    <td>{title}</td>
+                    <td>{40 - 7 * i}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </NockerlProseTable>
+          </NockerlProse>
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={{ name: 'Tests', href: '#tests' }} selected>
+          <NockerlCodeBlock filename="Output" code={OUTPUT} maxLines={12} />
+        </NockerlMessage>
+        <NockerlMessage from="other" sender={{ name: 'Everything about the shelves and the boxes', of: 'Bookshop in the old town', icon: book, onOpen: () => {} }} media={<div style={{ width: 160, height: 90, borderRadius: 12, background: 'var(--color-accent-tertiary)' }} />}>
+          With a photo
+        </NockerlMessage>
+        <NockerlSystemLine text="Timer" icon={clock} line="Look whether the version is out" time="10:41 AM" />
+      </>
+    );
+  },
+};
+
 const compact = <NockerlIcon path="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />;
 const systemLine: Scene = {
   name: 'system-line',
@@ -128,7 +212,7 @@ const clock = (
 );
 const ASK = 'Look whether the tests on main are done, and go on with the list.';
 const POINTS = Array.from({ length: 40 }, (_, i) => `${i + 1}. What is still missing on the page about lists`).join('\n');
-/** The line with more to say: closed, with nothing to open, and open. On a phone its words are cut off, and in the tablet they have room. */
+/** The line with more to say: closed, with nothing to open, with a state, and open. On a phone its words are cut off, and in the tablet they have room. */
 const systemLineOpens: Scene = {
   name: 'system-line-opens',
   widths: [411, 850],
@@ -140,13 +224,16 @@ const systemLineOpens: Scene = {
       <NockerlSystemLine text="Check-in" icon={clock} line="Look at the tests" time="3:30 PM" />
       <NockerlSystemLine text="Session resumed" time="3:31 PM" />
       <NockerlSystemLine text="Check-in" icon={clock} line="Look at the tests" />
-      <NockerlSystemLine text="Check-in" icon={clock} line={ASK} time="3:40 PM" fullText={`${ASK}\n\nWhen something is red, say which test it is.\n    Change nothing\u200b before you have answered.`} defaultExpanded />
+      <NockerlSystemLine text="Job done" status="done" line="Run all tests: 48 passed" time="3:35 PM" fullText="48 passed" />
+      <NockerlSystemLine text="Job failed" status="failed" line="Write down the times for the lamps" time="3:36 PM" fullText="The file is open in another session." />
+      <NockerlSystemLine text="Job runs" status="running" line="Look at the weather of the week" time="4m 12s" />
+      <NockerlSystemLine text="Check-in" icon={clock} line={ASK} time="3:40 PM" fullText={`${ASK}\n\nWhen something is red, say which test it is.\n    Change nothing\u200b before you have answered.`} onCopy={nothing} defaultExpanded />
       <NockerlSystemLine text="From another session, with a name that is too long for a folded phone" line={ASK} time="3:41 PM" defaultExpanded>
         <NockerlSurface variant="panel" level={1} style={{ padding: 12 }}>
           Any other part
         </NockerlSurface>
       </NockerlSystemLine>
-      <NockerlSystemLine text="Context compacted" icon={compact} line="Forty points" time="3:45 PM" fullText={POINTS} defaultExpanded />
+      <NockerlSystemLine text="Context compacted" icon={compact} line="Forty points" time="3:45 PM" fullText={POINTS} onCopy={nothing} defaultExpanded />
       <NockerlMessage from="user">Then commit it.</NockerlMessage>
     </>
   ),
@@ -196,6 +283,17 @@ const codeKinds: Scene = {
       <NockerlCodeBlock size="slim" code={COMMAND} wrap />
       <NockerlCodeBlock size="slim" filename="Result" tone="error" code="No such file: src/lib/unit.ts" />
     </NockerlMessage>
+  ),
+};
+
+/** A whole file, in a place that is lower than the file. It begins at the line that it is about. */
+const codePage: Scene = {
+  name: 'code-page',
+  widths: [411, 850],
+  show: () => (
+    <div style={{ height: 330 }}>
+      <NockerlCodeBlock size="page" filename="reconnect.ts" code={Array(8).fill(TYPESCRIPT).join('\n')} showLineNumbers highlightLines={[40]} />
+    </div>
   ),
 };
 
@@ -391,6 +489,19 @@ const prosePage: Scene = {
   ),
 };
 
+/** A whole page to read. On the narrow one, the letters in a table are smaller. */
+const proseRead: Scene = {
+  name: 'prose-read',
+  widths: [411, 760],
+  show: () => (
+    <NockerlProse density="page">
+      <Text />
+      <h5>Small</h5>
+      <p>The end.</p>
+    </NockerlProse>
+  ),
+};
+
 const install = <NockerlCodeBlock language="bash" code="bun install --frozen-lockfile" />;
 const files = (
   <NockerlProseTable>
@@ -551,4 +662,4 @@ const messageWaits: Scene = {
   ),
 };
 
-export const CHAT: Scene[] = [message, messageStates, messageFirstWord, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codeLanguages, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseKinds];
+export const CHAT: Scene[] = [message, messageStates, messageOthers, messageFirstWord, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codePage, codeLanguages, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseRead, proseKinds];

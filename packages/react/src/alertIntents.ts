@@ -8,7 +8,8 @@
  * Values are `var(--token)` strings, theme-reactive and never hardcoded. `color` is the solid
  * intent (filled status disc, hairline, label); `soft` is its ~16% tint (surface wash).
  *
- *   - STATUS intents (functional signals): info (cyan), success, warning (amber), error.
+ *   - STATUS intents (functional signals): info (cyan), warning (amber), error.
+ *   - `success` is gray. Nobody has to look at what went well, so it gets no color.
  *   - `notice` is the RARE warm brand accent (accent.warm / orange), a special, NON-status
  *     highlight (an orange hairline + filled disc), deliberately DISTINCT from `warning` amber
  *     (design-law 10). Use sparingly: a featured/seasonal/heads-up announcement,
@@ -26,8 +27,8 @@ export interface IntentColors {
 export const ALERT_INTENT: Record<AlertIntent, IntentColors> = {
   info: { color: 'var(--color-accent-primary)', soft: 'var(--color-accent-primary-soft)' },
   success: {
-    color: 'var(--color-status-success)',
-    soft: 'color-mix(in srgb, var(--color-status-success) 16%, transparent)',
+    color: 'var(--color-on-card-muted)',
+    soft: 'color-mix(in srgb, var(--color-on-card-muted) 16%, transparent)',
   },
   warning: {
     color: 'var(--color-status-warning)',

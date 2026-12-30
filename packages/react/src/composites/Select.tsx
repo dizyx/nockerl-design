@@ -14,7 +14,7 @@
  *     a neutral ground and a thin cyan ring. One entry can be both.
  *   - An error is red, and has a sign and words. A color alone tells nobody anything.
  *   - The dot of an entry has the color of a status.
- *   - Only place, size and opacity move, and with less motion nothing does.
+ *   - Only place, size and opacity move, and with less motion nothing does. The list comes out of its field and goes back into it.
  *
  * The focus stays on the button all the time, and `aria-activedescendant` says at which entry the keys are. Enter, Space
  * and the arrows open the list. In it, the arrows, Home, End and the first letters go to an entry, Enter and Space take
@@ -31,6 +31,7 @@ import { AboveAll } from '../behaviors/Above.js';
 import { NockerlListboxOption } from '../behaviors/ListboxOption.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { useOpening } from '../opening.js';
 import { dropdown, follow } from '../place.js';
 import { isLetter, Typed } from '../typing.js';
 
@@ -113,11 +114,14 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-sel__trigger--sm .nk-sel__chev svg { width: 16px; height: 16px; }
 /* The LIFTED popover CARD: depth lives here (neutral drop shadow + top catch-light, never a glow).
    all of it comes from <NockerlSurface variant="panel" level={3}>; this rule adds only the motion. It comes out of
-   its field, so above it, it comes from below. */
-.nk-sel__pop { position: absolute; overflow: hidden; transform-origin: top center; animation: nk-sel-pop .14s var(--motion-easing-standard); }
-@keyframes nk-sel-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
-.nk-sel__pop[data-side="top"] { transform-origin: bottom center; animation-name: nk-sel-pop-up; }
-@keyframes nk-sel-pop-up { from { opacity: 0; transform: translateY(4px) scale(.985); } to { opacity: 1; transform: none; } }
+   its field and goes back into it, so above it, it comes from below. */
+.nk-sel__pop { position: absolute; overflow: hidden; transform-origin: top center; transform: translateY(-4px) scale(.985); opacity: 0; }
+.nk-sel__pop[data-side="top"] { transform-origin: bottom center; transform: translateY(4px) scale(.985); }
+.nk-sel__pop.nk-sel__pop[data-shown="true"] { transform: none; opacity: 1; }
+/* On which side it stands is known a moment after it is there. That is no movement, so only its way in and its way out are one. */
+@media (prefers-reduced-motion: no-preference) {
+  .nk-sel__pop[data-shown="true"], [inert] > .nk-sel__pop { transition: transform .14s var(--motion-easing-standard), opacity .14s var(--motion-easing-standard); }
+}
 .nk-sel__list { box-sizing: border-box; list-style: none; margin: 0; padding: var(--space-1); max-height: ${HIGH}px; overflow-y: auto; }
 /* group header: a quiet caption above its bucket of options (aligns over the option text column) */
 .nk-sel__group { box-sizing: border-box; font-size: var(--font-size-10); line-height: 1.75; letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); padding: var(--space-2) var(--space-2) var(--space-1); }
@@ -129,7 +133,6 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-sel__help svg { display: block; width: 14px; height: 14px; flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) {
   .nk-sel__chev { transition: none; }
-  .nk-sel__pop { animation: none; }
 }
 `;
 
@@ -204,7 +207,10 @@ export function NockerlSelect({
   const popRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const [typed] = useState(() => new Typed());
-  const [open, setOpen] = useState(false);
+  // While it goes away, one still sees the list, but it is not open any more.
+  const { open: opened, shown, leaves, show, hide } = useOpening<object>();
+  const isThere = !!opened;
+  const open = isThere && !leaves;
   const [focused, setFocused] = useState(false); // tracked focus → NockerlWell's is-focus ring (mirrors NockerlTextField)
   const [active, setActive] = useState(0); // index into `navigable` (the keyboard cursor)
 
@@ -219,15 +225,15 @@ export function NockerlSelect({
     // Open with the cursor parked on the current selection (or the first row).
     const i = navigable.findIndex((o) => o.value === value);
     setActive(i >= 0 ? i : 0);
-    setOpen(true);
+    show({}, triggerRef.current);
     // The keys go to the button. Safari gives it no focus when somebody clicks on it, and then nobody needs a ring either.
     triggerRef.current?.focus({ focusVisible: false });
   };
   // The focus was on the button all the time.
   const close = useCallback(() => {
     typed.forget();
-    setOpen(false);
-  }, [typed]);
+    hide(null);
+  }, [typed, hide]);
   const commit = (option: NockerlSelectOption) => {
     if (option.disabled) return;
     onChange(option.value);
@@ -265,7 +271,7 @@ export function NockerlSelect({
   // anywhere. The label and the line of help belong to the field, so the list never covers them.
   useLayoutEffect(() => {
     const [root, layer, pop, list] = [rootRef.current, layerRef.current, popRef.current, listRef.current];
-    if (!open || !root || !layer || !pop || !list) return;
+    if (!isThere || !root || !layer || !pop || !list) return;
     const put = (): void => {
       const field = root.getBoundingClientRect();
       const room = layer.getBoundingClientRect();
@@ -278,7 +284,7 @@ export function NockerlSelect({
     };
     put();
     return follow(root, pop, put, close);
-  }, [open, options, close]);
+  }, [isThere, options, close]);
 
   // Keep the active row scrolled into view as the cursor moves.
   useEffect(() => {
@@ -349,10 +355,10 @@ export function NockerlSelect({
         <span className="nk-sel__chev" aria-hidden="true">{IconChevron}</span>
       </NockerlWell>
 
-      {open && !disabled && (
-        <AboveAll layerRef={layerRef} buttonRef={triggerRef} open onDismiss={close}>
+      {isThere && !disabled && (
+        <AboveAll layerRef={layerRef} buttonRef={triggerRef} open={open} onDismiss={close}>
           {/* The focus stays on the button, whatever somebody presses in here: a heading, or the bar on the right. */}
-          <NockerlSurface ref={popRef} variant="panel" level={3} className="nk-sel__pop" onMouseDown={(e) => e.preventDefault()}>
+          <NockerlSurface ref={popRef} variant="panel" level={3} className="nk-sel__pop" data-shown={shown} onMouseDown={(e) => e.preventDefault()}>
             <ul ref={listRef} className="nk-sel__list" id={listId} role="listbox" aria-labelledby={`${id}-lbl`}>
               {rows}
             </ul>

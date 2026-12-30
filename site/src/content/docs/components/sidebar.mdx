@@ -1,5 +1,5 @@
 ---
-title: Sidebar / nav rail
+title: Sidebar
 description: The main places of an app, at its side. The packages have its rows or its panel, and the app puts it together.
 ---
 
@@ -9,8 +9,8 @@ import SidebarDemo from '../../../components/demos/SidebarDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-For the main places of an app. It stands beside the page and never covers it. What slides in over the page is a
-[drawer](/components/drawer/), and the frame around both is the [app shell](/components/app-shell/).
+For the few main places of an app. It stands beside the page and never covers it. With only the icons in it, others call it a navigation
+rail. An app with many projects has the [line](/components/nav-line/) in its place.
 
 No platform has all of it in one part. The web and Swift have the rows, and Kotlin has the panel around them. This example is put
 together from the rows of the web.
@@ -171,7 +171,7 @@ One row:
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **The panel:** only Kotlin has one, `NockerlNavSurface`. On the web, that name is another one for the [drawer](/components/drawer/).
+- **The panel:** only Kotlin has one, `NockerlNavSurface`.
 - **A row:** `NockerlNavItem` on the web and `NockerlNavRow` on Swift. Kotlin has none.
 - **What a row can show:** a name and an icon. On the web also a number, a dot for how it is doing, rows below it, or only the
   icon.

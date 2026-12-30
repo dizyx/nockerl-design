@@ -15,6 +15,8 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -103,7 +105,12 @@ fun NockerlIconButton(
     iconModifier = Modifier,
 )
 
-/** The same button for our own parts, which can add something to the sign in it. */
+/**
+ * The same button for our own parts, which can add something to the sign in it.
+ *
+ * @param keepsTouches whether a tap on the empty room around the button stays here. Not when that room belongs to
+ *   something else, too, like the next line with a button of its own. Then the one that is nearest to the finger gets it.
+ */
 @Composable
 internal fun NockerlIconButton(
     icon: ImageVector,
@@ -117,6 +124,7 @@ internal fun NockerlIconButton(
     tint: Color = LocalNockerlColors.current.onCanvas,
     size: Dp = 40.dp,
     iconSize: Dp = 20.dp,
+    keepsTouches: Boolean = true,
 ) {
     val isCircle = style == NockerlIconButtonStyle.FILLED_CIRCLE
     val fill = if (isCircle) accent else Color.Transparent
@@ -129,7 +137,7 @@ internal fun NockerlIconButton(
             modifier
                 // Listening is enough to keep a touch: without this, a tap on the empty room
                 // around the button goes to whatever lies under it, like a list.
-                .pointerInput(Unit) {}
+                .then(if (keepsTouches) Modifier.pointerInput(Unit) {} else Modifier)
                 .minimumInteractiveComponentSize()
                 .size(size),
     ) {
@@ -167,6 +175,9 @@ private fun NameOnLongPress(
     button: @Composable () -> Unit,
 ) {
     val colors = LocalNockerlColors.current
+    val state = rememberTooltipState()
+    val hasOpened = LocalHasOpened.current
+    LaunchedEffect(hasOpened) { if (hasOpened) state.dismiss() }
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = {
@@ -182,9 +193,12 @@ private fun NameOnLongPress(
                 )
             }
         },
-        state = rememberTooltipState(),
+        state = state,
         modifier = Modifier.fillMaxSize(),
         enableUserInput = !name.isNullOrBlank(),
         content = button,
     )
 }
+
+/** Something has opened at the buttons in here, like a menu. Then the name of a button would only be in the way. */
+internal val LocalHasOpened = compositionLocalOf { false }

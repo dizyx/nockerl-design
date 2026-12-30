@@ -293,6 +293,18 @@ class PhotoViewerTest {
         }
     }
 
+    @Test
+    fun `one that has not loaded is left out, and one that is tried again is there`() {
+        photos = photos.map { it.copy(hasFailed = it.id in listOf("1", "3"), isLoading = it.id == "3") }
+        showLarge(0) {
+            for (said in listOf("Photo 2, 2 of 4", "Photo 3, 3 of 4")) {
+                onNodeWithContentDescription("The next photo").performClick()
+                waitForIdle()
+                assertEquals(said, 1, inViewer(said))
+            }
+        }
+    }
+
     /** How many parts of the viewer have this name. The strip behind it has the same names for its photos. */
     private fun ComposeUiTest.inViewer(said: String): Int {
         val viewer = onAllNodes(isRoot()).fetchSemanticsNodes()[1]

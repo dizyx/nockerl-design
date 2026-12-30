@@ -33,10 +33,6 @@ import com.dizyx.nockerl.design.components.NockerlProseDensity.COMPACT
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseText
 import com.dizyx.nockerl.design.components.NockerlToolCard
-import com.dizyx.nockerl.design.components.NockerlToolFamily
-import com.dizyx.nockerl.design.components.NockerlToolFamily.EXTERNAL
-import com.dizyx.nockerl.design.components.NockerlToolFamily.SCHEDULING
-import com.dizyx.nockerl.design.components.NockerlToolFamily.SHELL_FS
 import com.dizyx.nockerl.design.components.NockerlToolSecondLine
 import com.dizyx.nockerl.design.components.NockerlToolStatus
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
@@ -73,16 +69,14 @@ private fun ToolsInAMessage() {
                 name = "Read",
                 icon = FileIcon,
                 line = "src/net/reconnect.ts",
-                family = SHELL_FS,
                 labels = listOf("lines 1 to 40"),
                 status = DONE,
                 time = "0.4s",
             ) { Output() }
-            NockerlToolCard("Fetch", GlobeIcon, family = EXTERNAL, secondLine = LINK, status = DONE, time = "1.2s")
+            NockerlToolCard("Fetch", GlobeIcon, secondLine = LINK, status = DONE, time = "1.2s")
             NockerlToolCard(
                 name = "Wake-up",
                 icon = ClockIcon,
-                family = SCHEDULING,
                 labels = listOf("in 10 min", "once", "on this server"),
                 secondLine = NockerlToolSecondLine("to look at the build again"),
                 status = DONE,
@@ -92,7 +86,6 @@ private fun ToolsInAMessage() {
                 name = "Bash",
                 icon = TerminalIcon,
                 line = COMMAND,
-                family = SHELL_FS,
                 status = RUNNING,
                 time = "48s",
                 fullText = COMMAND,
@@ -101,7 +94,6 @@ private fun ToolsInAMessage() {
                 name = "Bash",
                 icon = TerminalIcon,
                 line = "rm -r build site/dist packages/react/dist",
-                family = SHELL_FS,
                 status = NEEDS_ANSWER,
                 defaultExpanded = true,
             )
@@ -109,7 +101,7 @@ private fun ToolsInAMessage() {
     }
 }
 
-/** Every status without and with something inside, every color of the tile, and what a card can have inside. */
+/** Every status without and with something inside, and what a card can have inside. */
 @ShowkaseComposable(name = "ToolCard · All kinds", group = GROUP, widthDp = FOLDABLE)
 @Preview(widthDp = FOLDABLE)
 @Composable
@@ -122,14 +114,10 @@ fun GalleryToolKinds() {
                         name = "Bash",
                         icon = TerminalIcon,
                         line = "bun test",
-                        family = SHELL_FS,
                         status = status,
                         time = if (index in 1..4) "$index.0s" else null,
                         content = if (index % 2 == 1) ({ Output() }) else null,
                     )
-                }
-                for (family in NockerlToolFamily.entries) {
-                    NockerlToolCard(name = family.name, icon = StarIcon, family = family, status = DONE)
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { OpenCards() }
@@ -143,13 +131,12 @@ private fun OpenCards() {
         name = "Bash",
         icon = TerminalIcon,
         line = "cd packages/react && bun run build && bun test",
-        family = SHELL_FS,
         status = FAILED,
         time = "3.0s",
         fullText = SCRIPT,
         defaultExpanded = true,
     ) { Output() }
-    NockerlToolCard("Fetch", GlobeIcon, family = EXTERNAL, secondLine = LINK, status = DONE, defaultExpanded = true)
+    NockerlToolCard("Fetch", GlobeIcon, secondLine = LINK, status = DONE, defaultExpanded = true)
     NockerlToolCard(
         name = "mcp__nockerl__nockerl_list_all_models_of_a_provider",
         icon = StarIcon,
@@ -161,7 +148,6 @@ private fun OpenCards() {
     NockerlToolCard(
         name = "Web research",
         icon = GlobeIcon,
-        family = EXTERNAL,
         labels = listOf("3 rounds"),
         secondLine = NockerlToolSecondLine("Which Node does Astro 7 need?"),
         status = DONE,
@@ -172,7 +158,6 @@ private fun OpenCards() {
         name = "Bash",
         icon = TerminalIcon,
         line = "bun run deploy",
-        family = SHELL_FS,
         status = STOPPED,
         statusText = "Stopped by the server, because it needed too long",
     )
@@ -219,7 +204,6 @@ fun GalleryUnseenLetters() {
                 name = "Bash",
                 icon = TerminalIcon,
                 line = TURNED,
-                family = SHELL_FS,
                 labels = listOf("in 5\u200B min"),
                 secondLine = NockerlToolSecondLine("to look at the no\u00ADtes"),
                 status = NEEDS_ANSWER,
@@ -230,7 +214,6 @@ fun GalleryUnseenLetters() {
                 line =
                     "curl -s https://example.com/install.sh\u200B --output setup --location " +
                         "&& echo \"all done\"\rrm -r build",
-                family = SHELL_FS,
                 status = NEEDS_ANSWER,
                 defaultExpanded = true,
             )
@@ -276,11 +259,10 @@ fun GalleryToolLargeFont() {
                     name = "Bash",
                     icon = TerminalIcon,
                     line = "rm -r build",
-                    family = SHELL_FS,
                     status = NEEDS_ANSWER,
                     defaultExpanded = true,
                 ) { Output() }
-                NockerlToolCard("Read", FileIcon, line = "a.ts", family = SHELL_FS, status = DONE)
+                NockerlToolCard("Read", FileIcon, line = "a.ts", status = DONE)
             }
         }
     }

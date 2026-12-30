@@ -1,7 +1,8 @@
 // Behavior tests: NockerlFacetedBackground must read prefers-reduced-motion
 // ITSELF, follow it live, and treat the `reduced` prop as a one-way override.
-// The still frame it freezes to must then stay current, because it has no next
-// frame in which to notice that the theme or its size changed.
+// Moving or not, it must stay current when the theme or its size changes. And it
+// lies behind a page that stays open all day, so it paints only as often as somebody
+// can see.
 //
 // The bug: the header comment promised the freeze was "observed live", but the
 // component only looked at `reduced`, which defaults to false. A site that did
@@ -9,10 +10,10 @@
 // whose system had asked for no motion.
 //
 // happy-dom has no layout engine and no 2D canvas context, so nothing here looks
-// at pixels. The motion tests count requestAnimationFrame scheduling: a moving
-// field drives a rAF loop, a frozen one schedules nothing. The still-frame tests
-// record the ground color and canvas size of each paint.
-import { test, expect, beforeEach, afterEach } from 'bun:test';
+// at pixels. Each paint is written down with the color of its ground, the color of
+// its first triangle, and the size of the canvas. The motion tests let time go by
+// and count the paints.
+import { test, expect, beforeEach, afterEach, jest } from 'bun:test';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type { ReactNode } from 'react';
@@ -61,35 +62,33 @@ function installMatchMedia(): void {
   });
 }
 
-// ─── a driveable requestAnimationFrame ────────────────────────────────────────
-// Counting scheduling calls alone is too weak: after a live change the old loop
-// can simply sit there, scheduling nothing new that tick, and a counter reset
-// would read that as "stopped". So frames are actually pumped. A live loop
-// reschedules itself when its callback runs, and a cancelled one does not, which
-// is the real difference between a moving field and a frozen one.
+// ─── time that a test lets go by ──────────────────────────────────────────────
 interface Frame { handle: number; cb: FrameRequestCallback; cancelled: boolean }
 
 let frames: Frame[] = [];
 let nextHandle = 1;
-let rafCalls = 0;
-let originalRaf: typeof globalThis.requestAnimationFrame;
-let originalCaf: typeof globalThis.cancelAnimationFrame;
+let clock = 0;
+let originalNow: typeof performance.now;
 
-/** Run every pending, uncancelled frame callback once. A live loop reschedules. */
-function pumpFrame(now = 16): void {
-  const pending = frames.filter((f) => !f.cancelled);
-  frames = [];
-  act(() => {
-    for (const f of pending) f.cb(now);
-  });
+const waitingFrames = (): number => frames.filter((f) => !f.cancelled).length;
+
+/** Lets time go by on a screen with 125 pictures a second, and says how often the ground was painted. Nobody sees the page while it is `hidden`, so there are no pictures then. */
+function paintsIn(ms: number, { hidden = false } = {}): number {
+  const before = paints.length;
+  for (let gone = 0; gone < ms; gone += 8) {
+    clock += 8;
+    act(() => void jest.advanceTimersByTime(8));
+    if (hidden) continue;
+    const pending = frames.filter((f) => !f.cancelled);
+    frames = [];
+    act(() => {
+      for (const f of pending) f.cb(clock);
+    });
+  }
+  return paints.length - before;
 }
 
-/** True when a rAF loop is actually running: pumping a frame schedules another. */
-function loopIsAlive(): boolean {
-  rafCalls = 0;
-  pumpFrame();
-  return rafCalls > 0;
-}
+const moves = (): boolean => paintsIn(400) > 0;
 
 // ─── the page a still frame is painted from ───────────────────────────────────
 // The token rules are real CSS, on the two selectors the shipped tokens.css uses,
@@ -102,14 +101,14 @@ const TOKENS = `:root { --color-surface-facet-base: ${LIGHT}; }
 
 let tokens: HTMLStyleElement;
 let box = { width: 600, height: 320 };
-/** One entry per paint: the ground color and the canvas size it used. */
-let paints: { ground: string; size: string }[] = [];
+/** One entry per paint: the color of the ground, the one of the first triangle, and the size of the canvas. */
+let paints: { ground: string; first?: string | undefined; size: string }[] = [];
 let resizeObservers = new Set<() => void>();
 let themeObservers = new Set<MutationObserver>();
 let hasDevicePixelBox = true;
 let restorePage: () => void;
 
-const lastPaint = (): { ground: string; size: string } | undefined => paints[paints.length - 1];
+const lastPaint = (): (typeof paints)[number] | undefined => paints[paints.length - 1];
 
 /** Mutation records are delivered after the current task's microtasks. */
 const settle = (): Promise<void> => new Promise((done) => { setTimeout(done, 0); });
@@ -145,7 +144,10 @@ function installPage(): void {
     const context = {
       fillStyle: '',
       setTransform: nothing, beginPath: nothing, moveTo: nothing, lineTo: nothing,
-      closePath: nothing, fill: nothing, stroke: nothing,
+      closePath: nothing, stroke: nothing,
+      fill: (): void => {
+        lastPaint()!.first ??= context.fillStyle;
+      },
       // Only the ground is a rect, so this is called exactly once per paint.
       fillRect: (): void => {
         const rgb = context.fillStyle.match(/[\d.]+/g)!.map((v) => Math.round(Number(v)));
@@ -210,21 +212,9 @@ beforeEach(() => {
   installMatchMedia();
   installPage();
 
-  frames = [];
-  nextHandle = 1;
-  rafCalls = 0;
-  originalRaf = globalThis.requestAnimationFrame;
-  originalCaf = globalThis.cancelAnimationFrame;
-  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => {
-    rafCalls += 1;
-    const handle = nextHandle++;
-    frames.push({ handle, cb, cancelled: false });
-    return handle;
-  }) as typeof globalThis.requestAnimationFrame;
-  globalThis.cancelAnimationFrame = ((handle: number) => {
-    const f = frames.find((x) => x.handle === handle);
-    if (f) f.cancelled = true;
-  }) as typeof globalThis.cancelAnimationFrame;
+  clock = 0;
+  originalNow = performance.now;
+  performance.now = () => clock;
 });
 
 afterEach(() => {
@@ -232,9 +222,8 @@ afterEach(() => {
   // would go on painting into the next test and make that one fail as well.
   for (const unmount of mounted.splice(0)) unmount();
   restorePage();
-  frames = [];
-  globalThis.requestAnimationFrame = originalRaf;
-  globalThis.cancelAnimationFrame = originalCaf;
+  jest.useRealTimers();
+  performance.now = originalNow;
   if (originalMatchMedia) {
     (window as unknown as { matchMedia: typeof window.matchMedia }).matchMedia = originalMatchMedia;
   }
@@ -256,70 +245,101 @@ function mount(
   return { host, root, render: (n) => act(() => root.render(n)), unmount };
 }
 
-/** True when the component scheduled a frame at all on this mount. */
-const scheduledAFrame = (): boolean => rafCalls > 0;
+/** As above, on a clock that only `paintsIn` moves. */
+function mountInTime(node: ReactNode): ReturnType<typeof mount> {
+  jest.useFakeTimers();
+  // The fake timers bring frames of their own, which also come while nobody sees the page. The real ones are back after useRealTimers.
+  frames = [];
+  nextHandle = 1;
+  globalThis.requestAnimationFrame = (cb) => {
+    frames.push({ handle: nextHandle, cb, cancelled: false });
+    return nextHandle++;
+  };
+  globalThis.cancelAnimationFrame = (handle) => {
+    const frame = frames.find((one) => one.handle === handle);
+    if (frame) frame.cancelled = true;
+  };
+  return mount(node);
+}
 
 // ─── the cases ────────────────────────────────────────────────────────────────
 
-test('no preference and no prop: the field animates (the default look is unchanged)', () => {
-  const m = mount(<NockerlFacetedBackground />);
-  expect(loopIsAlive()).toBe(true);
-  m.unmount();
+test('no preference and no prop: it moves, and ten times a second is enough', () => {
+  mountInTime(<NockerlFacetedBackground />);
+  expect(paints.length).toBe(1);         // it is there at once
+  expect(paintsIn(1000)).toBeWithin(8, 11);
+  expect(paintsIn(10_000)).toBeWithin(80, 101);
+});
+
+test('one wave takes 18 seconds, and there is no seam at its end', () => {
+  mountInTime(<NockerlFacetedBackground />);
+  const red = (): number => Number(/[\d.]+/.exec(lastPaint()!.first!)![0]);
+  const [begin, seen] = [red(), new Set<number>()];
+  for (let i = 0; i < 180; i++) {
+    const before = red();
+    paintsIn(104);
+    // The most that one triangle changes from one picture to the next. The colors have 255 steps.
+    expect(Math.abs(red() - before)).toBeLessThan(0.5);
+    seen.add(Math.round(red()));
+  }
+  expect([...seen].length).toBeGreaterThan(20);
+  paintsIn(18_000 * 2 - clock);
+  expect(red()).toBeCloseTo(begin, 0);
+});
+
+test('in a tab in the background it rests, and goes on when somebody comes back', () => {
+  mountInTime(<NockerlFacetedBackground />);
+  paintsIn(400);
+  expect(paintsIn(5000, { hidden: true })).toBe(0);
+  expect(waitingFrames()).toBe(1);
+  expect(paintsIn(16)).toBe(1);
+  expect(moves()).toBe(true);
 });
 
 test('system asks for reduced motion: it freezes WITHOUT the consumer passing anything', () => {
   prefersReduced = true;
-  const m = mount(<NockerlFacetedBackground />);
-  expect(scheduledAFrame()).toBe(false);   // the media query is the only thing that asked
-  m.unmount();
+  mountInTime(<NockerlFacetedBackground />);
+  expect(moves()).toBe(false);           // the media query is the only thing that asked
 });
 
 test('reduced={false} CANNOT force motion on somebody who asked for none', () => {
   prefersReduced = true;
   // A host may already compute this prop itself, so an explicit false has to stay safe.
-  const m = mount(<NockerlFacetedBackground reduced={false} />);
-  expect(scheduledAFrame()).toBe(false);
-  m.unmount();
+  mountInTime(<NockerlFacetedBackground reduced={false} />);
+  expect(moves()).toBe(false);
 });
 
 test('reduced={true} freezes even with no system preference (the override still works)', () => {
   prefersReduced = false;
-  const m = mount(<NockerlFacetedBackground reduced />);
-  expect(scheduledAFrame()).toBe(false);
-  m.unmount();
+  mountInTime(<NockerlFacetedBackground reduced />);
+  expect(moves()).toBe(false);
 });
 
 test('the preference is followed LIVE: turning it on mid-session stops the motion', () => {
-  const m = mount(<NockerlFacetedBackground />);
-  expect(loopIsAlive()).toBe(true);
+  mountInTime(<NockerlFacetedBackground />);
+  expect(moves()).toBe(true);
 
   setSystemReducedMotion(true);          // no remount, no reload
-  expect(loopIsAlive()).toBe(false);     // the loop is really gone, not just idle
-
-  m.unmount();
+  expect(moves()).toBe(false);
 });
 
 test('the preference is followed LIVE in the other direction too', () => {
   prefersReduced = true;
-  const m = mount(<NockerlFacetedBackground />);
-  expect(scheduledAFrame()).toBe(false);
+  mountInTime(<NockerlFacetedBackground />);
+  expect(moves()).toBe(false);
 
   setSystemReducedMotion(false);
-  expect(loopIsAlive()).toBe(true);
-
-  m.unmount();
+  expect(moves()).toBe(true);
 });
 
 test('reduced={true} stays frozen across a live system change (the prop is one way)', () => {
-  const m = mount(<NockerlFacetedBackground reduced />);
-  expect(scheduledAFrame()).toBe(false);
+  mountInTime(<NockerlFacetedBackground reduced />);
+  expect(moves()).toBe(false);
 
   setSystemReducedMotion(true);
-  expect(loopIsAlive()).toBe(false);
+  expect(moves()).toBe(false);
   setSystemReducedMotion(false);
-  expect(loopIsAlive()).toBe(false);     // the prop still holds it still
-
-  m.unmount();
+  expect(moves()).toBe(false);           // the prop still holds it still
 });
 
 test('the media-query listener is removed on unmount (no leak per instance)', () => {
@@ -435,24 +455,48 @@ test('waking a still frame paints once: it never becomes a loop', async () => {
   document.documentElement.dataset.theme = 'dark';
   await settle();
   expect(paints.length).toBe(before + 1);
-  expect(scheduledAFrame()).toBe(false);
+  jest.useFakeTimers();
+  expect(moves()).toBe(false);
   m.unmount();
 });
 
-test('unmounting a still frame lets go of everything it watched', () => {
-  prefersReduced = true;
+test('a moving one does not wait for its next picture either: a theme and a size are there at once', async () => {
   const m = mount(<NockerlFacetedBackground />);
-  const watching = (): number[] => [
-    themeObservers.size,
-    resizeObservers.size,
-    listeners.filter((l) => l.query.includes('prefers-color-scheme')).length,
-  ];
-  expect(watching()).toEqual([1, 1, 1]);
+  clock = 4000;                          // the light has moved on
+  resizeElement(1000, 320);
+  expect(lastPaint()).toMatchObject({ ground: LIGHT, size: '1000x320' });
+  const { first } = lastPaint()!;
+  resizeElement(1000, 320);
+  expect(lastPaint()!.first).toBe(first!);
+
+  document.documentElement.dataset.theme = 'dark';
+  await settle();
+  expect(lastPaint()).toMatchObject({ ground: DARK, size: '1000x320' });
   m.unmount();
-  expect(watching()).toEqual([0, 0, 0]);
 });
 
-test('a field that is moving watches none of it: every frame already reads it all', () => {
-  mount(<NockerlFacetedBackground />);
-  expect(themeObservers.size + resizeObservers.size).toBe(0);
+test('when the page is resized, the light does not jump to another place and back', () => {
+  mountInTime(<NockerlFacetedBackground />);
+  paintsIn(5000);
+  while (paintsIn(8) === 0);             // painted in this very moment
+  const { first } = lastPaint()!;
+  resizeElement(600, 320);
+  act(() => void window.dispatchEvent(new Event('resize')));
+  expect(lastPaint()!.first).toBe(first!);
 });
+
+for (const reduced of [true, false]) {
+  test(`unmounting a ${reduced ? 'still' : 'moving'} one lets go of everything`, () => {
+    const m = mountInTime(<NockerlFacetedBackground reduced={reduced} />);
+    const watching = (): number[] => [
+      themeObservers.size,
+      resizeObservers.size,
+      listeners.filter((l) => l.query.includes('prefers-color-scheme')).length,
+    ];
+    paintsIn(104);
+    expect(watching()).toEqual([1, 1, 1]);
+    m.unmount();
+    expect([...watching(), waitingFrames()]).toEqual([0, 0, 0, 0]);
+    expect(moves()).toBe(false);
+  });
+}

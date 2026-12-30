@@ -9,20 +9,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSizeIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -81,7 +85,7 @@ internal fun NockerlMessageLine(
         }
         val hasWord = waits != null || status != null
         if (hasWord || meta.isNotEmpty() || actions.isNotEmpty()) {
-            val rows = if (side == Alignment.End) AtEnd else AtStart
+            val rows = remember(side) { LineRows(side) }
             InRows(rows.things) {
                 if (hasWord || meta.isNotEmpty()) {
                     // One stop for a screen reader: "Sent, 10:25 AM".
@@ -102,17 +106,14 @@ internal fun NockerlMessageLine(
 
 /** How what stands in the line breaks into rows, on the side of the one who wrote the message. */
 private class LineRows(
-    atEnd: Boolean,
+    side: Alignment.Horizontal,
 ) {
     /** What belongs together, like a word with a time, or one button. */
-    val things = RowsLayout(gap = Space.space4, betweenRows = Space.space2, atEnd, fills = false)
+    val things = RowsLayout(gap = Space.space4, betweenRows = BETWEEN_LINES, side, fills = false)
 
     /** A word, and what else there is to say. */
-    val words = RowsLayout(gap = 6.dp, betweenRows = 0.dp, atEnd, fills = false)
+    val words = RowsLayout(gap = 6.dp, betweenRows = 0.dp, side, fills = false)
 }
-
-private val AtStart = LineRows(atEnd = false)
-private val AtEnd = LineRows(atEnd = true)
 
 /** The sign and the word for [status]. Both are half its tone and half the ink of the page. */
 @Composable
@@ -123,23 +124,23 @@ private fun StatusWord(
 ) {
     val colors = LocalNockerlColors.current
     val tone = status.tone(colors)
-    val ink = colors.softInk(tone, on = colors.onCanvas)
+    // It has arrived, so it is as quiet as the time beside it.
+    val ink = if (status == NockerlMessageStatus.SENT) tone else colors.softInk(tone, on = colors.onCanvas)
     Row(
         modifier = Modifier.padding(vertical = LINE_ROOM),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         // As high as one line, so that the sign stays beside the first one when the words break.
         Box(modifier = Modifier.height(LINE.grown()), contentAlignment = Alignment.Center) {
-            when (val sign = status.sign) {
-                // A dot has the pure tone. It pulses, because something is going on.
-                null ->
-                    NockerlStatusDot(
-                        color = tone,
-                        contentDescription = null,
-                        size = STATUS_DOT.grown(),
-                        pulse = true,
-                    )
-                else -> LineSign(sign, ink)
+            val sign = status.sign
+            if (status == NockerlMessageStatus.WORKING) {
+                RunningSign(SIGN.grown())
+            } else if (sign == null) {
+                // It pulses until the message has arrived.
+                NockerlStatusDot(tone, contentDescription = null, size = STATUS_DOT.grown(), pulse = true)
+            } else {
+                // The hand is what somebody has to find, so it has all of its yellow.
+                LineSign(sign, if (status == NockerlMessageStatus.NEEDS_ANSWER) tone else ink)
             }
         }
         Text(
@@ -175,7 +176,8 @@ internal fun ActionWord(
     val colors = LocalNockerlColors.current
     val ink = if (action.enabled) colors.onCanvas else colors.onCanvas.copy(alpha = DISABLED_ALPHA)
     val touches = remember { MutableInteractionSource() }
-    Box {
+    var isBelowOthers by remember { mutableStateOf(false) }
+    Box(modifier = Modifier.onPlaced { isBelowOthers = it.positionInParent().y > 0f }) {
         Row(
             modifier = Modifier.padding(vertical = LINE_ROOM).clearAndSetSemantics {},
             horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -200,7 +202,7 @@ internal fun ActionWord(
             modifier =
                 Modifier
                     .matchParentSize()
-                    .requiredSizeIn(minWidth = FINGER, minHeight = FINGER)
+                    .forAFinger(isBelowOthers)
                     .semantics { text = AnnotatedString(said) }
                     .clickable(
                         interactionSource = touches,
@@ -224,6 +226,20 @@ private fun LineSign(
     // The word beside it says the same.
     Icon(imageVector = sign, contentDescription = null, modifier = Modifier.size(SIGN.grown()), tint = color)
 }
+
+/**
+ * As large as a finger needs it, around the middle of the place it was given. When the line breaks into rows, there are
+ * other words above. Then it begins half way to them, so that a finger on one of them never hits what is below it.
+ */
+private fun Modifier.forAFinger(isBelowOthers: Boolean): Modifier =
+    layout { measurable, place ->
+        val beside = maxOf(0, FINGER.roundToPx() - place.maxWidth) / 2
+        val below = maxOf(0, FINGER.roundToPx() - place.maxHeight) / 2
+        val above = if (isBelowOthers) minOf(below, BETWEEN_LINES.roundToPx() / 2) else below
+        // When somebody only asks how large it would be, there is no end to the place.
+        val larger = measurable.measure(place.offset(2 * beside, above + below))
+        layout(larger.width.without(2 * beside), larger.height.without(above + below)) { larger.place(-beside, -above) }
+    }
 
 /** Reaches [by] further in every direction than the place it was given. What is around it does not notice. */
 internal fun Modifier.beyond(
@@ -261,6 +277,7 @@ internal val NockerlMessageStatus?.isWorthHearing: Boolean
         when (this) {
             NockerlMessageStatus.UNSURE,
             NockerlMessageStatus.NOT_SENT,
+            NockerlMessageStatus.NEEDS_ANSWER,
             NockerlMessageStatus.STOPPED,
             NockerlMessageStatus.FAILED,
             -> true
@@ -268,23 +285,23 @@ internal val NockerlMessageStatus?.isWorthHearing: Boolean
             else -> false
         }
 
-private fun NockerlMessageStatus.tone(colors: NockerlColors): Color =
+internal fun NockerlMessageStatus.tone(colors: NockerlColors): Color =
     when (this) {
-        NockerlMessageStatus.SENDING, NockerlMessageStatus.STOPPED -> colors.onCanvasMuted
-        NockerlMessageStatus.SENT -> colors.statusSuccess
-        NockerlMessageStatus.UNSURE -> colors.statusWarning
+        NockerlMessageStatus.SENDING, NockerlMessageStatus.SENT, NockerlMessageStatus.STOPPED -> colors.onCanvasMuted
+        NockerlMessageStatus.UNSURE, NockerlMessageStatus.NEEDS_ANSWER -> colors.statusWarning
         NockerlMessageStatus.NOT_SENT, NockerlMessageStatus.FAILED -> colors.statusError
         NockerlMessageStatus.WORKING -> colors.accentPrimary
     }
 
-/** The sign for a status, or `null` for the two that have a dot because something is going on. */
-private val NockerlMessageStatus.sign: ImageVector?
+/** The sign for a status, or `null` for the one that is on its way and has a dot, and for the one with the ring. */
+internal val NockerlMessageStatus.sign: ImageVector?
     get() =
         when (this) {
             NockerlMessageStatus.SENDING, NockerlMessageStatus.WORKING -> null
             NockerlMessageStatus.SENT -> CheckSign
             NockerlMessageStatus.UNSURE -> TriangleSign
-            NockerlMessageStatus.NOT_SENT, NockerlMessageStatus.FAILED -> AlertSign
+            NockerlMessageStatus.NEEDS_ANSWER -> HandSign
+            NockerlMessageStatus.NOT_SENT, NockerlMessageStatus.FAILED -> CrossSign
             NockerlMessageStatus.STOPPED -> SquareSign
         }
 
@@ -302,6 +319,8 @@ internal val LINE_ROOM = 2.dp
 private val SIGN = 13.dp
 
 internal val STATUS_DOT = 7.dp
+
+private val BETWEEN_LINES = Space.space2
 
 /** What a finger needs, in both directions. */
 private val FINGER = 48.dp

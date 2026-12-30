@@ -84,6 +84,8 @@ export const NOCKERL_SPINNER_STYLES = `
 .nk-spin--accent .nk-spin__arc { stroke: var(--color-accent-primary); }
 .nk-spin--onAccent .nk-spin__arc { stroke: var(--color-on-accent); }
 .nk-spin--currentColor .nk-spin__arc { stroke: currentColor; }
+/* As a sign beside words: the rest of the ring is a pale cyan, so that it is a ring in a small size, too. */
+.nk-spin--sign .nk-spin__track { stroke: color-mix(in srgb, var(--color-accent-primary) 28%, transparent); }
 @keyframes nk-spin-rot { to { transform: rotate(360deg); } }
 
 /* ── reduced motion: STOP the spin → static partial arc + gentle opacity pulse ── */
@@ -93,6 +95,25 @@ export const NOCKERL_SPINNER_STYLES = `
   @keyframes nk-spin-pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
 }
 `;
+
+/** The ring itself. `d` is how large it is, and `w` how thick, counted in a box of 24. */
+const Turns = ({ d, w, track }: { d: number; w: number; track: boolean }) => (
+  <svg className="nk-spin__svg" width={d} height={d} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    {track && <circle className="nk-spin__track" cx="12" cy="12" r="10" strokeWidth={w} />}
+    <circle className="nk-spin__arc" cx="12" cy="12" r="10" strokeWidth={w} />
+  </svg>
+);
+
+/**
+ * The sign for something that runs: the same ring, 13 large, in front of a word like "Running". That word says it already, so nobody hears the ring.
+ * It is an inner part, and it is not published.
+ */
+export const RunningSign = () => (
+  <span className="nk-spin nk-spin--sign" aria-hidden="true">
+    <Turns d={13} w={2.6} track />
+    <ComponentStyles name="spinner" css={NOCKERL_SPINNER_STYLES} />
+  </span>
+);
 
 /**
  * A single Nockerl spinner, the indeterminate circular loader. role="status"
@@ -104,17 +125,7 @@ export const NockerlSpinner = forwardRef<HTMLSpanElement, NockerlSpinnerProps>(f
   const { d, w } = GEOM[size];
   return (
     <span {...rest} ref={ref} className={`nk-spin nk-spin--${tone}${className ? ` ${className}` : ''}`} role="status" aria-label={label}>
-      <svg
-        className="nk-spin__svg"
-        width={d}
-        height={d}
-        viewBox="0 0 24 24"
-        fill="none"
-        aria-hidden="true"
-      >
-        {track && <circle className="nk-spin__track" cx="12" cy="12" r="10" strokeWidth={w} />}
-        <circle className="nk-spin__arc" cx="12" cy="12" r="10" strokeWidth={w} />
-      </svg>
+      <Turns d={d} w={w} track={track} />
       <ComponentStyles name="spinner" css={NOCKERL_SPINNER_STYLES} />
     </span>
   );

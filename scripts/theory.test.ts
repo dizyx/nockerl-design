@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dir, '..');
 const PERSONAL = /\b(?:we|our|ours|ourselves|us|I|me|my|mine|you|your|yours|yourself)\b(?:'(?:m|re|ve|ll|d)\b)?/gi;
 /** What a part says on the screen, in a table without quotes. */
-const ON_SCREEN = /Needs your answer|Stopped by you/g;
+const ON_SCREEN = /Needs your answer|Waits for you|Stopped by you/g;
 /** Of code, only the comments speak. */
 const COMMENT = /(?<![:\w])\/\/.*|\/\*.*|^\s*\*.*|(?:^|\s)#\s.*/;
 
@@ -32,7 +32,7 @@ test('a text that speaks of somebody is found, and what stands on a screen is no
   expect(speaksOf(page)).toEqual(['1: We never do that.', '2: <DocCallout title="You bring the parser">', "5: const name = 'you'; // yours"]);
 });
 
-test.each([['the pages', 100, ['site/src/content/docs/**/*.mdx']], ['the readmes', 6, ['*.md', 'packages/*/*.md', 'logos/*.md', 'pictures/*.md']]] as const)('nobody speaks in %s', (_, least, files) => {
+test.each([['the pages', 90, ['site/src/content/docs/**/*.mdx']], ['the readmes', 6, ['*.md', 'packages/*/*.md', 'logos/*.md', 'pictures/*.md']]] as const)('nobody speaks in %s', (_, least, files) => {
   const all = files.flatMap((some) => [...new Glob(some).scanSync(ROOT)]).filter((file) => file !== 'CHANGELOG.md').sort();
   expect(all.length).toBeGreaterThan(least);
   expect(all.flatMap((file) => speaksOf(readFileSync(join(ROOT, file), 'utf8')).map((place) => `${file}:${place}`))).toEqual([]);

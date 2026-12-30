@@ -117,8 +117,13 @@ internal fun rememberCodeSize(
  */
 internal data class AnswersEarly(
     private val size: EarlySize,
-    private val isOpen: Boolean,
+    private val unfolding: Unfolding,
 ) : LayoutModifier {
+    private fun heightIn(width: Int): Int {
+        val open = size.height(width, isOpen = true)
+        return open - unfolding.hidden(rest = open - size.height(width, isOpen = false))
+    }
+
     override fun MeasureScope.measure(
         measurable: Measurable,
         constraints: Constraints,
@@ -140,10 +145,10 @@ internal data class AnswersEarly(
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurable: IntrinsicMeasurable,
         width: Int,
-    ): Int = size.height(width, isOpen)
+    ): Int = heightIn(width)
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurable: IntrinsicMeasurable,
         width: Int,
-    ): Int = size.height(width, isOpen)
+    ): Int = heightIn(width)
 }

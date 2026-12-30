@@ -14,10 +14,11 @@ there for decoration, and none goes from one hue to another.
 | --- | --- | --- |
 | A small thing that is on: a [switch](/components/switch/), a [checkbox](/components/checkbox/), a [radio button](/components/radio-group/), a [step](/components/stepper/) that is done, a [progress bar](/components/progress-bar/) | `--color-accent-primary-hi` | `--color-accent-primary` |
 | A [menu](/components/menu/), a [popover](/components/popover/) and a [dialog](/components/dialog/) | `--color-card-surface2` | `--color-card-surface1` |
-| A [bottom sheet](/components/bottom-sheet/) and a [drawer](/components/drawer/) | `--color-card-alt` | `--color-canvas-alt` |
+| A [sheet](/components/bottom-sheet/) | `--color-card-alt` | `--color-canvas-alt` |
 | A [message](/components/message/) from the user | `--color-user-card2` | `--color-user-card` |
+| A [message](/components/message/#who-speaks) from somewhere else | `--color-other-card2` | `--color-other-card` |
 
-All four are written the same way:
+All five are written the same way:
 
 ```css
 background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary));
@@ -33,6 +34,8 @@ background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-
 | `--color-canvas-alt` | `#111317` | `#E9EBEE` |
 | `--color-user-card2` | `#123C46` | `#E6F8FC` |
 | `--color-user-card` | `#0C2A31` | `#CDEDF5` |
+| `--color-other-card2` | `#472B1E` | `#FFF1E9` |
+| `--color-other-card` | `#2F1D15` | `#FCE3D6` |
 
 ## What has only one color
 
@@ -42,7 +45,7 @@ background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-
 - **A soft ground,** like the one of a [chip](/components/chip/): `--color-accent-primary-soft`, a cyan that lets 84 % of the ground
   through.
 - **The triangles behind everything.** They look like a gradient from far away, but each of them has one color. The
-  [faceted background](/components/faceted-background/) says how it is made.
+  page about the [ground](/components/faceted-background/) says how it is made.
 
 ## A gradient never moves
 

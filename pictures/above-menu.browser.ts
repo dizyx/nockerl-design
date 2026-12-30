@@ -104,7 +104,8 @@ test('Escape closes one after the other, and the page never hears it', async () 
   await page.click('#popover');
   await page.getByRole('combobox').click();
   await page.keyboard.press('Escape');
-  expect([await page.locator('[role=listbox]').count(), await opened()]).toEqual([0, 1]);
+  // It is still on its way back into its field, and nobody can reach it any more.
+  expect([await page.locator('[role=listbox]').evaluate((one) => !!one.closest('[inert]')), await opened()]).toEqual([true, 1]);
   await page.keyboard.press('Escape');
   expect([await opened(), await focused(), await heard()]).toEqual([0, 'popover', []]);
 });

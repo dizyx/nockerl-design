@@ -65,6 +65,7 @@ fun GalleryAvatars() {
 }
 
 /** The badge forms: count (with the 99+ cap), bare dot, and the tonal pill pair. */
+@Suppress("DEPRECATION") // the dot stays in the gallery until it goes with 3.0
 @ShowkaseComposable(name = "Badge · Count + dot + pills", group = GROUP)
 @Preview
 @Composable
@@ -86,6 +87,7 @@ fun GalleryBadges() {
         ) {
             NockerlBadge(text = "Draft", tone = NockerlBadgeTone.INFO)
             NockerlBadge(text = "CI failing", tone = NockerlBadgeTone.DANGER)
+            NockerlBadge(text = "Low", tone = NockerlBadgeTone.WARNING)
             NockerlBadge(text = "Ready", tone = NockerlBadgeTone.SUCCESS)
             NockerlBadge(
                 text = "Agent",

@@ -135,6 +135,20 @@
       "$type": "color",
       "$value": "#eaf7fa"
     },
+    "otherCard": {
+      "$type": "color",
+      "$value": "#2f1d15",
+      "$description": "A message that neither the user nor the agent of this chat has written: warm, and as dark as userCard (lower end of the gradient)."
+    },
+    "otherCard2": {
+      "$type": "color",
+      "$value": "#472b1e",
+      "$description": "The upper end of the gradient of otherCard."
+    },
+    "onOtherCard": {
+      "$type": "color",
+      "$value": "#fbf1ec"
+    },
     "accentPrimary": {
       "$type": "color",
       "$value": "{color.core.cyan.500}"
@@ -169,7 +183,7 @@
     "thinking": {
       "$type": "color",
       "$value": "{color.core.categorical.purple400}",
-      "$description": "What an agent thinks before it answers. Only for that: the tile, the wash and the edge of the thinking card. It is bright in both themes, so a sign on it is dark in both."
+      "$description": "A purple that no part uses any more: what an agent thinks before it answers is as gray as every other card. It is bright in both themes, so a sign on it is dark in both."
     },
     "accentPrimaryHi": {
       "$type": "color",
@@ -239,7 +253,7 @@
     },
     "dotUnread": {
       "$type": "color",
-      "$value": "{color.core.categorical.sky400}"
+      "$value": "{color.core.cyan.500}"
     },
     "dotIdle": {
       "$type": "color",

@@ -1,0 +1,36 @@
+---
+title: Lists & cards
+description: What puts things below each other, or holds one of them, and which of the parts is for what.
+---
+
+import ComponentIndex from '../../../components/ComponentIndex.astro';
+
+Parts for **things that somebody looks through**: sessions, tasks, messages, files, people.
+
+### Which part is for what
+
+| What there is to show | The part |
+| --- | --- |
+| Many things of the same kind, below each other | [Row](/components/list-item/) |
+| What there is to do in a project | [List of tasks](/components/task-list/) |
+| What waits for an answer, or is new | [Inbox](/components/inbox/) |
+| Things in things, like files in folders | [Tree](/components/tree/) |
+| One thing that stands for itself, like a project | [Card](/components/card/) |
+| A person or an agent | [Avatar](/components/avatar/) |
+| Two things that need a line between them | [Divider](/components/divider/) |
+
+Not every platform has each of them. The page of a part says which ones do.
+
+Things that somebody sorts, or compares in columns, stand in a [table](/components/table/).
+
+### What they have in common
+
+- **A card is raised, and the rows on it are flat.** A thin line lies between two of them, and none at the edge of the card.
+- **The light comes from above.** What lies on the page has a short shadow with a hard edge below it, and a thin bright line at its
+  top. Nothing glows, and no shadow has a color.
+- **A row that is chosen has a check and cyan lines,** and its ground stays as it is.
+- **A type of file has a color of its own,** `--color-file-type-…` in the tokens.
+
+## Components
+
+<ComponentIndex group="Lists & cards" />

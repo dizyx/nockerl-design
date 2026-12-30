@@ -35,7 +35,7 @@ const STYLES = `
 `;
 
 const SEED = [
-  "// The console's code panel: CodeMirror 6, themed by tokens.",
+  '// An editor with the look of the code block.',
   "import { NockerlChatInput } from '@dizyx/nockerl-react';",
   '',
   'export function send(draft: string): number {',

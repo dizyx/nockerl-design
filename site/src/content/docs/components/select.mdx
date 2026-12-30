@@ -1,6 +1,6 @@
 ---
-title: Select / dropdown
-description: The plainest picker. Choose one value from a fixed list.
+title: Select
+description: Chooses one of a few things, from a list that opens below the field.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -12,6 +12,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 <Example caption="Live · web">
   <SelectDemo client:visible />
 </Example>
+
+Elsewhere it is called a dropdown.
 
 ## Code
 
@@ -175,7 +177,7 @@ typing a name to jump to it. On an iPhone the list opens as a sheet, like every 
 - For two to five short things, a [segmented control](/components/segmented-control/). Everybody sees at once what there is.
 - For a few things that need an explanation, a [radio group](/components/radio-group/).
 - For a list that nobody wants to read, a [combobox](/components/combobox/), which gets shorter while somebody types.
-- For several things at once, a [multi-select](/components/multi-select/).
+- For several things at once, a [combobox](/components/combobox/#to-choose-several).
 - When the entries do something, a [menu](/components/menu/).
 </DocCallout>
 

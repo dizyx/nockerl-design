@@ -7,27 +7,30 @@ import androidx.compose.runtime.Immutable
 internal data class NavSign(
     val kind: NavSignKind,
     val stop: NockerlNavStop,
-    /** What one sees when it has no icon. */
+    /** What one sees when it has neither an icon nor a picture. */
     val letters: String = "",
-    /** The project of a session, for a screen reader. */
-    val project: String? = null,
+    /** The organization of a project. Its name stands below the one of the project. */
+    val group: String? = null,
 ) {
     val id: String get() = stop.id
 
     /** Whether it has a page. */
-    val leads: Boolean get() = kind != NavSignKind.LOGO && kind != NavSignKind.HEAD && kind != NavSignKind.DOTS
+    val leads: Boolean get() = kind == NavSignKind.PROJECT || kind == NavSignKind.PLACE
 
     /** Whether a finger that pulls the line can let go here. */
-    val canBeChosen: Boolean get() = leads || kind == NavSignKind.DOTS
+    val canBeChosen: Boolean get() = kind != NavSignKind.LOGO
 
-    /** Whoever sleeps is gray, and so is the project in front of its sessions. */
+    /** Whoever sleeps is gray, and so is the plus. */
     val isQuiet: Boolean
         get() =
             when (kind) {
-                NavSignKind.HEAD -> true
-                NavSignKind.SESSION, NavSignKind.PROJECT -> weight == NavWeight.SLEEPS
+                NavSignKind.PROJECT -> weight == NavWeight.SLEEPS
+                NavSignKind.PLUS -> true
                 else -> false
             }
+
+    /** How much of the line is free before and behind its middle. */
+    val free: Double get() = if (stop.picture != null) AROUND_PICTURE else kind.free
 
     /** How much it says that somebody has to go there. */
     val weight: NavWeight
@@ -36,54 +39,81 @@ internal data class NavSign(
                 stop.mark == NockerlNavMark.ASKS -> NavWeight.ASKS
                 stop.mark == NockerlNavMark.FAILED -> NavWeight.FAILED
                 stop.works -> NavWeight.WORKS
-                stop.mark == NockerlNavMark.NEW || stop.count > 0 -> NavWeight.NEW
+                stop.count > 0 -> NavWeight.NEW
                 else -> NavWeight.SLEEPS
             }
 }
 
-/** These two are always there. No app has such an id. */
+/** These three are the line's own. No app has such an id. */
 internal val NAV_LOGO = NavSign(NavSignKind.LOGO, NockerlNavStop("nockerl:logo", "Nockerl"))
-internal val NAV_DOTS = NavSign(NavSignKind.DOTS, NockerlNavStop("nockerl:dots", "All projects"))
+internal val NAV_DOTS = NavSign(NavSignKind.DOTS, NockerlNavStop("nockerl:dots", "More projects"))
+internal val NAV_PLUS = NavSign(NavSignKind.PLUS, NockerlNavStop("nockerl:plus", "Add a project"))
 
-/** Everything that the app has given, with letters for whoever has none. */
+/**
+ * Everything that the app has given, with letters for whoever has none.
+ *
+ * @param canAdd whether somebody can put a project on the line.
+ * @param canClose whether somebody can take one off.
+ */
 @Immutable
 internal class NavSigns(
-    project: NockerlNavStop,
-    sessions: List<NockerlNavStop>,
-    others: List<NockerlNavStop>,
-    places: List<NockerlNavStop>,
-    groups: List<NockerlNavGroup>,
+    projects: List<NockerlNavStop>,
+    places: List<NockerlNavStop> = emptyList(),
+    groups: List<NockerlNavGroup> = emptyList(),
+    canAdd: Boolean = false,
+    canClose: Boolean = false,
 ) {
     /** What stands on the line. */
     val on: OnNavLine<NavSign>
+
+    /** What the list of all projects shows. When nobody can put one on the line, only the ones that are there already. */
     val groups: List<NavGroup>
+
+    /** Whether there is a plus. */
+    val hasPlus: Boolean = canAdd && groups.isNotEmpty()
+
+    /** Whether each project can be taken off. The last one stays, or there would be no page. */
+    val hasCrosses: Boolean = canClose && projects.size > 1
 
     init {
         // The letters come from all projects together, so that a sign stays the same whoever stands beside it.
-        val known = groups.flatMap { it.projects }
-        val all = (known + project + others).distinctBy { it.id }
-        val projects = signs(all, NavSignKind.PROJECT, LettersOf.PROJECTS).associateBy { it.id }
+        val whose = groups.flatMap { group -> group.projects.map { it.id to group.name } }.toMap()
+        val all = (groups.flatMap { it.projects } + projects).distinctBy { it.id }
+        val signs = all.asSigns(NavSignKind.PROJECT, whose).associateBy { it.id }
 
         // What the app says about it on the line counts there.
-        fun NockerlNavStop.asProject() = projects.getValue(id).copy(stop = this)
-        val head = project.asProject()
-        this.groups = groups.map { group -> NavGroup(group.name, group.projects.map { it.asProject() }) }
-        on =
-            OnNavLine(
-                head = if (sessions.isEmpty()) head else head.copy(kind = NavSignKind.HEAD),
-                sessions = signs(sessions, NavSignKind.SESSION, LettersOf.SESSIONS, inside = project.name),
-                others = others.map { it.asProject() },
-                places = signs(places, NavSignKind.PLACE, LettersOf.PROJECTS),
-            )
+        fun NockerlNavStop.asProject() = signs.getValue(id).copy(stop = this)
+        val onLine = projects.associateBy { it.id }
+        this.groups =
+            groups
+                .map { group -> group.copy(projects = group.projects.filter { canAdd || it.id in onLine }) }
+                .filter { it.projects.isNotEmpty() }
+                .map { group -> NavGroup(group.name, group.projects.map { (onLine[it.id] ?: it).asProject() }) }
+        on = OnNavLine(projects.map { it.asProject() }, places.asSigns(NavSignKind.PLACE, emptyMap()))
     }
 
-    private fun signs(
-        stops: List<NockerlNavStop>,
+    private fun List<NockerlNavStop>.asSigns(
         kind: NavSignKind,
-        whose: LettersOf,
-        inside: String? = null,
+        whose: Map<String, String>,
     ): List<NavSign> {
-        val letters = lettersOf(stops.map { it.name }, whose, own = stops.map { it.letters })
-        return stops.zip(letters) { stop, own -> NavSign(kind, stop, own, inside) }
+        val letters = lettersOf(map { it.name }, groups = map { whose[it.id] }, own = map { it.letters })
+        return zip(letters) { stop, own -> NavSign(kind, stop, own, whose[stop.id]) }
     }
 }
+
+/** "Greenhouse, Garden, works, 2 to read, 1 subagent, waits for an answer". */
+internal fun NavSign.said(): String {
+    val unread = if (kind == NavSignKind.PLACE) "new" else "to read"
+    val subagents = if (stop.subagents == 1) "subagent" else "subagents"
+    return listOfNotNull(
+        stop.name,
+        group,
+        "works".takeIf { stop.works },
+        "${stop.count} $unread".takeIf { stop.count > 0 },
+        "${stop.subagents} $subagents".takeIf { stop.subagents > 0 },
+        stop.mark?.said,
+    ).joinToString()
+}
+
+/** A picture is larger than letters, so the line leaves it more room. */
+private const val AROUND_PICTURE = 19.0

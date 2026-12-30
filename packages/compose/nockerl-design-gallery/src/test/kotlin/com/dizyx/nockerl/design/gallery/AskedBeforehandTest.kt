@@ -43,14 +43,18 @@ import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.ALIGNED
 import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.STACKED
 import com.dizyx.nockerl.design.components.NockerlKeyValueSize.COMPACT
+import com.dizyx.nockerl.design.components.NockerlMenu
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
+import com.dizyx.nockerl.design.components.NockerlMessageFrom.OTHER
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
+import com.dizyx.nockerl.design.components.NockerlMessageSender
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
 import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlNavStop
+import com.dizyx.nockerl.design.components.NockerlNotice
 import com.dizyx.nockerl.design.components.NockerlPhotos
 import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
@@ -62,6 +66,8 @@ import com.dizyx.nockerl.design.components.NockerlQuestion
 import com.dizyx.nockerl.design.components.NockerlRadioGroup
 import com.dizyx.nockerl.design.components.NockerlRadioOrientation
 import com.dizyx.nockerl.design.components.NockerlRadioVariant
+import com.dizyx.nockerl.design.components.NockerlRecordingHud
+import com.dizyx.nockerl.design.components.NockerlRecordingHudPhase.ERROR
 import com.dizyx.nockerl.design.components.NockerlSegmented
 import com.dizyx.nockerl.design.components.NockerlSlider
 import com.dizyx.nockerl.design.components.NockerlSpinner
@@ -129,6 +135,16 @@ class AskedBeforehandTest {
             "a message that waits" to {
                 NockerlMessage(USER, waits = NEXT_STEP, onWaitsChange = {}, statusText = REASON) { Text("Wait") }
             },
+            "a message from somewhere else" to { FromPm { Text("Yes.") } },
+            "a long one from there" to { FromPm { NockerlProseText(AnnotatedString(LINES)) } },
+            "one with a heading, a list and code" to {
+                FromPm {
+                    NockerlProseHeading(AnnotatedString("Left to do"), level = 2)
+                    NockerlProsePoint("1.") { Text(REASON) }
+                    NockerlCodeBlock(code = SCRIPT, filename = "Command", wrap = true)
+                }
+            },
+            "one with a table" to { FromPm { NockerlProseTable(listOf("File"), List(6) { listOf("$it.ts") }) } },
             "a line from the system" to { NockerlSystemLine("Context compacted") },
             "one with more to say" to
                 { NockerlSystemLine("Check-in", line = REASON, time = "3:30 PM", fullText = SCRIPT) },
@@ -136,6 +152,22 @@ class AskedBeforehandTest {
             "an open one with a long text" to {
                 NockerlSystemLine("Check-in", fullText = LINES, defaultExpanded = true)
             },
+            "one about a job" to { NockerlSystemLine("Job runs", status = RUNNING) },
+            "an open one that can be copied" to
+                {
+                    NockerlSystemLine(
+                        "Check-in",
+                        line = REASON,
+                        fullText = SCRIPT,
+                        defaultExpanded = true,
+                        onCopy = {},
+                    )
+                },
+            "a long text that can be copied" to
+                { NockerlSystemLine("Check-in", fullText = LINES, defaultExpanded = true, onCopy = {}) },
+            "something of the app that can be copied" to
+                { NockerlSystemLine("Check-in", defaultExpanded = true, onCopy = {}) { Text(SCRIPT) } },
+            "the sessions of a project" to { Bar(GreenhouseSessions) },
             "a text" to { NockerlProseText(AnnotatedString(SCRIPT)) },
             "a heading" to { NockerlProseHeading(AnnotatedString(SCRIPT), level = 2) },
             "a point" to { NockerlProsePoint("1.") { Text("Run this:") } },
@@ -165,6 +197,7 @@ class AskedBeforehandTest {
             },
             "thinking" to { NockerlThinking(detail = "12 words", text = SCRIPT) },
             "thinking, open" to { NockerlThinking(detail = REASON, text = SCRIPT, defaultExpanded = true) },
+            "thinking that can be copied" to { NockerlThinking(text = SCRIPT, defaultExpanded = true, onCopy = {}) },
             "letters that nobody sees" to { NockerlCodeBlock(code = "a\u202Eb ".repeat(20), wrap = true) },
             "facts" to { NockerlKeyValue(FACTS) },
             "facts in a card" to { NockerlKeyValue(FACTS, size = COMPACT) },
@@ -183,14 +216,17 @@ class AskedBeforehandTest {
             "a model call with a record" to {
                 NockerlSubagentCall("coder-small", defaultExpanded = true, record = { Text("a") }) { Settings() }
             },
-            "a diff" to { NockerlDiff(SCRIPT, OTHER, path = "scripts/test.sh", language = "sh", isNew = true) },
-            "a diff in a card" to { NockerlDiff(SCRIPT, OTHER, path = "a.sh", showLineNumbers = false, wrap = true) },
+            "a diff" to { NockerlDiff(SCRIPT, CHANGED, path = "scripts/test.sh", language = "sh", isNew = true) },
+            "a diff in a card" to { NockerlDiff(SCRIPT, CHANGED, path = "a.sh", showLineNumbers = false, wrap = true) },
             "a diff with folded lines" to { NockerlDiff(LINES, "$LINES\n$SCRIPT") },
             "a diff with a short line" to { NockerlDiff("a", "b", wrap = true) },
             "a diff that is cut off" to { NockerlDiff("", LINES, size = SLIM, maxLines = 3) },
             "a diff that was not compared" to { NockerlDiff("", "a\n".repeat(5_001), size = SLIM, maxLines = 2) },
+            "a menu around its button" to { NockerlMenu(expanded = false, {}, emptyList(), {}) { Text("More") } },
             "photos" to { NockerlPhotos(Photos.of(Photos.TEN)) },
             "one photo" to { NockerlPhotos(Photos.of(listOf(Photos.WINDOW))) },
+            "one photo that has not loaded" to
+                { NockerlPhotos(Photos.of(listOf(Photos.WINDOW)) { it.copy(hasFailed = true) }) },
             "answers" to {
                 NockerlApprovalActions(
                     "Allow",
@@ -203,6 +239,10 @@ class AskedBeforehandTest {
             "a message box that asks something" to {
                 val question = NockerlQuestion("1", "1 question", "Run this?", actions = {}, content = { Text(SCRIPT) })
                 NockerlChatInput("A text", {}, {}, {}, question = question, onStop = {})
+            },
+            "a message box whose notice is open" to {
+                val notice = NockerlNotice(SCRIPT, fullText = REASON, expanded = true)
+                NockerlChatInput("A text", {}, {}, {}, notice = notice)
             },
             "a message box with its text in a state" to
                 { NockerlChatInput(remember { TextFieldState("A text") }, {}, {}) },
@@ -230,11 +270,14 @@ class AskedBeforehandTest {
                     )
                 },
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
+            "an error of a recording" to
+                { NockerlRecordingHud(phase = ERROR, errorMessage = SCRIPT, animate = false, showCancel = true) },
             "a banner" to { NockerlBanner(SCRIPT, title = REASON, actionLabel = "Try again", onAction = {}) },
             "steps below each other" to {
                 NockerlStepper(List(2) { NockerlStep(REASON, SCRIPT) }, 1, orientation = VERTICAL)
             },
-            "the frame of an app" to { NockerlNavLine("pond", {}, NockerlNavStop("pond", "Pond")) { LazyColumn {} } },
+            "the frame of an app" to
+                { NockerlNavLine(listOf(NockerlNavStop("pond", "Pond")), "pond", {}) { LazyColumn {} } },
         )
 
     @Test
@@ -274,6 +317,7 @@ class AskedBeforehandTest {
     fun `it does so again when somebody has opened something in it`() {
         val show = hasContentDescription("Show all: prompt")
         opened(show) { NockerlKeyValue(FACTS, size = COMPACT) }
+        opened(hasContentDescription("Show all: PM")) { FromPm { NockerlProseText(AnnotatedString(LINES)) } }
         opened(hasText("Expand", substring = true)) { NockerlDiff(LINES, "$LINES\n$SCRIPT", size = SLIM) }
         opened(hasContentDescription("Task") and CLOSED) { NockerlSubagentStep(TASK, text = SCRIPT) }
         opened(hasContentDescription("Record: coder-small") and CLOSED) {
@@ -317,6 +361,10 @@ class AskedBeforehandTest {
     }
 
     @Composable
+    private fun FromPm(note: @Composable () -> Unit) =
+        NockerlMessage(OTHER, sender = NockerlMessageSender("PM", of = "Bookshop")) { note() }
+
+    @Composable
     private fun Subagent() =
         NockerlSubagentCard(
             title = "Find all uses of the storage",
@@ -333,6 +381,7 @@ class AskedBeforehandTest {
             trimmed = REASON,
             stepsFact = REASON,
             onStop = {},
+            stopError = REASON,
             latest = { NockerlSubagentStep(TOOL, name = "bash", line = SCRIPT) },
             steps = {},
             calls = {},
@@ -355,7 +404,7 @@ class AskedBeforehandTest {
                 "cat /home/patrick/projects/dashboard/packages/web/src/net/reconnect.ts"
         const val REASON = "Stopped by the server, because it needed more time than it should"
         val CLOSED = hasStateDescription("Collapsed")
-        val OTHER = SCRIPT.replace("--stacktrace", "--info")
+        val CHANGED = SCRIPT.replace("--stacktrace", "--info")
         val LINES = (1..30).joinToString("\n")
         val AGAIN = NockerlMessageAction("Try again") {}
         val FACTS =

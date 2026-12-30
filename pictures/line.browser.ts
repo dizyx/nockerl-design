@@ -15,7 +15,7 @@ afterAll(() => close());
 beforeEach(() => page.emulateMedia({ reducedMotion: 'reduce' }));
 afterEach(() => page.clock.resume());
 
-type Line = Omit<NockerlSystemLineProps, 'icon'>;
+type Line = Omit<NockerlSystemLineProps, 'icon' | 'onCopy'> & { copies?: boolean };
 /** A narrow phone, and a big window. */
 const [NARROW, WIDE] = [411, 1280];
 const drawn = (): Promise<void> => page.evaluate(() => (globalThis as unknown as { drawn: () => Promise<void> }).drawn());
@@ -180,6 +180,33 @@ test('of a long text one sees 12 lines and how many there are, and after "Show l
   expect(await button.innerText()).toBe('Show all 26 lines');
   await resize(WIDE);
   expect(await button.innerText()).toBe('Show all 13 lines');
+});
+
+test('the button that copies lies on no word, and no word moves when all of a long text is shown', async () => {
+  /** Where each row of the words begins and ends, and whether the button lies on one of them. */
+  const look = () =>
+    page.evaluate(() => {
+      const copy = document.querySelector('.nk-copies')!;
+      const words = document.createRange();
+      words.selectNodeContents(copy.parentElement!);
+      words.setStartAfter(copy);
+      const its = copy.getBoundingClientRect();
+      const rows = [...words.getClientRects()].filter(({ width }) => width > 0);
+      return { rows: rows.map(({ left, right, top }) => [left, right, top - its.top].map(Math.round)), hidden: rows.some(({ left, right, top, bottom }) => right > its.left && left < its.right && bottom > its.top + 3 && top < its.bottom - 3) };
+    });
+  const points = Array.from({ length: 30 }, (_, i) => `${i + 1}. ${ASK}`).join('\n');
+  for (const width of [NARROW, 850, WIDE]) {
+    // A short text goes around it.
+    await show(width, { ...check, fullText: `${ASK} ${ASK} ${ASK} ${ASK}`, copies: true, defaultExpanded: true });
+    expect([(await look()).hidden, await count('.nk-more')]).toEqual([false, 0]);
+    // A long one is narrower from the beginning.
+    await show(width, { ...check, line: undefined, fullText: points, copies: true, defaultExpanded: true });
+    const before = await look();
+    await page.locator('.nk-more').click();
+    await drawn();
+    const after = await look();
+    expect([before.hidden, after.hidden, before.rows.length >= 12, after.rows.slice(0, 12)]).toEqual([false, false, true, before.rows.slice(0, 12)]);
+  }
 });
 
 const LONG = { ...check, fullText: `${ASK}\n\nWhen something is red, say which test it is and what it says. Change nothing before you have answered.` };

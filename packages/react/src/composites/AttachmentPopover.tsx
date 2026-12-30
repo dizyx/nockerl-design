@@ -11,7 +11,8 @@
  * persistent cyan §2 edge of the pill itself (same --border-width-floating weight,
  * different hue: cyan = a fixed floating layer, warm = floating chrome that goes
  * away). A compact status-error badge overhanging the top-end corner removes it.
- * The row scrolls horizontally when the attachments overflow.
+ * The row scrolls horizontally when the attachments overflow. The first one comes out from behind the
+ * pill, the last one goes back there, and any other one makes room for the rest.
  *
  * This owns only the FRAME (float + warm edge + remove badge); the caller supplies
  * each image as a src URL and handles the actual pick/decode/upload. The app's
@@ -20,10 +21,13 @@
  * TOKEN-REACTIVE: colors / radius / spacing / border-width are all var(--token);
  * tile geometry rides the space ramp via calc. No backticks in STYLES.
  */
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import type { RefObject } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
+import { useComesAndGoes } from '../comesAndGoes.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { focusIsLost } from '../opening.js';
 
 export interface NockerlAttachment {
   /** The address of the picture, also a `data:` or a `blob:` address. */
@@ -101,46 +105,65 @@ const IconClose = (
   </svg>
 );
 
+/** With a name of its own, that it keeps as long as it is there. Only its place changes when another one goes. */
+type Waiting = NockerlAttachment & { id: string };
+const named = (all: NockerlAttachment[]): Waiting[] => all.map((one, i) => ({ ...one, id: `${one.src} ${all.slice(0, i).filter(({ src }) => src === one.src).length}` }));
+
 /**
  * The floating pending-attachments row. Place it directly ABOVE the chat pill (a
- * sibling on the same floating layer). Each tile shows one attachment; its badge
- * removes it. Scrolls horizontally on overflow.
+ * sibling on the same floating layer), and leave it there without a picture, so that
+ * the first one can come and the last one can go. Each tile shows one attachment; its
+ * badge removes it. Scrolls horizontally on overflow.
  */
 export function NockerlAttachmentPopover({ attachments, onRemove, disabled = false, className }: NockerlAttachmentPopoverProps) {
-  // Whoever takes one away with the keyboard is at the next one then, or at the last one.
   const row = useRef<HTMLDivElement>(null);
+  const all = useMemo(() => (attachments.length > 0 ? [{ id: 'row', waiting: named(attachments) }] : []), [attachments]);
+  const [one] = useComesAndGoes(all, { elements: () => row.current && [row.current] });
+  return one ? <Row rowRef={row} waiting={one.item.waiting} onRemove={onRemove} disabled={disabled} className={className} /> : null;
+}
+
+interface RowProps extends Omit<NockerlAttachmentPopoverProps, 'attachments'> {
+  rowRef: RefObject<HTMLDivElement | null>;
+  waiting: Waiting[];
+}
+
+function Row({ rowRef, waiting, onRemove, disabled, className }: RowProps) {
+  const seen = useComesAndGoes(waiting, { elements: () => rowRef.current?.children, across: true });
+  // Whoever takes one away with the keyboard is at the next one then, or at the last one.
   const removed = useRef<number | undefined>(undefined);
-  const count = attachments.length;
+  const count = waiting.length;
   useLayoutEffect(() => {
     const place = removed.current;
     removed.current = undefined;
-    if (place === undefined || (document.activeElement && document.activeElement !== document.body)) return;
-    row.current?.querySelectorAll<HTMLElement>('.nk-ap__x')[Math.min(place, count - 1)]?.focus();
-  }, [count]);
+    if (place === undefined || !focusIsLost()) return;
+    rowRef.current?.querySelectorAll<HTMLElement>('.nk-ap__slot:not([inert]) > .nk-ap__x')[Math.min(place, count - 1)]?.focus();
+  }, [count, rowRef]);
 
-  if (count === 0) return null;
   return (
-    <div ref={row} className={['nk-ap', className].filter(Boolean).join(' ')}>
-      {attachments.map((att, i) => (
-        // The same one as long as it is there. Only its place changes when another one goes.
-        <span className="nk-ap__slot" key={`${att.src} ${attachments.slice(0, i).filter(({ src }) => src === att.src).length}`}>
-          <img className="nk-ap__tile" src={att.src} alt={att.alt ?? 'Attachment ' + String(i + 1)} />
-          <button
-            type="button"
-            className="nk-ap__x"
-            aria-label={'Remove ' + (att.alt ?? 'attachment ' + String(i + 1))}
-            disabled={disabled}
-            // Whoever is writing goes on writing.
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={(event) => {
-              if (event.currentTarget === document.activeElement) removed.current = i;
-              onRemove(i);
-            }}
-          >
-            {IconClose}
-          </button>
-        </span>
-      ))}
+    <div ref={rowRef} className={['nk-ap', className].filter(Boolean).join(' ')}>
+      {seen.map(({ item }) => {
+        const i = waiting.indexOf(item);
+        const name = item.alt ?? `attachment ${i + 1}`;
+        return (
+          <span className="nk-ap__slot" key={item.id}>
+            <img className="nk-ap__tile" src={item.src} alt={item.alt ?? `Attachment ${i + 1}`} />
+            <button
+              type="button"
+              className="nk-ap__x"
+              aria-label={`Remove ${name}`}
+              disabled={disabled}
+              // Whoever is writing goes on writing.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={(event) => {
+                if (event.currentTarget === document.activeElement) removed.current = i;
+                onRemove(i);
+              }}
+            >
+              {IconClose}
+            </button>
+          </span>
+        );
+      })}
       <ComponentStyles name="attachment-popover" css={NOCKERL_ATTACHMENT_POPOVER_STYLES} />
     </div>
   );

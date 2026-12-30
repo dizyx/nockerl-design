@@ -11,11 +11,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -57,16 +58,17 @@ class NavLineNamesTest {
     fun `on a wide screen the names stay beside the page, until somebody pushes them back`() {
         val garden = Garden(1280, 800)
         show(garden) {
-            sign("Main").performClick()
-            assertEquals("the page has made room", 288f, page().left)
-            tap(Offset(200f, 180f))
-            assertEquals("a name leads there", listOf("pm"), garden.tapped)
-            assertEquals("and the names are still there", 288f, page().left)
+            sign("Greenhouse").performClick()
+            assertEquals("the page has made room", 400f, page().left)
+            tap(Offset(200f, 132f))
+            assertEquals("a name leads there", listOf("watering"), garden.tapped)
+            assertEquals("and the names are still there", 400f, page().left)
             tap(Offset(700f, 400f))
             assertEquals("the page is in use", 1, taps)
-            push(Offset(250f, 500f), by = 30f)
-            assertEquals("that was not far enough", 288f, page().left)
-            push(Offset(250f, 500f), by = 60f)
+
+            push(Offset(350f, 500f), by = 30f)
+            assertEquals("that was not far enough", 400f, page().left)
+            push(Offset(350f, 500f), by = 60f)
             assertEquals(76f, page().left)
             assertEquals("the app can remember it", listOf(true, false), garden.heard)
         }
@@ -77,13 +79,13 @@ class NavLineNamesTest {
         val garden = Garden(1280, 800)
         garden.defaultOut = true
         show(garden) {
-            assertEquals(288f, page().left)
+            assertEquals(400f, page().left)
             garden.size = 800 to 1280
             waitForIdle()
             assertEquals(76f, page().left)
             garden.size = 1280 to 800
             waitForIdle()
-            assertEquals("when somebody turns the tablet back, they are there again", 288f, page().left)
+            assertEquals("when somebody turns the tablet back, they are there again", 400f, page().left)
             assertEquals("the app hears nothing of that", emptyList<Boolean>(), garden.heard)
         }
     }
@@ -96,12 +98,12 @@ class NavLineNamesTest {
                 mapOf<String, ComposeUiTest.() -> Unit>(
                     "a tap beside them" to { tap(Offset(600f, 400f)) },
                     "back" to { runOnIdle { back.onBackPressed() } },
-                    "a tap on the peak" to { tap(Offset(270f, 132f)) },
+                    "a tap on the peak" to { tap(Offset(382f, 84f)) },
                     "a finger that pushes them" to { push(Offset(200f, 500f), by = 80f) },
-                    "the same tap once more" to { sign("Main").performClick() },
+                    "the same tap once more" to { sign("Greenhouse").performClick() },
                 )
             for ((name, way) in ways) {
-                sign("Main").performClick()
+                sign("Greenhouse").performClick()
                 waitForIdle()
                 assertTrue("$name: they are there", areNamesThere())
                 way()
@@ -109,18 +111,18 @@ class NavLineNamesTest {
                 assertTrue("$name closes them", !areNamesThere())
             }
             assertEquals("the page has not moved, and nobody has touched it", 76f to 0, page().left to taps)
-            sign("Main").performClick()
-            tap(Offset(200f, 180f))
-            assertEquals("so does a choice", false to listOf("pm"), areNamesThere() to garden.tapped)
+            sign("Greenhouse").performClick()
+            tap(Offset(200f, 132f))
+            assertEquals("so does a choice", false to listOf("watering"), areNamesThere() to garden.tapped)
         }
     }
 
     @Test
     fun `a finger that lets go at the open one leaves the line out`() {
-        for ((size, at) in listOf((852 to 883) to Offset(330f, 132f), (1280 to 800) to Offset(330f, 560f))) {
+        for ((size, at) in listOf((852 to 883) to Offset(330f, 84f), (1280 to 800) to Offset(330f, 560f))) {
             val garden = Garden(size.first, size.second)
             show(garden) {
-                onRoot().performTouchInput { swipe(Offset(50f, 200f), at, durationMillis = 300) }
+                onRoot().performTouchInput { swipe(at.copy(x = 50f), at, durationMillis = 300) }
                 waitForIdle()
                 assertTrue("$size", areNamesThere())
                 assertEquals(emptyList<String>(), garden.tapped)
@@ -129,21 +131,24 @@ class NavLineNamesTest {
     }
 
     @Test
-    fun `behind the dots stand all projects, and whoever has no room`() {
+    fun `behind the dots and the plus stand all projects, and whoever has no room`() {
         val garden = Garden(852, 500)
         garden.groups = Groups
-        garden.sessions = Garden.stops("Main", "PM", "Builder 1", "Builder 2", "Builder 3", "Builder 4", "Builder 5")
+        garden.projects += Garden.stops("Bees", "Tools", "Shop")
         show(garden) {
-            assertTrue("${names()}", "Builder 5" !in names())
-            button("All projects").performClick()
-            val found = listOf("Builder 5, Greenhouse", "Pond", "Watering")
-            assertEquals(
-                found,
-                found.filter { onAllNodes(hasContentDescription(it)).fetchSemanticsNodes().isNotEmpty() },
-            )
+            assertEquals(listOf("Greenhouse", "Watering", "Weather", "Pond", "Seeds", "Compost"), names().dropLast(2))
+            for (way in listOf("More projects", "Add a project")) {
+                button(way).performClick()
+                val found = listOf("Bees", "Tools", "Shop", "Path, Garden", "Greenhouse, Garden, on the line")
+                assertEquals("$way: first whoever has no room", found, found.sortedBy { row(it).place().top })
+                button(way).performClick()
+                onNode(hasSetTextAction()).assertDoesNotExist()
+            }
+
+            button("Add a project").performClick()
             button("House").performClick()
-            button("Kitchen").performClick()
-            assertEquals(listOf("kitchen"), garden.tapped)
+            button("Kitchen, House").performClick()
+            assertEquals(listOf("kitchen"), garden.added)
             onNode(hasSetTextAction()).assertDoesNotExist()
         }
     }
@@ -153,14 +158,13 @@ class NavLineNamesTest {
         val garden = Garden(852, 883)
         garden.groups = Groups
         show(garden) {
-            sign("Main").performClick()
-            button("Find a project").performClick()
+            button("Add a project").performClick()
             val field = onNode(hasSetTextAction())
-            field.assertIsFocused().performTextInput("kit")
+            field.performTextInput("kit")
             field.performImeAction()
-            assertEquals(listOf("kitchen"), garden.tapped)
+            assertEquals(listOf("kitchen"), garden.added)
             waitForIdle()
-            assertTrue("everything is gone", !areNamesThere())
+            field.assertDoesNotExist()
         }
     }
 
@@ -169,8 +173,8 @@ class NavLineNamesTest {
         val garden = Garden(852, 883)
         garden.groups = Groups
         show(garden) {
-            sign("Main").performClick()
-            button("All projects").performClick()
+            sign("Greenhouse").performClick()
+            button("Add a project").performClick()
             assertEquals(1, onAllNodes(hasSetTextAction()).fetchSemanticsNodes().size)
             runOnIdle { back.onBackPressed() }
             waitForIdle()
@@ -191,52 +195,36 @@ class NavLineNamesTest {
     fun `on a small screen, all names stand below each other`() {
         val garden = Garden(411, 860)
         garden.groups = Groups
-        garden.sessions = garden.sessions.map { it.copy(time = "2m") }
-        garden.session("builder2") { copy(mark = ASKS) }
+        garden.project("weather") { copy(mark = ASKS) }
         show(garden) {
-            sign("Main").performClick()
-            val rows =
-                listOf(
-                    "Main, Greenhouse, 2 minutes",
-                    "Builder 2, Greenhouse, waits for an answer, 2 minutes",
-                    "Weather",
-                )
-            val tops = rows.map { row(it).fetchSemanticsNode().place.top }
+            sign("Greenhouse").performClick()
+            val weather = "Weather, Garden, waits for an answer"
+            val rows = listOf("Greenhouse, Garden", weather, "Compost", "Add a project")
+            val tops = rows.map { row(it).place().top }
             assertEquals("$tops", tops.sorted(), tops)
-            assertEquals(
-                "the places stand beside each other",
-                1,
-                listOf("Inbox", "Files")
-                    .map {
-                        row(it).fetchSemanticsNode().place.top
-                    }.toSet()
-                    .size,
-            )
-            row("Weather").performClick()
+            val places = listOf("Inbox", "Files").map { row(it).place().top }
+            assertEquals("the places stand beside each other", 1, places.toSet().size)
+
+            row(weather).performClick()
             assertEquals(listOf("weather"), garden.tapped)
             waitForIdle()
-            onNode(hasContentDescription("Weather")).assertExists()
-            assertEquals(
-                "the page is free again",
-                1,
-                onAllNodes(hasContentDescription("Weather")).fetchSemanticsNodes().size,
-            )
+            assertEquals("the page is free again", 1, onAllNodes(hasContentDescription(weather)).count())
+
+            sign("Weather").performClick()
+            row("Add a project").performClick()
+            assertEquals("the plus leads to all of them", 1, onAllNodes(hasSetTextAction()).count())
         }
     }
 
     @Test
     fun `however many they are, one sees some of the page below them`() {
         val garden = Garden(411, 860)
-        garden.sessions = Garden.stops("Main", *Array(40) { "Builder ${it + 1}" })
+        garden.projects += Garden.stops(*Array(40) { "Bed ${it + 1}" })
         show(garden) {
-            sign("Main").performClick()
-            assertTrue(row("Files").fetchSemanticsNode().place.bottom <= 860 - 96)
+            sign("Greenhouse").performClick()
+            assertTrue(row("Files").place().bottom <= 860 - 96)
             tap(Offset(200f, 840f))
-            assertEquals(
-                "a tap there closes them",
-                0,
-                onAllNodes(hasContentDescription("Files")).fetchSemanticsNodes().size,
-            )
+            assertEquals("a tap there closes them", 0, onAllNodes(hasContentDescription("Files")).count())
             assertEquals(0, taps)
         }
     }
@@ -259,9 +247,12 @@ class NavLineNamesTest {
     private fun ComposeUiTest.row(says: String): SemanticsNodeInteraction =
         onAllNodes(hasContentDescription(says)).onLast()
 
-    /** The button for a new session only stands there with the names. */
-    private fun ComposeUiTest.areNamesThere(): Boolean =
-        onAllNodes(hasContentDescription("New session")).fetchSemanticsNodes().isNotEmpty()
+    private fun SemanticsNodeInteraction.place(): Rect = fetchSemanticsNode().place
+
+    private fun SemanticsNodeInteractionCollection.count(): Int = fetchSemanticsNodes().size
+
+    /** The name of the app only stands there with all the others. */
+    private fun ComposeUiTest.areNamesThere(): Boolean = onAllNodes(hasText("Nockerl")).count() > 0
 
     private fun ComposeUiTest.push(
         from: Offset,
@@ -274,7 +265,7 @@ class NavLineNamesTest {
     private companion object {
         val Groups =
             listOf(
-                NockerlNavGroup("Garden", Garden.stops("Greenhouse", "Watering", "Weather", "Pond")),
+                NockerlNavGroup("Garden", Garden.stops("Greenhouse", "Watering", "Weather", "Path")),
                 NockerlNavGroup("House", Garden.stops("Kitchen", "Roof")),
             )
     }

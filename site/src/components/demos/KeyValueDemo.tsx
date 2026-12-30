@@ -40,7 +40,7 @@ export default function KeyValueDemo() {
           onChange={(next) => setWidth(next as keyof typeof WIDTHS)}
         />
         <div className="nk-kvd__stage" style={{ maxWidth: WIDTHS[width] }}>
-          <NockerlToolCard family="shellFs" icon={PencilIcon} name="Edit" line="reconnect.ts" status="done" time="0.1s" defaultExpanded>
+          <NockerlToolCard icon={PencilIcon} name="Edit" line="reconnect.ts" status="done" time="0.1s" defaultExpanded>
             <NockerlKeyValue
               size="compact"
               items={[

@@ -25,6 +25,7 @@
  *   - the CARD lifts (neutral shadow + catch-light, never a glow); rows are FLAT (depth = card
  *     + indentation).
  *   - feedback animates a neutral wash + scale + the chevron rotation only (no fill swap).
+ *   - a folder unfolds below its row, and folds up again. Rows that had to load first unfold, too.
  *   - a SELECTED node = a selection-weight cyan ring + cyan ink, with no fill (NOT a glow,
  *     NOT a left rail, per LAW 6).
  *   - guide lines + chevron + file icons ride the divider + muted tokens; file-type icons use
@@ -37,6 +38,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSurface } from '../primitives/Surface.js';
+import { Unfolds } from '../behaviors/Unfolds.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { softInk } from '../softInk.js';
@@ -450,16 +452,20 @@ export function NockerlTree({
             checkState={selectable === 'multi' ? computeCheckState(n) : undefined}
             onToggle={toggle} onSelect={select} registerRef={registerRef}
           />
-          {isFolder && open && (
-            <div role="group" aria-label={n.name}>
-              {n.loading ? (
-                <PlaceholderRow depth={depth + 1} label="Loading…" spinner />
-              ) : n.children && n.children.length > 0 ? (
-                renderLevel(n.children, depth + 1, level + 1)
-              ) : (
-                <PlaceholderRow depth={depth + 1} label="empty" />
+          {isFolder && (
+            <Unfolds open={open} holds={n.loading ? 'loading' : 'rows'}>
+              {() => (
+                <div role="group" aria-label={n.name}>
+                  {n.loading ? (
+                    <PlaceholderRow depth={depth + 1} label="Loading…" spinner />
+                  ) : n.children && n.children.length > 0 ? (
+                    renderLevel(n.children, depth + 1, level + 1)
+                  ) : (
+                    <PlaceholderRow depth={depth + 1} label="empty" />
+                  )}
+                </div>
               )}
-            </div>
+            </Unfolds>
           )}
         </div>
       );

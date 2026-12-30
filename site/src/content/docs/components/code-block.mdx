@@ -1,11 +1,12 @@
 ---
-title: Code block
+title: Code
 description: Code, and what a command has printed, in one dark box that looks the same everywhere.
 ---
 
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import CodeBlockDemo from '../../../components/demos/CodeBlockDemo.tsx';
+import CodePanelDemo from '../../../components/demos/CodePanelDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
@@ -24,6 +25,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **A long line scrolls sideways,** or breaks with `wrap`. That is better for a command, and it never breaks after a
   hyphen. So `--tests` stays in one piece.
 - **A long output is cut after `maxLines`,** and a click shows all of it. There is never a second scroll bar in the page.
+- **[A whole file](#a-whole-file) goes from edge to edge,** and begins at the line that it is about.
 </DocCallout>
 
 ## Code
@@ -56,6 +58,19 @@ export function Reply() {
     </>
   );
 }
+
+// A whole file, as high as the place that it stands in.
+export const Whole = () => (
+  <div style={{ height: '100dvh' }}>
+    <NockerlCodeBlock
+      size="page"
+      filename="src/net/backoff.ts"
+      code={source}
+      showLineNumbers
+      highlightLines={[31]}   // it begins there
+    />
+  </div>
+);
 ```
 
 </Fragment>
@@ -117,6 +132,9 @@ NockerlCodeBlock(longLine, wrap: true)
 
 <PropsTable nameLabel="Prop" component="NockerlCodeBlock" />
 
+**The rest of a long code unfolds from its button.** When it folds up again, "Show less" stays below the mouse, and the page scrolls
+along. It goes down only when the beginning of the code would be out of view.
+
 </Fragment>
 <Fragment slot="kotlin">
 
@@ -168,6 +186,19 @@ The header also has a copy button. The code is set in the system's monospaced fo
 </Fragment>
 </DocTabs>
 
+## A whole file
+
+With `size="page"` the code is all that there is to see, in a window or on a page of its own.
+
+- **No box and no name:** it goes from edge to edge, because its name stands in the head of the place around it. A screen reader still
+  says the `filename`, and its ending decides the colors. The copy button stands in the corner.
+- **Larger letters:** 14, with 22 from line to line.
+- **As high as its place,** so that place needs a height. The file scrolls in it, down and to the side. So the bar for the long lines
+  is always in view, and not only at the end of the file.
+- **It begins at the first of the `highlightLines`,** a third of the way down. When the text changes later, nothing moves.
+
+It is on the web for now.
+
 ## Colors
 
 On the web and on Kotlin, the words of a code get their colors by themselves:
@@ -214,6 +245,34 @@ const limit: NockerlCodePiece[][] = [
 export const Limit = () => <NockerlCodeBlock filename="limit.ts" code={limit} />;
 ```
 
+## Code that somebody writes
+
+The code block is for reading. An editor on the web is [CodeMirror](https://codemirror.net), which is not in the package. One file gives it
+the same look, with all of its colors and letters, to copy into an app:
+[`_codeMirrorTheme.ts`](https://github.com/dizyx/nockerl-design/blob/main/site/src/components/demos/_codeMirrorTheme.ts).
+
+<Example caption="Live · web">
+  <CodePanelDemo client:visible />
+</Example>
+
+It has the head of the code block, too, and the button copies what stands in the editor right now. While somebody writes, all of it has a cyan
+line around it.
+
+```tsx
+import { EditorView, lineNumbers } from '@codemirror/view';
+import { EditorState } from '@codemirror/state';
+import { javascript } from '@codemirror/lang-javascript';
+import { nockerlCodeMirrorTheme } from './_codeMirrorTheme';
+
+new EditorView({
+  parent: host,
+  state: EditorState.create({
+    doc: source,
+    extensions: [lineNumbers(), javascript({ typescript: true }), nockerlCodeMirrorTheme()],
+  }),
+});
+```
+
 ## Good to know
 
 - **Tables and trees from a command are straight.** Space Mono has no lines for them, so they come from another font, where
@@ -226,8 +285,7 @@ export const Limit = () => <NockerlCodeBlock filename="limit.ts" code={limit} />
   and no effect on the text around them.
 - **A screen reader** says the name of the box and then the code, without the line numbers. "Show all" says whether
   the box is open. Code that scrolls sideways can be reached with the Tab key.
-- **For changes in a file** there is the [diff](/components/diff/), and for code that somebody can edit the
-  [code panel](/components/code-panel/).
+- **For changes in a file** there is the [diff](/components/diff/).
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same `NockerlCodeBlock`, with the same colors for the code. An app that has its own can

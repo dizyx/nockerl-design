@@ -1,6 +1,6 @@
 ---
 title: Chip
-description: A fully-rounded pill for filtering, selection, and removable tokens.
+description: A small pill that filters a list, or shows something that was chosen and can be taken away again.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -75,6 +75,14 @@ NockerlChip("Agents", selected: active == .agents) { active = .agents }
 
 // Something that can go again. The ✕ is its own button.
 NockerlChip("design-system", action: { openTag() }, onRemove: { removeTag() })
+
+// Many of them go on in the next line. NockerlFlowLayout needs
+// macOS 13 or iOS 16.
+NockerlFlowLayout {
+    ForEach(labels, id: \.self) { label in
+        NockerlChip(label, action: { openTag() })
+    }
+}
 ```
 
 </Fragment>

@@ -201,6 +201,7 @@ fun GalleryRecordingHud() {
  * Recording HUD · Error: the failed phase, a warn triangle + error text
  * (color + icon + text, never color alone), and the §2 border rides statusWarning
  * (the web canon: warning, not error-red). No dot / timer / meter in this phase.
+ * A long one breaks, and "Cancel" keeps its room beside it.
  */
 @ShowkaseComposable(name = "RecordingHud · Error", group = GROUP)
 @Preview
@@ -211,6 +212,13 @@ fun GalleryRecordingHudError() {
             phase = NockerlRecordingHudPhase.ERROR,
             errorMessage = "Couldn't reach the transcription service.",
             animate = false,
+        )
+        NockerlRecordingHud(
+            phase = NockerlRecordingHudPhase.ERROR,
+            errorMessage =
+                "Couldn't reach the transcription service. The recording is still there, so nothing of it is lost.",
+            animate = false,
+            showCancel = true,
         )
     }
 }
@@ -273,9 +281,9 @@ fun GalleryRecordingHudPhaseHeights() {
 }
 
 /**
- * Recording HUD · Result: the SUCCESS phase, a statusSuccess checkmark +
- * "Pasted" (or "Copied"), dropping the dot/timer/meter (like transcribing); the §2
- * accent edge stays. Constant-height band; only width differs.
+ * Recording HUD · Result: the SUCCESS phase, a cyan checkmark + "Pasted" (or
+ * "Copied"), dropping the dot/timer/meter (like transcribing); the §2 accent
+ * edge stays. Constant-height band; only width differs.
  */
 @ShowkaseComposable(name = "RecordingHud · Result", group = GROUP)
 @Preview
@@ -323,16 +331,14 @@ fun GalleryChatInputRecordingHud() {
 }
 
 /**
- * Wide-stage width caps: at the UNFOLDED 840dp width the chat-input pill
- * clamps to `size.chat.bubbleMax` (760dp) and the banner to `size.chat.bannerMax`
- * (540dp), both CENTERED: content never stretches edge-to-edge on wide chat
- * surfaces. (Narrow stages sit under the caps, so the other goldens are
- * unaffected; this entry is the wide proof.)
+ * On a tablet that lies on its side, the message box is as wide as the chat above it,
+ * `size.chat.columnMax` (826dp), and a banner has `size.chat.bannerMax` (540dp). Both
+ * stand in the middle, so nothing goes from one edge of a wide screen to the other.
  *
  * The stage is drawn at a smaller scale, so that all of it fits into the picture:
  * a cap is only proven when both ends of the pill can be seen.
  */
-@ShowkaseComposable(name = "WidthCaps · Wide stage 840dp", group = GROUP)
+@ShowkaseComposable(name = "WidthCaps · Wide stage 1280dp", group = GROUP)
 @Preview
 @Composable
 fun GalleryWidthCapsWide() {
@@ -344,13 +350,13 @@ fun GalleryWidthCapsWide() {
             Column(
                 modifier =
                     Modifier
-                        .requiredWidth(840.dp)
+                        .requiredWidth(1280.dp)
                         .background(LocalNockerlColors.current.canvasAlt)
                         .padding(vertical = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 NockerlChatInput(
-                    value = "Capped at bubbleMax on wide",
+                    value = "As wide as the chat above it",
                     onValueChange = {},
                     onSend = {},
                     onMic = {},
@@ -358,7 +364,7 @@ fun GalleryWidthCapsWide() {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 NockerlBanner(
-                    message = "Capped at bannerMax on wide surfaces.",
+                    message = "Not as wide, so that it is easy to read.",
                     intent = NockerlAlertIntent.INFO,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -367,8 +373,8 @@ fun GalleryWidthCapsWide() {
     }
 }
 
-/** Brings the 840dp stage to the 363dp that a gallery picture has inside its padding. */
-private const val WIDE_STAGE_SCALE = 0.43f
+/** Brings the 1280dp stage to the 363dp that a gallery picture has inside its padding. */
+private const val WIDE_STAGE_SCALE = 0.28f
 
 /**
  * The adoption contract, integrated: the ATTACHMENTS MODEL renders the

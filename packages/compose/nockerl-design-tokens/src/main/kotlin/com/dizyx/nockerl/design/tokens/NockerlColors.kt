@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
  *   [onCardAltMuted] and [altHairline]. The alternating plane used for assistant
  *   bubbles and bottom sheets (a touch above the canvas in each palette).
  * - **User message**: [userCard] / [userCard2] gradient with [onUserCard].
+ * - **A message from somewhere else**: [otherCard] / [otherCard2] gradient with [onOtherCard].
  * - **Role accents**: [accentPrimary] / [accentSecondary] / [accentTertiary] /
  *   [accentQuaternary] (the multi-hue set) plus matching `*Soft` tints for
  *   chips and rails.
@@ -176,6 +177,13 @@ data class NockerlColors(
     val userCard2: Color,
     /** Text on the user bubble. */
     val onUserCard: Color,
+    // ── A message from somewhere else ────────────────────────────────────────
+    /** The lower end of the warm box of a message that neither the user nor the agent of this chat has written. */
+    val otherCard: Color,
+    /** The upper end of that box, lighter than [otherCard]. */
+    val otherCard2: Color,
+    /** Text on that box. */
+    val onOtherCard: Color,
     // ── Role accents (multi-hue) ─────────────────────────────────────────────
     /** Primary accent: the headline role color (was the lone "cyan"). */
     val accentPrimary: Color,
@@ -202,8 +210,8 @@ data class NockerlColors(
     /** Low-alpha [accentWarm] tint (the notice wash). */
     val accentWarmSoft: Color,
     /**
-     * What an agent thinks before it answers: purple, the same in both themes. Only for that, so
-     * that nobody takes it for a subagent (orange) or for something that waits (amber).
+     * A purple, the same in both themes. No part uses it any more: what an agent thinks before it
+     * answers is as gray as every other card.
      */
     val thinking: Color,
     // ── Engine / harness identity ────────────────────────────────────────────

@@ -2,6 +2,7 @@ package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -166,6 +167,61 @@ private fun resultWithCode(): AnnotatedString {
             " does not. The first one has a function for it, which the second one could use as well.\nI would move " +
                 "that function to its own file, so that a third one finds it, too.",
         )
+    }
+}
+
+/** It should have stopped, and goes on: why, in one red line, and "Stop" for another try. */
+@ShowkaseComposable(name = "Subagents · Goes on", group = GROUP)
+@Preview
+@Composable
+fun GallerySubagentGoesOn() = SubagentsGoOn()
+
+@ShowkaseComposable(name = "Subagents · Goes on 850dp", group = GROUP, widthDp = FOLDABLE)
+@Preview(widthDp = FOLDABLE)
+@Composable
+fun GallerySubagentGoesOnFoldable() = SubagentsGoOn()
+
+@Composable
+private fun SubagentsGoOn() {
+    val why = "Could not be stopped. The gateway did not answer."
+    val latest: @Composable ColumnScope.() -> Unit = {
+        NockerlSubagentStep(
+            kind = TOOL,
+            name = "bash",
+            line = "command: bun test src/search",
+            status = NockerlSubagentStepStatus.RUNNING,
+        )
+    }
+    ChatStage {
+        NockerlMessage(from = AGENT) {
+            NockerlSubagentGroup(title = "Spawned 1 subagent", facts = "2m 5s") {
+                NockerlSubagentCard(
+                    title = "Look at the flow of all pumps",
+                    type = "code-explore",
+                    model = "coder-small",
+                    place = "local",
+                    status = NockerlSubagentStatus.RUNNING,
+                    time = "2m 5s",
+                    tokens = "8.4k tok",
+                    stepsFact = "12 tool calls",
+                    onStop = {},
+                    stopError = why,
+                    latest = latest,
+                    steps = {},
+                )
+            }
+            NockerlSubagentCard(
+                title = "Look at the flow of all pumps",
+                type = "Explore",
+                id = "b41c7d20",
+                status = NockerlSubagentStatus.RUNNING,
+                time = "1m 12s",
+                prompt = "Find out which pump gives too little water.",
+                onStop = {},
+                stopError = why,
+                latest = latest,
+            )
+        }
     }
 }
 

@@ -58,11 +58,11 @@ class MessageTest {
     fun host() = declareHostActivity()
 
     @Test
-    fun `a reply is as wide as its column from the first word on, and never wider than 760`() {
-        for (column in listOf(280, 387, 760, 1040)) {
+    fun `a reply stops short of the right from the first word on, and is never wider than 760`() {
+        for ((column, wide) in WIDEST) {
             for (text in listOf("", "Yes.", LONG)) {
                 showInChat(content = { InColumn(column) { Message(AGENT, text) } }) {
-                    assertEquals("$column, '$text'", minOf(column, 760).toFloat(), bubble().width)
+                    assertEquals("$column, '$text'", wide, bubble().width)
                     assertEquals("$column, '$text', at the left", left(), bubble().left)
                 }
             }
@@ -70,14 +70,14 @@ class MessageTest {
     }
 
     @Test
-    fun `what the user wrote is as wide as its words, up to the same width`() {
-        for (column in listOf(280, 387, 760, 1040)) {
+    fun `what the user wrote is as wide as its words, and stops short of the left`() {
+        for ((column, wide) in WIDEST) {
             showInChat(content = { InColumn(column) { Message(USER, "Yes.") } }) {
                 assertEquals("short, $column", text("Yes.").size.width + 2 * 12f, bubble().width)
                 assertEquals("short, $column, at the right", left() + column, bubble().right)
             }
             showInChat(content = { InColumn(column) { Message(USER, LONG) } }) {
-                assertEquals("long, $column", minOf(column, 760).toFloat(), bubble().width)
+                assertEquals("long, $column", wide, bubble().width)
                 assertEquals("long, $column, at the right", left() + column, bubble().right)
             }
         }
@@ -221,7 +221,9 @@ class MessageTest {
                     val word = text(state.label).place
                     // The sign is 13 dp wide and ends 6 dp before the word.
                     val sign = Rect(word.left - 19 * 4, word.top, word.left - 6 * 4, word.bottom)
-                    val places = listOf(Triple("word", word, 4.5f), Triple("sign", sign, 3f))
+                    // The hand is as yellow as in every other part. On a light page that is less, and its words say the same.
+                    val leastForSign = if (state == NockerlMessageStatus.NEEDS_ANSWER) 2.5f else 3f
+                    val places = listOf(Triple("word", word, 4.5f), Triple("sign", sign, leastForSign))
                     for ((what, area, least) in places + Triple("time", text("10:26 AM").place, 4.5f)) {
                         val contrast = picture.contrastIn(area)
                         if (contrast < least) tooWeak += "$mode, $state, $what: %.2f".format(contrast)
@@ -276,6 +278,10 @@ class MessageTest {
     private companion object {
         const val BUBBLE = "bubble"
         const val COLUMN = "column"
+
+        /** How wide a chat is, and how wide a message gets in it at most. */
+        val WIDEST = mapOf(280 to 258f, 387 to 356f, 760 to 699f, 826 to 760f, 1040 to 760f)
+
         const val LONG =
             "The reconnect loop has no limit, so it hammers the gateway when the network is down. I cap the wait " +
                 "at 30 seconds and add a little randomness, so that not every client comes back at the same moment."

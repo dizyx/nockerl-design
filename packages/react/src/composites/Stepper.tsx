@@ -127,11 +127,8 @@ export const NOCKERL_STEPPER_STYLES = `
 .nk-stp__title--muted { color: var(--color-on-card-muted); font-weight: var(--font-weight-regular); }
 .nk-stp__title--error { color: var(--color-status-error); }
 .nk-stp__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
-.nk-stp__hint { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-status-error);
-  display: inline-flex; align-items: flex-start; gap: var(--space-1); }
-/* The sign stands in the middle of the first line, however long the words are. */
-.nk-stp__hint svg { flex: 0 0 auto; margin-top: var(--space-px); }
-.nk-stp__why { min-width: 0; }
+/* What went wrong. The x stands in the circle beside it. */
+.nk-stp__desc--error { color: var(--color-status-error); }
 
 /* ── VERTICAL: disc + label per row, connector is the rail BELOW each disc ── */
 .nk-stp--v { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-width: var(--size-container-lg); }
@@ -155,20 +152,7 @@ export const NOCKERL_STEPPER_STYLES = `
 // Composed from the shared NockerlIcon primitive (stroke shell: viewBox 0 0 24 24, fill none,
 // currentColor, round caps). These discs use a heavier strokeWidth (2.4).
 const IconCheck = <NockerlIcon path="M20 6 9 17l-5-5" strokeWidth={2.4} />;
-const IconAlert = (
-  <NockerlIcon strokeWidth={2.4}>
-    <path d="M12 8v5" />
-    <path d="M12 16.5h.01" />
-  </NockerlIcon>
-);
-// Lucide: circle-alert.
-const IconAlertSm = (
-  <NockerlIcon size={14} strokeWidth={2.4}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 8v4" />
-    <path d="M12 16h.01" />
-  </NockerlIcon>
-);
+const IconX = <NockerlIcon name="x" strokeWidth={2.4} />;
 
 /** Resolve the status of a step from its index against the current pointer. */
 function statusFor(index: number, current: number, errorAt?: number): StepStatus {
@@ -182,13 +166,13 @@ const STATUS_WORD: Record<StepStatus, string> = {
   done: 'completed',
   current: 'current step',
   upcoming: 'not started',
-  error: 'needs attention',
+  error: 'failed',
 };
 
-/** The disc glyph: a check when done, an alert when error, else the icon or index. */
+/** The disc glyph: a check when done, an x when it has failed, else the icon or index. */
 function discContent(status: StepStatus, index: number, icon?: React.ReactNode) {
   if (status === 'done') return IconCheck;
-  if (status === 'error') return IconAlert;
+  if (status === 'error') return IconX;
   if (icon) return icon;
   return index + 1;
 }
@@ -253,10 +237,7 @@ export const NockerlStepper = forwardRef<HTMLOListElement, NockerlStepperProps>(
                     {step.label}
                   </span>
                   {status === 'error' ? (
-                    <span className="nk-stp__hint">
-                      {IconAlertSm}
-                      <span className="nk-stp__why">{step.description || 'Couldn’t verify, check and retry'}</span>
-                    </span>
+                    <span className="nk-stp__desc nk-stp__desc--error">{step.description || 'Couldn’t verify, check and retry'}</span>
                   ) : (
                     step.description && <span className="nk-stp__desc">{step.description}</span>
                   )}

@@ -94,10 +94,11 @@ private class Opening(
         height: Int,
         place: KeepsItsPlace,
     ) {
-        if (height != shown) shown += place.willGrowBelow(height - shown)
+        if (height != shown) place.growBelow(height - shown) { shown += it }
     }
 }
 
 private const val ALL = Int.MAX_VALUE
 
-private val OPENING = tween<Float>(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard)
+/** How long something takes to open or to close. */
+internal val OPENING = tween<Float>(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard)

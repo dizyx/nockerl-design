@@ -108,6 +108,7 @@ class InkOnCyanTest {
         /** What a fill without an ink of its own gets. Nothing else in these pictures has this color. */
         val NEAR_WHITE = Color(0xFFF7F7F7).toArgb()
 
+        @Suppress("DEPRECATION") // the floating buttons have to be right until they go with 3.0
         val PLACES: Map<String, @Composable () -> Unit> =
             mapOf(
                 "button" to { NockerlButton(text = "Save", onClick = {}) },

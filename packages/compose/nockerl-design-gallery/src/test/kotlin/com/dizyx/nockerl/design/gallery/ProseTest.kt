@@ -25,8 +25,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
@@ -38,6 +40,7 @@ import com.dizyx.nockerl.design.components.NockerlCheckbox
 import com.dizyx.nockerl.design.components.NockerlCheckboxSize
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
+import com.dizyx.nockerl.design.components.NockerlMessageFrom.OTHER
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlProseDensity
 import com.dizyx.nockerl.design.components.NockerlProseHeading
@@ -80,6 +83,7 @@ class ProseTest {
             mapOf(
                 "reply" to { NockerlMessage(from = AGENT) { it() } },
                 "user" to { NockerlMessage(from = USER) { it() } },
+                SOMEWHERE_ELSE to { NockerlMessage(from = OTHER) { it() } },
                 "quote" to { NockerlMessage(from = AGENT) { NockerlProseQuote { it() } } },
                 "page" to { Column(Modifier.background(LocalNockerlColors.current.canvas)) { it() } },
             )
@@ -87,15 +91,23 @@ class ProseTest {
         for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
             for ((ground, on) in grounds) {
                 showInChat(mode, density = 4f, content = { on { Kinds() } }) {
+                    if (ground == SOMEWHERE_ELSE) onNodeWithContentDescription("Show all").performClick()
+                    waitForIdle()
                     val picture = screenshot()
                     for (kind in KINDS) {
                         val contrast = picture.contrastIn(text(kind).letters)
                         if (contrast < 4.5f) tooWeak += "$mode, $ground, $kind: %.2f".format(contrast)
                     }
-                    // With some of the ground at its left. An empty box is as quiet as a checkbox that is not checked.
-                    val box = sign("Done").place.run { copy(left = left - 20 * 4) }
-                    val contrast = picture.contrastIn(box)
-                    if (contrast < 3f) tooWeak += "$mode, $ground, a full box: %.2f".format(contrast)
+                    // A full box, and the edge of an empty one, beside the ground at the left.
+                    for ((task, inside) in listOf("Done" to 3 * 4, "Not done" to 1)) {
+                        val box = sign(task).place
+                        val (away, on) =
+                            listOf(-2 * 4, inside).map {
+                                Color(picture.getPixel(box.left.toInt() + it, box.center.y.toInt()))
+                            }
+                        val contrast = contrast(away, on)
+                        if (contrast < 3f) tooWeak += "$mode, $ground, a box, $task: %.2f".format(contrast)
+                    }
                 }
             }
         }
@@ -257,12 +269,13 @@ class ProseTest {
     }
 
     @Test
-    fun `the box of a task is a small checkbox at 24, and its words begin 8 behind it`() {
+    fun `the box of a task is a small checkbox where a number stands, and its words begin where all others do`() {
         for (density in NockerlProseDensity.entries) {
             for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
                 showInChat(mode, density = 4f, content = {
                     NockerlMessage(from = AGENT, bubbleModifier = Modifier.testTag(TAG)) {
                         val prose = nockerlProseStyle(density)
+                        NockerlProsePoint("1.", style = prose) { Text("a point", style = prose.text) }
                         for (done in listOf(true, false)) {
                             NockerlProseTask(done, style = prose) { Text("is $done", style = prose.text) }
                             val state = ToggleableState(done)
@@ -275,15 +288,22 @@ class ProseTest {
                     for (done in listOf(true, false)) {
                         val box = sign(if (done) "Done" else "Not done").place
                         val (left, width, height) = listOf(box.left, box.width, box.height).map { it / 4 }
-                        assertEquals(listOf(start + 24, 16f, 16f), listOf(left, width, height))
-                        assertEquals(start + 48, text("is $done").place.left / 4)
+                        assertEquals(listOf(start + 4, 16f, 16f), listOf(left, width, height))
+                        assertEquals("8 behind it", start + 28, text("is $done").place.left / 4)
+                        assertEquals("as in another list", text("a point").place.left, text("is $done").place.left)
                         val other = onNodeWithTag("$done").fetchSemanticsNode().place.topLeft
-                        // Without the round corners, where the ground shines through. And the check of a checkbox is
-                        // larger, so of a full one only the upper edge is compared.
-                        val inside = Rect(2 * 4f, 0f, 14 * 4f, if (done) 3 * 4f else 16 * 4f)
+                        // Without the round corners, where the ground shines through. The check of a checkbox is
+                        // larger, so of a full one only the upper edge is compared. The edge of an empty one is as
+                        // gray as the numbers of a list.
+                        val inside = if (done) Rect(8f, 0f, 56f, 12f) else Rect(8f, 8f, 56f, 56f)
                         val (one, two) = listOf(box.topLeft, other).map { picture.colors(inside.translate(it)) }
                         for ((a, b) in one.zip(two)) assertEquals("$mode, $done", a, b, steps = 2)
-                        if (!done) continue
+                        if (!done) {
+                            val edge = picture.getPixel(box.left.toInt() + 1, box.center.y.toInt())
+                            val gray = colors.onCardMuted.compositeOver(colors.cardSurface1).toArgb()
+                            assertEquals("$mode, its edge", gray, edge, steps = 12)
+                            continue
+                        }
                         // The check is 8 by 5.5, with a line of 1.5 around that.
                         val rows = picture.colors(box.deflate(2 * 4f)).chunked(12 * 4)
                         val isInk = { pixel: Int -> contrast(Color(pixel), colors.accentPrimary) > 2.5f }
@@ -645,6 +665,7 @@ class ProseTest {
 
     private companion object {
         const val TAG = "tag"
+        const val SOMEWHERE_ELSE = "a message from somewhere else"
         const val LONG = "The cap and the random part, so that not every client comes back at the same moment"
         val KINDS =
             listOf("words", "link", "code", "code link", "deleted", "deleted code", "heading", "10.", "point") +

@@ -44,7 +44,7 @@ class PhotosScreenshotTest(
     @Config(qualifiers = "w411dp-h820dp-xxhdpi")
     fun `a strip in the middle of its way, with edges at both ends`() =
         show(density = 3f) {
-            onNodeWithTag(STRIP).performTouchInput { swipe(center, center - Offset(230.dp.toPx(), 0f), 600) }
+            moveOn(by = 230f)
             onNodeWithTag(PICTURE).save("photos-that-have-moved")
         }
 
@@ -52,6 +52,8 @@ class PhotosScreenshotTest(
     @Config(qualifiers = "w411dp-h820dp-xxhdpi")
     fun `one as large as the screen of a phone`() =
         show(density = 3f) {
+            // Before that, the number at the end of the strip lies above it.
+            moveOn(by = 120f)
             open("Photo 3")
             save("photo-large")
         }
@@ -79,6 +81,9 @@ class PhotosScreenshotTest(
             ) { Text("Seven screens, look at the third one first.") }
         }
     }) { then() }
+
+    private fun ComposeUiTest.moveOn(by: Float) =
+        onNodeWithTag(STRIP).performTouchInput { swipe(center, center - Offset(by.dp.toPx(), 0f), 600) }
 
     private fun ComposeUiTest.open(photo: String) {
         onNode(hasContentDescription(photo, substring = true)).performClick()

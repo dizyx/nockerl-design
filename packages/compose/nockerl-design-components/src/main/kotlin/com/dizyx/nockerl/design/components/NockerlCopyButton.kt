@@ -4,6 +4,7 @@ import android.content.ClipData
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,8 +12,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
@@ -21,9 +28,12 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -53,6 +63,26 @@ fun NockerlCopyButton(
     copyContentDescription: String = "Copy",
     copiedContentDescription: String = "Copied",
     iconSize: Dp = 20.dp,
+) = ConfirmingButton(
+    onCopy = onCopy,
+    name = copyContentDescription,
+    then = copiedContentDescription,
+    color = LocalNockerlColors.current.onChromeMuted,
+    size = size,
+    iconSize = iconSize,
+    modifier = modifier,
+)
+
+/** Shows a check for a moment after a tap. A screen reader says [then] what has happened. */
+@Composable
+private fun ConfirmingButton(
+    onCopy: () -> Unit,
+    name: String,
+    then: String,
+    color: Color,
+    size: Dp,
+    iconSize: Dp,
+    modifier: Modifier = Modifier,
 ) {
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) {
@@ -61,17 +91,18 @@ fun NockerlCopyButton(
             copied = false
         }
     }
-    NockerlCopyButton(
+    CopyButton(
         copied = copied,
+        name = if (copied) then else name,
+        isNews = copied,
         onClick = {
             onCopy()
             copied = true
         },
-        modifier = modifier,
+        color = color,
         size = size,
-        copyContentDescription = copyContentDescription,
-        copiedContentDescription = copiedContentDescription,
         iconSize = iconSize,
+        modifier = modifier,
     )
 }
 
@@ -117,6 +148,7 @@ private fun CopyTextButton(
     color: Color,
     size: Dp,
     iconSize: Dp,
+    keepsTouches: Boolean,
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -141,10 +173,14 @@ private fun CopyTextButton(
         color = color,
         size = size,
         iconSize = iconSize,
+        keepsTouches = keepsTouches,
     )
 }
 
-/** The same for a sign at the end of a line. It only takes the room of its [sign], and a finger hits more than that. */
+/**
+ * The same for a sign at the end of a line. It only takes the room of its [sign], and a finger hits more than that. When
+ * there are [others near it][LocalOthersAreNear], the one that is nearest to the finger gets it.
+ */
 @Composable
 internal fun CopySign(
     text: () -> String,
@@ -155,9 +191,35 @@ internal fun CopySign(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.roomFor(sign)) {
-        CopyTextButton(text = text, name = name, color = color, size = size, iconSize = sign)
+        CopyTextButton(text, name, color, size, iconSize = sign, keepsTouches = !LocalOthersAreNear.current)
     }
 }
+
+/** Whether the lines above and below have a copy sign, too, and are less than 48 dp away. */
+internal val LocalOthersAreNear = staticCompositionLocalOf { false }
+
+/** The same for the corner of a text, where the app copies. So it has the color of the words. */
+@Composable
+internal fun CopySign(
+    onCopy: () -> Unit,
+    name: String,
+    sign: Dp,
+    size: Dp,
+) {
+    Box(modifier = Modifier.roomFor(sign).clip(UnderTheTop)) {
+        ConfirmingButton(onCopy, name, then = "Copied", LocalContentColor.current, size, iconSize = sign)
+    }
+}
+
+/** Above the text is the row that has opened it. So close to that, a finger wants to close it, and not to copy. */
+private val UnderTheTop: Shape =
+    object : Shape {
+        override fun createOutline(
+            size: Size,
+            layoutDirection: LayoutDirection,
+            density: Density,
+        ) = Outline.Rectangle(Rect(0f, with(density) { Space.space1.toPx() }, size.width, size.height))
+    }
 
 /** Takes so much room and no more. What is in it keeps its size, and lies around the middle. */
 private fun Modifier.roomFor(sign: Dp): Modifier =
@@ -186,6 +248,7 @@ private fun CopyButton(
     size: Dp,
     iconSize: Dp,
     modifier: Modifier = Modifier,
+    keepsTouches: Boolean = true,
 ) {
     NockerlIconButton(
         icon = if (copied) Icons.Filled.Check else CopyTextSign,
@@ -199,6 +262,7 @@ private fun CopyButton(
         iconSize = iconSize,
         // The name changes to "Copied", and a screen reader says so.
         iconModifier = Modifier.semantics { if (isNews) liveRegion = LiveRegionMode.Polite },
+        keepsTouches = keepsTouches,
     )
 }
 

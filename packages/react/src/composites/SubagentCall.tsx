@@ -7,6 +7,7 @@
 import { forwardRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
+import { Unfolds } from '../behaviors/Unfolds.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { isFilled } from '../isFilled.js';
 import { ONLY_SAID } from '../onlySaid.js';
@@ -117,17 +118,19 @@ export const NockerlSubagentCall = forwardRef<HTMLElement, NockerlSubagentCallPr
         </div>
         {filled ? <button type="button" className="nk-call__all" aria-expanded={open} aria-label={sentence} onClick={toggle} /> : <span className="nk-call__said">{sentence}</span>}
       </div>
-      {open && (
-        <div className="nk-call__in">
-          {children}
-          {hasRecord && (
-            <div className="nk-call__record">
-              <MoreButton words={recordLabel} open={recordOpen} onClick={() => setRecordOpen(!recordOpen)} />
-              {recordOpen && record}
-            </div>
-          )}
-        </div>
-      )}
+      <Unfolds open={open}>
+        {() => (
+          <div className="nk-call__in">
+            {children}
+            {hasRecord && (
+              <div className="nk-call__record">
+                <MoreButton words={recordLabel} open={recordOpen} onClick={() => setRecordOpen(!recordOpen)} />
+                <Unfolds open={recordOpen}>{() => record}</Unfolds>
+              </div>
+            )}
+          </div>
+        )}
+      </Unfolds>
       <ComponentStyles name="subagent-call" css={NOCKERL_SUBAGENT_CALL_STYLES} />
     </NockerlSurface>
   );

@@ -1,4 +1,4 @@
-// The old cards for subagents stay here until they go with 3.0.
+// The old cards for subagents and the one for an agent stay here until they go with 3.0.
 @file:Suppress("DEPRECATION")
 
 package com.dizyx.nockerl.design.gallery
@@ -20,7 +20,6 @@ import com.dizyx.nockerl.design.components.NockerlChip
 import com.dizyx.nockerl.design.components.NockerlDateRangePicker
 import com.dizyx.nockerl.design.components.NockerlSpawnBlockCard
 import com.dizyx.nockerl.design.components.NockerlSpawnStatus
-import com.dizyx.nockerl.design.components.NockerlThinking
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlDarkColors
@@ -85,10 +84,6 @@ class ReadableTonesTest {
         }) { place, colors ->
             assertTrue("subagent, $place", sign.toArgb() in screenshot().colors())
             assertTrue("subagent, $place", contrast(sign, colors.family.agent) >= 3f)
-        }
-        onCards({ NockerlThinking() }) { place, colors ->
-            assertTrue("thinking, $place", sign.toArgb() in screenshot().colors())
-            assertTrue("thinking, $place", contrast(sign, colors.thinking) >= 3f)
         }
     }
 

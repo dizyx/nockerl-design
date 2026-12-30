@@ -274,7 +274,7 @@
           "type": "NockerlBadgeTone",
           "optional": true,
           "default": "'accent'",
-          "description": "Its color: <code>accent</code> and <code>info</code> are cyan, <code>success</code> is green, <code>warning</code> yellow, <code>danger</code> red and <code>neutral</code> gray."
+          "description": "Its color: <code>accent</code> and <code>info</code> are cyan, <code>success</code> is green, <code>warning</code> yellow, <code>danger</code> red and <code>neutral</code> gray. With <code>soft</code>, only <code>warning</code> and <code>danger</code> have one, and all others are gray."
         },
         {
           "name": "variant",
@@ -344,7 +344,7 @@
           "type": "NockerlBannerIntent",
           "optional": true,
           "default": "'info'",
-          "description": "What kind of message it is. It decides the color and the icon: <code>info</code> is cyan, <code>success</code> green, <code>warning</code> yellow, <code>danger</code> red, <code>notice</code> orange, for news, and <code>neutral</code> has no color. A screen reader says a <code>warning</code> and a <code>danger</code> at once."
+          "description": "What kind of message it is. It decides the color and the icon: <code>info</code> is cyan, <code>warning</code> yellow, <code>danger</code> red, and <code>notice</code> orange, for news. <code>success</code> and <code>neutral</code> have no color. A screen reader says a <code>warning</code> and a <code>danger</code> at once."
         },
         {
           "name": "title",
@@ -386,7 +386,7 @@
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Called on a click on the X. Taking the banner away is up to the app."
+          "description": "Called when somebody has closed it with the X, as soon as it has folded up. Taking it away is up to the app. Until then it stays closed, or until it says something else."
         }
       ]
     },
@@ -459,6 +459,13 @@
           "description": "Its title. A screen reader says it when the sheet opens."
         },
         {
+          "name": "head",
+          "type": "React.ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What stands at its top in place of the title, like a few words to choose from. The title is then only for a screen reader."
+        },
+        {
           "name": "subtitle",
           "type": "string",
           "optional": true,
@@ -477,7 +484,7 @@
           "type": "SheetDetent",
           "optional": true,
           "default": "'half'",
-          "description": "How high it gets: <code>half</code> is at most 58 percent of the window, and <code>full</code> 92. With less in it, it is lower."
+          "description": "How high it gets: <code>half</code> is at most 58 percent of the window, <code>most</code> 80, and <code>full</code> 92. With less in it, it is lower."
         },
         {
           "name": "grip",
@@ -1251,10 +1258,10 @@
         },
         {
           "name": "size",
-          "type": "'regular' | 'slim'",
+          "type": "'regular' | 'slim' | 'page'",
           "optional": true,
           "default": "'regular'",
-          "description": "<code>slim</code> has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent."
+          "description": "<code>slim</code> has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent. <code>page</code> is a whole file. It has no bar and no edge, larger letters, and is as high as the place it stands in. It begins at the first of its <code>highlightLines</code>."
         },
         {
           "name": "tone",
@@ -1555,7 +1562,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "The file. Its folder is gray, and its name is not."
+          "description": "The file. Its folder is gray, and its name is not. The sign behind it copies it."
         },
         {
           "name": "language",
@@ -1948,6 +1955,48 @@
         }
       ]
     },
+    "NockerlFileLink": {
+      "file": "packages/react/src/primitives/FileLink.tsx",
+      "propsType": "NockerlFileLinkProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>, NockerlFileName",
+      "props": [
+        {
+          "name": "onOpen",
+          "type": "(from: HTMLElement) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with a click, with Enter and with Space. <code>from</code> is the name itself, so a <code>NockerlFileViewer</code> can grow out of it."
+        }
+      ]
+    },
+    "NockerlFileViewer": {
+      "file": "packages/react/src/composites/FileViewer.tsx",
+      "propsType": "NockerlFileViewerProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "file",
+          "type": "NockerlFile",
+          "optional": true,
+          "default": null,
+          "description": "The file that is open. Without it, the window is closed. As long as it has no <code>content</code>, it still loads."
+        },
+        {
+          "name": "from",
+          "type": "HTMLElement | null",
+          "optional": true,
+          "default": null,
+          "description": "What the window grows out of and goes back into: the name of the file in a text, or its row in a list. Without it, the window comes and goes where it stands."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "optional": false,
+          "default": null,
+          "description": "Called when somebody closes it: with the x or the arrow, with Escape, with a click beside it, or by pulling it down."
+        }
+      ]
+    },
     "NockerlGauge": {
       "file": "packages/react/src/primitives/Gauge.tsx",
       "propsType": "NockerlGaugeProps",
@@ -2144,6 +2193,160 @@
         }
       ]
     },
+    "NockerlInbox": {
+      "file": "packages/react/src/composites/Inbox.tsx",
+      "propsType": "NockerlInboxProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "entries",
+          "type": "readonly NockerlInboxEntry[]",
+          "optional": false,
+          "default": null,
+          "description": "The messages, in the order in which they should stand: what waits, what is new, what has been read."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many wait or are new, also the ones that <code>entries</code> does not have. Without it, the inbox counts the ones that it has."
+        },
+        {
+          "name": "show",
+          "type": "NockerlInboxShow",
+          "optional": true,
+          "default": "'open'",
+          "description": "Which ones they are: <code>open</code> for everything that is not in the archive, <code>new</code>, <code>archived</code>, or <code>all</code>."
+        },
+        {
+          "name": "onShow",
+          "type": "(show: NockerlInboxShow) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody chooses something else behind the three dots."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of the message that somebody has opened, so that the app marks it as read. Not for the one that is open by itself."
+        },
+        {
+          "name": "onOpenEach",
+          "type": "(id: string, one: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a row for several messages, and with the one of the message in it that somebody has opened, so that the app loads its words."
+        },
+        {
+          "name": "onRead",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Mark as read\", which a new message has."
+        },
+        {
+          "name": "onArchive",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Archive\". The row folds up as soon as <code>entries</code> has the message no more."
+        },
+        {
+          "name": "onReadAll",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Mark all as read\", behind the three dots."
+        },
+        {
+          "name": "onArchiveRead",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Archive all that is read\", behind the three dots."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What somebody searches for. An empty text is the empty field, and without it nobody searches."
+        },
+        {
+          "name": "onSearch",
+          "type": "(search: string | undefined) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with each letter, and with nothing when the search is over. With it, there is a magnifier in the head."
+        },
+        {
+          "name": "filters",
+          "type": "readonly NockerlInboxFilter[]",
+          "optional": true,
+          "default": "[]",
+          "description": "What somebody can search by, below the field."
+        },
+        {
+          "name": "onFilter",
+          "type": "(filter: string, choice: string | undefined) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a filter and the one of a choice, or without a choice when somebody takes it away."
+        },
+        {
+          "name": "more",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "There are more than these."
+        },
+        {
+          "name": "onMore",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called before somebody reaches the last one of them."
+        },
+        {
+          "name": "isLoading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "The app is still asking. The rows that are there stay, and without any there are gray ones after a moment."
+        },
+        {
+          "name": "hasFailed",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "The app has no answer. That stands above the rows."
+        },
+        {
+          "name": "onRetry",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Try again\"."
+        },
+        {
+          "name": "firstOpen",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the message that is open at the beginning, like the one that a notification on a phone has led to. Without it, the first one that waits is."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the x in the head. Without it, there is none."
+        }
+      ]
+    },
     "NockerlJobRow": {
       "file": "packages/react/src/composites/JobRow.tsx",
       "propsType": "NockerlJobRowProps",
@@ -2168,7 +2371,7 @@
           "type": "NockerlJobState",
           "optional": false,
           "default": null,
-          "description": "How it is going: <code>queued</code> has a gray clock, <code>running</code> a sign that turns, <code>success</code> a green check, and <code>warning</code> and <code>error</code> have their signs in yellow and red."
+          "description": "How it is going: <code>queued</code> has a gray clock, <code>running</code> a ring that turns, <code>needsAnswer</code> a yellow hand, because it goes on when somebody has answered, <code>success</code> a gray check, <code>warning</code> a yellow triangle, and <code>error</code> a red x."
         },
         {
           "name": "time",
@@ -2896,18 +3099,26 @@
           "type": "NockerlMessageFrom",
           "optional": false,
           "default": null,
-          "description": "Who wrote it.",
+          "description": "Who wrote it. With <code>other</code> it needs a <code>sender</code>, too.",
           "words": [
             "user",
-            "agent"
+            "agent",
+            "other"
           ]
+        },
+        {
+          "name": "sender",
+          "type": "NockerlMessageSender",
+          "optional": true,
+          "default": null,
+          "description": "Only for <code>other</code>: who has written it, as <code>{ name, of, icon, href, onOpen }</code>. It stands in the upper edge of the first message of a run, and a click opens the chat of whoever it was."
         },
         {
           "name": "fromLabel",
           "type": "string",
           "optional": true,
-          "default": "from === 'user' ? 'You' : 'Reply'",
-          "description": "What a screen reader says before the message, such as the name of the agent. By default \"You\" or \"Reply\"."
+          "default": null,
+          "description": "What a screen reader says before the message, such as the name of the agent. By default \"You\", \"Reply\", or \"Message from\" and the name of the <code>sender</code>."
         },
         {
           "name": "position",
@@ -2927,7 +3138,7 @@
           "type": "NockerlMessageStatus",
           "optional": true,
           "default": null,
-          "description": "How it is doing, as a sign and a word below it. For the user <code>sending</code>, <code>sent</code>, <code>unsure</code> or <code>notSent</code>, for the agent <code>working</code>, <code>stopped</code> or <code>failed</code>. With <code>working</code> and nothing in it yet, a thin line stands in the place of its box."
+          "description": "How it is doing, as a sign and a word below it. For the user <code>sending</code>, <code>sent</code>, <code>unsure</code> or <code>notSent</code>, and for the agent <code>working</code>, <code>needsAnswer</code>, <code>stopped</code> or <code>failed</code>. With <code>working</code> and nothing in it yet, a thin line stands in the place of its box, and it stays there with <code>needsAnswer</code>."
         },
         {
           "name": "statusText",
@@ -2941,7 +3152,7 @@
           "type": "NockerlMessageWaits",
           "optional": true,
           "default": null,
-          "description": "Only for the user: it has not been read yet, because a reply is still being written, and this is when it will be. It stands in the place of <code>status</code>. With <code>now</code>, its dot pulses until the message has been read.",
+          "description": "Not for a reply: it has not been read yet, because one is still being written, and this is when it will be. It stands in the place of <code>status</code>. With <code>now</code>, its dot pulses until the message has been read.",
           "words": [
             "nextStep",
             "whenDone",
@@ -3002,7 +3213,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "The message itself. Its parts stand below each other. As long as there is nothing, a reply has no box."
+          "description": "The message itself. Its parts stand below each other. As long as there is nothing, a reply has no box. From <code>other</code>, one sees three lines of it, and a button that shows the rest."
         }
       ]
     },
@@ -3115,6 +3326,125 @@
           "optional": true,
           "default": null,
           "description": "What a screen reader says instead of the name."
+        }
+      ]
+    },
+    "NockerlNavLine": {
+      "file": "packages/react/src/composites/NavLine.tsx",
+      "propsType": "NockerlNavLineProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "projects",
+          "type": "readonly NockerlNavStop[]",
+          "optional": false,
+          "default": null,
+          "description": "What stands on the line, in the order of the app. Nobody changes his place by himself."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The <code>id</code> of the open project, or of a place."
+        },
+        {
+          "name": "beside",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of a second page. It stands beside the open one on a card, and has a peak of its own. That needs a window from 1000 on. In a smaller one it stands there alone, because it came later."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": false,
+          "default": null,
+          "description": "Somebody goes to a page, with its <code>id</code>. The app then changes <code>open</code>, or <code>beside</code>. The page that stands beside another one goes with a second click on its sign, and the app hears its <code>id</code> once more for that. A click that opens a new tab stays with the browser."
+        },
+        {
+          "name": "places",
+          "type": "readonly NockerlNavStop[]",
+          "optional": true,
+          "default": "NOBODY",
+          "description": "Pages that belong to no project, like the inbox. They stand at the lower end, and in a small window below all names."
+        },
+        {
+          "name": "groups",
+          "type": "readonly NockerlNavGroup[]",
+          "optional": true,
+          "default": "NO_GROUPS",
+          "description": "Every organization with all of its projects. Its name stands below each project, and the list behind the plus shows all of them."
+        },
+        {
+          "name": "onAdd",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody wants to have this project on the line. The app puts it at the end of <code>projects</code> and opens it. Without this, there is no plus."
+        },
+        {
+          "name": "onClose",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody takes this project off the line, with the x at the end of its row, with the Delete key, or by holding its sign and letting it go far away from the line. The app then opens another one. Without this, nobody can. The last one has no x."
+        },
+        {
+          "name": "onMove",
+          "type": "(ids: string[]) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody has put a project at another place: he has held its sign, or pressed Alt with up or down. It hears the <code>id</code> of every project in the new order, and the app keeps that. Without this, nobody can."
+        },
+        {
+          "name": "defaultOut",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether the names stand beside the page in the beginning. That is only so in a window that is wide enough for both, from 1000 on. Without it, they do from 1440 on."
+        },
+        {
+          "name": "onOutChange",
+          "type": "(isOut: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody lets the names stand there, or pushes them back, so that the app can remember it."
+        },
+        {
+          "name": "animateBackground",
+          "type": "boolean",
+          "optional": true,
+          "default": "true",
+          "description": "<code>false</code> holds the ground still."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Projects'",
+          "description": "What the line is, for a screen reader."
+        },
+        {
+          "name": "children",
+          "type": "(id: string) => ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "The page for an <code>id</code>. It has all the room beside the line, and scrolls when it is longer."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A class for all of it."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "optional": true,
+          "default": null,
+          "description": "Its style."
         }
       ]
     },
@@ -3362,6 +3692,83 @@
         }
       ]
     },
+    "NockerlPane": {
+      "file": "packages/react/src/composites/Pane.tsx",
+      "propsType": "NockerlPaneProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "pages",
+          "type": "readonly NockerlTool[]",
+          "optional": false,
+          "default": null,
+          "description": "Its pages, each with a word at the top. These are the <code>tools</code> of a <code>NockerlSessionChipsBar</code>, so that both show the same ones."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The <code>id</code> of the open one."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody goes to another one, with its <code>id</code>."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody puts it away, with the x. Without this, there is none."
+        },
+        {
+          "name": "back",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Something of the open page is open itself, like one task. This word stands in place of all others then, and leads back: \"Tasks\"."
+        },
+        {
+          "name": "onBack",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "A click on that word."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "More buttons in front of the x, like a plus."
+        },
+        {
+          "name": "children",
+          "type": "(id: string) => ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "The page for an <code>id</code>."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A class for the card."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "optional": true,
+          "default": null,
+          "description": "Its style, like how wide it is."
+        }
+      ]
+    },
     "NockerlPhotoViewer": {
       "file": "packages/react/src/composites/PhotoViewer.tsx",
       "propsType": "NockerlPhotoViewerProps",
@@ -3422,6 +3829,13 @@
           "optional": true,
           "default": null,
           "description": "Called with the <code>id</code> of a photo when somebody clicks on it. Without it, the photo opens as large as the window."
+        },
+        {
+          "name": "onRetry",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a photo that could not be loaded, when somebody wants to try it again. Its <code>content</code> is created once more by itself, so an <code>&lt;img&gt;</code> loads again."
         },
         {
           "name": "className",
@@ -3607,7 +4021,7 @@
           "type": "ProgressTone",
           "optional": true,
           "default": "'accent'",
-          "description": "Its color: <code>accent</code> is cyan, <code>success</code> green, <code>warning</code> yellow and <code>error</code> red. Say in words what it means, too."
+          "description": "Its color: <code>accent</code> and <code>success</code> are cyan, <code>warning</code> is yellow and <code>error</code> red. Say in words what it means, too."
         },
         {
           "name": "buffer",
@@ -3632,6 +4046,125 @@
         }
       ]
     },
+    "NockerlProjectPage": {
+      "file": "packages/react/src/composites/ProjectPage.tsx",
+      "propsType": "NockerlProjectPageProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The name of the project. It stands in the upper edge of the pill, unless all names of a <code>NockerlNavLine</code> stand beside the page."
+        },
+        {
+          "name": "sessions",
+          "type": "readonly NockerlSession[]",
+          "optional": false,
+          "default": null,
+          "description": "All sessions of the project, in the order in which they stand in the pill."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The <code>id</code> of the open one."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": false,
+          "default": null,
+          "description": "Somebody goes to a session, with its <code>id</code>. Also to the open one."
+        },
+        {
+          "name": "onAdd",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "The plus behind the last session, for a new one. Without this, there is none."
+        },
+        {
+          "name": "onHold",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "What can be done with a session, with its <code>id</code>: a long press on it, the right button of the mouse, or the menu key."
+        },
+        {
+          "name": "tools",
+          "type": "readonly NockerlTool[]",
+          "optional": true,
+          "default": "NO_TOOLS",
+          "description": "What belongs to the whole project, like its tasks and its files."
+        },
+        {
+          "name": "tool",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the open one of them. In a window from 1240 on it stands in a pane beside the chat. A smaller window shows it only when somebody asks for it: not in the beginning, and not when a window gets smaller."
+        },
+        {
+          "name": "onTool",
+          "type": "(id: string | undefined) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody wants to see this one. Without an <code>id</code> he has put it away."
+        },
+        {
+          "name": "toolPage",
+          "type": "(id: string) => ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What stands in the pane, for the <code>id</code> of a tool."
+        },
+        {
+          "name": "back",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Something of the open tool is open itself, like one task. This word stands in the head of the pane then, and leads back: \"Tasks\"."
+        },
+        {
+          "name": "onBack",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "A click on that word."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "More buttons in the head of the pane, like a plus for a new task."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode | ((top: number) => ReactNode)",
+          "optional": false,
+          "default": null,
+          "description": "The chat with the open session. A function hears how much room the pill takes at the top, so that the first message can begin below it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A class for the page."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "optional": true,
+          "default": null,
+          "description": "Its style. By itself, it takes all the room that its parent has."
+        }
+      ]
+    },
     "NockerlProse": {
       "file": "packages/react/src/composites/Prose.tsx",
       "propsType": "NockerlProseProps",
@@ -3642,7 +4175,7 @@
           "type": "NockerlProseDensity",
           "optional": true,
           "default": "'comfortable'",
-          "description": "<code>compact</code> for a message in a chat, <code>comfortable</code> for a page."
+          "description": "<code>compact</code> for a message in a chat, <code>comfortable</code> for a text among other things, and <code>page</code> for a whole page that somebody sits down to read."
         }
       ]
     },
@@ -4055,14 +4588,14 @@
           "type": "NockerlSessionChipDot",
           "optional": false,
           "default": null,
-          "description": "What it is doing, as a dot in front of its name: <code>attention</code> is yellow, <code>streaming</code> cyan, <code>unread</code> blue, <code>active</code> green and <code>idle</code> gray. The first two pulse."
+          "description": "What it does, as a sign in front of its name: <code>attention</code> is a yellow hand, <code>failed</code> a red sign, <code>streaming</code> a thin ring that turns, <code>unread</code> a cyan dot, and <code>active</code> and <code>idle</code> are a gray one."
         },
         {
           "name": "engineGlyph",
           "type": "ReactNode",
-          "optional": false,
+          "optional": true,
           "default": null,
-          "description": "A sign in front of its name, like for where it runs."
+          "description": "Another sign in front of its name, like for where it runs."
         },
         {
           "name": "name",
@@ -4070,6 +4603,13 @@
           "optional": false,
           "default": null,
           "description": "Its name. What has no room is cut off."
+        },
+        {
+          "name": "subagents",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many subagents run for it."
         },
         {
           "name": "mark",
@@ -4088,9 +4628,23 @@
         {
           "name": "onSelect",
           "type": "() => void",
-          "optional": false,
+          "optional": true,
           "default": null,
-          "description": "Called when somebody clicks it."
+          "description": "Called when somebody clicks it. For a link, only for a plain click, and then the app opens the page. A new tab stays with the browser."
+        },
+        {
+          "name": "onHold",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called for a long press, the right button of the mouse or the menu key: for what can be done with it."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The address of its page. With it, the chip is a link, so the middle button of the mouse opens it in a new tab."
         },
         {
           "name": "className",
@@ -4111,7 +4665,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "What a screen reader says instead of the name."
+          "description": "What a screen reader says. By default the name, what it does, its subagents and how full its context is."
         }
       ]
     },
@@ -4121,18 +4675,46 @@
       "extendsClause": null,
       "props": [
         {
-          "name": "children",
-          "type": "ReactNode",
-          "optional": false,
+          "name": "sessions",
+          "type": "readonly NockerlSession[]",
+          "optional": true,
+          "default": "NOBODY",
+          "description": "All sessions of the project, in the order in which they stand there."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": true,
           "default": null,
-          "description": "The sessions, each a <code>NockerlSessionChip</code>. When there are more than have room, the row scrolls, and they fade out at its ends."
+          "description": "The <code>id</code> of the open one. It always stays in view, also when the others scroll."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody goes to a session, with its <code>id</code>. Also to the open one. A click that opens a new tab stays with the browser."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The name of the project. It stands in the upper edge of the pill, unless all names of a <code>NockerlNavLine</code> stand beside the page."
+        },
+        {
+          "name": "onTitle",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "A click on that name. Without it, it brings all names of the <code>NockerlNavLine</code> around it. Where there is none, it only says something."
         },
         {
           "name": "onAdd",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Shows a round button with a plus at the end of the row. Called when somebody clicks it."
+          "description": "The plus behind the last session, for a new one. Without it, there is none."
         },
         {
           "name": "addLabel",
@@ -4140,6 +4722,41 @@
           "optional": true,
           "default": "'New session'",
           "description": "What that button does, for a screen reader."
+        },
+        {
+          "name": "onHold",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "What can be done with a session, with its <code>id</code>: a long press on it, the right button of the mouse, the menu key, or a click on what the open one runs on."
+        },
+        {
+          "name": "tools",
+          "type": "readonly NockerlTool[]",
+          "optional": true,
+          "default": "NOTHING",
+          "description": "What belongs to the whole project, like its tasks and its files. They stand at the end of the pill and don't scroll. In a window below 600 only their signs are there."
+        },
+        {
+          "name": "tool",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the one of them that is open."
+        },
+        {
+          "name": "onTool",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "A click on one of them, also on the open one."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "More chips behind the ones of <code>sessions</code>, each a <code>NockerlSessionChip</code> of its own. For them, no hand can say that one waits out of view."
         },
         {
           "name": "ariaLabel",
@@ -4153,7 +4770,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "A class for the row."
+          "description": "A class for the pill."
         },
         {
           "name": "style",
@@ -4430,7 +5047,7 @@
           "type": "AlertIntent",
           "optional": false,
           "default": null,
-          "description": "What it says. It decides the color: <code>info</code> is cyan, <code>success</code> green, <code>warning</code> yellow, <code>error</code> red and <code>notice</code> orange."
+          "description": "What it says. It decides the color: <code>info</code> is cyan, <code>success</code> gray, <code>warning</code> yellow, <code>error</code> red and <code>notice</code> orange."
         },
         {
           "name": "children",
@@ -4472,7 +5089,7 @@
           "type": "StatusKind",
           "optional": true,
           "default": "'neutral'",
-          "description": "How it is doing: <code>success</code> is green, <code>warning</code> yellow, <code>error</code> red, <code>info</code> cyan and <code>neutral</code> gray."
+          "description": "How it is doing: <code>success</code> and <code>info</code> are cyan, <code>warning</code> yellow, <code>error</code> red and <code>neutral</code> gray."
         },
         {
           "name": "size",
@@ -4854,6 +5471,13 @@
           "optional": true,
           "default": "false",
           "description": "It is stopping already. Then there is nothing to press."
+        },
+        {
+          "name": "stopError",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Why it goes on although somebody has stopped it: \"Could not be stopped. The gateway did not answer.\" It stands in one red line below the title, and \"Stop\" is there for another try."
         }
       ]
     },
@@ -5134,7 +5758,7 @@
     "NockerlSystemLine": {
       "file": "packages/react/src/composites/SystemLine.tsx",
       "propsType": "NockerlSystemLineProps",
-      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onCopy'>",
       "props": [
         {
           "name": "text",
@@ -5149,6 +5773,23 @@
           "optional": true,
           "default": null,
           "description": "A small sign in front of the text, an svg."
+        },
+        {
+          "name": "status",
+          "type": "NockerlToolStatus",
+          "optional": true,
+          "default": null,
+          "description": "How something is doing, like a job that runs in the background: a ring, a gray check, a red x. It takes the place of <code>icon</code>, and only this sign has a color. So the words have to say it, too: \"Job failed\".",
+          "words": [
+            "waiting",
+            "running",
+            "done",
+            "failed",
+            "stopped",
+            "needsAnswer",
+            "denied",
+            "unknown"
+          ]
         },
         {
           "name": "line",
@@ -5191,6 +5832,13 @@
           "optional": true,
           "default": null,
           "description": "Called when somebody opens or closes it."
+        },
+        {
+          "name": "onCopy",
+          "type": "() => void | Promise<void>",
+          "optional": true,
+          "default": null,
+          "description": "Shows a button at the top right in the box, and is called when somebody clicks on it. Write to the clipboard here."
         },
         {
           "name": "children",
@@ -5394,6 +6042,161 @@
         }
       ]
     },
+    "NockerlTaskList": {
+      "file": "packages/react/src/composites/TaskList.tsx",
+      "propsType": "NockerlTaskListProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What a screen reader calls the list, like \"Tasks of the mountain hut\"."
+        },
+        {
+          "name": "tasks",
+          "type": "readonly NockerlTask[]",
+          "optional": false,
+          "default": null,
+          "description": "The tasks, in the order in which they stand."
+        },
+        {
+          "name": "more",
+          "type": "NockerlTaskCounts",
+          "optional": true,
+          "default": null,
+          "description": "How many more there are that the list does not show, like <code>{ done: 240 }</code>. The line of the project counts them, too."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the task that is open beside the list. Its name is cyan."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a task on a tap."
+        },
+        {
+          "name": "onHold",
+          "type": "(id: string, at: NockerlHoldPlace) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a task on a long press, on the right button of the mouse, and on the menu key. The second value says where a menu belongs, for <code>openAt</code> of <code>NockerlMenu</code>. Without it, the browser shows its own menu."
+        }
+      ]
+    },
+    "NockerlTaskRange": {
+      "file": "packages/react/src/primitives/TaskRange.tsx",
+      "propsType": "NockerlTaskRangeProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "tasks",
+          "type": "readonly NockerlTask[]",
+          "optional": false,
+          "default": null,
+          "description": "The tasks. Cancelled ones are not on the line."
+        },
+        {
+          "name": "more",
+          "type": "NockerlTaskCounts",
+          "optional": true,
+          "default": "{}",
+          "description": "How many more there are that <code>tasks</code> does not have, like <code>{ done: 240 }</code>."
+        }
+      ]
+    },
+    "NockerlTaskRow": {
+      "file": "packages/react/src/behaviors/TaskRow.tsx",
+      "propsType": "NockerlTaskRowProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onClick' | 'onContextMenu'>",
+      "props": [
+        {
+          "name": "task",
+          "type": "NockerlTask",
+          "optional": false,
+          "default": null,
+          "description": "What it shows."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "It is open beside the list. Its name is cyan."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of the task on a tap. With an <code>href</code>, only a plain click does that, and any other one is for the browser. Without both, the row is only there to read."
+        },
+        {
+          "name": "onHold",
+          "type": "(id: string, at: NockerlHoldPlace) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called on a long press, on the right button of the mouse, and on the menu key. The second value says where a menu belongs, for <code>openAt</code> of <code>NockerlMenu</code>."
+        }
+      ]
+    },
+    "NockerlTaskSign": {
+      "file": "packages/react/src/primitives/TaskSign.tsx",
+      "propsType": "NockerlTaskSignProps",
+      "extendsClause": "Omit<SVGAttributes<SVGSVGElement>, 'children' | 'width' | 'height' | 'viewBox'>",
+      "props": [
+        {
+          "name": "state",
+          "type": "NockerlTaskState",
+          "optional": false,
+          "default": null,
+          "description": "Where the task stands.",
+          "words": [
+            "backlog",
+            "todo",
+            "inProgress",
+            "inReview",
+            "done",
+            "cancelled"
+          ]
+        },
+        {
+          "name": "steps",
+          "type": "NockerlTaskSteps",
+          "optional": true,
+          "default": null,
+          "description": "How much of it is done, like <code>{ done: 3, of: 5 }</code>. The more it is, the higher the peak stands. Only a task in progress shows it."
+        },
+        {
+          "name": "waits",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "The task waits for whoever sees the sign, so it is yellow. One that is done or cancelled waits for nobody."
+        },
+        {
+          "name": "size",
+          "type": "NockerlTaskSignSize",
+          "optional": true,
+          "default": "'md'",
+          "description": "<code>sm</code> is 24 wide, for beside a word. <code>md</code> is 36, as in the list, and <code>lg</code> 72."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string | null",
+          "optional": true,
+          "default": null,
+          "description": "What a screen reader says. By default the state, such as \"In progress, 3 of 5 done\". <code>null</code> hides the sign, for one that stands beside these words."
+        }
+      ]
+    },
     "NockerlTextArea": {
       "file": "packages/react/src/primitives/Field.tsx",
       "propsType": "NockerlTextAreaProps",
@@ -5446,7 +6249,7 @@
           "type": "FieldStatus",
           "optional": true,
           "default": null,
-          "description": "Gives the edge of the field a color and a sign: <code>error</code> is red, <code>warning</code> yellow and <code>success</code> green. <code>errorText</code> counts more."
+          "description": "Says how it is, with a sign: <code>error</code> is red, <code>warning</code> yellow, and <code>success</code> has a gray check and no color. <code>errorText</code> counts more."
         },
         {
           "name": "statusText",
@@ -5551,7 +6354,7 @@
           "type": "FieldStatus",
           "optional": true,
           "default": null,
-          "description": "Gives the edge of the field a color and a sign: <code>error</code> is red, <code>warning</code> yellow and <code>success</code> green. <code>errorText</code> counts more."
+          "description": "Says how it is, with a sign: <code>error</code> is red, <code>warning</code> yellow, and <code>success</code> has a gray check and no color. <code>errorText</code> counts more."
         },
         {
           "name": "statusText",
@@ -5607,7 +6410,7 @@
     "NockerlThinking": {
       "file": "packages/react/src/composites/Thinking.tsx",
       "propsType": "NockerlThinkingProps",
-      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children'>",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onCopy'>",
       "props": [
         {
           "name": "label",
@@ -5625,10 +6428,10 @@
         },
         {
           "name": "text",
-          "type": "string",
+          "type": "ReactNode",
           "optional": true,
-          "default": "''",
-          "description": "What it thinks, as plain text. Without it there is nothing to open."
+          "default": null,
+          "description": "What it thinks, as plain text or as any other content, like a <code>NockerlProse</code> with bold words and lists. Without it there is nothing to open."
         },
         {
           "name": "expanded",
@@ -5650,6 +6453,13 @@
           "optional": true,
           "default": null,
           "description": "Called when somebody opens or closes the card."
+        },
+        {
+          "name": "onCopy",
+          "type": "() => void | Promise<void>",
+          "optional": true,
+          "default": null,
+          "description": "Shows a button at the top right in the open card, and is called when somebody clicks on it. Write to the clipboard here."
         }
       ]
     },
@@ -5663,21 +6473,21 @@
           "type": "ReactNode",
           "optional": false,
           "default": null,
-          "description": "The message, which is also the toast's accessible text. A string is shown exactly as it is. For a bold word or a link, pass JSX."
+          "description": "What it says, also to a screen reader. A text is shown exactly as it is. For a bold word or a link, pass JSX."
         },
         {
           "name": "onClose",
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Dismiss handler, fired when the timer elapses, Esc is pressed, or the close (X) is clicked."
+          "description": "Called when its time is over, and when somebody closes it with the X or with Escape."
         },
         {
           "name": "intent",
           "type": "NockerlToastIntent",
           "optional": true,
           "default": "'info'",
-          "description": "Drives the status color, the default icon, and the live role.",
+          "description": "What kind of message it is. It gives the color and the sign, and says how soon a screen reader reads it.",
           "words": [
             "info",
             "success",
@@ -5691,35 +6501,35 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional bold heading above the message (one short line)."
+          "description": "A few words above the message, on one line."
         },
         {
           "name": "icon",
           "type": "boolean",
           "optional": true,
           "default": "true",
-          "description": "Show the leading status disc (defaults to on)."
+          "description": "Whether its sign stands in front. It does by default."
         },
         {
           "name": "actionLabel",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Optional quiet text button in the status color (right-aligned; e.g. Undo)."
+          "description": "The words of a small button for the one thing that somebody may want to do now, like \"Undo\"."
         },
         {
           "name": "onAction",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Action handler (ignored when no actionLabel)."
+          "description": "Called when somebody presses that button."
         },
         {
           "name": "duration",
           "type": "number",
           "optional": true,
           "default": null,
-          "description": "Auto-dismiss after this many ms. 0, undefined or Infinity → PERSISTENT (no timeout); the toast then shows a \"pinned\" marker instead of the ring and waits for close."
+          "description": "How long it stays, in milliseconds. Without it, and with <code>0</code>, it stays until somebody closes it, and has a pin in place of the ring."
         }
       ]
     },
@@ -5806,8 +6616,8 @@
           "name": "family",
           "type": "NockerlToolFamily",
           "optional": true,
-          "default": "'default'",
-          "description": "What the tool is for. It decides the color of the tile.",
+          "default": null,
+          "description": "Outdated: the tile of every tool is gray since 2.9, so this changes nothing any more.",
           "words": [
             "shellFs",
             "agent",
@@ -5829,14 +6639,14 @@
           "type": "string | NockerlToolSecondLine",
           "optional": true,
           "default": null,
-          "description": "Below the name: words, or <code>{ text, mono, href }</code> for a command or a link."
+          "description": "Below the name: words, or <code>{ text, mono, href }</code> for a command or a link. What has no room there stands inside in full, and a button copies it, or its <code>copyText</code>."
         },
         {
           "name": "status",
           "type": "NockerlToolStatus",
           "optional": true,
           "default": "'unknown'",
-          "description": "How the call is doing, as a sign, a word and a color.",
+          "description": "How the call is doing, as a sign, a word and a color. On a card that is narrower than 480, \"Running\" and \"Failed\" leave their room to the command when there is a <code>time</code>.",
           "words": [
             "waiting",
             "running",
@@ -6035,7 +6845,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "A class for the frame. These say how the field is doing: <code>is-focus</code>, <code>is-error</code>, <code>is-warning</code>, <code>is-success</code>, <code>is-disabled</code> and <code>is-readonly</code>."
+          "description": "A class for the frame. These say how the field is doing: <code>is-focus</code>, <code>is-error</code>, <code>is-warning</code>, <code>is-disabled</code> and <code>is-readonly</code>."
         },
         {
           "name": "style",
@@ -6108,6 +6918,13 @@
           "optional": true,
           "default": null,
           "description": "The keys that do the same, at the end of the entry. They are only words: the app listens for them by itself."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "A number at the end of the entry, like how many there are. It is cyan."
         },
         {
           "name": "kind",
@@ -6355,6 +7172,328 @@
         }
       ]
     },
+    "NockerlFile": {
+      "file": "packages/react/src/file.ts",
+      "propsType": "NockerlFile",
+      "extendsClause": "NockerlFileName",
+      "props": [
+        {
+          "name": "content",
+          "type": "NockerlFileContent",
+          "optional": true,
+          "default": null,
+          "description": "What is in it. Without it, the file still loads."
+        }
+      ]
+    },
+    "NockerlFileName": {
+      "file": "packages/react/src/fileName.ts",
+      "propsType": "NockerlFileName",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "From the folder of the project on, like <code>packages/react/src/line.ts</code>."
+        },
+        {
+          "name": "line",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The line it is about, or the first of several."
+        },
+        {
+          "name": "lastLine",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The last of them."
+        }
+      ]
+    },
+    "NockerlHoldPlace": {
+      "file": "packages/react/src/useHold.ts",
+      "propsType": "NockerlHoldPlace",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "element",
+          "type": "HTMLElement",
+          "optional": false,
+          "default": null,
+          "description": "What somebody has held. It gets the focus back when the menu closes."
+        },
+        {
+          "name": "byKey",
+          "type": "boolean",
+          "optional": false,
+          "default": null,
+          "description": "It came from the keyboard, so the menu begins with its first entry."
+        }
+      ]
+    },
+    "NockerlInboxAction": {
+      "file": "packages/react/src/inbox.ts",
+      "propsType": "NockerlInboxAction",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What the button says."
+        },
+        {
+          "name": "onSelect",
+          "type": "(event: MouseEvent<HTMLElement>) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody presses it. With an <code>href</code>, <code>event.preventDefault()</code> leaves it to a router."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Makes a real link of it."
+        }
+      ]
+    },
+    "NockerlInboxChoice": {
+      "file": "packages/react/src/inbox.ts",
+      "propsType": "NockerlInboxChoice",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "NockerlInboxEntry": {
+      "file": "packages/react/src/inbox.ts",
+      "propsType": "NockerlInboxEntry",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "<code>onOpen</code>, <code>onRead</code> and <code>onArchive</code> are called with it."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is about, in a few words."
+        },
+        {
+          "name": "state",
+          "type": "NockerlInboxState",
+          "optional": false,
+          "default": null,
+          "description": "Whether it waits for an answer, is new, has been read, or lies in the archive. The sign before the name shows it.",
+          "words": [
+            "waits",
+            "new",
+            "read",
+            "archived"
+          ]
+        },
+        {
+          "name": "kind",
+          "type": "NockerlInboxKind",
+          "optional": true,
+          "default": null,
+          "description": "Changes its sign: a red x for something that has failed, an alarm clock for a timer.",
+          "words": [
+            "failed",
+            "timer"
+          ]
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Who it is from."
+        },
+        {
+          "name": "ago",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "How long ago it came, as the app writes it: \"14 hours\"."
+        },
+        {
+          "name": "at",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "When exactly, for the one that is open: \"Today, 12:20 AM\"."
+        },
+        {
+          "name": "flag",
+          "type": "NockerlInboxFlag",
+          "optional": true,
+          "default": null,
+          "description": "One that matters more than others.",
+          "words": [
+            "important",
+            "urgent"
+          ]
+        },
+        {
+          "name": "fresh",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "How many are new in a row that stands for several, when somebody has read the others already: \"1 new\"."
+        },
+        {
+          "name": "outcome",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What has become of a question: \"Allowed\"."
+        },
+        {
+          "name": "words",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What is in it. While the app still loads it, it stays away, and three gray lines stand there."
+        },
+        {
+          "name": "action",
+          "type": "NockerlInboxAction",
+          "optional": true,
+          "default": null,
+          "description": "What one can do about it."
+        },
+        {
+          "name": "each",
+          "type": "readonly NockerlInboxOne[]",
+          "optional": true,
+          "default": null,
+          "description": "For a row that stands for several messages: each of them, the newest first. They stand in place of its own <code>words</code> and <code>action</code>."
+        },
+        {
+          "name": "found",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "For a search whose words are not in the name: the piece of the text around them."
+        }
+      ]
+    },
+    "NockerlInboxFilter": {
+      "file": "packages/react/src/inbox.ts",
+      "propsType": "NockerlInboxFilter",
+      "extendsClause": "NockerlInboxChoice",
+      "props": [
+        {
+          "name": "chosen",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of what is chosen."
+        },
+        {
+          "name": "choices",
+          "type": "readonly NockerlInboxChoice[]",
+          "optional": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "NockerlInboxOne": {
+      "file": "packages/react/src/inbox.ts",
+      "propsType": "NockerlInboxOne",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "<code>onOpenEach</code> is called with it."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What this one is about, like the branch or the file. The row has said the rest."
+        },
+        {
+          "name": "ago",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "How long ago it came, as the app writes it: \"2 hours\"."
+        },
+        {
+          "name": "when",
+          "type": "Date | number",
+          "optional": true,
+          "default": null,
+          "description": "The moment, for the line above the list. Only when all of them have one, there is a line."
+        },
+        {
+          "name": "isNew",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Nobody has seen it yet. It has white words and a cyan dot until somebody folds up the row."
+        },
+        {
+          "name": "words",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What is in it. While the app still loads it, it stays away, and three gray lines stand there. With <code>null</code> there is nothing more to say, and nobody can open it."
+        },
+        {
+          "name": "action",
+          "type": "NockerlInboxAction",
+          "optional": true,
+          "default": null,
+          "description": "What one can do about it."
+        }
+      ]
+    },
     "NockerlKeyValueItem": {
       "file": "packages/react/src/composites/KeyValue.tsx",
       "propsType": "NockerlKeyValueItem",
@@ -6425,6 +7564,153 @@
         }
       ]
     },
+    "NockerlMessageSender": {
+      "file": "packages/react/src/behaviors/MessageSender.tsx",
+      "propsType": "NockerlMessageSender",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The name of the other chat, like \"PM\". When nobody knows it, say what it is: \"A script\"."
+        },
+        {
+          "name": "of",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The project that it belongs to, when that is another one."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign in front of the name, 16px large, such as the one of its project."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The address of its chat. The name is a link then."
+        },
+        {
+          "name": "onOpen",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Opens its chat."
+        }
+      ]
+    },
+    "NockerlNavGroup": {
+      "file": "packages/react/src/navLine.ts",
+      "propsType": "NockerlNavGroup",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its name stands below the one of each of its projects."
+        },
+        {
+          "name": "projects",
+          "type": "readonly NockerlNavStop[]",
+          "optional": false,
+          "default": null,
+          "description": "All of its projects, also the ones on the line. Those have the same <code>id</code> here."
+        }
+      ]
+    },
+    "NockerlNavStop": {
+      "file": "packages/react/src/navLine.ts",
+      "propsType": "NockerlNavStop",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its own name for the app. Nothing else on the line has the same one."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called: \"Greenhouse\"."
+        },
+        {
+          "name": "letters",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The letters on the line. Without them, the line makes some from the <code>name</code>, so that no two are the same. Whoever stands first gets the ones that say most."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign in place of letters, for a place."
+        },
+        {
+          "name": "picture",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A picture in place of letters: a photo, and that is cut round, or the sign of a product, which looks best 22 large. Nothing gets larger than 30."
+        },
+        {
+          "name": "works",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Something runs there right now. A ring turns around it."
+        },
+        {
+          "name": "mark",
+          "type": "NockerlNavMark",
+          "optional": true,
+          "default": null,
+          "description": "Why somebody should go there: <code>asks</code> is a yellow hand, and <code>failed</code> a red x."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many of its sessions wait to be read, or how many things are new in a place like the inbox."
+        },
+        {
+          "name": "subagents",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many subagents run there. The number stands beside its name."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Nobody can go there right now, and it is pale."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The address of its page. With it, the sign is a link, so the middle button of the mouse opens it in a new tab."
+        }
+      ]
+    },
     "NockerlNodeMetric": {
       "file": "packages/react/src/composites/NodeCell.tsx",
       "propsType": "NockerlNodeMetric",
@@ -6461,7 +7747,7 @@
       ]
     },
     "NockerlNotice": {
-      "file": "packages/react/src/behaviors/MessageLine.tsx",
+      "file": "packages/react/src/behaviors/LineNotice.tsx",
       "propsType": "NockerlNotice",
       "extendsClause": null,
       "props": [
@@ -6471,6 +7757,13 @@
           "optional": false,
           "default": null,
           "description": "In a few words: \"The recording gave no text\"."
+        },
+        {
+          "name": "fullText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "All of it: what has happened, and what somebody can do now. With it, a click on the tag opens the box, and there it stands."
         },
         {
           "name": "icon",
@@ -6491,7 +7784,21 @@
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Shows a small cross, and is called when somebody clicks on it."
+          "description": "Shows a small cross, and is called when somebody clicks on it. While the box is open for it, an arrow stands in that place."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether the box is open for it, when the caller keeps track of it."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when the box opens or closes for it, also when it closes because the notice is gone."
         }
       ]
     },
@@ -6568,7 +7875,14 @@
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "It is no longer stored. A photo that cannot be loaded says the same by itself."
+          "description": "It is no longer stored. Its place says so, and there is nothing to try again."
+        },
+        {
+          "name": "hasFailed",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It could not be loaded. Its place says so, and a click tries it again. An <code>&lt;img&gt;</code> that does not arrive says that by itself, so this is for any other <code>content</code>."
         }
       ]
     },
@@ -6757,7 +8071,7 @@
           "type": "NockerlToolFamily",
           "optional": true,
           "default": null,
-          "description": "What it is for, as on a tool card. It decides the color of the sign. Without it, that is gray.",
+          "description": "Outdated: the tile of every tool is gray since 2.9, so this changes nothing any more.",
           "words": [
             "shellFs",
             "agent",
@@ -6801,6 +8115,48 @@
           "optional": true,
           "default": null,
           "description": "Called when somebody clicks on the row, to lead to the place where the job began. Without it, the row is no button."
+        }
+      ]
+    },
+    "NockerlRunsOn": {
+      "file": "packages/react/src/sessions.ts",
+      "propsType": "NockerlRunsOn",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "model",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What answers."
+        },
+        {
+          "name": "account",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Whose budget it uses. A model on a machine of one's own has none."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign for where it runs, like a cloud."
+        },
+        {
+          "name": "left",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How much of that budget is left, from 0 to 1. From 0.15 down the label is yellow and says it, and at 0 it is red. Without it, nobody knows."
+        },
+        {
+          "name": "until",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "When the budget begins anew, ready to read, like \"7 AM\"."
         }
       ]
     },
@@ -6857,6 +8213,62 @@
           "optional": true,
           "default": null,
           "description": "Shows the entry, but nobody can choose it."
+        }
+      ]
+    },
+    "NockerlSession": {
+      "file": "packages/react/src/sessions.ts",
+      "propsType": "NockerlSession",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its own name for the app. No other session of the project has the same one."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called."
+        },
+        {
+          "name": "state",
+          "type": "NockerlSessionState",
+          "optional": true,
+          "default": null,
+          "description": "<code>asks</code> is a yellow hand, <code>failed</code> a red sign, <code>works</code> a thin ring that turns, <code>new</code> a cyan dot for something that nobody has read yet, and <code>rests</code> a gray dot, as without it."
+        },
+        {
+          "name": "context",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How full its context is, from 0 to 1. The line below the name is cyan, yellow from 0.6 on and red from 0.85 on. Without it, the line stays empty."
+        },
+        {
+          "name": "subagents",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many subagents run for it."
+        },
+        {
+          "name": "runsOn",
+          "type": "NockerlRunsOn",
+          "optional": true,
+          "default": null,
+          "description": "Which model answers there, and whose budget that uses. For the open session it stands in the lower edge of the pill, in a window below 600 only when the budget runs low."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The address of its page. With it, the session is a link, so the middle button of the mouse opens it in a new tab."
         }
       ]
     },
@@ -6937,6 +8349,105 @@
         }
       ]
     },
+    "NockerlTask": {
+      "file": "packages/react/src/tasks.ts",
+      "propsType": "NockerlTask",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "<code>onOpen</code> and <code>onHold</code> are called with it."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What there is to do. It has two lines at most in the list."
+        },
+        {
+          "name": "state",
+          "type": "NockerlTaskState",
+          "optional": false,
+          "default": null,
+          "description": "Where it stands. The sign before the name shows it.",
+          "words": [
+            "backlog",
+            "todo",
+            "inProgress",
+            "inReview",
+            "done",
+            "cancelled"
+          ]
+        },
+        {
+          "name": "steps",
+          "type": "NockerlTaskSteps",
+          "optional": true,
+          "default": null,
+          "description": "How many of its steps are done, and how many there are. The more are done, the higher its peak is."
+        },
+        {
+          "name": "waits",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It waits for whoever reads the list. Its line is yellow, and a yellow hand stands at the end of its row. One that is done or cancelled waits for nobody."
+        },
+        {
+          "name": "flag",
+          "type": "'high' | 'urgent'",
+          "optional": true,
+          "default": null,
+          "description": "A task that matters more than others. <code>urgent</code> is red, <code>high</code> is orange."
+        },
+        {
+          "name": "number",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Its number, as the app writes it, like \"#12\"."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "One more short text at the end, like a day, or who works on it."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Its address. With it the row is a real link, which also opens in a new tab."
+        }
+      ]
+    },
+    "NockerlTaskSteps": {
+      "file": "packages/react/src/tasks.ts",
+      "propsType": "NockerlTaskSteps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "done",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "of",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
     "NockerlToastOptions": {
       "file": "packages/react/src/composites/Toast.tsx",
       "propsType": "NockerlToastOptions",
@@ -7003,6 +8514,41 @@
           "optional": true,
           "default": null,
           "description": "A line below it: why it is blocked, or what it does right now."
+        }
+      ]
+    },
+    "NockerlTool": {
+      "file": "packages/react/src/sessions.ts",
+      "propsType": "NockerlTool",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its own name for the app."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called. In a window below 600 only a screen reader says it."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "Its sign."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "A number behind its name, like how many tasks are open."
         }
       ]
     },

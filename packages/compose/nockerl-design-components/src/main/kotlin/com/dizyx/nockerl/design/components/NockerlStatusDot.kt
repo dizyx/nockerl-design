@@ -129,7 +129,7 @@ enum class NockerlStatusDotStatus(
     /** The default accessible name when the caller supplies none. */
     val accessibleName: String,
 ) {
-    /** Healthy / complete (`statusSuccess`). */
+    /** Online, or fine (`dotStreaming`). What is online runs, so it is cyan. In gray it would look offline. */
     SUCCESS("Success"),
 
     /** Needs attention (`statusWarning`). */
@@ -148,7 +148,7 @@ enum class NockerlStatusDotStatus(
     /** Resolve the ladder step to its palette slot. */
     fun color(colors: NockerlColors): Color =
         when (this) {
-            SUCCESS -> colors.statusSuccess
+            SUCCESS -> colors.dotStreaming
             WARNING -> colors.statusWarning
             ERROR -> colors.statusError
             INFO -> colors.statusInfo

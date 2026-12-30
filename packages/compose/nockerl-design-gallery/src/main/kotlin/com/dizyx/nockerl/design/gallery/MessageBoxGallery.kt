@@ -21,7 +21,6 @@ import com.dizyx.nockerl.design.components.NockerlNotice
 import com.dizyx.nockerl.design.components.NockerlQuestion
 import com.dizyx.nockerl.design.components.NockerlRunning
 import com.dizyx.nockerl.design.components.NockerlRunningJob
-import com.dizyx.nockerl.design.components.NockerlToolFamily
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /** What stands on the line of the message box: what still runs, and "Stop" while a reply is written. */
@@ -161,6 +160,27 @@ private fun BoxesWithNotices() {
     }
 }
 
+/** With more to say, a tap on it opens the box, and a long text scrolls there. */
+@ShowkaseComposable(name = "ChatInput · A notice that opens", group = GROUP)
+@Preview
+@Composable
+fun GalleryChatInputTells() = BoxesThatTell()
+
+@ShowkaseComposable(name = "ChatInput · A notice that opens 850dp", group = GROUP, widthDp = FOLDABLE)
+@Preview(widthDp = FOLDABLE)
+@Composable
+fun GalleryChatInputTellsFoldable() = BoxesThatTell()
+
+@Composable
+private fun BoxesThatTell() {
+    ChatStage {
+        Box(above = 16, notice = Unsure)
+        Box(above = 124, notice = Unsure.copy(expanded = true))
+        Box(above = 104, notice = Offline, running = Running, stops = true)
+        Box(above = 290, notice = Offline.copy(fullText = List(9) { Offline.fullText }.joinToString(" ")))
+    }
+}
+
 /** @param above how much is free above it. What opens has no room of its own. */
 @Composable
 private fun Box(
@@ -205,7 +225,6 @@ private val Jobs =
             id = "tests",
             line = "Run all tests of the app",
             icon = TerminalIcon,
-            family = NockerlToolFamily.SHELL_FS,
             time = "4m 12s",
             onStop = {},
         ),
@@ -213,7 +232,6 @@ private val Jobs =
             id = "storage",
             line = "Find all uses of the storage",
             icon = SearchIcon,
-            family = NockerlToolFamily.AGENT,
             time = "1m 5s",
             onStop = {},
         ),
@@ -251,9 +269,26 @@ private val Lost =
 
 private val NoText = NockerlNotice("The recording gave no text", isError = true, onDismiss = {})
 
+private val Unsure =
+    NockerlNotice(
+        line = "May not have sent",
+        isError = true,
+        onDismiss = {},
+        fullText =
+            "The gateway did not answer. Look in the chat whether the message is there, before you send it again.",
+    )
+
 private val CheckIcon = drawing("M20 6 9 17l-5-5")
 private val OfflineIcon =
     drawing(
         "M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.5" +
             "M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-11.3-3.8M2 2l20 20",
+    )
+
+private val Offline =
+    NockerlNotice(
+        line = "No connection",
+        icon = OfflineIcon,
+        fullText = "What you write stays here, and goes out as soon as the connection is back.",
+        expanded = true,
     )

@@ -20,6 +20,8 @@ const FREE = 2;
 const PACE = 220;
 /** Free between the line and the words below it, more than below a box. */
 export const BELOW = 3;
+/** So much of the chat a message takes at most. The rest is free at the side of the other one, so that one sees who speaks. --size-chat-column-max has room for exactly that. */
+export const WIDEST = 'min(92%, var(--size-chat-bubble-max))';
 
 /** In seconds: the line runs to the right, and on its way the peak rises. */
 const [RUNS, RISES, STANDS] = [0.45, 0.3, 0.7];
@@ -31,7 +33,7 @@ const WORDS = 0.55;
 /** The line lies on the upper edge of the box, in a frame that cuts off what is beside it. */
 const LINE = HIGH + THICK;
 export const FIRST_WORD_STYLES = `
-.nk-first { position: relative; z-index: 1; width: 100%; max-width: min(100%, var(--size-chat-bubble-max)); height: 0; margin-bottom: calc(-1 * var(--space-1)); pointer-events: none; }
+.nk-first { position: relative; z-index: 1; width: 100%; max-width: ${WIDEST}; height: 0; margin-bottom: calc(-1 * var(--space-1)); pointer-events: none; }
 .nk-first__view { position: absolute; left: 0; right: 0; bottom: ${-THICK / 2}px; height: ${LINE + THICK / 2}px; overflow: hidden; }
 .nk-first__strip { display: block; width: 100%; height: 100%; overflow: visible; animation: nk-first-wanders 2s ease-in-out infinite alternate; }
 .nk-first__strip path { fill: none; stroke: var(--color-accent-primary); stroke-width: ${THICK}; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform-origin: 0 ${LINE}px; }

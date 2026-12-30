@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.Radius
 import com.dizyx.nockerl.design.tokens.Space
 import java.util.Locale
 
@@ -125,14 +126,42 @@ private val LineCutSaver =
 
 private fun Boolean.toInt(): Int = if (this) 1 else 0
 
+/** The sign of a line. Only what says how something is doing has a color. */
+@Immutable
+internal data class LineSign(
+    val icon: ImageVector?,
+    val status: NockerlToolStatus?,
+) {
+    private val runs: Boolean = status == NockerlToolStatus.RUNNING
+    private val shown: ImageVector? = status?.sign ?: icon
+
+    /** Whether there is one at all. */
+    val isThere: Boolean = runs || shown != null
+
+    /** @param gray the color of the line. */
+    @Composable
+    fun Draw(
+        size: Dp,
+        gray: Color,
+    ) {
+        val colors = LocalNockerlColors.current
+        val tone = status?.tone(colors)?.takeIf { it != colors.onCardMuted } ?: gray
+        when {
+            runs -> RunningSign(size)
+            shown != null -> Icon(shown, contentDescription = null, Modifier.size(size), tint = tone)
+        }
+    }
+}
+
 /** A line with more to say. */
 @Composable
 internal fun LineThatOpens(
     words: LineWords,
-    icon: ImageVector?,
+    sign: LineSign,
     expanded: Boolean?,
     defaultExpanded: Boolean,
     onExpandedChange: ((Boolean) -> Unit)?,
+    onCopy: (() -> Unit)?,
     modifier: Modifier,
     content: (@Composable ColumnScope.() -> Unit)?,
 ) {
@@ -160,13 +189,13 @@ internal fun LineThatOpens(
                     drawLine(now, opening.part, below, leaves(), line)
                 },
     ) {
-        LineRow(words, icon, cut, places, canOpen, leaves, opening, isOpen) {
+        LineRow(words, sign, cut, places, canOpen, leaves, opening, isOpen) {
             place.willChange()
             isOpenHere = !isOpen
             onExpandedChange?.invoke(!isOpen)
         }
         val isClosed by remember(opening) { derivedStateOf { opening.isClosed } }
-        if (canOpen() && (isOpen || !isClosed)) Box(opening.opened) { LineBox(words, cut.value, content) }
+        if (canOpen() && (isOpen || !isClosed)) Box(opening.opened) { LineBox(words, cut.value, onCopy, content) }
     }
 }
 
@@ -174,7 +203,7 @@ internal fun LineThatOpens(
 @Composable
 private fun LineRow(
     words: LineWords,
-    icon: ImageVector?,
+    sign: LineSign,
     cut: MutableState<LineCut>,
     places: MutableState<LinePlaces>,
     canOpen: () -> Boolean,
@@ -185,14 +214,14 @@ private fun LineRow(
 ) {
     val colors = LocalNockerlColors.current
     val gray = colors.onCanvasMuted
-    val sign = SIGN.grownWith(LETTERS)
+    val size = SIGN.grownWith(LETTERS)
     val goesOn = words.line?.goesOn == true
     val hasArrow = canOpen()
     Layout(
         contents =
             listOf(
                 { LineButton(words.said, isOpen, hasArrow, onToggle) },
-                { if (icon != null) Icon(icon, contentDescription = null, Modifier.size(sign), tint = gray) },
+                { if (sign.isThere) sign.Draw(size, gray) },
                 {
                     val ink = colors.onCanvas.copy(alpha = KIND).compositeOver(gray)
                     InOneRow(words.kind, ink, weight = FontWeight.Normal)
@@ -216,7 +245,7 @@ private fun LineRow(
                         contentDescription = null,
                         modifier =
                             Modifier
-                                .size(sign)
+                                .size(size)
                                 .drawWithContent { if (canOpen()) drawContent() }
                                 .graphicsLayer { rotationZ = 180f * minOf(1f, opening.part) },
                         tint = gray,
@@ -342,7 +371,7 @@ private fun LineButton(
                     .matchParentSize()
                     .padding(start = AT_START, end = AT_END)
                     .beyond(0.dp, aboveAndBelow = AROUND_WORDS)
-                    .clip(RoundedCornerShape(Space.space2))
+                    .clip(RoundedCornerShape(Radius.small))
                     .indication(touches, LocalIndication.current),
         )
     }
@@ -353,6 +382,7 @@ private fun LineButton(
 private fun LineBox(
     words: LineWords,
     cut: LineCut,
+    onCopy: (() -> Unit)?,
     content: (@Composable ColumnScope.() -> Unit)?,
 ) {
     val ink = LocalNockerlColors.current.onCanvas
@@ -361,26 +391,49 @@ private fun LineBox(
             modifier = Modifier.fillMaxWidth().padding(start = 14.dp, top = 10.dp, end = 14.dp, bottom = 14.dp),
             verticalArrangement = Arrangement.spacedBy(Space.space2),
         ) {
-            if (cut.kind) WholeWords(words.kind)
-            if (cut.line && !words.repeats && words.wholeLine != null) WholeWords(words.wholeLine)
+            val about = words.kind.said()
+            // It copies all that stands here, so it stands beside whatever comes first.
+            val corner: (@Composable () -> Unit)? = if (onCopy == null) null else ({ CopyCorner(about, onCopy) })
+            val above =
+                listOfNotNull(
+                    words.kind.takeIf { cut.kind },
+                    words.wholeLine.takeIf {
+                        cut.line &&
+                            !words.repeats
+                    },
+                )
+            above.forEachIndexed { index, text -> WholeWords(text, corner.takeIf { index == 0 }) }
             if (words.full != null) {
                 CutText(
                     text = words.full,
                     lines = LINES,
-                    about = words.kind.said(),
+                    about = about,
                     style = InBoxStyle,
                     color = ink,
                     moreOf = { "Show all %,d lines".format(Locale.US, it) },
+                    corner = corner.takeIf { above.isEmpty() },
                 )
             }
-            content?.invoke(this)
+            if (corner != null && content != null && above.isEmpty() && words.full == null) {
+                BesideCorner(corner, line = InBoxStyle.lineInDp(), content)
+            } else {
+                content?.invoke(this)
+            }
         }
     }
 }
 
 @Composable
-private fun WholeWords(text: AnnotatedString) =
-    Text(text = text, modifier = Modifier.sayingLabels(text), inlineContent = labelsIn(text))
+private fun WholeWords(
+    text: AnnotatedString,
+    corner: (@Composable () -> Unit)?,
+) {
+    if (corner == null) {
+        Text(text = text, modifier = Modifier.sayingLabels(text), inlineContent = labelsIn(text))
+    } else {
+        WordsAround(text, LocalTextStyle.current, LocalContentColor.current, corner)
+    }
+}
 
 /** The letters in the box. */
 private val InBoxStyle: TextStyle

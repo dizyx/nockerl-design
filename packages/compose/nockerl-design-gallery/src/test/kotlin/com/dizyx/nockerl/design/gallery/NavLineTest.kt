@@ -34,9 +34,9 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsCompat.Type.statusBars
+import com.dizyx.nockerl.design.components.NockerlNavGroup
 import com.dizyx.nockerl.design.components.NockerlNavMark.ASKS
 import com.dizyx.nockerl.design.components.NockerlNavMark.FAILED
-import com.dizyx.nockerl.design.components.NockerlNavMark.NEW
 import com.dizyx.nockerl.design.components.NockerlNavStop
 import com.dizyx.nockerl.design.tokens.NockerlTheme
 import org.junit.Assert.assertEquals
@@ -67,7 +67,7 @@ class NavLineTest {
                 waitForIdle()
                 assertEquals("$wide", Rect(76f, 0f, wide.toFloat(), high.toFloat()), page())
                 assertEquals("$wide: under each other", setOf(44f), signs().values.mapTo(mutableSetOf()) { it.x })
-                val ys = listOf(132, 180, 228, 276, 338, 386, high - 82, high - 34).map { it.toFloat() }
+                val ys = listOf(84, 132, 180, 228, 276, 324, high - 82, high - 34).map { it.toFloat() }
                 assertEquals("$wide", ys, signs().values.map { it.y })
             }
             for ((wide, high) in listOf(599 to 900, 443 to 970, 411 to 860)) {
@@ -85,10 +85,11 @@ class NavLineTest {
     fun `everything stands in the order of the app`() {
         val garden = Garden()
         showInChat(content = { garden.App() }) {
-            val all = listOf("Main", "PM", "Builder 1", "Builder 2", "Watering", "Weather", "Inbox", "Files")
+            val all = listOf("Greenhouse", "Watering", "Weather", "Pond", "Seeds", "Compost", "Inbox", "Files")
             assertEquals(all, names())
-            garden.session("builder2") { copy(mark = ASKS) }
-            garden.others = garden.others.map { it.copy(works = true) }
+
+            garden.project("compost") { copy(mark = ASKS) }
+            garden.project("pond") { copy(works = true) }
             waitForIdle()
             assertEquals("also when somebody waits", all, names())
             garden.size = 411 to 860
@@ -100,13 +101,14 @@ class NavLineTest {
     @Test
     fun `a tap on a sign leads to its page, and one that is off leads nowhere`() {
         val garden = Garden()
-        garden.session("pm") { copy(enabled = false) }
+        garden.project("watering") { copy(enabled = false) }
         showInChat(content = { garden.App { Text("This is $it") } }) {
-            sign("Main").assertIsSelected()
+            sign("Greenhouse").assertIsSelected()
             sign("Weather").assertIsNotSelected().performClick().assertIsSelected()
             onNodeWithText("This is weather").assertExists()
-            onNodeWithText("This is main").assertDoesNotExist()
-            sign("PM").assertIsNotEnabled().performClick()
+            onNodeWithText("This is greenhouse").assertDoesNotExist()
+
+            sign("Watering").assertIsNotEnabled().performClick()
             sign("Weather").performClick()
             assertEquals("and nothing happens at the open one", listOf("weather"), garden.tapped)
         }
@@ -119,11 +121,11 @@ class NavLineTest {
         showInChat(content = {
             garden.App { Box(Modifier.fillMaxSize().testTag(Garden.PAGE).clickable { taps++ }) }
         }) {
-            val at = signs().getValue("Builder 1, Greenhouse")
+            val at = signs().getValue("Pond")
             for (away in listOf(Offset(-23f, 0f), Offset(23f, 0f), Offset(0f, -23f), Offset(0f, 23f))) {
-                garden.open = "main"
+                garden.open = "greenhouse"
                 tap(at + away)
-                assertEquals("$away", "builder1", garden.open)
+                assertEquals("$away", "pond", garden.open)
             }
             tap(at + Offset(40f, 0f))
             assertEquals(1, taps)
@@ -134,35 +136,30 @@ class NavLineTest {
     @Test
     fun `whoever has no room is not there for anybody`() {
         val garden = Garden(411, 860)
-        garden.sessions = Garden.stops("Main", "PM", "Builder 1", "Builder 2", "Builder 3", "Builder 4", "Builder 5")
-        garden.session("builder4") { copy(works = true) }
-        garden.others = garden.others.map { it.copy(mark = FAILED) }
+        garden.projects += Garden.stops("Bees", "Tools", "Shop")
+        garden.project("shop") { copy(works = true) }
         showInChat(content = { garden.App() }) {
-            val seen = listOf("Main", "PM", "Builder 1", "Builder 4", "Watering", "Weather")
+            val seen = listOf("Greenhouse", "Watering", "Weather", "Pond", "Seeds", "Compost", "Shop")
             assertEquals("whoever sleeps leaves first, and the last one before the others", seen, names())
-            sign("Builder 5").assertDoesNotExist()
-            garden.session("builder5") { copy(mark = ASKS) }
+            sign("Bees").assertDoesNotExist()
+
+            garden.project("bees") { copy(mark = ASKS) }
             waitForIdle()
-            val now = listOf("Main", "PM", "Builder 4", "Builder 5", "Watering", "Weather")
-            assertEquals("and whoever waits comes back", now, names())
+            assertEquals("and whoever waits comes back", seen - "Compost" - "Shop" + "Bees" + "Shop", names())
         }
     }
 
     @Test
     fun `there are more signs than anybody can count, and the open one is there`() {
         val garden = Garden(1280, 800)
-        garden.sessions = Garden.stops(*Array(100) { "Builder ${it + 1}" })
-        garden.open = "builder87"
+        garden.projects = Garden.stops(*Array(100) { "Bed ${it + 1}" })
+        garden.open = "bed87"
         showInChat(content = { garden.App() }) {
-            assertTrue("${names()}", "Builder 87" in names())
+            assertTrue("${names()}", "Bed 87" in names())
             val ys = signs().values.map { it.y }
             assertTrue("nobody stands on somebody else", ys.zipWithNext { one, next -> next - one }.all { it >= 48 })
-            assertEquals(
-                "the peak is at the open one",
-                signs().getValue("Builder 87, Greenhouse").y,
-                screenshot().peak(it.accentPrimary),
-                1f,
-            )
+            val peak = screenshot().peak(it.accentPrimary)
+            assertEquals("the peak is at the open one", signs().getValue("Bed 87").y, peak, 1f)
         }
     }
 
@@ -170,23 +167,16 @@ class NavLineTest {
     fun `the peak runs along the line to the open one`() {
         val garden = Garden()
         showInChat(content = { garden.App() }) { colors ->
-            assertEquals(132f, screenshot().peak(colors.accentPrimary), 1f)
+            assertEquals(84f, screenshot().peak(colors.accentPrimary), 1f)
             mainClock.autoAdvance = false
-            garden.open = "weather"
+            garden.open = "compost"
             val ways = List(30) { frame().frame().screenshot().peak(colors.accentPrimary) }
-            assertEquals("at the end it is there", 386f, ways.last(), 1f)
+            assertEquals("at the end it is there", 324f, ways.last(), 1f)
             val steps = ways.zipWithNext { one, next -> next - one }
             assertTrue("it never jumps: $steps", steps.all { abs(it) < 100 })
-            assertTrue(
-                "it passes the ones in between: $ways",
-                listOf(180f, 228f, 276f).all { y ->
-                    ways.any {
-                        abs(it - y) <
-                            30
-                    }
-                },
-            )
-            assertTrue("and goes a hair too far at most: ${ways.max()}", ways.max() < 392)
+            val between = listOf(132f, 180f, 228f, 276f)
+            assertTrue("it passes the ones in between: $ways", between.all { y -> ways.any { abs(it - y) < 30 } })
+            assertTrue("and goes a hair too far at most: ${ways.max()}", ways.max() < 330)
         }
     }
 
@@ -196,24 +186,19 @@ class NavLineTest {
         showInChat(content = { garden.App() }) {
             mainClock.autoAdvance = false
             val before = signs()
-            garden.sessions = Garden.stops("Main", "PM", "Review", "Builder 1", "Builder 2")
+            val six = garden.projects
+            garden.projects = six.take(2) + Garden.stops("Roof") + six.drop(2)
             val ways = List(60) { frame().signs() }
-            val builder = ways.map { it.getValue("Builder 1, Greenhouse").y }
-            assertEquals("it begins where it was", 228f, builder.first(), 12f)
-            assertEquals("and makes room", 276f, builder.last(), 0f)
-            assertTrue("without a jump: $builder", builder.zipWithNext { one, next -> next - one }.all { it < 12 })
-            assertEquals(
-                "the new one is at its place at once",
-                setOf(228f),
-                ways
-                    .mapNotNull {
-                        it["Review, Greenhouse"]?.y
-                    }.toSet(),
-            )
-            assertEquals("above it, nobody moves", 1, ways.map { it["PM, Greenhouse"] }.toSet().size)
+            val weather = ways.map { it.getValue("Weather").y }
+            assertEquals("it begins where it was", 180f, weather.first(), 12f)
+            assertEquals("and makes room", 228f, weather.last(), 0f)
+            assertTrue("without a jump: $weather", weather.zipWithNext { one, next -> next - one }.all { it < 12 })
+            val roof = ways.mapNotNull { it["Roof"]?.y }.toSet()
+            assertEquals("the new one is at its place at once", setOf(180f), roof)
+            assertEquals("above it, nobody moves", 1, ways.map { it["Watering"] }.toSet().size)
             assertEquals("at the other end neither", 1, ways.map { it["Files"] }.toSet().size)
 
-            garden.sessions = Garden.stops("Main", "PM", "Builder 1", "Builder 2")
+            garden.projects = six
             repeat(60) { frame() }
             assertEquals(before, signs())
         }
@@ -226,8 +211,8 @@ class NavLineTest {
             mainClock.autoAdvance = false
             garden.size = 852 to 883
             repeat(2) { frame() }
-            assertEquals(listOf(132f, 180f, 228f, 276f, 338f, 386f), signs().values.map { it.y }.take(6))
-            assertEquals(132f, screenshot().peak(colors.accentPrimary), 1f)
+            assertEquals(listOf(84f, 132f, 180f, 228f, 276f, 324f), signs().values.map { it.y }.take(6))
+            assertEquals(84f, screenshot().peak(colors.accentPrimary), 1f)
             garden.size = 411 to 860
             repeat(2) { frame() }
             assertEquals(setOf(27f), signs().values.mapTo(mutableSetOf()) { it.y })
@@ -241,9 +226,9 @@ class NavLineTest {
             val garden = Garden()
             setContent { NockerlTheme { garden.App() } }
             mainClock.autoAdvance = false
-            garden.sessions = Garden.stops("Main", "Review", "Builder 1")
+            garden.projects = Garden.stops("Greenhouse", "Roof", "Watering")
             repeat(4) { frame() }
-            assertEquals(listOf(132f, 180f, 228f), signs().values.map { it.y }.take(3))
+            assertEquals(listOf(84f, 132f, 180f), signs().values.map { it.y }.take(3))
         }
 
     @Test
@@ -263,8 +248,7 @@ class NavLineTest {
             }
         }) {
             val before = composed to measured
-            garden.sessions = Garden.stops("Main", "Review", "PM", "Builder 1", "Builder 2")
-            garden.others = emptyList()
+            garden.projects = Garden.stops("Greenhouse", "Roof", "Watering", "Weather")
             // This only comes back when nothing asks for another picture.
             waitForIdle()
             assertEquals(before, composed to measured)
@@ -280,11 +264,11 @@ class NavLineTest {
                 Text("$id: $times", Modifier.clickable { times++ })
             }
         }) {
-            repeat(3) { onNodeWithText("main: $it").performClick() }
-            sign("PM").performClick()
-            onNodeWithText("pm: 0").assertExists()
-            sign("Main").performClick()
-            onNodeWithText("main: 3").assertExists()
+            repeat(3) { onNodeWithText("greenhouse: $it").performClick() }
+            sign("Pond").performClick()
+            onNodeWithText("pond: 0").assertExists()
+            sign("Greenhouse").performClick()
+            onNodeWithText("greenhouse: 3").assertExists()
         }
     }
 
@@ -292,29 +276,30 @@ class NavLineTest {
     fun `a screen reader hears who it is, and why somebody should go there`() {
         turnScreenReaderOn()
         val garden = Garden()
-        garden.session("builder1") { copy(works = true) }
-        garden.session("builder2") { copy(mark = ASKS) }
-        garden.others = garden.others.map { it.copy(works = true, mark = FAILED) }
-        garden.places =
-            listOf(NockerlNavStop("inbox", "Inbox", count = 3), NockerlNavStop("files", "Files", mark = NEW))
+        garden.project("watering") { copy(works = true, count = 2) }
+        garden.project("weather") { copy(mark = ASKS) }
+        garden.project("pond") { copy(works = true, subagents = 3, mark = FAILED) }
+        garden.project("seeds") { copy(subagents = 1) }
+        garden.places = listOf(NockerlNavStop("inbox", "Inbox", count = 3)) + Garden.stops("Files")
+        garden.groups = listOf(NockerlNavGroup("Garden", Garden.stops("Greenhouse", "Watering", "Weather", "Seeds")))
         showInChat(content = { garden.App { Text("The page") } }) {
             val all =
                 listOf(
-                    "Greenhouse",
-                    "Main, Greenhouse",
-                    "PM, Greenhouse",
-                    "Builder 1, Greenhouse, works",
-                    "Builder 2, Greenhouse, waits for an answer",
-                    "Watering, works, failed",
-                    "Weather, works, failed",
+                    "Greenhouse, Garden",
+                    "Watering, Garden, works, 2 to read",
+                    "Weather, Garden, waits for an answer",
+                    "Pond, works, 3 subagents, failed",
+                    "Seeds, Garden, 1 subagent",
+                    "Compost",
+                    "Add a project",
                     "Inbox, 3 new",
-                    "Files, something new",
+                    "Files",
                 )
             assertEquals("the line first, and then the page", all + "The page", readingOrder())
             val does = { name: String -> sign(name).fetchSemanticsNode().config[SemanticsActions.OnClick].label }
-            assertEquals(listOf("Show the names", null), listOf(does("Main"), does("PM")))
-            sign("Main").performClick()
-            assertEquals("Hide the names", does("Main"))
+            assertEquals(listOf("Show the names", null), listOf(does("Greenhouse"), does("Pond")))
+            sign("Greenhouse").performClick()
+            assertEquals("Hide the names", does("Greenhouse"))
         }
     }
 
@@ -342,7 +327,7 @@ class NavLineTest {
             val insets = WindowInsetsCompat.Builder().setInsets(statusBars(), Insets.of(0, bar, 0, 0)).build()
             runOnIdle { ViewCompat.dispatchApplyWindowInsets(view, insets) }
             waitForIdle()
-            assertEquals(132f + bar, signs().values.first().y)
+            assertEquals(84f + bar, signs().values.first().y)
             assertEquals("beside the line, the bar is above the page, too", 0f + bar, page().top)
             garden.size = 411 to 860
             waitForIdle()
@@ -360,7 +345,7 @@ class NavLineTest {
             assertEquals(Rect(0f, 0f, 1204f, 800f), page())
             assertEquals(setOf(1236f), signs().values.mapTo(mutableSetOf()) { it.x })
             val picture = screenshot()
-            assertTrue("the peak points at the page", isLike(picture.getPixel(1280 - 70, 132), colors.accentPrimary))
+            assertTrue("the peak points at the page", isLike(picture.getPixel(1280 - 70, 84), colors.accentPrimary))
             garden.size = 411 to 860
             waitForIdle()
             val xs = signs().values.map { it.x }

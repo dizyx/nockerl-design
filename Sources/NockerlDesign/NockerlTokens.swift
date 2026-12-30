@@ -124,6 +124,9 @@ public enum NockerlDarkColors {
     public static let userCard = Color(red: 0.047, green: 0.165, blue: 0.192, opacity: 1)
     public static let userCard2 = Color(red: 0.071, green: 0.235, blue: 0.275, opacity: 1)
     public static let onUserCard = Color(red: 0.918, green: 0.969, blue: 0.980, opacity: 1)
+    public static let otherCard = Color(red: 0.184, green: 0.114, blue: 0.082, opacity: 1)
+    public static let otherCard2 = Color(red: 0.278, green: 0.169, blue: 0.118, opacity: 1)
+    public static let onOtherCard = Color(red: 0.984, green: 0.945, blue: 0.925, opacity: 1)
     public static let accentPrimary = Color(red: 0.047, green: 0.753, blue: 0.875, opacity: 1)
     public static let accentWarm = Color(red: 0.984, green: 0.573, blue: 0.235, opacity: 1)
     public static let accentSecondary = Color(red: 0.220, green: 0.741, blue: 0.973, opacity: 1)
@@ -147,7 +150,7 @@ public enum NockerlDarkColors {
     public static let statusInfo = Color(red: 0.047, green: 0.753, blue: 0.875, opacity: 1)
     public static let dotStreaming = Color(red: 0.047, green: 0.753, blue: 0.875, opacity: 1)
     public static let dotAttention = Color(red: 1.000, green: 0.757, blue: 0.027, opacity: 1)
-    public static let dotUnread = Color(red: 0.220, green: 0.741, blue: 0.973, opacity: 1)
+    public static let dotUnread = Color(red: 0.047, green: 0.753, blue: 0.875, opacity: 1)
     public static let dotIdle = Color(red: 0.420, green: 0.420, blue: 0.420, opacity: 1)
     public static let dotActive = Color(red: 0.204, green: 0.827, blue: 0.600, opacity: 1)
     public static let divider = Color(red: 1.000, green: 1.000, blue: 1.000, opacity: 0.12156862745098039)
@@ -285,6 +288,9 @@ public enum NockerlLightColors {
     public static let userCard = Color(red: 0.804, green: 0.929, blue: 0.961, opacity: 1)
     public static let userCard2 = Color(red: 0.902, green: 0.973, blue: 0.988, opacity: 1)
     public static let onUserCard = Color(red: 0.043, green: 0.165, blue: 0.192, opacity: 1)
+    public static let otherCard = Color(red: 0.988, green: 0.890, blue: 0.839, opacity: 1)
+    public static let otherCard2 = Color(red: 1.000, green: 0.945, blue: 0.914, opacity: 1)
+    public static let onOtherCard = Color(red: 0.204, green: 0.125, blue: 0.078, opacity: 1)
     public static let accentPrimary = Color(red: 0.055, green: 0.455, blue: 0.565, opacity: 1)
     public static let accentWarm = Color(red: 0.918, green: 0.345, blue: 0.047, opacity: 1)
     public static let accentSecondary = Color(red: 0.008, green: 0.518, blue: 0.780, opacity: 1)
@@ -308,7 +314,7 @@ public enum NockerlLightColors {
     public static let statusInfo = Color(red: 0.055, green: 0.455, blue: 0.565, opacity: 1)
     public static let dotStreaming = Color(red: 0.055, green: 0.455, blue: 0.565, opacity: 1)
     public static let dotAttention = Color(red: 0.718, green: 0.475, blue: 0.122, opacity: 1)
-    public static let dotUnread = Color(red: 0.008, green: 0.518, blue: 0.780, opacity: 1)
+    public static let dotUnread = Color(red: 0.055, green: 0.455, blue: 0.565, opacity: 1)
     public static let dotIdle = Color(red: 0.620, green: 0.620, blue: 0.620, opacity: 1)
     public static let dotActive = Color(red: 0.180, green: 0.490, blue: 0.196, opacity: 1)
     public static let divider = Color(red: 0.102, green: 0.102, blue: 0.102, opacity: 0.0784313725490196)
@@ -331,6 +337,7 @@ public enum NockerlLightColors {
 public enum NockerlRadius {
     public static let none: CGFloat = 0
     public static let track: CGFloat = 2
+    public static let small: CGFloat = 8
     public static let control: CGFloat = 12
     public static let panel: CGFloat = 12
     public static let card: CGFloat = 16
@@ -434,7 +441,7 @@ public enum NockerlSize {
     public static let chatBubbleMax: CGFloat = 730
     public static let chatToolCardMax: CGFloat = 560
     public static let chatBannerMax: CGFloat = 540
-    public static let chatColumnMax: CGFloat = 1040
+    public static let chatColumnMax: CGFloat = 794
 }
 
 public struct NockerlTextStyle {

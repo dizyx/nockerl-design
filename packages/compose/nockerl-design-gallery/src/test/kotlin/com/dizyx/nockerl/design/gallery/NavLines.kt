@@ -55,11 +55,28 @@ internal class Garden(
         if (id !in standBeside) open = id
     }
 
+    /** Whether somebody can put a project on the line and take one off, and the ids of whoever has come or gone. */
+    var changes = true
+    val added = mutableListOf<String>()
+    val closed = mutableListOf<String>()
+
+    private fun add(id: String) {
+        added += id
+        projects = projects + groups.flatMap { it.projects }.first { it.id == id }
+        open = id
+    }
+
+    /** Whoever stands at its place then opens. */
+    private fun close(id: String) {
+        closed += id
+        val place = projects.indexOfFirst { it.id == id }
+        projects = projects.filter { it.id != id }
+        if (open == id) open = projects[minOf(place, projects.lastIndex)].id
+    }
+
     var size by mutableStateOf(wide to high)
-    var open by mutableStateOf("main")
-    var project by mutableStateOf(NockerlNavStop("greenhouse", "Greenhouse"))
-    var sessions by mutableStateOf(stops("Main", "PM", "Builder 1", "Builder 2"))
-    var others by mutableStateOf(stops("Watering", "Weather"))
+    var open by mutableStateOf("greenhouse")
+    var projects by mutableStateOf(stops("Greenhouse", "Watering", "Weather", "Pond", "Seeds", "Compost"))
     var places by mutableStateOf(stops("Inbox", "Files"))
     var groups by mutableStateOf(emptyList<NockerlNavGroup>())
 
@@ -73,15 +90,14 @@ internal class Garden(
     @Composable
     fun App(page: @Composable (String) -> Unit = { Box(Modifier.fillMaxSize().testTag(PAGE)) }) {
         NockerlNavLine(
+            projects = projects,
             open = open,
             onOpen = ::open,
-            project = project,
             modifier = Modifier.size(size.first.dp, size.second.dp),
-            sessions = sessions,
-            others = others,
             places = places,
             groups = groups,
-            onNew = { tapped += "new" },
+            onAdd = ::add.takeIf { changes },
+            onClose = ::close.takeIf { changes },
             beside = beside,
             defaultOut = defaultOut,
             onOutChange = { heard += it },
@@ -91,18 +107,18 @@ internal class Garden(
         )
     }
 
-    /** Changes the session with this id. */
-    fun session(
+    /** Changes the project with this id. */
+    fun project(
         id: String,
         change: NockerlNavStop.() -> NockerlNavStop,
     ) {
-        sessions = sessions.map { if (it.id == id) it.change() else it }
+        projects = projects.map { if (it.id == id) it.change() else it }
     }
 
     companion object {
         const val PAGE = "page"
 
-        /** The id of "Builder 1" is "builder1". */
+        /** The id of "Bed 1" is "bed1". */
         fun stops(vararg names: String): List<NockerlNavStop> =
             names.map { NockerlNavStop(it.lowercase().replace(" ", ""), it) }
     }
@@ -123,8 +139,12 @@ internal fun ComposeUiTest.signs(): Map<String, Offset> =
         .filter { it.layoutInfo.isPlaced }
         .associate { it.said to it.boundsInRoot.center }
 
-private val SemanticsNode.said: String
+internal val SemanticsNode.said: String
     get() = config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString()
+
+/** How wide a sign is right now. It gets larger when something comes close to it. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.wide(name: String): Float = sign(name).fetchSemanticsNode().boundsInRoot.width
 
 /** The names alone, in the order of the line. */
 @OptIn(ExperimentalTestApi::class)

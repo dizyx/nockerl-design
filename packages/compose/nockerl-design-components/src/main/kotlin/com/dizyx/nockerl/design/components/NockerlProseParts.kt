@@ -182,9 +182,10 @@ private const val ONE_SPACE = 0.2f
 private const val TWO_SPACES = 0.43f
 
 /**
- * A point in a **list of tasks**: a box with or without a check, and the words 8dp behind it. It looks like a small
- * [NockerlCheckbox] and stands where the words of other points begin. Nobody can tap it, because it only says what the
- * text says. The words of a finished one are gray and struck out, but not those of a list below it.
+ * A point in a **list of tasks**: a box with or without a check, and the words 8dp behind it. The box stands where
+ * another list has its number, so the words of both begin at the same place. It looks like a small [NockerlCheckbox],
+ * with an edge as gray as those numbers. Nobody can tap it, because it only says what the text says. The words of a
+ * finished one are gray and struck out, but not those of a list below it.
  *
  * As with a [NockerlProsePoint], you can leave out [content] and get only the box.
  *
@@ -235,7 +236,7 @@ private fun MarkedRow(
     }
 }
 
-/** As high as the first line of the text. The box stands in the middle of it. */
+/** As high as the first line of the text, and as wide as the mark of another list. The box stands in the middle. */
 @Composable
 private fun TaskBox(
     done: Boolean,
@@ -245,27 +246,28 @@ private fun TaskBox(
 ) {
     val letters = style.text.fontSize
     val ink = LocalNockerlColors.current.onAccent
-    val before = (style.listIndent - style.besideMark()).coerceAtLeast(0.dp)
+    // In a card, the words of a list begin sooner. So its box is smaller, and closer to them.
+    val inCard = LocalInCard.current
+    val box = (if (inCard) Space.space3 else Space.space4).grownWith(letters)
+    val beside = (if (inCard) Space.space1 else Space.space2).grownWith(letters)
     Box(
         modifier =
             modifier
-                .padding(start = before, end = Space.space2.grownWith(letters))
+                .padding(start = (style.listIndent - box - beside).coerceAtLeast(0.dp), end = beside)
                 .height(style.text.lineInDp()),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(
             modifier =
                 Modifier
-                    .size(TASK_BOX.grownWith(letters))
+                    .size(box)
                     .clearAndSetSemantics { contentDescription = label }
-                    .then(if (done) Modifier.checkboxFill() else Modifier.checkboxWell()),
+                    .then(if (done) Modifier.checkboxFill() else Modifier.checkboxWell(style.listMark.color)),
         ) { if (done) check(ink) }
     }
 }
 
-private val TASK_BOX = 16.dp
-
-/** The check of the web, `M20 6 9 17l-5-5` on a box of 24, with 12dp in the middle of a box of 16dp. */
+/** The check of the web, `M20 6 9 17l-5-5` on a box of 24, with three quarters of the width in the middle of the box. */
 private fun DrawScope.check(ink: Color) {
     val unit = size.width / 32
 

@@ -28,6 +28,9 @@ internal class NavLineOut(
     private val names = Moving(0.0)
     private val all = Moving(0.0)
 
+    /** Where the line is with all names. Across the top that is farther for each project. */
+    private val end = Moving(0.0)
+
     /** A finger that pushes the line back right now, and how far. */
     private var pushed: Double? = null
 
@@ -39,6 +42,8 @@ internal class NavLineOut(
     var part by mutableDoubleStateOf(0.0)
         private set
     var allPart by mutableDoubleStateOf(0.0)
+        private set
+    var far by mutableDoubleStateOf(0.0)
         private set
 
     fun isOut(room: NavLineRoom): Boolean = if (room.isBeside) standsBeside else liesAbove
@@ -69,7 +74,7 @@ internal class NavLineOut(
     ) {
         pushed = by
         if (by == null) return
-        val (way, long) = if (isAll) all to room.allBase - room.nameBase(now) else names to room.outBase - room.base
+        val (way, long) = if (isAll) all to room.allBase - room.nameBase(now) else names to end.at - room.base
         way.rest((1 - by / long).coerceIn(0.0, 1.0))
         tell()
     }
@@ -81,15 +86,20 @@ internal class NavLineOut(
         if (pushed != null) return
         names.step(goal(room), NAV_STAYS_OUT)
         all.step(if (isAll) 1.0 else 0.0, NAV_STAYS_OUT)
+        end.step(room.outBase, NAV_RUNS_ALONG)
     }
 
     fun isStill(room: NavLineRoom): Boolean =
-        pushed != null || names.isStill(goal(room), CLOSE) && all.isStill(if (isAll) 1.0 else 0.0, CLOSE)
+        pushed != null ||
+            names.isStill(goal(room), CLOSE) &&
+            all.isStill(if (isAll) 1.0 else 0.0, CLOSE) &&
+            end.isStill(room.outBase, close = 0.05)
 
     fun rest(room: NavLineRoom) {
         if (pushed == null) {
             names.rest(goal(room))
             all.rest(if (isAll) 1.0 else 0.0)
+            end.rest(room.outBase)
         }
         tell()
     }
@@ -98,11 +108,12 @@ internal class NavLineOut(
     fun tell() {
         part = names.at
         allPart = all.at
+        far = end.at
     }
 
     private fun goal(room: NavLineRoom) = if (isOut(room)) 1.0 else 0.0
 
-    private fun NavLineRoom.nameBase(part: Double) = base + (outBase - base) * part
+    private fun NavLineRoom.nameBase(part: Double) = base + (end.at - base) * part
 
     private companion object {
         /** Closer than that is there. The line goes up to a thousand far. */

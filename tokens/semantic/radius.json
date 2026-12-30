@@ -3,6 +3,7 @@
   "radius": {
     "none": { "$type": "dimension", "$value": "0px" },
     "track": { "$type": "dimension", "$value": "2px", "$description": "Progress tracks / hairline rails." },
+    "small": { "$type": "dimension", "$value": "8px", "$description": "What somebody presses and what is lower than a control: a small button in a card, a line of words that unfolds the rest. Also a box of one or two lines of code." },
     "control": { "$type": "dimension", "$value": "12px", "$description": "The single button/control radius (NockerlButtonRadius)." },
     "panel": { "$type": "dimension", "$value": "12px", "$description": "Nested panels / chips / tool cards." },
     "card": { "$type": "dimension", "$value": "16px", "$description": "Standard lifted card: UNIFIED across platforms. Clearly distinct from the full pill (chips/input) and a step above the 12px control radius." },

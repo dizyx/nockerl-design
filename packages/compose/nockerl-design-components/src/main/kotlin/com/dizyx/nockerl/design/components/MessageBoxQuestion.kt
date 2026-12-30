@@ -67,7 +67,7 @@ internal fun QuestionInBox(
                 .fillMaxWidth()
                 .passesFocusOn(state, state.question, isLive)
                 .then(if (isLive) Modifier else Modifier.clearAndSetSemantics {})
-                .hangs(state)
+                .hangs(state, state.asked)
                 .padding(start = BESIDE_LIST, top = 20.dp, end = BESIDE_LIST, bottom = BESIDE_ANSWERS),
     ) {
         QuestionHead(says, isLive)
@@ -120,16 +120,24 @@ private fun Modifier.holds(isHeld: Boolean): Modifier =
         }
     }
 
-/** It comes out from behind the message row. When another question is higher or lower, it gets there with a movement. */
-private fun Modifier.hangs(state: MessageBoxState): Modifier =
+/**
+ * It comes out from behind the message row. When something else stands there that is higher or lower, like another
+ * question, it gets there with a movement.
+ *
+ * @param high how high it is.
+ */
+internal fun Modifier.hangs(
+    state: MessageBoxState,
+    high: Measured,
+): Modifier =
     graphicsLayer {
         state.frame
         translationY = state.behind
     }.layout { measurable, space ->
         val all = measurable.measure(space)
-        state.asked.measured(all.height.toDouble())
+        high.measured(all.height.toDouble())
         state.contentFrame
-        layout(all.width, state.asked.at.roundToInt()) { all.place(0, 0) }
+        layout(all.width, high.at.roundToInt()) { all.place(0, 0) }
     }
 
 @Composable
@@ -214,7 +222,7 @@ private fun RiskNote(words: String) {
 }
 
 /** When not all of it has room, its lower edge goes through the middle of a line. So one sees that there is more. */
-private fun Modifier.cutThrough(lines: LinesInside): Modifier =
+internal fun Modifier.cutThrough(lines: LinesInside): Modifier =
     layout { measurable, space ->
         val all = measurable.measure(space.copy(maxHeight = lines.cutFor(space.maxHeight) ?: space.maxHeight))
         layout(all.width, all.height) { all.place(0, 0) }

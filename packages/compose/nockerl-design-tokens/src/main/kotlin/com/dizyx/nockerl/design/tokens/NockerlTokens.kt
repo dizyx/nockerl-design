@@ -128,6 +128,9 @@ object NockerlDarkColors {
     val userCard = Color(0xFF0C2A31)
     val userCard2 = Color(0xFF123C46)
     val onUserCard = Color(0xFFEAF7FA)
+    val otherCard = Color(0xFF2F1D15)
+    val otherCard2 = Color(0xFF472B1E)
+    val onOtherCard = Color(0xFFFBF1EC)
     val accentPrimary = Color(0xFF0CC0DF)
     val accentWarm = Color(0xFFFB923C)
     val accentSecondary = Color(0xFF38BDF8)
@@ -151,7 +154,7 @@ object NockerlDarkColors {
     val statusInfo = Color(0xFF0CC0DF)
     val dotStreaming = Color(0xFF0CC0DF)
     val dotAttention = Color(0xFFFFC107)
-    val dotUnread = Color(0xFF38BDF8)
+    val dotUnread = Color(0xFF0CC0DF)
     val dotIdle = Color(0xFF6B6B6B)
     val dotActive = Color(0xFF34D399)
     val divider = Color(0x1FFFFFFF)
@@ -289,6 +292,9 @@ object NockerlLightColors {
     val userCard = Color(0xFFCDEDF5)
     val userCard2 = Color(0xFFE6F8FC)
     val onUserCard = Color(0xFF0B2A31)
+    val otherCard = Color(0xFFFCE3D6)
+    val otherCard2 = Color(0xFFFFF1E9)
+    val onOtherCard = Color(0xFF342014)
     val accentPrimary = Color(0xFF0E7490)
     val accentWarm = Color(0xFFEA580C)
     val accentSecondary = Color(0xFF0284C7)
@@ -312,7 +318,7 @@ object NockerlLightColors {
     val statusInfo = Color(0xFF0E7490)
     val dotStreaming = Color(0xFF0E7490)
     val dotAttention = Color(0xFFB7791F)
-    val dotUnread = Color(0xFF0284C7)
+    val dotUnread = Color(0xFF0E7490)
     val dotIdle = Color(0xFF9E9E9E)
     val dotActive = Color(0xFF2E7D32)
     val divider = Color(0x141A1A1A)
@@ -335,6 +341,7 @@ object NockerlLightColors {
 object Radius {
     val none = 0.dp
     val track = 2.dp
+    val small = 8.dp
     val control = 12.dp
     val panel = 12.dp
     val card = 16.dp
@@ -441,7 +448,7 @@ object NockerlSize {
     val chatBubbleMax = 760.dp
     val chatToolCardMax = 560.dp
     val chatBannerMax = 540.dp
-    val chatColumnMax = 1040.dp
+    val chatColumnMax = 826.dp
 }
 
 data class NockerlTextStyle(
