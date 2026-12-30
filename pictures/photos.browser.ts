@@ -76,6 +76,17 @@ test('all ten are there in every window, and a message is never wider than it ma
   expect([Math.round(room), Math.round(all.at(-1)![1]), await numbers()]).toEqual([345, 345, [null, null]]);
 });
 
+test('a button is there in full, also when it has only a little to show', async () => {
+  // Three photos need 345, and here a message has 14 less for them.
+  await page.setViewportSize({ width: 411, height: 700 });
+  await show(TEN.slice(0, 3));
+  const look = async (): Promise<unknown> => [await numbers(), await page.locator('.nk-photos__more').evaluateAll((all) => all.map((one) => getComputedStyle(one).opacity))];
+  expect(await look()).toEqual([[null, '1'], ['0', '1']]);
+  await more('after').click();
+  await page.clock.runFor(2000);
+  expect(await look()).toEqual([['1', null], ['1', '0']]);
+});
+
 test('the buttons move it on, and say how many are hidden', async () => {
   await page.setViewportSize({ width: 560, height: 700 });
   await show(TEN);
@@ -131,7 +142,7 @@ test('a trackpad moves it, and it comes to rest with a whole photo at the left',
 });
 
 test('the keyboard stops there once, and the arrows lead from one to the next and bring it into view', async () => {
-  await page.setViewportSize({ width: 560, height: 700 });
+  await page.setViewportSize({ width: 610, height: 700 });
   await show(TEN);
   const at = (): Promise<string | null> => page.evaluate(() => document.activeElement!.getAttribute('data-photo') ?? document.activeElement!.textContent);
   await page.keyboard.press('Tab');
@@ -838,7 +849,7 @@ test('a line of text and a long page are not cut off, neither in their place nor
 }, 40_000);
 
 test('a wider window shows more of them, and the ones at the left stay', async () => {
-  await page.setViewportSize({ width: 560, height: 700 });
+  await page.setViewportSize({ width: 610, height: 700 });
   await show(TEN);
   await more('after').click();
   const [before, first] = [await numbers(), (await strip()).all.findIndex(([from, to], i) => from === i * 10 && to - from > 40)];

@@ -69,11 +69,11 @@ const look = (): Promise<Look> =>
 /** How much of the line is cyan, from 0 to 1, as somebody sees it. */
 async function cyan(): Promise<number> {
   const { left, wide, top } = await look();
-  const { data } = PNG.sync.read(await page.screenshot({ clip: { x: left, y: top - 1, width: wide, height: 2 } }));
+  const { data, width } = PNG.sync.read(await page.screenshot({ clip: { x: left, y: top - 1, width: Math.round(wide), height: 2 } }));
   let seen = 0;
   // Of the two rows of pixels, one has more of the line.
-  for (let x = 0; x < wide; x++) if ([x, x + wide].some((at) => data[at * 4 + 2]! - data[at * 4]! > 60)) seen++;
-  return seen / wide;
+  for (let x = 0; x < width; x++) if ([x, x + width].some((at) => data[at * 4 + 2]! - data[at * 4]! > 60)) seen++;
+  return seen / width;
 }
 /** Goes on from one picture of the screen to the next. */
 async function* each(howMany: number): AsyncGenerator<Look> {
@@ -93,7 +93,7 @@ test.each([411, 850, 1680])('nothing in it is no box, and the line is as wide as
     await page.clock.runFor(OPEN);
     const after = await look();
     expect([after.top, after.left, after.wide, after.high]).toEqual([top, line!.left, line!.wide, 46]);
-    expect(after.wide).toBe(Math.min(730, width - 24));
+    expect(after.wide).toBeCloseTo(Math.min(730, 0.92 * (width - 24)), 1);
   }
 });
 
@@ -239,7 +239,9 @@ test('in a window that gets wider, the line is still as long as the box will be'
   await page.setViewportSize({ width: 700, height: 700 });
   await page.waitForFunction(() => parseFloat(document.querySelector<SVGElement>('.nk-first__strip')!.style.animationDuration) > 2);
   // On both sides of the peak it is as long as the whole box, so it reaches to both ends wherever the peak is.
-  expect([(await look()).wide, await page.evaluate(() => document.querySelector<SVGPathElement>('.nk-first__strip path')!.getBBox().width)]).toEqual([676, 2 * 676 + 30]);
+  const { wide } = await look();
+  expect(wide).toBeCloseTo(0.92 * 676, 1);
+  expect(await page.evaluate(() => document.querySelector<SVGPathElement>('.nk-first__strip path')!.getBBox().width)).toBeCloseTo(2 * wide + 30, 0);
 });
 
 test('when the words go away again, the line is back, and nothing is left of the box', async () => {

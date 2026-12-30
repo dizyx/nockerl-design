@@ -26,7 +26,7 @@ const photos: Scene = {
         Ten of them.
       </NockerlMessage>
       <NockerlMessage from="agent" media={<NockerlPhotos photos={TEN.slice(0, 3)} />}>
-        Three, with room for all of them.
+        Three of them.
       </NockerlMessage>
       <NockerlMessage from="user" status="sent" media={<NockerlPhotos photos={[photo(1, WINDOW)]} />}>
         One of a window.

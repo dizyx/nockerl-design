@@ -442,7 +442,7 @@ object NockerlSize {
     val chatBubbleMax = 760.dp
     val chatToolCardMax = 560.dp
     val chatBannerMax = 540.dp
-    val chatColumnMax = 1040.dp
+    val chatColumnMax = 826.dp
 }
 
 data class NockerlTextStyle(

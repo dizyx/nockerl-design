@@ -34,7 +34,7 @@ fun GalleryCodeFoldable() = CodeInAMessage()
 fun GalleryCodeTablet() = CodeInAMessage()
 
 /** Numbers, lines to point out, long lines, no bar at the top, an error, and the slim size for cards. */
-@ShowkaseComposable(name = "CodeBlock · All kinds", group = GROUP, heightDp = 1600)
+@ShowkaseComposable(name = "CodeBlock · All kinds", group = GROUP, heightDp = 1800)
 @Preview
 @Composable
 fun GalleryCodeKinds() {

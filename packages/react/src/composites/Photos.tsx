@@ -197,7 +197,9 @@ function useMoving(strip: RefObject<HTMLDivElement | null>, widths: number[]) {
       (piece.firstElementChild as HTMLElement).style.transform = shift ? `translateX(${shift}px)` : '';
     });
     const most = mostOf(sizes, room);
-    const shown = { before: rises(at, 2, 30), after: rises(most - at, 2, 30) };
+    // A button fades on the last way to its end. When the whole way is shorter than that, it still begins in full.
+    const fades = Math.max(3, Math.min(30, most));
+    const shown = { before: rises(at, 2, fades), after: rises(most - at, 2, fades) };
     for (const [side, part] of Object.entries(shown)) {
       const button = box.querySelector<HTMLElement>(`.nk-photos__more--${side}`)!;
       button.style.opacity = `${part}`;
@@ -235,8 +237,10 @@ function useMoving(strip: RefObject<HTMLDivElement | null>, widths: number[]) {
   useLayoutEffect(() => {
     const box = strip.current!;
     const look = (): void => {
-      moving.current.room = box.clientWidth;
-      goTo(Math.min(moving.current.to, mostOf(all.split(',').map(Number), box.clientWidth)), true);
+      // To a part of a pixel. `clientWidth` rounds up, and then the last photo sticks out.
+      const room = parseFloat(getComputedStyle(box).width) || 0;
+      moving.current.room = room;
+      goTo(Math.min(moving.current.to, mostOf(all.split(',').map(Number), room)), true);
     };
     look();
     const sizes = new ResizeObserver(look);

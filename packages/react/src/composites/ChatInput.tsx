@@ -153,9 +153,9 @@ export const NOCKERL_CHAT_INPUT_STYLES = `
 /* The frame around the pill and what stands above it: pictures that wait to be sent, and a chip or a recording. It is
    always there, also around a pill alone. If it came with the first picture, the field would get a new parent, and
    whoever is writing would lose the cursor.
-   It is as wide as the messages above it and stands in the middle. A class of the app can change that, so it is weaker than any class. */
+   It is as wide as the chat above it, from the left side of a reply to the right side of what the user wrote, and stands in the middle. A class of the app can change that, so it is weaker than any class. */
 .nk-ci-host { display: flex; flex-direction: column; gap: var(--space-2); }
-:where(.nk-ci-host) { width: 100%; max-width: var(--size-chat-bubble-max); margin-inline: auto; }
+:where(.nk-ci-host) { width: 100%; max-width: var(--size-chat-column-max); margin-inline: auto; }
 .nk-ci-host > .nk-ap { align-self: flex-start; max-width: 100%; }
 .nk-ci-host__ctx { display: flex; justify-content: center; }
 .nk-ci__field::placeholder { color: var(--color-on-chrome-muted); }

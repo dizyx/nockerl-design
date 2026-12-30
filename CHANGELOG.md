@@ -4,6 +4,15 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.10.0
 
+What to look at in an app that updates:
+
+- **Web and Android:** a chat gets a width of its own. An app that holds it to the width of a message takes `size.chat.columnMax` in place of `size.chat.bubbleMax`, or a reply is narrower than it could be.
+
+### Every platform
+
+- **One sees from which side a message comes.** A reply begins at the left and stops short of the right, and what the user wrote ends at the right and stops short of the left. It takes 92 % of the chat now, up to the width it had before: 730 on the web and 760 on Android. Until now, a long one went from one side to the other, whoever had written it. The message box is as wide as the whole chat.
+- **`size.chat.columnMax` is as wide as a chat gets,** 794 on the web and in Swift, and 826 on Android. That is a message, and what is free at its side. It was 1040, and no part used it.
+
 ### React
 
 - **New: `NockerlTaskList`,** the tasks of a project. Each one has the line as its sign: flat to begin with, a peak that rises with every step that is done, and a gray mountain at the end. A task that waits for somebody has a yellow line, and a yellow hand at the end of its row. Above the list, the whole project is one line, with a mountain for each task that is done and a peak for each one that somebody works on. A row that gets another place slides there, a new one unfolds, and whoever has scrolled down reads on. `NockerlTaskRow`, `NockerlTaskSign` and `NockerlTaskRange` are its parts, for an app that wants only one of them.
@@ -13,6 +22,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **The `onDismiss` of a `NockerlBanner` comes when it has folded up,** a quarter of a second after the click. Until the app takes it away it stays closed, also without an `onDismiss`, and it is there again as soon as it says something else.
 - **The same thing has the same sign in every part.** What runs has a ring that turns, also in the card of a tool, of a subagent and below a reply, where a dot pulsed until now. What has failed has an x, also below a message, in a row, in a field and in a stepper. What stops something is a full square, and what somebody has stopped an empty one. The words below a field that is wrong have no sign in front of them any more, because the x stands in the field.
 - **New: something that waits for an answer.** A `NockerlMessage` has the status `needsAnswer`, and a `NockerlJobRow` the state `needsAnswer`. Both show a yellow hand, as a tool does. An app that wrote "Waits for you" beside `working` or `warning` takes these now.
+- **The button at the end of a strip of photos is there in full,** also when less than 30 pixels are hidden. It was half transparent then.
 - **A label that nobody can press is gray.** A soft `NockerlBadge` is cyan no longer, because it looked like a chip. Only `warning` and `danger` still have their color, and one of its own with `color`.
 - **The open page in a `NockerlPagination` has the outline of everything that is chosen,** and cyan words. It was a gray field that was off. It keeps the focus now, and with the arrow keys the focus goes along to the page that opens.
 - **A list of tasks in a `NockerlProse` stands like every other list,** with its words below each other and not set in twice. The box of a task that is still to do can be seen, and in a card it is a little smaller.
@@ -26,6 +36,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ### Android
 
+- **One tap puts a project on a `NockerlNavLine`, and one takes it off.** With `onAdd`, a plus below the last project opens the list of all of them, with a search. Without it there is no plus any more, also with `groups`. Whoever is on the line already stands below the others there, in gray and with a check. With `onClose`, the open project has an x at the end of its row while the names are out. When it goes, the others close up.
+- **A session comes and goes in a `NockerlSessionChipsBar`,** as on the web. One that comes grows into the row, and one that goes gives its place back, so nobody jumps. Whoever changes his mind in between sees it turn around. A pill with another `title` belongs to another project, and all of its sessions are simply there.
+- **A `NockerlInfoTip` grows out of its button** and goes back there, as a menu does. Its shadow is no longer cut off.
+- **The round button of a `NockerlAgentTranscriptPanel` comes up from the chat** and goes back down there. A tap on it brings the whole last row, and no longer stops as soon as one sees its first bit.
 - **Four parts are outdated and go with 3.0,** with a warning until then:
   - The floating buttons, `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`: take the plus of a `NockerlSessionChipsBar`, or a `NockerlButton`.
   - `NockerlAgentWidget`: take a `NockerlSubagentCard`. `NockerlSpawnStatus` goes together with it.
@@ -35,13 +49,6 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 ### Swift
 
 - **`NockerlAgentWidget` and `NockerlFailedTurn` are outdated and go with 3.0,** `NockerlSpawnStatus` with them. The web and Android have a card for subagents instead, and a message that says by itself that it has failed.
-
-### Android
-
-- **One tap puts a project on a `NockerlNavLine`, and one takes it off.** With `onAdd`, a plus below the last project opens the list of all of them, with a search. Without it there is no plus any more, also with `groups`. Whoever is on the line already stands below the others there, in gray and with a check. With `onClose`, the open project has an x at the end of its row while the names are out. When it goes, the others close up.
-- **A session comes and goes in a `NockerlSessionChipsBar`,** as on the web. One that comes grows into the row, and one that goes gives its place back, so nobody jumps. Whoever changes his mind in between sees it turn around. A pill with another `title` belongs to another project, and all of its sessions are simply there.
-- **A `NockerlInfoTip` grows out of its button** and goes back there, as a menu does. Its shadow is no longer cut off.
-- **The round button of a `NockerlAgentTranscriptPanel` comes up from the chat** and goes back down there. A tap on it brings the whole last row, and no longer stops as soon as one sees its first bit.
 
 ## 2.9.0
 

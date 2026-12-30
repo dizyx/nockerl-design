@@ -1,9 +1,10 @@
 /**
  * NockerlMessage is one message of a conversation, from the user or from the agent, and the line below it.
  *
- * What the user wrote stands on the right and is only as wide as its words. A reply stands on the left and
- * always takes the whole width, up to --size-chat-bubble-max. It has that width from its first word on, so
- * nothing moves while it is being written. Until that word comes, a thin line stands in its place.
+ * What the user wrote ends at the right and is only as wide as its words. A reply begins at the left and always
+ * has the same width, from its first word on, so nothing moves while it is being written. Until that word comes,
+ * a thin line stands in its place. Neither of them reaches the other side, however long it is, so one always
+ * sees where a message comes from.
  *
  * Everything ABOUT a message stands below the bubble and never in it: whether it arrived, when, by which
  * model, and what can be done about it. So the words always stay, also when something went wrong. The line
@@ -16,7 +17,7 @@ import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } f
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { useAnnounce } from '../announce.js';
-import { BELOW, FirstLine, useFirstWord } from '../behaviors/FirstWord.js';
+import { BELOW, FirstLine, useFirstWord, WIDEST } from '../behaviors/FirstWord.js';
 import { MessageWaits, Waits, WAITS, type NockerlMessageWaits } from '../behaviors/MessageWaits.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
@@ -82,7 +83,7 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg--middle, .nk-msg--last { padding-top: var(--space-2); }
 .nk-msg--user { align-items: flex-end; }
 
-.nk-msg__bubble { box-sizing: border-box; max-width: min(100%, var(--size-chat-bubble-max)); display: flex; flex-direction: column; gap: 10px;
+.nk-msg__bubble { box-sizing: border-box; max-width: ${WIDEST}; display: flex; flex-direction: column; gap: 10px;
   padding: var(--space-3); border: var(--space-px) solid; border-radius: var(--radius-bubble); overflow-wrap: break-word;
   /* the smallest one is as high as one with a single line of text */
   min-height: calc(var(--type-body-medium-line-height) + 2 * var(--space-3) + 2 * var(--space-px));
@@ -119,8 +120,8 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg--selected .nk-msg__bubble { outline-offset: var(--space-0-5);
   outline: var(--border-width-selection) solid color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent); }
 
-/* The line below. Each row of it is 20px high: 16 for the words, and 2 above and below. */
-.nk-msg__line { box-sizing: border-box; display: flex; align-items: flex-start; gap: 10px; max-width: min(100%, var(--size-chat-bubble-max)); padding: 0 var(--space-2);
+/* The line below. Each row of it is 20px high: 16 for the words, and 2 above and below. Words may reach the other side, so that they need only one row on a phone, too. */
+.nk-msg__line { box-sizing: border-box; display: flex; align-items: flex-start; gap: 10px; max-width: min(100%, var(--size-chat-column-max)); padding: 0 var(--space-2);
   font: var(--type-body-small-font-weight) var(--type-body-small-font-size)/var(--type-body-small-line-height) var(--type-body-small-font-family);
   color: var(--color-on-canvas-muted); overflow-wrap: anywhere; }
 .nk-msg__words, .nk-msg__about { display: flex; flex-wrap: wrap; min-width: 0; }

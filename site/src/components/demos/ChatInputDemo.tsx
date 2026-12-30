@@ -117,8 +117,9 @@ const STYLES = `
 .nk-cid__dock > * { pointer-events: auto; }
 /* the attachments row + Recording HUD render INSIDE the component's own host stack
    (the published API owns the alignment); the demo dock just positions it. */
-/* Three chats beside each other, each as wide as its screen. A reply takes the whole width up to
-   --size-chat-bubble-max, and so does the pill, which stands in the middle then. */
+/* Three chats beside each other, each as wide as its screen. A chat gets no wider than --size-chat-column-max and stands
+   in the middle then. The pill is as wide as all of it, and no message is. */
+.nk-cid__chat { width: 100%; max-width: var(--size-chat-column-max); margin-inline: auto; }
 .nk-cid__widestrip { display: flex; gap: var(--space-4); align-items: flex-start;
   overflow-x: auto; padding-bottom: var(--space-2); scrollbar-width: thin; }
 .nk-cid__wstage { flex: 0 0 auto; position: relative; overflow: hidden;
@@ -221,24 +222,26 @@ export default function ChatInputDemo() {
         {/* the REAL faceted chat ground, the one unified primitive */}
         <NockerlFacetedBackground bare aria-hidden="true" />
         <div className="nk-cid__feed" ref={feedRef}>
-          <NockerlMessage from="agent">The chat input floats over the conversation, and the messages scroll below it.</NockerlMessage>
-          <NockerlMessage from="user">And the thick cyan edge says that it floats?</NockerlMessage>
-          <NockerlMessage from="agent">Exactly. Write something, and the microphone becomes an arrow.</NockerlMessage>
-          {sent.map((one, i) => (
-            <Fragment key={i}>
-              <NockerlMessage
-                from="user"
-                status="sent"
-                media={one.pictures.length > 0 && <NockerlPhotos photos={one.pictures.map(({ src, alt = '' }, at) => ({ id: `${at}`, alt, width: 104, height: 104, content: <img src={src} alt="" /> }))} />}
-              >
-                {one.text}
-              </NockerlMessage>
-              <NockerlMessage from="agent" status={one.reply === 'asks' ? 'needsAnswer' : isWritten(one) ? 'working' : one.reply === 'stopped' ? 'stopped' : undefined}>
-                {/* Nothing yet, until the first word comes. */}
-                {one.reply === 'working' ? undefined : (WORDS[one.reply] ?? 'Looking into it.')}
-              </NockerlMessage>
-            </Fragment>
-          ))}
+          <div className="nk-cid__chat">
+            <NockerlMessage from="agent">The chat input floats over the conversation, and the messages scroll below it.</NockerlMessage>
+            <NockerlMessage from="user">And the thick cyan edge says that it floats?</NockerlMessage>
+            <NockerlMessage from="agent">Exactly. Write something, and the microphone becomes an arrow.</NockerlMessage>
+            {sent.map((one, i) => (
+              <Fragment key={i}>
+                <NockerlMessage
+                  from="user"
+                  status="sent"
+                  media={one.pictures.length > 0 && <NockerlPhotos photos={one.pictures.map(({ src, alt = '' }, at) => ({ id: `${at}`, alt, width: 104, height: 104, content: <img src={src} alt="" /> }))} />}
+                >
+                  {one.text}
+                </NockerlMessage>
+                <NockerlMessage from="agent" status={one.reply === 'asks' ? 'needsAnswer' : isWritten(one) ? 'working' : one.reply === 'stopped' ? 'stopped' : undefined}>
+                  {/* Nothing yet, until the first word comes. */}
+                  {one.reply === 'working' ? undefined : (WORDS[one.reply] ?? 'Looking into it.')}
+                </NockerlMessage>
+              </Fragment>
+            ))}
+          </div>
         </div>
 
         <div className="nk-cid__dock">
@@ -294,16 +297,21 @@ export default function ChatInputDemo() {
       </div>
 
       <p className="nk-cid__lbl" style={{ marginTop: 'var(--space-5)' }}>
-        On a closed Fold (443), an open one (852) and in a wide window (1040): a reply and the pill are equally wide. Scroll to
-        the right
+        On a closed Fold (443), an open one (852) and in a wide window (1040): a message stops short of the other side, and the
+        pill is as wide as the whole chat. Scroll to the right
       </p>
       <div className="nk-cid__widestrip">
         {WIDE_STAGES.map((st) => (
           <div className="nk-cid__wstage" style={{ width: st.width }} key={st.label}>
             <NockerlFacetedBackground bare aria-hidden="true" />
             <span className="nk-cid__wcap">{st.label}</span>
-            <NockerlMessage from="agent">A conversation never gets wider than this, so its lines stay easy to read.</NockerlMessage>
-            <NockerlMessage from="user">And the pill is as wide as your reply.</NockerlMessage>
+            <div className="nk-cid__chat">
+              <NockerlMessage from="agent">A conversation never gets wider than this, so its lines stay easy to read.</NockerlMessage>
+              <NockerlMessage from="user">
+                And I stop short of your side, also with as many words as here. So everybody sees at once who of the two has said something, without
+                looking for a name.
+              </NockerlMessage>
+            </div>
             <NockerlChatInput value="" onValueChange={() => {}} onSend={() => {}} onMic={() => {}} ariaLabel={'Message (' + st.label + ')'} />
           </div>
         ))}

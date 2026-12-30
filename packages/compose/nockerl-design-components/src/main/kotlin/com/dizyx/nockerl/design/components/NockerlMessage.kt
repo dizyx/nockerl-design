@@ -67,7 +67,7 @@ enum class NockerlMessageFrom(
     /** On the right, in cyan, and only as wide as the words. */
     USER("You"),
 
-    /** On the left, in gray, and always as wide as possible. */
+    /** On the left, in gray, and always equally wide. */
     AGENT("Reply"),
 }
 
@@ -136,9 +136,11 @@ data class NockerlMessageAction(
 /**
  * One **message**, from the user or from the agent, and the line below it.
  *
- * What the user wrote stands on the right and is only as wide as its words. A reply stands on the
- * left and always takes the whole width, up to `NockerlSize.chatBubbleMax`. It has that width from
- * its first word on, so nothing moves while it is being written.
+ * What the user wrote ends at the right and is only as wide as its words. A reply begins at the left
+ * and always has the same width, from its first word on, so nothing moves while it is being written.
+ * Neither of them reaches the other side, however long it is, so one always sees where a message comes
+ * from. It is `NockerlSize.chatBubbleMax` wide at most, and a chat needs `NockerlSize.chatColumnMax`
+ * for that.
  *
  * **Until that word comes,** a reply with [NockerlMessageStatus.WORKING] has no empty box: a thin cyan line stands in its
  * place, and a small peak wanders along it. With the first word, the line becomes the upper edge of the box, which opens
@@ -203,8 +205,9 @@ fun NockerlMessage(
     val shape = bubbleShape(from, position)
     val isNews = isNews(status, status.isWorthHearing)
     val first = remember { FirstWord() }
+    val most = Modifier.atMostWide(NockerlSize.chatBubbleMax, share = WIDEST)
     // A short reply is as wide as a long one, so the width never changes from one to the next.
-    val width = if (fromUser) Modifier else Modifier.fillMaxWidth().notWithoutHeight()
+    val width = if (fromUser) most else most.fillMaxWidth().notWithoutHeight()
 
     Column(
         modifier =
@@ -212,7 +215,8 @@ fun NockerlMessage(
                 .fillMaxWidth()
                 .padding(top = position.spaceAbove)
                 .wrapContentWidth(side)
-                .atMostWide(NockerlSize.chatBubbleMax),
+                // What stands below the bubble may reach the other side, so that it needs only one row on a phone, too.
+                .atMostWide(NockerlSize.chatColumnMax),
         horizontalAlignment = side,
         verticalArrangement = Arrangement.spacedBy(Space.space1),
     ) {
@@ -418,6 +422,9 @@ private fun darker(brightness: Float): ColorFilter =
 
 /** Between two parts of a message, like a text and a tool card. */
 private val PARTS_GAP = 10.dp
+
+/** So much of the chat a message takes at most. The rest is free at the side of the other one. */
+private const val WIDEST = 0.92f
 
 /** As around every control that the keyboard has reached. */
 private val KEYS_RING = 2.dp

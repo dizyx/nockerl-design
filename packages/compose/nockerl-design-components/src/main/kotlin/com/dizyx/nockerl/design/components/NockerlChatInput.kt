@@ -207,7 +207,7 @@ private fun ChatInput(
     // The message row always stands at the same place in here. So the field keeps its text, the focus and the keyboard
     // when something comes above it.
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-        Column(modifier = Modifier.atMostWide(NockerlSize.chatBubbleMax).fillMaxWidth()) {
+        Column(modifier = Modifier.atMostWide(NockerlSize.chatColumnMax).fillMaxWidth()) {
             if (attachments.isNotEmpty()) {
                 NockerlAttachmentPopover(
                     attachments = attachments,
