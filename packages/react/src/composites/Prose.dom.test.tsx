@@ -40,8 +40,8 @@ test('a plain table has no frame, and its words can be read', () => {
   for (const theme of THEMES) for (const ground of ['color-card-surface1', 'color-card-surface2']) expect(contrast('var(--color-on-card-muted)', 'transparent', ground, theme)).toBeGreaterThan(4.4);
 });
 
-/** What text can stand on: a reply, a card, a message of the user, a quote, the page. */
-const GROUNDS = ['card-alt', 'card-surface1', 'card-surface2', 'user-card', 'user-card2', 'canvas-alt', 'canvas'].map((name) => `color-${name}`);
+/** What text can stand on: a reply, a card, a message of the user or from somewhere else, a quote, the page. */
+const GROUNDS = ['card-alt', 'card-surface1', 'card-surface2', 'user-card', 'user-card2', 'other-card', 'other-card2', 'canvas-alt', 'canvas'].map((name) => `color-${name}`);
 const INKS = ['on-card', 'on-card-muted'].map((name) => `var(--color-${name})`);
 
 test('links can be read on every ground, in normal and in gray text', () => {

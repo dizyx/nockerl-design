@@ -122,7 +122,7 @@ class SmallTextTest {
     }
 
     @Test
-    fun `in a card, the box of a task stands where other words begin, and its own words 8 behind it`() {
+    fun `in a card, the box of a task stands where a number does, and its words begin where all others do`() {
         for (fontScale in listOf(1f, 1.5f)) {
             showInChat(density = 4f, fontScale = fontScale, content = {
                 Card {
@@ -134,10 +134,11 @@ class SmallTextTest {
             }) {
                 val (start, point, task) = listOf("start", "point", "task").map { text(it).place.left }
                 val box = onNode(hasContentDescription("Not done"), useUnmergedTree = true).fetchSemanticsNode().place
-                assertEquals("$fontScale", point, box.left, 1f)
-                if (fontScale == 1f) assertEquals(listOf(16f, 16f), listOf(box.left - start, box.width).map { it / 4 })
+                assertEquals("$fontScale: the box", start, box.left, 1f)
+                assertEquals("$fontScale: its words", point, task, 1f)
+                if (fontScale == 1f) assertEquals(listOf(12f, 4f), listOf(box.width, task - box.right).map { it / 4 })
                 // Both grow with the letters.
-                assertEquals("$fontScale", box.width / 2, task - box.right, 1f)
+                assertEquals("$fontScale", box.width / 3, task - box.right, 1f)
             }
         }
     }

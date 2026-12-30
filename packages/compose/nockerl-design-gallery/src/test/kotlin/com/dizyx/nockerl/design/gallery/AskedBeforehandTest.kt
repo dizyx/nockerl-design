@@ -47,7 +47,9 @@ import com.dizyx.nockerl.design.components.NockerlMenu
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageAction
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
+import com.dizyx.nockerl.design.components.NockerlMessageFrom.OTHER
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
+import com.dizyx.nockerl.design.components.NockerlMessageSender
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.FAILED
 import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
 import com.dizyx.nockerl.design.components.NockerlNavLine
@@ -132,6 +134,16 @@ class AskedBeforehandTest {
             "a message that waits" to {
                 NockerlMessage(USER, waits = NEXT_STEP, onWaitsChange = {}, statusText = REASON) { Text("Wait") }
             },
+            "a message from somewhere else" to { FromPm { Text("Yes.") } },
+            "a long one from there" to { FromPm { NockerlProseText(AnnotatedString(LINES)) } },
+            "one with a heading, a list and code" to {
+                FromPm {
+                    NockerlProseHeading(AnnotatedString("Left to do"), level = 2)
+                    NockerlProsePoint("1.") { Text(REASON) }
+                    NockerlCodeBlock(code = SCRIPT, filename = "Command", wrap = true)
+                }
+            },
+            "one with a table" to { FromPm { NockerlProseTable(listOf("File"), List(6) { listOf("$it.ts") }) } },
             "a line from the system" to { NockerlSystemLine("Context compacted") },
             "one with more to say" to
                 { NockerlSystemLine("Check-in", line = REASON, time = "3:30 PM", fullText = SCRIPT) },
@@ -203,8 +215,8 @@ class AskedBeforehandTest {
             "a model call with a record" to {
                 NockerlSubagentCall("coder-small", defaultExpanded = true, record = { Text("a") }) { Settings() }
             },
-            "a diff" to { NockerlDiff(SCRIPT, OTHER, path = "scripts/test.sh", language = "sh", isNew = true) },
-            "a diff in a card" to { NockerlDiff(SCRIPT, OTHER, path = "a.sh", showLineNumbers = false, wrap = true) },
+            "a diff" to { NockerlDiff(SCRIPT, CHANGED, path = "scripts/test.sh", language = "sh", isNew = true) },
+            "a diff in a card" to { NockerlDiff(SCRIPT, CHANGED, path = "a.sh", showLineNumbers = false, wrap = true) },
             "a diff with folded lines" to { NockerlDiff(LINES, "$LINES\n$SCRIPT") },
             "a diff with a short line" to { NockerlDiff("a", "b", wrap = true) },
             "a diff that is cut off" to { NockerlDiff("", LINES, size = SLIM, maxLines = 3) },
@@ -298,6 +310,7 @@ class AskedBeforehandTest {
     fun `it does so again when somebody has opened something in it`() {
         val show = hasContentDescription("Show all: prompt")
         opened(show) { NockerlKeyValue(FACTS, size = COMPACT) }
+        opened(hasContentDescription("Show all: PM")) { FromPm { NockerlProseText(AnnotatedString(LINES)) } }
         opened(hasText("Expand", substring = true)) { NockerlDiff(LINES, "$LINES\n$SCRIPT", size = SLIM) }
         opened(hasContentDescription("Task") and CLOSED) { NockerlSubagentStep(TASK, text = SCRIPT) }
         opened(hasContentDescription("Record: coder-small") and CLOSED) {
@@ -341,6 +354,10 @@ class AskedBeforehandTest {
     }
 
     @Composable
+    private fun FromPm(note: @Composable () -> Unit) =
+        NockerlMessage(OTHER, sender = NockerlMessageSender("PM", of = "Bookshop")) { note() }
+
+    @Composable
     private fun Subagent() =
         NockerlSubagentCard(
             title = "Find all uses of the storage",
@@ -380,7 +397,7 @@ class AskedBeforehandTest {
                 "cat /home/patrick/projects/dashboard/packages/web/src/net/reconnect.ts"
         const val REASON = "Stopped by the server, because it needed more time than it should"
         val CLOSED = hasStateDescription("Collapsed")
-        val OTHER = SCRIPT.replace("--stacktrace", "--info")
+        val CHANGED = SCRIPT.replace("--stacktrace", "--info")
         val LINES = (1..30).joinToString("\n")
         val AGAIN = NockerlMessageAction("Try again") {}
         val FACTS =

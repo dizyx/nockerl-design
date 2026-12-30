@@ -66,6 +66,10 @@ fun discard() {}
 data class Sent(val id: String, val text: String, val waits: com.dizyx.nockerl.design.components.NockerlWaits?)
 val sent = Sent("", "", null)
 fun readAt(id: String, way: com.dizyx.nockerl.design.components.NockerlWaits) {}
+data class Note(val text: androidx.compose.ui.text.AnnotatedString, val sender: String)
+val note = Note(androidx.compose.ui.text.AnnotatedString(""), "")
+fun openChat(id: String) {}
+@Composable fun BookIcon() {}
 
 // == chat
 @Composable fun Markdown(text: String, style: com.dizyx.nockerl.design.components.NockerlProseStyle) {}
@@ -319,6 +323,7 @@ var haptics by mutableStateOf(false)
 // == system-line
 val summary = ""
 val reason = ""
+fun copy(text: String) {}
 
 // == table
 data class Session(val id: String, val name: String, val tokens: String)
@@ -343,6 +348,7 @@ val codeError: String? = null
 val thoughts = ""
 val words = 0
 val answer = ""
+fun copy(text: String) {}
 
 // == toast
 var showsToast by mutableStateOf(true)

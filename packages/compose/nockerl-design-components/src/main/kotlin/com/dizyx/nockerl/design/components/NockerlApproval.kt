@@ -119,7 +119,7 @@ fun NockerlApprovalActions(
 }
 
 /** With large letters, an answer without room goes into the next row. A finger has some room between two rows anyway. */
-private val Answers = RowsLayout(gap = 8.dp, betweenRows = 0.dp, atEnd = true, fills = false)
+private val Answers = RowsLayout(gap = 8.dp, betweenRows = 0.dp, side = Alignment.End, fills = false)
 
 /** One more answer in [NockerlApprovalActions]. */
 @Immutable

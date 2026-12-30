@@ -23,6 +23,7 @@ const PARTS: Record<string, [button: string, box: string]> = {
   'a folder': ['.nk-tree__chev', '.nk-tree [role=none] > div:has(> [role=group])'],
   'a call of a model': ['.nk-call__all', '.nk-call > div:has(> .nk-call__in)'],
   'a long text': ['.nk-more', '.nk-cut__text'],
+  'a note from somebody else': ['.nk-more', '.nk-note__text'],
   'long code': ['.nk-code__more', '.nk-code__scroll'],
   'long code whose lines break': ['.nk-code__more', '.nk-code__scroll'],
   'a long diff': ['.nk-code__more', '.nk-code__scroll'],
@@ -69,7 +70,7 @@ test.each(Object.entries(PARTS))('%s unfolds, and folds up again', async (name, 
   // Its first picture is hardly more than what was there, and nothing jumps.
   expect(opens[0]! - closed).toBeLessThan(2);
   expect(largestStep(opens)).toBeLessThan(0.25);
-  const style = () => page.evaluate((one) => document.querySelector<HTMLElement>(one)?.style.cssText.replace('display: flow-root;', ''), box);
+  const style = () => page.evaluate((one) => document.querySelector<HTMLElement>(one)?.style.cssText.replace(/display: flow-root;|--nk-note-high: \S+;/, ''), box);
   expect(await style()).toBe('');
 
   await click(button);
@@ -145,6 +146,7 @@ test.each([
   ['a long diff', 500, false],
   ['a diff with folded lines', 500, false],
   ['a long text', 100, false],
+  ['a note from somebody else', 120, false],
   ['long code', 500, true],
 ] as const)('%s: "Show less" stays below the mouse, and the beginning of it is in view then', async (name, place, inside) => {
   const [button, box] = PARTS[name]!;

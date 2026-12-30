@@ -81,7 +81,7 @@ internal fun NockerlMessageLine(
         }
         val hasWord = waits != null || status != null
         if (hasWord || meta.isNotEmpty() || actions.isNotEmpty()) {
-            val rows = if (side == Alignment.End) AtEnd else AtStart
+            val rows = remember(side) { LineRows(side) }
             InRows(rows.things) {
                 if (hasWord || meta.isNotEmpty()) {
                     // One stop for a screen reader: "Sent, 10:25 AM".
@@ -102,17 +102,14 @@ internal fun NockerlMessageLine(
 
 /** How what stands in the line breaks into rows, on the side of the one who wrote the message. */
 private class LineRows(
-    atEnd: Boolean,
+    side: Alignment.Horizontal,
 ) {
     /** What belongs together, like a word with a time, or one button. */
-    val things = RowsLayout(gap = Space.space4, betweenRows = Space.space2, atEnd, fills = false)
+    val things = RowsLayout(gap = Space.space4, betweenRows = Space.space2, side, fills = false)
 
     /** A word, and what else there is to say. */
-    val words = RowsLayout(gap = 6.dp, betweenRows = 0.dp, atEnd, fills = false)
+    val words = RowsLayout(gap = 6.dp, betweenRows = 0.dp, side, fills = false)
 }
-
-private val AtStart = LineRows(atEnd = false)
-private val AtEnd = LineRows(atEnd = true)
 
 /** The sign and the word for [status]. Both are half its tone and half the ink of the page. */
 @Composable

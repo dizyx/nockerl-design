@@ -2,12 +2,39 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.11.0
+
+A chat can show a message that came neither from the user nor from the agent: from another chat, or from a script. What to look at in an app that updates:
+
+- **Android:** `NockerlMessageFrom` has a third value, `OTHER`. An app with a `when` over it that has no `else` needs a case for that. And `NockerlColors` has three more colors, for an app that makes one of its own.
+
+### Every platform
+
+- **New colors for a message from somewhere else:** `--color-other-card`, `--color-other-card2` and `--color-on-other-card` on the web, and `otherCard`, `otherCard2` and `onOtherCard` in Kotlin and Swift.
+
+### React
+
+- **New: a message from somewhere else,** with `from="other"` and a `sender` on a `NockerlMessage`. It stands in the middle of the chat, in a warm color, and touches neither side. So nobody takes it for one of the user or of the agent. In its upper edge stands who has written it: a sign, a name, and the project that it belongs to. A click there opens that chat.
+- **Three lines of it can be seen,** and "Show all" unfolds the rest. What is only a little longer is there in full.
+
+### Android
+
+- **New: a message from somewhere else,** as on the web, with `NockerlMessageFrom.OTHER` and a `NockerlMessageSender`. The last of its three lines ends with dots when its text is a `NockerlProseText`. Any other text fades out there.
+- **A label that nobody can press is gray, as on the web.** A soft `NockerlBadge` is cyan or orange no longer, because it looked like a chip. Only `WARNING` and `DANGER` still have their color, and one of its own with `color`. The number in a `NockerlJobRow` is full cyan now, with dark letters.
+- **A list of tasks in a message stands like every other list,** with its words below each other and not set in twice. The box of a task that is still to do can be seen, and in a card it is a little smaller.
+- **New: a `NockerlSystemLine` says how a job went,** as on the web. With a `status` its sign is a ring, a gray check or a red x.
+- **New: a button that copies,** with `onCopy` on a `NockerlThinking` and on a `NockerlSystemLine`. It stands at the top end in what has opened, where a `NockerlCodeBlock` has it. The first two lines go around it, and in a text that is cut off, all of them stop in front of it.
+- **New: why a subagent could not be stopped.** The `stopError` of a `NockerlSubagentCard` unfolds below its title as one red line, it is read out, and "Stop" is there for another try.
+- **A long error in a `NockerlRecordingHud` breaks,** as on the web. It was cut off after one line. "Cancel" keeps its room beside it.
+
 ## 2.10.0
 
-What to look at in an app that updates:
+Released 2026-12-30. In the browser, the tasks of a project have a list of their own, and one pill has all of its sessions, as on Android. On Android, a tap puts a project on the line and takes it off again. In a chat, one sees from which side a message comes. The same thing has the same sign in every part, and what goes away folds up. What to look at in an app that updates:
 
 - **Web and Android:** a chat gets a width of its own. An app that holds it to the width of a message takes `size.chat.columnMax` in place of `size.chat.bubbleMax`, or a reply is narrower than it could be.
 - **Android:** `NockerlMessageStatus` and `NockerlJobState` have one value more, `NEEDS_ANSWER`. A `when` over all of them needs a line for it.
+- **Android:** a `NockerlNavLine` has a plus only with `onAdd`.
+- **Web:** the `isGone` of a photo is only for one that no longer exists. One that has not loaded says so by itself, and can be tried again.
 
 ### Every platform
 
@@ -48,12 +75,6 @@ What to look at in an app that updates:
 - **The same thing has the same sign in every part, and the same one as on the web.** What runs has a ring that turns, also in the card of a tool, of a subagent and below a reply, where a dot pulsed until now. What has failed has an x: a message, a session, a project on a `NockerlNavLine`, a job, a step of a `NockerlStepper` and a field with an `errorText`, unless that one has a `trailingIcon`. The button that stops something has a full square.
 - **New: something that waits for an answer.** `NockerlMessageStatus` and `NockerlJobState` have `NEEDS_ANSWER`, with a yellow hand, as a tool and a session have it. Before its first word, such a reply is a line whose peak stands still.
 - **All words of a `NockerlJobRow` begin at the same place.** Beside a ring and a clock they stood 2 further to the left.
-- **A label that nobody can press is gray, as on the web.** A soft `NockerlBadge` is cyan or orange no longer, because it looked like a chip. Only `WARNING` and `DANGER` still have their color, and one of its own with `color`. The number in a `NockerlJobRow` is full cyan now, with dark letters.
-- **A list of tasks in a message stands like every other list,** with its words below each other and not set in twice. The box of a task that is still to do can be seen, and in a card it is a little smaller.
-- **New: a `NockerlSystemLine` says how a job went,** as on the web. With a `status` its sign is a ring, a gray check or a red x.
-- **New: a button that copies,** with `onCopy` on a `NockerlThinking` and on a `NockerlSystemLine`. It stands at the top end in what has opened, where a `NockerlCodeBlock` has it. The first two lines go around it, and in a text that is cut off, all of them stop in front of it.
-- **New: why a subagent could not be stopped.** The `stopError` of a `NockerlSubagentCard` unfolds below its title as one red line, it is read out, and "Stop" is there for another try.
-- **A long error in a `NockerlRecordingHud` breaks,** as on the web. It was cut off after one line. "Cancel" keeps its room beside it.
 - **A `NockerlFacetedBackground` paints ten times a second,** as on the web. It was twenty times. Nobody sees a difference, and a chat that stays open for hours has less to do.
 - **Four parts are outdated and go with 3.0,** with a warning until then:
   - The floating buttons, `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`: take the plus of a `NockerlSessionChipsBar`, or a `NockerlButton`.
