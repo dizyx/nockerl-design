@@ -176,22 +176,19 @@ private fun StepSign(
 ) {
     val colors = LocalNockerlColors.current
     val small = MaterialTheme.typography.bodySmall
+    val size = 13.dp.grownWith(12.sp)
     Box(
         // As high as one line, so that the sign stays beside the first one.
-        modifier = Modifier.size(width = 13.dp.grownWith(12.sp), height = small.lineInDp()),
+        modifier = Modifier.size(width = size, height = small.lineInDp()),
         contentAlignment = Alignment.Center,
     ) {
         val sign = icon ?: signOf(kind, tool)
         val tone = if (icon != null) colors.onCardMuted else toneOf(kind, tool, colors)
-        if (sign == null) {
-            NockerlStatusDot(color = tone, contentDescription = null, size = 7.dp.grownWith(12.sp), pulse = true)
-        } else {
-            Icon(sign, contentDescription = null, Modifier.size(13.dp.grownWith(12.sp)), tint = tone)
-        }
+        if (sign == null) RunningSign(size) else Icon(sign, contentDescription = null, Modifier.size(size), tint = tone)
     }
 }
 
-/** `null` for a tool that runs. It has a dot, because something is going on. */
+/** `null` for a tool that runs. A ring turns there. */
 private fun signOf(
     kind: NockerlSubagentStepKind,
     tool: NockerlSubagentStepStatus?,

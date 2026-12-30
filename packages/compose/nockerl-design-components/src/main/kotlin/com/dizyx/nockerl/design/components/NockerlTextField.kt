@@ -1,7 +1,9 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -9,6 +11,7 @@ import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 
@@ -21,7 +24,8 @@ import com.dizyx.nockerl.design.tokens.NockerlControlShape
  * Treatment (RATIFIED): the field SINKS into a `canvasAlt` inset well on
  * the 12dp control radius with a hairline resting border; focus = the accent
  * border at M3's 2dp focused thickness (the ratified 2px outline focus); error
- * swaps the family to `statusError` and colors the supporting line.
+ * swaps the family to `statusError`, colors the supporting line, and puts a red x
+ * at the end of the field, unless a [trailingIcon] stands there.
  *
  * Label + error are BUNDLED (persistent [label], never placeholder-as-label, per
  * law §14): [errorText] non-null puts the field in the error state and replaces
@@ -63,6 +67,7 @@ fun NockerlTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     val supporting = errorText ?: helperText
+    val failed: (@Composable () -> Unit)? = if (errorText != null) ({ FailedSign() }) else null
 
     OutlinedTextField(
         value = value,
@@ -74,7 +79,7 @@ fun NockerlTextField(
         supportingText = supporting?.let { { Text(it) } },
         isError = errorText != null,
         leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
+        trailingIcon = trailingIcon ?: failed,
         singleLine = singleLine,
         maxLines = maxLines,
         visualTransformation = visualTransformation,
@@ -84,6 +89,16 @@ fun NockerlTextField(
         colors = nockerlFieldColors(),
     )
 }
+
+/** The same x as everywhere for what has failed. The words below say what is wrong. */
+@Composable
+private fun FailedSign() =
+    Icon(
+        imageVector = CrossSign,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+        tint = LocalNockerlColors.current.statusError,
+    )
 
 /**
  * The shared field color mapping: the recessed `canvasAlt` well, hairline resting

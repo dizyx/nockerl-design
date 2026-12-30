@@ -79,8 +79,7 @@ private fun WaitsForTheFirst() {
         horizontalArrangement = Arrangement.spacedBy(Space.space2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val dot = 7.dp.grownWith(12.sp)
-        NockerlStatusDot(color = colors.accentPrimary, contentDescription = null, size = dot, pulse = true)
+        RunningSign(13.dp.grownWith(12.sp))
         Text(
             text = "Waiting for the first sign of life",
             style = small.copy(lineHeight = 20.sp).withFullLines(),

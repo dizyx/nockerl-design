@@ -15,6 +15,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -71,7 +72,7 @@ enum class NockerlMessagePosition {
         get() = if (isFirst) Space.space4 else Space.space2
 }
 
-/** How a [NockerlMessage] is doing. The first four are for the user, the last three for the agent. */
+/** How a [NockerlMessage] is doing. The first four are for the user, the last four for the agent. */
 enum class NockerlMessageStatus(
     /** The word for it, below the message. */
     val label: String,
@@ -90,6 +91,9 @@ enum class NockerlMessageStatus(
 
     /** The reply is still being written. */
     WORKING("Working"),
+
+    /** The reply waits for somebody, and goes on after the answer. */
+    NEEDS_ANSWER("Waits for you"),
 
     /** Somebody stopped the reply. */
     STOPPED("Stopped"),
@@ -127,10 +131,11 @@ data class NockerlMessageAction(
  * it, and a button that shows the rest. The third line ends with three dots when its text is a [NockerlProseText]. Any
  * other text fades out there.
  *
- * **Until that word comes,** a reply with [NockerlMessageStatus.WORKING] has no empty box: a thin cyan line stands in its
- * place, and a small peak wanders along it. With the first word, the line becomes the upper edge of the box, which opens
- * down from it. The message finds out by itself whether there is anything in it. So until then, nothing belongs into it, no
- * placeholder and no empty box. A reply that ends without a single word has no box either.
+ * **Until that word comes,** a reply with [NockerlMessageStatus.WORKING] has no empty box: a thin cyan line stands in
+ * its place, and a small peak wanders along it. With [NockerlMessageStatus.NEEDS_ANSWER] the line stays, and the peak
+ * stands still. With the first word, the line becomes the upper edge of the box, which opens down from it. The
+ * message finds out by itself whether there is anything in it. So until then, nothing belongs into it, no placeholder
+ * and no empty box. A reply that ends without a single word has no box either.
  *
  * Everything about a message stands **below the bubble and never in it:** whether it arrived, when,
  * by which model, and what can be done about it. So the words always stay. The line is one row, and
@@ -140,7 +145,8 @@ data class NockerlMessageAction(
  * that leaves nothing free between its items.
  *
  * When [status] changes to [NockerlMessageStatus.UNSURE], [NockerlMessageStatus.NOT_SENT],
- * [NockerlMessageStatus.STOPPED] or [NockerlMessageStatus.FAILED], a screen reader says so once.
+ * [NockerlMessageStatus.NEEDS_ANSWER], [NockerlMessageStatus.STOPPED] or [NockerlMessageStatus.FAILED], a screen reader
+ * says so once.
  *
  * @param from who wrote it.
  * @param modifier outer modifier, for the whole row.
@@ -189,12 +195,14 @@ fun NockerlMessage(
     val said = if (fromOther && sender != null && fromLabel == from.label) "Message from ${sender.said}" else fromLabel
     val waitsNow = waits.takeUnless { isReply }
     val isOnItsWay = waitsNow != null || status == NockerlMessageStatus.SENDING
-    val isWorking = status == NockerlMessageStatus.WORKING
+    val asks = status == NockerlMessageStatus.NEEDS_ANSWER
+    val isWorking = asks || status == NockerlMessageStatus.WORKING
     val focus = remember { MessageFocus() }
     if (!isReply) focus.StaysHere(waitsNow != null && waitsNow != NockerlWaits.NOW && onWaitsChange != null)
     val shape = bubbleShape(from, position)
     val isNews = isNews(status, status.isWorthHearing)
     val first = remember { FirstWord() }
+    SideEffect { first.asks = asks }
     val most = Modifier.atMostWide(NockerlSize.chatBubbleMax, share = WIDEST)
     val width =
         when (from) {

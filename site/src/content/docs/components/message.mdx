@@ -154,7 +154,7 @@ NockerlMessage(from = NockerlMessageFrom.AGENT, position = NockerlMessagePositio
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for the whole row.' },
     { name: 'fromLabel', type: 'String', default: 'from.label', description: 'What a screen reader says before the message, such as the name of the agent. By default "You", "Reply", or "Message from" and the name of the <code>sender</code>.' },
     { name: 'position', type: 'NockerlMessagePosition', default: 'ALONE', description: 'Where it stands in a run, which is several in a row from the same side: <code>ALONE</code>, <code>FIRST</code>, <code>MIDDLE</code> or <code>LAST</code>. It decides the corners and the space above.' },
-    { name: 'status', type: 'NockerlMessageStatus?', default: 'null', description: 'How it is doing, as a sign and a word below it. For the user <code>SENDING</code>, <code>SENT</code>, <code>UNSURE</code> or <code>NOT_SENT</code>, for the agent <code>WORKING</code>, <code>STOPPED</code> or <code>FAILED</code>. With <code>WORKING</code> and nothing in it yet, a thin line stands in the place of its box.' },
+    { name: 'status', type: 'NockerlMessageStatus?', default: 'null', description: 'How it is doing, as a sign and a word below it. For the user <code>SENDING</code>, <code>SENT</code>, <code>UNSURE</code> or <code>NOT_SENT</code>, for the agent <code>WORKING</code>, <code>NEEDS_ANSWER</code>, <code>STOPPED</code> or <code>FAILED</code>. With <code>WORKING</code> and nothing in it yet, a thin line stands in the place of its box.' },
     { name: 'statusText', type: 'String?', default: 'null', description: 'Other words for <code>status</code> or <code>waits</code>, such as "Not sent: no connection". For <code>waits</code>, they can say why "Now" is not possible.' },
     { name: 'meta', type: 'List<String>', default: 'emptyList()', description: 'What else there is to say about it, ready to read: the time, the model, how long it took.' },
     { name: 'onCopy', type: '(() -> Unit)?', default: 'null', description: 'Shows a copy button at the start of the line. Put the text on the clipboard here.' },
@@ -347,6 +347,5 @@ NockerlMessage(
 - **The bubble alone:** `bubbleProps` on web, `bubbleModifier` on Kotlin. Both are for a menu that opens on a
   right click or a long press.
 - **An action that can't be used right now:** `disabled` on web, `enabled` on Kotlin.
-- **A reply that waits for an answer:** `needsAnswer` is only on the web.
 - **Swift:** has no message, because Nockerl Voice has no chat.
 </DocCallout>

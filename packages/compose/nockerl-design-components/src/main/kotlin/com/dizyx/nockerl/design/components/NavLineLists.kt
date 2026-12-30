@@ -93,16 +93,15 @@ internal fun NavGoesOn(
     }
 }
 
-/** The hand of somebody who waits, or the red sign. */
+/** The yellow hand of somebody who waits, or a red x. */
 @Composable
-internal fun NavWhyThere(mark: NockerlNavMark) {
+internal fun NavWhyThere(
+    mark: NockerlNavMark,
+    modifier: Modifier = Modifier.size(18.dp),
+) {
     val colors = LocalNockerlColors.current
-    val (sign, ink) =
-        when (mark) {
-            NockerlNavMark.ASKS -> HandSign to colors.statusWarning
-            NockerlNavMark.FAILED -> AlertSign to colors.statusError
-        }
-    Icon(sign, contentDescription = null, Modifier.size(18.dp), tint = ink)
+    val ink = if (mark == NockerlNavMark.ASKS) colors.statusWarning else colors.statusError
+    Icon(mark.sign, contentDescription = null, modifier, tint = ink)
 }
 
 /** A dot, and how much there is to read. */
