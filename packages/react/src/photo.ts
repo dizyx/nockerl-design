@@ -12,6 +12,8 @@ export interface NockerlPhoto {
   width?: number | undefined;
   /** How high it is in pixels. */
   height?: number | undefined;
-  /** It is no longer stored. A photo that cannot be loaded says the same by itself. */
+  /** It is no longer stored. Its place says so, and there is nothing to try again. */
   isGone?: boolean | undefined;
+  /** It could not be loaded. Its place says so, and a click tries it again. An `<img>` that does not arrive says that by itself, so this is for any other `content`. */
+  hasFailed?: boolean | undefined;
 }

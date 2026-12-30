@@ -180,6 +180,8 @@ export const NOCKERL_LISTBOX_OPTION_STYLES = `
  * `role="option"` row with a leading mark, primary (+secondary) text, and a trailing
  * check or slot; the ACTIVE (keyboard) + SELECTED states are distinct. The consumer wires
  * the listbox keyboard + aria-activedescendant; this owns the row.
+ *
+ * @deprecated Take `NockerlSelect`, which has all of it. This one goes with 3.0.
  */
 export const NockerlListboxOption = forwardRef<HTMLDivElement, NockerlListboxOptionProps>(function NockerlListboxOption({
   id,

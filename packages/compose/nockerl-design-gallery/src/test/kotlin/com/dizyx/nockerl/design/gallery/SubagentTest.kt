@@ -170,10 +170,10 @@ class SubagentTest {
         val sizes =
             listOf<Triple<String, @Composable () -> Unit, Float>>(
                 Triple(CARD, card, 560f),
-                Triple(CARD, { NockerlMessage(from = AGENT) { card() } }, 736f),
+                Triple(CARD, { NockerlMessage(from = AGENT) { card() } }, 712f),
                 Triple(GROUPED, group, 560f),
                 Triple(CARD, group, 542f),
-                Triple(GROUPED, { NockerlMessage(from = AGENT) { group() } }, 736f),
+                Triple(GROUPED, { NockerlMessage(from = AGENT) { group() } }, 712f),
             )
         for ((tag, content, width) in sizes) {
             showInChat(content = content) { assertEquals(width, onNodeWithTag(tag).fetchSemanticsNode().place.width) }

@@ -5,10 +5,6 @@
 // == accordion
 func deleteDrafts() {}
 
-// == app-shell
-func AppSidebar() -> some View { Text("AppSidebar") }
-func PageContent() -> some View { Text("PageContent") }
-
 // == badge
 let unread = 3
 
@@ -27,6 +23,7 @@ func confirmDelete() {}
 func openProject() {}
 enum Plan { case team, solo }
 @State var plan = Plan.team
+func SessionSettings() -> some View { Text("SessionSettings") }
 
 // == chart
 struct Cost: Identifiable { let id = 0; let date = Date(); let amount = 1.0 }
@@ -44,6 +41,7 @@ enum Filter { case sessions, agents }
 @State var active = Filter.sessions
 func removeTag() {}
 func openTag() {}
+let labels = ["bug", "docs"]
 
 // == code-block
 let source = "let a = 1"
@@ -52,6 +50,7 @@ let longLine = "x"
 // == combobox
 struct Project: Identifiable { let id = 0; let name = "x" }
 let projects = [Project()]
+let labels = ["bug", "docs"]
 
 // == dialog
 @State var confirmsClear = false
@@ -68,13 +67,6 @@ func reload() {}
 
 // == faceted-background
 func DashboardContent() -> some View { Text("DashboardContent") }
-
-// == field-validation
-@State var email = ""
-let emailError: String? = nil
-
-// == floating-pills
-let levels: [CGFloat] = [0.1]
 
 // == form-layout
 @State var name = ""
@@ -96,24 +88,12 @@ func save() {}
 // == kbd
 func openPalette() {}
 
-// == list
-struct Record: Identifiable { let id = 1; let title = "x" }
-let records = [Record()]
-
 // == list-item
-struct Record { let title = "x" }
+struct Record: Identifiable { let id = 1; let title = "x" }
 let record = Record()
 func open(_ r: Record) {}
 func delete(_ r: Record) {}
-
-// == multi-select
-let labels = ["bug", "docs"]
-
-// == otp-input
-@State var code = ""
-
-// == panel
-func SessionSettings() -> some View { Text("SessionSettings") }
+let records = [Record()]
 
 // == progress-bar
 let done = 0.4
@@ -136,6 +116,9 @@ func runSearch(_ q: String) {}
 // == segmented-control
 enum TaskView: CaseIterable { case list, grid; var label: String { "x" } }
 
+// == sessions
+let levels: [CGFloat] = [0.1]
+
 // == sidebar
 struct Destination: Identifiable, Equatable { let id = 0; let title = "x"; let symbol = "house" }
 let destinations = [Destination()]
@@ -146,7 +129,10 @@ let destinations = [Destination()]
 @State var quality = 1.0
 
 // == stepper
-@State var step = 0
+func ModelPicker() -> some View { Text("ModelPicker") }
+func Summary() -> some View { Text("Summary") }
+@State var name = ""
+func createSession() {}
 
 // == switch
 @State var launchAtLogin = false
@@ -162,6 +148,9 @@ let limit = 10
 // == text-field
 @State var server = ""
 @State var key = ""
+@State var code = ""
+@State var email = ""
+let emailError: String? = nil
 
 // == toast
 func PageContent() -> some View { Text("PageContent") }
@@ -176,9 +165,3 @@ let askedAt: Int64 = 1
 let startedAt: Int64 = 2
 let failedAt: Int64 = 3
 func retry() {}
-
-// == wizard
-func ModelPicker() -> some View { Text("ModelPicker") }
-func Summary() -> some View { Text("Summary") }
-@State var name = ""
-func createSession() {}

@@ -8,12 +8,6 @@
 // == README
 declare module '@dizyx/nockerl-tokens/tokens.css';
 
-// == accordion
-interface Section { id: string; title: string; hint: string; icon: ReactNode; body: ReactNode }
-
-// == app-shell
-declare function Page(props: { of: string }): ReactNode;
-
 // == approval-content
 declare const open: boolean;
 declare const choices: { value: string; label: string }[];
@@ -54,6 +48,16 @@ declare function dismiss(): void;
 declare function confirmDelete(): void;
 declare function navigate(to: string): void;
 
+// == card
+declare module 'lucide-react';
+declare function SessionSettings(): ReactNode;
+declare function refresh(): void;
+declare function reset(): void;
+declare function save(): void;
+
+// == chat
+declare function TerminalIcon(): ReactNode;
+
 // == chat-input
 interface ComposerProps { onSend: (text: string) => void; onMic: () => void; onAttach: () => void }
 declare const pending: { src: string; alt: string }[];
@@ -87,18 +91,9 @@ declare const command: string;
 declare const input: string;
 declare const problem: string;
 
-// == conversation
-declare function TerminalIcon(): ReactNode;
-
 // == dev-status-bar
 declare function openBranches(): void;
 declare function openSearch(): void;
-
-// == dev-tab-bar
-declare const files: { path: string; name: string; unsaved: boolean }[];
-declare const openFile: string;
-declare function setOpenFile(path: string): void;
-declare function closeFile(path: string): void;
 
 // == dialog
 interface Props { open: boolean; name: string; onCancel: () => void; onDelete: () => void }
@@ -128,17 +123,6 @@ declare function reload(): void;
 // == file-explorer
 declare function load(): void;
 
-// == floating-pills
-declare function Chat(props: { of: string }): ReactNode;
-declare const cloudIcon: ReactNode;
-declare const tasksIcon: ReactNode;
-declare const filesIcon: ReactNode;
-declare function createSession(): void;
-declare function showActions(id: string): void;
-declare function openPm(): void;
-declare const isAtTheEnd: boolean;
-declare function toTheEnd(): void;
-
 // == form-layout
 declare function save(event: import('react').FormEvent): void;
 declare function cancel(): void;
@@ -150,6 +134,7 @@ declare function openMenu(): void;
 declare function createSession(): void;
 declare function send(): void;
 declare function stop(): void;
+declare function createNote(): void;
 
 // == job-row
 declare function openMessage(): void;
@@ -163,21 +148,14 @@ declare function PencilIcon(): ReactNode;
 declare function DownloadIcon(): ReactNode;
 declare function navigate(to: string): void;
 
-// == list
-interface Session { id: string; name: string; statusLine: string; status: 'success' | 'warning' | 'error' | 'info' | 'idle'; timeAgo: string }
-interface SessionListProps { groups: { label: string; sessions: Session[] }[]; activeId: string; onSelect: (id: string) => void }
-
 // == list-item
 interface Session { id: string; name: string; statusLine: string; status: 'success' | 'warning' | 'error' | 'info' | 'idle'; timeAgo: string }
 interface SessionListProps { sessions: Session[]; activeId: string; onSelect: (id: string) => void }
-
-// == long-press-pop
-declare function run(id: string): void;
+interface GroupedSessionsProps { groups: { label: string; sessions: Session[] }[]; activeId: string; onSelect: (id: string) => void }
 
 // == menu
 declare function run(id: string): void;
 declare function MoreIcon(): ReactNode;
-declare const entries: import('@dizyx/nockerl-react').MenuItem[];
 
 // == message
 declare const reply: string;
@@ -188,13 +166,6 @@ declare function retry(): void;
 declare function discard(): void;
 declare function RetryIcon(): ReactNode;
 declare function DiscardIcon(): ReactNode;
-
-// == panel
-declare module 'lucide-react';
-declare function SessionSettings(): ReactNode;
-declare function refresh(): void;
-declare function reset(): void;
-declare function save(): void;
 
 // == photos
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
@@ -224,6 +195,17 @@ declare function TaskBoard(): ReactNode;
 declare const theme: string;
 declare function setTheme(next: string): void;
 
+// == sessions
+declare function Chat(props: { of: string }): ReactNode;
+declare const cloudIcon: ReactNode;
+declare const tasksIcon: ReactNode;
+declare const filesIcon: ReactNode;
+declare function createSession(): void;
+declare function showActions(id: string): void;
+declare function openPm(): void;
+declare const isAtTheEnd: boolean;
+declare function toTheEnd(): void;
+
 // == skeleton
 interface Session { id: string }
 declare function SessionRow(props: { session: Session }): ReactNode;
@@ -235,6 +217,7 @@ declare function refresh(): void;
 declare function loadMore(): void;
 declare function stop(): void;
 declare const stopping: boolean;
+declare const whyNot: string | undefined;
 declare const task: string;
 declare const request: string;
 declare const endpoint: string;
@@ -243,6 +226,7 @@ declare const endpoint: string;
 declare function CompactIcon(): ReactNode;
 declare function EraserIcon(): ReactNode;
 declare const summary: string;
+declare const reason: string;
 
 // == table
 interface Session { id: string; name: string; state: string; cost: number }
@@ -254,6 +238,10 @@ declare function OverviewIcon(): ReactNode;
 declare function ActivityIcon(): ReactNode;
 declare function FilesIcon(): ReactNode;
 declare function SettingsIcon(): ReactNode;
+declare const files: { path: string; name: string; unsaved: boolean }[];
+declare const openFile: string;
+declare function setOpenFile(path: string): void;
+declare function closeFile(path: string): void;
 
 // == task-list
 declare function showMenu(id: string, x: number, y: number): void;
@@ -280,15 +268,6 @@ declare function TerminalIcon(): ReactNode;
 declare function ClockIcon(): ReactNode;
 declare function GlobeIcon(): ReactNode;
 
-// == toolbar
-declare function createNote(): void;
-
 // == tooltip
 declare function copyLink(): void;
 declare function favorite(): void;
-
-// == top-bar
-declare function openSearch(): void;
-declare function openInbox(): void;
-declare function openSettings(): void;
-declare function goBack(): void;

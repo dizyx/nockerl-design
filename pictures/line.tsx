@@ -23,15 +23,17 @@ const [nextFrame, later] = [requestAnimationFrame.bind(window), setTimeout.bind(
 async function drawn(): Promise<void> {
   for (let i = 0; i < 2; i++) await new Promise<void>((next) => nextFrame(() => later(() => next())));
 }
-async function show(lines: Omit<NockerlSystemLineProps, 'icon'>[]): Promise<void> {
+/** A line, and whether it has a button that copies. */
+type Line = Omit<NockerlSystemLineProps, 'icon' | 'onCopy'> & { copies?: boolean };
+async function show(lines: Line[]): Promise<void> {
   await fonts;
   shown++;
   flushSync(() =>
     root.render(
       <div key={shown}>
         <NockerlMessage from="agent">The first half of the list is done.</NockerlMessage>
-        {lines.map((line, i) => (
-          <NockerlSystemLine key={i} icon={icon} {...line} />
+        {lines.map(({ copies, ...line }, i) => (
+          <NockerlSystemLine key={i} icon={icon} {...line} {...(copies && { onCopy: () => {} })} />
         ))}
         <NockerlMessage from="user">Go on.</NockerlMessage>
       </div>,

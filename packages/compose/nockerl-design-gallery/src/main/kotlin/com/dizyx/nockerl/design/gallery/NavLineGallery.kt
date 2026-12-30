@@ -112,7 +112,7 @@ private fun Project(isWide: Boolean) =
             modifier =
                 Modifier
                     .padding(horizontal = 12.dp)
-                    .widthIn(max = NockerlSize.chatBubbleMax)
+                    .widthIn(max = NockerlSize.chatColumnMax)
                     .wrapContentHeight(Alignment.Bottom, unbounded = true)
                     .padding(bottom = 96.dp),
         ) { Messages() }

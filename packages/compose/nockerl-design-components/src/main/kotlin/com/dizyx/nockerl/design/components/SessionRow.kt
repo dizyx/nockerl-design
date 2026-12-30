@@ -1,5 +1,7 @@
 package com.dizyx.nockerl.design.components
 
+import kotlin.math.roundToInt
+
 /*
  * Where the sessions of a row are, when there are more than have room. Only numbers, in pixels from where the row begins,
  * and nothing of Android in them. The web can take them as they are.
@@ -11,6 +13,34 @@ internal data class RowPiece(
     val to: Int,
 ) {
     val wide: Int get() = to - from
+}
+
+/** Where everybody stands in a row, and how long all of it is. */
+internal data class RowOfPieces(
+    val places: List<RowPiece>,
+    val long: Int,
+)
+
+/**
+ * They stand one behind the other.
+ *
+ * @param wide how wide each one is.
+ * @param part how much of its room each one has. It is less than 1 while somebody comes or goes.
+ * @param gap so much is free between two of them.
+ */
+internal fun inARow(
+    wide: List<Int>,
+    part: List<Float>,
+    gap: Int,
+): RowOfPieces {
+    var next = 0f
+    val places =
+        wide.mapIndexed { i, its ->
+            val from = next
+            next += (its + gap) * part[i]
+            RowPiece(from.roundToInt(), maxOf(from, next - gap).roundToInt())
+        }
+    return RowOfPieces(places, maxOf(0f, next - gap).roundToInt())
 }
 
 /** The beginning or the end of a row, as one reads it. */

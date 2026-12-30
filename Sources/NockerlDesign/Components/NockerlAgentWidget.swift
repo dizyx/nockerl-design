@@ -6,6 +6,7 @@
 import SwiftUI
 
 /// The compact "an agent is working" card.
+@available(*, deprecated, message: "The card for subagents is on web and Android. Swift has none, and this one goes with 3.0.")
 public struct NockerlAgentWidget: View {
     private let name: String
     private let status: NockerlSpawnStatus

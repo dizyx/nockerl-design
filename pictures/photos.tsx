@@ -17,6 +17,7 @@ export interface Drawn {
   /** The app does not know its size. */
   isUnknown?: boolean;
   isGone?: boolean;
+  hasFailed?: boolean;
   src?: string;
 }
 /** The color of the photo at one place, from 0 on. In its middle it is white, and its left half is darker. */
@@ -32,18 +33,18 @@ Element.prototype.setPointerCapture = function (id) {
 let shown = 0;
 
 const photosOf = (all: Drawn[]): NockerlPhoto[] =>
-  all.map((one, i) => ({ id: `p${i}`, alt: `Photo ${i + 1}`, ...(one.isUnknown ? {} : { width: one.width, height: one.height }), isGone: one.isGone, content: <img src={one.src ?? draw(i, one)} alt="" /> }));
+  all.map((one, i) => ({ id: `p${i}`, alt: `Photo ${i + 1}`, ...(one.isUnknown ? {} : { width: one.width, height: one.height }), isGone: one.isGone, hasFailed: one.hasFailed, content: <img src={one.src ?? draw(i, one)} alt="" /> }));
 
 /** A photo that stands nowhere else on the page. */
 function Alone({ photos }: { photos: NockerlPhoto[] }) {
   const [at, setAt] = useState<string>();
   return (
-    <>
+    <div>
       <button type="button" onClick={() => setAt('p0')}>
         Show it
       </button>
       <NockerlPhotoViewer photos={photos} shown={at} onShow={setAt} onDismiss={() => setAt(undefined)} />
-    </>
+    </div>
   );
 }
 async function showAlone(photos: Drawn[]): Promise<void> {
@@ -65,7 +66,7 @@ function render(all: NockerlPhoto[], ownViewer: boolean): void {
   flushSync(() =>
     root.render(
       <div key={shown} style={{ minHeight: '150vh', paddingTop: 40 }}>
-        <NockerlMessage from="user" status="sent" media={<NockerlPhotos photos={all} onOpen={ownViewer ? (id) => void called.push(id) : undefined} />}>
+        <NockerlMessage from="user" status="sent" media={<NockerlPhotos photos={all} onOpen={ownViewer ? (id) => void called.push(id) : undefined} onRetry={(id) => void called.push(`again ${id}`)} />}>
           Look at them.
         </NockerlMessage>
         <button type="button">Behind it</button>

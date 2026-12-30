@@ -1,5 +1,5 @@
 ---
-title: Bottom sheet
+title: Sheet
 description: A panel that comes up from the lower edge, for a list of things to do or to set. The page behind it waits.
 ---
 
@@ -18,7 +18,8 @@ A tap beside the sheet closes it, and <kbd>Esc</kbd> as well. On Android, somebo
 top is only a sign, and nothing can be pulled there. With `showClose` it gets an X, for the rare one that needs it.
 </DocCallout>
 
-On a phone, it is as wide as the screen. In a wide window, it is at most 640 wide and stands in the middle.
+On a phone, it is as wide as the screen. In a wide window, it is at most 640 wide and stands in the middle. Elsewhere it is called a bottom
+sheet.
 
 ## Code
 
@@ -79,10 +80,10 @@ A sheet is only the frame. What is in it comes from other parts:
 | For what | What is in it |
 | --- | --- |
 | A new session, or changing one | A [field](/components/text-field/) for its name, a [select](/components/select/) for the model, and a few [switches](/components/switch/) |
-| Another session | A [list](/components/list-item/). The open one has a cyan edge and a check |
+| Another session | [Rows](/components/list-item/). The open one has a cyan edge and a check |
 | One of several things | A [radio group](/components/radio-group/) |
 | Fine settings | [Sliders](/components/slider/) and switches, below each other |
-| A question of an agent | The [approval](/components/approval-content/), with its buttons in the `footer` |
+| A question of an agent | The [question](/components/approval-content/), with its buttons in the `footer` |
 
 Whoever deletes something from a sheet gets a [dialog](/components/dialog/) before that.
 

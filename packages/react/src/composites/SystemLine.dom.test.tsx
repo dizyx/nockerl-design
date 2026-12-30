@@ -127,6 +127,39 @@ test('the box has the text as it was written, and below it whatever else belongs
   expect(host.querySelectorAll('.nk-cut__text').length).toBe(1);
 });
 
+test('how something is doing takes the place of the sign, and has the only color', () => {
+  const { host, render } = mount({});
+  const sign = (props: Partial<NockerlSystemLineProps>): (string | null | undefined)[] => {
+    render({ text: 'Job', icon: <i />, ...props });
+    const one = host.querySelector('.nk-sys__sign');
+    return [one?.firstElementChild?.tagName, one?.getAttribute('style') ?? null];
+  };
+  for (const more of [{}, { line: 'Run all tests', time: '3:05 PM' }]) {
+    expect(sign(more)).toEqual(['I', null]);
+    for (const status of ['done', 'stopped', 'waiting', 'denied'] as const) expect(sign({ ...more, status }), status).toEqual(['svg', null]);
+    expect(sign({ ...more, status: 'failed' })).toEqual(['svg', 'color: var(--color-status-error);']);
+    expect(sign({ ...more, status: 'needsAnswer' })).toEqual(['svg', 'color: var(--color-status-warning);']);
+    expect(sign({ ...more, status: 'running' })[1]).toBe('color: var(--color-accent-primary);');
+    // Of what nobody knows there is no sign of its own.
+    expect(sign({ ...more, status: 'unknown' })).toEqual(['I', null]);
+  }
+});
+
+test('the button that copies stands at the first text of the box, and says what it copies', () => {
+  let copied = 0;
+  const props = { onCopy: () => void copied++, line: 'Look at it' };
+  const { host, render } = mount({ ...props, fullText: 'Look at it, and go on' });
+  const buttons = (): HTMLButtonElement[] => [...host.querySelectorAll<HTMLButtonElement>('.nk-copies')];
+  expect(buttons().length).toBe(0);
+  render({ ...props, fullText: 'Look at it, and go on', expanded: true });
+  expect(buttons().map((one) => [one.getAttribute('aria-label'), one.parentElement!.textContent])).toEqual([['Copy: Check-in', 'Look at it, and go on']]);
+  act(() => buttons()[0]!.click());
+  expect(copied).toBe(1);
+  // Also beside a part of the app, when there is no text.
+  render({ ...props, expanded: true, children: <p>Forty points</p> });
+  expect(buttons().map((one) => one.parentElement!.textContent)).toEqual(['Forty points']);
+});
+
 test('a line with several lines shows the first, and the box has all of them', () => {
   const line = 'Look at it\nand go on';
   const { inside, leaves, render, row } = mount({ line, defaultExpanded: true });

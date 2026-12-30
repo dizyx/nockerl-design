@@ -4,12 +4,11 @@
 // rhythm. Lifecycle: RUNNING = info-cyan pulsing dot, SUCCESS / ERROR = warm
 // status; `animate: false` freezes the pulse.
 //
-// Both cards go with 3.0. NockerlSpawnStatus and its chip stay, because the agent widget
-// has them, too.
+// All of it goes with 3.0, together with the agent widget, which has the same status and the same chip.
 
 import SwiftUI
 
-/// How an agent is doing. The agent widget has it, and so do the two old spawn cards.
+/// How an agent is doing. The agent widget has it, and so do the two old spawn cards. It goes with 3.0, together with them.
 public enum NockerlSpawnStatus {
     /// The spawn is live: info-cyan, pulsing dot.
     case running

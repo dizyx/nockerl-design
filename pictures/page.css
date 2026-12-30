@@ -4,7 +4,7 @@ body { margin: 0; }
   font: 300 14px/20px var(--font-family-sans); }
 /* The ground of a chat, with its column in the middle. */
 #picture.chat { padding: 0 12px 16px; background: var(--color-chat-bg); }
-#picture.chat > * { max-width: calc(var(--size-chat-column-max) - 24px); margin: 0 auto; }
+#picture.chat > * { max-width: var(--size-chat-column-max); margin: 0 auto; }
 .column { display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }

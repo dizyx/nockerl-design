@@ -139,6 +139,25 @@ test('that something went wrong is read out once, and when somebody has stopped 
   expect(announced()).toEqual(['Write the tests: Timed out', 'Write the tests: Too many requests']);
 });
 
+test('why it could not be stopped is one red line, read out once, and gone as soon as somebody tries again', () => {
+  const stopError = 'Could not be stopped. The gateway did not answer.';
+  for (const small of [true, false]) {
+    const at = (more: Partial<NockerlSubagentCardProps>) => (small ? inGroup({ status: 'running', ...more }) : <NockerlSubagentCard title="Write the tests" status="running" {...more} />);
+    // What is there from the beginning is no news.
+    const { words, render } = mount(at({ stopError }));
+    expect([words('.nk-sub__red'), announced()]).toEqual([[stopError], []]);
+    render(at({ stopping: true, stopError }));
+    expect(words('.nk-sub__red')).toEqual([]);
+    render(at({ stopError }));
+    render(at({ stopError, time: '2m 6s' }));
+    expect([words('.nk-sub__red'), announced()]).toEqual([[stopError], [`Write the tests: ${stopError}`]]);
+    render(at({}));
+    expect(words('.nk-sub__red')).toEqual([]);
+    act(() => root!.unmount());
+    document.body.replaceChildren();
+  }
+});
+
 test('why it ended is red when something is broken, and gray when somebody has stopped it', () => {
   const { words, render } = mount(inGroup({ status: 'failed', error: 'No answer' }));
   expect([words('.nk-sub__red'), words('.nk-sub__gray')]).toEqual([['No answer'], []]);

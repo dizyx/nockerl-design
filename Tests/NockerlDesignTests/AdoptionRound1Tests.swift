@@ -197,6 +197,7 @@ extension AdoptionRound1Tests {
 // MARK: FailedTurn additive slots
 
 extension AdoptionRound1Tests {
+    @available(*, deprecated) // It goes with 3.0.
     func testFailedTurnAdditiveSlotsInstantiate() {
         // The pre-2714 shapes compile unchanged (EmptyView convenience).
         _ = NockerlFailedTurn()
