@@ -200,12 +200,13 @@ private class NoteLayout(
 
     /**
      * So much is folded up of a text that is so high. Before it exists, nobody knows where its lines are. Then this
-     * takes normal ones, and says it right as soon as it is there.
+     * takes as many as are shown, as high as the first text in it says, and it is right as soon as all of it is there.
      */
     private fun Density.restOf(whole: Int): Int {
         val end = lines.end
-        if (lines.whole == whole) return if (end == null) 0 else whole - end.at
-        return (whole - LINES * ceil(line.toPx()).toInt()).takeIf { it > button.roundToPx() } ?: 0
+        if (end == null && lines.whole == whole) return 0
+        val shown = end?.at ?: (LINES * ceil((lines.high ?: line).toPx()).toInt())
+        return (whole - shown).takeIf { it > button.roundToPx() } ?: 0
     }
 }
 

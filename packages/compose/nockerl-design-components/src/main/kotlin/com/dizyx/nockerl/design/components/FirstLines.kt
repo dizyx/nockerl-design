@@ -18,7 +18,9 @@ import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.VerticalAlignmentLine
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.isSpecified
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -35,9 +37,14 @@ import kotlin.math.roundToInt
 internal class FirstLines(
     private val most: Int,
 ) {
-    /** One text in it. Compose hands [place] on to whatever is around it, and there it says where the text stands. */
+    /**
+     * One text in it. Compose hands [place] on to whatever is around it, and there it says where the text stands.
+     *
+     * @param high how high one of its lines is.
+     */
     class Known(
         var lines: () -> Lines?,
+        var high: Dp,
     ) {
         private val top = HorizontalAlignmentLine { one, other -> minOf(one, other) }
         private val left = VerticalAlignmentLine { one, other -> minOf(one, other) }
@@ -85,6 +92,9 @@ internal class FirstLines(
     /** Where they end, when there is more than that. */
     var end by mutableStateOf<End?>(null)
         private set
+
+    /** How high a line of the first text in it is, also before anybody has [looked][look]. */
+    val high: Dp? get() = texts.firstOrNull()?.high?.takeIf { it.isSpecified }
 
     /** So high was [all of it][look] when somebody looked the last time. */
     var whole = 0
@@ -174,10 +184,16 @@ internal class FirstLines(
 internal val LocalFirstLines = compositionLocalOf<FirstLines?> { null }
 
 @Composable
-internal fun Modifier.saysItsFirstLines(lines: () -> Lines?): Modifier {
+internal fun Modifier.saysItsFirstLines(
+    high: Dp,
+    lines: () -> Lines?,
+): Modifier {
     val first = LocalFirstLines.current ?: return this
-    val text = remember { FirstLines.Known(lines) }
-    SideEffect { text.lines = lines }
+    val text = remember { FirstLines.Known(lines, high) }
+    SideEffect {
+        text.lines = lines
+        text.high = high
+    }
     DisposableEffect(first, text) {
         first.add(text)
         onDispose { first.forget(text) }

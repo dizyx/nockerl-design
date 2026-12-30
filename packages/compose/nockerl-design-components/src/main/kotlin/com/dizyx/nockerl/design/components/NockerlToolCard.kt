@@ -73,6 +73,9 @@ enum class NockerlToolStatus(
 
     internal val isWorthHearing: Boolean get() = this == FAILED || this == NEEDS_ANSWER
 
+    /** Its sign is enough where there is little room. */
+    internal val signSaysIt: Boolean get() = this == RUNNING || this == FAILED
+
     /** `null` for the one that has a ring, because it is going on, and for the one without any sign. */
     internal val sign: ImageVector?
         get() =
@@ -190,13 +193,13 @@ fun NockerlToolCard(
                     for ((place, label) in words.labels.withIndex()) CardLabel(label, place, noRoom)
                 },
                 second = { if (secondLine != null) SecondLine(words, secondLine, noRoom) },
-                end = {
-                    CardEnd(isOpen, canOpen) {
-                        if (status != NockerlToolStatus.UNKNOWN || word != null || time != null) {
-                            SignChip(status.tone(colors), status.sign, status == NockerlToolStatus.RUNNING, word, time)
-                        }
-                    }
-                },
+                end = { ToolEnd(status, word, time, isOpen, canOpen) },
+                endOfNarrow =
+                    if (time != null && statusText == null && status.signSaysIt) {
+                        { ToolEnd(status, word = null, time, isOpen, canOpen) }
+                    } else {
+                        null
+                    },
             )
         },
     ) {
@@ -220,6 +223,21 @@ fun NockerlToolCard(
 }
 
 private const val COMMAND = "Command"
+
+/** How the call is doing, and the arrow. */
+@Composable
+private fun ToolEnd(
+    status: NockerlToolStatus,
+    word: String?,
+    time: String?,
+    isOpen: Boolean,
+    canOpen: () -> Boolean,
+) = CardEnd(isOpen, canOpen) {
+    if (status != NockerlToolStatus.UNKNOWN || word != null || time != null) {
+        val tone = status.tone(LocalNockerlColors.current)
+        SignChip(tone, status.sign, status == NockerlToolStatus.RUNNING, word, time)
+    }
+}
 
 /** Words that have no room in the row. */
 @Composable
