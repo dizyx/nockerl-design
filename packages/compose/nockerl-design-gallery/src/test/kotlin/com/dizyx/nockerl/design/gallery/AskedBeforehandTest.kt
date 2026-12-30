@@ -65,6 +65,8 @@ import com.dizyx.nockerl.design.components.NockerlQuestion
 import com.dizyx.nockerl.design.components.NockerlRadioGroup
 import com.dizyx.nockerl.design.components.NockerlRadioOrientation
 import com.dizyx.nockerl.design.components.NockerlRadioVariant
+import com.dizyx.nockerl.design.components.NockerlRecordingHud
+import com.dizyx.nockerl.design.components.NockerlRecordingHudPhase.ERROR
 import com.dizyx.nockerl.design.components.NockerlSegmented
 import com.dizyx.nockerl.design.components.NockerlSlider
 import com.dizyx.nockerl.design.components.NockerlSpinner
@@ -149,6 +151,21 @@ class AskedBeforehandTest {
             "an open one with a long text" to {
                 NockerlSystemLine("Check-in", fullText = LINES, defaultExpanded = true)
             },
+            "one about a job" to { NockerlSystemLine("Job runs", status = RUNNING) },
+            "an open one that can be copied" to
+                {
+                    NockerlSystemLine(
+                        "Check-in",
+                        line = REASON,
+                        fullText = SCRIPT,
+                        defaultExpanded = true,
+                        onCopy = {},
+                    )
+                },
+            "a long text that can be copied" to
+                { NockerlSystemLine("Check-in", fullText = LINES, defaultExpanded = true, onCopy = {}) },
+            "something of the app that can be copied" to
+                { NockerlSystemLine("Check-in", defaultExpanded = true, onCopy = {}) { Text(SCRIPT) } },
             "the sessions of a project" to { Bar(GreenhouseSessions) },
             "a text" to { NockerlProseText(AnnotatedString(SCRIPT)) },
             "a heading" to { NockerlProseHeading(AnnotatedString(SCRIPT), level = 2) },
@@ -179,6 +196,7 @@ class AskedBeforehandTest {
             },
             "thinking" to { NockerlThinking(detail = "12 words", text = SCRIPT) },
             "thinking, open" to { NockerlThinking(detail = REASON, text = SCRIPT, defaultExpanded = true) },
+            "thinking that can be copied" to { NockerlThinking(text = SCRIPT, defaultExpanded = true, onCopy = {}) },
             "letters that nobody sees" to { NockerlCodeBlock(code = "a\u202Eb ".repeat(20), wrap = true) },
             "facts" to { NockerlKeyValue(FACTS) },
             "facts in a card" to { NockerlKeyValue(FACTS, size = COMPACT) },
@@ -245,6 +263,8 @@ class AskedBeforehandTest {
                     )
                 },
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
+            "an error of a recording" to
+                { NockerlRecordingHud(phase = ERROR, errorMessage = SCRIPT, animate = false, showCancel = true) },
             "a banner" to { NockerlBanner(SCRIPT, title = REASON, actionLabel = "Try again", onAction = {}) },
             "steps below each other" to {
                 NockerlStepper(List(2) { NockerlStep(REASON, SCRIPT) }, 1, orientation = VERTICAL)
@@ -354,6 +374,7 @@ class AskedBeforehandTest {
             trimmed = REASON,
             stepsFact = REASON,
             onStop = {},
+            stopError = REASON,
             latest = { NockerlSubagentStep(TOOL, name = "bash", line = SCRIPT) },
             steps = {},
             calls = {},

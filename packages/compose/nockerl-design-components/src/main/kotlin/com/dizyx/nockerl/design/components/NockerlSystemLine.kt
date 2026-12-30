@@ -3,12 +3,9 @@ package com.dizyx.nockerl.design.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -53,6 +50,9 @@ import com.dizyx.nockerl.design.tokens.Space
  * @param expanded whether it is open, when the app keeps track of it.
  * @param defaultExpanded whether it is open in the beginning.
  * @param onExpandedChange called when somebody opens or closes it.
+ * @param status how something is doing, like a job that runs in the background: a ring, a gray check, a red cross. Its
+ *   sign takes the place of the [icon], and only that has a color. So the words have to say it, too: "Job failed".
+ * @param onCopy shows a button at the top end in the box, and is called after a tap on it. Write to the clipboard there.
  * @param content anything else in the box, below the [fullText]. It only exists while the box is open. Without anything
  *   to show, pass `null`, so that there is no arrow.
  */
@@ -67,13 +67,16 @@ fun NockerlSystemLine(
     expanded: Boolean? = null,
     defaultExpanded: Boolean = false,
     onExpandedChange: ((Boolean) -> Unit)? = null,
+    status: NockerlToolStatus? = null,
+    onCopy: (() -> Unit)? = null,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val words = remember(text, line, time, fullText) { LineWords(text, line, time, fullText) }
+    val sign = LineSign(icon, status)
     if (words.isShort && content == null) {
-        WordsInTheMiddle(text, modifier, icon)
+        WordsInTheMiddle(text, modifier, sign)
     } else {
-        LineThatOpens(words, icon, expanded, defaultExpanded, onExpandedChange, modifier, content)
+        LineThatOpens(words, sign, expanded, defaultExpanded, onExpandedChange, onCopy, modifier, content)
     }
 }
 
@@ -82,12 +85,12 @@ fun NockerlSystemLine(
 private fun WordsInTheMiddle(
     text: String,
     modifier: Modifier,
-    icon: ImageVector?,
+    sign: LineSign,
 ) {
     Layout(
         modifier = modifier.padding(top = Space.space4),
         content = {
-            Words(text, icon)
+            Words(text, sign)
             Line()
             Line()
         },
@@ -112,26 +115,19 @@ private fun WordsInTheMiddle(
 @Composable
 private fun Words(
     text: String,
-    icon: ImageVector?,
+    sign: LineSign,
 ) {
     val color = LocalNockerlColors.current.onCanvasMuted
     val shown = remember(text) { AnnotatedString(text).asShown() }
     val words =
         buildAnnotatedString {
-            if (icon != null) appendInlineContent(SIGN)
+            if (sign.isThere) appendInlineContent(SIGN)
             append(shown)
         }
-    val sign =
+    val inFront =
         // 13 wide and high beside letters of 12, and 7 to the first word. It grows with them.
         InlineTextContent(Placeholder(width = (20 / 12f).em, height = (13 / 12f).em, PlaceholderVerticalAlign.Center)) {
-            if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxHeight().aspectRatio(1f),
-                    tint = color,
-                )
-            }
+            sign.Draw(13.dp.grownWith(SmallStyle.fontSize), color)
         }
     Text(
         text = words,
@@ -139,7 +135,7 @@ private fun Words(
         style = SmallStyle.copy(lineBreak = LineBreak.Heading),
         color = color,
         textAlign = TextAlign.Center,
-        inlineContent = labelsIn(shown, SmallStyle.fontSize) + (SIGN to sign),
+        inlineContent = labelsIn(shown, SmallStyle.fontSize) + (SIGN to inFront),
     )
 }
 
