@@ -24,6 +24,7 @@ import { NockerlKbd } from '../primitives/Kbd.js';
 import { NockerlStatusDot, type StatusKind } from '../primitives/StatusDot.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { IS_SOLID } from '../onTriangles.js';
 
 export interface NockerlDevStatusSegmentProps {
   /** The words. */
@@ -57,6 +58,7 @@ export interface NockerlDevStatusBarProps {
 // ride the segment baseline at their own (2635) compact size.
 export const NOCKERL_DEV_STATUS_BAR_STYLES = `
 .nk-dsb {
+  ${IS_SOLID}
   box-sizing: border-box;
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   min-height: var(--space-6); padding: 0 var(--space-2);

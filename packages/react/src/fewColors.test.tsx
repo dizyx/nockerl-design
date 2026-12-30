@@ -32,7 +32,7 @@ test.each([
 
 test('a label is gray, because nobody can press it, and only one that warns has a color', () => {
   const style = (tone: NockerlBadgeTone): string => /style="([^"]*)"/.exec(renderToStaticMarkup(<NockerlBadge label="Draft" variant="soft" tone={tone} />))![1]!;
-  const ground = 'background:color-mix(in srgb, var(--color-on-card-muted) 16%, transparent)';
+  const ground = 'background:color-mix(in srgb, var(--color-on-card-muted) 16%, var(--nk-badge-ground, transparent))';
   for (const tone of ['accent', 'info', 'success', 'neutral'] as const) expect(style(tone), tone).toContain(ground);
   // What stood out in cyan still does, with the ink of the card.
   expect([style('accent'), style('success')]).toEqual([style('info'), style('neutral')]);

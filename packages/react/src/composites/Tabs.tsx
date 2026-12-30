@@ -38,6 +38,7 @@ import { forwardRef, useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { softInk } from '../softInk.js';
 
@@ -135,7 +136,7 @@ export const NOCKERL_TABS_STYLES = `
 .nk-tb__tab[aria-selected="true"] .nk-tb__badge { background: var(--color-accent-primary-soft); color: ${softInk('var(--color-accent-primary)')}; }
 
 /* ── ENCLOSED variant: the sliding-underline row nested in a recessed well ──── */
-.nk-tb--enclosed .nk-tb__list { gap: var(--space-0-5); padding: var(--space-0-5) var(--space-0-5) var(--space-1);
+.nk-tb--enclosed .nk-tb__list { ${IS_SOLID} gap: var(--space-0-5); padding: var(--space-0-5) var(--space-0-5) var(--space-1);
   background: var(--color-canvas-alt); border: var(--space-px) solid var(--color-card-hairline);
   border-radius: var(--radius-control); display: inline-flex;
   box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent); }

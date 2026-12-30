@@ -33,6 +33,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import { useComesAndGoes } from '../comesAndGoes.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { IS_SOLID } from '../onTriangles.js';
 
 export type NockerlBannerIntent = 'info' | 'success' | 'warning' | 'danger' | 'notice' | 'neutral';
 
@@ -110,6 +111,7 @@ export const NOCKERL_BANNER_STYLES = `
 /* The banner is a SOLID lifted card. The intent color rides in on --bn-c; the disc
    carries it, the surface stays neutral (at most a whisper of tint in the border). */
 .nk-bn {
+  ${IS_SOLID}
   box-sizing: border-box;
   position: relative;
   display: flex;
@@ -143,6 +145,7 @@ export const NOCKERL_BANNER_STYLES = `
 .nk-bn__title { font-size: var(--font-size-14); font-weight: var(--font-weight-label);
   line-height: var(--font-line-height-20); color: var(--bn-c); }
 .nk-bn--success .nk-bn__title { color: var(--color-on-card); }
+.nk-bn--danger .nk-bn__title { color: var(--color-on-card-error); }
 .nk-bn__msg { color: var(--color-on-card); }
 /* when there's a title, the message steps down to the muted on-card tone. */
 .nk-bn--titled .nk-bn__msg { color: var(--color-on-card-muted); }
@@ -219,7 +222,7 @@ export function NockerlBanner({
     <div
       ref={root}
       role={INTENT_ROLE[intent]}
-      className={['nk-bn', title ? 'nk-bn--titled' : '', intent === 'success' ? 'nk-bn--success' : ''].filter(Boolean).join(' ')}
+      className={['nk-bn', title ? 'nk-bn--titled' : '', intent === 'success' || intent === 'danger' ? `nk-bn--${intent}` : ''].filter(Boolean).join(' ')}
       style={{ ['--bn-c' as string]: INTENT_COLOR[intent] }}
     >
       {icon && (

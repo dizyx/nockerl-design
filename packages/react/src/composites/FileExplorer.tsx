@@ -9,6 +9,7 @@ import { NockerlTree, type NockerlTreeNode } from './Tree.js';
 import { NockerlWell } from '../primitives/Well.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { IS_SOLID } from '../onTriangles.js';
 
 export interface NockerlFileExplorerProps {
   /** The words at the top. */
@@ -43,7 +44,7 @@ export interface NockerlFileExplorerProps {
 // scrolling tree body. The tree rows carry their own selection/hover recipes; the
 // shell adds only the frame. Depth stays quiet (a panel, not a lifted card).
 export const NOCKERL_FILE_EXPLORER_STYLES = `
-.nk-fx { box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+.nk-fx { ${IS_SOLID} box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
   border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-panel);
   background: var(--color-card-surface1);
   box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight); }

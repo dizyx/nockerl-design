@@ -25,6 +25,7 @@ import { NavFrameContext } from '../navFrame.js';
 import { hasRing } from '../navMovement.js';
 import { leadsToAll, NAV_HEAD } from '../navRoom.js';
 import { ONLY_SAID } from '../onlySaid.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { NockerlFacetedBackground } from '../primitives/FacetedBackground.js';
 
 const NOBODY: readonly NockerlNavStop[] = [];
@@ -68,7 +69,7 @@ export const NOCKERL_NAV_LINE_STYLES = `
 /* The x at the end of a row. It is only there when the line is beyond it. */
 .nk-nl__cross { position: absolute; inset-block-start: var(--space-0-5); inset-inline-start: calc(var(--nk-nl-row) - 46px); width: 44px; height: 44px; opacity: var(--nk-nl-crosses, 0); }
 /* The list with all projects. Nothing of it is seen beyond the line. */
-.nk-nl__all { position: absolute; inset: 0; visibility: hidden; }
+.nk-nl__all { ${IS_SOLID} position: absolute; inset: 0; visibility: hidden; }
 /* Somebody holds a sign. It has come up on a disc of its own, and nothing says any more what goes on there. */
 .nk-nl--held, .nk-nl--held .nk-nl-stop { cursor: grabbing; }
 .nk-nl__signs > [style*="--nk-nl-up"] .nk-ns { isolation: isolate; }

@@ -63,8 +63,9 @@ export const NOCKERL_MENU_STYLES = `
 .nk-mn-item[data-active="true"] .nk-mn-item__ico, .nk-mn-item:hover .nk-mn-item__ico { color: var(--color-accent-primary); }
 .nk-mn-item:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 .nk-mn-item:active { background: color-mix(in srgb, var(--color-accent-primary) 18%, transparent); }
-/* the destructive item: danger token (matches LongPressPop Delete), divider-separated above. */
-.nk-mn-item--danger, .nk-mn-item--danger .nk-mn-item__ico { color: var(--color-status-error); }
+/* the destructive item: red words and a red sign, divider-separated above. */
+.nk-mn-item--danger { color: var(--color-on-card-error); }
+.nk-mn-item--danger .nk-mn-item__ico { color: var(--color-status-error); }
 .nk-mn-item--danger:hover, .nk-mn-item--danger[data-active="true"] { background: color-mix(in srgb, var(--color-status-error) 14%, transparent); }
 .nk-mn-item--danger:hover .nk-mn-item__ico, .nk-mn-item--danger[data-active="true"] .nk-mn-item__ico { color: var(--color-status-error); }
 /* A mouse that does not count, because it lies still or is only on its way to the list beside an entry. */

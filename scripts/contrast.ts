@@ -21,6 +21,9 @@ export function resolve(css: string, theme: Theme): Rgba {
     const [r, g, b, a = 255] = value.slice(1).match(/../g)!.map((pair) => parseInt(pair, 16));
     return [r! / 255, g! / 255, b! / 255, a / 255];
   }
+  // A variable that a part sets only somewhere, for example on the triangles. Everywhere else, what stands behind the comma counts.
+  const own = /^var\(--nk-[\w-]+, (.+)\)$/.exec(value);
+  if (own) return resolve(own[1]!, theme);
   const token = /^var\(--([\w-]+)\)$/.exec(value);
   if (token) return resolve(tokens[token[1]!]![theme], theme);
   const mix = /^color-mix\(in srgb, (.+) ([\d.]+)%, (.+)\)$/.exec(value);
