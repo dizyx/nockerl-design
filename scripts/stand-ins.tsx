@@ -187,6 +187,15 @@ declare function Page(props: { id: string }): ReactNode;
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
 interface Picture { id: string; address: string; words: string; width: number; height: number }
 
+// == project-page
+declare const tasksIcon: ReactNode;
+declare const filesIcon: ReactNode;
+declare function createSession(): void;
+declare function Chat(props: { of: string; style: import('react').CSSProperties }): ReactNode;
+declare function Tasks(props: { onOpen?: (id: string) => void }): ReactNode;
+declare function Task(props: { id: string }): ReactNode;
+declare function Files(): ReactNode;
+
 // == prose
 declare const cleanHtml: string;
 

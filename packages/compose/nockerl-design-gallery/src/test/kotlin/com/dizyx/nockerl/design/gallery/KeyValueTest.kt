@@ -456,10 +456,10 @@ class KeyValueTest {
         }) {
             val buttons = onAllNodes(hasContentDescription("Copy ", substring = true))
             val (command, line, box, output) = buttons.fetchSemanticsNodes().map { it.place.center.x }
-            assertEquals("the ones in the list", box, line, 0f)
-            // The signs in a normal box are 2 larger, and stand 1 further in.
-            assertEquals("above it", command, line, 2f)
-            assertEquals("below it", output, line, 2f)
+            assertEquals("above it", command, line, 0f)
+            assertEquals("below it", output, line, 0f)
+            // A box without a name has it in its corner.
+            assertEquals("in the list", box, line, 2f)
         }
     }
 

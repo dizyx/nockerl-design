@@ -14,9 +14,11 @@ import { CODE_FRAME_STYLES, CodeFrame } from '../behaviors/CodeFrame.js';
 import { AFTER_SLASHES, breakable } from '../breakable.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { halves, linesOf, MOST_LINES, numbered, rowsOf, sections, wordsOf, type Band, type NockerlDiffLine, type Row } from '../diffRows.js';
+import { stemAndEnding } from '../fileName.js';
 import { glued } from '../glued.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlBadge } from '../primitives/Badge.js';
+import { NockerlCopyButton } from '../primitives/CopyButton.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { softInk } from '../softInk.js';
 import { useUnfolds } from '../unfolds.js';
@@ -27,7 +29,7 @@ import { wide } from '../wide.js';
 export type { NockerlDiffKind, NockerlDiffLine } from '../diffRows.js';
 
 export interface NockerlDiffProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** The file. Its folder is gray, and its name is not. */
+  /** The file. Its folder is gray, and its name is not. The sign behind it copies it. */
   path?: string | undefined;
   /** A small label in the head, in any spelling. */
   language?: string | undefined;
@@ -76,9 +78,14 @@ const DIFF_STYLES = `
 /* On the bar, the plain gray would be hard to read in the dark theme. */
 .nk-diff__folder { color: color-mix(in srgb, var(--color-on-card) 25%, var(--color-on-card-muted)); }
 .nk-diff__file { color: var(--color-on-card); }
+/* The sign that copies the path is held to its last letters, so it never stands alone in a line. It makes no line higher, and a finger hits more than the sign. */
+.nk-diff__last { white-space: nowrap; }
+.nk-diff__path { position: relative; display: inline-block; width: calc(var(--space-5) + var(--space-0-5)); height: .7em; }
+.nk-ico.nk-diff__copy { position: absolute; inset: 0 auto 0 0; margin-block: auto; }
+.nk-ico.nk-diff__copy:not(.is-copied) { color: color-mix(in srgb, var(--color-on-card) 25%, var(--color-on-card-muted)); }
 .nk-diff__counts { display: flex; gap: var(--space-2); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
-.nk-diff__new { color: ${lineInk(SUCCESS)}; }
-.nk-diff__old { color: ${lineInk(ERROR)}; }
+.nk-diff__new { color: ${softInk(SUCCESS)}; }
+.nk-diff__old { color: ${softInk(ERROR)}; }
 .nk-diff__said { ${ONLY_SAID} }
 
 /* A row has its wash over the whole width. Its number and its sign stay where they are when the code scrolls below them.
@@ -206,6 +213,12 @@ const Part = memo(function Part({ items, numbers, digits, wrap, long }: PartProp
   );
 });
 
+/** The last letters of a name, which have to stay beside what comes behind them: its ending, or only one when that is long or missing. */
+function lastOf(name: string): string {
+  const [stem, ending] = stemAndEnding(name);
+  return ending && ending.length <= 8 ? ending : [...(ending || stem)].at(-1)!;
+}
+
 // Lucide: chevrons-down-up.
 const UNFOLD = <NockerlIcon path="m7 4 5 5 5-5M7 20l5-5 5 5" />;
 const count = (number: number, word: string): string => `${number.toLocaleString('en')} ${word}${number === 1 ? '' : 's'}`;
@@ -328,11 +341,22 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
   const columns = useMemo(() => (long ? rows.reduce((most, row) => Math.max(most, row.text.length), 0) : 0), [long, rows]);
 
   const [folder, file] = path === undefined ? [] : [path.slice(0, path.search(/[^/\\]*$/)), path.slice(path.search(/[^/\\]*$/))];
+  const end = file ? lastOf(file) : '';
   const name = path !== undefined && (
     <>
       <span className="nk-diff__folder">{breakable(folder!, AFTER_SLASHES)}</span>
       <wbr />
-      <span className="nk-diff__file">{unseen(file!)}</span>
+      <span className="nk-diff__file">
+        {unseen(file!.slice(0, file!.length - end.length))}
+        <span className="nk-diff__last">
+          {unseen(end)}
+          {path && (
+            <span className="nk-diff__path">
+              <NockerlCopyButton className="nk-diff__copy" size={size === 'slim' ? 24 : 28} iconSize={size === 'slim' ? 14 : 16} label="Copy the path" onCopy={() => navigator.clipboard.writeText(path)} />
+            </span>
+          )}
+        </span>
+      </span>
     </>
   );
   const changes = compared && (

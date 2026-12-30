@@ -24,3 +24,10 @@ export function cutOff(box: Element, { dots = 0, until }: { dots?: number | unde
   const end = box.getBoundingClientRect().right - parseFloat(paddingRight) - parseFloat(borderRightWidth);
   return range.getBoundingClientRect().right > end - dots + 0.005;
 }
+
+/**
+ * Whether the first words of a box are cut off themselves, and not only what stands behind them. The three dots take the place of the last letters, so they
+ * need room as well. And they have the color of their box, so that one takes the color of the words that they cut.
+ */
+export const cutsTheFirst = (box: Element, first: Element | null): boolean =>
+  first !== null && cutOff(box) && (!first.nextSibling || cutOff(box, { dots: parseFloat(getComputedStyle(box).fontSize), until: first.nextSibling }));

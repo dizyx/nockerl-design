@@ -57,7 +57,7 @@ internal class FactLook(
     /** The copy sign, and how large its button looks. */
     val sign: Dp,
     val button: Dp,
-    /** Free behind the copy sign. In a card it stands in one line with the ones of the code boxes around it. */
+    /** Free behind the copy sign. In a card it stands in one line with the ones of the code boxes above and below. */
     val end: Dp,
     /** So much lower a label begins than the value beside it. Then the letters of both stand on one line. */
     val besideWords: Dp,
@@ -111,7 +111,8 @@ internal fun rememberFactLook(
                 line = letter(words).size.height.toDp(),
                 sign = sign,
                 button = button,
-                end = if (isCompact) BEHIND_COPY + (button - sign) / 2 else Space.space4,
+                // In the bar of a code box, a sign of 16 stands 12 in front of the edge. This one has the same middle.
+                end = if (isCompact) EDGE + Space.space3 + (16.dp * grown - sign) / 2 else Space.space4,
                 besideWords = feet(words) - feet(label),
                 besideCode = feet(code) - feet(label),
                 // In a slim box without a name, the code begins 8 below the edge.

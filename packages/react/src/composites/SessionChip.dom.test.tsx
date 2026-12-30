@@ -4,6 +4,7 @@ import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NockerlContextChip, NockerlSessionChip, contextLineColor, type NockerlSessionChipProps } from './SessionChip.js';
 import { NockerlSessionChipsBar } from './SessionChipsBar.js';
+import { NavFrameContext } from '../navFrame.js';
 import type { NockerlSession } from '../sessions.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
@@ -117,6 +118,33 @@ test('from a list, it has the name of the project, every session, the plus, the 
 test('what does nothing is no button', async () => {
   const bar = await draw(<NockerlSessionChipsBar sessions={SESSIONS} open="main" title="Greenhouse" />);
   expect([labels(bar).length, bar.querySelector('.nk-edge--upper')!.textContent, bar.querySelector('.nk-edge--lower')!.textContent]).toEqual([2, 'Greenhouse', 'Large 2.1 · Personal 2']);
+});
+
+test('beside a line, the name of the project brings all names, and is gone while they stand beside the page', async () => {
+  const heard: string[] = [];
+  const beside = (hasNames: boolean, onTitle?: () => void): React.ReactElement => (
+    <NavFrameContext value={{ width: 1280, isAcross: false, hasNames, toggleNames: () => void heard.push('names') }}>
+      <NockerlSessionChipsBar sessions={SESSIONS} open="main" title="Greenhouse" onTitle={onTitle} />
+    </NavFrameContext>
+  );
+  const upper = (bar: HTMLElement): HTMLElement => bar.querySelector<HTMLElement>('.nk-edge--upper')!;
+  const isAway = (bar: HTMLElement): boolean => upper(bar).classList.contains('nk-edge--away');
+  const bar = await draw(beside(false));
+  expect([labels(bar)[0], isAway(bar)]).toEqual(['Greenhouse', false]);
+  await act(() => upper(bar).querySelector('button')!.click());
+  // What the app says goes first.
+  await act(() => root!.render(beside(false, () => void heard.push('app'))));
+  await act(() => upper(bar).querySelector('button')!.click());
+  await act(() => root!.render(beside(true)));
+  expect([heard, isAway(bar)]).toEqual([['names', 'app'], true]);
+});
+
+test('the tools go together with the thin line in front of them, and nobody can click on one that goes', async () => {
+  const seen = (bar: HTMLElement): number[] => ['.nk-scb__rule', '.nk-scb__tool', '.nk-scb__tool:not([inert])'].map((what) => bar.querySelectorAll(what).length);
+  const bar = await draw(<NockerlSessionChipsBar sessions={SESSIONS} open="main" tools={TOOLS} />);
+  expect(seen(bar)).toEqual([1, 2, 2]);
+  await act(() => root!.render(<NockerlSessionChipsBar sessions={SESSIONS} open="main" />));
+  expect(seen(bar)[2]).toBe(0);
 });
 
 test('the budget says how much is left only when that is little, and when it begins anew', async () => {

@@ -2,13 +2,28 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.12.0
+
+The page of a project has a part of its own on the web.
+
+### React
+
+- **New, and an early version: `NockerlProjectPage`,** the page of one project: its chat, all of its sessions in a pill above that, and a pane beside it with its tasks and its files. In a smaller window those stand at the end of the pill, and a click there brings the same thing from below. On a phone the pill makes room while somebody reads on. What one can do with it will still change.
+- **New, and an early version: `NockerlPane`,** the card of that pane, for a page of another kind. A word at its top leads to each of its pages, and the open one is large. When something in it is open, the way `back` stands there in place of them.
+- **Beside a `NockerlNavLine`, the `title` of a `NockerlSessionChipsBar` brings all names,** also without an `onTitle`. While those stand beside the page, it is gone. And tools that come or go move, as a session does.
+- **A `NockerlBottomSheet` can have a head of the app,** with `head` in place of its title. With `detent="most"` it gets 80 percent of the window.
+- **The three dots of a cut line have the color of the words that they cut:** gray behind a command and white behind an address in the row of a `NockerlToolCard`. In a step of a subagent it is the one of its name when that has no room.
+- **The path above a change can be copied,** with a small sign right behind it in a `NockerlDiff`.
+- **What has no room in the second line of a `NockerlToolCard` can be copied** where all of it stands in the open card. A link gives its whole address, or the `copyText` of the second line, which is new.
+- **In an open card, all signs that copy stand in one column.** The one beside a field of a compact `NockerlKeyValue` stood 13 pixels too far right.
+
 ## 2.11.1
 
 ### Android
 
 - **"Show all" leaves what somebody has read where it is,** and the rest comes in below it, as on the web. In a list that grows from below, like a chat, it came in above, and the lines were gone. That goes for a `NockerlCodeBlock`, a `NockerlDiff`, the results in a `NockerlToolCard`, a long value and a message from somewhere else. "Show less" still stays below the finger.
 - **A finger gets the copy sign that is nearest to it.** In a compact `NockerlKeyValue` the lines are close to each other, and a tap on the lower half of a sign copied the line below. A link right above "Show less" is easier to hit, too, and so are the words below a message when they need two rows.
-- **The copy signs of a compact `NockerlKeyValue` stand in one line with the ones of the code boxes** above and below it, as in a tool card that is open. They were 12dp further right.
+- **The copy signs of a compact `NockerlKeyValue` stand in one line with the ones of the code boxes** above and below it, as in a tool card that is open. They were 14dp further right.
 
 ## 2.11.0
 
