@@ -44,7 +44,8 @@ import com.dizyx.nockerl.design.tokens.NockerlSurface
  * @param message the toast body (required: it IS the accessible text).
  * @param modifier outer modifier.
  * @param intent the alert intent (defaults to [NockerlAlertIntent.INFO]).
- * @param title optional short title, intent-colored at the 500 cap.
+ * @param title optional short title at the 500 cap, in the color of the intent.
+ *   What went well has none, so its title is like any other heading.
  * @param showIcon render the leading status disc (default true).
  * @param actionLabel optional inline action (ghost button; the host dismisses
  *   after invoking).
@@ -98,7 +99,7 @@ fun NockerlToast(
                         text = title,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = NockerlLabelWeight,
-                        color = hue,
+                        color = intent.titleInk(colors),
                     )
                 }
                 Text(

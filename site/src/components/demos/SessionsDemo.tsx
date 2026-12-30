@@ -64,7 +64,7 @@ export default function SessionsDemo() {
   const [isAtTheEnd, setAtTheEnd] = useState(false);
   const [unread, setUnread] = useState(3);
 
-  const toTheEnd = (behavior?: ScrollBehavior): void => feed.current!.scrollTo({ top: feed.current!.scrollHeight, behavior });
+  const toTheEnd = (behavior: ScrollBehavior = 'auto'): void => feed.current!.scrollTo({ top: feed.current!.scrollHeight, behavior });
   const onScroll = ({ currentTarget: box }: UIEvent): void => {
     const isThere = box.scrollHeight - box.scrollTop - box.clientHeight < 24;
     setAtTheEnd(isThere);

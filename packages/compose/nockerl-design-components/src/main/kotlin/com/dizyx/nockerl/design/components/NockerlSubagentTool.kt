@@ -79,8 +79,6 @@ private fun ToolRow(
     val mono = MaterialTheme.typography.bodySmall.nockerlMono()
     val text = remember(name) { AnnotatedString(name).asShown() }
     val said = listOf(text.said(), note ?: status.label).joinToString()
-    // The cyan of the tools is too pale for a small sign on a light card.
-    val sign = if (colors.isDark) colors.family.shellFs else colors.accentPrimary
     Row(
         modifier =
             Modifier
@@ -90,7 +88,7 @@ private fun ToolRow(
         horizontalArrangement = Arrangement.spacedBy(Space.space2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, Modifier.size(14.dp.grownWith(12.sp)), tint = sign)
+        Icon(icon, contentDescription = null, Modifier.size(14.dp.grownWith(12.sp)), tint = colors.onCardMuted)
         Text(
             text = text,
             modifier = Modifier.weight(1f),

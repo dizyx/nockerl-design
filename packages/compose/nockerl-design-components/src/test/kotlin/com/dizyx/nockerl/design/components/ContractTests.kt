@@ -156,6 +156,10 @@ class ContractTests {
             val quiet = NockerlToolStatus.entries.filter { it.tone(colors) == colors.onCardMuted }
             assertEquals(NockerlToolStatus.entries - loud, quiet)
             assertEquals(colors.onCardMuted, NockerlSubagentStatus.DONE.tone(colors))
+            assertEquals(colors.onCardMuted, NockerlAlertIntent.SUCCESS.color(colors))
+            assertEquals(colors.onCard, NockerlAlertIntent.SUCCESS.titleInk(colors))
+            // What is online runs. Gray would look like "offline".
+            assertEquals(colors.dotStreaming, NockerlStatusDotStatus.SUCCESS.color(colors))
         }
     }
 

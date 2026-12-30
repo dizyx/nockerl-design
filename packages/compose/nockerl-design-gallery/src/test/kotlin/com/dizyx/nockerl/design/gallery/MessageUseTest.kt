@@ -86,7 +86,7 @@ class MessageUseTest {
 
     @Test
     fun `only a change to something that needs attention is read out`() {
-        val heard = setOf("UNSURE", "NOT_SENT", "STOPPED", "FAILED")
+        val heard = setOf("UNSURE", "NOT_SENT", "NEEDS_ANSWER", "STOPPED", "FAILED")
         for (state in NockerlMessageStatus.entries) {
             val spoken = if (state.name in heard) LiveRegionMode.Polite else null
             status = state

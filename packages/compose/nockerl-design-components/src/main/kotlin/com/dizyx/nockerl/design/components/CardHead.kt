@@ -144,23 +144,16 @@ private class HeadLayout(
     }
 }
 
-/**
- * The round sign at the start of the row. It is gray, so that the only color in the row says how something is doing.
- *
- * @param color what an agent thinks has one. The sign on it is dark.
- */
+/** The round sign at the start of the row. It is gray, so that the only color in the row says how something is doing. */
 @Composable
-internal fun CardTile(
-    icon: ImageVector,
-    color: Color? = null,
-) {
+internal fun CardTile(icon: ImageVector) {
     val colors = LocalNockerlColors.current
     Box(
         modifier =
             Modifier
                 .size(24.dp.grownWith(LETTERS))
                 .nockerlHardShadow(elevation = NockerlElevation.Level1, shape = CircleShape)
-                .background(color ?: colors.cardSurface3, CircleShape)
+                .background(colors.cardSurface3, CircleShape)
                 .nockerlLitSurface(shape = CircleShape, highlight = Color.White.copy(alpha = 0.28f)),
         contentAlignment = Alignment.Center,
     ) {
@@ -168,7 +161,7 @@ internal fun CardTile(
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(14.dp.grownWith(LETTERS)),
-            tint = if (color == null) colors.onCard else SignOnTile,
+            tint = colors.onCard,
         )
     }
 }

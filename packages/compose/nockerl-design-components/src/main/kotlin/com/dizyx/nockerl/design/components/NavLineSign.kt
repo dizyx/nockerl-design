@@ -243,8 +243,7 @@ private fun BoxScope.Mark(
     val there = Modifier.graphicsLayer { alpha = seen() }
     val at = Modifier.align(Alignment.Center).offset(if (isAtStart) -MARK_AWAY else MARK_AWAY, -MARK_AWAY).then(there)
     when {
-        stop.mark == NockerlNavMark.ASKS -> Icon(HandSign, null, at.size(15.dp), tint = colors.statusWarning)
-        stop.mark == NockerlNavMark.FAILED -> Icon(AlertSign, null, at.size(14.dp), tint = colors.statusError)
+        stop.mark != null -> NavWhyThere(stop.mark, at.size(15.dp))
         stop.count > 0 && !isOpen ->
             Text(
                 text = nockerlBadgeCountText(stop.count),

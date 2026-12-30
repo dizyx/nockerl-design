@@ -42,7 +42,8 @@ import com.dizyx.nockerl.design.tokens.NockerlSurface
  * @param message the banner body (required: it IS the accessible text).
  * @param modifier outer modifier (banners typically `fillMaxWidth()`).
  * @param intent the alert intent (defaults to [NockerlAlertIntent.INFO]).
- * @param title optional short title, intent-colored at the 500 cap.
+ * @param title optional short title at the 500 cap, in the color of the intent.
+ *   What went well has none, so its title is like any other heading.
  * @param showIcon render the leading status disc (default true).
  * @param actionLabel optional inline action label (renders a ghost button).
  * @param onAction invoked when the action is tapped.
@@ -101,7 +102,7 @@ fun NockerlBanner(
                             text = title,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = NockerlLabelWeight,
-                            color = hue,
+                            color = intent.titleInk(colors),
                         )
                     }
                     Text(

@@ -17,16 +17,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlDarkColors
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
@@ -55,19 +52,6 @@ internal val MinTouchTarget: Dp = 40.dp
 /** The words on a control, like the ones of a button: Outfit at 300, as in `labelLarge`. */
 internal val NockerlControlTextStyle: TextStyle
     @Composable get() = MaterialTheme.typography.labelLarge
-
-/**
- * The ink for a small sign on a card. In the dark theme it is the pure [tone]. On a light card that would be too pale,
- * so it has only this [part] of it there, and the rest is `onCard`.
- */
-internal fun signInk(
-    tone: Color,
-    part: Float,
-    colors: NockerlColors,
-): Color = if (colors.isDark) tone else tone.copy(alpha = part).compositeOver(colors.onCard)
-
-/** Whether these are the colors of the dark theme. */
-internal val NockerlColors.isDark: Boolean get() = onCard.luminance() > 0.5f
 
 /**
  * Every line is as high as the style says, as on the web. Otherwise Compose takes a little away from

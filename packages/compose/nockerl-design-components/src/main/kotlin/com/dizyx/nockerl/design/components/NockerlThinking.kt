@@ -5,7 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -13,14 +12,13 @@ import androidx.compose.ui.text.withStyle
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /**
- * **What an agent thinks before it answers:** a quiet purple card in a reply. The answer comes first, so the card is
- * closed, and whoever wants to know why can open it.
+ * **What an agent thinks before it answers:** a quiet card in a reply. The answer comes first, so the card is closed, and
+ * whoever wants to know why can open it.
  *
  * The [text] may still be growing. An open card grows with it, and a closed one stays closed. Without a text there is
  * nothing to open, and no arrow.
  *
- * Only thinking is purple. So nobody takes it for a subagent, which is orange, or for something that waits for an
- * answer, which is amber.
+ * It is as gray as the card of a tool. A brain and the title say what it is, so nobody takes it for the answer.
  *
  * In a [NockerlMessage] it is as wide as the message, and alone `NockerlSize.chatToolCardMax` at most.
  *
@@ -101,11 +99,7 @@ private fun ThinkingCard(
 ) {
     val colors = LocalNockerlColors.current
     CardFrame(
-        look =
-            CardLook(
-                ground = colors.thinking.copy(alpha = WASH).compositeOver(colors.cardAlt),
-                edge = colors.thinking.copy(alpha = EDGE_WASH).compositeOver(colors.cardHairline),
-            ),
+        look = CardLook(ground = colors.cardAlt, edge = colors.cardHairline),
         canOpen = { !text.isNullOrBlank() },
         expanded = expanded,
         defaultExpanded = defaultExpanded,
@@ -115,7 +109,7 @@ private fun ThinkingCard(
             val said = listOfNotNull(label, detail).joinToString()
             CardHead(
                 behind = { CardButton(said, isNews = false, isOpen, canOpen = hasArrow, onToggle) },
-                tile = { CardTile(BrainSign, colors.thinking) },
+                tile = { CardTile(BrainSign) },
                 title = { Title(label, detail) },
                 second = {},
                 end = { CardEnd(isOpen, canOpen = { hasArrow }) {} },
@@ -160,6 +154,3 @@ private fun Title(
         style = type.bodyMedium.withFullLines(),
     )
 }
-
-private const val WASH = 0.08f
-private const val EDGE_WASH = 0.22f
