@@ -4,9 +4,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.11.0
 
-A chat can show a message that came neither from the user nor from the agent: from another chat, or from a script. In the browser, the name of a file in a reply opens the file. What to look at in an app that updates:
+Released 2026-12-30. A chat can show a message that came neither from the user nor from the agent: from another chat, or from a script. The web has an inbox, a window that opens a file right out of its name, and an early version of the line with all projects that Android has. What to look at in an app that updates:
 
 - **Android:** `NockerlMessageFrom` has a third value, `OTHER`. An app with a `when` over it that has no `else` needs a case for that. And `NockerlColors` has three more colors, for an app that makes one of its own.
+- **Android:** a soft `NockerlBadge` is gray, unless it warns. One that has to catch the eye takes a `color` of its own.
 
 ### Every platform
 
@@ -35,6 +36,14 @@ A chat can show a message that came neither from the user nor from the agent: fr
 - **New: a button that copies,** with `onCopy` on a `NockerlThinking` and on a `NockerlSystemLine`. It stands at the top end in what has opened, where a `NockerlCodeBlock` has it. The first two lines go around it, and in a text that is cut off, all of them stop in front of it.
 - **New: why a subagent could not be stopped.** The `stopError` of a `NockerlSubagentCard` unfolds below its title as one red line, it is read out, and "Stop" is there for another try.
 - **A long error in a `NockerlRecordingHud` breaks,** as on the web. It was cut off after one line. "Cancel" keeps its room beside it.
+
+## 2.10.1
+
+Released 2026-12-30. One repair for Android. No app has to change anything for it. The web and Swift are the same as in 2.10.0.
+
+### Android
+
+- **A card that opens at the end of a chat stays where it is.** When a short message had a card with a lot inside, a tap on it could take the whole message out of the screen, and older ones came into view. It happened in a list that is built from its end and has a `contentPadding` there, like a chat that goes on behind the message box. The same goes for a `NockerlSystemLine` and for everything else that opens below a row.
 
 ## 2.10.0
 

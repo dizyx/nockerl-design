@@ -94,9 +94,9 @@ const CLICKS = {
 function Window({ shows, height = 800, children }: { shows?: keyof typeof CLICKS; height?: number; children: ReactNode }) {
   const own = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    // The line comes as soon as it knows how much room it has. The keyboard goes along with a click, but nobody has touched one here.
+    // The line comes as soon as it knows how much room it has.
     const next = ([what, ...others]: readonly string[]): void => {
-      if (!what) return void setTimeout(() => (document.activeElement as HTMLElement).blur());
+      if (!what) return;
       requestAnimationFrame(() => {
         own.current?.querySelector<HTMLElement>(what)?.click();
         next(others);
@@ -104,8 +104,9 @@ function Window({ shows, height = 800, children }: { shows?: keyof typeof CLICKS
     };
     if (shows) next(CLICKS[shows]);
   }, [shows]);
+  // The keyboard goes along with a click, but nobody has touched one here. A ring that is there for a single picture leaves a few pixels in another gray.
   return (
-    <div ref={own} style={{ height, margin: -16 }}>
+    <div ref={own} style={{ height, margin: -16 }} onFocusCapture={({ target }) => target.blur()}>
       {children}
     </div>
   );
