@@ -1,6 +1,6 @@
 ---
 title: Prose
-description: The look of text that comes from a parser, such as Markdown. Headings, lists, code, tables and quotes, for a chat or for a page.
+description: The look of text that comes from a parser, such as Markdown. Headings, lists, code, tables and quotes, for a chat, for a page and for a file to read.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -57,7 +57,7 @@ const components: Components = {
   },
 };
 
-// `compact` is for a chat. A page needs no density.
+// `compact` is for a chat, and `page` for a whole file to read.
 export function Reply({ text }: { text: string }) {
   return (
     <NockerlProse density="compact">
@@ -277,26 +277,29 @@ There is no markdown view on Swift yet.
 </Fragment>
 </DocTabs>
 
-## Two densities
+## Three densities
 
-| | `compact`, in a chat | `comfortable`, on a page |
-| --- | --- | --- |
-| Text | 14/20 | 16/26 |
-| `h1` | 24/32, weight 200 | 24/32 |
-| `h2` | 20/28, weight 200 | 20/28 |
-| `h3` | 16/24, weight 300 | 18/26 |
-| `h4` | 14/20, gray | 16/24 |
-| `h5`, `h6` | 12/16, gray | 14/20, gray |
-| Between two blocks | 12 | 16 |
-| Above and below `h1` and `h2` | 28 and 8 | 24 and 8 |
-| Above and below the other headings | 18 and 8 | 24 and 8 |
-| Between two points of a list | 4 | 8 |
-| In a table | 12/20, cells 8 by 12 | 14/24, cells 8 by 12 |
+| | `compact`, in a chat | `comfortable`, among other things | `page`, to read |
+| --- | --- | --- | --- |
+| Text | 14/20 | 16/26 | 18/28 |
+| `h1` | 24/32, weight 200 | 24/32 | 36/44, weight 200 |
+| `h2` | 20/28, weight 200 | 20/28 | 28/36, weight 200 |
+| `h3` | 16/24, weight 300 | 18/26 | 20/28, weight 300 |
+| `h4` | 14/20, gray | 16/24 | 18/28, weight 400 |
+| `h5`, `h6` | 12/16, gray | 14/20, gray | 16/24, gray, weight 400 |
+| Between two blocks | 12 | 16 | 20 |
+| Above `h1` and `h2` | 28 | 24 | 40 |
+| Below `h1`, and below `h2` | 8 | 8 | 16, and 12 |
+| Above and below the other headings | 18 and 8 | 24 and 8 | 28 and 8 |
+| Between two points of a list | 4 | 8 | 8 |
+| In a table | 12/20 | 14/24 | 16/28, and on a phone 14/24 |
 
 The first number is the size of the letters, the second one the height of a line. Text has the weight 300, strong words 500,
-and so has every heading for which the table says nothing else.
+and so has every heading for which the table says nothing else. A cell of a table has 8 above and below its words, and 12 beside them.
 
-- **In a chat, the size says what is a chapter,** and not the weight. So the larger a heading is, the thinner it is.
+- **`page` is for a text that somebody sits down to read,** such as a Markdown file that an agent has written. It reads best when it
+  is not wider than 720. That is up to the place where it stands.
+- **In a chat and on a page to read, the size says what is a chapter,** and not the weight. So the larger a heading is, the thinner it is.
 - **A heading has one weight,** also when a parser finds strong words or a link in it. Many models put stars around a whole
   heading, and then it would be the thickest thing in the text.
 - **In a card, the headings are as large as the words,** and 500, because there is no room for large ones.
@@ -312,6 +315,6 @@ and so has every heading for which the table says nothing else.
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** ships `NockerlProse` and `NockerlProseTable`. HTML has lists, tasks and quotes by itself.
 - **Kotlin:** Compose has no style sheets. So there are values instead of a frame, and a part of its own for each point,
-  task and quote, and for a text with code in it.
+  task and quote, and for a text with code in it. It has the first two densities.
 - **Swift:** has none. Simple Markdown works with SwiftUI alone.
 </DocCallout>

@@ -1,0 +1,90 @@
+# Which words of a reply can be the name of a file. The web and Android read the same table.
+#
+# In front of the arrow stands what a reply has between two backticks. Behind it stand the path, the line and the last line, or nothing: then it is no
+# file that is worth asking for. A line that begins with a # and a space only says something.
+
+# a path, and a name alone
+research/wide-screens.md -> research/wide-screens.md
+packages/compose/src/main/kotlin/NavLineShape.kt -> packages/compose/src/main/kotlin/NavLineShape.kt
+NavLineShape.kt -> NavLineShape.kt
+README.MD -> README.MD
+./src/line.ts -> src/line.ts
+notes/schön.md -> notes/schön.md
+src/app/[slug]/(shop)/page.tsx -> src/app/[slug]/(shop)/page.tsx
+src/a.browser.test.ts -> src/a.browser.test.ts
+
+# the lines it is about
+NavLineShape.kt:31 -> NavLineShape.kt 31
+src/line.ts:31-40 -> src/line.ts 31 40
+src/line.ts#L31 -> src/line.ts 31
+src/line.ts#L31-L40 -> src/line.ts 31 40
+# A compiler writes the letter behind the line.
+src/line.ts:31:5 -> src/line.ts 31
+# There is no line 0, and nothing ends before it begins.
+src/line.ts:0 -> src/line.ts
+src/line.ts:40-31 -> src/line.ts 40
+src/line.ts:31-31 -> src/line.ts 31
+
+# without an ending
+Dockerfile -> Dockerfile
+docker/Dockerfile -> docker/Dockerfile
+Makefile:12 -> Makefile 12
+LICENSE -> LICENSE
+
+# An ending that nobody knows is enough when there is a folder.
+logos/peaks.sketch -> logos/peaks.sketch
+peaks.sketch ->
+
+# outside of the project
+/tmp/screens.txt ->
+~/notes.md ->
+~peaks/notes.md ->
+../other/a.ts ->
+src/../../a.ts ->
+C:\a.txt ->
+src\line.ts ->
+https://nockerl.ai/index.html ->
+
+# hidden
+.env ->
+.gitignore ->
+src/.secret/a.ts ->
+.github/ci.yml ->
+
+# called like a key or a password
+server.key ->
+config/prod.env ->
+signing.pem ->
+id_ed25519 ->
+keys/id_rsa.txt ->
+credentials.json ->
+credentials.prod.json ->
+passwords.txt ->
+api-token.txt ->
+config/API_KEY.txt ->
+# The whole word counts, and only the last one. And code is about a password, it has none.
+keyboard.ts -> keyboard.ts
+key-value.mdx -> key-value.mdx
+tokens/color.json -> tokens/color.json
+src/reset-password.tsx -> src/reset-password.tsx
+src/credentials.ts:8 -> src/credentials.ts 8
+
+# no file
+useState ->
+a.b.c() ->
+array.length ->
+v2.8.0 ->
+3.14 ->
+12.5px ->
+example.com ->
+npm run build ->
+cat src/line.ts ->
+src/ ->
+src//line.ts ->
+packages/react ->
+and/or ->
+feature/2.9.0 ->
+@dizyx/nockerl-react ->
+README.md#colors ->
+src/line.ts:top ->
+*.ts ->

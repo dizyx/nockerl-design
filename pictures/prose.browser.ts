@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 afterAll(() => close());
 
-const show = (what: 'showTable' | 'showHeadings' | 'showList' | 'showTasks' | 'showEverything' | 'showPlain' | 'showCode' | 'showCodeInCard' | 'showTask', how: number | string = ''): Promise<void> =>
+const show = (what: 'showTable' | 'showHeadings' | 'showList' | 'showTasks' | 'showEverything' | 'showPlain' | 'showCode' | 'showCodeInCard' | 'showTask' | 'showRead', how: number | string = ''): Promise<void> =>
   page.evaluate(([name, value]) => (globalThis as unknown as Record<string, (value: unknown) => Promise<void>>)[name!]!(value), [what, how] as const);
 
 test('a table that fits is no stop for the keyboard', async () => {
@@ -47,6 +47,7 @@ test('a plain table in a narrow card keeps every word in one piece, and scrolls 
 test.each([
   ['compact', ['24/32 200', '20/28 200', '16/24 300', '14/20 500', '12/16 500', '12/16 500'], [28, 18, 18, 18, 18]],
   ['comfortable', ['24/32 500', '20/28 500', '18/26 500', '16/24 500', '14/20 500', '14/20 500'], [24, 24, 24, 24, 24]],
+  ['page', ['36/44 200', '28/36 200', '20/28 300', '18/28 400', '16/24 400', '16/24 400'], [40, 28, 28, 28, 28]],
   ['card', ['14/20 500', '12/18 500', '12/18 500', '12/18 500', '12/16 500', '12/16 500'], [12, 12, 12, 12, 12]],
 ] as const)('a heading has one weight, and the space above it says what it is: %s', async (where, looks, above) => {
   await show('showHeadings', where);
@@ -64,6 +65,23 @@ test.each([
     };
   });
   expect(found).toEqual({ looks: [...looks], odd: [], above: [...above] });
+});
+
+test('a page to read has large letters. On a phone, only its tables get smaller', async () => {
+  const look = () =>
+    page.evaluate(() =>
+      ['h1 + p', 'h2 + p', 'td'].map((name) => {
+        const one = document.querySelector(`.nk-prose ${name}`)!;
+        const { fontSize, lineHeight, fontWeight } = getComputedStyle(one);
+        const below = one.previousElementSibling && Math.round(one.getBoundingClientRect().top - one.previousElementSibling.getBoundingClientRect().bottom);
+        return `${parseFloat(fontSize)}/${parseFloat(lineHeight)} ${fontWeight}${below ? `, ${below} below` : ''}`;
+      }),
+    );
+  await show('showRead');
+  expect(await look()).toEqual(['18/28 300, 16 below', '18/28 300, 12 below', '14/24 300']);
+  await page.setViewportSize({ width: 850, height: 900 });
+  expect(await look()).toEqual(['18/28 300, 16 below', '18/28 300, 12 below', '16/28 300']);
+  await page.setViewportSize({ width: 411, height: 900 });
 });
 
 test('points, numbers, a picture in a sentence and a heading in a quote are the same with and without the reset of Tailwind', async () => {
@@ -88,7 +106,7 @@ test('points, numbers, a picture in a sentence and a heading in a quote are the 
   await reset.evaluate((sheet) => (sheet as unknown as { remove: () => void }).remove());
 });
 
-test.each(['compact', 'comfortable'] as const)('the words of a task begin where those of every other point do, and its box stands 8 in front of them. What is done is struck out, but no list below it: %s', async (density) => {
+test.each(['compact', 'comfortable', 'page'] as const)('the words of a task begin where those of every other point do, and its box stands 8 in front of them. What is done is struck out, but no list below it: %s', async (density) => {
   await show('showTasks', density);
   const points = await page.evaluate(() => {
     const { left } = document.querySelector('.nk-prose > ul')!.getBoundingClientRect();
@@ -113,6 +131,7 @@ test.each(['compact', 'comfortable'] as const)('the words of a task begin where 
 test.each([
   ['compact', 20],
   ['comfortable', 26],
+  ['page', 28],
 ] as const)('a box in a list has 8 above and below it: %s', async (density, line) => {
   await show('showList', density);
   const points = await page.evaluate(() =>
@@ -134,6 +153,7 @@ const codeBoxes = (): Promise<{ top: number; bottom: number }[]> =>
 test.each([
   ['compact', 'showCode', 'compact'],
   ['comfortable', 'showCode', 'comfortable'],
+  ['page', 'showCode', 'page'],
   ['in a card', 'showCodeInCard', ''],
 ] as const)('no box behind code lies on top of the one in the next row: %s', async (_where, what, density) => {
   await show(what, density);
