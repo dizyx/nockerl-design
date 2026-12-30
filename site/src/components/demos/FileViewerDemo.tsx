@@ -8,6 +8,7 @@ import {
   NockerlFacetedBackground,
   NockerlFileLink,
   NockerlFileViewer,
+  NockerlIcon,
   NockerlListItem,
   NockerlMessage,
   NockerlProse,
@@ -108,6 +109,9 @@ const Page = ({ onOpen }: { onOpen: (name: NockerlFileName, from: HTMLElement) =
   </>
 );
 
+/** Lucide: file-text */
+const SHEET = 'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8';
+
 /** So long a file is on its way. */
 const ON_ITS_WAY = 900;
 
@@ -147,7 +151,13 @@ export default function FileViewerDemo() {
         </NockerlProse>
       </NockerlMessage>
       <div className="nk-fvd__list">
-        <NockerlListItem ref={row} primary="pump.md" secondary="notes, 2 minutes ago" onSelect={() => row.current && show({ path: 'notes/pump.md' }, row.current)} />
+        <NockerlListItem
+          ref={row}
+          primary="pump.md"
+          secondary="notes, 2 minutes ago"
+          leadingIcon={<NockerlIcon path={SHEET} strokeWidth={1.5} />}
+          onSelect={() => row.current && show({ path: 'notes/pump.md' }, row.current)}
+        />
       </div>
       <NockerlFileViewer file={open && { ...open, content: contents[open.path] }} from={open?.from} onDismiss={() => setOpen(undefined)} />
     </div>
