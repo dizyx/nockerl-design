@@ -132,7 +132,7 @@ export const NavAll = memo(
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
               </NockerlIcon>
-              <input ref={field} type="search" aria-label="Find a project" aria-controls={rowsId} placeholder="Find a project" autoComplete="off" spellCheck={false} value={words} onChange={(event) => setWords(event.target.value)} onKeyDown={onSearchKey} />
+              <input ref={field} type="search" aria-label="Find a project" aria-controls={rowsId} placeholder="Find a project" enterKeyHint="go" autoComplete="off" spellCheck={false} value={words} onChange={(event) => setWords(event.target.value)} onKeyDown={onSearchKey} />
               {words && (
                 <NockerlIconButton
                   icon={<NockerlIcon name="x" strokeWidth={1.5} />}

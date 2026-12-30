@@ -18,7 +18,7 @@ import twoPagesDark from '../../../../../packages/compose/nockerl-design-gallery
 import twoPagesLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-two-pages-1280dp.png';
 
 **This is an early version.** What one can do with the line will still change, and its options with it. So it is there to try, and not
-ready for an app yet. The web has the first half of it: the line, its signs and all names.
+ready for an app yet. On the web, nobody can pull it yet, and there is no second page beside the first.
 
 <Example caption="Live · web">
   <NavLineDemo client:visible />
@@ -134,21 +134,58 @@ NockerlNavLine(
 
 ## One more project, or one less
 
-Only on Kotlin so far. The plus shows all projects of all organizations. **One tap puts a project at the end of the line and opens it.** Whoever is there
-already stands below the others, in gray and with a check, and a tap only opens it.
+The plus shows all projects of all organizations. **One click or tap puts a project at the end of the line and opens it.** Whoever is
+there already stands below the others, in gray and with a check, and a click only opens it.
 
 <img class="light:sl-hidden" src={projectsDark.src} alt="The line stands farther out, and its peak is at the plus. Behind it are the organizations in one row, a search, and the projects of the first one. The ones on the line are gray and have a check" style="border-radius: 12px;" />
 <img class="dark:sl-hidden" src={projectsLight.src} alt="The line stands farther out, and its peak is at the plus. Behind it are the organizations in one row, a search, and the projects of the first one. The ones on the line are gray and have a check" style="border-radius: 12px;" />
 
 - **The search looks in all organizations,** and takes names and letters. Enter takes the first one.
 - **What has no room on the line** stands above all others there, and the dots lead to the same list.
-- **While the names are out, the open project has an x** at the end of its row. When it goes, the others close up. The last one
-  stays, so it has none.
+- **While the names are out, the open project has an x** at the end of its row, and on the web the one under the mouse has one, too.
+  When it goes, the others close up. The last one stays, so it has none.
 
 The app keeps its projects, so it decides what happens then. Without `onAdd` there is no plus, and without `onClose` no x. A
 [toast](/components/toast/) with "Undo" can bring one back to its old place.
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlNavLine, type NockerlNavStop } from '@dizyx/nockerl-react';
+
+const garden: NockerlNavStop[] = ['Greenhouse', 'Watering', 'Pond'].map((name) => ({ id: name.toLowerCase(), name }));
+
+function App() {
+  const [onLine, setOnLine] = useState(garden.slice(0, 2));
+  const [open, setOpen] = useState('greenhouse');
+
+  return (
+    <NockerlNavLine
+      projects={onLine}
+      open={open}
+      onOpen={setOpen}
+      groups={[{ name: 'Garden', projects: garden }]}
+      onAdd={(id) => {
+        setOnLine([...onLine, garden.find((one) => one.id === id)!]);
+        setOpen(id);
+      }}
+      onClose={(id) => {
+        const place = onLine.findIndex((one) => one.id === id);
+        const others = onLine.filter((one) => one.id !== id);
+        setOnLine(others);
+        // Whoever stands at its place now opens.
+        if (open === id) setOpen(others[Math.min(place, others.length - 1)]!.id);
+      }}
+    >
+      {(id) => <Page id={id} />}
+    </NockerlNavLine>
+  );
+}
+```
+
+</Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
@@ -295,7 +332,9 @@ A `NockerlNavGroup` has a `name` and its `projects`. What stands on the line has
 
 - **With a keyboard,** Tab comes to the line once, to the open sign, and the next one leads into the page. Up and down go along the
   line, and Enter opens a page. Right brings the names, and left or Escape puts them away. Across the top, left and right go along it,
-  and down brings the names.
+  and down brings the names. With the names, the next Tab comes to the x first.
+- **In the list with all projects,** the keyboard begins in the search. Up and down go through the rows, Enter takes the first one, and
+  Escape leads back to the plus.
 - **Under a mouse,** a sign gets larger, and its name stands beside it.
 - **A screen reader** hears each sign with its name and why somebody should go there: "Watering, Garden, waits for an answer".
 - **Whoever wants less motion** has everything there at once. On Kotlin the line still follows the finger.
@@ -309,13 +348,14 @@ On Kotlin:
 - **While a finger is on the line,** nobody comes and nobody goes, and a second finger changes nothing. When somebody folds the
   device meanwhile, nothing has happened.
 - **With large letters** the signs grow to 1.3 at most, and the names as much as they should.
-- **With the names, the next Tab comes to the x first.** A screen reader can close each project, also without the names.
+- **A screen reader can close each project,** also without the names.
 - **"Back" takes one step at a time:** the list of all projects, the names, whatever is open in a page, and the second page.
 - **While it moves, the page is neither composed nor measured.** Only beside the names, and beside a second page, it gets narrower.
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** a sign with an `href` is a link, so the middle button of the mouse opens its page in a new tab. The peak of the line reaches
-  27 pixels into a page below it. There is no pulling, no plus, no x and no second page yet.
+- **Web:** a sign with an `href` is a link, so the middle button of the mouse opens its page in a new tab. The Delete key takes the
+  project off the line that the keyboard is at. The peak of the line reaches 27 pixels into a page below it. There is no pulling and no
+  second page yet.
 - **Kotlin:** ships all of it.
 - **Swift:** has none. There, a [sidebar](/components/sidebar/) shows the places of an app.
 </DocCallout>

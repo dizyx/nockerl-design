@@ -84,17 +84,26 @@ export const Greenhouse = (props: Partial<NockerlNavLineProps>) => (
   </NockerlNavLine>
 );
 
-/** The whole window. `names` takes a click on the line, for a window in which they lie above the page. */
-function Window({ names = false, height = 800, children }: { names?: boolean; height?: number; children: ReactNode }) {
+/** What somebody clicks on to see that: the line itself, for a window in which the names lie above the page, and the plus. Across the top, it stands below them. */
+const CLICKS = {
+  names: ['.nk-nl__strip'],
+  all: ['.nk-nl--top .nk-nl__strip', '.nk-nl--side [data-sign="nockerl:plus"] button, .nk-nn__list > :last-child > button'],
+};
+
+/** The whole window. */
+function Window({ shows, height = 800, children }: { shows?: keyof typeof CLICKS; height?: number; children: ReactNode }) {
   const own = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    // The line comes as soon as it knows how much room it has. The keyboard goes along with the names, but nobody has touched one here.
-    if (!names) return;
-    requestAnimationFrame(() => {
-      own.current?.querySelector<HTMLElement>('.nk-nl__strip')?.click();
-      setTimeout(() => (document.activeElement as HTMLElement).blur());
-    });
-  }, [names]);
+    // The line comes as soon as it knows how much room it has. The keyboard goes along with a click, but nobody has touched one here.
+    const next = ([what, ...others]: readonly string[]): void => {
+      if (!what) return void setTimeout(() => (document.activeElement as HTMLElement).blur());
+      requestAnimationFrame(() => {
+        own.current?.querySelector<HTMLElement>(what)?.click();
+        next(others);
+      });
+    };
+    if (shows) next(CLICKS[shows]);
+  }, [shows]);
   return (
     <div ref={own} style={{ height, margin: -16 }}>
       {children}
@@ -104,5 +113,7 @@ function Window({ names = false, height = 800, children }: { names?: boolean; he
 
 export const NAV_LINE_SCENES: Scene[] = [
   { name: 'nav-line', widths: [411, 850, 1280, 1680], show: () => <Window><Greenhouse /></Window> },
-  { name: 'nav-line-names', widths: [411, 850, 1280], waitFor: '.nk-nl--out', show: () => <Window names><Greenhouse /></Window> },
+  { name: 'nav-line-names', widths: [411, 850, 1280], waitFor: '.nk-nl--out', show: () => <Window shows="names"><Greenhouse /></Window> },
+  { name: 'nav-line-closes', widths: [411, 850], waitFor: '.nk-nl--out', show: () => <Window shows="names"><Greenhouse onAdd={nothing} onClose={nothing} /></Window> },
+  { name: 'nav-line-all', widths: [411, 850, 1280], waitFor: '.nk-nl__all:not([inert])', show: () => <Window shows="all"><Greenhouse onAdd={nothing} onClose={nothing} /></Window> },
 ];

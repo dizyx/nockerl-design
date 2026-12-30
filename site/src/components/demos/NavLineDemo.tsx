@@ -1,5 +1,5 @@
 /**
- * NavLineDemo: the frame of an app with six projects. A click on a sign opens its page, and one on the line brings all names.
+ * NavLineDemo: the frame of an app with six projects. A click on a sign opens its page, one on the line brings all names, and one on the plus all projects.
  */
 import { useState } from 'react';
 import {
@@ -34,10 +34,13 @@ const PROJECTS: NockerlNavStop[] = [
   { id: 'kitchen', name: 'Kitchen', works: true },
   { id: 'seeds', name: 'Seeds', count: 2 },
 ];
+const more = (...names: string[]): NockerlNavStop[] => names.map((name) => ({ id: name.toLowerCase(), name }));
 const GROUPS: NockerlNavGroup[] = [
-  { name: 'Garden', projects: PROJECTS.filter(({ id }) => id !== 'kitchen') },
-  { name: 'House', projects: PROJECTS.filter(({ id }) => id === 'kitchen') },
+  { name: 'Garden', projects: [...PROJECTS.filter(({ id }) => id !== 'kitchen'), ...more('Compost', 'Bees', 'Tools')] },
+  { name: 'House', projects: [...PROJECTS.filter(({ id }) => id === 'kitchen'), ...more('Roof', 'Heating')] },
+  { name: 'Boat', projects: more('Sails', 'Engine') },
 ];
+const ALL = GROUPS.flatMap(({ projects }) => projects);
 
 /** What goes on in each project: its sessions, and what the open one has said last. */
 const CHATS: Record<string, { sessions: NockerlSession[]; says: string }> = {
@@ -52,13 +55,16 @@ const CHATS: Record<string, { sessions: NockerlSession[]; says: string }> = {
   seeds: { sessions: [{ id: 'main', name: 'Main', state: 'new', context: 0.08 }], says: 'The beans have to be in the ground before Sunday.' },
 };
 
+const QUIET = { sessions: [{ id: 'main', name: 'Main' }], says: 'There is nothing to do here today.' };
+
 function Page({ id }: { id: string }) {
-  const chat = CHATS[id];
-  if (!chat) return <div className="nk-nld__place">{PLACES.find((one) => one.id === id)?.name}</div>;
+  const place = PLACES.find((one) => one.id === id);
+  if (place) return <div className="nk-nld__place">{place.name}</div>;
+  const chat = CHATS[id] ?? QUIET;
   return (
     <div className="nk-nld__page">
       <div className="nk-nld__pill">
-        <NockerlSessionChipsBar sessions={chat.sessions} open="main" title={PROJECTS.find((one) => one.id === id)?.name} />
+        <NockerlSessionChipsBar sessions={chat.sessions} open="main" title={ALL.find((one) => one.id === id)?.name} />
       </div>
       <NockerlMessage from="agent" meta={['3:17 PM']}>
         {chat.says}
@@ -69,6 +75,7 @@ function Page({ id }: { id: string }) {
 
 export default function NavLineDemo() {
   const [open, setOpen] = useState('greenhouse');
+  const [onLine, setOnLine] = useState(() => PROJECTS.map(({ id }) => id));
   const [seen, setSeen] = useState<string[]>([]);
   // Whatever somebody has seen is not new any more.
   const isSeen = (stop: NockerlNavStop): NockerlNavStop => (seen.includes(stop.id) ? { ...stop, count: 0 } : stop);
@@ -76,9 +83,19 @@ export default function NavLineDemo() {
     setOpen(id);
     setSeen([...seen, id]);
   };
+  const add = (id: string): void => {
+    setOnLine([...onLine, id]);
+    go(id);
+  };
+  const close = (id: string): void => {
+    const others = onLine.filter((one) => one !== id);
+    setOnLine(others);
+    // Whoever stands at its place now opens.
+    if (id === open) go(others[Math.min(onLine.indexOf(id), others.length - 1)]!);
+  };
   return (
     <div className="nk-nld__stage">
-      <NockerlNavLine projects={PROJECTS.map(isSeen)} places={PLACES.map(isSeen)} groups={GROUPS} open={open} onOpen={go}>
+      <NockerlNavLine projects={onLine.map((id) => isSeen(ALL.find((one) => one.id === id)!))} places={PLACES.map(isSeen)} groups={GROUPS} open={open} onOpen={go} onAdd={add} onClose={close}>
         {(id) => <Page id={id} />}
       </NockerlNavLine>
       <style>{STYLES}</style>
