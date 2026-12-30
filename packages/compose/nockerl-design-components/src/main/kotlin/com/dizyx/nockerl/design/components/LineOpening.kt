@@ -74,7 +74,7 @@ internal class LineOpening(
     ) {
         // The spring goes a little too far, but what is inside gets no higher than it is.
         val next = height.coerceIn(0, whole)
-        if (next != shown) shown += place.willGrowBelow(next - shown)
+        if (next != shown) place.growBelow(next - shown) { shown += it }
     }
 
     /**
