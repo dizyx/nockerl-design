@@ -25,6 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /**
  * When [NockerlFacetedBackground] moves, and where it paints.
@@ -71,6 +72,25 @@ class FacetedBackgroundTest {
             assertFalse("turned on again", screenshot().sameAs(still))
         }
     }
+
+    /** Each picture wakes the whole window up, and this lies behind a chat that stays open for hours. */
+    @Test
+    fun `it paints ten times a second at most, and no triangle jumps from one picture to the next`() =
+        show(AnimationScale(1f)) {
+            val seen = mutableListOf(reds())
+            // Two seconds, on a screen with 60 pictures in each.
+            repeat(120) {
+                mainClock.advanceTimeByFrame()
+                val now = reds()
+                if (now != seen.last()) seen += now
+            }
+            assertTrue("${seen.size}", seen.size in 12..20)
+            // On an edge, two triangles and a line lie over each other, and each of them is rounded by itself.
+            for ((one, next) in seen.zipWithNext()) {
+                val furthest = one.zip(next).maxOf { (was, now) -> abs(was - now) }
+                assertTrue("$furthest", furthest <= 2)
+            }
+        }
 
     /** A recomposition builds the whole mesh again, so the motion must not cause any. */
     @Test
@@ -122,6 +142,12 @@ class FacetedBackgroundTest {
             assertTrue("animate = false", screenshot().sameAs(still))
         }
         return still
+    }
+
+    /** How much red there is, from 0 to 255, in every tenth place of the screen. */
+    private fun ComposeUiTest.reds(): List<Int> {
+        val picture = screenshot()
+        return List(40 * 89) { picture.getPixel(it % 40 * 10, it / 40 * 10) shr 16 and 0xFF }
     }
 
     private fun recompositions(): Long = Recomposer.runningRecomposers.value.sumOf { it.changeCount }
