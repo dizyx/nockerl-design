@@ -431,6 +431,7 @@ private fun textColorOn(
                 colors.cardAlt, colors.cardAlt2 -> colors.onCardAlt
                 colors.chromeSurface -> colors.onChrome
                 colors.userCard, colors.userCard2 -> colors.onUserCard
+                colors.otherCard, colors.otherCard2 -> colors.onOtherCard
                 colors.accentPrimary -> colors.onAccent
                 else -> null
             }

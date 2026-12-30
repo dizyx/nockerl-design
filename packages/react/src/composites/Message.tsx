@@ -1,10 +1,13 @@
 /**
- * NockerlMessage is one message of a conversation, from the user or from the agent, and the line below it.
+ * NockerlMessage is one message of a conversation, and the line below it.
  *
  * What the user wrote ends at the right and is only as wide as its words. A reply begins at the left and always
  * has the same width, from its first word on, so nothing moves while it is being written. Until that word comes,
  * a thin line stands in its place. Neither of them reaches the other side, however long it is, so one always
  * sees where a message comes from.
+ *
+ * Whatever comes from somewhere else, such as another chat or a script, stands in the middle and reaches neither side.
+ * It is warm, says in its upper edge who has written it, and shows three lines of it at first.
  *
  * Everything ABOUT a message stands below the bubble and never in it: whether it arrived, when, by which
  * model, and what can be done about it. So the words always stay, also when something went wrong. The line
@@ -18,6 +21,8 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { useAnnounce } from '../announce.js';
 import { BELOW, FirstLine, useFirstWord, WIDEST } from '../behaviors/FirstWord.js';
+import { MessageNote } from '../behaviors/MessageNote.js';
+import { MessageSender, nameOf, type NockerlMessageSender } from '../behaviors/MessageSender.js';
 import { MessageWaits, Waits, WAITS, type NockerlMessageWaits } from '../behaviors/MessageWaits.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
@@ -26,11 +31,11 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { softInk } from '../softInk.js';
 
-/** Who wrote a message. It decides the side, the color, and where the small corners are. */
-export type NockerlMessageFrom = 'user' | 'agent';
+/** Who wrote a message: the user, the agent of this chat, or somebody else. It decides the side, the color, and where the small corners are. */
+export type NockerlMessageFrom = 'user' | 'agent' | 'other';
 /** Where a message stands in a run, which is several in a row from the same side. */
 export type NockerlMessagePosition = 'alone' | 'first' | 'middle' | 'last';
-/** How a message is doing. The first four are for the user, the last four for the agent. */
+/** How a message is doing. The first four are for what somebody has sent, the last four for a reply. */
 export type NockerlMessageStatus = 'sending' | 'sent' | 'unsure' | 'notSent' | 'working' | 'needsAnswer' | 'stopped' | 'failed';
 
 /** Something that can be done about a message, like "Retry". */
@@ -45,17 +50,19 @@ export interface NockerlMessageAction {
 }
 
 export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'onCopy'> {
-  /** Who wrote it. */
+  /** Who wrote it. With `other` it needs a `sender`, too. */
   from: NockerlMessageFrom;
-  /** What a screen reader says before the message, such as the name of the agent. By default "You" or "Reply". */
+  /** Only for `other`: who has written it, as `{ name, of, icon, href, onOpen }`. It stands in the upper edge of the first message of a run, and a click opens the chat of whoever it was. */
+  sender?: NockerlMessageSender | undefined;
+  /** What a screen reader says before the message, such as the name of the agent. By default "You", "Reply", or "Message from" and the name of the `sender`. */
   fromLabel?: string | undefined;
   /** Where it stands in a run, which is several in a row from the same side. It decides the corners and the space above. */
   position?: NockerlMessagePosition | undefined;
-  /** How it is doing, as a sign and a word below it. For the user `sending`, `sent`, `unsure` or `notSent`, for the agent `working`, `needsAnswer`, `stopped` or `failed`. With `working` and nothing in it yet, a thin line stands in the place of its box, and it stays there with `needsAnswer`. */
+  /** How it is doing, as a sign and a word below it. For the user `sending`, `sent`, `unsure` or `notSent`, and for the agent `working`, `needsAnswer`, `stopped` or `failed`. With `working` and nothing in it yet, a thin line stands in the place of its box, and it stays there with `needsAnswer`. */
   status?: NockerlMessageStatus | undefined;
   /** Other words for `status` or `waits`, such as "Not sent: no connection". For `waits`, they can say why "Now" is not possible. */
   statusText?: string | undefined;
-  /** Only for the user: it has not been read yet, because a reply is still being written, and this is when it will be. It stands in the place of `status`. With `now`, its dot pulses until the message has been read. */
+  /** Not for a reply: it has not been read yet, because one is still being written, and this is when it will be. It stands in the place of `status`. With `now`, its dot pulses until the message has been read. */
   waits?: NockerlMessageWaits | undefined;
   /** Shows the other two as small buttons, and is called with the one that somebody has clicked on. */
   onWaitsChange?: ((when: NockerlMessageWaits) => void) | undefined;
@@ -71,7 +78,7 @@ export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, '
   media?: ReactNode;
   /** Props for the bubble alone, for example an `onContextMenu` that opens a menu. */
   bubbleProps?: HTMLAttributes<HTMLDivElement> | undefined;
-  /** The message itself. Its parts stand below each other. As long as there is nothing, a reply has no box. */
+  /** The message itself. Its parts stand below each other. As long as there is nothing, a reply has no box. From `other`, one sees three lines of it, and a button that shows the rest. */
   children?: ReactNode;
 }
 
@@ -82,6 +89,10 @@ export const NOCKERL_MESSAGE_STYLES = `
   font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
 .nk-msg--middle, .nk-msg--last { padding-top: var(--space-2); }
 .nk-msg--user { align-items: flex-end; }
+/* It reaches neither side. */
+.nk-msg--other { --nk-msg-warm: color-mix(in srgb, var(--color-accent-warm) 62%, var(--color-on-other-card)); align-items: center; }
+/* Half of the name lies above the box, and half of it in there. */
+.nk-msg--other:is(.nk-msg--alone, .nk-msg--first) { --nk-msg-top: calc(var(--space-4) + var(--space-0-5)); padding-top: calc(var(--space-6) + var(--space-0-5)); }
 
 .nk-msg__bubble { box-sizing: border-box; max-width: ${WIDEST}; display: flex; flex-direction: column; gap: 10px;
   padding: var(--space-3); border: var(--space-px) solid; border-radius: var(--radius-bubble); overflow-wrap: break-word;
@@ -95,8 +106,12 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg--user .nk-msg__bubble { background: linear-gradient(180deg, var(--color-user-card2), var(--color-user-card)); color: var(--color-on-user-card);
   /* a little darker than the lower end of the fill, so that the two do not read as one light line */
   border-color: color-mix(in srgb, var(--color-user-card) 72%, var(--color-shadow-tint)); }
-/* A short reply is as wide as a long one. Without this line it is only as wide as its words. */
-.nk-msg--agent .nk-msg__bubble { width: 100%; }
+.nk-msg--other .nk-msg__bubble { position: relative; background: linear-gradient(180deg, var(--color-other-card2), var(--color-other-card)); color: var(--color-on-other-card); border-color: color-mix(in srgb, var(--color-other-card) 72%, var(--color-shadow-tint)); }
+/* A short one is as wide as a long one. Without this line it is only as wide as its words. */
+.nk-msg:is(.nk-msg--agent, .nk-msg--other) .nk-msg__bubble { width: 100%; }
+/* Both sides have the space that the other two have on one. */
+.nk-msg--other .nk-msg__bubble { max-width: min(84%, calc(2 * var(--size-chat-bubble-max) - var(--size-chat-column-max))); }
+.nk-msg--other:is(.nk-msg--alone, .nk-msg--first) .nk-msg__bubble { padding-top: var(--nk-msg-top); }
 /* With nothing in it, there is no box. In its place stands the line of FirstWord.tsx, or nothing, when the reply has ended without a word. */
 .nk-msg--agent .nk-msg__bubble:is(:empty, [data-empty]) { height: 0; min-height: 0; margin-bottom: ${BELOW}px; padding-block: 0; border-block-width: 0; box-shadow: none; overflow: clip; }
 /* It waits for somebody, so nothing moves. */
@@ -128,6 +143,7 @@ export const NOCKERL_MESSAGE_STYLES = `
 .nk-msg__words { gap: var(--space-1) var(--space-4); }
 .nk-msg__about { gap: 0 6px; }
 .nk-msg--user :is(.nk-msg__words, .nk-msg__about) { justify-content: flex-end; }
+.nk-msg--other :is(.nk-msg__words, .nk-msg__about) { justify-content: center; }
 .nk-msg__status, .nk-msg__meta { box-sizing: border-box; padding: var(--space-0-5) 0; min-width: 0; }
 .nk-msg__status { display: inline-flex; gap: 6px; color: var(--nk-msg-word); font-weight: var(--font-weight-label); }
 /* As high as the first line, so that the sign stays beside it when the words break. */
@@ -186,10 +202,12 @@ const WORTH_HEARING: NockerlMessageStatus[] = ['unsure', 'notSent', 'needsAnswer
  * @example
  * <NockerlMessage from="user" status="sent" meta={['10:25 AM']}>Do the tests pass?</NockerlMessage>
  * <NockerlMessage from="agent" onCopy={copy} meta={['10:26 AM', 'Large 2.1', '4s']}>Yes, all 48.</NockerlMessage>
+ * <NockerlMessage from="other" sender={{ name: 'Releases', of: 'Bookshop', onOpen: openIt }} meta={['10:31 AM']}>Version 2.4 is out.</NockerlMessage>
  */
 export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(function NockerlMessage({
   from,
-  fromLabel = from === 'user' ? 'You' : 'Reply',
+  sender,
+  fromLabel,
   position = 'alone',
   status: given,
   statusText,
@@ -205,7 +223,7 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
   children,
   ...rest
 }, ref) {
-  const waits = from === 'user' ? wanted : undefined;
+  const waits = from === 'agent' ? undefined : wanted;
   const status = waits ? undefined : given;
   const state = waits ?? status;
   const words = status && (statusText ?? STATUS[status].word);
@@ -238,12 +256,14 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
 
   const cls = ['nk-msg', `nk-msg--${from}`, `nk-msg--${position}`, firstWord.isThere ? 'nk-msg--first-word' : '', waits || status === 'sending' ? 'nk-msg--sending' : '', status === 'needsAnswer' ? 'nk-msg--asks' : '', selected ? 'nk-msg--selected' : '', className];
   const about = !!state || meta.length > 0;
+  const said = fromLabel ?? (from === 'user' ? 'You' : from === 'agent' ? 'Reply' : `Message from ${sender ? nameOf(sender) : 'somewhere else'}`);
   return (
-    <article {...rest} ref={article} className={cls.filter(Boolean).join(' ')} aria-label={selected ? `${fromLabel}, selected` : fromLabel}>
+    <article {...rest} ref={article} className={cls.filter(Boolean).join(' ')} aria-label={selected ? `${said}, selected` : said}>
       {firstWord.isThere && <FirstLine lineRef={firstWord.line} />}
       <div {...bubbleProps} ref={bubble} className={['nk-msg__bubble', bubbleProps?.className].filter(Boolean).join(' ')}>
+        {from === 'other' && sender && (position === 'alone' || position === 'first') && <MessageSender sender={sender} />}
         {media}
-        {children}
+        {from === 'other' && children ? <MessageNote about={sender?.name}>{children}</MessageNote> : children}
       </div>
       {(about || onCopy || actions.length > 0) && (
         <div className="nk-msg__line">

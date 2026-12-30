@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
@@ -17,6 +18,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 
 /**
  * A layout that works out where everything goes from the sizes of its parts. They can tell these before they
@@ -176,20 +178,20 @@ internal fun InRows(
  *
  * @param gap between two parts.
  * @param betweenRows between two rows.
- * @param atEnd whether the rows end at the same place, instead of beginning there.
+ * @param side where the rows begin, or end, or have their middle.
  * @param fills whether all of it is as wide as the room, and not only as wide as its widest row.
  */
 internal class RowsLayout(
     private val gap: Dp,
     private val betweenRows: Dp,
-    private val atEnd: Boolean = false,
-    private val fills: Boolean = atEnd,
+    private val side: Alignment.Horizontal = Alignment.Start,
+    private val fills: Boolean = side == Alignment.End,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
         width: Int,
     ): IntSize {
-        val rows = Rows(parts.single(), width, gap.roundToPx(), betweenRows.roundToPx(), atEnd, fills)
+        val rows = Rows(parts.single(), width, gap.roundToPx(), betweenRows.roundToPx(), side, fills)
         rows.at(0, 0)
         return rows.size
     }
@@ -201,8 +203,8 @@ internal class Rows(
     room: Int,
     gap: Int,
     betweenRows: Int,
-    atEnd: Boolean = false,
-    fills: Boolean = atEnd,
+    side: Alignment.Horizontal = Alignment.Start,
+    fills: Boolean = side == Alignment.End,
 ) {
     private val places = mutableListOf<Pair<Part, IntOffset>>()
     val size: IntSize
@@ -216,7 +218,8 @@ internal class Rows(
         rows.forEachIndexed { i, row ->
             if (i > 0) y += betweenRows
             val high = row.maxOf { it.height }
-            var x = if (atEnd) wide - needed[i] else 0
+            // Somebody else turns all of it around for a language that goes to the left.
+            var x = side.align(needed[i], wide, LayoutDirection.Ltr)
             for (part in row) {
                 places += part to IntOffset(x, y + (high - part.height) / 2)
                 x += part.width + gap

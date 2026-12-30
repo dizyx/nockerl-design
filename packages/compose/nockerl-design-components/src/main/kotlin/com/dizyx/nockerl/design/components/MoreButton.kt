@@ -23,11 +23,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -42,6 +46,7 @@ import com.dizyx.nockerl.design.tokens.Space
  *
  * @param said what a screen reader says instead of the [words].
  * @param button for what feels the touch, for example to bring the keyboard there.
+ * @param ink a color of its own, for the words and the arrow. The words are a little stronger then.
  */
 @Composable
 internal fun MoreButton(
@@ -49,6 +54,7 @@ internal fun MoreButton(
     said: String,
     isOpen: Boolean,
     button: Modifier = Modifier,
+    ink: Color = Color.Unspecified,
     onClick: () -> Unit,
 ) {
     val colors = LocalNockerlColors.current
@@ -68,13 +74,14 @@ internal fun MoreButton(
             Text(
                 text = words,
                 style = small.copy(lineHeight = 18.sp).withFullLines(),
-                color = colors.onCard,
+                fontWeight = if (ink.isSpecified) FontWeight.Normal else null,
+                color = ink.takeOrElse { colors.onCard },
             )
             Icon(
                 imageVector = ChevronSign,
                 contentDescription = null,
                 modifier = Modifier.size(14.dp.grownWith(12.sp)).rotate(turn),
-                tint = colors.onCardMuted,
+                tint = ink.takeOrElse { colors.onCardMuted },
             )
         }
         Box(

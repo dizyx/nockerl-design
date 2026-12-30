@@ -133,6 +133,9 @@ val DarkColors =
         userCard = NockerlDarkColors.userCard,
         userCard2 = NockerlDarkColors.userCard2,
         onUserCard = NockerlDarkColors.onUserCard,
+        otherCard = NockerlDarkColors.otherCard,
+        otherCard2 = NockerlDarkColors.otherCard2,
+        onOtherCard = NockerlDarkColors.onOtherCard,
         // Accents: cyan-led, cool categorical companions (no gold).
         accentPrimary = NockerlDarkColors.accentPrimary,
         accentPrimaryHi = NockerlDarkColors.accentPrimaryHi,
@@ -295,6 +298,9 @@ val LightColors =
         userCard = NockerlLightColors.userCard,
         userCard2 = NockerlLightColors.userCard2,
         onUserCard = NockerlLightColors.onUserCard,
+        otherCard = NockerlLightColors.otherCard,
+        otherCard2 = NockerlLightColors.otherCard2,
+        onOtherCard = NockerlLightColors.onOtherCard,
         // Accents: cyan-led (deeper on white), cool companions (no gold).
         accentPrimary = NockerlLightColors.accentPrimary,
         accentPrimaryHi = NockerlLightColors.accentPrimaryHi,
