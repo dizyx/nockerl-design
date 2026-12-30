@@ -753,16 +753,70 @@ test('one alone keeps its shape, at most 288 wide and 256 high', async () => {
   expect([await large(), await page.locator('.nk-view__place').count()]).toEqual([1, 0]);
 });
 
-test('one without a size takes its own when it is there, and one that is gone says so', async () => {
-  await show([PHONE, { ...WIDE, isUnknown: true }, { ...WIDE, src: '/nowhere.png' }, { ...WIDE, isGone: true }]);
+test('one without a size takes its own when it is there, and one that has not loaded or is gone says so', async () => {
+  await show([PHONE, { ...WIDE, isUnknown: true }, { ...WIDE, isUnknown: true, src: '/nowhere.png' }, { ...WIDE, isGone: true }]);
   await page.waitForFunction(() => document.querySelectorAll('.nk-photos__gone').length === 2);
   const { all } = await strip();
-  expect(all.map(([from, to]) => Math.round(to - from))).toEqual([61, 211, 120, 120]);
-  await page.evaluate(() => document.querySelector<HTMLElement>('.nk-photos [data-photo=p2]')!.click());
+  expect(all.map(([from, to]) => Math.round(to - from))).toEqual([61, 211, 132, 120]);
+  expect(await page.locator('.nk-photos__gone').allInnerTexts()).toEqual(['Not loaded\nTry again', 'No longer stored']);
+  await page.evaluate(() => document.querySelector<HTMLElement>('.nk-photos [data-photo=p3]')!.click());
   expect(await large()).toBe(0);
-  // From one to the next, the ones that are gone are left out.
+  // From one to the next, the ones that cannot be shown are left out.
   await photo(1).click();
   expect(await page.locator('.nk-view__place span').innerText()).toBe('2 of 2');
+});
+
+test('one that has not loaded keeps its place, and a click tries it again, as often as it takes', async () => {
+  let asked = 0;
+  // The first two times there is nothing, and then it is there.
+  await page.route('**/again.svg', async (route) => {
+    asked++;
+    await new Promise((later) => setTimeout(later, 150));
+    await (asked < 3 ? route.abort() : route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800"><rect width="1280" height="800" fill="#34d399"/></svg>' }));
+  });
+  await page.evaluate((all) => (globalThis as unknown as OnPage).show(all), [PHONE, { ...WIDE, src: '/again.svg' }, PHONE]);
+  const failed = page.locator('.nk-photos__one--failed');
+  const heard = (): Promise<number> => page.locator('#nockerl-announcements > div', { hasText: 'Photo 2: not loaded' }).count();
+  await failed.waitFor();
+  const places = await strip();
+  const before = await heard();
+  expect(places.all.map(([from, to]) => Math.round(to - from))).toEqual([61, 211, 61]);
+  expect([await photo(1).getAttribute('aria-label'), asked]).toEqual(['Photo 2, not loaded, try again, 2 of 3', 1]);
+  await photo(1).click();
+  // On its way, it is a gray shape again.
+  expect([await failed.count(), await page.locator('.nk-photos__loading').count(), await strip()]).toEqual([0, 1, places]);
+  await failed.waitFor();
+  // Whoever does not see it hears that it has not worked.
+  expect([asked, (await heard()) - before, await strip()]).toEqual([2, 1, places]);
+  await photo(1).click();
+  await page.waitForFunction(() => document.querySelector<HTMLImageElement>('[data-photo=p1] img')?.naturalWidth === 1280);
+  expect([await failed.count(), await page.locator('.nk-photos__loading').count(), await strip(), await photo(1).getAttribute('aria-label')]).toEqual([0, 0, places, 'Photo 2, 2 of 3']);
+  expect(await page.evaluate(() => (globalThis as unknown as OnPage).called)).toEqual(['again p1', 'again p1']);
+  // And now a click opens it.
+  await photo(1).click();
+  expect(await large()).toBe(1);
+});
+
+test('what has not loaded says so in a place of any shape, and nothing of it is cut off', async () => {
+  const [LINE, LONG]: Drawn[] = [{ width: 1200, height: 60 }, { width: 1080, height: 8000 }];
+  for (const [all, words] of [
+    [[PHONE, WIDE, LINE!, LONG!], ['Not loaded', 'Not loaded\nTry again', 'Not loaded\nTry again', 'Not loaded']],
+    [[LINE!], ['Not loaded\nTry again']],
+    [[LONG!], ['Not loaded']],
+    [[PHONE], ['Not loaded\nTry again']],
+  ] as const) {
+    await show(all.map((one) => ({ ...one, hasFailed: true })));
+    expect(await page.locator('.nk-photos__gone').allInnerTexts()).toEqual([...words]);
+    const out = await page.evaluate(() =>
+      [...document.querySelectorAll('.nk-photos__one')].flatMap((one) => {
+        const place = one.getBoundingClientRect();
+        const words = document.createRange();
+        words.selectNodeContents(one.querySelector('.nk-photos__says')!);
+        return [...words.getClientRects(), one.querySelector('svg')!.getBoundingClientRect()].filter(({ width, left, right, top, bottom }) => width > 0 && (left < place.left || right > place.right || top < place.top || bottom > place.bottom)).map(({ width, height }) => [width, height]);
+      }),
+    );
+    expect(out).toEqual([]);
+  }
 });
 
 test('one that is still on its way is a gray shape, and a very high one is wide enough for a finger', async () => {

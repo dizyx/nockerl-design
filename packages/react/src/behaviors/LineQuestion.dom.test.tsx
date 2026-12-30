@@ -39,8 +39,8 @@ function mount(first: Props) {
     button,
     click: (name: string) => act(() => button(name).click()),
     tags: () => [...host.querySelectorAll('.nk-ci-tag')].map((one) => one.textContent),
-    /** What stands in the box: the title of the question, or the list. */
-    inBox: () => host.querySelector('.nk-ci-ask__title')?.textContent ?? (host.querySelector('.nk-ci-line__list') ? 'the list' : undefined),
+    /** What stands in the box: the title of the question, all of a notice, or the list. */
+    inBox: () => host.querySelector('.nk-ci-ask__title')?.textContent ?? host.querySelector('.nk-ci-note')?.textContent ?? (host.querySelector('.nk-ci-line__list') ? 'the list' : undefined),
     field: () => host.querySelector('textarea')!,
   };
 }
@@ -254,6 +254,64 @@ test('a notice takes the place of the list, and gives it back when somebody dism
   render({ running, notice: { line: 'No connection' } });
   const plain = host.querySelector('.nk-ci-tag')!;
   expect([plain.classList.contains('nk-ci-tag--error'), plain.querySelectorAll('svg, button').length]).toEqual([false, 0]);
+});
+
+const UNSURE = { line: 'May not have sent', fullText: 'The gateway did not answer. Look in the chat whether the message is there.', isError: true };
+
+test('a notice with more to say opens with a click on its tag, and an arrow stands in the place of its cross', () => {
+  const heard: string[] = [];
+  const notice = { ...UNSURE, onDismiss: () => void heard.push('dismiss'), onExpandedChange: (open: boolean) => void heard.push(open ? 'opens' : 'closes') };
+  const { button, click, field, host, inBox, render } = mount({ notice });
+  const tag = (): HTMLButtonElement => button('May not have sent');
+  // It does not open by itself.
+  expect([inBox(), tag().getAttribute('aria-expanded'), heard]).toEqual([undefined, 'false', []]);
+  // Its words are read out as the name of the button, and not a second time. And one button never stands in another one.
+  expect([host.querySelector('.nk-ci-tag__words')!.getAttribute('aria-hidden'), host.querySelectorAll('button button').length]).toEqual(['true', 0]);
+  click('May not have sent');
+  expect([inBox(), tag().getAttribute('aria-expanded'), document.getElementById(tag().getAttribute('aria-controls')!)!.textContent, host.querySelector('.nk-ci-tag--open') !== null]).toEqual([UNSURE.fullText, 'true', UNSURE.fullText, true]);
+  press(tag(), 'Escape');
+  expect([inBox(), heard]).toEqual([undefined, ['opens', 'closes']]);
+  // Gone with the keyboard on its tag, whoever wrote is in the field again. And the box has closed.
+  click('May not have sent');
+  tag().focus();
+  render({});
+  expect([inBox(), document.activeElement === field(), heard]).toEqual([undefined, true, ['opens', 'closes', 'opens', 'closes']]);
+  // The next one stays closed.
+  render({ notice });
+  expect(inBox()).toBeUndefined();
+  click('Dismiss: May not have sent');
+  expect(heard.at(-1)).toBe('dismiss');
+});
+
+test('a question takes the box from a notice, and a notice takes it from the list', () => {
+  const heard: string[] = [];
+  const hears = (name: string) => (open: boolean) => void heard.push(`${name} ${open ? 'opens' : 'closes'}`);
+  const running = { ...LIST, onExpandedChange: hears('list') };
+  const notice = { ...UNSURE, onExpandedChange: hears('notice') };
+  const { click, inBox, render } = mount({ running });
+  click('1 running');
+  render({ running, notice });
+  expect([inBox(), heard.splice(0)]).toEqual([undefined, ['list opens', 'list closes']]);
+  click('May not have sent');
+  render({ running, notice, question: asks({ onExpandedChange: hears('question') }) });
+  expect([inBox(), heard.splice(0)]).toEqual(['Run this command?', ['notice opens', 'question opens', 'notice closes']]);
+  render({ running, notice });
+  expect([inBox(), heard.splice(0)]).toEqual([undefined, ['question closes']]);
+});
+
+test('an app can keep track of whether a notice is open, and without more to say there is nothing to open', () => {
+  const heard: boolean[] = [];
+  const at = (more: object) => ({ notice: { ...UNSURE, onExpandedChange: (open: boolean) => void heard.push(open), ...more } });
+  const { button, click, inBox, render } = mount(at({ expanded: true }));
+  expect(inBox()).toBe(UNSURE.fullText);
+  click('May not have sent');
+  expect([inBox(), heard]).toEqual([UNSURE.fullText, [false]]);
+  render(at({ expanded: false }));
+  expect(inBox()).toBeUndefined();
+  for (const fullText of [undefined, '', ' \n']) {
+    render(at({ fullText, expanded: true }));
+    expect([inBox(), !!button('May not have sent')], JSON.stringify(fullText)).toEqual([undefined, false]);
+  }
 });
 
 test('the round button does something else, and Enter still sends', () => {

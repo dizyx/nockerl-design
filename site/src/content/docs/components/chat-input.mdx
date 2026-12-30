@@ -6,6 +6,7 @@ description: Where somebody writes. A pill that floats over the conversation, wi
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import ChatInputDemo from '../../../components/demos/ChatInputDemo.tsx';
+import NoticeDemo from '../../../components/demos/NoticeDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
@@ -563,8 +564,15 @@ A screen reader hears "Question: Run this command?" once, and the focus stays wh
 What somebody should know before he goes on stands on the line, too, as a `notice`: a recording that gave no text, or that there is no
 connection. It takes the place of what still runs until it is gone. A screen reader hears it once.
 
-It is no button. What somebody can do about it belongs on the round button: `action` gives that something else to do, for as long as it
-is there. "Finish the recording" while somebody speaks, for example, or "Try again". Enter still sends a text.
+<Example>
+  <NoticeDemo client:visible />
+</Example>
+
+- **With a `fullText`, a click on the tag opens it.** Two or three words on the tag say what has happened, and the box has all of it: what
+  went wrong, and what to do now. In this example, every message needs two tries.
+- **It never opens by itself.** <kbd>Esc</kbd> or another click closes it, and a text that is already written stays in the field meanwhile.
+- **Without a `fullText` it is no button.** What somebody can do about it belongs on the round button: `action` gives that something else to
+  do, for as long as it is there. "Finish the recording" while somebody speaks, for example, or "Try again". Enter still sends a text.
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
@@ -576,6 +584,17 @@ import { NockerlChatInput } from '@dizyx/nockerl-react';
   {...composer}
   notice={{ line: 'The recording gave no text', isError: true, onDismiss: forget }}
   action={{ icon: <AgainIcon />, label: 'Try again', onClick: record }}
+/>
+
+// With more to say than what stands on the tag:
+<NockerlChatInput
+  {...composer}
+  notice={{
+    line: 'May not have sent',
+    fullText: 'The gateway did not answer. Look in the chat whether the message is there, before you send it again.',
+    isError: true,
+    onDismiss: forget,
+  }}
 />
 ```
 
@@ -658,5 +677,6 @@ The example shows all of it at once. It lies over the messages, from the bottom 
   the screen has a key in its place that sends.
 - **A long press on the round button:** works on both, with a finger and with a mouse. With the keyboard, the button always does
   what fits the text.
+- **A notice that opens:** only on the web so far, with `fullText`, `expanded` and `onExpandedChange`.
 - **Swift:** has none, because Nockerl Voice has no chat.
 </DocCallout>

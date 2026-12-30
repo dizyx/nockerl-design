@@ -124,6 +124,7 @@ const PARTS: Record<string, ReactNode> = {
   'empty file explorer': <NockerlFileExplorer title={LONG} nodes={[]} expandedIds={new Set()} emptyTitle={LONG} emptyMessage={LONG} />,
   tree: <NockerlTree nodes={[{ id: 'a', kind: 'file', name: LONG }]} expandedIds={new Set()} ariaLabel="x" />,
   message: <NockerlMessage from="agent" status="failed" statusText={LONG} meta={[LONG]}>{LONG}</NockerlMessage>,
+  'notice at the message box': <NockerlChatInput value={LONG} onValueChange={nothing} onSend={nothing} onMic={nothing} notice={{ line: LONG, fullText: LONG, isError: true, expanded: true, onDismiss: nothing }} />,
   'message box': <NockerlChatInput value={LONG} onValueChange={nothing} onSend={nothing} onMic={nothing} running={{ line: LONG, time: '3:30 PM', expanded: true, jobs: [{ id: 'a', icon, line: LONG, time: '4m 12s', onStop: nothing }] }} />,
   'system line': <NockerlSystemLine text={LONG} />,
   'open system line': <NockerlSystemLine icon={icon} text={LONG} line={LONG} time="3:12 PM" fullText={`${LONG} ${LONG}`} onCopy={nothing} defaultExpanded />,

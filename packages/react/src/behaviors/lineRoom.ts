@@ -10,7 +10,7 @@ export const [TOP, ROW] = [10, 44];
 const MOST = 5.5;
 /** Where the first tag begins, where "Stop" ends, how high all of them are, and how far they are apart. */
 export const [FROM_LEFT, FROM_RIGHT, TAG_HIGH, BETWEEN_TAGS] = [34, 62, 22, 8];
-/** In a tag: free at both of its ends and before the time, how much wider it is with an arrow in the place of the time, and with a small cross. */
+/** In a tag: free at both of its ends and before the time, how much wider it is with an arrow in the place of the time or of the cross, and with a small cross. */
 const ENDS = 11;
 export const [BEFORE_TIME, WITH_ARROW] = [9, 23];
 const WITH_CROSS = 19;
@@ -31,7 +31,9 @@ export function measured(host: HTMLElement) {
   host.setAttribute('data-moves', '');
   return [...host.querySelectorAll<HTMLElement>('.nk-ci-tag')].map((tag) => {
     const first = tag.firstElementChild as HTMLElement;
-    const [behind, arrow, cross] = [find('tag__words', tag) && find('tag__time', tag), find('tag__arrow', tag), find('tag__cross', tag)];
+    const [time, arrow, its] = [find('tag__words', tag) && find('tag__time', tag), find('tag__arrow', tag), find('tag__cross', tag)];
+    // Of a notice that opens, the cross gives its place to the arrow, as the time of what still runs does.
+    const [behind, cross] = arrow && its ? [its, null] : [time, its];
     const long = behind ? sizeOf(behind, 'width') : 0;
     return {
       tag,
@@ -44,7 +46,7 @@ export function measured(host: HTMLElement) {
       onRight: tag.parentElement!.classList.contains('nk-ci-line__right'),
       hasRoom: host.dataset['tight'] !== 'none' || !first.dataset['number'],
       words: 2 * ENDS + sizeOf(first, 'width') + (cross ? WITH_CROSS : 0),
-      time: long && BEFORE_TIME + long,
+      time: behind === its && its ? WITH_CROSS : long && BEFORE_TIME + long,
     };
   });
 }
