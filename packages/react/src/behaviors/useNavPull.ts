@@ -100,8 +100,12 @@ export function useNavPull({ box, line, movement, room, isMirrored, isOut, open,
     else now.does = away > 0 && away >= along * PULLS ? 'pulls' : 'slides';
     if (now.does === 'nothing') return;
     isClick.current = false;
-    // From here on, everything that this finger does belongs to the line.
-    line.current?.setPointerCapture(now.pointer);
+    try {
+      // From here on, everything that this finger does belongs to the line.
+      line.current?.setPointerCapture(now.pointer);
+    } catch {
+      // It has just gone. Then its last event comes in a moment.
+    }
     setIsPulled(!isOut);
   };
   const onMove = (event: globalThis.PointerEvent): void => {
