@@ -107,7 +107,7 @@ fun NockerlJobRow(
                 }
                 if (unread && count != null) {
                     Spacer(modifier = Modifier.width(8.dp))
-                    NockerlBadge(text = count.toString(), tone = NockerlBadgeTone.ACCENT)
+                    NockerlBadge(count = count, tone = NockerlBadgeTone.ACCENT)
                 }
                 if (trailing != null) {
                     Spacer(modifier = Modifier.width(8.dp))

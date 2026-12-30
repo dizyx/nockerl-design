@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -186,14 +187,12 @@ private fun CheckboxBox(
     }
 }
 
-/** An empty box: sunken, with a thin edge. */
+/** An empty box: sunken, with a thin [edge]. */
 @Composable
-internal fun Modifier.checkboxWell(): Modifier {
-    val colors = LocalNockerlColors.current
-    return nockerlRecessedSurface(shape = NockerlProgressTrackShape)
-        .background(colors.cardSurface3)
-        .border(1.dp, colors.divider, NockerlProgressTrackShape)
-}
+internal fun Modifier.checkboxWell(edge: Color = LocalNockerlColors.current.divider): Modifier =
+    nockerlRecessedSurface(shape = NockerlProgressTrackShape)
+        .background(LocalNockerlColors.current.cardSurface3)
+        .border(1.dp, edge, NockerlProgressTrackShape)
 
 /** The ground of a box with a check in it: cyan, with a lit top and an edge that is a little darker. */
 @Composable

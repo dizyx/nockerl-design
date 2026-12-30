@@ -151,6 +151,8 @@ fun Subagents() {
             stepsLabel = "3 earlier steps",
             onStop = { stop() },
             stopping = isStopping,
+            // Only when it goes on: "Could not be stopped. The gateway did not answer."
+            stopError = whyNot,
             latest = {
                 NockerlSubagentStep(
                     kind = NockerlSubagentStepKind.TOOL,
@@ -255,6 +257,7 @@ fun ModelCalls() {
     { name: 'callsActions', type: 'List<NockerlMessageAction>', default: 'emptyList()', description: 'The same for the model calls: "Load more".' },
     { name: 'onStop', type: '(() -> Unit)?', default: 'null', description: 'Shows "Stop", which asks back first. Called after a "Yes".' },
     { name: 'stopping', type: 'Boolean', default: 'false', description: 'It is stopping already. Then there is nothing to tap.' },
+    { name: 'stopError', type: 'String?', default: 'null', description: 'Why it goes on although somebody has stopped it. It stands in red below the title and is read out, and "Stop" is there for another try.' },
   ]}
 />
 
@@ -373,7 +376,6 @@ the row is open.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same five parts. On Kotlin, a row that opens is 48 high, for a finger.
-- **Only on the web so far:** `stopError`.
 - **Any other content:** on the web, `prompt`, `result` and `error` can be anything. On Kotlin, there is
   `resultContent` beside `result`, and the same for the other two. The first lines are always the text.
 - **When a model call was:** `when` on the web, and `at` on Kotlin, where `when` is a word of the language.

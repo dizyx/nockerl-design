@@ -213,7 +213,7 @@ A screen reader hears every phase once, and never the seconds. Whoever looks for
     { name: 'phase', type: 'NockerlRecordingHudPhase', default: 'RECORDING', description: 'What it shows: <code>RECORDING · PAUSED · TRANSCRIBING · RESULT · ERROR</code>.' },
     { name: 'elapsedLabel', type: 'String', default: '""', description: 'The time, already turned into text.' },
     { name: 'amplitudes', type: 'List<Float>', default: 'emptyList()', description: 'How loud it is, from 0 to 1, one value for each bar.' },
-    { name: 'errorMessage', type: 'String', default: '""', description: 'The text in the <code>ERROR</code> phase.' },
+    { name: 'errorMessage', type: 'String', default: '""', description: 'The text in the <code>ERROR</code> phase. A long one breaks.' },
     { name: 'transcribingLabel', type: 'String', default: '"Transcribing…"', description: 'The text in the <code>TRANSCRIBING</code> phase.' },
     { name: 'pausedLabel', type: 'String', default: '"Paused"', description: 'The text in the <code>PAUSED</code> phase.' },
     { name: 'pasted', type: 'Boolean', default: 'true', description: 'In the <code>RESULT</code> phase, whether the text was pasted or only copied.' },
@@ -235,6 +235,6 @@ A screen reader hears every phase once, and never the seconds. Whoever looks for
 - **The button for "Cancel":** on the web it is there as soon as there is an `onCancel`. Kotlin has `showCancel` for it, and Swift
   `showsCancel`.
 - **The sign of an app:** on the web and on Swift, as `mark`. On Kotlin it is always the logo of Nockerl.
-- **A long error:** it breaks on the web, and nothing of it is cut off. On Kotlin and Swift it has one line.
+- **A long error:** it breaks on the web and on Kotlin, and nothing of it is cut off. On Swift it has one line.
 - **The way it appears, and a switch for the style of a dictation:** only on Swift, as `entrance` and `styleSelector`.
 </DocCallout>
