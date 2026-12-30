@@ -21,7 +21,8 @@ const show = async (width: number, ...cards: Card[]): Promise<void> => {
   await page.evaluate((all) => (globalThis as unknown as { show: (cards: unknown) => Promise<void> }).show(all), cards);
 };
 const count = (selector: string): Promise<number> => page.locator(selector).count();
-const body = (): Promise<string> => page.locator('.nk-frame__body').innerText();
+/** What stands inside, also in the first moment. The card has no height yet then, and WebKit's `innerText` is empty as long as that is so. */
+const body = (): Promise<string | null> => page.locator('.nk-frame__body').textContent();
 
 /** Too long for the phone, and there is room for it in the big window. */
 const COMMAND = './gradlew :app:testDebugUnitTest --no-daemon --stacktrace';
@@ -49,7 +50,7 @@ test.each<[string, Card, string]>([
   await show(NARROW, { ...card, status: 'done' });
   expect(await count('.nk-frame__body')).toBe(0);
   await page.locator('.nk-head__all').click({ position: { x: 20, y: 20 } });
-  expect((await body()).replace(/\n/g, '')).toContain(text);
+  expect(await body()).toContain(text);
   await resize(WIDE);
   expect(await count('.nk-head__all')).toBe(0);
 });
