@@ -11,7 +11,7 @@
  * tool and its command do not break. They are cut off, and because whatever is cut off has to open in full, `onCut`
  * says what.
  */
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -46,6 +46,8 @@ export interface CardCut {
   labels: string[];
   secondLine: boolean;
 }
+/** Below this width of the card itself, a word at the right that its sign says already leaves its room to the words at the left. */
+const NARROW = 480;
 export const NOTHING_CUT: CardCut = { name: false, line: false, labels: [], secondLine: false };
 
 export interface CardHeadProps {
@@ -89,7 +91,7 @@ export const CARD_HEAD_STYLES = `
 .nk-head .nk-head__name--words { white-space: normal; overflow-wrap: anywhere; }
 .nk-head__line { color: var(--color-on-card-muted); }
 /* The three dots have the color of the box that cuts. So the box has the one of the line, as long as the name has room. */
-.nk-head__name--line { color: var(--color-on-card-muted); }
+.nk-head__name--line:not([data-cut]) { color: var(--color-on-card-muted); }
 .nk-head__name--line > .nk-head__first { color: var(--color-on-card); }
 /* Small letters in the line of larger ones: without a height of their own they would stretch it. */
 .nk-head__name--words .nk-head__line { font-size: var(--font-size-12); font-weight: var(--font-weight-light); line-height: 1; }
@@ -107,6 +109,7 @@ export const CARD_HEAD_STYLES = `
 
 /* The room of the arrow stays when there is none, so that what is at the right stands in one column in every card. */
 .nk-head__end { flex: 0 0 auto; max-width: 100%; margin-left: auto; display: flex; align-items: center; gap: var(--nk-head-gap); }
+.nk-head[data-narrow] .nk-sign__can-go { display: none; }
 .nk-head__arrow { flex: 0 0 auto; width: var(--icon-md); height: var(--icon-md); color: var(--color-on-card-muted); }
 .nk-head__arrow svg { display: block; width: 100%; height: 100%; transition: transform var(--motion-duration-base); }
 .nk-head--open .nk-head__arrow svg { transform: rotate(180deg); }
@@ -145,27 +148,30 @@ export function CardHead({ icon, name, line, letters = 'code', labels = [], seco
   const known = useRef(JSON.stringify(NOTHING_CUT));
   const texts = JSON.stringify([name, line, labels, secondLine]);
   const [lineGoesOn, secondGoesOn] = [goesOn(line), goesOn(secondLine?.text)];
-  const [nameCut, setNameCut] = useState(false);
   useLayoutEffect(() => {
     const name = words.current!.firstElementChild!;
     const labels = [...words.current!.querySelectorAll('.nk-label')];
     const second = words.current!.querySelector('.nk-head__second');
+    const head = words.current!.closest<HTMLElement>('.nk-head')!;
     const look = (): void => {
+      // This comes first, because it makes room. It is no container query: a card in one would no longer be as wide as its words where nobody gives it a width.
+      head.toggleAttribute('data-narrow', head.parentElement!.offsetWidth < NARROW);
       const cut: CardCut = {
         name: cutsTheFirst(name, name.firstElementChild),
         line: cutOff(name) || lineGoesOn,
         labels: labels.filter((one) => cutOff(one)).map((one) => one.textContent!),
         secondLine: second !== null && (cutOff(second) || secondGoesOn),
       };
+      // At once, and not when React draws the next time, or the dots would have the wrong color until then.
+      name.toggleAttribute('data-cut', cut.name);
       const next = JSON.stringify(cut);
       if (next !== known.current) onCut?.(cut);
       known.current = next;
-      setNameCut(cut.name);
     };
     look();
     // Other words, and other widths: the window changes them, and so does what stands at the right.
     const sizes = new ResizeObserver(look);
-    for (const one of [name, ...labels, second]) if (one) sizes.observe(one);
+    for (const one of [head, name, ...labels, second]) if (one) sizes.observe(one);
     return () => sizes.disconnect();
   }, [texts, lineGoesOn, secondGoesOn, onCut]);
 
@@ -178,7 +184,7 @@ export function CardHead({ icon, name, line, letters = 'code', labels = [], seco
           {icon}
         </span>
         <span ref={words} className="nk-head__words">
-          <span className={['nk-head__name', letters === 'words' ? 'nk-head__name--words' : line && !nameCut && 'nk-head__name--line'].filter(Boolean).join(' ')} aria-hidden="true">
+          <span className={['nk-head__name', letters === 'words' ? 'nk-head__name--words' : line && 'nk-head__name--line'].filter(Boolean).join(' ')} aria-hidden="true">
             <span className="nk-head__first">{unseen(name)}</span>
             {line && ' '}
             {line && (

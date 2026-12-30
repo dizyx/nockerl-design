@@ -16,6 +16,8 @@ export interface SignChipProps {
   tone: string;
   sign?: ReactNode;
   word?: string | undefined;
+  /** The sign says it, too. So on a narrow card the word leaves its room to the other ones. */
+  wordCanGo?: boolean | undefined;
   /** Ready to read: "6s". */
   time?: string | undefined;
 }
@@ -114,11 +116,11 @@ export const SIGNS = {
   ),
 };
 
-export function SignChip({ tone, sign, word, time }: SignChipProps) {
+export function SignChip({ tone, sign, word, wordCanGo = false, time }: SignChipProps) {
   return (
     <span className="nk-sign" style={{ '--nk-sign-tone': tone } as CSSProperties}>
       {sign}
-      {word && <span>{word}</span>}
+      {word && <span className={wordCanGo ? 'nk-sign__can-go' : undefined}>{word}</span>}
       {time && <span className="nk-sign__time">{time}</span>}
       <ComponentStyles name="sign-chip" css={SIGN_CHIP_STYLES} />
     </span>
