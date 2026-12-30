@@ -574,8 +574,8 @@ export function Chat({ messages, ...composer }: NockerlChatInputProps & { messag
     <>
       <div className="chat">
         {messages}
-        {/* The pill with the edge below it is 78 high here, and the last message ends 32 above that. */}
-        <div style={{ height: 78 + 32 + higher, transition: 'height .32s var(--motion-easing-standard)' }} />
+        {/* The pill is 62 high and stands 16 above the edge here. The last message ends 32 above it. */}
+        <div style={{ height: 62 + 16 + 32 + higher }} />
       </div>
       <NockerlChatInput {...composer} onOpenHeight={setHigher} />
     </>
@@ -584,7 +584,8 @@ export function Chat({ messages, ...composer }: NockerlChatInputProps & { messag
 ```
 
 - **Whoever stands at the end of the chat stays there, and whoever reads further up is not moved.** That is up to the app, because the chat belongs to it.
-- **It is called once at the beginning of a movement,** with the height at its end, and with 0 when the box closes. So the chat can move at the same time.
+- **It is called once at the beginning of a movement,** with the height at its end, and with 0 when the box closes. So the chat can move at the same time, for
+  example with a transition of `--motion-duration-slow`, and with none for somebody who wants less motion.
 - **It is called again when something else changes the height:** another question, one job more in the list, or a narrower window. And right at the
   beginning, when a question is there from the start.
 - **It says the same for a list and for a notice.** Somebody has opened those himself, so an app can leave them out.
