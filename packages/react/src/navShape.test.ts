@@ -55,3 +55,27 @@ test('what was there before goes first', () => {
   ];
   for (const [out, isSide, isBeside, expected] of table) expect([out, ...seen(out, isSide, isBeside)]).toEqual([out, ...expected]);
 });
+
+test('the names go before the list with all projects comes, and one never sees through that', () => {
+  const seen = (out: number, all: number, isSide: boolean, isBeside: boolean): number[] => {
+    const { solid, ground, gaps, names, ends, crosses, beside, all: list, signs } = seenAt(out, all, { isSide, isBeside });
+    return [solid, ground, gaps, names, ends, crosses, beside, list, signs].map((one) => Math.round(one * 100));
+  };
+  const table: [number, number, boolean, boolean, number[]][] = [
+    // From the page, with room for the names or without it.
+    [0, 0, true, true, [0, 0, 100, 0, 0, 0, 100, 0, 100]],
+    [0, 0.06, true, true, [6, 0, 50, 0, 0, 0, 92, 0, 100]],
+    [0, 0.35, true, true, [96, 0, 0, 0, 0, 0, 0, 0, 100]],
+    [0, 1, true, false, [100, 0, 0, 0, 0, 0, 0, 100, 100]],
+    // From the names beside the page. They keep the room that they have there.
+    [1, 0, true, true, [0, 100, 0, 100, 100, 100, 100, 0, 100]],
+    [1, 0.35, true, true, [96, 100, 0, 0, 0, 0, 0, 0, 100]],
+    [1, 1, true, true, [100, 100, 0, 0, 0, 0, 0, 100, 100]],
+    // Across the top the signs stay away.
+    [1, 0.35, false, false, [100, 0, 0, 0, 0, 0, 0, 0, 0]],
+    [0, 1, false, false, [100, 0, 0, 0, 0, 0, 0, 100, 0]],
+  ];
+  for (const [out, all, isSide, isBeside, expected] of table) expect([out, all, ...seen(out, all, isSide, isBeside)]).toEqual([out, all, ...expected]);
+  // The x comes last, when the line is beyond it.
+  expect([0.9, 0.95, 1].map((out) => seenAt(out, 0, { isSide: true, isBeside: true }).crosses)).toEqual([0, 0, 1]);
+});

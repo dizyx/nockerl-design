@@ -17,9 +17,10 @@ export interface NavCloseProps {
 }
 
 export const NAV_CLOSE_STYLES = `
-.nk-ico.nk-nx { position: absolute; color: var(--color-on-chrome-muted); opacity: 0; pointer-events: auto; transition: opacity var(--motion-duration-base) var(--motion-easing-standard); }
+/* Nobody can click on one that he doesn't see. A finger there means the row. */
+.nk-ico.nk-nx { position: absolute; color: var(--color-on-chrome-muted); opacity: 0; pointer-events: none; transition: opacity var(--motion-duration-base) var(--motion-easing-standard); }
 .nk-ico.nk-nx--open { color: var(--color-accent-primary); }
-.nk-ico.nk-nx--shown, .nk-ico.nk-nx:focus-visible { opacity: 1; }
+.nk-ico.nk-nx--shown, .nk-ico.nk-nx:focus-visible { opacity: 1; pointer-events: auto; }
 `;
 
 export function NavClose({ sign, isOpen, isShown, onClose }: NavCloseProps) {

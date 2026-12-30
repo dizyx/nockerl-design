@@ -22,6 +22,16 @@ test('each project knows its organization, and on the line it says what goes on 
   expect(signs.places[0]!.group).toBeUndefined(); // a place belongs to nobody
 });
 
+test('there is a plus only when there is something to choose from, and nobody takes the last one off the line', () => {
+  const groups = [{ name: 'Garden', projects: stops('Pond', 'Greenhouse') }];
+  const says = (many: number, all: typeof groups, can?: Parameters<typeof signsOf>[3]): boolean[] => {
+    const { hasPlus, hasCrosses } = signsOf(stops('Pond', 'Greenhouse').slice(0, many), [], all, can);
+    return [hasPlus, hasCrosses];
+  };
+  expect([says(2, groups), says(2, [], { add: true }), says(2, groups, { add: true })]).toEqual([[false, false], [false, false], [true, false]]);
+  expect([says(1, groups, { close: true }), says(2, groups, { close: true })]).toEqual([[false, false], [false, true]]);
+});
+
 test('whoever waits says most, and whoever sleeps says nothing', () => {
   const states: Partial<NockerlNavStop>[] = [{}, { count: 2 }, { works: true, count: 2 }, { works: true, mark: 'failed' }, { works: true, mark: 'asks', count: 2 }];
   expect(states.map((state) => weightOf(sign(state)))).toEqual([0, 1, 2, 3, 4]);

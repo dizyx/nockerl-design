@@ -52,7 +52,7 @@ export const NAV_NAMES_STYLES = `
 .nk-nn__list { flex: 1 1 0; min-height: 0; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
 .nk-nn__list > li { position: relative; margin: 0; padding: 0; }
 .nk-nn__list .nk-nx { inset-block-start: var(--space-0-5); inset-inline-end: calc(var(--space-3) - 6px); }
-@media (hover: hover) { .nk-nn__list > :hover > .nk-nx { opacity: 1; } }
+@media (hover: hover) { .nk-nn__list > :hover > .nk-ico.nk-nx { opacity: 1; pointer-events: auto; } }
 .nk-nn__places { box-sizing: border-box; flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; height: ${LIST_PLACES}px; margin: 0; padding: 0 var(--space-5); list-style: none;
   /* A place has only its sign there, so its mark stays with that. */
   --nk-nl-names: 0; }

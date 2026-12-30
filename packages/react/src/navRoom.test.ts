@@ -97,23 +97,23 @@ test('nobody at all, a project alone, and a hundred of them', () => {
 
 test('where the line stands, and where the page begins', () => {
   const few = signsOf(stops('Greenhouse', 'Watering', 'Weather'), stops('Inbox', 'Files'));
-  // For each window: the line, the page, the line with the names, and whether the page has room beside the names.
+  // For each window: the line, the page, the line with the names, whether the page has room beside the names, and the line with all projects.
   const table: [number, number, (number | boolean)[]][] = [
-    [1280, 800, [true, 44, 76, 368, true]],
-    [1000, 800, [true, 44, 76, 368, true]],
-    [999, 800, [true, 44, 76, 368, false]],
-    [852, 883, [true, 44, 76, 368, false]],
-    [600, 900, [true, 44, 76, 368, false]],
+    [1280, 800, [true, 44, 76, 368, true, 442]],
+    [1000, 800, [true, 44, 76, 368, true, 442]],
+    [999, 800, [true, 44, 76, 368, false, 442]],
+    [852, 883, [true, 44, 76, 368, false, 442]],
+    [600, 900, [true, 44, 76, 368, false, 442]],
     // A list with four rows: 60 for its head, 48 for each project and for the plus, and 64 for the places.
-    [599, 900, [false, 54, 54, 316, false]],
-    [443, 970, [false, 54, 54, 316, false]],
-    // One always sees 96 of the page.
-    [411, 400, [false, 54, 54, 304, false]],
-    [411, 100, [false, 54, 54, 54, false]],
+    [599, 900, [false, 54, 54, 316, false, 852]],
+    [443, 970, [false, 54, 54, 316, false, 922]],
+    // One always sees 96 of the page, and 48 of it below all projects.
+    [411, 400, [false, 54, 54, 304, false, 352]],
+    [411, 100, [false, 54, 54, 54, false, 52]],
   ];
   for (const [width, height, expected] of table) {
-    const { isSide, base, strip, outBase, isBeside } = roomOn({ ...few, hasPlus: true }, width, height, 'greenhouse');
-    expect([width, height, isSide, base, strip, outBase, isBeside]).toEqual([width, height, ...expected]);
+    const { isSide, base, strip, outBase, isBeside, allBase } = roomOn({ ...few, hasPlus: true }, width, height, 'greenhouse');
+    expect([width, height, isSide, base, strip, outBase, isBeside, allBase]).toEqual([width, height, ...expected]);
   }
   expect(roomOn(few, 443, 970, 'greenhouse').outBase).toBe(268); // without a plus it is one row less
 });

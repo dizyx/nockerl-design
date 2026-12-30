@@ -15,7 +15,11 @@ export interface NavFound {
   kind: NavFoundKind;
 }
 
-const eachOnce = <T>(all: readonly T[], idOf: (one: T) => string): T[] => [...new Map([...all].reverse().map((one) => [idOf(one), one])).values()].reverse();
+/** Whoever is there twice counts where he comes first. */
+function eachOnce<T>(all: readonly T[], idOf: (one: T) => string): T[] {
+  const seen = new Set<string>();
+  return all.filter((one) => !seen.has(idOf(one)) && seen.add(idOf(one)));
+}
 
 /** The letters say it best, and then the beginning of the name. Enter takes the first one of the list. */
 function howWell({ letters, stop: { name } }: NavSign, words: string): number {
