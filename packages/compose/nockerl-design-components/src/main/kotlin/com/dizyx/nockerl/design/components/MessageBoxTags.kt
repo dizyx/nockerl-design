@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -81,33 +82,50 @@ internal fun RunningTag(
     )
 }
 
-/** Something short to know. It is no button, only the cross in it is one. */
+/**
+ * Something short to know. With more to say, a tap opens the box, and an arrow takes the place of its cross then.
+ * Otherwise only the cross in it is a button.
+ */
 @Composable
-internal fun NoticeTag(state: MessageBoxState) {
+internal fun NoticeTag(
+    state: MessageBoxState,
+    onClick: () -> Unit,
+) {
     val says = state.notice.says ?: return
     val colors = LocalNockerlColors.current
+    val touches = remember { MutableInteractionSource() }
     val red = colors.statusError
     val sign = says.icon ?: if (says.isError) AlertSign else null
     val ink = if (says.isError) colors.softInk(red) else colors.onChrome
     LineTag(
         state = state,
         tag = state.notice,
-        touches = remember { MutableInteractionSource() },
+        touches = touches,
         edge = if (says.isError) red else colors.accentPrimary,
         sign = { if (sign != null) TagSign(sign, if (says.isError) ink else colors.onChromeMuted) },
         words = { TagText(says.line, TagStyle, ink) },
         cross = { if (says.onDismiss != null) TagCross(state, says.line, says.onDismiss) },
+        opens = BoxContent.NOTICE.takeIf { says.saysMore },
         modifier =
-            Modifier
-                .semantics(mergeDescendants = true) {
-                    contentDescription = says.line
-                    traversalIndex = order(3)
-                    // A tap on the words does nothing, also not in the chat behind them.
-                }.pointerInput(Unit) {},
+            if (says.saysMore) {
+                Modifier
+                    .tagThatOpens(says.line, state.isOpenFor(BoxContent.NOTICE), order = 3)
+                    .clickable(touches, indication = null, role = Role.Button, onClick = onClick)
+            } else {
+                Modifier
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = says.line
+                        traversalIndex = order(3)
+                        // A tap on the words does nothing, also not in the chat behind them.
+                    }.pointerInput(Unit) {}
+            },
     )
 }
 
-/** Its sign is small, and a finger has 48 for it, over the end of the words. */
+/**
+ * Its sign is small, and a finger has 48 for it, over the end of the words. While the box is open for the notice, an arrow
+ * stands there, and a tap on that closes the box.
+ */
 @Composable
 private fun TagCross(
     state: MessageBoxState,
@@ -115,11 +133,21 @@ private fun TagCross(
     onDismiss: () -> Unit,
 ) {
     val reach = Reach.of(state.isOpen)
-    Box(
-        modifier =
+    val button =
+        if (state.isOpenFor(BoxContent.NOTICE)) {
+            Modifier.clearAndSetSemantics {}
+        } else {
             Modifier
                 .clickable(enabled = state.notice.isWanted, role = Role.Button, onClick = onDismiss)
-                .semantics { contentDescription = "Dismiss: $about" }
+                .semantics {
+                    contentDescription = "Dismiss: $about"
+                    // Right behind the notice that it belongs to.
+                    traversalIndex = order(3)
+                }
+        }
+    Box(
+        modifier =
+            button
                 .fillMaxSize()
                 .padding(top = reach.above, bottom = reach.below, end = Reach.BESIDE + FROM_EDGE),
         contentAlignment = Alignment.CenterEnd,

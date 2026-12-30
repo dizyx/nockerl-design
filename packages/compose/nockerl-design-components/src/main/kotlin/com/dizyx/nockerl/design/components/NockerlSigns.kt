@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
  *
  * Lucide: check, triangle-alert, circle-alert, circle-x, square, clock, x, hand, ban, brain, chevron-down.
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
- * Lucide: plus, search.
+ * Lucide: plus, search, rotate-cw.
  */
 
 /** Done, or arrived. */
@@ -29,6 +29,9 @@ internal val TriangleSign: ImageVector =
 
 /** Something to read, because it did not go as somebody wanted. */
 internal val AlertSign: ImageVector = sign("Alert", "M12 8v4M12 16h.01M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0Z")
+
+/** The same for a coin that is round and red already. So there is no circle around it. */
+internal val MarkSign: ImageVector = sign("Mark", "M12 5v8M12 18.5h.01", thick = 2.6f)
 
 /** Somebody has stopped it. The square is empty. */
 internal val SquareSign: ImageVector =
@@ -157,6 +160,10 @@ internal val PhotoOffSign: ImageVector =
             "M2 2l20 20M10.4 10.4a2 2 0 1 1-2.8-2.8M13.5 13.5 6 21M18 12l3 3" +
                 "M3.6 3.6A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.5 0 1-.2 1.4-.6M21 15V5a2 2 0 0 0-2-2H9",
     )
+
+/** It can be tried again. */
+internal val AgainSign: ImageVector =
+    sign("Again", "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5")
 
 /** Something new. It stands alone and is larger than the others here, so its lines are thinner. */
 internal val PlusSign: ImageVector = sign("Plus", "M5 12h14M12 5v14", thick = 1.5f)

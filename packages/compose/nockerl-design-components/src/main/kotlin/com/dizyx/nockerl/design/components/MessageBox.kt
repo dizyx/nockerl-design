@@ -69,19 +69,23 @@ internal fun MessageBox(
     val window = LocalWindowInfo.current
     val keyboard = WindowInsets.ime
     val isOpen = state.isOpen
-    val tap = { content: BoxContent -> onOpenChange(content.takeUnless(state::isOpenFor)) }
+    val tap = { content: BoxContent ->
+        // A tag that is just going opens nothing any more.
+        if (state.tagOf(content).isWanted) onOpenChange(content.takeUnless(state::isOpenFor))
+    }
     Layout(
         contents =
             listOf(
                 // Behind what is in the box, so that a finger beside it does not reach the chat.
                 { if (isOpen) Spacer(Modifier.pointerInput(Unit) {}) },
-                { if (state.shows(BoxContent.JOBS)) JobRows(state, state.isOpenFor(BoxContent.JOBS)) },
                 { if (state.shows(BoxContent.QUESTION)) QuestionInBox(state, state.isOpenFor(BoxContent.QUESTION)) },
+                { if (state.shows(BoxContent.NOTICE)) NoticeInBox(state, state.isOpenFor(BoxContent.NOTICE)) },
+                { if (state.shows(BoxContent.JOBS)) JobRows(state, state.isOpenFor(BoxContent.JOBS)) },
                 { row(state.hasEdge) },
                 { if (state.hasEdge) Spacer(Modifier.edge(state)) },
                 { if (state.question.exists) QuestionTag(state) { tap(BoxContent.QUESTION) } },
                 { if (state.running.exists) RunningTag(state) { tap(BoxContent.JOBS) } },
-                { if (state.notice.exists) NoticeTag(state) },
+                { if (state.notice.exists) NoticeTag(state) { tap(BoxContent.NOTICE) } },
                 { if (state.stop.exists) StopTag(state) },
             ),
         modifier =
@@ -147,11 +151,14 @@ private class BoxLayout(
         val parts = measurables.map { it.firstOrNull() }
         val box = parts[ROW]!!.measure(constraints)
         // The box is never higher than half of the window, and with a question than two thirds of it.
-        val forJobs = (window() / 2 - box.height).coerceIn(LEAST.roundToPx(), MOST.roundToPx())
+        val half = (window() / 2 - box.height).coerceIn(LEAST.roundToPx(), MOST.roundToPx())
         val forQuestion = (window() * 2 / 3 - box.height).coerceAtLeast(LEAST_FOR_QUESTION.roundToPx())
-        val jobs = parts[JOBS]?.measure(Constraints(box.width, box.width, maxHeight = forJobs))
-        val question = parts[QUESTION]?.measure(Constraints(box.width, box.width, maxHeight = forQuestion))
-        val lift = heightOf(mapOf(BoxContent.JOBS to jobs, BoxContent.QUESTION to question))
+        val contents =
+            BoxContent.entries.associateWith { content ->
+                val most = if (content == BoxContent.QUESTION) forQuestion else half
+                parts[FIRST_CONTENT + content.ordinal]?.measure(Constraints(box.width, box.width, maxHeight = most))
+            }
+        val lift = heightOf(contents)
         state.measured(IntSize(box.width, box.height), lift, density)
 
         val shield = parts[BEHIND]?.measure(Constraints.fixed(box.width, lift))
@@ -159,8 +166,7 @@ private class BoxLayout(
         val tags = measureTags(parts.drop(FIRST_TAG), box.width)
         return layout(box.width, box.height) {
             shield?.placeRelative(0, -lift)
-            jobs?.let { placeContent(it, BoxContent.JOBS, lift) }
-            question?.let { placeContent(it, BoxContent.QUESTION, lift) }
+            for ((content, placed) in contents) placed?.let { placeContent(it, content, lift) }
             box.placeRelative(0, 0)
             line?.placeRelative(0, 0)
             state.frame
@@ -252,14 +258,13 @@ private class BoxLayout(
         width: Int,
     ): Int = measurables[ROW].single().maxIntrinsicHeight(width)
 
-    /** The places in the list of contents. */
+    /** The places in the list of contents. What the box can open for stands there in the order of [BoxContent]. */
     private companion object {
         const val BEHIND = 0
-        const val JOBS = 1
-        const val QUESTION = 2
-        const val ROW = 3
-        const val EDGE_OF_BOX = 4
-        const val FIRST_TAG = 5
+        const val FIRST_CONTENT = 1
+        const val ROW = 4
+        const val EDGE_OF_BOX = 5
+        const val FIRST_TAG = 6
     }
 }
 
