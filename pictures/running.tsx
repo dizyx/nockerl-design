@@ -29,6 +29,8 @@ export interface Given extends Omit<NockerlRunning, 'jobs' | 'onExpandedChange'>
   jobs: { id: string; line: string; time?: string; stops?: boolean; opens?: boolean }[];
 }
 const called: string[] = [];
+/** How much higher the box has said that it gets. */
+const heights: number[] = [];
 const PICTURE = [{ src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52"/>', alt: 'A picture' }];
 
 function Chat({ given, text }: { given: Given | undefined; text: string }) {
@@ -68,7 +70,7 @@ function Chat({ given, text }: { given: Given | undefined; text: string }) {
         <NockerlMessage from="agent">This one stands right above the box.</NockerlMessage>
         <div style={{ height: 24 }} />
         <NockerlChatInput value={value} onValueChange={setValue} onSend={() => void called.push('send')} onMic={() => void called.push('mic')} onAttach={() => {}} running={running} onStop={given?.reply ? () => void called.push('stop the reply') : undefined} stopping={given?.reply === 'stopping'} attachments={given?.picture ? PICTURE : undefined} contextAccessory={given?.chip ? 'Reply to: the tests' : undefined} className={given?.className}
-          question={question} notice={notice} action={given?.action ? { icon, label: given.action, onClick: () => void called.push(given.action!) } : undefined} />
+          onOpenHeight={(height) => void heights.push(height)} question={question} notice={notice} action={given?.action ? { icon, label: given.action, onClick: () => void called.push(given.action!) } : undefined} />
       </div>
     </div>
   );
@@ -87,10 +89,10 @@ const render = (given: Given | undefined, text: string): Promise<void> => {
 async function show(given: Given | undefined, text = ''): Promise<void> {
   await fonts;
   shown++;
-  called.length = 0;
+  called.length = heights.length = 0;
   await render(given, text);
 }
 /** Something else in the same chat. */
 const change = (given: Given): Promise<void> => render(given, '');
 
-Object.assign(globalThis, { show, change, drawn, called });
+Object.assign(globalThis, { show, change, drawn, called, heights });
