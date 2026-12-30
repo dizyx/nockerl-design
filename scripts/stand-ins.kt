@@ -304,6 +304,7 @@ fun createSession() {}
 
 // == subagents
 val isStopping = false
+val whyNot: String? = null
 val task = ""
 val request = ""
 val endpoint = ""
@@ -317,6 +318,7 @@ var haptics by mutableStateOf(false)
 
 // == system-line
 val summary = ""
+val reason = ""
 
 // == table
 data class Session(val id: String, val name: String, val tokens: String)

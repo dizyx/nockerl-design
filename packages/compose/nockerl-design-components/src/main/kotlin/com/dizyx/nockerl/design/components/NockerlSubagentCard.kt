@@ -91,7 +91,8 @@ enum class NockerlSubagentStatus(
  * a long prompt, result or error is cut after two lines, with a button that shows all of it. In a group, the text
  * itself is that button. "Stop" asks back first.
  *
- * When something goes wrong while the card is on the screen, a screen reader says so once.
+ * When something goes wrong while the card is on the screen, a screen reader says so once. That goes for a [stopError],
+ * too.
  *
  * @param title what it does: "Find all uses of the storage".
  * @param modifier outer modifier.
@@ -121,6 +122,8 @@ enum class NockerlSubagentStatus(
  * @param callsActions the same for the model calls: "Load more".
  * @param onStop shows "Stop". It is called after a "Yes".
  * @param stopping whether it is stopping already. Then there is nothing to tap.
+ * @param stopError why it goes on although somebody has stopped it: "Could not be stopped. The gateway did not answer."
+ *   It stands in one red line below the title, and "Stop" is there for another try.
  */
 @Composable
 fun NockerlSubagentCard(
@@ -151,6 +154,7 @@ fun NockerlSubagentCard(
     callsActions: List<NockerlMessageAction> = emptyList(),
     onStop: (() -> Unit)? = null,
     stopping: Boolean = false,
+    stopError: String? = null,
 ) {
     val isSmall = LocalInSubagentGroup.current
     val subagent =
@@ -166,6 +170,8 @@ fun NockerlSubagentCard(
             time = time,
             tokens = tokens,
             trimmed = trimmed,
+            // Somebody has tapped on "Stop" again when it is stopping, so the last reason is gone.
+            goesOn = stopError.takeUnless { stopping || it.isNullOrBlank() },
         )
     val stop: @Composable () -> Unit = {
         if (onStop != null || stopping) StopButton(title, stopping) { onStop?.invoke() }
