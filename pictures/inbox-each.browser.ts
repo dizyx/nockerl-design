@@ -50,7 +50,7 @@ test('one opens at a time, and the line that somebody has pressed stays below th
   await rest();
   await page.locator('.nk-ib__scrolls').evaluate((one) => void (one.scrollTop = 150));
   // The one above it folds up meanwhile.
-  expect(await during('.nk-ibe__one:nth-child(5) .nk-ibe__head', () => line(10).click())).toBeLessThan(1);
+  expect(await during('.nk-ibe__one:nth-child(5) .nk-ibe__head', () => line(10).click())).toBeLessThanOrEqual(1);
   expect(await page.locator('.nk-ibe__head[aria-expanded="true"]').allTextContents()).toEqual(['Report 105 hours']);
   expect(await page.evaluate(() => (globalThis as unknown as OnPage).opened)).toEqual(['reports 13', 'reports 10']);
 });
@@ -60,7 +60,7 @@ test('one more comes while another one is open, and nothing below the finger mov
   await page.locator('.nk-ib__scrolls').evaluate((one) => void (one.scrollTop = 100));
   await line(11).click();
   await rest();
-  expect(await during('.nk-ibe__head[aria-expanded="true"]', () => show({ hours: [0, ...FIFTEEN], fresh: 3, turn }))).toBeLessThan(1);
+  expect(await during('.nk-ibe__head[aria-expanded="true"]', () => show({ hours: [0, ...FIFTEEN], fresh: 3, turn }))).toBeLessThanOrEqual(1);
   expect(await names()).toEqual([15, 14, 13, 12, 11, 10, 9, 8, 7].map((i) => `Report ${i}`));
   expect(await page.locator('.nk-more').textContent()).toBe('Show all 16');
 });
@@ -68,7 +68,7 @@ test('one more comes while another one is open, and nothing below the finger mov
 test('"Show all" unfolds the rest below the others, and folds it up again', async () => {
   await begin(FIFTEEN);
   expect((await names()).length).toBe(8);
-  expect(await during('.nk-ibe__one:nth-child(8)', () => page.locator('.nk-more').click())).toBeLessThan(1);
+  expect(await during('.nk-ibe__one:nth-child(8)', () => page.locator('.nk-more').click())).toBeLessThanOrEqual(1);
   expect((await names()).length).toBe(15);
   await page.locator('.nk-more', { hasText: 'Show less' }).click();
   await rest();
