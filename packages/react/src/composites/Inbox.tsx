@@ -68,6 +68,8 @@ export interface NockerlInboxProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   onShow?: ((show: NockerlInboxShow) => void) | undefined;
   /** Called with the `id` of the message that somebody has opened, so that the app marks it as read. Not for the one that is open by itself. */
   onOpen?: ((id: string) => void) | undefined;
+  /** Called with the `id` of a row for several messages, and with the one of the message in it that somebody has opened, so that the app loads its words. */
+  onOpenEach?: ((id: string, one: string) => void) | undefined;
   /** Called with "Mark as read", which a new message has. */
   onRead?: ((id: string) => void) | undefined;
   /** Called with "Archive". The row folds up as soon as `entries` has the message no more. */
@@ -154,7 +156,7 @@ function Rows({ view: { shown, open, news }, words, reads, archives, calls }: Ro
  */
 export const NockerlInbox = forwardRef<HTMLDivElement, NockerlInboxProps>(function NockerlInbox(
   {
-    entries, count: counted, show = 'open', onShow, onOpen, onRead, onArchive, onReadAll, onArchiveRead, search, onSearch, filters = [], onFilter,
+    entries, count: counted, show = 'open', onShow, onOpen, onOpenEach, onRead, onArchive, onReadAll, onArchiveRead, search, onSearch, filters = [], onFilter,
     more = false, onMore, isLoading = false, hasFailed = false, onRetry, firstOpen, onClose, className, onKeyDown, ...rest
   },
   ref,
@@ -174,7 +176,7 @@ export const NockerlInbox = forwardRef<HTMLDivElement, NockerlInboxProps>(functi
 
   const scroller = useRef<HTMLDivElement>(null);
   const { touch, around, remember, keepFocus } = useInboxPlace(scroller, now);
-  const calls = useRef<InboxCalls>({ onToggle: () => {}, onLater: () => {}, onRead: undefined, onArchive: undefined, around });
+  const calls = useRef<InboxCalls>({ onToggle: () => {}, onLater: () => {}, onRead: undefined, onArchive: undefined, onEach: () => {}, around });
   useLayoutEffect(() => {
     calls.current = {
       around,
@@ -196,6 +198,10 @@ export const NockerlInbox = forwardRef<HTMLDivElement, NockerlInboxProps>(functi
         keepFocus(show !== 'all');
         setView((one) => marks(one, 'archived', [id]));
         onArchive?.(id);
+      },
+      onEach: (id, one, line) => {
+        touch(line);
+        if (one !== undefined) onOpenEach?.(id, one);
       },
     };
   });

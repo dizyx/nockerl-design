@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.gallery
 
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.font.FontWeight
@@ -43,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.components.NockerlBadge
 import com.dizyx.nockerl.design.components.NockerlBadgeTone
+import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlKeyValue
 import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlKeyValueLayout
@@ -66,6 +69,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /** Facts about one thing: what stands there, where, and what can be copied. One dp is one pixel here. */
 @OptIn(ExperimentalTestApi::class)
@@ -433,6 +437,57 @@ class KeyValueTest {
                 button("Show all").performTouchInput { click(center + away) }
                 waitForIdle()
                 button("Show less").assertExists()
+            }
+        }
+    }
+
+    @Test
+    fun `in a card, the copy signs of a list stand in one line with the ones of the code boxes around it`() {
+        val facts =
+            listOf("one line", "one\nand another").map {
+                NockerlKeyValueItem(it.take(3), it, mono = true, copyText = it)
+            }
+        showInChat(content = {
+            Column(Modifier.width(300.dp)) {
+                NockerlCodeBlock("make test", filename = "Command")
+                NockerlKeyValue(facts, size = COMPACT)
+                NockerlCodeBlock("All green.", filename = "Output")
+            }
+        }) {
+            val buttons = onAllNodes(hasContentDescription("Copy ", substring = true))
+            val (command, line, box, output) = buttons.fetchSemanticsNodes().map { it.place.center.x }
+            assertEquals("above it", command, line, 0f)
+            assertEquals("below it", output, line, 0f)
+            // A box without a name has it in its corner.
+            assertEquals("in the list", box, line, 2f)
+        }
+    }
+
+    @Test
+    fun `where copy signs are close to each other, the one that is nearest to the finger copies`() {
+        val clipboard = RuntimeEnvironment.getApplication().getSystemService(ClipboardManager::class.java)
+        // The third one stands in a box, which has a sign of its own.
+        val values = listOf("/a/b.txt", "compose", "one\ntwo", "quick", "main")
+        val facts = values.mapIndexed { i, it -> NockerlKeyValueItem("fact $i", it, mono = true, copyText = it) }
+        show(COMPACT, ALIGNED, 387, *facts.toTypedArray()) {
+            val buttons = onAllNodes(hasContentDescription("Copy ", substring = true))
+            val signs = buttons.fetchSemanticsNodes().map { it.place.center }.sortedBy { it.y }
+            assertEquals("$signs", values.size, signs.size)
+            assertEquals("22 from one to the next", 22f, signs[1].y - signs[0].y, 0f)
+            for (y in signs.first().y.toInt() - 20..signs.last().y.toInt() + 20) {
+                val far = signs.map { abs(it.y - y) }
+                val (nearest, second) = far.sorted()
+                // Half way between two of them, both are right.
+                if (second - nearest <= 2) continue
+                clipboard.setPrimaryClip(ClipData.newPlainText("", "nothing"))
+                onRoot().performTouchInput { click(Offset(signs.first().x, y.toFloat())) }
+                waitForIdle()
+                val copied =
+                    clipboard.primaryClip
+                        ?.getItemAt(0)
+                        ?.text
+                        .toString()
+                assertEquals("at $y of ${signs.map { it.y }}", values[far.indexOf(nearest)], copied)
             }
         }
     }

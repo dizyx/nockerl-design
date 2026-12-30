@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
@@ -147,6 +148,7 @@ private fun CopyTextButton(
     color: Color,
     size: Dp,
     iconSize: Dp,
+    keepsTouches: Boolean,
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -171,10 +173,14 @@ private fun CopyTextButton(
         color = color,
         size = size,
         iconSize = iconSize,
+        keepsTouches = keepsTouches,
     )
 }
 
-/** The same for a sign at the end of a line. It only takes the room of its [sign], and a finger hits more than that. */
+/**
+ * The same for a sign at the end of a line. It only takes the room of its [sign], and a finger hits more than that. When
+ * there are [others near it][LocalOthersAreNear], the one that is nearest to the finger gets it.
+ */
 @Composable
 internal fun CopySign(
     text: () -> String,
@@ -185,9 +191,12 @@ internal fun CopySign(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.roomFor(sign)) {
-        CopyTextButton(text = text, name = name, color = color, size = size, iconSize = sign)
+        CopyTextButton(text, name, color, size, iconSize = sign, keepsTouches = !LocalOthersAreNear.current)
     }
 }
+
+/** Whether the lines above and below have a copy sign, too, and are less than 48 dp away. */
+internal val LocalOthersAreNear = staticCompositionLocalOf { false }
 
 /** The same for the corner of a text, where the app copies. So it has the color of the words. */
 @Composable
@@ -239,6 +248,7 @@ private fun CopyButton(
     size: Dp,
     iconSize: Dp,
     modifier: Modifier = Modifier,
+    keepsTouches: Boolean = true,
 ) {
     NockerlIconButton(
         icon = if (copied) Icons.Filled.Check else CopyTextSign,
@@ -252,6 +262,7 @@ private fun CopyButton(
         iconSize = iconSize,
         // The name changes to "Copied", and a screen reader says so.
         iconModifier = Modifier.semantics { if (isNews) liveRegion = LiveRegionMode.Polite },
+        keepsTouches = keepsTouches,
     )
 }
 
