@@ -10,7 +10,7 @@ import { useComesAndGoes } from '../comesAndGoes.js';
 import type { ComposeContract } from '../compose-contract.js';
 import type { Kept } from '../kept.js';
 import { countText, PLUS, type NavSign as Sign, type NockerlNavMark, type NockerlNavStop } from '../navLine.js';
-import { LIST_HEAD, LIST_PLACES, NAMES, type NavRoom } from '../navRoom.js';
+import { LIST_HEAD, LIST_PLACES, NAMES, NAV_PITCH, type NavRoom } from '../navRoom.js';
 import { NockerlLogo } from '../primitives/Logo.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { NavSign } from './NavSign.js';
@@ -56,6 +56,9 @@ export const NAV_NAMES_STYLES = `
 .nk-nn--list { inset-block-end: auto; display: flex; flex-direction: column; pointer-events: auto; }
 .nk-nn__head { box-sizing: border-box; flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-4); height: ${LIST_HEAD}px; padding-inline-start: var(--space-5); }
 .nk-nn__head > span { display: grid; place-items: center; width: var(--space-12); }
+/* A finger pushes all of it back. Only when the names scroll, it scrolls them. */
+.nk-nn--list, .nk-nn__list { touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; }
+.nk-nn__list--scrolls { touch-action: pan-y pinch-zoom; }
 .nk-nn__list { flex: 1 1 0; min-height: 0; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
 .nk-nn__list > li { position: relative; margin: 0; padding: 0; }
 .nk-nn__list .nk-nx { inset-block-start: var(--space-0-5); inset-inline-end: calc(var(--space-3) - 6px); }
@@ -174,6 +177,7 @@ export interface NavListProps {
 export function NavList({ projects, places, open, room, isOut, onGo, hasPlus, onClose }: NavListProps) {
   const list = useRef<HTMLUListElement>(null);
   const seen = useComesAndGoes(projects, { elements: () => list.current?.children });
+  const isLong = LIST_HEAD + (projects.length + Number(hasPlus)) * NAV_PITCH + LIST_PLACES > room.outBase;
   return (
     <div className="nk-nn nk-nn--list" data-part="names" style={{ height: room.outBase }} inert={!isOut}>
       <div className="nk-nn__head" aria-hidden="true">
@@ -182,7 +186,7 @@ export function NavList({ projects, places, open, room, isOut, onGo, hasPlus, on
         </span>
         Nockerl
       </div>
-      <ul className="nk-nn__list" ref={list}>
+      <ul className={`nk-nn__list${isLong ? ' nk-nn__list--scrolls' : ''}`} ref={list}>
         {seen.map(({ item }) => (
           <li key={item.id} data-name={item.id} className={onClose && item.id === open ? 'nk-nn__crossed' : undefined}>
             <NavStop sign={item} isOpen={item.id === open} onGo={onGo} className="nk-nn__item">

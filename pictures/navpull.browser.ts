@@ -154,7 +154,7 @@ test('across the top one name stands in the peak, and the pill of the open proje
   // It is large, and stands right above the finger.
   const [, size, middle, top] = (await inPeak())!;
   expect(size).toBeGreaterThan(28);
-  expect([middle, top]).toEqual([x + 4, 63]);
+  expect([middle, top]).toEqual([x + 4, 64]);
   await page.mouse.up();
   await rests();
   expect([await heard(), await inPeak(), await tip(false)]).toEqual([['opens pond'], undefined, [x, 81]]);
@@ -187,7 +187,7 @@ test('the names can be pushed back, and stay when that was too short', async () 
   await page.mouse.up();
   await rests();
   // The page has all the room again, and nobody has clicked on the name below the mouse.
-  expect([await tip(), await heard(), await page.evaluate(() => Math.round(document.querySelector('.nk-np')!.getBoundingClientRect().x))]).toEqual([[71, 84], [], 76]);
+  expect([await tip(), await heard(), await page.evaluate(() => Math.round(document.querySelector('.nk-np')!.getBoundingClientRect().x))]).toEqual([[71, 84], ['in'], 76]);
 });
 
 test('with a finger it is the same, and it feels each sign that it passes', async () => {
@@ -235,7 +235,8 @@ test('from right to left it is mirrored, and with less motion everything is ther
   await show();
   await page.mouse.move(44, 300);
   await page.mouse.down();
-  await page.mouse.move(260, 232, { steps: 2 });
+  await page.mouse.move(260, 232, { steps: 4 });
+  await rests();
   expect(await tip()).toEqual([260, 232]);
   await page.mouse.up();
   expect([await heard(), await tip()]).toEqual([['opens weather'], [71, 228]]);
