@@ -11,12 +11,12 @@
  * tool and its command do not break. They are cut off, and because whatever is cut off has to open in full, `onCut`
  * says what.
  */
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
-import { cutOff, firstLine, goesOn } from '../oneLine.js';
+import { cutOff, cutsTheFirst, firstLine, goesOn } from '../oneLine.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { CardLabel } from '../primitives/CardLabel.js';
 import { NockerlIcon } from '../primitives/Icon.js';
@@ -31,6 +31,8 @@ export interface CardSecondLine {
   mono?: boolean | undefined;
   /** Behind the text, in the letters for code. */
   code?: string | undefined;
+  /** What the button copies that stands beside the whole of it. Without this it copies the address of a link, or the words. */
+  copyText?: string | undefined;
 }
 
 /** A label is gray. With `accent` it is cyan, for something that somebody should notice. */
@@ -86,11 +88,17 @@ export const CARD_HEAD_STYLES = `
 .nk-head__name--words { font: var(--font-weight-regular) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
 .nk-head .nk-head__name--words { white-space: normal; overflow-wrap: anywhere; }
 .nk-head__line { color: var(--color-on-card-muted); }
+/* The three dots have the color of the box that cuts. So the box has the one of the line, as long as the name has room. */
+.nk-head__name--line { color: var(--color-on-card-muted); }
+.nk-head__name--line > .nk-head__first { color: var(--color-on-card); }
 /* Small letters in the line of larger ones: without a height of their own they would stretch it. */
 .nk-head__name--words .nk-head__line { font-size: var(--font-size-12); font-weight: var(--font-weight-light); line-height: 1; }
 /* It is as wide as its words, so that the row notices when their letters load late. */
 .nk-head__below { flex: 1 0 100%; min-width: 0; display: flex; }
 .nk-head__second { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
+/* A link has another color than the gray words, and so have the three dots in it. */
+.nk-head__second:has(> .nk-head__link) { color: var(--color-on-card); }
+.nk-head__second:has(> .nk-head__link:hover) { color: var(--color-accent-primary); }
 .nk-head__second--mono { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); }
 /* It lies above the button. */
 .nk-head__link { position: relative; z-index: 1; color: var(--color-on-card); text-decoration: underline var(--space-px) var(--color-accent-primary); text-underline-offset: calc(var(--space-0-5) + var(--space-px)); }
@@ -137,24 +145,22 @@ export function CardHead({ icon, name, line, letters = 'code', labels = [], seco
   const known = useRef(JSON.stringify(NOTHING_CUT));
   const texts = JSON.stringify([name, line, labels, secondLine]);
   const [lineGoesOn, secondGoesOn] = [goesOn(line), goesOn(secondLine?.text)];
+  const [nameCut, setNameCut] = useState(false);
   useLayoutEffect(() => {
     const name = words.current!.firstElementChild!;
     const labels = [...words.current!.querySelectorAll('.nk-label')];
     const second = words.current!.querySelector('.nk-head__second');
-    // The name ends before the space in front of the line.
-    const until = name.querySelector('.nk-head__line')?.previousSibling;
     const look = (): void => {
-      const noRoom = cutOff(name);
       const cut: CardCut = {
-        // The three dots take the place of the last letters.
-        name: noRoom && cutOff(name, { dots: parseFloat(getComputedStyle(name).fontSize), until }),
-        line: noRoom || lineGoesOn,
+        name: cutsTheFirst(name, name.firstElementChild),
+        line: cutOff(name) || lineGoesOn,
         labels: labels.filter((one) => cutOff(one)).map((one) => one.textContent!),
         secondLine: second !== null && (cutOff(second) || secondGoesOn),
       };
       const next = JSON.stringify(cut);
       if (next !== known.current) onCut?.(cut);
       known.current = next;
+      setNameCut(cut.name);
     };
     look();
     // Other words, and other widths: the window changes them, and so does what stands at the right.
@@ -172,8 +178,8 @@ export function CardHead({ icon, name, line, letters = 'code', labels = [], seco
           {icon}
         </span>
         <span ref={words} className="nk-head__words">
-          <span className={letters === 'words' ? 'nk-head__name nk-head__name--words' : 'nk-head__name'} aria-hidden="true">
-            {unseen(name)}
+          <span className={['nk-head__name', letters === 'words' ? 'nk-head__name--words' : line && !nameCut && 'nk-head__name--line'].filter(Boolean).join(' ')} aria-hidden="true">
+            <span className="nk-head__first">{unseen(name)}</span>
             {line && ' '}
             {line && (
               <span className="nk-head__line">
