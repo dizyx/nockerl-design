@@ -20,7 +20,7 @@ const LINES = 3;
 const BUTTON = 26;
 
 export const MESSAGE_NOTE_STYLES = `
-.nk-note { scroll-margin: var(--space-4); }
+.nk-note { box-sizing: border-box; scroll-margin: var(--space-4); }
 /* It begins at the edge of the box, with the name that lies there. So the two come back into view together. */
 :where(.nk-from + .nk-note) { margin-top: calc(-1 * var(--nk-msg-top)); padding-top: var(--nk-msg-top); }
 .nk-note__text { display: flow-root; }
