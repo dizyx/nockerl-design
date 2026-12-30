@@ -1,7 +1,6 @@
 package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -74,8 +73,7 @@ private val Cloud = drawing("M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z
 
 @Composable
 private fun OnTheGround(content: @Composable () -> Unit) =
-    Box {
-        NockerlFacetedBackground(Modifier.matchParentSize(), animate = false)
+    NockerlFacetedBackground(animate = false) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),

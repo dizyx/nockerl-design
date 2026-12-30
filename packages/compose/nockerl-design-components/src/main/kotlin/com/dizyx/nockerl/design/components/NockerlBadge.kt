@@ -301,7 +301,7 @@ internal fun EdgedPill(
             modifier
                 .defaultMinSize(minHeight = BADGE_MIN_SIZE)
                 .clip(NockerlPillShape)
-                .background(tone.copy(alpha = BADGE_SOFT_WASH_ALPHA))
+                .background(tone.copy(alpha = BADGE_SOFT_WASH_ALPHA).asWash())
                 .border(width = 1.dp, color = tone.copy(alpha = PILL_EDGE_ALPHA), shape = NockerlPillShape),
         contentAlignment = Alignment.Center,
     ) {
