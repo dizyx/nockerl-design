@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { largeAt, lineWithPeaks, peakAt, peakBeside, seenAt, straightPieces, type NavPiece } from './navShape.js';
+import { feetAt, pulledPeak } from './navPull.js';
 
 const gapsOf = (...gaps: [number, number][]): NavPiece[] => gaps.map(([from, to]) => ({ from, to }));
 const pieces = (...gaps: [number, number][]): number[][] => straightPieces(200, gapsOf(...gaps)).map(({ from, to }) => [from, to]);
@@ -90,4 +91,17 @@ test('a second peak makes room when the first one comes by, and grows again behi
   expect([302, 46].map((at) => Math.round(peakBeside(peakAt(at), leaning, 1).deep * 10) / 10)).toEqual([13.5, 27]);
   // One that is flat needs no room.
   expect(peakBeside(second, { ...peakAt(300), deep: 0 }, 1)).toEqual(second);
+});
+
+test('two peaks that come close to each other stay one line, also when somebody pulls one of them', () => {
+  for (const pulled of [0, 60, 300]) {
+    const first = pulledPeak(300, pulled, feetAt(pulled, true), { isSide: true, width: 800 });
+    for (let at = 0; at <= 800; at += 0.5) {
+      const pieces = lineWithPeaks(800, [], [first, peakBeside(peakAt(at), first, 1)].filter(({ deep }) => deep > 0.3));
+      expect([pulled, at, pieces.length]).toEqual([pulled, at, 1]);
+      // And it never goes back along itself.
+      const along = pieces[0]!.map(([one]) => one);
+      expect(along.every((one, i) => i === 0 || one >= along[i - 1]!)).toBe(true);
+    }
+  }
 });

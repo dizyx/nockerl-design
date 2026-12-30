@@ -41,6 +41,8 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
   ${IS_SOLID}
   box-sizing: border-box; position: relative; display: flex; align-items: center; width: fit-content; max-width: min(100%, 680px); padding: var(--nk-scb-above) var(--space-2) var(--nk-scb-below); pointer-events: auto;
   --nk-scb-above: var(--space-2); --nk-scb-below: var(--space-2);
+  /* Somebody pulls the line of the app down to another project, and this one belongs to the open one. */
+  opacity: calc(1 - var(--nk-nl-gone, 0));
   border: var(--border-width-floating) solid var(--color-accent-primary); border-radius: var(--radius-pill);
   background: var(--color-chrome-surface); color: var(--color-on-chrome);
   box-shadow: ${dropShadow('level3')}, inset 0 var(--space-px) 0 var(--color-surface-highlight);

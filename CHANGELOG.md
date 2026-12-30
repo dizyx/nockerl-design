@@ -2,6 +2,14 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.13.0
+
+The line with all projects can be pulled in a browser, too, with a finger or with a mouse.
+
+### React
+
+- **A `NockerlNavLine` can be pulled,** as on Android. The tip of its peak is where the finger is, and the name there is large. Letting go opens that page, and at the open one all names stay. A finger that only slides along the line does the same, and one that goes toward the edge pushes the names back. Nothing has to change in an app, and a click still does all of it.
+
 ## 2.12.0
 
 Released 2026-12-31. A row of the inbox can list each message that it stands for, the page of a project has a part of its own on the web, and on the line two pages can stand beside each other and the projects can get another order. On Android, "Show all" leaves what somebody has read where it is. Nothing has to change in an app that updates.
