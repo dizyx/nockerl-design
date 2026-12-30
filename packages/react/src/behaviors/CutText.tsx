@@ -4,7 +4,7 @@
  * and of the cards for subagents, and it is not published.
  *
  * It cuts only when there is a button, too. So nothing is hidden without a way to see it, also while the letters are
- * still loading.
+ * still loading. And there is only a button when something is hidden.
  */
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -12,7 +12,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import { useBackIntoView } from '../backIntoView.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { MoreButton } from '../primitives/MoreButton.js';
-import { linesHigh, useUnfolds } from '../unfolds.js';
+import { endOfLine, linesHigh, useUnfolds } from '../unfolds.js';
 
 export interface CutTextProps {
   /** So many lines are shown at first. */
@@ -30,11 +30,13 @@ export interface CutTextProps {
   children: ReactNode;
 }
 
+const CUT = 'nk-cut__text--cut';
+
 export const CUT_TEXT_STYLES = `
 .nk-cut { flex: 1 1 auto; min-width: 0; scroll-margin: var(--space-4); }
 /* Every space stays, also at the beginning and several in a row. */
 .nk-cut__text { white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
-.nk-cut__text--cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--nk-cut-lines); overflow: hidden; }
+.${CUT} { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--nk-cut-lines); overflow: hidden; }
 .nk-cut--corner { position: relative; }
 .nk-cut--corner > .nk-cut__text { box-sizing: border-box; padding-right: calc(var(--space-6) + var(--space-1)); }
 .nk-cut--corner > .nk-cut__text > .nk-ico { position: absolute; top: 0; right: 0; }
@@ -46,23 +48,39 @@ export const CUT_TEXT_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-cut__all { transition: none; } }
 `;
 
+/**
+ * Whether anything of a text lies below the lines that one sees of it. The height alone does not say it: there is room between two paragraphs, too, and
+ * that is no line. So the text is asked while it is cut, unless somebody reads all of it right now.
+ */
+function hasMore(text: HTMLElement, lines: number, isOpen: boolean): boolean {
+  if (isOpen) return endOfLine(text, lines) !== undefined;
+  const isCut = text.classList.contains(CUT);
+  text.classList.add(CUT);
+  const hidden = text.scrollHeight - text.clientHeight;
+  text.classList.toggle(CUT, isCut);
+  return hidden > 1;
+}
+
 export function CutText({ lines, more = 'Show all', less = 'Show less', about, quiet = false, corner, children }: CutTextProps) {
   const frame = useRef<HTMLDivElement>(null);
   /** How many lines the text has, as one sees them. */
   const [count, setCount] = useState(0);
   const tall = count > lines;
   const [open, setOpen] = useState(false);
-  const { there, box } = useUnfolds<HTMLDivElement>(open, { can: tall, closed: (text) => linesHigh(text, lines), button: (text) => text.nextElementSibling });
+  const { there, box } = useUnfolds<HTMLDivElement>(open, { can: tall, closed: (text) => Math.max(linesHigh(text, lines), endOfLine(text, lines) ?? 0), button: (text) => text.nextElementSibling });
   const comesBack = useBackIntoView(frame, there);
   useLayoutEffect(() => {
     const text = box.current!;
     // `scrollHeight` is a whole number, and can be one too many.
-    const look = (): void => setCount(Math.ceil((text.scrollHeight - 1) / parseFloat(getComputedStyle(text).lineHeight)));
+    const look = (): void => {
+      const high = Math.ceil((text.scrollHeight - 1) / parseFloat(getComputedStyle(text).lineHeight));
+      setCount(high > lines && !hasMore(text, lines, there) ? lines : high);
+    };
     look();
     const sizes = new ResizeObserver(look);
     sizes.observe(text);
     return () => sizes.disconnect();
-  }, [children, box]);
+  }, [children, box, lines, there]);
   // The button at the text and the one below it take turns, and the keyboard goes along.
   const button = useRef<HTMLButtonElement>(null);
   const moves = useRef(false);
@@ -80,7 +98,7 @@ export function CutText({ lines, more = 'Show all', less = 'Show less', about, q
 
   return (
     <div ref={frame} className={['nk-cut', quiet && 'nk-cut--quiet', tall && corner && 'nk-cut--corner'].filter(Boolean).join(' ')} style={{ '--nk-cut-lines': lines } as CSSProperties}>
-      <div ref={box} className={tall && !there ? 'nk-cut__text nk-cut__text--cut' : 'nk-cut__text'}>
+      <div ref={box} className={tall && !there ? `nk-cut__text ${CUT}` : 'nk-cut__text'}>
         {corner}
         {children}
       </div>

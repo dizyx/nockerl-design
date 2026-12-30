@@ -62,6 +62,33 @@ test('alone, a long result shows two lines, and a button below it all of them', 
   expect(await page.locator('.nk-more').innerText()).toBe('Show less');
 });
 
+test('there is a button exactly when something is hidden, also with paragraphs', async () => {
+  const seen = () =>
+    page.locator('.nk-cut').evaluate((cut) => {
+      const text = cut.querySelector('.nk-cut__text')!;
+      const [first, second] = [...text.querySelectorAll('p')].map((one) => one.getBoundingClientRect());
+      return { hidden: text.scrollHeight - text.clientHeight, between: second ? Math.round(second.top - first!.bottom) : 0, button: cut.querySelector('button')?.textContent };
+    });
+  const [ONE, TWO] = ['Look for every use of the storage.', 'Change nothing.'];
+  // Two lines with room between them are higher than two lines, and still all of it can be seen. A line break between them is no empty line.
+  await show(WIDE, [{ ...CARD, paragraphs: [ONE, TWO] }], false);
+  expect(await seen()).toEqual({ hidden: 0, between: 8, button: undefined });
+  // As soon as the first one needs a second line, the last one is hidden.
+  await resize(250);
+  const { hidden, button } = await seen();
+  expect([hidden > 1, button]).toEqual([true, 'Show the whole prompt']);
+  await page.locator('.nk-cut button').click();
+  expect(await seen()).toEqual({ hidden: 0, between: 8, button: 'Show less' });
+  // With room for all of it again, there is nothing to close.
+  await resize(WIDE);
+  expect(await seen()).toEqual({ hidden: 0, between: 8, button: undefined });
+  await show(WIDE, [{ ...CARD, paragraphs: [ONE, TWO, 'Then write a list.'] }], false);
+  expect([(await seen()).hidden > 1, (await seen()).button]).toEqual([true, 'Show the whole prompt']);
+  // The same words as a text keep their line breaks.
+  await show(WIDE, [{ ...CARD, prompt: `${ONE}\n${TWO}` }], false);
+  expect([await lines(), await seen()]).toEqual([2, { hidden: 0, between: 0, button: undefined }]);
+});
+
 test('in a group there is no button for it: a click on the text shows all of it, and "Show less" stands below then', async () => {
   await show(NARROW, [{ ...CARD, result: `${LONG} ${LONG}` }]);
   expect([await lines(), await count('.nk-more')]).toEqual([2, 0]);
