@@ -82,6 +82,8 @@ export const NOCKERL_KEY_VALUE_STYLES = `
 .nk-kv.nk-kv--compact .nk-kv__fact { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: inherit; padding: 0; border: 0; }
 .nk-kv--compact .nk-kv__label { font-weight: var(--font-weight-light); }
 .nk-kv--compact .nk-ico.nk-copy.nk-kv__copy:not(.is-copied) { color: var(--color-on-card-muted); }
+/* In a card, boxes with code stand above and below. Their signs that copy are all in one column, and this one stands in it, too. */
+.nk-kv--compact .nk-ico.nk-kv__copy { margin-right: calc(var(--space-2) + var(--space-px)); }
 /* With the labels above their values, more room between two facts shows what belongs together. */
 .nk-kv.nk-kv--compact.nk-kv--stacked { row-gap: var(--space-2); }
 .nk-kv.nk-kv--compact.nk-kv--stacked .nk-kv__fact { grid-template-columns: 100%; row-gap: var(--space-0-5); }
