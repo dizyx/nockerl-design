@@ -17,6 +17,12 @@ The line with all projects can be pulled in a browser, too, with a finger or wit
 - **Red words are easier to read in the dark theme,** with a contrast of 5.5 in place of 3.8: on a `destructive` button, in the title of a red `NockerlToast` and `NockerlBanner`, below a field, and in "Delete" and "Urgent". So are the cyan words of a `secondary` button, in both themes. The signs beside them have the same color as before.
 - **The row under the mouse can be seen in the light theme:** in a `NockerlTable`, a `NockerlTree` and a list of `NockerlListItem`.
 
+### Android
+
+- **What stands right on the triangles is solid,** as on the web: a button with an edge, a soft label and a field. For that, `NockerlFacetedBackground` has a `content` now, and everything in it knows where it stands. An app that lays the triangles behind its page in a `Box` gives them the page as their `content`. Without that, everything looks as before. In a `NockerlAppShell` and beside a `NockerlNavLine` it is so already. A card that an app has drawn by itself gives `LocalNockerlOnTriangles` the value `false`, so that a button in it looks as on every other card.
+- **Red words are easier to read in the dark theme,** with a contrast of 5.5 in place of 3.8: on a `DESTRUCTIVE` button, in the title of a red `NockerlToast` and `NockerlBanner`, below a field, and in "Delete". So are the cyan words of a `SECONDARY` button, in both themes. The signs beside them have the same color as before.
+- **`NockerlColors` has three more colors,** the ones above. That matters to an app that makes one of its own.
+
 ## 2.12.0
 
 Released 2026-12-31. A row of the inbox can list each message that it stands for, the page of a project has a part of its own on the web, and on the line two pages can stand beside each other and the projects can get another order. On Android, "Show all" leaves what somebody has read where it is. Nothing has to change in an app that updates.
