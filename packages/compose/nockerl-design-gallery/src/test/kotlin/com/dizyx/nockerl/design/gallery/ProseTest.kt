@@ -25,8 +25,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
@@ -38,6 +40,7 @@ import com.dizyx.nockerl.design.components.NockerlCheckbox
 import com.dizyx.nockerl.design.components.NockerlCheckboxSize
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
+import com.dizyx.nockerl.design.components.NockerlMessageFrom.OTHER
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.USER
 import com.dizyx.nockerl.design.components.NockerlProseDensity
 import com.dizyx.nockerl.design.components.NockerlProseHeading
@@ -80,6 +83,7 @@ class ProseTest {
             mapOf(
                 "reply" to { NockerlMessage(from = AGENT) { it() } },
                 "user" to { NockerlMessage(from = USER) { it() } },
+                SOMEWHERE_ELSE to { NockerlMessage(from = OTHER) { it() } },
                 "quote" to { NockerlMessage(from = AGENT) { NockerlProseQuote { it() } } },
                 "page" to { Column(Modifier.background(LocalNockerlColors.current.canvas)) { it() } },
             )
@@ -87,6 +91,8 @@ class ProseTest {
         for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
             for ((ground, on) in grounds) {
                 showInChat(mode, density = 4f, content = { on { Kinds() } }) {
+                    if (ground == SOMEWHERE_ELSE) onNodeWithContentDescription("Show all").performClick()
+                    waitForIdle()
                     val picture = screenshot()
                     for (kind in KINDS) {
                         val contrast = picture.contrastIn(text(kind).letters)
@@ -645,6 +651,7 @@ class ProseTest {
 
     private companion object {
         const val TAG = "tag"
+        const val SOMEWHERE_ELSE = "a message from somewhere else"
         const val LONG = "The cap and the random part, so that not every client comes back at the same moment"
         val KINDS =
             listOf("words", "link", "code", "code link", "deleted", "deleted code", "heading", "10.", "point") +

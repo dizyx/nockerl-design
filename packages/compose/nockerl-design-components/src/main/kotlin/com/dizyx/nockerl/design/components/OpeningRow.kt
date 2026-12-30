@@ -110,7 +110,7 @@ internal fun OpeningRow(
     }
 }
 
-private val ActionRows = RowsLayout(gap = Space.space2, betweenRows = Space.space2, atEnd = true)
+private val ActionRows = RowsLayout(gap = Space.space2, betweenRows = Space.space2, side = Alignment.End)
 
 @Composable
 private fun ActionButton(action: NockerlMessageAction) =
