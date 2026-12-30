@@ -13,6 +13,10 @@ const frame = (): Promise<unknown> => new Promise((done) => requestAnimationFram
 /** Only a style can ask whether something stands on the triangles. This one writes the answer where a test can read it. */
 const asks = document.head.appendChild(document.createElement('style'));
 asks.textContent = '* { --on-triangles: var(--nk-on-triangles) yes; }';
+/** Most drawings let the mouse through. While something looks for what lies below a part, they don't. */
+const reaches = document.head.appendChild(document.createElement('style'));
+reaches.textContent = '* { pointer-events: auto !important; } svg * { pointer-events: visiblePainted !important; }';
+reaches.disabled = true;
 const isOnTriangles = (one: Element): boolean => getComputedStyle(one).getPropertyValue('--on-triangles').trim() === 'yes';
 
 const paper = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
@@ -37,16 +41,46 @@ async function show(name: string, theme: 'light' | 'dark', isOn: boolean): Promi
   await fonts;
   document.documentElement.dataset['theme'] = theme;
   const what = name === 'rows' ? <Rows /> : SCENES.find((scene) => scene.name === name)!.show();
-  flushSync(() => root.render(<div key={`${name} ${theme} ${isOn}`} style={{ position: 'relative' }}>{isOn && <NockerlFacetedBackground bare reduced />}{what}</div>));
+  flushSync(() =>
+    root.render(
+      <div key={`${name} ${theme} ${isOn}`} style={{ position: 'relative' }}>
+        {isOn && <NockerlFacetedBackground bare reduced />}
+        <div style={{ position: 'relative' }}>{what}</div>
+      </div>,
+    ),
+  );
   await frame();
   await frame();
 }
 
+const isGround = (one: Element): boolean => !!one.closest('.nk-fb-surface');
+
 /** The parts of a scene that are solid, but what lies on them still takes the triangles for its ground. */
 async function forgetful(name: string): Promise<string[]> {
   await show(name, 'light', true);
-  const parts = [...document.querySelectorAll('#picture [class*="nk-"]:not(.nk-fb-surface *, .nk-fb-surface)')].filter((one) => !(one instanceof SVGElement) && isSolid(one));
+  const parts = [...document.querySelectorAll('#picture [class*="nk-"]')].filter((one) => !isGround(one) && !(one instanceof SVGElement) && isSolid(one));
   return parts.filter((one) => [...one.children].some((child) => !(child instanceof SVGElement) && isOnTriangles(child))).map((one) => one.className);
+}
+
+/**
+ * What takes the triangles for its ground, but something else lies in between. A shape in a drawing covers them, too, and it has nothing in it that it could
+ * tell about that. So this one looks down through the middle of each button, field and label.
+ */
+async function mistaken(name: string): Promise<string[]> {
+  await show(name, 'light', true);
+  reaches.disabled = false;
+  const found = [...document.querySelectorAll('#picture :is(.nk-well, .nk-badge--soft, .nk-btn)')].filter((part) => {
+    if (!isOnTriangles(part)) return false;
+    part.scrollIntoView({ block: 'center' });
+    const { x, y, width, height } = part.getBoundingClientRect();
+    const all = document.elementsFromPoint(x + width / 2, y + height / 2);
+    // A small button stands there twice, because the finger gets more room than one sees.
+    const below = all.slice(all.indexOf(part) + 1).filter((one) => !part.contains(one));
+    const covers = below.find((one) => isGround(one) || (one instanceof SVGGeometryElement ? numbersOf(getComputedStyle(one).fill)[3] === 255 : isSolid(one)));
+    return !!covers && !isGround(covers);
+  });
+  reaches.disabled = true;
+  return found.map((part) => `${part.textContent} ${part.className}`);
 }
 
 /**
@@ -89,4 +123,4 @@ const Rows = () => (
   </>
 );
 
-Object.assign(globalThis, { names: SCENES.map(({ name }) => name), show, forgetful, words, hideWords });
+Object.assign(globalThis, { names: SCENES.map(({ name }) => name), show, forgetful, mistaken, words, hideWords });

@@ -18,6 +18,7 @@ interface OnPage {
   names: string[];
   show: (name: string, theme: Theme, isOn: boolean) => Promise<void>;
   forgetful: (name: string) => Promise<string[]>;
+  mistaken: (name: string) => Promise<string[]>;
   words: () => Words[];
   hideWords: (are: boolean) => void;
 }
@@ -34,6 +35,15 @@ test('every part with a solid ground tells the parts in it that they no longer s
     const found = await page.evaluate((one) => (globalThis as unknown as OnPage).forgetful(one), name);
     const parts = new Set(found.filter((part) => !part.split(' ').some((one) => SMALL.includes(one))));
     if (parts.size > 0) wrong[name] = [...parts];
+  }
+  expect(wrong).toEqual({});
+}, 60_000);
+
+test('no button, field or label takes the triangles for its ground where something covers them', async () => {
+  const wrong: Record<string, string[]> = {};
+  for (const name of await page.evaluate(() => (globalThis as unknown as OnPage).names)) {
+    const found = await page.evaluate((one) => (globalThis as unknown as OnPage).mistaken(one), name);
+    if (found.length > 0) wrong[name] = found;
   }
   expect(wrong).toEqual({});
 }, 60_000);
