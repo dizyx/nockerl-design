@@ -85,8 +85,10 @@ class FacetedBackgroundTest {
                 if (now != seen.last()) seen += now
             }
             assertTrue("${seen.size}", seen.size in 12..20)
+            // On an edge, two triangles and a line lie over each other, and each of them is rounded by itself.
             for ((one, next) in seen.zipWithNext()) {
-                assertTrue("$one, then $next", one.zip(next).all { (was, now) -> abs(was - now) <= 1 })
+                val furthest = one.zip(next).maxOf { (was, now) -> abs(was - now) }
+                assertTrue("$furthest", furthest <= 2)
             }
         }
 
