@@ -4,11 +4,12 @@
  * Nothing about it can be set, so it looks the same everywhere. The numbers below are the ones of Android and Swift too, in
  * NockerlFacetedBackground.kt and NockerlFacetedBackground.swift: whoever changes one changes it in all three.
  *
- * The triangles always lie in the same place, and each has one color. Only how bright it is changes, from picture to picture. For somebody who
- * wants less motion it stands still. It hears that by itself, and `reduced` can only add to it: `reduced={false}` never starts the wave for somebody
- * who asked for none. While it stands still, it is drawn again when the theme, its size or the density of the screen changes.
+ * The triangles always lie in the same place, and each has one color. Only how bright it is changes, ten times a second at most. More of it nobody
+ * can see, and it lies behind a page that stays open all day. For somebody who wants less motion it stands still. It hears that by itself, and
+ * `reduced` can only add to it: `reduced={false}` never starts the wave for somebody who asked for none.
  *
- * Its colors come from the page with every picture, from `--color-surface-facet-base` and `--color-canvas-edge`. So it follows the theme.
+ * Its colors come from the page with every picture, from `--color-surface-facet-base` and `--color-canvas-edge`. When the theme, its size or the
+ * density of the screen changes, it is drawn again at once, whether it moves or not.
  */
 import { forwardRef, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { HTMLAttributes } from 'react';
@@ -31,6 +32,7 @@ const JITTER_FRACTION = 0.34; // how far a corner may lie from its place, as a p
 const AMPLITUDE = 0.05; // how much brighter and darker the wave makes a triangle
 const STATIC_JITTER = 0.022; // how much one triangle differs from the next
 const PERIOD_MS = 18_000; // how long one wave takes
+const EVERY_MS = 100; // how long one picture stays. The wave is so slow that no triangle changes by even half of one of the 255 steps of a color in that time
 const EDGE_WIDTH = 0.75; // the line between two triangles
 const EDGE_ALPHA = 0.05; // and how little of its color it has
 const TWO_PI = Math.PI * 2;
@@ -123,8 +125,8 @@ const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 // ─── prefers-reduced-motion, read live ────────────────────────────────────────
 // Every other component in the system freezes through a CSS
 // `@media (prefers-reduced-motion: reduce)` block, which is the right tool for a
-// CSS transition. This field is painted by requestAnimationFrame onto a canvas,
-// and CSS cannot stop a rAF loop, so the preference has to be read in JS.
+// CSS transition. This field is painted onto a canvas again and again, and CSS
+// cannot stop that, so the preference has to be read in JS.
 //
 // `useSyncExternalStore` is doing two jobs here: it subscribes to the media
 // query so a change applies LIVE (no remount, no reload), and its third argument
@@ -161,16 +163,16 @@ function usePrefersReducedMotion(): boolean {
   );
 }
 
-// ─── Keeping a STILL frame current ────────────────────────────────────────────
+// ─── Keeping it current ───────────────────────────────────────────────────────
 // `paint` reads three things off the page: the token colors, the canvas size and
-// the pixel density. The moving field reads them again on every frame, so nobody
-// has to tell it about a change. A still frame has no next frame. Unless each of
-// the three can wake it, it keeps showing the light theme on a page that went
-// dark, or a single stretched pixel in a panel that was hidden when it mounted.
+// the pixel density. The next picture of a moving field may be a tenth of a second
+// away, and a still one has none. Unless each of the three can wake it, it keeps
+// showing the light theme on a page that went dark, or gets pulled out of shape
+// while a panel beside it opens.
 const THEME_ATTRIBUTES = ['class', 'data-theme'];
 const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)';
 
-/** Calls `repaint` when anything a still frame was painted from changes. Returns the cleanup. */
+/** Calls `repaint` when anything it was painted from changes. Returns the cleanup. */
 function watchPaintInputs(canvas: HTMLCanvasElement, repaint: () => void): () => void {
   // COLORS. The dark tokens switch on `data-theme` and on a `.dark` class that can
   // sit on any ancestor, so the whole chain is watched. This listens for the switch
@@ -240,7 +242,6 @@ export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacete
   ...rest
 }, ref) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const rafRef = useRef<number | null>(null);
   const systemReduced = usePrefersReducedMotion();
   // OR, never override: the prop can freeze the field, but it cannot un-freeze it
   // for somebody whose system asked for reduced motion.
@@ -301,25 +302,29 @@ export const NockerlFacetedBackground = forwardRef<HTMLDivElement, NockerlFacete
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (freeze) {
-      // A quarter into the wave, where the light lies across it.
-      const paintStill = (): void => paint(Math.PI / 2);
-      paintStill();
-      return watchPaintInputs(canvas, paintStill);
-    }
-    let start: number | null = null;
-    const loop = (now: number): void => {
-      if (start === null) start = now;
-      const phase = (((now - start) % PERIOD_MS) / PERIOD_MS) * TWO_PI;
-      paint(phase);
-      rafRef.current = requestAnimationFrame(loop);
+    const start = performance.now();
+    // Standing still, it is a quarter into the wave, where the light lies across it.
+    const paintNow = (): void => paint(freeze ? Math.PI / 2 : (((performance.now() - start) % PERIOD_MS) / PERIOD_MS) * TWO_PI);
+    paintNow();
+    const stopWatching = watchPaintInputs(canvas, paintNow);
+    if (freeze) return stopWatching;
+
+    let timer: ReturnType<typeof setTimeout>;
+    let frame = 0;
+    const goOn = (): void => {
+      timer = setTimeout(() => {
+        // There is no next frame while nobody can see the page, so it rests in a tab in the background.
+        frame = requestAnimationFrame(() => {
+          paintNow();
+          goOn();
+        });
+      }, EVERY_MS);
     };
-    rafRef.current = requestAnimationFrame(loop);
-    const onResize = (): void => paint(((performance.now() % PERIOD_MS) / PERIOD_MS) * TWO_PI);
-    window.addEventListener('resize', onResize);
+    goOn();
     return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      window.removeEventListener('resize', onResize);
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      stopWatching();
     };
   }, [freeze, paint]);
 
