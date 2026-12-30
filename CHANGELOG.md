@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.12.0
 
-The page of a project has a part of its own on the web, and the projects on the line can get another order there.
+The page of a project has a part of its own on the web. On the line two pages can stand beside each other there, and its projects can get another order.
 
 ### React
 
@@ -12,6 +12,7 @@ The page of a project has a part of its own on the web, and the projects on the 
 - **New, and an early version: `NockerlPane`,** the card of that pane, for a page of another kind. A word at its top leads to each of its pages, and the open one is large. When something in it is open, the way `back` stands there in place of them.
 - **Beside a `NockerlNavLine`, the `title` of a `NockerlSessionChipsBar` brings all names,** also without an `onTitle`. While those stand beside the page, it is gone. And tools that come or go move, as a session does.
 - **A `NockerlBottomSheet` can have a head of the app,** with `head` in place of its title. With `detent="most"` it gets 80 percent of the window.
+- **A `NockerlNavLine` can show two pages beside each other,** with `beside`, as on Android. The second one comes from the edge of the window on a card, the first one makes room for it, and each of them has a peak of its own. A second click on its sign closes it. In a window that is narrower than 1000, it stands there alone.
 - **The projects of a `NockerlNavLine` can get another order,** with `onMove`. Whoever stays on one for a moment has it in his hand, with a mouse or with a finger, and along the line the others make room for it. With the keyboard, Alt with up or down puts it one place on. In an app with `onClose`, letting go far away from the line closes it.
 
 ## 2.11.0

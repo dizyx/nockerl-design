@@ -3342,11 +3342,18 @@
           "description": "The <code>id</code> of the open project, or of a place."
         },
         {
+          "name": "beside",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of a second page. It stands beside the open one on a card, and has a peak of its own. That needs a window from 1000 on. In a smaller one it stands there alone, because it came later."
+        },
+        {
           "name": "onOpen",
           "type": "(id: string) => void",
           "optional": false,
           "default": null,
-          "description": "Somebody goes to a page, with its <code>id</code>. The app then changes <code>open</code>. A click that opens a new tab stays with the browser."
+          "description": "Somebody goes to a page, with its <code>id</code>. The app then changes <code>open</code>, or <code>beside</code>. The page that stands beside another one goes with a second click on its sign, and the app hears its <code>id</code> once more for that. A click that opens a new tab stays with the browser."
         },
         {
           "name": "places",

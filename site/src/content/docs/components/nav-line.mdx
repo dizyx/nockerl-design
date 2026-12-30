@@ -18,7 +18,7 @@ import twoPagesDark from '../../../../../packages/compose/nockerl-design-gallery
 import twoPagesLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-two-pages-1280dp.png';
 
 **This is an early version.** What one can do with the line will still change, and its options with it. So it is there to try, and not
-ready for an app yet. On the web, nobody can pull it yet, and there is no second page beside the first.
+ready for an app yet. On the web, nobody can pull it yet.
 
 <Example caption="Live · web">
   <NavLineDemo client:visible />
@@ -255,18 +255,52 @@ function App() {
 
 ## Two pages beside each other
 
-Only on Kotlin so far. With `beside`, a second page stands at the other side, as a card of 560dp. The first one gets narrower for it, and each of them has a
-peak of its own.
+With `beside`, a second page stands at the other side, on a card that is 560 wide. The first one gets narrower for it, and each of
+them has a peak of its own.
 
 <img class="light:sl-hidden" src={twoPagesDark.src} alt="A chat and the inbox beside each other. The line has two peaks, one at the sign of the chat and one at the inbox" style="border-radius: 12px;" />
 <img class="dark:sl-hidden" src={twoPagesLight.src} alt="A chat and the inbox beside each other. The line has two peaks, one at the sign of the chat and one at the inbox" style="border-radius: 12px;" />
 
-- **From 1000dp on there is room for both.** On a smaller screen the second one stands there alone, because it came later, and
-  "Back" leads to the first one.
-- **A second tap on its sign closes it,** and so does "Back". The app decides that: it hears the `id` in `onOpen`, as with every
-  other sign.
+- **From a width of 1000 on there is room for both.** On a smaller screen the second one stands there alone, because it came later.
+- **It comes from the edge of the screen,** and the first one makes room for it. Neither lies above the other one at any moment. The
+  first one keeps at least 480 for as long as the second one can give it, and the second one is never narrower than 360.
+- **A second click or tap on its sign closes it.** The app decides that: it hears the `id` in `onOpen`, as with every other sign. On
+  Kotlin "Back" does the same, and on a small screen it leads to the first page.
+- **Whatever is in a page stays there,** also when the window gets narrower and the page stands alone.
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlNavLine } from '@dizyx/nockerl-react';
+
+function App() {
+  const [open, setOpen] = useState('greenhouse');
+  const [beside, setBeside] = useState<string>();
+
+  const go = (id: string) => {
+    // The first click opens it, and the second one closes it.
+    if (id === 'files') return setBeside(beside === id ? undefined : id);
+    setOpen(id);
+    setBeside(undefined);
+  };
+
+  return (
+    <NockerlNavLine
+      projects={[{ id: 'greenhouse', name: 'Greenhouse' }]}
+      places={[{ id: 'files', name: 'Files', icon: folderIcon }]}
+      open={open}
+      beside={beside}
+      onOpen={go}
+    >
+      {(id) => <Page id={id} />}
+    </NockerlNavLine>
+  );
+}
+```
+
+</Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
@@ -387,8 +421,7 @@ On Kotlin:
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** a sign with an `href` is a link, so the middle button of the mouse opens its page in a new tab. The Delete key takes the
-  project off the line that the keyboard is at. The peak of the line reaches 27 pixels into a page below it. There is no pulling and no
-  second page yet.
+  project off the line that the keyboard is at. The peak of the line reaches 27 pixels into a page below it. There is no pulling yet.
 - **Kotlin:** ships all of it, apart from another order.
 - **Swift:** has none. There, a [sidebar](/components/sidebar/) shows the places of an app.
 </DocCallout>
