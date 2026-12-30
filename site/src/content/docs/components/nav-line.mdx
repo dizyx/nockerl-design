@@ -220,6 +220,39 @@ NockerlNavLine(
 </Fragment>
 </DocTabs>
 
+## Another order
+
+Only on the web so far. **Whoever stays on a project for a moment has it in his hand.** It comes up, a little larger, and goes where
+the finger or the mouse goes. Along the line the others make room for it, and where it is let go, it stays.
+
+- **Far away from the line, the others close up.** Letting go closes it there, as the x does, and a word beside it says so. Whoever
+  comes back to the line takes that back.
+- **Escape puts it back** to where it was.
+- **With a keyboard,** Alt with up or down puts the project one place on, also across the top. A screen reader hears where it stands
+  now: "Pond, 3 of 8".
+- **What has no room on the line** keeps its place among the others.
+- **Only a project can be held.** The logo, the plus and the places at the lower end stay where they are. While the names are there,
+  none can be held, and the keyboard is the way.
+
+The app hears the whole order in `onMove` and keeps it. Without `onMove` the others make no room, and without `onClose` nobody can
+take one off.
+
+```tsx
+import { useState } from 'react';
+import { NockerlNavLine } from '@dizyx/nockerl-react';
+
+function App() {
+  const [onLine, setOnLine] = useState(['Greenhouse', 'Watering', 'Pond']);
+  const [open, setOpen] = useState('Greenhouse');
+
+  return (
+    <NockerlNavLine projects={onLine.map((name) => ({ id: name, name }))} open={open} onOpen={setOpen} onMove={setOnLine}>
+      {(id) => <Page id={id} />}
+    </NockerlNavLine>
+  );
+}
+```
+
 ## Two pages beside each other
 
 Only on Kotlin so far. With `beside`, a second page stands at the other side, as a card of 560dp. The first one gets narrower for it, and each of them has a
@@ -356,6 +389,6 @@ On Kotlin:
 - **Web:** a sign with an `href` is a link, so the middle button of the mouse opens its page in a new tab. The Delete key takes the
   project off the line that the keyboard is at. The peak of the line reaches 27 pixels into a page below it. There is no pulling and no
   second page yet.
-- **Kotlin:** ships all of it.
+- **Kotlin:** ships all of it, apart from another order.
 - **Swift:** has none. There, a [sidebar](/components/sidebar/) shows the places of an app.
 </DocCallout>
