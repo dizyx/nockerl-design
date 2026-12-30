@@ -1,5 +1,5 @@
 /**
- * CodeBlockDemo: NockerlCodeBlock in a reply, with numbers, in a card, and with a very long file. Every box
+ * CodeBlockDemo: NockerlCodeBlock in a reply, with numbers, in a card, with a very long file, and as a whole file. Every box
  * on the page is the published part.
  */
 import { useState } from 'react';
@@ -14,6 +14,7 @@ const STYLES = `
 .nk-cbd__stage { position: relative; overflow: hidden; padding: 0 var(--space-3) var(--space-4);
   background: var(--color-chat-bg); border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card); }
 .nk-cbd__stage > .nk-msg { position: relative; }
+.nk-cbd__file { height: 330px; overflow: hidden; border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card); }
 .nk-cbd__card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); }
 .nk-cbd__card p { margin: 0; font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 `;
@@ -93,6 +94,13 @@ export default function CodeBlockDemo() {
       <section className="nk-cbd__sec">
         <p className="nk-cbd__lbl">5,000 lines</p>
         <NockerlCodeBlock filename="src/net/delays.ts" language="TypeScript" code={LONG_FILE} maxLines={8} showLineNumbers />
+      </section>
+
+      <section className="nk-cbd__sec">
+        <p className="nk-cbd__lbl">A whole file, at line 2500</p>
+        <div className="nk-cbd__file">
+          <NockerlCodeBlock size="page" filename="src/net/delays.ts" code={LONG_FILE} showLineNumbers highlightLines={[2500]} />
+        </div>
       </section>
     </div>
   );

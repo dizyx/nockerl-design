@@ -25,6 +25,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **A long line scrolls sideways,** or breaks with `wrap`. That is better for a command, and it never breaks after a
   hyphen. So `--tests` stays in one piece.
 - **A long output is cut after `maxLines`,** and a click shows all of it. There is never a second scroll bar in the page.
+- **[A whole file](#a-whole-file) goes from edge to edge,** and begins at the line that it is about.
 </DocCallout>
 
 ## Code
@@ -57,6 +58,19 @@ export function Reply() {
     </>
   );
 }
+
+// A whole file, as high as the place that it stands in.
+export const Whole = () => (
+  <div style={{ height: '100dvh' }}>
+    <NockerlCodeBlock
+      size="page"
+      filename="src/net/backoff.ts"
+      code={source}
+      showLineNumbers
+      highlightLines={[31]}   // it begins there
+    />
+  </div>
+);
 ```
 
 </Fragment>
@@ -171,6 +185,19 @@ The header also has a copy button. The code is set in the system's monospaced fo
 
 </Fragment>
 </DocTabs>
+
+## A whole file
+
+With `size="page"` the code is all that there is to see, in a window or on a page of its own.
+
+- **No box and no name:** it goes from edge to edge, because its name stands in the head of the place around it. A screen reader still
+  says the `filename`, and its ending decides the colors. The copy button stands in the corner.
+- **Larger letters:** 14, with 22 from line to line.
+- **As high as its place,** so that place needs a height. The file scrolls in it, down and to the side. So the bar for the long lines
+  is always in view, and not only at the end of the file.
+- **It begins at the first of the `highlightLines`,** a third of the way down. When the text changes later, nothing moves.
+
+It is on the web for now.
 
 ## Colors
 

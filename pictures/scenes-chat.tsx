@@ -286,6 +286,17 @@ const codeKinds: Scene = {
   ),
 };
 
+/** A whole file, in a place that is lower than the file. It begins at the line that it is about. */
+const codePage: Scene = {
+  name: 'code-page',
+  widths: [411, 850],
+  show: () => (
+    <div style={{ height: 330 }}>
+      <NockerlCodeBlock size="page" filename="reconnect.ts" code={Array(8).fill(TYPESCRIPT).join('\n')} showLineNumbers highlightLines={[40]} />
+    </div>
+  ),
+};
+
 /** The first example of each language. The colors stand in the file below each line. */
 const LANGUAGES = new Map<string, string>();
 for (const example of EXAMPLES.split(/^== /m).slice(1)) {
@@ -478,6 +489,19 @@ const prosePage: Scene = {
   ),
 };
 
+/** A whole page to read. On the narrow one, the letters in a table are smaller. */
+const proseRead: Scene = {
+  name: 'prose-read',
+  widths: [411, 760],
+  show: () => (
+    <NockerlProse density="page">
+      <Text />
+      <h5>Small</h5>
+      <p>The end.</p>
+    </NockerlProse>
+  ),
+};
+
 const install = <NockerlCodeBlock language="bash" code="bun install --frozen-lockfile" />;
 const files = (
   <NockerlProseTable>
@@ -638,4 +662,4 @@ const messageWaits: Scene = {
   ),
 };
 
-export const CHAT: Scene[] = [message, messageStates, messageOthers, messageFirstWord, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codeLanguages, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseKinds];
+export const CHAT: Scene[] = [message, messageStates, messageOthers, messageFirstWord, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codePage, codeLanguages, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseRead, proseKinds];

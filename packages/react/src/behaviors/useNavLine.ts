@@ -8,7 +8,6 @@ import { keepGone, type Kept } from '../kept.js';
 import { lift, spend } from '../layers.js';
 import type { NavFound } from '../navFind.js';
 import { DOTS, dotsFor, LOGO, PLUS, signsOf, type NavSign, type NockerlNavGroup, type NockerlNavStop } from '../navLine.js';
-import type { NavFrame } from '../navFrame.js';
 import { navMovement, type NavMovement } from '../navMovement.js';
 import { leadsToAll, roomOn, WIDE_FOR_BOTH, type NavRoom } from '../navRoom.js';
 import { focusIsLost } from '../opening.js';
@@ -151,20 +150,10 @@ export function useNavLine({ projects, places, groups, open, onOpen, onAdd, onCl
     if (focusIsLost()) line.current?.querySelector<HTMLElement>('.nk-nl__signs [tabindex="0"], .nk-nn--list [aria-current]')?.focus({ preventScroll: true });
   }, [on]);
 
-  /** A click on the line itself, on its peak, or on the name of the open project above its page. */
-  const toggle = (): void => (isAll || isOut ? pushBack() : goOut(true));
   const back = useRef(() => {});
-  const toggles = useRef(() => {});
   useLayoutEffect(() => {
     back.current = pushBack;
-    toggles.current = toggle;
   });
-  /** What a page knows about the line. */
-  const [frameWidth, isAcross, hasNames] = [room?.width, !!room && !room.isSide, isOut && !!room?.isBeside];
-  const frame = useMemo<NavFrame | undefined>(
-    () => (frameWidth === undefined ? undefined : { width: frameWidth, isAcross, hasNames, toggleNames: () => toggles.current() }),
-    [frameWidth, isAcross, hasNames],
-  );
   useLayoutEffect(() => (liesAbove ? lift({ element: line.current!, close: () => back.current(), isDialog: false }) : undefined), [liesAbove]);
 
   // ── The keyboard. Tab comes to the line once, to the sign with the peak, and the next one leads into the page. From there the arrows go along the line ──
@@ -261,9 +250,9 @@ export function useNavLine({ projects, places, groups, open, onOpen, onAdd, onCl
     go,
     choose,
     close,
-    toggle,
+    /** A click on the line itself, or on its peak. */
+    toggle: () => (isAll || isOut ? pushBack() : goOut(true)),
     pushBack,
-    frame,
     isReached,
     hears: { onKeyDown, onFocus, onBlur, onPointerMove, onPointerLeave },
   };

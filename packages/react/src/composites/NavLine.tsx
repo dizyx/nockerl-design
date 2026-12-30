@@ -21,7 +21,6 @@ import { useNavLine } from '../behaviors/useNavLine.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { saidOfSign, type NavSign as Sign, type NockerlNavGroup, type NockerlNavStop } from '../navLine.js';
-import { NavFrameContext } from '../navFrame.js';
 import { hasRing } from '../navMovement.js';
 import { leadsToAll, NAV_HEAD } from '../navRoom.js';
 import { NockerlFacetedBackground } from '../primitives/FacetedBackground.js';
@@ -36,7 +35,6 @@ export const NOCKERL_NAV_LINE_STYLES = `
 .nk-nl { position: relative; box-sizing: border-box; width: 100%; height: 100%; min-height: 240px; overflow: clip; isolation: isolate; color: var(--color-on-canvas); }
 .nk-nl--top { --nk-ns-ink: var(--color-on-chrome); --nk-ns-quiet: var(--color-on-chrome-muted); }
 .nk-nl--above { --nk-ns-ink: var(--color-on-chrome); --nk-ns-quiet: var(--color-on-chrome-muted); }
-.nk-nl > .nk-np { inset-inline-start: 76px; }
 .nk-nl--top > .nk-np { inset-block-start: ${NAV_HEAD}px; inset-inline-start: 0; --nk-np-from: 24px; }
 /* Only what stands on the line can be clicked. All between that belongs to the page. */
 .nk-nl__line { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
@@ -110,7 +108,7 @@ export interface NockerlNavLineProps {
 }
 
 export function NockerlNavLine({ projects, open, onOpen, places = NOBODY, groups = NO_GROUPS, onAdd, onClose, defaultOut, onOutChange, animateBackground = true, ariaLabel = 'Projects', children, className, style }: NockerlNavLineProps) {
-  const { refs, now, go, choose, close, toggle, pushBack, frame, isReached, hears } = useNavLine({ projects, places, groups, open, onOpen, onAdd, onClose, defaultOut, onOutChange });
+  const { refs, now, go, choose, close, toggle, pushBack, isReached, hears } = useNavLine({ projects, places, groups, open, onOpen, onAdd, onClose, defaultOut, onOutChange });
   /** The row with the mouse on it. */
   const [pointed, setPointed] = useState<string>();
   const { room, isOut = false, isAll = false, liesAbove = false } = now ?? {};
@@ -181,11 +179,9 @@ export function NockerlNavLine({ projects, open, onOpen, places = NOBODY, groups
         )}
       </nav>
       {liesAbove && <div className="nk-nl__beside" onClick={pushBack} />}
-      <NavFrameContext value={frame}>
-        <NavPages open={open} ref={refs.page}>
-          {children}
-        </NavPages>
-      </NavFrameContext>
+      <NavPages open={open} ref={refs.page}>
+        {children}
+      </NavPages>
       <ComponentStyles name="nav-line" css={NOCKERL_NAV_LINE_STYLES} />
     </div>
   );

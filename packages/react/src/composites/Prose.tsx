@@ -15,10 +15,10 @@ import type { ComposeContract } from '../compose-contract.js';
 import { useScrollsSideways } from '../scrollsSideways.js';
 
 /** How large the letters are, and how much space there is between them. */
-export type NockerlProseDensity = 'compact' | 'comfortable';
+export type NockerlProseDensity = 'compact' | 'comfortable' | 'page';
 
 export interface NockerlProseProps extends HTMLAttributes<HTMLDivElement> {
-  /** `compact` for a message in a chat, `comfortable` for a page. */
+  /** `compact` for a message in a chat, `comfortable` for a text among other things, and `page` for a whole page that somebody sits down to read. */
   density?: NockerlProseDensity | undefined;
 }
 
@@ -40,14 +40,15 @@ const SUNKEN = `border: var(--space-px) solid var(--color-card-hairline); backgr
 const FRAME = 'border: var(--space-px) solid var(--color-divider); border-radius: var(--radius-panel); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin;';
 
 export const NOCKERL_PROSE_STYLES = `
-/* gap: between two blocks. chapter: over a h1 and a h2. above: over the other headings. item: between two points of a list. in: how far a list is set in.
-   beside: between a point and its words. box: how large the box of a task is, and box-gap: between it and its words. */
-.nk-prose { --nk-prose-gap: var(--space-4); --nk-prose-chapter: var(--space-6); --nk-prose-above: var(--space-6); --nk-prose-item: var(--space-2);
+/* gap: between two blocks. chapter: over a h1 and a h2. above: over the other headings. below-1, below-2: right below a h1 and a h2. item: between two points of a
+   list. in: how far a list is set in. beside: between a point and its words. box: how large the box of a task is, and box-gap: between it and its words. thick: the
+   weight of the headings from h4 on. */
+.nk-prose { --nk-prose-gap: var(--space-4); --nk-prose-chapter: var(--space-6); --nk-prose-above: var(--space-6); --nk-prose-below-1: var(--space-2); --nk-prose-below-2: var(--space-2); --nk-prose-item: var(--space-2);
   --nk-prose-in: var(--space-6); --nk-prose-beside: var(--space-1); --nk-prose-box: var(--space-4); --nk-prose-box-gap: var(--space-2); --nk-prose-point: "•  "; --nk-prose-point-ink: var(--color-on-card-muted); --nk-prose-code: .86em; --nk-prose-code-room: .12em .38em;
   --nk-prose-link: var(--font-weight-medium); --nk-prose-link-line: color-mix(in srgb, currentColor 45%, transparent); --nk-prose-link-below: .18em;
   --nk-prose-line: var(--font-line-height-26); --nk-prose-text: var(--font-size-16)/var(--nk-prose-line); --nk-prose-small: var(--font-size-14)/var(--font-line-height-20); --nk-prose-table: var(--font-size-14)/var(--font-line-height-24);
   --nk-prose-h1: var(--font-weight-medium) var(--font-size-24)/var(--font-line-height-32); --nk-prose-h2: var(--font-weight-medium) var(--font-size-20)/var(--font-line-height-28);
-  --nk-prose-h3: var(--font-weight-medium) var(--font-size-18)/var(--font-line-height-26); --nk-prose-h4: var(--font-size-16)/var(--font-line-height-24); --nk-prose-h4-ink: currentColor; --nk-prose-tight: var(--font-tracking-snug);
+  --nk-prose-h3: var(--font-weight-medium) var(--font-size-18)/var(--font-line-height-26); --nk-prose-h4: var(--font-size-16)/var(--font-line-height-24); --nk-prose-h4-ink: currentColor; --nk-prose-thick: var(--font-weight-medium); --nk-prose-tight: var(--font-tracking-snug); --nk-prose-small-tight: var(--font-tracking-snug);
   /* The pure cyan cannot be read everywhere: in the light theme it has 4.3 on a message of the user, and 4.5 in a quote. */
   --nk-lnk-ink: color-mix(in srgb, var(--color-accent-primary) 85%, currentColor);
   min-width: 0; font: var(--font-weight-light) var(--nk-prose-text) var(--font-family-sans); overflow-wrap: break-word; }
@@ -56,6 +57,13 @@ export const NOCKERL_PROSE_STYLES = `
   --nk-prose-line: var(--font-line-height-20); --nk-prose-text: var(--font-size-14)/var(--nk-prose-line); --nk-prose-small: var(--font-size-12)/var(--font-line-height-16); --nk-prose-table: var(--font-size-12)/var(--font-line-height-20);
   --nk-prose-h1: var(--font-weight-extralight) var(--font-size-24)/var(--font-line-height-32); --nk-prose-h2: var(--font-weight-extralight) var(--font-size-20)/var(--font-line-height-28); --nk-prose-h3: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-24);
   --nk-prose-h4: var(--nk-prose-text); --nk-prose-h4-ink: var(--color-on-card-muted); --nk-prose-tight: var(--font-tracking-normal); }
+/* A page to read has the largest letters, and the same thin headings as a chat. Even its smallest headings and its links are only one step thicker than the text. */
+.nk-prose--page { --nk-prose-gap: var(--space-5); --nk-prose-chapter: var(--space-10); --nk-prose-above: calc(var(--space-6) + var(--space-1)); --nk-prose-below-1: var(--space-4); --nk-prose-below-2: var(--space-3);
+  --nk-prose-line: var(--font-line-height-28); --nk-prose-text: var(--font-size-18)/var(--nk-prose-line); --nk-prose-small: var(--font-size-16)/var(--font-line-height-24); --nk-prose-table: var(--font-size-16)/var(--font-line-height-28);
+  --nk-prose-h1: var(--font-weight-extralight) var(--font-size-36)/var(--font-line-height-44); --nk-prose-h2: var(--font-weight-extralight) var(--font-size-28)/var(--font-line-height-36); --nk-prose-h3: var(--font-weight-light) var(--font-size-20)/var(--font-line-height-28);
+  --nk-prose-h4: var(--nk-prose-text); --nk-prose-thick: var(--font-weight-regular); --nk-prose-link: var(--font-weight-regular); }
+/* On a phone, a table needs the room more than its letters do. */
+@media (width < 37.5rem) { .nk-prose--page { --nk-prose-table: var(--font-size-14)/var(--font-line-height-24); } }
 
 /* The space stands above a block. So there is none above the first one, and none below the last one. It goes up to our own parts,
    but not into them. [class] makes these rules stronger than the ones that a page has for its own text, and :where() makes all of them
@@ -64,6 +72,8 @@ export const NOCKERL_PROSE_STYLES = `
   > *, :where(p, ul, ol, dl, dd, figure, blockquote, pre, table, hr, ${HEADINGS}) { margin: 0; }
   > * + * { margin-top: var(--nk-prose-gap); }
   > :where(${HEADINGS}) + * { margin-top: var(--space-2); }
+  > :where(h1) + * { margin-top: var(--nk-prose-below-1); }
+  > :where(h2) + * { margin-top: var(--nk-prose-below-2); }
   > * + :where(${HEADINGS}) { margin-top: var(--nk-prose-above); }
   > * + :where(h1, h2) { margin-top: var(--nk-prose-chapter); }
   :where(li, blockquote) > * + * { margin-top: var(--space-2); }
@@ -85,13 +95,13 @@ export const NOCKERL_PROSE_STYLES = `
 /* The rest ends where another part of ours begins. It stands inside of :scope for the same reason. */
 @scope (.nk-prose) to (${PART}:not(.nk-prose-table)) { :scope {
   ul, ol, li, code, pre, blockquote, table, th, td { box-sizing: border-box; }
-  ${HEADINGS} { font: var(--font-weight-medium) var(--nk-prose-small) var(--font-family-sans); color: var(--color-on-card-muted); }
+  ${HEADINGS} { font: var(--nk-prose-thick) var(--nk-prose-small) var(--font-family-sans); color: var(--color-on-card-muted); }
   h1, h2, h3 { color: inherit; }
   h1 { font: var(--nk-prose-h1) var(--font-family-sans); }
   h2 { font: var(--nk-prose-h2) var(--font-family-sans); }
   h3 { font: var(--nk-prose-h3) var(--font-family-sans); }
-  h4 { font: var(--font-weight-medium) var(--nk-prose-h4) var(--font-family-sans); color: var(--nk-prose-h4-ink); }
-  ${HEADINGS} { letter-spacing: var(--font-tracking-snug); }
+  h4 { font: var(--nk-prose-thick) var(--nk-prose-h4) var(--font-family-sans); color: var(--nk-prose-h4-ink); }
+  ${HEADINGS} { letter-spacing: var(--nk-prose-small-tight); }
   h1, h2, h3 { letter-spacing: var(--nk-prose-tight); }
 
   strong, b { font-weight: var(--font-weight-medium); }
@@ -165,7 +175,7 @@ export const NOCKERL_PROSE_STYLES = `
 export const NockerlProse = forwardRef<HTMLDivElement, NockerlProseProps>(function NockerlProse({ density = 'comfortable', className, ...rest }, ref) {
   return (
     <>
-      <div {...rest} ref={ref} className={['nk-prose', density === 'compact' ? 'nk-prose--compact' : '', className].filter(Boolean).join(' ')} />
+      <div {...rest} ref={ref} className={['nk-prose', density === 'comfortable' ? '' : `nk-prose--${density}`, className].filter(Boolean).join(' ')} />
       <ComponentStyles name="prose" css={NOCKERL_PROSE_STYLES} />
     </>
   );

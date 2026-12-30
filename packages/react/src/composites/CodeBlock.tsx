@@ -53,8 +53,11 @@ export interface NockerlCodeBlockProps extends Omit<HTMLAttributes<HTMLDivElemen
   onExpandedChange?: ((expanded: boolean) => void) | undefined;
   /** Something else to copy than the code. */
   copyText?: string | undefined;
-  /** `slim` has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent. */
-  size?: 'regular' | 'slim' | undefined;
+  /**
+   * `slim` has no bar at the top and less space, for where many of them stand below each other: the input and the result of every step of a subagent.
+   * `page` is a whole file. It has no bar and no edge, larger letters, and is as high as the place it stands in. It begins at the first of its `highlightLines`.
+   */
+  size?: 'regular' | 'slim' | 'page' | undefined;
   /** `error` is for something that went wrong. The edge is a thin red, and the name in the head is red with a sign before it. */
   tone?: 'neutral' | 'error' | undefined;
 }
@@ -102,6 +105,37 @@ function inColor(line: Line, pieces: NockerlCodePiece[] = []): Line {
   if (typeof line !== 'string' || pieces.every(({ kind }) => !kind)) return line;
   const rest = line.slice(lengthOf(pieces));
   return rest ? [...pieces, { text: rest }] : pieces;
+}
+
+/**
+ * Scrolls a whole file to the line that it is about, so that it stands a third of the way down. Nobody sees that, because it happens before the first picture. The
+ * answer counts how often it was so. The lines around that place are on the screen then, and have to look once more whether they are.
+ */
+function useBegins(scroller: RefObject<HTMLElement | null>, line: number | undefined, first: number): number {
+  const [moved, setMoved] = useState(0);
+  useLayoutEffect(() => {
+    const box = scroller.current!;
+    const at = (line ?? 0) - first;
+    const part = at < 0 ? undefined : box.querySelectorAll('.nk-code__part')[Math.floor(at / PART)];
+    if (!part) return;
+    const begin = (): void => {
+      // Far away from the beginning, a part is only text yet. Then the height of a line says where it is.
+      const row = part.querySelectorAll('.nk-code__row')[at % PART];
+      const above = row ? 0 : (at % PART) * parseFloat(getComputedStyle(part).lineHeight);
+      box.scrollTop += (row ?? part).getBoundingClientRect().top + above - box.getBoundingClientRect().top - box.clientHeight / 3;
+      setMoved((times) => times + 1);
+    };
+    if (box.clientHeight > 0) return begin();
+    // It is in something that is not shown yet, like a dialog in its first moment.
+    const sizes = new ResizeObserver(() => {
+      if (box.clientHeight === 0) return;
+      sizes.disconnect();
+      begin();
+    });
+    sizes.observe(box);
+    return () => sizes.disconnect();
+  }, [scroller, line, first]);
+  return moved;
 }
 
 /** Some lines as one text. What is gray is in one piece, also over the end of a line. */
@@ -177,12 +211,14 @@ interface PartProps extends Omit<RowsProps, 'near' | 'box'> {
   colored: CodeColors | undefined;
   /** It belongs to a long file. */
   long: boolean;
+  /** How often the file has scrolled by itself. */
+  moved: number;
 }
 
 /** They get their colors when they are near the screen. */
-function Part({ lines, before, colored, long, ...rest }: PartProps) {
+function Part({ lines, before, colored, long, moved, ...rest }: PartProps) {
   const box = useRef<HTMLSpanElement>(null);
-  const near = useNear(box, !long);
+  const near = useNear(box, !long, moved);
   const pieces = near && colored?.(before + lines.length);
   return <Rows {...rest} lines={pieces ? lines.map((line, i) => inColor(line, pieces[before + i])) : lines} near={near} box={box} />;
 }
@@ -233,6 +269,9 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
     return () => sizes.disconnect();
   }, [lines, wrap, maxLines, scroller]);
 
+  const page = size === 'page';
+  const moved = useBegins(scroller, page && highlightLines.length > 0 ? Math.min(...highlightLines) : undefined, firstLine);
+
   const more = maxLines !== undefined && lines.length > maxLines;
   const cut = (more || tall) && !there;
   const shown = more && !there ? lines.slice(0, maxLines) : lines;
@@ -258,6 +297,7 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
         numbered={showLineNumbers}
         marked={highlightLines.filter((line) => line >= first && line < first + PART).join(' ')}
         long={long}
+        moved={moved}
         wrap={wrap}
       />
     );
@@ -273,6 +313,7 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
       file={filename}
       language={language}
       slim={size === 'slim'}
+      page={page}
       error={tone === 'error'}
       long={long}
       columns={columns}

@@ -50,6 +50,9 @@ export { NOCKERL_PANE_STYLES, NockerlPane, type NockerlPaneProps } from './compo
 export { NOCKERL_PAGINATION_STYLES, NockerlPagination, pageTokens, type NockerlPaginationProps, type NockerlPaginationVariant } from './composites/Pagination.js';
 export { NOCKERL_DIFF_STYLES, NockerlDiff, type NockerlDiffKind, type NockerlDiffLine, type NockerlDiffProps } from './composites/Diff.js';
 export { NOCKERL_KEY_VALUE_STYLES, NockerlKeyValue, type NockerlKeyValueItem, type NockerlKeyValueProps } from './composites/KeyValue.js';
+export type { NockerlFile, NockerlFileContent } from './file.js';
+export { nockerlFileName, type NockerlFileName } from './fileName.js';
+export { NOCKERL_FILE_VIEWER_STYLES, NockerlFileViewer, type NockerlFileViewerProps } from './composites/FileViewer.js';
 export { NOCKERL_NAV_LINE_STYLES, NockerlNavLine, type NockerlNavLineProps } from './composites/NavLine.js';
 export type { NockerlNavGroup, NockerlNavMark, NockerlNavStop } from './navLine.js';
 export type { NockerlPhoto } from './photo.js';
@@ -104,6 +107,7 @@ export { NOCKERL_ICON_BUTTON_STYLES, NockerlIconButton, type NockerlIconButtonPr
 export { NOCKERL_JUMP_TO_LATEST_STYLES, NockerlJumpToLatest, type NockerlJumpToLatestProps } from './primitives/JumpToLatest.js';
 export { NOCKERL_KBD_STYLES, NockerlKbd, type NockerlKbdProps } from './primitives/Kbd.js';
 export { NOCKERL_LINE_CHART_STYLES, NockerlLineChart, type ChartSeries, type NockerlLineChartProps } from './primitives/LineChart.js';
+export { NOCKERL_FILE_LINK_STYLES, NockerlFileLink, type NockerlFileLinkProps } from './primitives/FileLink.js';
 export { NOCKERL_LINK_STYLES, NockerlLink, type NockerlLinkProps, type NockerlLinkVariant } from './primitives/Link.js';
 export { NOCKERL_LOCKUP_STYLES, NockerlLockup, type NockerlLockupProps } from './primitives/Lockup.js';
 export { NOCKERL_LOGO_STYLES, NockerlLogo, type NockerlLogoProps, type NockerlLogoTone } from './primitives/Logo.js';
