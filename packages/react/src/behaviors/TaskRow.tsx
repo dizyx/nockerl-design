@@ -3,8 +3,9 @@
  * so it stands on the card of a pane as well as on a page.
  */
 import { forwardRef } from 'react';
-import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from 'react';
+import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
+import { isPlainClick } from '../asLink.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { passOn } from '../passOn.js';
@@ -67,15 +68,13 @@ export interface NockerlTaskRowProps extends Omit<HTMLAttributes<HTMLElement>, '
 }
 
 /** Lucide: flag */
-const FLAG = 'M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528';
+export const FLAG = 'M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528';
 const Said = ({ children }: { children: ReactNode }) => <span className="nk-tr__said">{children}</span>;
 /** The yellow hand at the end of a task that waits. It grows there, and gets small again when somebody has answered. */
 function Hand({ waits }: { waits: boolean }) {
   const { size = 0 } = useFollows({ size: { at: waits ? 1 : 0 } }, PEAKS, { pixels: 18 });
   return size > 0 && <span className="nk-tr__hand" style={size === 1 ? undefined : { transform: `scale(${size})`, opacity: size }}>{SIGNS.hand}</span>;
 }
-/** Whoever wants a new tab or a new window asks for it with a key, or with another button. */
-const isPlain = (event: MouseEvent): boolean => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 /**
  * One task. In a list, `NockerlTaskList` does this for all of them.
@@ -141,7 +140,7 @@ export const NockerlTaskRow = forwardRef<HTMLElement, NockerlTaskRowProps>(funct
       ref={ref as Ref<HTMLAnchorElement>}
       href={href}
       onClick={(event) => {
-        if (!onOpen || !isPlain(event)) return;
+        if (!onOpen || !isPlainClick(event)) return;
         event.preventDefault();
         onOpen(id);
       }}

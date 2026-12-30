@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -369,15 +370,17 @@ internal fun CodeTitle(
     style: TextStyle,
 ) {
     val name = remember(head.title) { AnnotatedString(head.title.orEmpty()).withLabels() }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         text = name,
         modifier =
-            modifier.then(
+            modifier.saysItsLines { layout?.let(::TextLines) }.then(
                 if (head.isError) Modifier.saying("${name.said()}, error") else Modifier.sayingLabels(name),
             ),
         style = style,
         color = head.titleColor,
         inlineContent = labelsIn(name),
+        onTextLayout = { layout = it },
     )
 }
 

@@ -136,6 +136,10 @@ declare function send(): void;
 declare function stop(): void;
 declare function createNote(): void;
 
+// == inbox
+declare function markAsRead(id: string): void;
+declare function archive(id: string): void;
+
 // == job-row
 declare function openMessage(): void;
 
@@ -166,6 +170,9 @@ declare function retry(): void;
 declare function discard(): void;
 declare function RetryIcon(): ReactNode;
 declare function DiscardIcon(): ReactNode;
+declare const note: { text: string; sender: string };
+declare function openChat(id: string): void;
+declare function BookIcon(): ReactNode;
 
 // == nav-line
 declare const inboxIcon: ReactNode;
