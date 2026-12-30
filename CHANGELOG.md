@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.10.1
 
-Released 2026-12-30. One repair for Android. There is nothing to change in your code. The web and Swift are the same as in 2.10.0.
+Released 2026-12-30. One repair for Android. No app has to change anything for it. The web and Swift are the same as in 2.10.0.
 
 ### Android
 
