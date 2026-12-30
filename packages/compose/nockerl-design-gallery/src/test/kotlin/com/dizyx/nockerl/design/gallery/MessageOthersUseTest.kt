@@ -158,6 +158,38 @@ class MessageOthersUseTest {
     }
 
     @Test
+    fun `a link in the last line gets the finger that is on it, although the button is right below`() {
+        // Six lines of its own, so that the link is the last thing above the button, and above its words.
+        val text =
+            buildAnnotatedString {
+                repeat(6) { append("One more line.\n") }
+                withLink(LinkAnnotation.Clickable("link") { done += "link" }) { append("The link is here.") }
+            }
+        showInChat(content = {
+            NockerlMessage(OTHER, sender = pm) { NockerlProseText(text) }
+        }) {
+            onNodeWithContentDescription("Show all: PM").performClick()
+            waitForIdle()
+            val words = onNodeWithText("The link", substring = true).fetchSemanticsNode()
+            val line = words.lines.run { getBoundingBox(layoutInput.text.indexOf("link is")) }
+            val button = onNodeWithContentDescription("Show less: PM").fetchSemanticsNode().place
+            val (x, bottom) = (line.left + words.positionInRoot.x) to (line.bottom + words.positionInRoot.y)
+            assertTrue("the button is close: $bottom, $button", button.top - bottom < 15 && x > button.left)
+            for (y in listOf(bottom - 12, bottom - 2)) {
+                done.clear()
+                onRoot().performTouchInput { click(Offset(x, y)) }
+                waitForIdle()
+                assertEquals("at $y, the button begins at ${button.top}", listOf("link"), done)
+                onNodeWithContentDescription("Show less: PM").assertExists()
+            }
+            // Below its words, a finger that comes close to them is enough.
+            onRoot().performTouchInput { click(Offset(button.center.x, button.bottom + 6)) }
+            waitForIdle()
+            onNodeWithContentDescription("Show all: PM").assertExists()
+        }
+    }
+
+    @Test
     fun `it opens when the keyboard reaches something that nobody sees`() {
         for ((where, opens) in mapOf("above" to false, "below" to true)) {
             showInChat(content = {
