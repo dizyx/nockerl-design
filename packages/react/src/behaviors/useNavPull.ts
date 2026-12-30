@@ -1,0 +1,161 @@
+/**
+ * useNavPull.ts: a finger or a mouse on the line of an app. The first movement decides what it does. Away from the line it pulls, and the tip of the peak is
+ * where the finger is. Along the line it slides, and the tip comes out by itself, so that a thumb can stay at the line. While the names are there, it pushes
+ * them back. Whoever does none of that has clicked.
+ */
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { DragEvent, MouseEvent, PointerEvent, RefObject } from 'react';
+import { LOGO } from '../navLine.js';
+import type { NavMovement } from '../navMovement.js';
+import { DECIDES, LEAST_PUSH, letsGoAt, PULLS, signAt, slidesOut, type NavFinger } from '../navPull.js';
+import type { NavRoom } from '../navRoom.js';
+
+export interface NavPullOptions {
+  box: RefObject<HTMLElement | null>;
+  line: RefObject<HTMLElement | null>;
+  movement: RefObject<NavMovement | undefined>;
+  room: NavRoom | undefined;
+  isMirrored: boolean;
+  /** The names are there, or the list with all projects. */
+  isOut: boolean;
+  /** The pages that are there. Whoever lets go at one of them does not want to go anywhere. */
+  open: readonly (string | undefined)[];
+  /** Somebody holds a project, so his finger does nothing else. */
+  isHolding: () => boolean;
+  /** He has let go at another sign, he wants all names, or he has pushed them back. */
+  onSign: (id: string) => void;
+  onNames: () => void;
+  onBack: () => void;
+}
+
+interface Press {
+  pointer: number;
+  isMouse: boolean;
+  from: { x: number; y: number };
+  does: 'waits' | 'pulls' | 'slides' | 'pushes' | 'nothing';
+  /** The sign at the finger, and how far it has pushed the names back. */
+  sign: string | undefined;
+  by: number;
+}
+
+/** What a finger feels at each sign that it passes, in milliseconds, on a device that can do that. */
+const PASSES = 7;
+
+export function useNavPull({ box, line, movement, room, isMirrored, isOut, open, isHolding, onSign, onNames, onBack }: NavPullOptions) {
+  const press = useRef<Press>(undefined);
+  /** Whoever has pulled the line and lets go has not clicked on it. */
+  const isClick = useRef(true);
+  const [isPulled, setIsPulled] = useState(false);
+  /** Everything that a finger can go to. There is no page behind the logo. */
+  const signs = useMemo(() => new Map([...(room?.at ?? [])].filter(([id]) => id !== LOGO.id)), [room]);
+
+  /** Where something is, seen from the line. */
+  const onLine = ({ x, y }: { x: number; y: number }): NavFinger => {
+    const { left, right, top } = box.current!.getBoundingClientRect();
+    const [across, down] = [isMirrored ? right - x : x - left, y - top];
+    return room!.isSide ? { along: down, away: across - room!.base } : { along: across, away: down - room!.base };
+  };
+
+  /** Everything is as it was before. */
+  const cancel = useCallback((): void => {
+    const does = press.current?.does;
+    press.current = undefined;
+    setIsPulled(false);
+    if (does === 'pulls' || does === 'slides') movement.current?.letsGo(false);
+    if (does === 'pushes') movement.current?.push(undefined);
+  }, [movement]);
+  // In another window, or when the app brings the names itself, the finger has nothing in its hand any more.
+  const isSide = room?.isSide;
+  useLayoutEffect(() => cancel, [isSide, isOut, cancel]);
+  useEffect(() => {
+    if (!isPulled) return;
+    const onKey = (event: globalThis.KeyboardEvent): void => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancel();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [isPulled, cancel]);
+
+  const onPointerDown = (event: PointerEvent<HTMLElement>): void => {
+    // A second finger changes nothing.
+    if (!event.isPrimary) return;
+    isClick.current = true;
+    press.current = undefined;
+    if (!room || event.button !== 0) return;
+    press.current = { pointer: event.pointerId, isMouse: event.pointerType === 'mouse', from: { x: event.clientX, y: event.clientY }, does: 'waits', sign: undefined, by: 0 };
+  };
+
+  /** The first movement decides. */
+  const decide = (now: Press, at: NavFinger): void => {
+    const from = onLine(now.from);
+    const [away, along] = [at.away - from.away, Math.abs(at.along - from.along)];
+    if (Math.hypot(away, along) < DECIDES) return;
+    if (isOut) now.does = -away > along ? 'pushes' : 'nothing';
+    else now.does = away > 0 && away >= along * PULLS ? 'pulls' : 'slides';
+    if (now.does === 'nothing') return;
+    isClick.current = false;
+    // From here on, everything that this finger does belongs to the line.
+    line.current?.setPointerCapture(now.pointer);
+    setIsPulled(!isOut);
+  };
+  const onPointerMove = (event: PointerEvent<HTMLElement>): void => {
+    const now = press.current;
+    if (now?.pointer !== event.pointerId || !room) return;
+    if (isHolding()) return void (press.current = undefined);
+    const at = onLine({ x: event.clientX, y: event.clientY });
+    if (now.does === 'waits') decide(now, at);
+    if (now.does === 'pushes') movement.current?.push((now.by = Math.max(0, onLine(now.from).away - at.away)));
+    if (now.does !== 'pulls' && now.does !== 'slides') return;
+    // Farther away than the tip has come out by itself, the finger pulls it.
+    const out = slidesOut(room.isSide);
+    if (at.away > out) now.does = 'pulls';
+    const sign = signAt(at.along, signs, now.sign);
+    if (sign !== undefined && sign !== now.sign && !now.isMouse) navigator.vibrate?.(PASSES);
+    now.sign = sign;
+    movement.current?.pullTo(now.does === 'slides' ? { along: at.along, away: out } : at, sign);
+  };
+  const onPointerUp = (event: PointerEvent<HTMLElement>): void => {
+    const now = press.current;
+    if (now?.pointer !== event.pointerId) return;
+    if (now.does === 'pushes') {
+      cancel();
+      if (now.by >= LEAST_PUSH) onBack();
+    } else if (room && (now.does === 'pulls' || now.does === 'slides')) {
+      const wants = letsGoAt(onLine({ x: event.clientX, y: event.clientY }), now.sign, open, { isSide: room.isSide, slides: now.does === 'slides' });
+      press.current = undefined;
+      setIsPulled(false);
+      movement.current?.letsGo(wants === 'names');
+      if (wants === 'names') onNames();
+      else if (wants === 'sign') onSign(now.sign!);
+    } else press.current = undefined;
+  };
+  const onPointerCancel = ({ pointerId }: PointerEvent<HTMLElement>): void => {
+    if (press.current?.pointer === pointerId) cancel();
+  };
+
+  return {
+    isPulled,
+    hears: {
+      onPointerDown,
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel,
+      /** The browser needs the finger for something else. */
+      onLostPointerCapture: (event: PointerEvent<HTMLElement>): void => {
+        if (event.target === event.currentTarget) onPointerCancel(event);
+      },
+      onClickCapture: (event: MouseEvent<HTMLElement>): void => {
+        if (isClick.current || event.detail === 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      /** A link or a picture would go on a journey of its own. */
+      onDragStart: (event: DragEvent<HTMLElement>): void => {
+        if (press.current) event.preventDefault();
+      },
+    },
+  };
+}
