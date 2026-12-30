@@ -3,7 +3,7 @@
  * the texts, and the buttons above bring something new.
  */
 import { useState } from 'react';
-import { NockerlButton, NockerlInbox, type NockerlInboxEntry, type NockerlInboxShow, type NockerlInboxState } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlInbox, type NockerlInboxEntry, type NockerlInboxOne, type NockerlInboxShow, type NockerlInboxState } from '@dizyx/nockerl-react';
 
 const STYLES = `
 .nk-ibd { max-width: var(--size-chat-banner-max); margin-inline: auto; }
@@ -20,7 +20,7 @@ const CHECKS = 'The snow report has failed';
 const MESSAGES: Message[] = [
   { id: 'stove', name: 'May the old stove go?', state: 'waits', from: 'Keeper', ago: '5 minutes', at: 'Today, 2:55 PM', answer: 'Yes', text: 'The new one needs half as much wood, and nothing else changes.' },
   { id: 'wood', name: 'The wood runs out tonight', state: 'new', flag: 'important', from: 'Mountain hut', ago: '3 hours', at: 'Today, 11:48 AM', text: 'There is enough until about nine. The next load comes tomorrow at ten.' },
-  { id: 'checks', name: CHECKS, state: 'new', kind: 'failed', from: 'Weather', ago: '4 hours', at: 'Today, 10:30 AM', text: 'The station on the ridge does not answer. It is probably under the snow.' },
+  { id: 'checks', name: `${CHECKS} 6 times`, state: 'new', kind: 'failed', from: 'Weather', ago: '30 minutes', at: 'Today, 2:30 PM', text: 'The station on the ridge does not answer.' },
   { id: 'bell', name: 'The bell rings in ten minutes', state: 'new', kind: 'timer', from: 'Keeper, every evening', ago: '6 hours', at: 'Today, 8:50 AM', text: 'Whoever is still on the way hears it as far as the lake.' },
   {
     id: 'path', name: 'Half a meter of snow lies on the path to the lake', state: 'read', from: 'Lake hut', ago: '14 hours', at: 'Today, 12:20 AM',
@@ -30,6 +30,11 @@ const MESSAGES: Message[] = [
   { id: 'report', name: 'Clear and cold until Saturday', state: 'read', from: 'Weather', ago: 'yesterday', at: 'Yesterday, 7:00 AM', text: 'In the night it goes down to twelve below zero.' },
   { id: 'bridge', name: 'The bridge is open again', state: 'archived', from: 'Mountain hut', ago: 'December 12', at: 'December 12, 9:41 AM', text: 'A tree lay on it for a day.' },
 ];
+const HOUR = 3_600_000;
+/** Where the snow report has failed, and how many hours ago. */
+const FAILED: [string, number, string][] = [['The ridge', 0.5, '30 minutes'], ['The lake', 2.1, '2 hours'], ['The ridge', 2.4, '2 hours'], ['The forest', 7, '7 hours'], ['The lake', 11, '11 hours'], ['The upper station', 20, 'yesterday']];
+const failures = (): NockerlInboxOne[] =>
+  FAILED.map(([name, hours, ago], at) => ({ id: `${FAILED.length - at}`, name, ago, when: Date.now() - hours * HOUR, isNew: at < 2, words: <p>No number came from there. It is probably under the snow.</p> }));
 const NEWS = [
   { name: 'Bread for thirty has come', from: 'Mountain hut', text: 'It lies in the cold room, behind the soup.' },
   { name: 'The path along the lake is free', from: 'Lake hut', text: 'There is still ice below the bridge.' },
@@ -55,6 +60,7 @@ export default function InboxDemo() {
   const [search, setSearch] = useState<string>();
   const [from, setFrom] = useState<string>();
   const [added, setAdded] = useState(0);
+  const [each, setEach] = useState(failures);
 
   const become = (state: NockerlInboxState, is: (message: Message) => boolean, more: Partial<Message> = {}): void =>
     setAll((now) => now.map((message) => (is(message) ? { ...message, ...more, state, fresh: undefined } : message)));
@@ -68,10 +74,18 @@ export default function InboxDemo() {
     ...message,
     found: words.length === 0 || words.every((word) => message.name.toLowerCase().includes(word)) ? undefined : around(text, words),
     words: text.split('\n').map((one) => <p key={one}>{one}</p>),
+    each: message.id === 'checks' ? each : undefined,
     action: message.state === 'waits' && answer ? { label: answer, onSelect: () => become('read', ({ id }) => id === message.id, { outcome: 'Allowed' }) } : undefined,
   }));
 
   const failed = all.find(({ id }) => id === 'checks')!;
+  const failsAgain = (): void => {
+    // Whoever has read the others sees only this one as new.
+    const before = failed.state === 'new' ? each : each.map((one) => ({ ...one, isNew: false }));
+    const now = [{ ...each[0]!, id: `${each.length + 1}`, ago: 'now', when: Date.now(), isNew: true }, ...before];
+    setEach(now);
+    add({ ...failed, name: `${CHECKS} ${now.length} times`, state: 'new', fresh: `${now.filter(({ isNew }) => isNew).length} new`, ago: 'now', at: 'Just now' });
+  };
   return (
     <div className="nk-ibd">
       <style>{STYLES}</style>
@@ -83,7 +97,7 @@ export default function InboxDemo() {
             setAdded(added + 1);
           }}
         />
-        <NockerlButton variant="tertiary" size="sm" text="It fails once more" onClick={() => add({ ...failed, name: `${CHECKS} again`, state: 'new', fresh: failed.state === 'new' ? failed.fresh : '1 new', ago: 'now', at: 'Just now' })} />
+        <NockerlButton variant="tertiary" size="sm" text="It fails once more" onClick={failsAgain} />
       </div>
       <div className="nk-ibd__room">
         <NockerlInbox

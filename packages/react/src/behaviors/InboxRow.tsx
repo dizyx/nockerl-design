@@ -15,6 +15,7 @@ import { SIGNS } from '../primitives/SignChip.js';
 import { useRow } from '../rows.js';
 import { rises } from '../spring.js';
 import { useUnfolds } from '../unfolds.js';
+import { InboxEach, type EachCalls } from './InboxEach.js';
 import { InboxWords } from './InboxWords.js';
 import { FLAG } from './TaskRow.js';
 import { Unfolds } from './Unfolds.js';
@@ -216,14 +217,12 @@ function grow(box: HTMLElement, at: number | undefined): void {
 }
 
 /** What a row asks the inbox for. */
-export interface InboxCalls {
+export interface InboxCalls extends EachCalls {
   onToggle: (id: string, row: HTMLElement) => void;
   onLater: (id: string) => void;
   /** Without them, nobody can do that, and there is no button for it. */
   onRead: ((id: string) => void) | undefined;
   onArchive: ((id: string) => void) | undefined;
-  /** It calls what draws a movement, and holds the row in its place that somebody has touched. */
-  around: (draw: () => void) => void;
 }
 
 export interface InboxRowProps {
@@ -266,7 +265,7 @@ function QuietOnes({ entry: { id, state }, reads, archives, calls }: Pick<InboxR
   );
 }
 
-const hasButtons = ({ state, action }: NockerlInboxEntry): boolean => state === 'waits' || action !== undefined;
+const hasButtons = ({ state, action, each }: NockerlInboxEntry): boolean => state === 'waits' || (action !== undefined && !each);
 /** Everything in an open row below its name. */
 function Inside(props: Pick<InboxRowProps, 'entry' | 'reads' | 'archives' | 'calls'>) {
   const { entry, reads, archives, calls } = props;
@@ -274,14 +273,17 @@ function Inside(props: Pick<InboxRowProps, 'entry' | 'reads' | 'archives' | 'cal
   const [asked, setAsked] = useState(entry);
   if (hasButtons(entry) && asked !== entry) setAsked(entry);
   const { action, state } = asked;
+  const { id, name, each } = entry;
   return (
     <>
-      <InboxWords about={entry.name}>{entry.words}</InboxWords>
+      <Unfolds open holds={each ? 'each' : 'words'}>
+        {() => (each ? <InboxEach id={id} about={name} each={each} calls={calls} /> : <InboxWords about={name}>{entry.words}</InboxWords>)}
+      </Unfolds>
       <Unfolds open={hasButtons(entry)}>
         {() => (
           <div className="nk-ibr__does">
-            {action && <NockerlButton variant="primary" text={action.label} href={action.href} onClick={action.onSelect} />}
-            {state === 'waits' && <NockerlButton variant="ghost" text="Later" onClick={() => calls.current.onLater(entry.id)} />}
+            {action && !asked.each && <NockerlButton variant="primary" text={action.label} href={action.href} onClick={action.onSelect} />}
+            {state === 'waits' && <NockerlButton variant="ghost" text="Later" onClick={() => calls.current.onLater(id)} />}
           </div>
         )}
       </Unfolds>
@@ -294,7 +296,7 @@ const isSame = (one: InboxRowProps, other: InboxRowProps): boolean =>
   (Object.keys(one) as (keyof InboxRowProps)[]).every((name) => name === 'entry' || one[name] === other[name]) &&
   (Object.keys({ ...one.entry, ...other.entry }) as (keyof NockerlInboxEntry)[]).every(
     // What one only sees in an open row can be made anew each time that the app draws.
-    (name) => one.entry[name] === other.entry[name] || (!one.open && (name === 'words' || name === 'action' || name === 'at')),
+    (name) => one.entry[name] === other.entry[name] || (!one.open && (name === 'words' || name === 'action' || name === 'each' || name === 'at')),
   );
 
 /** One message. As long as nothing about it has changed, it is not drawn again, also when the app has asked its server and has all of them anew. */

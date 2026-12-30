@@ -105,7 +105,12 @@ fun NockerlIconButton(
     iconModifier = Modifier,
 )
 
-/** The same button for our own parts, which can add something to the sign in it. */
+/**
+ * The same button for our own parts, which can add something to the sign in it.
+ *
+ * @param keepsTouches whether a tap on the empty room around the button stays here. Not when that room belongs to
+ *   something else, too, like the next line with a button of its own. Then the one that is nearest to the finger gets it.
+ */
 @Composable
 internal fun NockerlIconButton(
     icon: ImageVector,
@@ -119,6 +124,7 @@ internal fun NockerlIconButton(
     tint: Color = LocalNockerlColors.current.onCanvas,
     size: Dp = 40.dp,
     iconSize: Dp = 20.dp,
+    keepsTouches: Boolean = true,
 ) {
     val isCircle = style == NockerlIconButtonStyle.FILLED_CIRCLE
     val fill = if (isCircle) accent else Color.Transparent
@@ -131,7 +137,7 @@ internal fun NockerlIconButton(
             modifier
                 // Listening is enough to keep a touch: without this, a tap on the empty room
                 // around the button goes to whatever lies under it, like a list.
-                .pointerInput(Unit) {}
+                .then(if (keepsTouches) Modifier.pointerInput(Unit) {} else Modifier)
                 .minimumInteractiveComponentSize()
                 .size(size),
     ) {

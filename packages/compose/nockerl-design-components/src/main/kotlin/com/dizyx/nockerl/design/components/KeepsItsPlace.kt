@@ -32,6 +32,7 @@ internal class KeepsItsPlace(
     private val scrolls = NestedScrollDispatcher()
     private var place: LayoutCoordinates? = null
     private var before: Pair<Float, Int>? = null
+    private var tries = 0
     private var isTopHidden = false
 
     val modifier: Modifier =
@@ -48,6 +49,7 @@ internal class KeepsItsPlace(
     /** Before its height changes. */
     fun willChange() {
         topStays.value = null
+        tries = 0
         before = attached()?.let { it.positionInWindow().y to it.size.height }
     }
 
@@ -85,6 +87,8 @@ internal class KeepsItsPlace(
         if (topStays.value == null) {
             // Nobody has tapped on it: the app opens or closes it by itself.
             if (before == null) willChange()
+            // Its height can be fixed from outside. Then no pixel ever changes it, and nothing has to scroll.
+            if (tries++ >= MOST_TRIES) return grow(wanted)
             return grow(wanted.coerceIn(-1, 1))
         }
         if (wanted < 0) scroll(wanted)
@@ -102,6 +106,9 @@ internal class KeepsItsPlace(
         scrolls.dispatchPostScroll(Offset.Zero, Offset(0f, by.toFloat()), NestedScrollSource.SideEffect)
     }
 }
+
+/** In so many pictures it has to be clear which end of a list stays. One is enough for that. */
+private const val MOST_TRIES = 3
 
 @Composable
 internal fun rememberKeepsItsPlace(): KeepsItsPlace {

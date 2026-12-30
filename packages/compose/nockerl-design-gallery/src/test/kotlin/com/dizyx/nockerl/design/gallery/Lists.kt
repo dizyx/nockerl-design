@@ -74,7 +74,8 @@ internal fun staysBelowTheFinger(
         val placed = Modifier.onGloballyPositioned { now = it.positionInRoot().y }
         showInChat(content = { show(list, page) { Box(placed) { card() } } }) {
             fun top(): Float? {
-                val found = onAllNodes(what).fetchSemanticsNodes().singleOrNull()
+                // Something can exist a second time only to say how high it would be.
+                val found = onAllNodes(what).fetchSemanticsNodes().singleOrNull { it.layoutInfo.isPlaced }
                 return found?.place?.top
             }
             when (name) {

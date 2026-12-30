@@ -1,6 +1,6 @@
 /** inbox-messages.tsx: what stands in the inbox of a mountain hut, and a little app that sorts it. For the pictures and for the tests in a browser. */
 import { useState } from 'react';
-import { NockerlInbox, type NockerlInboxEntry, type NockerlInboxProps, type NockerlInboxShow, type NockerlInboxState } from '../packages/react/src/index';
+import { NockerlInbox, type NockerlInboxEntry, type NockerlInboxOne, type NockerlInboxProps, type NockerlInboxShow, type NockerlInboxState } from '../packages/react/src/index';
 
 const words = (...all: string[]) => (
   <>
@@ -37,6 +37,18 @@ export const ARCHIVE: NockerlInboxEntry[] = [
   { id: 'roof', name: 'The snow has come off the roof', state: 'archived', from: 'Lake hut', ago: 'December 12', at: 'December 12, 9:41 AM', words: words('All of it at once, and nobody stood below.') },
   { id: 'shovel', name: 'Two more shovels for the snow stand in the storeroom', state: 'archived', from: 'Lake hut', ago: 'December 4', at: 'December 4, 3:20 PM', words: words('Behind the skis.') },
 ];
+
+const HOURS = [0.1, 1.2, 1.7, 3.2, 5.4, 9.1, 9.3, 9.6, 12.5, 13.1, 13.4, 15.2, 20.1, 20.6, 23.9];
+const PLACES = ['The upper station', 'The middle station, where the small car hangs', 'The bridge behind the second pole, on which the wind blows from both sides at once', 'The lake', 'The forest'];
+const agoOf = (hours: number): string => (hours < 1 ? 'now' : hours > 20 ? 'yesterday' : `${Math.floor(hours)} ${hours < 2 ? 'hour' : 'hours'}`);
+/** So many reports that came during the last day, the newest first. Two of them are new. */
+export const reports = (many: number): NockerlInboxOne[] =>
+  HOURS.slice(0, many).map((hours, at) => ({
+    id: `report ${at}`, name: PLACES[at % PLACES.length]!, ago: agoOf(hours), when: Date.now() - hours * 3_600_000, isNew: at < 2,
+    words: at % 4 === 3 ? null : words('No number came from there. The one from before still stands on the board in the valley.'),
+    action: at % 4 === 3 ? undefined : { label: 'Open the report', onSelect: nothing },
+  }));
+export const REPORTS: NockerlInboxEntry = { id: 'reports', name: 'The snow report has failed 15 times', state: 'new', kind: 'failed', from: 'Cable car', ago: 'now', fresh: '2 new', at: 'Today, 2:54 PM', each: reports(15) };
 
 export const FILTERS = [
   { id: 'project', name: 'Project', choices: [{ id: 'lake', name: 'Lake hut' }, { id: 'hut', name: 'Mountain hut' }, { id: 'map', name: 'Trail map' }] },
