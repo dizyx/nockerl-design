@@ -51,6 +51,7 @@ What to look at in an app that updates:
 - **New: why a subagent could not be stopped.** The `stopError` of a `NockerlSubagentCard` is one red line below its title, it is read out, and "Stop" is there for another try.
 - **New: a notice at the message box that opens.** With a `fullText` on the `notice` of a `NockerlChatInput`, two or three words stand on its tag, and a click shows all of it in the box. A narrow screen cut the reason off until now. It never opens by itself, and `expanded` with `onExpandedChange` is for an app that keeps track of it.
 - **A photo that has not loaded can be tried again.** A `NockerlPhotos` said "No longer stored" about it until now. It keeps its place, says "Not loaded", and a click creates its `content` once more. An app that loads its photos itself has `hasFailed` and `onRetry` for that. `isGone` is for a photo that no longer exists.
+- **A `NockerlFacetedBackground` paints ten times a second,** and no longer with every picture of the screen, so 60 or 120 times. Nobody sees a difference, because no triangle changes by even half of one of the 255 steps of a color in that time. A page that stays open all day has a lot less to do.
 - **Three parts are outdated and go with 3.0:** `NockerlListboxOption`, because a `NockerlSelect` has all of it, `NockerlContextChip`, which a `NockerlSessionChip` replaces, and `NockerlDevStatusBar` with its `NockerlDevStatusSegment`. What goes on stands in the pill of all sessions, and in the `running` of a `NockerlChatInput`. Until then, all of them work as before.
 
 ### Android
@@ -59,6 +60,7 @@ What to look at in an app that updates:
 - **A session comes and goes in a `NockerlSessionChipsBar`,** as on the web. One that comes grows into the row, and one that goes gives its place back, so nobody jumps. Whoever changes his mind in between sees it turn around. A pill with another `title` belongs to another project, and all of its sessions are simply there.
 - **A `NockerlInfoTip` grows out of its button** and goes back there, as a menu does. Its shadow is no longer cut off.
 - **The round button of a `NockerlAgentTranscriptPanel` comes up from the chat** and goes back down there. A tap on it brings the whole last row, and no longer stops as soon as one sees its first bit.
+- **A `NockerlFacetedBackground` paints ten times a second,** as on the web. It was twenty times. Nobody sees a difference, and a chat that stays open for hours has less to do.
 - **Four parts are outdated and go with 3.0,** with a warning until then:
   - The floating buttons, `NockerlFab`, `NockerlExtendedFab` and `NockerlFabMenu`: take the plus of a `NockerlSessionChipsBar`, or a `NockerlButton`.
   - `NockerlAgentWidget`: take a `NockerlSubagentCard`. `NockerlSpawnStatus` goes together with it.
