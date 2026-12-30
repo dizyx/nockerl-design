@@ -2,6 +2,14 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.10.1
+
+Released 2026-12-30. One repair for Android. There is nothing to change in your code. The web and Swift are the same as in 2.10.0.
+
+### Android
+
+- **A card that opens at the end of a chat stays where it is.** When a short message had a card with a lot inside, a tap on it could take the whole message out of the screen, and older ones came into view. It happened in a list that is built from its end and has a `contentPadding` there, like a chat that goes on behind the message box. The same goes for a `NockerlSystemLine` and for everything else that opens below a row.
+
 ## 2.10.0
 
 Released 2026-12-30. In the browser, the tasks of a project have a list of their own, and one pill has all of its sessions, as on Android. On Android, a tap puts a project on the line and takes it off again. In a chat, one sees from which side a message comes. The same thing has the same sign in every part, and what goes away folds up. What to look at in an app that updates:

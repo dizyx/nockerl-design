@@ -5,6 +5,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -66,21 +67,33 @@ internal class KeepsItsPlace(
     }
 
     /**
-     * For a button at the beginning, before what is below it gets so much higher, or lower.
+     * For a button at the beginning, when what is below it gets so much higher, or lower. At first it is only one
+     * pixel, to see which end stays. The rest has to wait for the next frame.
      *
-     * @return how much of [wanted] is possible now. The rest has to wait for the next frame. At first it is
-     *   one pixel, to see which end stays. A list that keeps the end scrolls before it knows the new height.
-     *   When it had to go further than what can be seen of the card, it would lose the card.
+     * A list that keeps the end has to scroll by the same, before anything is drawn. It holds on to the first thing
+     * in front of its end, and in a chat that goes on behind the message box, that end is the upper edge of the box.
+     * So the card gets higher before the list scrolls. The other way round, all of a short message could be behind that
+     * edge for a moment. Then the list would hold on to the message above it, and the card would go out of the screen.
+     *
+     * @param grow makes it so much higher or lower.
      */
-    fun willGrowBelow(wanted: Int): Int {
-        if (topStays.value == true) return wanted
-        val seen = attached()?.boundsInWindow()?.height ?: return wanted
+    fun growBelow(
+        wanted: Int,
+        grow: (Int) -> Unit,
+    ) {
+        if (topStays.value == true || attached() == null) return grow(wanted)
         if (topStays.value == null) {
             // Nobody has tapped on it: the app opens or closes it by itself.
             if (before == null) willChange()
-            return wanted.coerceIn(-1, 1)
+            return grow(wanted.coerceIn(-1, 1))
         }
-        return minOf(wanted, seen.toInt() - 1).also(::scroll)
+        if (wanted < 0) scroll(wanted)
+        grow(wanted)
+        if (wanted > 0) {
+            // Without this, the list would only hear of the new height after it has scrolled.
+            Snapshot.sendApplyNotifications()
+            scroll(wanted)
+        }
     }
 
     private fun attached(): LayoutCoordinates? = place?.takeIf { it.isAttached }
