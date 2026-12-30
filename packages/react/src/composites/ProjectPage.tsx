@@ -71,7 +71,7 @@ const FREE = 16;
 export const NOCKERL_PROJECT_PAGE_STYLES = `
 .nk-pp { position: relative; box-sizing: border-box; display: flex; width: 100%; height: 100%; overflow: clip; color: var(--color-on-canvas); }
 .nk-pp__first { position: relative; flex: 1 1 0; min-width: 0; }
-.nk-pp__pill { box-sizing: border-box; position: absolute; z-index: 1; inset-block-start: ${PILL_AT.side - LABEL}px; inset-inline: 0; display: flex; justify-content: center; padding-inline: var(--space-4); pointer-events: none; opacity: calc(1 - var(--nk-nl-gone, 0)); transition: transform .32s var(--motion-easing-standard), opacity var(--motion-duration-fast) var(--motion-easing-standard); }
+.nk-pp__pill { box-sizing: border-box; position: absolute; z-index: 1; inset-block-start: ${PILL_AT.side - LABEL}px; inset-inline: 0; display: flex; justify-content: center; padding-inline: var(--space-4); pointer-events: none; transition: transform .32s var(--motion-easing-standard), opacity var(--motion-duration-fast) var(--motion-easing-standard); }
 .nk-pp--small .nk-pp__pill { inset-block-start: ${PILL_AT.across - LABEL}px; padding-inline: var(--space-3); }
 /* Somebody reads on. The keyboard still finds it, and brings it back. */
 .nk-pp__pill--away { transform: translateY(calc(-100% - ${PILL_AT.across}px)); opacity: 0; }
