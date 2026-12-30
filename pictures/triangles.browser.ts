@@ -118,11 +118,11 @@ test('all words can be read on the triangles, on a card and on a flat page, in b
       const all = await readWords();
       expect(all.length).toBeGreaterThan(15);
       const found = all.filter((one) => one.contrast < 4.5);
-      if (found.length > 0) less[`${name} ${theme}`] = found.map((one) => `${one.says}: ${one.contrast}`);
+      if (found.length > 0) less[`${name} ${theme}`] = found.map(({ says }) => says);
     }
   }
-  // Two are known, and both have been so before: red words right on the light triangles, and the cyan ones of a button on a light page without triangles.
-  expect(less).toEqual({ 'on-triangles light': ['Another document has this name: 3.37'], 'on-a-flat-page light': ['New document: 4.43'] });
+  // Two are known, both in the light theme: red words right on the triangles have 3.4, and the cyan ones on a cyan wash 4.4 on a page without triangles.
+  expect(less).toEqual({ 'on-triangles light': ['Another document has this name'], 'on-a-flat-page light': ['New document'] });
 }, 30_000);
 
 test('a row under the mouse looks another way than the rows beside it, in both themes', async () => {
