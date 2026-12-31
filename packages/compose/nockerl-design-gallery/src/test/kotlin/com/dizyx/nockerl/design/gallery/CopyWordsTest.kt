@@ -1,12 +1,6 @@
 package com.dizyx.nockerl.design.gallery
 
 import android.content.ClipboardManager
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.width
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -15,9 +9,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.unit.dp
-import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
-import com.dizyx.nockerl.design.components.NockerlDiff
 import com.dizyx.nockerl.design.components.NockerlToolCard
 import com.dizyx.nockerl.design.components.NockerlToolSecondLine
 import org.junit.Assert.assertEquals
@@ -30,7 +21,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Short words that can be copied: the path above a change, and the second line of a tool. One dp is one pixel here. */
+/** Short words that can be copied: the second line of a tool. One dp is one pixel here. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -49,52 +40,6 @@ class CopyWordsTest {
     }
 
     private fun ComposeUiTest.sign(name: String): Rect = onNodeWithContentDescription(name).fetchSemanticsNode().place
-
-    @Test
-    fun `the path above a change can be copied, and so can all of the new text beside it`() {
-        for (size in NockerlCodeBlockSize.entries) {
-            for (wide in listOf(150, 240, 387)) {
-                showInChat(content = {
-                    Box(Modifier.width(wide.dp)) { NockerlDiff("a", "b", path = PATH, size = size) }
-                }) {
-                    assertEquals(
-                        "$size $wide",
-                        listOf(PATH, "b"),
-                        listOf("Copy the path", "Copy code").map { copied(it) },
-                    )
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `the sign stands right behind the last letter of the path, and no line gets higher for it`() {
-        for (scale in listOf(1f, 2f)) {
-            var wide by mutableIntStateOf(387)
-            showInChat(fontScale = scale, content = {
-                Box(Modifier.width(wide.dp)) { NockerlDiff("a", "b", path = PATH) }
-            }) {
-                for (next in 150..387 step 9) {
-                    wide = next
-                    waitForIdle()
-                    val path = onNode(hasText(PATH)).fetchSemanticsNode()
-                    val lines = path.lines
-                    val sign = sign("Copy the path")
-                    val name = PATH.substringAfterLast('/')
-                    val letter = lines.getBoundingBox(PATH.lastIndex)
-                    // In less room than its last word needs, the sign stands below that.
-                    if (letter.width * (name.length + 4) > path.place.width) continue
-                    val last = letter.translate(path.place.topLeft)
-                    val what = "$scale, $next wide: $sign behind $last"
-                    assertEquals(what, last.right, sign.left, 1.5f)
-                    assertEquals(what, last.center.y, sign.center.y, 1.5f)
-                    assertTrue("$what in ${path.place}", sign.right <= path.place.right + sign.width / 4)
-                    val high = with(lines) { List(lineCount) { getLineBottom(it) - getLineTop(it) } }
-                    assertEquals("$what: $high", 1, high.distinct().size)
-                }
-            }
-        }
-    }
 
     @Test
     fun `a second line without room in the row can be copied in the open card`() {
@@ -139,7 +84,6 @@ class CopyWordsTest {
         }
 
     private companion object {
-        const val PATH = "packages/compose/nockerl-design-gallery/src/net/wait.ts"
         const val LONG = "a very long name for a file that no phone in the world has enough room for in one line"
     }
 }

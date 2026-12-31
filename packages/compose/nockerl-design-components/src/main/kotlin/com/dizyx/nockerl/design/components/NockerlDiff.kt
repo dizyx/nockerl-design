@@ -5,12 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,21 +20,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
@@ -206,7 +195,7 @@ private fun DiffBox(
         modifier = modifier,
         name = { here, style ->
             when {
-                path != null -> DiffPath(path, head.isSlim, here, style)
+                path != null -> DiffPath(path, here, style)
                 hasTitle -> CodeTitle(head, here, style)
                 else -> Box(here.height(style.lineInDp()), contentAlignment = Alignment.CenterStart) { Counts(text) }
             }
@@ -252,66 +241,32 @@ private fun DiffBox(
 
 private fun String.nameOfFile(): String = substring(lastIndexOfAny(charArrayOf('/', '\\')) + 1)
 
-/** The folder is gray, and the name of the file is not. Right behind that is a sign that copies all of it. */
+/** The folder is gray, and the name of the file is not. */
 @Composable
 private fun DiffPath(
     path: String,
-    isSlim: Boolean,
     modifier: Modifier,
     style: TextStyle,
 ) {
     val colors = LocalNockerlColors.current
-    // On the bar, the plain gray would be hard to read in the dark theme.
-    val gray = colors.onCard.copy(alpha = 0.25f).compositeOver(colors.onCardMuted)
-    val words =
-        remember(path, gray) {
+    val text =
+        remember(path, colors) {
             val name = path.nameOfFile()
             buildAnnotatedString {
+                // On the bar, the plain gray would be hard to read in the dark theme.
+                val gray = colors.onCard.copy(alpha = 0.25f).compositeOver(colors.onCardMuted)
                 withStyle(SpanStyle(color = gray)) { append(path.removeSuffix(name)) }
                 append(name)
             }.withLabels()
         }
-    val text =
-        remember(words) {
-            words +
-                buildAnnotatedString {
-                    append(STAYS_THERE)
-                    appendInlineContent(COPY, STAYS_THERE)
-                }
-        }
     Text(
         text = text,
-        // A screen reader stops at the path, and then at the button in it.
-        modifier = modifier.semantics(mergeDescendants = true) { this.text = AnnotatedString(words.said()) },
+        modifier = modifier.sayingLabels(text),
         style = style,
         color = colors.onCard,
-        inlineContent = labelsIn(words) + (COPY to copyPath(path, isSlim, gray)),
+        inlineContent = labelsIn(text),
     )
 }
-
-/** It makes no line higher, and a finger hits more than the sign. */
-@Composable
-private fun copyPath(
-    path: String,
-    isSlim: Boolean,
-    color: Color,
-): InlineTextContent {
-    val sign = (if (isSlim) 14.dp else 16.dp).grownWith(LETTERS)
-    val size = (if (isSlim) 24.dp else 28.dp).grownWith(LETTERS)
-    val wide = with(LocalDensity.current) { 22.dp.grownWith(LETTERS).toSp() }
-    return InlineTextContent(Placeholder(wide, height = 0.7.em, PlaceholderVerticalAlign.TextCenter)) {
-        Box(Modifier.fillMaxSize().padding(start = (size - sign) / 2), contentAlignment = Alignment.CenterStart) {
-            CopySign(text = { path }, name = "Copy the path", color, sign, size)
-        }
-    }
-}
-
-private const val COPY = "copy"
-
-/** Stands between the last letter and the sign. No line breaks there, so the sign takes the last word with it. */
-private const val STAYS_THERE = "\u2060"
-
-private val LETTERS = 12.sp
 
 /** How many lines are new, and how many are gone. */
 @Composable
