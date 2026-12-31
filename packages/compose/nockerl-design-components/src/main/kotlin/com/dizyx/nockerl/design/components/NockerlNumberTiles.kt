@@ -339,8 +339,9 @@ private class ShownNumber(
 ) {
     val id = of.id
     val label = of.label
+    val step = of.step
     val now = of.value ?: of.own
-    private val digits = maxOf(0, BigDecimal(of.step.toString()).stripTrailingZeros().scale())
+    private val digits = maxOf(0, BigDecimal(step.toString()).stripTrailingZeros().scale())
     val isChanged = said(now) != said(of.own)
 
     /** With as many digits as its step has. */
