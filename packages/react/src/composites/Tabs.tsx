@@ -41,6 +41,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { IS_SOLID } from '../onTriangles.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { softInk } from '../softInk.js';
+import { watchSizes } from '../watchSizes.js';
 
 export type NockerlTabsVariant = 'underline' | 'enclosed';
 export type NockerlTabsSize = 'sm' | 'md';
@@ -103,7 +104,6 @@ export const NOCKERL_TABS_STYLES = `
   border-radius: var(--radius-pill); background: var(--color-accent-primary);
   transition: transform .26s var(--motion-easing-standard), width .26s var(--motion-easing-standard);
   pointer-events: none; z-index: 1; }
-.nk-tb__ind--hidden { opacity: 0; }   /* before first measure / no selection */
 
 /* A TAB: centered both axes; inactive = muted, no cyan; only the color cross-fades. */
 .nk-tb__tab { box-sizing: border-box; position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
@@ -240,16 +240,10 @@ export const NockerlTabs = forwardRef<HTMLDivElement, NockerlTabsProps>(function
   // and never a filled pill. Re-measure on resize / size / variant / value / tab changes, and when a
   // label itself gets wider or narrower, which happens as soon as the font has loaded.
   useLayoutEffect(() => {
-    const measure = () => {
-      const tab = tabRefs.current[selIdx];
-      const lbl = lblRefs.current[selIdx];
-      if (!listRef.current || selIdx < 0 || !tab || !lbl) return setInd(null);
-      setInd({ x: tab.offsetLeft + lbl.offsetLeft, w: lbl.offsetWidth });
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    for (const box of [listRef.current, ...lblRefs.current]) if (box) ro.observe(box);
-    return () => ro.disconnect();
+    const tab = tabRefs.current[selIdx];
+    const lbl = lblRefs.current[selIdx];
+    if (!tab || !lbl) return setInd(null);
+    return watchSizes(() => setInd({ x: tab.offsetLeft + lbl.offsetLeft, w: lbl.offsetWidth }), listRef.current, ...lblRefs.current);
   }, [selIdx, size, variant, tabs]);
 
   // Track scroll edges (for the overflow fades): show a fade only on a side with hidden
@@ -263,9 +257,7 @@ export const NockerlTabs = forwardRef<HTMLDivElement, NockerlTabsProps>(function
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;
-    const ro = new ResizeObserver(syncEdges);
-    ro.observe(list);
-    return () => ro.disconnect();
+    return watchSizes(syncEdges, list);
   }, [tabs, size, variant]);
 
   const select = (i: number) => {
@@ -305,11 +297,8 @@ export const NockerlTabs = forwardRef<HTMLDivElement, NockerlTabsProps>(function
       className="nk-tb__list"
       onScroll={syncEdges}
     >
-      <span
-        aria-hidden="true"
-        className={`nk-tb__ind${ind ? '' : ' nk-tb__ind--hidden'}`}
-        style={ind ? { transform: `translateX(${ind.x}px)`, width: `${ind.w}px` } : undefined}
-      />
+      {/* It is there as soon as it has a place. One that waited for it somewhere else would come in from the side. */}
+      {ind && <span aria-hidden="true" className="nk-tb__ind" style={{ transform: `translateX(${ind.x}px)`, width: `${ind.w}px` }} />}
       {tabs.map((t, i) => {
         const selected = t.value === value;
         return (

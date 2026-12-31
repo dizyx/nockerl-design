@@ -298,20 +298,22 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   );
 
   // Auto-grow: 1 line at rest, up to the CSS max-height (5 lines), then scrolls.
+  const grownAt = useRef(0);
   const grow = useCallback(() => {
     const el = fieldRef.current;
     if (!el) return;
+    grownAt.current = el.clientWidth;
+    if (el.getClientRects().length === 0) return;
     el.style.height = 'auto';
     el.style.height = String(el.scrollHeight) + 'px';
   }, []);
   useEffect(grow, [grow, value]);
-  // In another width the lines break anew, and a field that nobody has seen yet has no width at all.
+  // In another width the lines break anew. As long as nobody sees the field it has no width at all, and keeps its height.
   useEffect(() => {
     const el = fieldRef.current!;
-    let [wide, frame] = [el.clientWidth, 0];
+    let frame = 0;
     const sizes = new ResizeObserver(() => {
-      if (el.clientWidth === wide) return;
-      wide = el.clientWidth;
+      if (el.clientWidth === 0 || el.clientWidth === grownAt.current) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(grow);
     });

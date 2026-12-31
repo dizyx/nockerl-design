@@ -22,6 +22,7 @@ import { softInk } from '../softInk.js';
 import { useUnfolds } from '../unfolds.js';
 import { unseen } from '../unseen.js';
 import { useNear } from '../useNear.js';
+import { watchSizes } from '../watchSizes.js';
 import { wide } from '../wide.js';
 
 export type { NockerlDiffKind, NockerlDiffLine } from '../diffRows.js';
@@ -295,10 +296,7 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
   useLayoutEffect(() => {
     const frame = scroller.current!.parentElement!;
     const look = (): void => setWide(frame.getBoundingClientRect().width >= WIDE);
-    look();
-    const sizes = new ResizeObserver(look);
-    sizes.observe(frame);
-    return () => sizes.disconnect();
+    return watchSizes(look, frame);
   }, [scroller]);
   const split = view === 'split' && wide;
 

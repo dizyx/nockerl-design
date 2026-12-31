@@ -13,6 +13,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { firstLines, type FirstLines } from '../firstLines.js';
 import { MoreButton } from '../primitives/MoreButton.js';
 import { useUnfolds } from '../unfolds.js';
+import { watchSizes } from '../watchSizes.js';
 
 /** So many lines are shown at first. */
 const LINES = 3;
@@ -53,11 +54,8 @@ export function MessageNote({ about, children }: MessageNoteProps) {
       const next = lines && text.scrollHeight - lines.end > BUTTON ? lines : undefined;
       setCut((was) => (was?.end === next?.end && was?.plain === next?.plain ? was : next));
     };
-    look();
-    const sizes = new ResizeObserver(look);
     // While it is cut, the text itself stays as high as it is, whatever happens in it.
-    for (const one of [text, ...text.children]) sizes.observe(one);
-    return () => sizes.disconnect();
+    return watchSizes(look, text, ...text.children);
   }, [children, box]);
 
   const toggle = (): void => {

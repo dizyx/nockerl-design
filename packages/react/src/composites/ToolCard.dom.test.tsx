@@ -161,8 +161,8 @@ test('what has no room in the second line can be copied where all of it stands',
   const text = 'Which Node does it need,\nand since when?';
   const { body, render } = mount({ secondLine: text, defaultExpanded: true });
   const buttons = () => [...body()!.querySelectorAll('button')].map((one) => one.getAttribute('aria-label'));
-  const copy = async (): Promise<string | undefined> => {
-    act(() => body()!.querySelector<HTMLElement>('.nk-tool__copy')!.click());
+  const copy = async (button = '.nk-tool__copy'): Promise<string | undefined> => {
+    act(() => body()!.querySelector<HTMLElement>(button)!.click());
     await Promise.resolve();
     return copied.at(-1);
   };
@@ -175,9 +175,11 @@ test('what has no room in the second line can be copied where all of it stands',
   // The app can say something else, for an address that only works on its own page.
   render({ secondLine: { text, href: '/files/7', copyText: 'https://example.com/7' }, expanded: true });
   expect(await copy()).toBe('https://example.com/7');
-  // A command has a box, and that has its own button.
+  // A command has a box, and that has its own button. It copies the command, or what the app says.
   render({ secondLine: { text, mono: true }, expanded: true });
-  expect(buttons()).toEqual(['Copy code']);
+  expect([buttons(), await copy('button')]).toEqual([['Copy code'], text]);
+  render({ secondLine: { text, mono: true, copyText: 'nvm install 26' }, expanded: true });
+  expect(await copy('button')).toBe('nvm install 26');
 });
 
 test('the caller can keep track of whether it is open', () => {

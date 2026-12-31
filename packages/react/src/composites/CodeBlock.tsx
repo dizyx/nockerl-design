@@ -23,6 +23,7 @@ import { linesHigh, useUnfolds } from '../unfolds.js';
 import { unseen } from '../unseen.js';
 import { useCodeColors } from '../useCodeColors.js';
 import { useNear } from '../useNear.js';
+import { watchSizes } from '../watchSizes.js';
 import { wide } from '../wide.js';
 
 export type { NockerlCodePiece } from '../codeColors.js';
@@ -263,10 +264,7 @@ export const NockerlCodeBlock = forwardRef<HTMLDivElement, NockerlCodeBlockProps
     if (!wrap || maxLines === undefined) return setTall(false);
     const content = scroller.current!.firstElementChild!;
     const look = (): void => setTall(content.scrollHeight > maxLines * parseFloat(getComputedStyle(content).lineHeight));
-    look();
-    const sizes = new ResizeObserver(look);
-    sizes.observe(content);
-    return () => sizes.disconnect();
+    return watchSizes(look, content);
   }, [lines, wrap, maxLines, scroller]);
 
   const page = size === 'page';
