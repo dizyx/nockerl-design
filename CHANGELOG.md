@@ -24,7 +24,10 @@ The line with all projects can be pulled in a browser, too, with a finger or wit
 - **A click on the label of a `NockerlSelect` puts the focus into the field,** as at a text field. With `required` it has the same red star, and a screen reader says that it is needed. Its `options` can be `readonly`.
 - **A `NockerlTextField` and a `NockerlSelect` get as narrow as their row.** A text field was never narrower than about 200, so it reached over the edge of a narrow card.
 - **A screen reader reads the word of a `NockerlBadge`,** like "Blocked" beside a name, also without an `ariaLabel`. A number and a dot are still quiet without one, and in a `NockerlJobRow` the number is "3 messages". No badge has `role="status"` by itself any more, because 50 of them in a table were all read out loud. One that should speak up takes it as a prop.
+- **An Escape that is held down closes one thing.** One that is still held down when a question comes doesn't put it away any more, and the rest of the press that has closed something reaches nobody. That goes for the message box, the search of a `NockerlInbox`, the names of a `NockerlNavLine` and "Stop?" in a `NockerlSubagentCard`.
+- **An app can take Escape by itself,** with `closesOnEscape={false}` on a `NockerlChatInput`. It closes what is open on the line with `expanded` then, in its own order: first a photo above the page, for example, and then the question.
 - **The row under the mouse can be seen in the light theme:** in a `NockerlTable`, a `NockerlTree` and a list of `NockerlListItem`.
+- **A `NockerlMessage`, a `NockerlSystemLine` and a `NockerlEmptyState` right on a `NockerlFacetedBackground` have the whole width there,** as in a chat. A short message broke into two lines, one from the user stood at the left, and so did what belongs into the middle.
 
 ### Android
 
