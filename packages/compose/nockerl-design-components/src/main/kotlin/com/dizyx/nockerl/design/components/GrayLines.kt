@@ -12,9 +12,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -34,9 +37,19 @@ internal fun GrayLines(
     verticalArrangement = Arrangement.spacedBy(Space.space3),
 ) { for (wide in listOf(1f, 1f, 0.58f)) GrayLine(Modifier.fillMaxWidth(wide)) }
 
+/** The gray place of a sign. */
+@Composable
+internal fun GrayDot() = Gray(Modifier.size(20.dp), CircleShape)
+
+@Composable
+internal fun GrayLine(modifier: Modifier = Modifier) = Gray(modifier.height(12.dp), RoundedCornerShape(Radius.track))
+
 /** One of them. It gets paler and stronger again, and stands still for somebody who wants less motion. */
 @Composable
-internal fun GrayLine(modifier: Modifier = Modifier) {
+private fun Gray(
+    modifier: Modifier,
+    shape: Shape,
+) {
     val colors = LocalNockerlColors.current
     val ground = colors.cardSurface1.copy(alpha = 0.62f).compositeOver(colors.canvas)
     val pale =
@@ -50,7 +63,6 @@ internal fun GrayLine(modifier: Modifier = Modifier) {
     Spacer(
         modifier
             .graphicsLayer { alpha = if (isStill) 0.85f else pale.value }
-            .height(12.dp)
-            .background(ground, RoundedCornerShape(Radius.track)),
+            .background(ground, shape),
     )
 }

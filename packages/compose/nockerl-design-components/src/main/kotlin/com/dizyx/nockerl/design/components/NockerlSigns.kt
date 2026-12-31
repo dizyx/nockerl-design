@@ -206,6 +206,27 @@ internal val FlagSign: ImageVector =
         thick = 1.75f,
     )
 
+/** Reads all of them at once. */
+internal val TwoChecksSign: ImageVector =
+    sign("TwoChecks", "M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16", thick = 1.75f)
+
+/** More that one can do. */
+internal val DotsSign: ImageVector =
+    sign(
+        "Dots",
+        "M13 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0ZM20 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0ZM6 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0Z",
+        thick = 1.5f,
+    )
+
+/** An inbox without anything in it. */
+internal val TraySign: ImageVector =
+    sign(
+        "Tray",
+        "M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89" +
+            "A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z",
+        thick = 1.5f,
+    )
+
 private const val CROSS_PATH = "M18 6 6 18M6 6l12 12"
 private const val HAND_PATH =
     "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6" +

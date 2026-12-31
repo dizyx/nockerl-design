@@ -1,0 +1,243 @@
+package com.dizyx.nockerl.design.components
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.overscroll
+import androidx.compose.foundation.rememberOverscrollEffect
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.MultiContentMeasurePolicy
+import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.CollectionInfo
+import androidx.compose.ui.semantics.ScrollAxisRange
+import androidx.compose.ui.semantics.collectionInfo
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.scrollBy
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.verticalScrollAxisRange
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+/** What a [HeldList] knows about itself. */
+@Stable
+internal class HeldListState {
+    private val places = HeldPlaces()
+
+    /** How far it is scrolled, in pixels. */
+    private var scrolled by mutableFloatStateOf(0f)
+
+    /** Becomes another one each time that something about the rows has changed. */
+    private var turn by mutableIntStateOf(0)
+
+    /** The row that has the keyboard. It exists also when nobody sees it. */
+    var focused by mutableStateOf<String?>(null)
+        private set
+
+    fun hasFocus(
+        id: String,
+        has: Boolean,
+    ) {
+        if (has) {
+            focused = id
+        } else if (focused == id) {
+            focused = null
+        }
+    }
+
+    /** Whether somebody has scrolled into it, so that rows are above its upper edge. */
+    val isScrolled by derivedStateOf { scrolled > 0f }
+
+    /** How much of it is below its lower edge. */
+    fun below(): Float {
+        turn
+        return places.most - scrolled
+    }
+
+    val range = ScrollAxisRange(value = { scrolled }, maxValue = { below() + scrolled })
+
+    val scrolls =
+        ScrollableState { more ->
+            places.scrollBy(more).also { scrolled = places.scrolled }
+        }
+
+    /** Somebody has touched this row, and it stays below his finger while others open and close. */
+    fun hold(id: String) {
+        places.held = id
+    }
+
+    fun near(
+        rows: List<String>,
+        guess: Int,
+        further: Int,
+    ): IntRange {
+        turn
+        scrolled
+        return places.near(rows, guess, further)
+    }
+
+    /** How far each row still has to slide to its place, in pixels. */
+    val slides = mutableMapOf<String, Animatable<Float, AnimationVector1D>>()
+    private var stood = mapOf<String, Float>()
+
+    /** The rows stand in another order from now on, and slide from where they are on the screen. */
+    fun willSlide(rows: List<String>) {
+        stood =
+            rows.mapNotNull { id -> places.onScreen(id)?.let { id to it + (slides[id]?.value ?: 0f) } }.toMap()
+    }
+
+    fun change(
+        rows: List<String>,
+        heights: Map<String, Int>,
+        guess: Int,
+        above: Int,
+        below: Int,
+        room: Int,
+    ): HeldPlaces {
+        if (places.change(rows, heights, guess, above, below, room)) turn++
+        if (scrolled != places.scrolled) scrolled = places.scrolled
+        for ((id, before) in stood) {
+            val now = places.onScreen(id) ?: continue
+            if (id in heights && before != now) slides[id] = Animatable(before - now) else slides -= id
+        }
+        stood = emptyMap()
+        return places
+    }
+}
+
+/**
+ * A list that scrolls by itself. It is as high as what is in it, and never higher than its room. Whatever happens in it, the
+ * row that somebody has touched stays where it is, or else the first one that he sees. Compose's own lists keep only one of
+ * these two. Only rows near the window exist, and a row that somebody has opened a text in still knows it when it comes back.
+ *
+ * @param rows also the ones that come or go right now.
+ * @param guess so high is a row that nobody has seen yet.
+ * @param above stands in it before the first row, and [below] behind the last one.
+ */
+@Composable
+internal fun <T> HeldList(
+    state: HeldListState,
+    rows: List<T>,
+    idOf: (T) -> String,
+    guess: Dp,
+    modifier: Modifier = Modifier,
+    above: @Composable () -> Unit = {},
+    below: @Composable () -> Unit = {},
+    row: @Composable (item: T, isFirst: Boolean) -> Unit,
+) {
+    val ids = rows.map(idOf)
+    val before = remember { arrayOf(ids) }
+    val moves = remember { intArrayOf(0) }
+    if (before[0] != ids) {
+        val were = before[0].filter { it in ids }
+        // Somebody who only comes or goes makes room for himself. Whoever changes his place slides there.
+        if (were != ids.filter { it in were }) {
+            state.willSlide(were)
+            moves[0]++
+        }
+        before[0] = ids
+    }
+    LaunchedEffect(moves[0]) { for (slide in state.slides.values) launch { slide.animateTo(0f, SLIDES) } }
+
+    val screen = LocalWindowInfo.current.containerSize.height
+    val high = with(LocalDensity.current) { guess.roundToPx() }
+    val near by remember(state, ids, high, screen) { derivedStateOf { state.near(ids, high, further = screen) } }
+    val kept = rememberSaveableStateHolder()
+    val scope = rememberCoroutineScope()
+    val stretches = rememberOverscrollEffect()
+    Layout(
+        contents =
+            listOf(
+                { Box { above() } },
+                {
+                    for ((at, item) in rows.withIndex()) {
+                        val id = ids[at]
+                        if (at !in near && id != state.focused) continue
+                        key(id) {
+                            val focus = Modifier.onFocusChanged { state.hasFocus(id, it.hasFocus) }
+                            Box(focus.layoutId(id)) { kept.SaveableStateProvider(id) { row(item, at == 0) } }
+                        }
+                    }
+                },
+                { Box { below() } },
+            ),
+        modifier =
+            modifier
+                .overscroll(stretches)
+                .clipToBounds()
+                .scrollable(state.scrolls, Orientation.Vertical, stretches, reverseDirection = true)
+                .semantics {
+                    isTraversalGroup = true
+                    verticalScrollAxisRange = state.range
+                    collectionInfo =
+                        CollectionInfo(rowCount = rows.size, columnCount = 1)
+                    scrollBy { _, y ->
+                        scope.launch { state.scrolls.animateScrollBy(y) }
+                        true
+                    }
+                },
+        measurePolicy = remember(state, ids, high) { HeldLayout(state, ids, high) },
+    )
+}
+
+private class HeldLayout(
+    private val state: HeldListState,
+    private val ids: List<String>,
+    private val guess: Int,
+) : MultiContentMeasurePolicy {
+    override fun MeasureScope.measure(
+        measurables: List<List<Measurable>>,
+        constraints: Constraints,
+    ): MeasureResult {
+        val (above, rows, below) = measurables
+        val space = Constraints(minWidth = constraints.minWidth, maxWidth = constraints.maxWidth)
+        val first = above.single().measure(space)
+        val last = below.single().measure(space)
+        val real = rows.associate { it.layoutId as String to it.measure(space) }
+        val places =
+            Snapshot.withoutReadObservation {
+                val heights = real.mapValues { it.value.height }
+                state.change(ids, heights, guess, first.height, last.height, room = constraints.maxHeight)
+            }
+        val wide = maxOf(constraints.minWidth, first.width, last.width, real.values.maxOfOrNull { it.width } ?: 0)
+        return layout(wide, maxOf(constraints.minHeight, places.window)) {
+            val top = state.range.value().roundToInt()
+            first.placeRelative(0, -top)
+            for ((id, row) in real) {
+                val y = places.onScreen(id)?.roundToInt() ?: continue
+                row.placeRelativeWithLayer(0, y) { translationY = state.slides[id]?.value ?: 0f }
+            }
+            last.placeRelative(0, places.whole - last.height - top)
+        }
+    }
+}
+
+private val SLIDES = spring<Float>(dampingRatio = 0.9f, stiffness = 380f)

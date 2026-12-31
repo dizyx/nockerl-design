@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -243,15 +244,7 @@ private fun QuietButton(
     val ink = LocalNockerlColors.current.onCardMuted
     Row(
         modifier =
-            Modifier
-                .layout { measurable, space ->
-                    val area =
-                        measurable.measure(
-                            space.copy(minHeight = 48.dp.roundToPx(), maxHeight = Constraints.Infinity),
-                        )
-                    val high = 28.dp.roundToPx()
-                    layout(area.width, high) { area.place(0, (high - area.height) / 2) }
-                }.clickable(role = Role.Button, onClick = onClick),
+            Modifier.hitsAFinger(high = 28.dp).clickable(role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -259,6 +252,14 @@ private fun QuietButton(
         Text(words, style = inboxSmall(), color = ink, maxLines = 1)
     }
 }
+
+/** It is 48 high for a finger, and takes only so much room. */
+internal fun Modifier.hitsAFinger(high: Dp): Modifier =
+    layout { measurable, space ->
+        val area = measurable.measure(space.copy(minHeight = 48.dp.roundToPx(), maxHeight = Constraints.Infinity))
+        val takes = high.roundToPx()
+        layout(area.width, takes) { area.place(0, (takes - area.height) / 2) }
+    }
 
 private val NockerlInboxEntry.hasButtons: Boolean
     get() = state == NockerlInboxState.WAITS || (action != null && each == null)
