@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
@@ -105,7 +106,7 @@ internal val SignOnTile: Color = NockerlDarkColors.canvas
  * Color resolution (variant fills, disabled alpha) stays with the caller. This
  * only paints what it is handed.
  *
- * @param onClick invoked on tap (ignored when [enabled] is `false`).
+ * @param onClick invoked on tap (ignored when [enabled] is `false`). A screen reader says that it is a button.
  * @param fill the resting background fill.
  * @param modifier outer modifier (size, weight, alignment).
  * @param enabled when `false`, clicks are dropped.
@@ -145,7 +146,10 @@ internal fun NockerlControlContainer(
     // catch-light is the SAME `surfaceHighlight` token the web binds: one identical
     // value on every platform, no per-platform highlight drift.
     val lit = if (litHighlight) bordered.nockerlLitSurface(shape = shape) else bordered
-    Box(modifier = lit.clickable(enabled = enabled, onClick = onClick), contentAlignment = contentAlignment) {
+    Box(
+        modifier = lit.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = contentAlignment,
+    ) {
         val letsThrough = !isSolid && fill.alpha < 1f
         CompositionLocalProvider(LocalNockerlOnTriangles provides (LocalNockerlOnTriangles.current && letsThrough)) {
             content()

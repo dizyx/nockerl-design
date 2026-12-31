@@ -319,8 +319,13 @@ fun createSession() {}
 val isStopping = false
 val whyNot: String? = null
 val task = ""
+val path = ""
+val before = ""
+val after = ""
 val request = ""
 val endpoint = ""
+val texts = emptyMap<com.dizyx.nockerl.design.components.NockerlSubagentText, String>()
+fun copy(text: String) {}
 fun stop() {}
 fun refresh() {}
 fun loadMore() {}

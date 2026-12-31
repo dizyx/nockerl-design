@@ -43,7 +43,7 @@ const copy = (what: string): void => void clicked.push(what);
 const stepsOf = (steps: NockerlSubagentStepProps[] | undefined, copies: boolean) => steps?.map((step, i) => <NockerlSubagentStep key={i} {...(copies && { onCopy: () => copy(step.kind) })} {...step} />);
 const promptOf = (paragraphs: string[]) => <NockerlProse density="compact">{paragraphs.flatMap((text, i) => [i > 0 && '\n', <p key={i}>{text}</p>])}</NockerlProse>;
 const cardOf = ({ latest, steps, tools, calls, stops, copies = false, actions, paragraphs, ...card }: Card, i: number) => (
-  <NockerlSubagentCard key={i} {...card} {...(paragraphs && { prompt: promptOf(paragraphs) })} {...(actions && { stepsActions: actions.map((label) => ({ label, onClick: () => void clicked.push(label) })) })} {...(copies && { onCopy: copy })} latest={stepsOf(latest, copies)} steps={tools ? tools.map((tool, k) => <NockerlSubagentTool key={k} {...tool} icon={<svg />} />) : stepsOf(steps, copies)} calls={calls?.map((call, k) => <NockerlSubagentCall key={k} {...call} />)} {...(stops && { onStop: () => void stopped++ })} />
+  <NockerlSubagentCard key={i} {...card} {...(paragraphs && { prompt: promptOf(paragraphs) })} {...(actions && { stepsActions: actions.map((label) => ({ label, onClick: () => void clicked.push(label) })) })} {...(copies && { onCopy: copy })} latest={stepsOf(latest, copies)} steps={(steps || tools) && [...(stepsOf(steps, copies) ?? []), ...(tools ?? []).map((tool, k) => <NockerlSubagentTool key={`tool ${k}`} {...tool} icon={<svg />} />)]} calls={calls?.map((call, k) => <NockerlSubagentCall key={k} {...call} />)} {...(stops && { onStop: () => void stopped++ })} />
 );
 
 /** Shows new cards, in a group or alone, and says how many milliseconds it took. */
