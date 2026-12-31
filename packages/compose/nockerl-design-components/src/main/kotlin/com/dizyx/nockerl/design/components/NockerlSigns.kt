@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
  *
  * Lucide: check, triangle-alert, circle-alert, circle-x, square, clock, x, hand, ban, brain, chevron-down.
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
- * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox.
+ * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
  * Feather: message-square.
  */
 
@@ -135,6 +135,9 @@ internal val ChevronSign: ImageVector = sign("Chevron", "m6 9 6 6 6-6")
 
 /** The same with a thinner line, at the end of a row. */
 internal val ThinChevronSign: ImageVector = sign("ThinChevron", "m6 9 6 6 6-6", thick = 1.5f)
+
+/** Leads down to the end of something, like a chat. */
+internal val ArrowDownSign: ImageVector = sign("ArrowDown", "M12 5v14M19 12l-7 7-7-7")
 
 /** Copies something, everywhere the same. */
 internal val CopyTextSign: ImageVector =
