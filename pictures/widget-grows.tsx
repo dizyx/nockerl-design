@@ -13,6 +13,10 @@ export interface Grown {
   high?: number;
   /** Which of them are there, in this order. Without it, that is all of them. */
   ids?: readonly string[] | undefined;
+  /** Those that a filter lets through. */
+  shown?: readonly string[] | undefined;
+  /** Each row leads somewhere. */
+  isLinked?: boolean | undefined;
   /** The app keeps who is large. Without it, the grid does that. */
   large?: readonly string[] | undefined;
   /** For these, what stands in a large one is not there yet. */
@@ -32,13 +36,14 @@ const calls: string[] = [];
 function Page() {
   const [now, setNow] = useState(given);
   put = (next) => setNow((given = next));
-  const { turn, wide, high = 700, ids = Object.keys(GROWING), large, waits, values, letters = 100, isMirrored, below = 0 } = now;
+  const { turn, wide, high = 700, ids = Object.keys(GROWING), shown, isLinked, large, waits, values, letters = 100, isMirrored, below = 0 } = now;
   return (
     <div id="page" dir={isMirrored ? 'rtl' : 'ltr'} style={{ width: wide, height: high, padding: '0 20px', overflowY: 'auto', scrollPaddingBottom: below, ['--type-body-medium-font-size' as string]: `${(14 * letters) / 100}px`, ['--type-body-medium-line-height' as string]: `${(20 * letters) / 100}px` }}>
       <h1 tabIndex={-1} style={{ height: 80, margin: 0 }}>Widgets</h1>
       <NockerlWidgetGrid
         key={turn}
         widgets={ids.map((id) => ({ id, name: GROWING[id]!.title, shape: GROWING[id]!.shape, grows: GROWING[id]!.grows }))}
+        shown={shown}
         large={large}
         onLarge={(next) => (calls.push(`large ${next.join(' ')}`), large && put({ ...given, large: next }))}
         onOrder={(next) => (calls.push(`order ${next.join(' ')}`), put({ ...given, ids: next }))}
@@ -46,7 +51,7 @@ function Page() {
       >
         {(id) => {
           const { shape: _, grows: __, largeBody, value, ...rest } = GROWING[id]!;
-          return <NockerlWidget data-id={id} {...rest} value={values?.[id] ?? value} largeBody={waits?.includes(id) ? undefined : largeBody} sign={sign} picture={picture} />;
+          return <NockerlWidget data-id={id} {...rest} value={values?.[id] ?? value} largeBody={waits?.includes(id) ? undefined : largeBody} sign={sign} picture={picture} hrefOf={isLinked ? (row) => row && `#${row}` : undefined} />;
         }}
       </NockerlWidgetGrid>
     </div>

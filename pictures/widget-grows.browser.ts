@@ -1,7 +1,10 @@
 // What only a browser can tell about a widget that somebody makes larger: that nothing in it jumps, vanishes or is stretched on its way, and what the keyboard, a finger and
 // the page do with it. `bun run pictures:browser`.
 import { expect, test } from 'bun:test';
-import { calls, film, page, rests, useGrid } from './grid';
+import { gridRoom, largerOf, placesIn, spanOf } from '../packages/react/src/widgetGrid';
+import { calls, film, focused, hasMenu, lifted, menu, middleOf, noMenu, page, rests, useGrid } from './grid';
+import { GROWING } from './growing';
+import { open } from './serve';
 import type { Grown } from './widget-grows';
 
 useGrid('widget-grows.tsx');
@@ -60,7 +63,7 @@ const look = (id: string): Promise<Moment> =>
     };
     const words = document.createTreeWalker(its, NodeFilter.SHOW_TEXT);
     for (let node = words.nextNode() as Text | null; node; node = words.nextNode() as Text | null) {
-      if (node.data.trim() === '' || node.parentElement!.closest('.nk-pkc, .nk-ml')) continue;
+      if (node.data.trim() === '') continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       add(node.data.trim(), node.parentElement!, range.getClientRects()[0] ?? new DOMRect());
@@ -107,6 +110,11 @@ function faults(moments: readonly Moment[], whole = moments): string[] {
   });
   return found;
 }
+/** What one sees before and afterwards, and not all of the time in between. The same thing glides, and only what is new fades. */
+const fades = (moments: readonly Moment[]): string[] => {
+  const [first, last] = [moments[0]!.things, moments.at(-1)!.things];
+  return Object.keys(first).filter((name) => first[name]!.seen === 1 && last[name]?.seen === 1 && moments.some(({ things }) => (things[name]?.seen ?? 0) < 0.99));
+};
 /** What is written on the page by hand, and what stands there twice. At rest, that is nothing. */
 const leftOver = (): Promise<string[]> =>
   page.evaluate(() => {
@@ -119,14 +127,48 @@ test.each(EACH)('one grows and shrinks again: nothing in it jumps, vanishes at o
   // At the left and at the right, on a phone and in a window.
   for (const [wide, ids] of [[404, ['news', id, 'keys', 'finished']], [852, [id, 'news', 'working', 'errors']]] as const) {
     await show({ wide, high: 900, ids: [...new Set(ids)] });
-    const found = [...faults(await filmOf(id, () => tap(id)))];
-    await rests();
-    expect([id, wide, found, await isLarge(id), await leftOver()]).toEqual([id, wide, [], 'true', []]);
-    found.push(...faults(await filmOf(id, () => tap(id))));
-    await rests();
-    expect([id, wide, found, await isLarge(id), await leftOver()]).toEqual([id, wide, [], 'false', []]);
+    for (const large of ['true', 'false']) {
+      const moments = await filmOf(id, () => tap(id));
+      await rests();
+      expect([id, wide, faults(moments), fades(moments), await isLarge(id), await leftOver()]).toEqual([id, wide, [], [], large, []]);
+    }
   }
 }, 120_000);
+
+test('what is only in one of the two looks fades: the old goes at once, and the new comes after a third of the way', async () => {
+  const found: Record<string, [areThere: boolean, ...number[]]> = {};
+  for (const id of ['keys', 'messages']) {
+    await show({ wide: 404, high: 900, ids: ['news', id] });
+    for (const now of ['large', 'small']) {
+      const moments = await filmOf(id, () => tap(id));
+      await rests();
+      const [first, last] = [moments[0]!.things, moments.at(-1)!.things];
+      const most = (those: string[], from: number, to?: number): number => Math.max(0, ...moments.slice(from, to).flatMap(({ things }) => those.map((name) => things[name]?.seen ?? 0)));
+      const [old, next] = [Object.keys(first).filter((name) => !(name in last)), Object.keys(last).filter((name) => !(name in first))];
+      // One picture is a sixtieth of a second.
+      found[`${id}, ${now}, old`] = [old.length > 0, most(old, 10)];
+      if (id === 'keys') found[`${id}, ${now}, new`] = [next.length > 0, most(next, 0, 8), most(next, 26)];
+    }
+  }
+  // The words below a graph that will have no room for them, too. What it does have room for comes with the room.
+  expect(found).toEqual({ 'keys, large, old': [true, 0], 'keys, large, new': [true, 0, 1], 'keys, small, old': [true, 0], 'keys, small, new': [true, 0, 1], 'messages, large, old': [false, 0], 'messages, small, old': [true, 0] });
+});
+test('what has no room yet is not seen outside of the card', async () => {
+  await show({ wide: 404, high: 900, ids: ['servers'] });
+  await tap('servers');
+  await rests();
+  let [n, during, clip]: [number, Buffer | undefined, { x: number; y: number; width: number; height: number }] = [0, undefined, { x: 0, y: 0, width: 0, height: 0 }];
+  const shot = (): Promise<Buffer> => page.screenshot({ clip });
+  await film(() => tap('servers'), 640, async () => {
+    if (++n !== 6) return;
+    // Right of it, as wide as it was a moment ago.
+    const { x, y, width } = (await page.locator(card('servers')).boundingBox())!;
+    clip = { x: x + width + 8, y, width: 404 - width - 8, height: 404 };
+    during = await shot();
+  });
+  await rests();
+  expect([clip.width > 30, during!.equals(await shot())]).toEqual([true, true]);
+});
 
 test.each(['errors', 'traffic', 'servers', 'log'])('whoever changes his mind on the way sees it go on from where it is: %s', async (id) => {
   const again = () => tap(id);
@@ -158,10 +200,10 @@ test.each([
 }, 120_000);
 
 test('what stands in a large one can come later: it keeps what it has, and the new things fade in', async () => {
-  for (const id of ['errors', 'servers', 'log']) {
+  for (const id of ['errors', 'servers', 'log', 'keys']) {
     await show({ wide: 404, high: 900, ids: ['news', id], waits: [id] });
     // Long after it has grown, and in the middle of it.
-    for (const at of [45, 8]) {
+    for (const at of [45, 8, 14]) {
       expect([id, at, faults(await filmOf(id, () => tap(id), { [at]: () => change({ waits: [] }) }))]).toEqual([id, at, []]);
       await rests();
       expect([await isLarge(id), await leftOver()]).toEqual(['true', []]);
@@ -256,3 +298,206 @@ test('how far somebody has scrolled in one stays, also when another one gets lar
   await rests();
   expect((await edge('log'))[1]).toBe(0);
 });
+test('the focus on a row stays there while the app makes its card larger, and small again', async () => {
+  await show({ wide: 404, high: 900, ids: ['news', 'working'], large: [], isLinked: true });
+  await page.locator(`${card('working')} [data-row="Two small graphs"] a`).focus();
+  const before = await focused();
+  for (const large of [['working'], []]) {
+    await change({ large });
+    await rests();
+    // A large one says more in each row, and it is still the same row.
+    expect([await isLarge('working'), (await focused()).startsWith(before)]).toEqual([`${large.length > 0}`, true]);
+  }
+});
+
+// ── What the page does with it ──
+/** Where a card is in the part of the page that one sees, and how high that is. */
+const inWindow = (id: string): Promise<{ top: number; bottom: number; high: number }> =>
+  page.evaluate((one) => {
+    const [its, all] = [document.querySelector(one)!, document.getElementById('page')!].map((element) => element.getBoundingClientRect()) as [DOMRect, DOMRect];
+    return { top: its.top - all.top, bottom: its.bottom - all.top, high: all.height };
+  }, card(id));
+const LOW = ['news', 'keys', 'finished', 'disks', 'messages', 'errors', 'log', 'pictures', 'servers'];
+test('the page goes along until all of it is in view, also above what the app has at the lower edge', async () => {
+  await show({ wide: 404, high: 640, ids: LOW, below: 84 });
+  expect((await inWindow('errors')).bottom).toBeGreaterThan(640 - 84);
+  const moments = await filmOf('errors', () => tap('errors'));
+  expect(faults(moments)).toEqual([]);
+  // It only goes down, and never back.
+  const scrolled = moments.map((one) => one.scrolled);
+  expect(scrolled.filter((one, i) => i > 0 && one < scrolled[i - 1]! - 0.6)).toEqual([]);
+  await rests();
+  const its = await inWindow('errors');
+  expect([its.bottom <= 640 - 84, its.bottom > 640 - 84 - 24, its.top > 0]).toEqual([true, true, true]);
+});
+test('of one that is higher than the window, the head is in view', async () => {
+  await show({ wide: 404, high: 300, ids: LOW });
+  await tap('finished');
+  await rests();
+  await tap('disks');
+  await rests();
+  const { top, bottom } = await inWindow('disks');
+  expect([top >= 0, top < 24, bottom > 300]).toEqual([true, true, true]);
+});
+test('whoever scrolls meanwhile has the page, and it stays where he puts it', async () => {
+  await show({ wide: 404, high: 640, ids: LOW, below: 84 });
+  const moments = await filmOf('errors', () => tap('errors'), { 9: () => page.evaluate(() => document.getElementById('page')!.scrollTo(0, 20)) });
+  expect([moments[8]!.scrolled > 60, new Set(moments.slice(9).map(({ scrolled }) => scrolled))]).toEqual([true, new Set([20])]);
+});
+
+test('the sign at the end of the title is there under the mouse and in a large one, and a long title ends before it', async () => {
+  // On a screen for fingers, a browser says that there is nothing under a mouse.
+  const { page: its, close } = await open('widget-grows.tsx', [], { reducedMotion: 'reduce' });
+  // With one column, it is as wide as before when it is large.
+  await its.evaluate((all) => (globalThis as unknown as OnPage).put(all), { wide: 240, ids: ['news', 'long', 'errors'] });
+  const has = async (): Promise<[there: string, endsBefore: boolean, isCut: boolean]> => {
+    await its.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    return its.evaluate((one) => {
+      const its = document.querySelector(one)!;
+      const [name, sign] = [its.querySelector('.nk-wdg__name')!, its.querySelector('.nk-wdg__arrows > svg')!];
+      return [getComputedStyle(sign.parentElement!).opacity, name.getBoundingClientRect().right <= sign.getBoundingClientRect().left, name.scrollWidth > name.clientWidth];
+    }, card('long'));
+  };
+  await its.mouse.move(1, 1);
+  expect(await has()).toEqual(['0', false, true]);
+  await its.locator(card('long')).hover();
+  expect(await has()).toEqual(['1', true, true]);
+  await its.locator(title('long')).click();
+  await its.mouse.move(1, 1);
+  expect(await has()).toEqual(['1', true, true]);
+  await close();
+});
+
+// ── A finger and a mouse ──
+test('a large one can be held at its head and goes to another place. Meanwhile nobody grows, and it is still large afterwards', async () => {
+  await show({ wide: 852, high: 900, ids: ['log', 'errors', 'keys', 'news', 'messages'] });
+  await tap('log');
+  await rests();
+  await calls();
+  const [x, y] = await middleOf(title('log'));
+  const [toX, toY] = await middleOf(card('messages'));
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 10, y + 10, { steps: 3 });
+  expect(await lifted()).toBe('Log');
+  await tap('errors');
+  await page.locator(title('keys')).focus();
+  await page.keyboard.press('Enter');
+  expect([await isLarge('errors'), await isLarge('keys'), await calls()]).toEqual(['false', 'false', []]);
+  await page.mouse.move(toX, toY, { steps: 8 });
+  await rests();
+  await page.mouse.up();
+  await rests();
+  expect([await isLarge('log'), (await calls()).map((one) => one.split(' ')[0]), await leftOver()]).toEqual(['true', ['order'], []]);
+});
+test('while the keyboard has one, a click on another puts it there, and that one does not grow', async () => {
+  await show({ wide: 852, high: 900, ids: ['errors', 'keys', 'news', 'messages'] });
+  await page.locator('.nk-wg__cell:has([data-id="errors"]) .nk-wg__menu').focus();
+  await page.keyboard.press('Enter');
+  await hasMenu();
+  await page.keyboard.press('Enter');
+  await noMenu();
+  await page.keyboard.press('ArrowRight');
+  await rests();
+  await page.mouse.click(...(await middleOf(title('messages'))));
+  await rests();
+  expect([await isLarge('messages'), await isLarge('errors'), await calls()]).toEqual(['false', 'false', ['order keys news messages errors']]);
+});
+test('with a finger: the list in a large one scrolls, and nothing lifts there. At its head it lifts, and a tap there makes it small again', async () => {
+  if (process.env['BROWSER'] && process.env['BROWSER'] !== 'chromium') return;
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...at: [number, number][]): Promise<unknown> => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at.map(([x, y]) => ({ x, y })) });
+  await show({ wide: 404, high: 900, ids: ['log', 'keys', 'errors'] });
+  await page.touchscreen.tap(...(await middleOf(card('log'))));
+  await rests();
+  expect(await isLarge('log')).toBe('true');
+  const [x, y] = await middleOf(`${card('log')} .nk-ws`);
+  await touch('touchStart', [x, y]);
+  for (let i = 1; i <= 10; i++) await touch('touchMove', [x, y - 12 * i]);
+  await touch('touchEnd');
+  let before = -1;
+  for (let [, now] = await edge('log'); now !== before; [, now] = await edge('log')) {
+    before = now;
+    await page.waitForTimeout(250);
+  }
+  expect([before > 60, await page.evaluate(() => document.getElementById('page')!.scrollTop), await isLarge('log')]).toEqual([true, 0, 'true']);
+  // Whoever stays on a line reads it.
+  await touch('touchStart', [x, y]);
+  await page.waitForTimeout(650);
+  expect(await lifted()).toBeUndefined();
+  await touch('touchEnd');
+  expect([await page.locator('.nk-mn-menu').count(), await isLarge('log')]).toEqual([0, 'true']);
+  const head = await middleOf(title('log'));
+  await touch('touchStart', head);
+  await page.waitForSelector('[data-lifted]');
+  await page.waitForTimeout(250);
+  await touch('touchEnd');
+  await hasMenu();
+  expect([await menu(), await isLarge('log')]).toEqual([['Take away'], 'true']);
+  await page.keyboard.press('Escape');
+  await noMenu();
+  await page.touchscreen.tap(...head);
+  await rests();
+  expect([await isLarge('log'), await leftOver()]).toEqual(['false', []]);
+});
+
+// ── By chance ──
+/** What does not fit together on a page at rest: a card that is not where the calculation puts it, or not as large as that. And a graph that is not as wide as its room, or runs out of its card. */
+const wrong = async (wide: number, shown: readonly string[]): Promise<string[]> => {
+  const has = await page.evaluate(() => {
+    const corner = document.querySelector('.nk-wg__list')!.getBoundingClientRect();
+    const boxOf = (one: Element): number[] => {
+      const { left, top, width, height } = one.getBoundingClientRect();
+      return [left - corner.left, top - corner.top, width, height];
+    };
+    const row = document.querySelector('.nk-wg__high')!.getBoundingClientRect().height;
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-id]')].map((card) => {
+      const [box, all] = [card.getBoundingClientRect(), card.querySelector('.nk-wdg__all')!.getBoundingClientRect()];
+      const graphs = [...card.querySelectorAll('.nk-pkc, .nk-ml')].filter((one) => {
+        const [room, drawn] = [one.getBoundingClientRect(), one.querySelector('svg')!.getBoundingClientRect()];
+        return Math.abs(room.width - drawn.width) > 1.1 || (!one.closest('.nk-ws--large') && room.bottom > box.bottom - 6);
+      });
+      return { id: card.dataset['id']!, box: boxOf(card), isFull: Math.abs(all.width - box.width) < 3 && Math.abs(all.height - box.height) < 3, isLarge: card.querySelector('[aria-expanded="true"]') !== null, graphs: graphs.length };
+    });
+    return { row, cards };
+  });
+  const { many, gap, side } = gridRoom(wide);
+  const large = new Set(has.cards.filter((one) => one.isLarge).map(({ id }) => id));
+  const those = shown.map((id) => (large.has(id) ? { shape: largerOf(GROWING[id]!.shape, GROWING[id]!.grows!), small: GROWING[id]!.shape } : { shape: GROWING[id]!.shape }));
+  const should = new Map(placesIn(those, many).map(({ across, down }, i) => [shown[i]!, [across * (side + gap), down * (has.row + gap), ...[spanOf(those[i]!.shape, many)].flatMap((span) => [span.across * (side + gap) - gap, span.down * (has.row + gap) - gap])]]));
+  return [
+    ...(has.cards.map(({ id }) => id).sort().join() === [...shown].sort().join() ? [] : [`there are ${has.cards.map(({ id }) => id).join()}`]),
+    ...has.cards.flatMap(({ id, box, isFull, graphs }) => [
+      ...(box.every((one, i) => Math.abs(one - (should.get(id)?.[i] ?? NaN)) < 0.6) ? [] : [`${id} is at ${box.map(Math.round).join()}, and not at ${should.get(id)?.map(Math.round).join()}`]),
+      ...(isFull ? [] : [`what stands in ${id} is not as large as the card`]),
+      ...(graphs > 0 ? [`a graph in ${id} is not in its room`] : []),
+    ]),
+  ];
+};
+test.each([['on the small screen', 403, 970], ['on the large one', 812, 883], ['in a window', 1400, 900]] as const)('whoever taps on everything by chance, also in the middle of it, finds nothing at a wrong place and nothing that is left over: %s', async (_, wide, high) => {
+  const errors: string[] = [];
+  const hears = ({ message }: Error): void => void errors.push(message);
+  page.on('pageerror', hears);
+  const all = Object.keys(GROWING);
+  const filters = [undefined, all.slice(0, 7), all.filter((_, i) => i % 2), all.slice(-2)];
+  await show({ wide, high });
+  let [seed, most, shown]: [number, number, readonly string[] | undefined] = [11, 0, undefined];
+  const dice = (many: number): number => (seed = (seed * 48271) % 2147483647) % many;
+  for (let i = 1; i <= 49; i++) {
+    const what = dice(10);
+    if (what < 8)
+      await page.evaluate((at) => {
+        const titles = [...document.querySelectorAll<HTMLElement>('.nk-wg__cell:not([inert]) > .nk-wdg > .nk-wdg__all button.nk-wdg__open')].filter((one) => one.getBoundingClientRect().top > 0 && one.getBoundingClientRect().bottom < innerHeight);
+        titles[at % titles.length]?.click();
+      }, dice(99));
+    else if (what < 9) await page.evaluate((by) => document.getElementById('page')!.scrollBy(0, by), dice(900) - 400);
+    else await change({ shown: (shown = filters[dice(4)]) });
+    await page.waitForTimeout(dice(3) ? dice(260) : 500);
+    if (i % 7) continue;
+    await rests();
+    most = Math.max(most, await page.locator('[aria-expanded="true"]').count());
+    errors.push(...[...(await wrong(wide, shown ?? all)), ...(await leftOver())].map((one) => `${i}: ${one}`));
+  }
+  page.off('pageerror', hears);
+  expect([errors, most > 2]).toEqual([[], true]);
+}, 60_000);

@@ -193,3 +193,11 @@ test('while it loads and when it has failed, a card is as high as before', async
   }
   expect(heights).toEqual([203, 203, 203]);
 });
+
+test('a graph without any room stays away, and the card does not fall over', async () => {
+  for (const which of ['peaks', 'mountains', 'marks', 'bars'])
+    for (const [wide, high] of [[203, 60], [203, 84], [203, 90], [203, 96], [203, 104], [203, 112], [203, 120], [36, 203], [24, 24]] as const) {
+      await show({ wide, high, value: '3', says: 'today', body: BODIES[which]!.body });
+      expect([which, wide, high, await page.evaluate(() => document.body.textContent!.includes('Could not load'))]).toEqual([which, wide, high, false]);
+    }
+});

@@ -71,13 +71,13 @@ export const focused = (): Promise<string> =>
     return `${at.closest('.nk-wg__cell')?.querySelector('.nk-wdg__title')?.textContent ?? '-'} ${at.getAttribute('aria-label') ?? at.textContent}`;
   });
 
-/** Until nothing moves any more: no card, and nothing that comes or goes. */
+/** Until nothing moves any more: no card, nothing in one, and nothing that comes or goes. */
 export const rests = (): Promise<unknown> =>
   page.evaluate(async () => {
     const comes = (): boolean => document.getAnimations().some(({ effect, playState }) => playState === 'running' && effect?.getComputedTiming().endTime !== Infinity);
     for (let still = 0; still < 4; ) {
       await new Promise((done) => requestAnimationFrame(done));
-      still = document.querySelector('[data-moves], .nk-wg__cell[inert]') || comes() ? 0 : still + 1;
+      still = document.querySelector('[data-moves], [data-glides], .nk-wg__cell[inert]') || comes() ? 0 : still + 1;
     }
   });
 

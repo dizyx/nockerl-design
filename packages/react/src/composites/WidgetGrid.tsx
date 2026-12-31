@@ -225,7 +225,7 @@ export const NockerlWidgetGrid = forwardRef<HTMLDivElement, NockerlWidgetGridPro
     grows.current = (inside) => {
       const id = latest.current!.idOf(inside);
       // Whoever holds one has the whole page in his hand.
-      if (id === undefined || hold.isOn() || keys.isMoving()) return;
+      if (id === undefined || hold.isOn()) return;
       const isLarge = !larger.includes(id);
       const next = isLarge ? [...larger, id] : larger.filter((one) => one !== id);
       tapped.current = { id, isLarge };
