@@ -100,6 +100,7 @@ test('nothing jumps: it comes to the finger, and goes back to the line from wher
         return [x + width / 2, y + height / 2];
       };
       const all = [at()];
+      performance.mark('films');
       for (let i = 0; i < 30; i++) {
         await new Promise((done) => requestAnimationFrame(done));
         all.push(at());
@@ -112,7 +113,11 @@ test('nothing jumps: it comes to the finger, and goes back to the line from wher
   expect((await film()).step).toBeLessThan(8);
   await page.mouse.move(110, 240, { steps: 10 });
   await rests();
-  const [flight] = await Promise.all([film(), page.mouse.up()]);
+  await page.evaluate(() => performance.clearMarks('films'));
+  const films = film();
+  await page.waitForFunction(() => performance.getEntriesByName('films').length > 0);
+  await page.mouse.up();
+  const flight = await films;
   expect(flight.first).toEqual([110, 240]);
   expect(flight.step).toBeLessThan(26);
   await rests();
@@ -320,6 +325,126 @@ test('with a finger it is the same, also on the line across the top', async () =
   await cdp.detach();
 });
 
+/** The card of the row that is up: where it is, how much of it is there, and what one can read on it. And which name stands nowhere else then. */
+const card = () =>
+  page.evaluate(() => {
+    const up = document.querySelector<HTMLElement>('.nk-nn__up');
+    if (!up) return undefined;
+    const { x, y, width, height } = up.getBoundingClientRect();
+    const hidden = [...document.querySelectorAll<HTMLElement>('[data-row]')].filter((one) => getComputedStyle(one).visibility === 'hidden').map((one) => one.dataset.row);
+    return { box: [x, y, width, height].map(Math.round), there: getComputedStyle(up, '::before').opacity, says: up.innerText.split('\n').filter(Boolean).join(' '), hidden };
+  });
+/** Everything that somebody would still see of a row that was up. */
+const left = (): Promise<number> => page.evaluate(() => document.querySelectorAll('.nk-nn__up, .nk-nn__row--up, [style*="--nk-nl-raised"], [style*="--nk-nl-up"], [style*="z-index"]').length);
+
+test('with all names at the side, the whole row comes up, and only goes up and down', async () => {
+  await show({ moves: true, closes: true, defaultOut: true });
+  // On its name, a little below the middle. It stays right where it is, and does not jump to the mouse.
+  await hold(200, 276 + 11);
+  expect([await heldOne(), await card()]).toEqual(['pond', { box: [11, 249, 346, 54], there: '1', says: 'Pond Garden', hidden: ['pond'] }]);
+  // As large as before, and on no disc of its own.
+  expect(await page.evaluate(() => [document.querySelector('[data-held] .nk-ns')!.getBoundingClientRect().width, getComputedStyle(document.querySelector('[data-held] .nk-ns')!, '::before').opacity])).toEqual([48, '0']);
+  // Far beside its place it is still in the row, and nobody bends the line or says anything about letting go.
+  await page.mouse.move(700, 172 + 11, { steps: 6 });
+  await rests();
+  const { greenhouse, watering, voice, weather, pond, kitchen } = await signs();
+  expect({ greenhouse, watering, voice, weather, pond, kitchen }).toEqual({ greenhouse: [44, 84], watering: [44, 132], voice: [44, 228], weather: [44, 276], pond: [44, 172], kitchen: [44, 324] });
+  expect([await hint(), (await farthest())[1], (await card())!.box]).toEqual(['', 84, [11, 145, 346, 54]]);
+  await page.mouse.up();
+  await rests();
+  expect([await heard(), await inOrder(), (await signs())['pond'], await left()]).toEqual([['moves greenhouse watering pond voice weather kitchen sails seeds'], 'greenhouse watering pond voice weather kitchen sails seeds', [44, 180], 0]);
+});
+
+test('a row goes no farther than to the first place and to the last one, and the open one takes its peak along', async () => {
+  await show({ moves: true, closes: true, defaultOut: true });
+  await hold(200, 84);
+  await page.mouse.move(200, 790, { steps: 6 });
+  await rests();
+  const tip = await page.evaluate(() => {
+    const points = document.querySelector('.nk-nl__edge')!.getAttribute('d')!.match(/[\d.]+ [\d.]+/g)!.map((one) => one.split(' ').map(Number) as [number, number]);
+    return points.reduce((far, one) => (one[0] > far[0] ? one : far));
+  });
+  expect([(await signs())['greenhouse'], tip]).toEqual([[44, 420], [368.5 + 27, 420]]);
+  await page.mouse.move(200, 5, { steps: 6 });
+  await rests();
+  expect([(await signs())['greenhouse'], await inOrder()]).toEqual([[44, 84], PROJECTS.join(' ')]);
+  await page.mouse.up();
+  await rests();
+  expect([await heard(), await left()]).toEqual([[], 0]);
+});
+
+test('a row in his hand says what goes on there, and its x is a button of its own', async () => {
+  await show({ moves: true, closes: true, defaultOut: true });
+  const ends = (): Promise<[string, string]> =>
+    page.evaluate(() => {
+      const seen = (one: Element): number => (one.parentElement?.closest('.nk-nl') ? Number(getComputedStyle(one).opacity) * seen(one.parentElement) : 1);
+      const row = document.querySelector('.nk-nn__up') ?? document.querySelector('[data-row="watering"]')!;
+      return [seen(row.querySelector('.nk-nn__subagents')!).toFixed(1), seen(document.querySelector('[data-sign="watering"] .nk-nx')!).toFixed(1)];
+    });
+  await page.mouse.move(200, 132);
+  await page.waitForTimeout(300);
+  expect(await ends()).toEqual(['0.0', '1.0']);
+  await hold(200, 132);
+  await page.waitForTimeout(300);
+  expect(await ends()).toEqual(['1.0', '0.0']);
+  await page.mouse.up();
+  await rests();
+  await page.waitForTimeout(300);
+  expect([await ends(), await heard()]).toEqual([['0.0', '1.0'], []]);
+  // Whoever stays on the x for a long time holds nothing, and it still closes that one.
+  await page.mouse.move(342, 132);
+  await page.mouse.down();
+  await page.waitForTimeout(450);
+  expect(await heldOne()).toBeUndefined();
+  await page.mouse.up();
+  expect(await heard()).toEqual(['closes watering']);
+});
+
+test('a row comes up only for another order, and only at the side', async () => {
+  const comesUp = async (x: number, y: number): Promise<boolean> => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.waitForTimeout(450);
+    const is = await heldOne();
+    await page.mouse.up();
+    await rests();
+    return is !== undefined;
+  };
+  // A row never leaves the line, and its x closes it.
+  await show({ closes: true, defaultOut: true });
+  expect(await comesUp(200, 276)).toBe(false);
+  // Across the top, the names scroll.
+  await show({ moves: true }, 411);
+  await page.mouse.click(105, 50);
+  await rests();
+  expect(await comesUp(200, 60 + 24)).toBe(false);
+});
+
+test('above the page a finger holds a row in the same way, and does not push the names back', async () => {
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...at: [number, number][]): Promise<unknown> => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at.map(([x, y]) => ({ x, y })) });
+  await show({ moves: true, closes: true }, 850);
+  await page.mouse.click(10, 108);
+  await rests();
+  await touch('touchStart', [220, 276]);
+  await page.waitForSelector('[data-held]');
+  for (let i = 1; i <= 6; i++) await touch('touchMove', [220 - 30 * i, 276 - 24 * i]);
+  await rests();
+  expect([await page.locator('.nk-nl--out').count(), (await signs())['pond'], (await card())!.box]).toEqual([1, [44, 132], [11, 105, 346, 54]]);
+  await touch('touchEnd');
+  await rests();
+  expect([await heard(), await left(), await page.locator('.nk-nl--out').count()]).toEqual([['moves greenhouse pond watering voice weather kitchen sails seeds'], 0, 1]);
+  // Escape puts it back, and the names stay.
+  await hold(200, 84);
+  await page.mouse.move(200, 180, { steps: 4 });
+  await page.keyboard.press('Escape');
+  await rests();
+  expect([await heldOne(), (await signs())['greenhouse'], await left(), await page.locator('.nk-nl--out').count()]).toEqual([undefined, [44, 84], 0, 1]);
+  await page.mouse.up();
+  expect(await heard()).toEqual([]);
+  await cdp.detach();
+});
+
 test('with the keyboard, Alt with up and down puts it one place on, and a screen reader hears where', async () => {
   await show();
   await page.locator('[data-sign="watering"] .nk-nl-stop').focus();
@@ -363,6 +488,10 @@ test('from right to left it is mirrored, and for somebody who wants less motion 
   await page.mouse.up();
   await rests();
   expect(await heard()).toEqual(['closes weather']);
+  await show({ moves: true, defaultOut: true }, 1280, 800, 'rtl');
+  await hold(1280 - 200, 228);
+  expect((await card())!.box).toEqual([1280 - 11 - 346, 201, 346, 54]);
+  await page.mouse.up();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await show();
   await page.mouse.move(44, 228);
@@ -372,5 +501,13 @@ test('from right to left it is mirrored, and for somebody who wants less motion 
   const now = await signs();
   expect([now['weather'], now['voice']]).toEqual([[60, 180], [44, 228]]);
   await page.mouse.up();
+  // A row lies in its place at once, too, and nothing of its card is left.
+  await show({ moves: true, defaultOut: true });
+  await hold(200, 228);
+  await page.mouse.move(200, 180);
+  expect([(await signs())['weather'], (await card())?.there]).toEqual([[44, 180], '1']);
+  await page.mouse.up();
+  await rests();
+  expect([await inOrder(), await left()]).toEqual(['greenhouse watering weather voice pond kitchen sails seeds', 0]);
   await page.emulateMedia({ reducedMotion: null });
 });

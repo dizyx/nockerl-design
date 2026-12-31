@@ -29,7 +29,7 @@
  *     never tweens. Under prefers-reduced-motion the width still snaps to the new
  *     value (no transition) and the indeterminate slide FREEZES to a quiet state.
  *   • status is NEVER color alone: complete = success fill + a check + "Done";
- *     failed = error fill + a ⚠ glyph + a message.
+ *     failed = error fill + an x + a message.
  *   • the % control composes the real NockerlSlider primitive (role="slider" +
  *     aria-valuenow/min/max/valuetext, focus-visible cyan OUTLINE ring on the thumb);
  *     buttons drive discrete steps. Bars expose role="progressbar"
@@ -104,11 +104,7 @@ const STYLES = `
 
 // ─── Inline glyphs (the shared NockerlIcon stroke shell, currentColor so each slot tints correctly) ──
 const IconCheck = <NockerlIcon name="check" />;
-const IconWarn = (
-  <NockerlIcon>
-    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" />
-  </NockerlIcon>
-);
+const IconFailed = <NockerlIcon name="x" />;
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
@@ -197,7 +193,7 @@ export default function ProgressBarDemo() {
           <span className="nk-pb-meta nk-pb-meta--success">{IconCheck} Done · 100%</span>
         )}
         {phase === 'failed' && (
-          <span className="nk-pb-meta nk-pb-meta--error">{IconWarn} Upload failed at {pct}%: network error</span>
+          <span className="nk-pb-meta nk-pb-meta--error">{IconFailed} Upload failed at {pct}%: network error</span>
         )}
 
         <div className="nk-pb-driver">
@@ -311,7 +307,7 @@ export default function ProgressBarDemo() {
           </div>
           <div>
             <ProgressBar value={80} label="Build" size="thick" tone="error" />
-            <span className="nk-pb-meta nk-pb-meta--error">{IconWarn} Failed at 80%: the container exited with code 1</span>
+            <span className="nk-pb-meta nk-pb-meta--error">{IconFailed} Failed at 80%: the container exited with code 1</span>
           </div>
         </div>
       </div>

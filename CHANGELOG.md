@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.14.0
 
-A page with many small cards has its first parts: rows, a table and a line with marks.
+A page with many small cards has its first parts: rows, a table and a line with marks. A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check.
 
 ### React
 
@@ -13,6 +13,8 @@ A page with many small cards has its first parts: rows, a table and a line with 
 - **New: `NockerlMarkLine`,** the line of a day or a month with a red peak at each time when something was wrong. Under the mouse, a finger or the arrow keys stands what it was. Without a mark it is only a line.
 - **Both small graphs can be as high as their card has room,** with `height="fill"`. A `NockerlPeakChart` then stands at the lower edge, and a `NockerlBarList` shows as many bars as have room.
 - **A peak can have its own words in place of its number,** with `said`, as "85 MB" beside "8 GB". A bar can, too. And a bar can be yellow, with `tone="waits"`, for what is nearly full or empty.
+- **A project of a `NockerlNavLine` can be moved while all names stand at the side,** with `onMove`. Whoever stays on its row for a moment has the whole row in his hand, on a card with its name and what goes on there. It goes up and down, and the others make room for it. Until now, only the keyboard did that.
+- **One sign for one thing, in the last places, too.** What is fine has a gray check, also a `NockerlListItem` with `success`, which was green. What has failed has the red x: in front of the words below a `NockerlSelect`, a `NockerlCheckbox` and a `NockerlRadioGroup`, and on a notice of the message box. The empty box of a checkbox that somebody has to check stays empty, and only its edge is red. A check, a triangle and an x are drawn wherever they were a letter, in a field and in a `NockerlChip`, so every system shows the same.
 
 ## 2.13.0
 

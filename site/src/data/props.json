@@ -3535,7 +3535,7 @@
           "type": "(ids: string[]) => void",
           "optional": true,
           "default": null,
-          "description": "Somebody has put a project at another place: he has held its sign, or pressed Alt with up or down. It hears the <code>id</code> of every project in the new order, and the app keeps that. Without this, nobody can."
+          "description": "Somebody has put a project at another place: he has held its sign, or its row while the names stand beside it, or pressed Alt with up or down. It hears the <code>id</code> of every project in the new order, and the app keeps that. Without this, nobody can."
         },
         {
           "name": "defaultOut",

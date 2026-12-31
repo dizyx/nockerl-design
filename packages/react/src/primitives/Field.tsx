@@ -25,7 +25,7 @@ import { NockerlWell } from './Well.js';
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { NockerlIcon, type IconSizeToken } from './Icon.js';
+import { SIGNS } from './SignChip.js';
 
 export type FieldState = 'rest' | 'error' | 'disabled' | 'readonly';
 
@@ -135,6 +135,8 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 .nk-field__input:disabled { color: var(--color-on-card-muted); cursor: not-allowed; -webkit-text-fill-color: var(--color-on-card-muted); }
 .nk-field__icon { color: var(--color-on-card-muted); font-size: var(--font-size-14); display: inline-flex; flex: 0 0 auto; }
 .nk-field__well.is-error .nk-field__icon--err { color: var(--color-status-error); }
+.nk-field__icon--status > svg { display: block; width: var(--icon-lg); height: var(--icon-lg); }
+.nk-field__icon--err > svg { display: block; width: var(--icon-md); height: var(--icon-md); }
 /* the sign of a warning is yellow, and the check of a field that is right as gray as any other icon. */
 .nk-field__well.is-warning .nk-field__icon--status { color: var(--color-status-warning); }
 .nk-field__help { margin: 0; overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); }
@@ -143,6 +145,8 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 /* the help line tone for the warning / success rungs of the ladder (icon + text). */
 .nk-field__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
 .nk-field__help.is-success { display: flex; align-items: center; gap: var(--space-1); }
+.nk-field__help > span { flex: 0 0 auto; }
+.nk-field__help svg { display: block; width: var(--icon-xs); height: var(--icon-xs); }
 /* the NockerlTextField footer row (added ONLY when maxLength is set): help left, counter right. */
 .nk-field__footer { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-height: var(--font-line-height-16); }
 .nk-field__footer .nk-field__help { min-height: 0; }
@@ -172,7 +176,7 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__help { overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); margin: 0; }
 .nk-area__help.is-error { color: var(--color-on-card-error); display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__help > span { flex: 0 0 auto; }
-.nk-area__help svg { display: block; }
+.nk-area__help svg { display: block; width: var(--icon-xs); height: var(--icon-xs); }
 /* the help line tone for the warning / success rungs of the ladder (icon + text). */
 .nk-area__help.is-warning { color: var(--color-status-warning); display: flex; align-items: center; gap: var(--space-1); }
 .nk-area__help.is-success { display: flex; align-items: center; gap: var(--space-1); }
@@ -180,8 +184,8 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__count.is-error { color: var(--color-on-card-error); font-weight: var(--font-weight-label); }
 `;
 
-/** The sign of a field: an x when it is wrong, a check when it is right, and a triangle when somebody should be careful. */
-const glyphOf = (status: FieldStatus, size: IconSizeToken): ReactNode => (status === 'error' ? <NockerlIcon name="x" size={size} /> : status === 'success' ? '✓' : '⚠');
+/** The sign of a field and of the words below it: an x when it is wrong, a check when it is right, and a triangle when somebody should be careful. */
+const SIGN: Record<FieldStatus, ReactNode> = { error: SIGNS.x, warning: SIGNS.risk, success: SIGNS.check };
 
 /** A single Nockerl text field, the unit the spec documents. */
 export const NockerlTextField = forwardRef<HTMLInputElement, NockerlTextFieldProps>(function NockerlTextField({
@@ -223,14 +227,14 @@ export const NockerlTextField = forwardRef<HTMLInputElement, NockerlTextFieldPro
   else if (effectiveStatus && statusText) message = statusText;
   else message = helperText;
 
-  const glyph = effectiveStatus && glyphOf(effectiveStatus, 'md');
+  const sign = effectiveStatus && SIGN[effectiveStatus];
   const help = message ? (
     <p
       id={helpId}
       className={`nk-field__help${effectiveStatus ? ` is-${effectiveStatus}` : ''}`}
       role={invalid ? 'alert' : undefined}
     >
-      {glyph && !invalid && <span aria-hidden="true">{glyph}</span>}
+      {sign && !invalid && <span aria-hidden="true">{sign}</span>}
       {message}
     </p>
   ) : null;
@@ -290,7 +294,7 @@ export const NockerlTextField = forwardRef<HTMLInputElement, NockerlTextFieldPro
             className={`nk-field__icon ${effectiveStatus === 'error' ? 'nk-field__icon--err' : 'nk-field__icon--status'}`}
             aria-hidden="true"
           >
-            {glyph}
+            {sign}
           </span>
         )}
       </NockerlWell>
@@ -350,7 +354,7 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
   else if (effectiveStatus && statusText) message = statusText;
   else message = helperText;
 
-  const glyph = effectiveStatus && glyphOf(effectiveStatus, 'xs');
+  const sign = effectiveStatus && SIGN[effectiveStatus];
 
   // Auto-grow: clamp the rendered height between minRows and maxRows, then let it
   // scroll. Re-measured on every value change (a transform-free layout property).
@@ -425,7 +429,7 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
               className={`nk-area__help${effectiveStatus ? ` is-${effectiveStatus}` : ''}`}
               role={invalid ? 'alert' : undefined}
             >
-              {glyph && <span aria-hidden="true">{glyph}</span>}
+              {sign && <span aria-hidden="true">{sign}</span>}
               {message}
             </p>
           ) : (
