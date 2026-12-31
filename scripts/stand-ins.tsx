@@ -131,6 +131,12 @@ declare function load(): void;
 declare function useContentOf(path: string | undefined): import('@dizyx/nockerl-react').NockerlFileContent | undefined;
 declare function isInTheProject(path: string): boolean;
 
+// == filter-pill
+declare const webIcon: ReactNode;
+declare const machinesIcon: ReactNode;
+declare function widgetsFor(value: { kind?: string | undefined; group?: string | undefined; projects?: readonly string[] | undefined }): { id: string }[];
+declare function Widgets(props: { of: { id: string }[] }): ReactNode;
+
 // == form-layout
 declare function save(event: import('react').FormEvent): void;
 declare function cancel(): void;
@@ -192,6 +198,13 @@ declare function Page(props: { id: string }): ReactNode;
 // == photos
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
 interface Picture { id: string; address: string; words: string; width: number; height: number }
+
+// == page-head
+declare function Page(props: { of: string }): ReactNode;
+declare const pumps: { name: string; litres: number }[];
+declare const pumpIcon: ReactNode;
+declare const dropIcon: ReactNode;
+declare function open(name: string): void;
 
 // == project-page
 declare const tasksIcon: ReactNode;

@@ -1,0 +1,131 @@
+---
+title: Filter
+description: The filter of a whole page as one pill at its lower edge. It says how much there is and what is chosen, and a mountain comes out of it and becomes a card with everything that one can choose.
+---
+
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import FilterPillDemo from '../../../components/demos/FilterPillDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+<Example caption="Live · web">
+  <FilterPillDemo client:visible />
+</Example>
+
+For a page with many things of many projects. At rest it takes one small place, and nothing at the side and nothing at the top. For a
+few choices above a single list, a row of [chips](/components/chip/) is enough.
+
+<DocCallout tone="tip" title="What one sees">
+- **The number comes first.** It says how much is on the page now, and rolls when that changes.
+- **After it stands what is chosen:** a kind, and a project or a whole organization. With nothing chosen it says "All".
+- **It opens where somebody taps.** The tip of the mountain begins there. As long as it moves it is made of flat triangles, and at rest
+  its ground is even.
+- **What is chosen has a cyan outline,** which glides to the next thing. A kind that has nothing for the chosen project is pale, and
+  one can still choose it.
+- **It falls off the page when somebody scrolls down,** and comes back when he scrolls up. At the top it is always there.
+</DocCallout>
+
+## Choosing
+
+- **It stays open after a choice,** because one often chooses two things. A second tap on the pill closes it. So does a tap beside it,
+  pulling it down, and Escape.
+- **An organization takes all of its projects** and shows them. A tap on what is chosen takes it away again, and the x takes everything
+  away.
+- **Holding a project adds it to the others.** With a mouse, Shift or Command does that. From two on, every tap adds one or takes one
+  away.
+- **Resting on something shows it on the page already,** when the app gives an `onTry`. Sliding goes from one to the next, and letting go
+  keeps the last one. Beside everything it leaves all as it was.
+- **Typing finds a project,** as soon as the pill has the focus or is open. Enter takes the first one. On a phone, a magnifier does the
+  same.
+- **For something new the page goes to its top,** and with the x back to where it was.
+
+On a phone the projects of one organization stand there at a time, and below "All" the six that were used last. From a width of 620 on,
+all of them stand beside each other.
+
+## What it finds out by itself
+
+**It is the last thing in the page,** and the app says nothing about sizes. It finds what scrolls around it, stands in the middle of that,
+and keeps the end of the page free. On a page that is not full it stands at the lower edge all the same, and a keyboard on the screen lifts
+it.
+
+**It knows whether somebody scrolls himself,** with a wheel, a finger, a key or the scroll bar. When the app moves the page, for a card that grows
+for example, the pill stays where it is.
+
+In a [`NockerlNavLine`](/components/nav-line/) each project has the same letters as there. Everywhere else they come from the same rules.
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlFilterPill, type NockerlFilterValue } from '@dizyx/nockerl-react';
+
+function WidgetsPage() {
+  const [value, setValue] = useState<NockerlFilterValue>({});
+  // What somebody only rests on. Without this, the page changes with a choice.
+  const [tried, setTried] = useState<NockerlFilterValue>();
+  const shown = widgetsFor(tried ?? value);
+
+  return (
+    <div style={{ height: '100%', overflow: 'auto' }}>
+      <Widgets of={shown} />
+      <NockerlFilterPill
+        count={shown.length}
+        says="widgets"
+        kinds={[
+          { id: 'web', label: 'Web', icon: webIcon },
+          // On a phone there is only room for a short word.
+          { id: 'machines', label: 'Infrastructure', short: 'Infra', icon: machinesIcon },
+        ]}
+        groups={[{ id: 'garden', label: 'Garden' }]}
+        projects={[
+          { id: 'greenhouse', name: 'Greenhouse', group: 'garden', works: true },
+          // Its name without the one of the organization, which is clear there.
+          { id: 'shop', name: 'Garden Shop', short: 'Shop', group: 'garden' },
+        ]}
+        last={['shop', 'greenhouse']}
+        value={value}
+        onChange={setValue}
+        onTry={setTried}
+      />
+    </div>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+There is either a `group` or `projects` in a value, and never both. When nothing is left on the page, the app says that there, with a way
+out: "Everything from Shop", or "All of Web".
+
+**A back button** that closes the card first needs `expanded` and `onExpandedChange`, because the history belongs to the app.
+
+## Accessibility
+
+- **The pill is one button:** "Filter, 3 widgets, Web, Shop", open or closed. The new number is said after each choice.
+- **The kinds are one choice out of many,** and so are the organizations. A project is a switch.
+- **Each row is one stop for Tab,** and the arrows go through it. Opening puts the focus on what is chosen, and closing puts it back on the
+  pill. With the keyboard on it, the pill comes back to the page.
+- **Without motion** everything is there at once: no mountain, no rolling number, no falling.
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlFilterPill" of="NockerlFilterPill" />
+
+<PropsTable nameLabel="Field" component="NockerlFilterValue" of="NockerlFilterValue" />
+
+<PropsTable nameLabel="Field" component="NockerlFilterKind" of="NockerlFilterKind" />
+
+<PropsTable nameLabel="Field" component="NockerlFilterGroup" of="NockerlFilterGroup" />
+
+<PropsTable nameLabel="Field" component="NockerlFilterProject" of="NockerlFilterProject" />
+
+</Fragment>
+</DocTabs>

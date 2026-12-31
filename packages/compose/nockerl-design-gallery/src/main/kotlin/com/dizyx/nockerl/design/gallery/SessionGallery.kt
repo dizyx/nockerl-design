@@ -1,18 +1,27 @@
 package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
 import com.dizyx.nockerl.design.components.NockerlFacetedBackground
+import com.dizyx.nockerl.design.components.NockerlJumpToLatest
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
 import com.dizyx.nockerl.design.components.NockerlRunsOn
 import com.dizyx.nockerl.design.components.NockerlSession
 import com.dizyx.nockerl.design.components.NockerlSessionChip
@@ -64,6 +73,30 @@ fun GallerySessionChipsBarWide() =
         Bar(on(0.12f))
         Bar(GreenhouseSessions.take(1))
     }
+
+/** The way back to the newest message, above the end of a chat, and with letters twice as large. */
+@ShowkaseComposable(name = "JumpToLatest", group = GROUP)
+@Preview
+@Composable
+fun GalleryJumpToLatest() =
+    OnTheGround {
+        Box(contentAlignment = Alignment.BottomCenter) {
+            NockerlMessage(from = NockerlMessageFrom.AGENT) { Text(READ_AGAIN) }
+            NockerlJumpToLatest(onClick = {}, Modifier.padding(bottom = 16.dp), count = 3)
+        }
+        val density = LocalDensity.current
+        for (scale in listOf(1f, 2f)) {
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = scale)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    for (count in listOf(0, 1, 28, 100)) NockerlJumpToLatest(onClick = {}, count = count)
+                }
+            }
+        }
+    }
+
+private const val READ_AGAIN =
+    "The seeds want about 18 degrees, day and night, and they don’t like it when the ground dries out in between. " +
+        "The first leaves come after ten days. From then on, the lamp belongs a little higher every evening."
 
 /** All of them run on the same account, and so much of its budget is left. */
 private fun on(left: Float) =
