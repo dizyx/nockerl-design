@@ -88,7 +88,12 @@ export const change = (next: Other): Promise<void> =>
     const all = globalThis as unknown as OnPage;
     all.put({ ...all.given(), ...more } as GridGiven);
     // While a film runs, what the browser moves by itself waits for the clock of the film.
-    if (all.began) for (const one of document.getAnimations()) one.pause();
+    if (!all.began) return;
+    for (const one of document.getAnimations()) {
+      const its = one.currentTime;
+      one.pause();
+      one.currentTime = its;
+    }
   }, next);
 /** A page of its own, from the beginning and at rest. */
 export async function show(next: GridGiven): Promise<void> {
@@ -118,7 +123,11 @@ const look = (at: number): Promise<Picture> =>
       if (!began.has(one)) began.set(one, time);
       const its = time - began.get(one)!;
       if (its >= Number(one.effect?.getComputedTiming().endTime)) one.finish();
-      else Object.assign(one, { currentTime: its }).pause();
+      else {
+        // The time comes last: with it, it stops at once, and otherwise not until the browser draws.
+        one.pause();
+        one.currentTime = its;
+      }
     }
     const cards = [...document.querySelectorAll<HTMLElement>('.nk-wg__cell')].map((cell) => {
       const [{ left, top, width, height }, { opacity, scale }] = [cell.getBoundingClientRect(), getComputedStyle(cell)];

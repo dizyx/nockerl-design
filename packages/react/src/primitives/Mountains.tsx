@@ -6,7 +6,7 @@ import { forwardRef, useRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import type { ComposeContract } from '../compose-contract.js';
 import { useFollows } from '../follows.js';
-import { BETWEEN, BETWEEN_IN_A_CARD, facesOf, LINE, lineAround, middlesOf, mountainOf, namesThere, namesWithRoom, slopeOf, SMALL_LINE } from '../mountains.js';
+import { BETWEEN, BETWEEN_IN_A_CARD, facesOf, LINE, lineAround, middlesOf, mountainOf, namesOf, namesThere, namesWithRoom, slopeOf, SMALL_LINE } from '../mountains.js';
 import { within } from '../peakLine.js';
 import { useDrawing } from '../useDrawing.js';
 import { usePointed } from '../usePointed.js';
@@ -94,7 +94,9 @@ export const Mountains = forwardRef<HTMLDivElement, MountainsProps>(function Mou
   const names = useRef<HTMLDivElement>(null);
   const widths = useWordWidths(names, [...there.map((i) => peaks[i]!.label), wide, hasWords].join('\n'));
   const theirs = forWords === wide ? middles : middlesOf(highs, forWords, slopeOf(height, forWords, peaks.length, hasWords));
-  const shown = widths.length === there.length ? namesWithRoom(there, widths, theirs, forWords, between) : [];
+  // When there are more or fewer of them, those from before count until the new ones are measured. So none goes that comes back at once.
+  const measured = widths.length === there.length ? there : namesOf(peaks.length, widths.length - 1);
+  const shown = widths.length > 0 ? namesWithRoom(measured, widths, theirs, forWords, between) : [];
 
   const low = hasWords ? height : height - SMALL_LINE / 2;
   const x = (i: number): number => ends.first! + step * i;

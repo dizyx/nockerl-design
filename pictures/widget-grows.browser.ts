@@ -49,7 +49,11 @@ const look = (id: string): Promise<Moment> =>
     await new Promise<void>((done) => new ResizeObserver(() => done()).observe(document.body));
     // Whatever the browser has begun to move by itself since the last picture waits for the next one.
     const { began } = globalThis as { began?: WeakMap<Animation, number> };
-    for (const one of document.getAnimations()) if (began?.has(one) === false) Object.assign(one, { currentTime: 0 }).pause();
+    for (const one of document.getAnimations()) {
+      if (began?.has(one) !== false) continue;
+      one.pause();
+      one.currentTime = 0;
+    }
     const its = document.querySelector<HTMLElement>(one)!;
     const frame = its.getBoundingClientRect();
     const things: Record<string, { x: number; y: number; seen: number }> = {};
@@ -218,6 +222,28 @@ test('a number that changes on the way is the new one, and nothing jumps', async
   const its = (): Promise<string | null> => page.locator(`${card('errors')} > .nk-wdg__all .nk-wdg__number b`).textContent();
   await filmOf('errors', () => tap('errors'), { 7: () => change({ values: { errors: '4' } }) });
   expect([await its(), await isLarge('errors'), await leftOver()]).toEqual(['4', 'true', []]);
+});
+
+test('a word in a graph comes or goes once on the way, and never both', async () => {
+  await show({ wide: 3440, high: 900, ids: ['news', 'traffic', 'messages', 'finished'] });
+  for (const id of ['traffic', 'messages', 'traffic', 'messages']) {
+    // One that goes and comes back before the browser draws is not seen, but a busy Firefox has begun to fade it out by then.
+    const often = await page.evaluate(
+      async ([graph, button]) => {
+        const times = new Map<Node, number>();
+        const watch = new MutationObserver((changes) => {
+          for (const { target } of changes) times.set(target, (times.get(target) ?? 0) + 1);
+        });
+        watch.observe(document.querySelector(graph!)!, { subtree: true, attributeFilter: ['data-tight'] });
+        document.querySelector<HTMLElement>(button!)!.click();
+        await new Promise((done) => setTimeout(done, 900));
+        watch.disconnect();
+        return [...times].filter(([, many]) => many > 1).map(([word, many]) => `${word.textContent} ${many} times`);
+      },
+      [card(id), title(id)],
+    );
+    expect([id, often]).toEqual([id, []]);
+  }
 });
 
 test('without motion, all of it is simply there', async () => {

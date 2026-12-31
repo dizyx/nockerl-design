@@ -60,11 +60,14 @@ export function lineAround(x: number, high: number, low: number, slope: number, 
   return `M${at(0)}${high > 0 ? `L${at(x - half)}L${at(x, high)}L${at(x + half)}` : ''}L${at(wide)}`;
 }
 
+/** The names at the ends of so many equal parts. */
+export const namesOf = (many: number, parts: number): readonly number[] => Array.from({ length: parts + 1 }, (_, at) => Math.round((at * (many - 1)) / parts));
+
 /** The names that may have room: the first and the last one, the one in the middle, the ones in the middle between those, and so on. */
 export function namesThere(many: number, wide: number, between = BETWEEN): readonly number[] {
   let parts = 1;
   while (parts * 2 < many && parts * 2 * between < wide) parts *= 2;
-  return Array.from({ length: parts + 1 }, (_, at) => Math.round((at * (many - 1)) / parts));
+  return namesOf(many, parts);
 }
 
 /** Which of them really have it. The first and the last one always. `widths` belong to the names of `there`. */
