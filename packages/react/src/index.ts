@@ -73,6 +73,7 @@ export { NOCKERL_TABS_STYLES, NockerlTabs, type TabItemDef, type NockerlTabsProp
 export { NOCKERL_INBOX_STYLES, NockerlInbox, type NockerlInboxProps } from './composites/Inbox.js';
 export type { NockerlInboxAction, NockerlInboxChoice, NockerlInboxEntry, NockerlInboxFilter, NockerlInboxFlag, NockerlInboxKind, NockerlInboxOne, NockerlInboxShow, NockerlInboxState } from './inbox.js';
 export { NOCKERL_TASK_LIST_STYLES, NockerlTaskList, type NockerlTaskListProps } from './composites/TaskList.js';
+export { NOCKERL_TASK_PROJECTS_STYLES, NockerlTaskProjects, type NockerlTaskProject, type NockerlTaskProjectsProps } from './composites/TaskProjects.js';
 export type { NockerlTask, NockerlTaskCounts, NockerlTaskState, NockerlTaskSteps } from './tasks.js';
 export type { NockerlHoldPlace } from './useHold.js';
 export { NOCKERL_TOAST_STYLES, NockerlToast, type NockerlToastProps, type NockerlToastIntent, type NockerlToastOptions, type NockerlToastPlace } from './composites/Toast.js';
