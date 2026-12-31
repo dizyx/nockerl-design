@@ -45,6 +45,9 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **A message can be taken back as long as nobody has read it,** with `onTakeBack` of a `NockerlMessage`, as on the web.
 - **A `NockerlMessage` can wait for something else than a reply,** with `waitsUntil`, as on the web: "Waits until Sunday, 11 PM".
 - **Going back from the edge of the screen does nothing else on its way.** It could lead to another photo in a `NockerlPhotoViewer` for a moment. The same for everything else that takes a finger away, also in the window of a file.
+- **A `NockerlSelect` says more than names.** An option can have a sign and a second line, with `optionIcon` and `optionSecondary`. For one like "As the project", `optionWhenChosen` says what stands in the closed field: "Large 2.1", and "from the project" in gray behind it.
+- **It says how the loading goes:** with `isLoading`, a ring stands in the place of the arrow. `errorText` says below the field what went wrong, and `onRetry` puts a button beside it that tries it again. `helperText` is a line that helps with choosing.
+- **Its open list has the look of the package,** and no longer the one of Android. It is as wide as its names need and at least as wide as the field, and a name that is longer still goes on in a second line. The chosen one has an outline and a check, and a long list begins where that one is.
 
 ## 2.16.0
 
