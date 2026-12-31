@@ -8,7 +8,7 @@ import { isStill, play, pull, wantsLessMotion, type Moving, type Spring } from '
 
 const COMES: Spring = { stiffness: 380, damping: 0.9 };
 /** The page beside it never gets narrower than that. The pane gives way first. */
-const PAGE_KEEPS = 480;
+export const PAGE_KEEPS = 480;
 
 export interface PaneRoom {
   /** The page with its pane. */
@@ -33,6 +33,8 @@ export function usePane({ whole, place, isThere, width }: PaneRoom): boolean {
     if (width === undefined) return;
     const [all, its, one, to] = [whole.current!, place.current!, part.current, Number(isThere)];
     const draw = (): void => {
+      // Whoever hides the page for a moment gets the same pane back.
+      if (all.clientWidth === 0) return;
       const room = Math.min(width, all.clientWidth - PAGE_KEEPS);
       its.style.width = `${Math.max(0, room * one.at)}px`;
       its.style.setProperty('--nk-pp-pane', `${room}px`);

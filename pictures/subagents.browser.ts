@@ -182,7 +182,17 @@ test('a step can be copied while it is open, and copying does not close it', asy
   const before = await high();
   await show(NARROW, [{ ...CARD, steps: short, copies: true }]);
   await page.locator('.nk-opens__all').click();
-  expect([await high(), await signIn('.nk-opens__in > .nk-step', '.nk-step__words')]).toEqual([before, { end: 0, middle: true, free: true }]);
+  expect([await high(), await signIn('.nk-opens__in > .nk-step', '.nk-step__words')]).toEqual([before, { end: 20, middle: true, free: true }]);
+});
+
+test('among all steps, every sign that copies stands in one column', async () => {
+  const steps: Card['steps'] = [{ kind: 'thought', text: LONG }, { kind: 'said', text: 'The first one is easy.' }, { kind: 'tool', name: 'read', line: 'src/theme.ts' }];
+  for (const width of [411, 443, 1100, WIDE]) {
+    await show(width, [{ ...CARD, steps, copies: true, tools: [{ name: 'bash', input: 'bun test', result: 'All of them pass.', status: 'done' }] }]);
+    await page.locator('.nk-opens__all').click();
+    const middles = await page.locator('.nk-opens__in .nk-copy svg').evaluateAll((signs) => signs.map((one) => one.getBoundingClientRect()).map(({ left, right }) => (left + right) / 2));
+    expect([width, middles]).toEqual([width, Array.from({ length: 5 }, () => middles[0]!)]);
+  }
 });
 
 test('what a subagent says is as white as a reply, also its three dots, and its sign is gray', async () => {
