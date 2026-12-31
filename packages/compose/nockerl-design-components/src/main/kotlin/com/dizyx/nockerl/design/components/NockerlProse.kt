@@ -238,17 +238,19 @@ internal fun proseStyle(
     )
 }
 
-/**
- * A little of the ink is in the cyan of a link. The pure one is hard to read in some places, like in a
- * message of the user in the light theme, where it has a contrast of 4.3.
- */
 private fun linkStyles(
     ink: Color,
     colors: NockerlColors,
-): TextLinkStyles {
-    val cyan = colors.accentPrimary.copy(alpha = LINK_TONE).compositeOver(ink)
-    return linkStyles(SpanStyle(cyan, fontWeight = FontWeight.Medium), colors)
-}
+): TextLinkStyles = linkStyles(SpanStyle(colors.linkOn(ink), fontWeight = FontWeight.Medium), colors)
+
+/**
+ * The color of a link among words with this [ink]. A little of it is in the cyan: the pure one is hard to read in some
+ * places, like in a message of the user in the light theme, where it has a contrast of 4.3.
+ */
+internal fun NockerlColors.linkOn(
+    ink: Color,
+    tone: Float = LINK_TONE,
+): Color = accentPrimary.copy(alpha = tone).compositeOver(ink)
 
 /**
  * In a card, a link looks like the one in its row: as the words around it, with a cyan line below it. A [Text] can only

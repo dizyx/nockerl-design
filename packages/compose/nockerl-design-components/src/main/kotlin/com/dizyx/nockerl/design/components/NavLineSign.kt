@@ -55,8 +55,10 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
  * @param isLit it is the open one, or a finger is at it.
  * @param onSolid whether it stands on a solid ground, and not on the triangles.
  * @param isMarkAtStart the peak is where its mark would be, so that stands at the other side.
+ * @param isHeld somebody has it in his hand. It lies on a disc of its own then.
  * @param ring how much of the ring is there. Without one, nothing works there.
  * @param mark how much one sees of the mark. Beside a name it is gone, because there it stands at the end of the row.
+ * @param modifier what is behind it.
  */
 @Composable
 internal fun NavSignPicture(
@@ -66,19 +68,21 @@ internal fun NavSignPicture(
     onSolid: Boolean,
     source: InteractionSource,
     isMarkAtStart: Boolean = false,
+    isHeld: Boolean = false,
     ring: (() -> Float)? = null,
     mark: (() -> Float)? = null,
+    modifier: Modifier = Modifier,
 ) = Box(
     modifier =
-        Modifier
+        modifier
             .size(NAV_SIGN)
-            .lightUnderFinger(source)
+            .then(if (isHeld) Modifier else Modifier.lightUnderFinger(source))
             .clearAndSetSemantics {}
             .alpha(if (sign.stop.enabled) 1f else DISABLED_ALPHA),
     contentAlignment = Alignment.Center,
 ) {
     if (ring != null) Ring(ring, mark.takeIf { sign.stop.mark != null }, isMarkAtStart)
-    Picture(sign, isOpen, isLit, onSolid)
+    Picture(sign, isOpen, isLit && !isHeld, onSolid, isHeld)
     if (mark != null) Mark(sign.stop, isOpen, isMarkAtStart, mark)
     Spacer(Modifier.size(FOR_KEYS).ringForKeys(source, corner = FOR_KEYS / 2))
 }
@@ -105,16 +109,28 @@ internal fun NavSmallSign(
     }
 }
 
-/** What a screen reader hears of a sign, and what it can do there without a gesture. */
+/**
+ * What a screen reader hears of a sign, and what it can do there without a gesture.
+ *
+ * @param among the projects that it can change its place with.
+ */
 internal fun Modifier.saysNavSign(
     sign: NavSign,
     model: NavLineModel,
+    among: List<String>,
 ): Modifier =
     semantics {
         contentDescription = sign.said()
-        if (model.canClose(sign)) {
-            customActions = listOf(CustomAccessibilityAction("Close") { true.also { model.close(sign) } })
-        }
+        val place = if (model.canMove) among.indexOf(sign.id) else -1
+
+        fun moves(by: Int) = { model.hold.movesOn(sign.id, by, among) }
+        val can =
+            listOfNotNull(
+                CustomAccessibilityAction("Move up", moves(-1)).takeIf { place > 0 },
+                CustomAccessibilityAction("Move down", moves(1)).takeIf { place in 0 until among.lastIndex },
+                CustomAccessibilityAction("Close") { true.also { model.close(sign) } }.takeIf { model.canClose(sign) },
+            )
+        if (can.isNotEmpty()) customActions = can
     }
 
 /** The letters of a sign, its icon, or what the line has by itself. */
@@ -124,11 +140,13 @@ private fun Picture(
     isOpen: Boolean,
     isLit: Boolean,
     onSolid: Boolean,
+    isHeld: Boolean,
 ) {
     val colors = LocalNockerlColors.current
     val ink by animateColorAsState(
         targetValue =
             when {
+                isHeld -> colors.onChrome
                 isLit -> colors.accentPrimary
                 onSolid -> if (sign.isQuiet) colors.onChromeMuted else colors.onChrome
                 else -> if (sign.isQuiet) colors.onCanvasMuted else colors.onCanvas
@@ -142,7 +160,7 @@ private fun Picture(
         sign.kind == NavSignKind.LOGO -> NockerlLogo(size = 17.dp, contentDescription = null)
         sign.kind == NavSignKind.DOTS -> Dots { ink }
         picture != null -> {
-            val seen = if (sign.isQuiet && !isLit) ASLEEP else 1f
+            val seen = if (sign.isQuiet && !isLit && !isHeld) ASLEEP else 1f
             Box(Modifier.size(PICTURE).alpha(seen), contentAlignment = Alignment.Center) { picture() }
         }
         icon != null -> Icon(icon, contentDescription = null, Modifier.size(22.dp), tint = ink)

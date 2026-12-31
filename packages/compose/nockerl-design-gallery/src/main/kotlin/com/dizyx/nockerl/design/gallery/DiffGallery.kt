@@ -45,7 +45,7 @@ fun GalleryDiffTablet() = DiffInAMessage()
 private fun DiffInAMessage() {
     ChatStage {
         NockerlMessage(from = AGENT) {
-            NockerlDiff(before = BEFORE, after = AFTER, path = PATH, language = "kotlin")
+            NockerlDiff(before = BEFORE, after = AFTER, path = PATH, language = "kotlin", onOpen = {})
             NockerlToolCard(
                 name = "Edit",
                 icon = PencilIcon,
@@ -60,6 +60,7 @@ private fun DiffInAMessage() {
                     path = "stream.ts",
                     showLineNumbers = false,
                     wrap = true,
+                    onOpen = {},
                 )
             }
         }

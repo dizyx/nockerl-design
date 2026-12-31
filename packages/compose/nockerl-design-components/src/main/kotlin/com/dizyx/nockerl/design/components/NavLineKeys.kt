@@ -10,13 +10,16 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 
 /**
  * The keyboard on the line. Tab comes to it only once, to the sign of the open page, and the next Tab leads into the page.
  * From there the arrows go along the line. The one that points at the page pulls it out, and the other one pushes it back.
+ * Alt with up and down puts a project one place on.
  */
 @Stable
 internal class NavLineKeys(
@@ -74,7 +77,7 @@ internal class NavLineKeys(
         isSide: Boolean,
         isMirrored: Boolean,
     ): Modifier =
-        Modifier
+        moves(state.sign.id) { model.hold.seen }
             .onKeyEvent { event ->
                 val does = does(event.key, isSide, isMirrored) ?: return@onKeyEvent false
                 if (event.type == KeyEventType.KeyDown) does()
@@ -82,6 +85,21 @@ internal class NavLineKeys(
             }.focusRequester(state.focus)
             .focusProperties { canFocus = isReached(state.sign.id) }
 
+    /** Alt with up and down changes the place of a project with the next one [among] the others. */
+    fun moves(
+        id: String,
+        among: () -> List<String>,
+    ): Modifier =
+        Modifier.onPreviewKeyEvent { event ->
+            val by = STEPS[event.key].takeIf { event.isAltPressed } ?: return@onPreviewKeyEvent false
+            val (all, isDown) = among() to (event.type == KeyEventType.KeyDown)
+            if (isDown) model.hold.movesOn(id, by, all) else model.canMove && id in all
+        }
+
     /** Forgets where it was when the keyboard leaves the line, so that it comes to the open sign again. */
     fun leaves(): Modifier = Modifier.focusProperties { onExit = { reached = null } }.focusGroup()
+
+    private companion object {
+        val STEPS = mapOf(Key.DirectionUp to -1, Key.DirectionDown to 1)
+    }
 }

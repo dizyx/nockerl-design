@@ -42,27 +42,38 @@ internal class NavLineSecond {
 
     private fun wanted(room: NavLineRoom): String? = id.takeIf { room.isBeside }
 
-    fun step(room: NavLineRoom) {
+    /** @param stays whether its peak stays where it is, because its sign is in somebody's hand and off the line. */
+    fun step(
+        room: NavLineRoom,
+        stays: Boolean,
+    ) {
         val wanted = wanted(room)
         if (wanted != null && wanted != shown) {
             if (shown == null) along.rest(room.placeOf(wanted))
             shown = wanted
             here += wanted
         }
-        shown?.let { along.step(room.placeOf(it), NAV_RUNS_ALONG) }
+        shown?.takeUnless { stays }?.let { along.step(room.placeOf(it), NAV_RUNS_ALONG) }
         way.step(if (wanted != null) 1.0 else 0.0, NAV_STAYS_OUT)
     }
 
-    fun isStill(room: NavLineRoom): Boolean {
+    fun isStill(
+        room: NavLineRoom,
+        stays: Boolean,
+    ): Boolean {
         // When it goes, its page is there until nobody sees it any more.
         val wanted = wanted(room) ?: return way.isStill(0.0)
-        return shown == wanted && along.isStill(room.placeOf(wanted), close = 0.05) && way.isStill(1.0)
+        val isThere = stays || along.isStill(room.placeOf(wanted), close = 0.05)
+        return shown == wanted && isThere && way.isStill(1.0)
     }
 
-    fun rest(room: NavLineRoom) {
+    fun rest(
+        room: NavLineRoom,
+        stays: Boolean,
+    ) {
         shown = wanted(room)
         shown?.let {
-            along.rest(room.placeOf(it))
+            if (!stays) along.rest(room.placeOf(it))
             here += it
         }
         way.rest(if (shown != null) 1.0 else 0.0)

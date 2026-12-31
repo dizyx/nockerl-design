@@ -88,6 +88,7 @@ internal fun Greenhouse(
     groups = Groups,
     onAdd = {},
     onClose = {},
+    onMove = {},
     beside = beside,
     defaultOut = defaultOut,
     animateBackground = false,

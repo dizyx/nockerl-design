@@ -41,6 +41,17 @@ class NavLineScreenshotTest(
     fun `pulled from the top`() = picture("pulled", PHONE, 860) { pull(Offset(80f, 30f), Offset(180f, 210f)) }
 
     @Test
+    fun `a project in somebody's hand, off the line`() =
+        picture("held-850dp", FOLDABLE, 880) { pull(Offset(44f, 180f), Offset(210f, 204f), holds = true) }
+
+    @Test
+    fun `a whole row in somebody's hand`() =
+        picture("held-row-850dp", FOLDABLE, 880) {
+            tap("Greenhouse")
+            pull(Offset(150f, 228f), Offset(150f, 158f), holds = true)
+        }
+
+    @Test
     fun `all names above the page`() = picture("names-850dp", FOLDABLE, 880) { tap("Greenhouse") }
 
     @Test
@@ -61,14 +72,16 @@ class NavLineScreenshotTest(
         waitForIdle()
     }
 
-    /** The finger stays there. */
+    /** The finger stays there. When it [holds] a project, that has come up before it goes on. */
     private fun ComposeUiTest.pull(
         from: Offset,
         to: Offset,
+        holds: Boolean = false,
     ) {
         val dp = density.density
+        onRoot().performTouchInput { down(from * dp) }
+        if (holds) mainClock.advanceTimeBy(500)
         onRoot().performTouchInput {
-            down(from * dp)
             for (step in 1..10) moveTo((from + (to - from) * (step / 10f)) * dp)
         }
         waitForIdle()

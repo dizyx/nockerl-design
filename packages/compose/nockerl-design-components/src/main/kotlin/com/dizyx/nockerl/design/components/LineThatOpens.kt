@@ -429,7 +429,7 @@ private fun WholeWords(
     corner: (@Composable () -> Unit)?,
 ) {
     if (corner == null) {
-        Text(text = text, modifier = Modifier.sayingLabels(text), inlineContent = labelsIn(text))
+        WordsToMark { Text(text = text, modifier = Modifier.sayingLabels(text), inlineContent = labelsIn(text)) }
     } else {
         WordsAround(text, LocalTextStyle.current, LocalContentColor.current, corner)
     }

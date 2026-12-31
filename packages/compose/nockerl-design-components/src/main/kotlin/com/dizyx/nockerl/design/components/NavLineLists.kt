@@ -5,6 +5,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +23,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -30,12 +33,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -59,6 +65,10 @@ import com.dizyx.nockerl.design.tokens.NockerlFloatingBorderWidth
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.Space
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
+import kotlin.math.max
 
 /** The name of the app beside its logo, when the names are there. */
 @Composable
@@ -145,7 +155,7 @@ internal fun NavRowEnd(
 ) = Box(modifier, contentAlignment = Alignment.CenterEnd) {
     val part =
         animateFloatAsState(
-            targetValue = if (sign.id == model.shown && model.canClose(sign)) 1f else 0f,
+            targetValue = if (model.hasCross(sign)) 1f else 0f,
             animationSpec = tween(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard),
             label = "x",
         )
@@ -189,7 +199,7 @@ internal fun NavLineList(
             }
             NavLineHead(Modifier.padding(start = BEFORE_NAME))
         }
-        LazyColumn(Modifier.weight(1f)) {
+        LazyColumn(Modifier.weight(1f), rememberStays(model)) {
             items(on.projects, key = { it.id }) { sign ->
                 val focus = if (sign.id == model.shown) Modifier.focusRequester(open) else Modifier
                 NavLineRow(sign, model, grown, Modifier.closesUp(this).then(focus))
@@ -204,6 +214,39 @@ internal fun NavLineList(
             for (place in on.places) key(place.id) { PlaceInRow(place, model, grown) }
         }
     }
+}
+
+/**
+ * A list goes along with whoever stands first in it, so nobody would see any more what comes before that one when somebody
+ * moves it. This one stays where it is, and only goes on when the row that he moves leaves the screen.
+ */
+@Composable
+private fun rememberStays(model: NavLineModel): LazyListState {
+    val state = rememberLazyListState()
+    val ids = model.on.projects.map { it.id }
+    var before by remember { mutableStateOf(ids) }
+    SideEffect {
+        if (before != ids) state.requestScrollToItem(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
+        before = ids
+    }
+    LaunchedEffect(model) {
+        snapshotFlow { model.hold.moved }.drop(1).filterNotNull().collectLatest { moved ->
+            withFrameNanos {}
+            state.animateScrollBy(state.wayTo(moved.place))
+        }
+    }
+    return state
+}
+
+/** How far a list has to go until one sees all of this row. All of them are equally high. */
+private fun LazyListState.wayTo(place: Int): Float {
+    val rows = layoutInfo.visibleItemsInfo
+    val (first, last) = (rows.firstOrNull() ?: return 0f) to rows.last()
+    return when {
+        place <= first.index -> first.offset - (first.index - place) * first.size
+        place < last.index -> 0
+        else -> max(0, last.offset + (place - last.index + 1) * first.size - layoutInfo.viewportEndOffset)
+    }.toFloat()
 }
 
 /** When one of them goes, the others close up, as on the line itself. */
@@ -223,6 +266,7 @@ private fun NavLineRow(
 ) {
     val source = remember { MutableInteractionSource() }
     val isOpen = model.isOpen(sign.id)
+    val all = model.on.projects.map { it.id }
     val tap =
         if (sign.kind == NavSignKind.PLUS) {
             Modifier.clickable(source, indication = null, role = Role.Button) { model.goAll(true) }
@@ -234,7 +278,8 @@ private fun NavLineRow(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = (NAV_PITCH * grown).dp)
-                .saysNavSign(sign, model)
+                .saysNavSign(sign, model, all)
+                .then(model.keys.moves(sign.id) { all })
                 .then(tap)
                 .padding(start = BESIDE_SIGN, end = Space.space3),
         verticalAlignment = Alignment.CenterVertically,

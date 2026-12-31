@@ -125,14 +125,16 @@ private fun ThinkingCard(
             )
         },
     ) {
-        // Most of it stays as it is while the text is growing, and only the last part has to be laid out again.
-        Column {
-            partsOf(text.orEmpty().trim()).forEachIndexed { index, part ->
-                if (index == 0 && onCopy != null) {
-                    val words = remember(part) { AnnotatedString(part) }
-                    WordsAround(words, LocalTextStyle.current, LocalContentColor.current) { CopyCorner(label, onCopy) }
-                } else {
-                    Text(part)
+        WordsToMark {
+            // Most of it stays as it is while the text is growing, and only the last part has to be laid out again.
+            Column {
+                partsOf(text.orEmpty().trim()).forEachIndexed { index, part ->
+                    if (index == 0 && onCopy != null) {
+                        val (style, ink) = LocalTextStyle.current to LocalContentColor.current
+                        WordsAround(remember(part) { AnnotatedString(part) }, style, ink) { CopyCorner(label, onCopy) }
+                    } else {
+                        Text(part)
+                    }
                 }
             }
         }
