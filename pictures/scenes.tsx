@@ -20,6 +20,7 @@ import { NAV_LINE_SCENES } from './scenes-navline';
 import { GRAPHS } from './scenes-graphs';
 import { NOTHING } from './scenes-nothing';
 import { PHOTOS } from './scenes-photos';
+import { PAGE_SCENES } from './scenes-page';
 import { PROJECT_SCENES } from './scenes-project';
 import { SESSION_SCENES } from './scenes-sessions';
 import { SIGNS } from './scenes-signs';
@@ -28,6 +29,7 @@ import { TASKS } from './scenes-tasks';
 import { TOOLS } from './scenes-tools';
 import { TRIANGLES } from './scenes-triangles';
 import { UNSEEN } from './scenes-unseen';
+import { WIDGET_CARDS } from './scenes-widget-cards';
 import { WIDGETS } from './scenes-widgets';
 import {
   NockerlBadge,
@@ -247,4 +249,38 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...INBOX, ...TASKS, ...ALL_TASKS, ...NOTHING, ...GRAPHS, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...NAV_LINE_SCENES, ...PROJECT_SCENES, ...CHAT, ...PHOTOS, ...FILE_SCENES, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN, ...WIDGETS, ...TRIANGLES];
+/** One line for each, so that two pull requests with a new one don't meet here. */
+export const SCENES: Scene[] = [
+  button,
+  label,
+  pagination,
+  chip,
+  card,
+  logo,
+  tabs,
+  ...FIELDS,
+  ...SIGNS,
+  ...LISTS,
+  ...INBOX,
+  ...TASKS,
+  ...ALL_TASKS,
+  ...NOTHING,
+  ...GRAPHS,
+  ...ABOVE,
+  ...CONSOLE,
+  ...SESSION_SCENES,
+  ...NAV_LINE_SCENES,
+  ...PROJECT_SCENES,
+  ...CHAT,
+  ...PHOTOS,
+  ...FILE_SCENES,
+  ...BOX,
+  ...TOOLS,
+  ...DIFFS,
+  ...SUBAGENTS,
+  ...UNSEEN,
+  ...WIDGETS,
+  ...WIDGET_CARDS,
+  ...TRIANGLES,
+  ...PAGE_SCENES,
+];

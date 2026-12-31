@@ -1,15 +1,20 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
@@ -27,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Space
 
 /**
@@ -39,7 +45,24 @@ import com.dizyx.nockerl.design.tokens.Space
 internal fun CopyCorner(
     about: String,
     onCopy: () -> Unit,
-) = CopySign(onCopy, name = "Copy: $about", sign = SIGN.grownWith(LETTERS), size = Space.space6.grownWith(LETTERS))
+) = CopySign(onCopy, name = "Copy: $about", sign = copySign(), size = Space.space6.grownWith(LETTERS))
+
+/** The same at the end of a row that is as high as one [line]. It is gray, and makes the row no higher. */
+@Composable
+internal fun CopyInRow(
+    about: String,
+    line: Dp,
+    modifier: Modifier = Modifier,
+    onCopy: () -> Unit,
+) = Box(modifier = modifier.height(line), contentAlignment = Alignment.Center) {
+    CompositionLocalProvider(LocalContentColor provides LocalNockerlColors.current.onCardMuted) {
+        CopyCorner(about, onCopy)
+    }
+}
+
+/** So wide is the sign of it. */
+@Composable
+internal fun copySign(): Dp = SIGN.grownWith(LETTERS)
 
 /**
  * A text with a [corner]. Its first two lines go around that, and the others have all of the room. Without one, the room

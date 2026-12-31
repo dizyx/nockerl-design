@@ -1,0 +1,114 @@
+---
+title: Page head
+description: The top of a page that has a few pages of its own. A word leads to each of them, and the open one is large. A single word is the title of a page.
+---
+
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import PageHeadDemo from '../../../components/demos/PageHeadDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+The top of a page that belongs to no project, like the machines or the settings. It stands right on the
+[triangles](/components/faceted-background/), and has no card and no line below it.
+
+<Example caption="Live · web">
+  <PageHeadDemo client:visible />
+</Example>
+
+- **The open word is large and cyan.** The others are small and gray, and a click on one of them goes there.
+- **A page without any others has a title:** its word is large and white, and nobody can click it.
+- **Something open on the page has a way back.** With `back`, the word that leads back stands in place of all others.
+- **On a phone, the words scroll sideways** when there is no room for all of them, and the open one is always in view.
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlPageHead, type NockerlPageWord } from '@dizyx/nockerl-react';
+
+const pages: NockerlPageWord[] = [
+  { id: 'heating', label: 'Heating' },
+  { id: 'pumps', label: 'Pumps', count: 3 },
+  { id: 'doors', label: 'Doors' },
+];
+
+function Machines() {
+  const [open, setOpen] = useState('pumps');
+
+  return (
+    <>
+      <NockerlPageHead pages={pages} open={open} onOpen={setOpen} bodyId="machines" />
+      {/* With this, a screen reader finds its way from the word to the page, and back. */}
+      <div id="machines" role="tabpanel" aria-labelledby={`machines-${open}`}>
+        <Page of={open} />
+      </div>
+    </>
+  );
+}
+
+// A page that has no others.
+<NockerlPageHead pages={[{ id: 'tasks', label: 'Tasks', count: 24 }]} open="tasks" />
+```
+
+</Fragment>
+</DocTabs>
+
+<DocCallout tone="tip" title="Where things stand">
+- **Beside a line it is 92 high,** and what follows begins 20 below it. Its words begin 12 further in than the card below them.
+- **Where the line lies across the top, as on a phone, it is 84 high,** and what follows begins 12 below it. The peak of the line comes
+  from above there, so the words stand further down.
+- **Without a [line](/components/nav-line/) around it,** the second one counts below a width of 600.
+</DocCallout>
+
+## What stands below it
+
+A page like that is mostly a list. Each thing is a [row](/components/list-item/) in a card: a sign, a name, one gray line with two or
+three facts, and how it is doing at its end. `secondary` takes any content, so each fact can have a small sign of its own.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlListItem, NockerlSurface } from '@dizyx/nockerl-react';
+
+<NockerlSurface style={{ overflow: 'hidden' }}>
+  {pumps.map((pump) => (
+    <NockerlListItem
+      key={pump.name}
+      leadingIcon={pumpIcon}
+      primary={pump.name}
+      secondary={<>{dropIcon} {pump.litres} l a minute</>}
+      value="Runs"
+      chevron
+      onSelect={() => open(pump.name)}
+    />
+  ))}
+</NockerlSurface>
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlPageHead" of="NockerlPageHead" />
+
+Each page is a `NockerlPageWord`:
+
+<PropsTable nameLabel="Field" component="NockerlPageWord" of="NockerlPageWord" />
+
+</Fragment>
+</DocTabs>
+
+<DocCallout tone="note" title="Something else">
+- In a card or beside a page, a [pane](/components/project-page/#the-pane-alone) has the same words at its top.
+- Between a few parts of one card there are [tabs](/components/tabs/).
+- The sessions of a project stand in [a pill](/components/sessions/).
+</DocCallout>

@@ -193,6 +193,13 @@ declare function Page(props: { id: string }): ReactNode;
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
 interface Picture { id: string; address: string; words: string; width: number; height: number }
 
+// == page-head
+declare function Page(props: { of: string }): ReactNode;
+declare const pumps: { name: string; litres: number }[];
+declare const pumpIcon: ReactNode;
+declare const dropIcon: ReactNode;
+declare function open(name: string): void;
+
 // == project-page
 declare const tasksIcon: ReactNode;
 declare const filesIcon: ReactNode;
@@ -312,8 +319,17 @@ declare function GlobeIcon(): ReactNode;
 declare function copyLink(): void;
 declare function favorite(): void;
 
+// == widget-grid
+declare const onlyErrors: boolean;
+declare function save(widgets: import('@dizyx/nockerl-react').NockerlWidgetGridItem[]): Promise<void>;
+declare function dataOf(id: string): import('@dizyx/nockerl-react').NockerlWidgetProps;
+declare function openCatalog(): void;
+
 // == widgets
-declare const changes: { id: string; name: string }[];
+declare const changes: { id: string; sign: string; name: string }[];
+declare const signs: Record<string, ReactNode>;
+interface Answer { title: string; value?: string; says?: string; state?: import('@dizyx/nockerl-react').NockerlWidgetState; body: import('@dizyx/nockerl-react').NockerlWidgetBody }
+declare function useWidget(id: string): { answer?: Answer; isLoading: boolean; hasFailed: boolean; ask: () => void; at?: string };
 declare function navigate(to: string): void;
 declare function CpuIcon(): ReactNode;
 declare function TrafficIcon(): ReactNode;

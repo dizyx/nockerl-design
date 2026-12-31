@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
  * Lucide: check, triangle-alert, circle-alert, circle-x, square, clock, x, hand, ban, brain, chevron-down.
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
  * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
+ * Feather: message-square.
  */
 
 /** Done, or arrived. */
@@ -86,6 +87,10 @@ internal val BrainSign: ImageVector =
             "M18 5.1a4 4 0 0 1 2.5 5.8M18 18a4 4 0 0 0 2-7.5M20 17.5a4 4 0 1 1-8 .5 4 4 0 1 1-8-.5" +
             "M6 18a4 4 0 0 1-2-7.5M6 5.1a4 4 0 0 0-2.5 5.8",
     )
+
+/** It says something. */
+internal val SpeechSign: ImageVector =
+    sign("Speech", "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z")
 
 /** Something was cut off. */
 internal val ScissorsSign: ImageVector =

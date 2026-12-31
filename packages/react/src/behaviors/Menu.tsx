@@ -248,7 +248,7 @@ export function NockerlMenu({
       key={open.key} listRef={listRef} id={listId} name={{ 'aria-labelledby': isAround ? open.buttonId : titleId }} items={data ?? []}
       byKey={open.viaKeyboard} shown={shown} checks={checks} radio={radio} current={current} roomOf={roomOf} onActivate={activate} onBack={close}
     >
-      {!isAround && <span id={titleId} hidden>{open.trigger} menu</span>}
+      {!isAround && <span id={titleId} hidden>{open.trigger === POINT ? 'Menu' : `${open.trigger} menu`}</span>}
     </MenuList>
   );
   const scrim = `nk-mn-scrim${dim ? ' nk-mn-scrim--dim' : ''}`;

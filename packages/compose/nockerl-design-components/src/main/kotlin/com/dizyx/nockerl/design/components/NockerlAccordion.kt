@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -104,7 +105,7 @@ fun NockerlAccordion(
                         Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = ACCORDION_HEADER_MIN_HEIGHT)
-                            .clickable {
+                            .clickable(role = Role.Button) {
                                 val next = resolveAccordionExpansion(currentExpanded, item.id, mode)
                                 if (onExpandedChange != null) onExpandedChange(next) else internalExpanded = next
                             }.semantics {

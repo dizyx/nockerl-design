@@ -44,7 +44,8 @@ import kotlin.math.roundToInt
  * @param whole all of it as the app shows it, for example with lists and code. It stands there instead of the text as
  *   soon as nothing is cut off.
  * @param corner what stands in its top corner, like the button that copies. A short text goes around it. A long one is
- *   narrower, so that no word moves when it opens.
+ *   narrower, so that no word moves when it opens. In a quiet place it is only there while the text is open, so a short
+ *   text has none.
  */
 @Composable
 internal fun CutText(
@@ -66,7 +67,7 @@ internal fun CutText(
     }
     val hasFewLetters = text.length / SHORT < most
     if (hasFewLetters && (moreOf == null || text.count { it == '\n' } < most)) {
-        Box(modifier) { if (corner == null) all(Modifier) else WordsAround(text, style, color, corner) }
+        Box(modifier) { if (corner == null || isQuiet) all(Modifier) else WordsAround(text, style, color, corner) }
         return
     }
     var isOpen by rememberSaveable { mutableStateOf(false) }
@@ -115,14 +116,18 @@ internal fun CutText(
                 // This may have room for all of it without a tap. A longer text has not, also on the largest screen.
                 {
                     if (!isThere && text.length / WIDE < most) {
-                        if (corner != null) {
+                        if (corner != null && !isQuiet) {
                             WordsAround(text, style, color)
                         } else if (whole != null) {
                             all(Modifier)
                         }
                     }
                 },
-                { corner?.invoke() },
+                {
+                    if (corner != null && (isThere || !isQuiet)) {
+                        Box(if (isQuiet) Modifier.graphicsLayer { alpha = unfolding.part } else Modifier) { corner() }
+                    }
+                },
             ),
         modifier = modifier.then(place.modifier),
         measurePolicy = layout,
@@ -185,6 +190,13 @@ private class CutLayout(
     ): IntSize {
         val (short, long, more, whole, corner) = parts.map { it.firstOrNull() }
         if (short == null || long == null || more == null) return IntSize.Zero
+        // Nothing stands in the corner of a quiet text that has room for all of its words.
+        if (isQuiet && !isThere && !isPart && long.heightIn(width) <= short.heightIn(width)) {
+            if (long.isReal) unfolding.rest = 0
+            val all = (whole ?: short).fit(width)
+            all.at(0, 0)
+            return IntSize(all.width, all.height)
+        }
         val room = width.without(beside.roundToPx())
         // What an app shows by itself may not be able to say beforehand how high it will be. So it is only asked for
         // that when somebody asks this one, too.

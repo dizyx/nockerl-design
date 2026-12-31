@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -42,18 +43,21 @@ import com.dizyx.nockerl.design.tokens.Space
  * there is something to see.
  *
  * @param word in front of the text: "Task".
+ * @param onCopy copies it. The button for that comes with the rest of the text, and goes with it.
  */
 @Composable
 internal fun SubagentTask(
     word: String,
     text: CharSequence,
     modifier: Modifier,
+    onCopy: (() -> Unit)? = null,
 ) {
     val colors = LocalNockerlColors.current
     var isOpen by rememberSaveable { mutableStateOf(false) }
     var isCutOff by rememberSaveable { mutableStateOf(false) }
     val (first, whole) = remember(text) { firstLineOf(text, dots = "") to text.annotated().trimmed().asShown() }
     val place = rememberKeepsItsPlace()
+    val opening = rememberOpening(isOpen)
     val canOpen = isOpen || isCutOff || first.goesOn
     val line = InCardStyle.lineInDp()
     Box(
@@ -87,7 +91,11 @@ internal fun SubagentTask(
                     isOpen = isOpen,
                     place = place,
                     closed = { TaskText(first.shown, maxLines = 1) { isCutOff = it } },
+                    opening = opening,
                 ) { TaskText(whole) }
+            }
+            if (onCopy != null && (isOpen || opening.isSeen)) {
+                CopyInRow(word, line, Modifier.graphicsLayer { alpha = opening.part }, onCopy)
             }
             if (canOpen) TaskArrow(isOpen, line)
         }

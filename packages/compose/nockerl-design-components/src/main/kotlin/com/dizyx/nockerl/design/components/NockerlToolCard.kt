@@ -1,10 +1,14 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -13,8 +17,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
+import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
 
 /** What a tool is for. It decides the color of the tile on a [NockerlToolCard]. */
@@ -106,6 +113,11 @@ data class NockerlToolSecondLine(
     val mono: Boolean = false,
     /** Makes it a link. */
     val url: String? = null,
+    /**
+     * What its copy button copies. That stands in the open card, when the row has no room for all of it. Without this, it
+     * copies the [url], or the [text].
+     */
+    val copyText: String? = null,
 )
 
 /**
@@ -214,14 +226,43 @@ fun NockerlToolCard(
         for ((place, label) in labels.withIndex()) if (place in cut.labels) InFull(label)
         if (secondLine != null && cut.second) {
             if (secondLine.mono && secondLine.url == null) {
-                NockerlCodeBlock(secondLine.text, filename = COMMAND, wrap = true)
+                NockerlCodeBlock(
+                    code = secondLine.text,
+                    filename = COMMAND,
+                    copyText = secondLine.copyText,
+                    wrap = true,
+                )
             } else {
-                SecondWords(AnnotatedString(secondLine.text).withLabels(), secondLine)
+                SecondInFull(secondLine)
             }
         }
-        content?.invoke(this)
+        // A box right below that has a sign of its own.
+        val hasOneAbove = LocalOthersAreNear.current || secondLine != null && cut.second
+        CompositionLocalProvider(LocalOthersAreNear provides hasOneAbove) { content?.invoke(this) }
     }
 }
+
+/** A second line that has no room in the row, and the sign that copies it, below the ones of the boxes. */
+@Composable
+private fun SecondInFull(line: NockerlToolSecondLine) {
+    val words = remember(line.text) { AnnotatedString(line.text).withLabels() }
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.space2)) {
+        SecondWords(words, line, Modifier.weight(1f))
+        CompositionLocalProvider(LocalOthersAreNear provides true) {
+            CopySign(
+                text = { line.copyText ?: line.url ?: line.text },
+                name = if (line.url == null) "Copy these words" else "Copy the address",
+                color = LocalNockerlColors.current.onCardMuted,
+                sign = 16.dp.grownWith(LETTERS),
+                size = 28.dp.grownWith(LETTERS),
+                // A box has an edge of 1, and 12 between that and its sign.
+                modifier = Modifier.padding(end = Space.space3 + 1.dp),
+            )
+        }
+    }
+}
+
+private val LETTERS = 12.sp
 
 private const val COMMAND = "Command"
 

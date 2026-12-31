@@ -19,6 +19,10 @@
         "slug": "components/project-page"
       },
       {
+        "label": "Page head",
+        "slug": "components/page-head"
+      },
+      {
         "label": "Sessions",
         "slug": "components/sessions"
       },
@@ -115,6 +119,10 @@
       {
         "label": "Widgets",
         "slug": "components/widgets"
+      },
+      {
+        "label": "A page with widgets",
+        "slug": "components/widget-grid"
       },
       {
         "label": "Avatar",
