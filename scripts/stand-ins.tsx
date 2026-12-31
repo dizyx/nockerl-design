@@ -120,6 +120,10 @@ declare module 'lucide-react';
 declare function createSession(): void;
 declare function reload(): void;
 
+// == faceted-background
+declare const words: string;
+declare function setWords(next: string): void;
+
 // == file-explorer
 declare function load(): void;
 

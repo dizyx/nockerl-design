@@ -79,16 +79,9 @@ internal fun MessageBox(
                 listOf(
                     // Behind what is in the box, so that a finger beside it does not reach the chat.
                     { if (isOpen) Spacer(Modifier.pointerInput(Unit) {}) },
-                    {
-                        if (state.shows(
-                                BoxContent.QUESTION,
-                            )
-                        ) {
-                            QuestionInBox(state, state.isOpenFor(BoxContent.QUESTION))
-                        }
-                    },
-                    { if (state.shows(BoxContent.NOTICE)) NoticeInBox(state, state.isOpenFor(BoxContent.NOTICE)) },
-                    { if (state.shows(BoxContent.JOBS)) JobRows(state, state.isOpenFor(BoxContent.JOBS)) },
+                    { if (state.shows(BoxContent.QUESTION)) QuestionInBox(state) },
+                    { if (state.shows(BoxContent.NOTICE)) NoticeInBox(state) },
+                    { if (state.shows(BoxContent.JOBS)) JobRows(state) },
                     { row(state.hasEdge) },
                     { if (state.hasEdge) Spacer(Modifier.edge(state)) },
                     { if (state.question.exists) QuestionTag(state) { tap(BoxContent.QUESTION) } },

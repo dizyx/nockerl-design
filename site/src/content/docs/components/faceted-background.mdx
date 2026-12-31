@@ -134,6 +134,8 @@ on the triangles.
 <Fragment slot="typescript">
 
 ```tsx
+import { NockerlButton } from '@dizyx/nockerl-react';
+
 <aside className="sidebar nk-on-card">
   <NockerlButton text="New project" variant="tertiary" />
 </aside>
@@ -159,6 +161,8 @@ The triangles have to know what stands on them. On the web, with `bare`, they sa
 the page belong into the same one. On Android the page is their `content`, and a page that only lies above them does not hear it.
 
 ```tsx
+import { NockerlFacetedBackground, NockerlTextField } from '@dizyx/nockerl-react';
+
 <div style={{ position: 'relative' }}>
   <NockerlFacetedBackground bare />
   <main style={{ position: 'relative' }}>
