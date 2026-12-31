@@ -2,9 +2,17 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.15.0
+
+Both small graphs of the web are on Android, too.
+
+### Android
+
+- **New: `NockerlBarList` and `NockerlPeakChart`,** the two small graphs of the web, for a few numbers in a small card. One is a bar below each name, and the other one a line with a peak for each value. More than ten values are the mountains of the logo on a cyan line, for the days of a month or the hours of a day. A finger that slides over them, a mouse or the arrow keys raise the line around one of them, and its name and its number stand above it. With `onOpen`, every row and every peak is a button. With a `height` below 48 a line has no words, so it fits into a row. One value can have its own words in place of its number, with `said`, and a bar can be yellow, for what is nearly full or empty.
+
 ## 2.14.0
 
-A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check.
+A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check. And the message box on Android is whole again with several lines of text.
 
 ### React
 
@@ -23,7 +31,9 @@ A page with many small cards has its first parts: rows, a table and a line with 
 
 ### Android
 
-- **New: `NockerlBarList` and `NockerlPeakChart`,** the two small graphs of the web, for a few numbers in a small card. One is a bar below each name, and the other one a line with a peak for each value. More than ten values are the mountains of the logo on a cyan line, for the days of a month or the hours of a day. A finger that slides over them, a mouse or the arrow keys raise the line around one of them, and its name and its number stand above it. With `onOpen`, every row and every peak is a button. With a `height` below 48 a line has no words, so it fits into a row.
+- **A `NockerlChatInput` with several lines of text keeps its ground and its edge.** With three lines or more they were gone as soon as only "Stop" or a notice stood on its line, and with five lines also beside a tag that has only a number. The words stood right on what was behind them then.
+- **All four corners of a closed `NockerlChatInput` are equally round,** also with a long tag on its line. With four lines of text or more, the upper right one was less round than the others.
+- **A `NockerlMenu` at something above the keyboard opens above it,** and goes down with it when the keyboard goes. In an app that makes room for the keyboard by itself (`adjustNothing`), it opened into the place where the keyboard was, and lay on its own button after that. A menu that would come to lie on its button, because that moves to the edge of the screen, changes over to the other side.
 
 ## 2.13.0
 

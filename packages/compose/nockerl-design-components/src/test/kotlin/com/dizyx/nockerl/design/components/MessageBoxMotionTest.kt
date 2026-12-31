@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.components
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
 
@@ -28,6 +29,42 @@ class MessageBoxMotionTest {
         for ((shape, web) in SHAPES) {
             val (ms, inset, down) = shape
             assertEquals("$shape", web, outline(opened(ms), SIZE, inset, down).asSvg())
+        }
+        for ((shape, web) in SEVERAL_LINES) {
+            val (ms, height, tag) = shape
+            assertEquals("$shape", web, outline(opened(ms), size(height, tag), inset = 0.75).asSvg())
+        }
+    }
+
+    @Test
+    fun `whatever stands on its line, a closed box has the same four corners`() {
+        val closed = EdgeHeights(isOpen = false)
+        // Only "Stop", a number, a few words, and as many as have room.
+        for (tag in listOf(22.0, 44.0, 130.0, 290.0)) {
+            for (height in 62..302 step 20) {
+                val pieces = outline(closed, size(height.toDouble(), tag), inset = 0.0)
+                val corners = pieces.filterIsInstance<OutlinePiece.Arc>().map { it.radius.short() }
+                assertEquals("$height, $tag", List(4) { "${height / 2}" }, corners)
+            }
+        }
+    }
+
+    @Test
+    fun `from the left to the right it never turns back, however many lines somebody has written`() {
+        for (tag in listOf(22.0, 44.0, 130.0, 290.0)) {
+            for (height in 62..302 step 20) {
+                val heights = EdgeHeights(isOpen = false)
+                repeat(1_200) { ms ->
+                    val pieces = outline(heights, size(height.toDouble(), tag), inset = 0.75)
+                    // The last ones go down, and back along the lower edge.
+                    val across = pieces.map { it.x }.drop(1).dropLast(2)
+                    val isThere = pieces.all { it.x.isFinite() && it.y.isFinite() }
+                    val isRight = isThere && across.zipWithNext().all { (one, next) -> next >= one - 0.02 }
+                    assertTrue("$height, $tag, after $ms: ${pieces.asSvg()}", isRight)
+                    // It opens, and closes again.
+                    heights.step(isOpen = ms < 600)
+                }
+            }
         }
     }
 
@@ -90,7 +127,14 @@ class MessageBoxMotionTest {
     }
 
     private companion object {
-        val SIZE = BoxSize(width = 387.0, height = 62.0, lift = 142.0, tagLeft = 34.0, tagWidth = 130.0, above = 31.0)
+        val SIZE = size(height = 62.0, tag = 130.0)
+
+        /** With a message row that is so high, and a tag that is so wide. */
+        fun size(
+            height: Double,
+            tag: Double,
+        ) = BoxSize(width = 387.0, height = height, lift = 142.0, tagLeft = 34.0, tagWidth = tag, round = 31.0)
+
         val MOMENTS = listOf(0, 50, 100, 160, 240, 350, 600)
 
         /** The tag, the left shoulder and the right one at each moment. */
@@ -133,6 +177,31 @@ class MessageBoxMotionTest {
                 0.044049734846917425,
                 0.0067704350046209495,
                 0.00008267273181971486,
+            )
+
+        /** After so many thousandths of a second, with a row that is so high and a tag that is so wide. */
+        val SEVERAL_LINES =
+            mapOf(
+                Triple(16, 102.0, 130.0) to
+                    "M51 101.25A50.25 50.25 0 0 1 0.75 51L0.75 46.24A49.66 49.66 0 0 1 46.15 -3.24L50.11 -3.59" +
+                    "A7 7 0 0 1 50.72 -3.61L163.86 -3.61A14 14 0 0 1 164.14 -3.61L337.55 -0.24" +
+                    "A49.66 49.66 0 0 1 386.25 49.42L386.25 51A50.25 50.25 0 0 1 336 101.25Z",
+                Triple(60, 142.0, 22.0) to
+                    "M71 141.25A70.25 70.25 0 0 1 0.75 71L0.75 7.62A31.07 31.07 0 0 1 9.98 -14.47L31.95 -36.2" +
+                    "A7 7 0 0 1 36.88 -38.23L55.77 -38.23A14 14 0 0 1 57.27 -38.15L358.51 -5.69" +
+                    "A31.07 31.07 0 0 1 386.25 25.2L386.25 71A70.25 70.25 0 0 1 316 141.25Z",
+                // The tag ends where the right corner is round already.
+                Triple(0, 142.0, 300.0) to
+                    "M71 141.25A70.25 70.25 0 0 1 0.75 71L0.75 71A70.25 70.25 0 0 1 71 0.75L71 0.75L316 0.75" +
+                    "A70.25 70.25 0 0 1 386.25 71L386.25 71A70.25 70.25 0 0 1 316 141.25Z",
+                Triple(16, 142.0, 300.0) to
+                    "M71 141.25A70.25 70.25 0 0 1 0.75 71L0.75 65.6A69.08 69.08 0 0 1 65.55 -3.35L69.61 -3.6" +
+                    "A7 7 0 0 1 70.04 -3.61L333.53 -3.61A11.44 11.44 0 0 1 334.47 -3.57L334.47 -3.57" +
+                    "A56.43 56.43 0 0 1 386.25 52.67L386.25 71A70.25 70.25 0 0 1 316 141.25Z",
+                Triple(250, 142.0, 300.0) to
+                    "M71 141.25A70.25 70.25 0 0 1 0.75 71L0.75 -98.59A30.25 30.25 0 0 1 14.51 -123.95L32.26 -135.49" +
+                    "A7 7 0 0 1 36.08 -136.63L344.32 -136.63A14 14 0 0 1 354.63 -132.1L378.28 -106.35" +
+                    "A30.25 30.25 0 0 1 386.25 -85.89L386.25 71A70.25 70.25 0 0 1 316 141.25Z",
             )
 
         /** After so many thousandths of a second, moved inwards and down by so much. */
