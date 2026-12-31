@@ -1,6 +1,6 @@
 ---
 title: A page with widgets
-description: "A whole page of small cards, in four shapes, as many beside each other as have room. Each one can be moved with a finger, the mouse or the keyboard, and a filter shows only a part of them. Only on the web."
+description: "A whole page of small cards, in four shapes, as many beside each other as have room. A tap makes one larger, a finger, the mouse or the keyboard moves it, and a filter shows only a part of them. Only on the web."
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -9,8 +9,8 @@ import WidgetGridDemo from '../../../components/demos/WidgetGridDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-An overview that somebody arranges for himself: `NockerlWidgetGrid` puts [widgets](/components/widgets/) beside and below each other, and takes them to another place.
-The app says what stands in each one.
+An overview that somebody arranges for himself: `NockerlWidgetGrid` puts [widgets](/components/widgets/) beside and below each other, makes them larger, and takes them to
+another place. The app says what stands in each one.
 
 <Example caption="Live · web">
   <WidgetGridDemo client:visible />
@@ -32,6 +32,22 @@ The app says what stands in each one.
 | `large` | 2 | 2 | As a tall one |
 
 A shape can change while the card is there. The card keeps its upper corner when it still fits there, and the others make room for it.
+
+## A card that grows
+
+One that has more to say grows on the page itself, and nothing opens in front of the others. `grows` says how large it gets: `tall`, `wide` or `large`.
+
+- **A tap anywhere on it makes it larger.** A tap on its title makes it small again, or on the sign at its upper corner. It stays as somebody leaves it, and more than one can be
+  large at once.
+- **It stays in its row.** At the right edge it grows to the left, and whoever is in its way goes behind it. The page scrolls along until all of it is in view.
+- **What is there both times is the same thing.** The same word glides to its new place, and a graph gets more room. Only what is new fades in.
+- **It says all of its `largeBody`,** at the [card](/components/widgets/). That can come later: the card grows at once, and keeps what it has until then.
+- **Its lists scroll,** and fade at the lower edge as long as there is more. So a large one can be held only at its head.
+- **With the keyboard,** Enter on the title makes a card larger, and Escape makes it small again. The focus stays on the title. Tab goes on into a list that scrolls, and the
+  arrows scroll it.
+
+Without `grows`, a card has nothing more to say, and a tap does what the app wants. With `large` and `onLarge` the app keeps who is large, so the page looks the same the next
+time. Without them, the grid keeps that until the page loads again.
 
 ## Moving a card
 
@@ -86,6 +102,33 @@ export function Overview({ saved }: { saved: NockerlWidgetGridItem[] }) {
       onAdd={openCatalog}
     >
       {(id) => <NockerlWidget {...dataOf(id)} />}
+    </NockerlWidgetGrid>
+  );
+}
+```
+
+Cards that grow. What stands in a large one is asked for only when somebody wants to see it.
+
+```tsx
+import { useState } from 'react';
+import { NockerlWidget, NockerlWidgetGrid } from '@dizyx/nockerl-react';
+
+export function Services({ saved }: { saved: string[] }) {
+  const [large, setLarge] = useState(saved);
+  return (
+    <NockerlWidgetGrid
+      widgets={[
+        { id: 'errors', name: 'Errors', shape: 'square', grows: 'large' },
+        { id: 'keys', name: 'Keys', shape: 'square', grows: 'tall' },
+        { id: 'newest', name: 'The newest error', shape: 'square' },
+      ]}
+      large={large}
+      onLarge={(ids) => {
+        setLarge(ids);
+        void saveLarge(ids);
+      }}
+    >
+      {(id, isLarge) => <NockerlWidget {...dataOf(id)} largeBody={isLarge ? moreOf(id) : undefined} />}
     </NockerlWidgetGrid>
   );
 }

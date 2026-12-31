@@ -1,7 +1,6 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.layout.IntrinsicMeasurable
@@ -85,7 +84,7 @@ internal fun rememberCodeSize(
     firstNumber: Int?,
     maxLines: Int,
 ): CodeSize {
-    val type = MaterialTheme.typography.bodySmall
+    val type = head.letters
     val line = head.line
     val letters = rememberCodeLetters(remember(type, line) { type.copy(lineHeight = line).nockerlMono() })
     val measurer = rememberTextMeasurer(cacheSize = 1)

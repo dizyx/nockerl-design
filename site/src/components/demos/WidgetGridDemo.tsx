@@ -1,6 +1,6 @@
 /**
- * WidgetGridDemo: a page with widgets, in all four shapes. Each one can be pulled to another place, or taken away and brought back. The plus brings one more as long as
- * there is one, and the row above shows only a part of them.
+ * WidgetGridDemo: a page with widgets, in all four shapes. A tap makes one larger. Each one can be pulled to another place, or taken away and brought back. The plus
+ * brings one more as long as there is one, and the row above shows only a part of them.
  */
 import { useState } from 'react';
 import { NockerlSegmentedControl, NockerlToastHost, NockerlWidget, NockerlWidgetGrid, nockerlToast, type NockerlWidgetShape } from '@dizyx/nockerl-react';
@@ -43,18 +43,18 @@ export default function WidgetGridDemo() {
       <style>{STYLES}</style>
       <NockerlSegmentedControl size="sm" label="Which ones" segments={PARTS} value={part} onChange={setPart} />
       <NockerlWidgetGrid
-        widgets={order.map((id) => ({ id, name: oneOf(id).title, shape: SHAPES[id] ?? 'square' }))}
+        widgets={order.map((id) => ({ id, name: oneOf(id).title, shape: SHAPES[id] ?? 'square', grows: oneOf(id).grows }))}
         shown={SHOWN[part]}
         onOrder={setOrder}
         onRemove={takeAway}
         onAdd={next && (() => setOrder([...order, next.id]))}
       >
         {(id) => {
-          const { title, value, says, about, state, body } = oneOf(id);
-          return <NockerlWidget title={title} value={value} says={says} about={about} state={state} body={body} sign={(word) => SIGNS[word]} />;
+          const { title, value, says, about, state, body, largeBody } = oneOf(id);
+          return <NockerlWidget title={title} value={value} says={says} about={about} state={state} body={body} largeBody={largeBody} sign={(word) => SIGNS[word]} />;
         }}
       </NockerlWidgetGrid>
-      <p className="nk-wgg__says">Whoever pulls a card moves it. Whoever holds it with a finger and lets go gets its menu, and so does the right button.</p>
+      <p className="nk-wgg__says">A click makes a card larger, and one on its title makes it small again. Whoever pulls a card moves it. Whoever holds it with a finger and lets go gets its menu, and so does the right button.</p>
       <NockerlToastHost />
     </div>
   );

@@ -144,13 +144,13 @@ fun NockerlCopyButton(
  * there is no check, and a screen reader says "Not copied".
  */
 @Composable
-private fun CopyTextButton(
+internal fun CopyTextButton(
     text: () -> String,
     name: String,
     color: Color,
     size: Dp,
     iconSize: Dp,
-    keepsTouches: Boolean,
+    keepsTouches: Boolean = true,
 ) {
     val copying = rememberCopying()
     CopyButton(

@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Radius
@@ -42,7 +43,10 @@ internal fun GrayLines(
 internal fun GrayDot() = Gray(Modifier.size(20.dp), CircleShape)
 
 @Composable
-internal fun GrayLine(modifier: Modifier = Modifier) = Gray(modifier.height(12.dp), RoundedCornerShape(Radius.track))
+internal fun GrayLine(
+    modifier: Modifier = Modifier,
+    high: Dp = 12.dp,
+) = Gray(modifier.height(high), RoundedCornerShape(Radius.track))
 
 /** One of them, a little sunken. It gets paler and stronger again, and stands still for somebody who wants less motion. */
 @Composable

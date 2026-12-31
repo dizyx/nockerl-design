@@ -2,12 +2,14 @@
  * widgetBody.ts: reads what a server has sent for a widget. Nothing in it is certain: a list can be missing, a number can be a text, a word can be unknown. Whatever is
  * wrong is left out, the rest stays, and no page falls over it. Android reads the same way, and both have the same tests.
  */
-import type { NockerlWidgetBody, NockerlWidgetState } from './widget.js';
+import type { NockerlWidgetBody, NockerlWidgetLargeBody, NockerlWidgetState } from './widget.js';
 
 /** So many things of a list are read. No card has room for more, and a server can send any number. */
 const MOST = 400;
 /** So many columns has a table at most. */
 const WIDE = 8;
+/** So many bodies stand below each other at most. */
+const BELOW = 4;
 /** So long is a text at most. */
 const LONG = 2000;
 /** Stands between the `id` of a thing and what makes it different from another one with the same `id`. */
@@ -95,6 +97,7 @@ export function readBody(body: unknown): NockerlWidgetBody | undefined {
       const columns = listOf(body['columns']).slice(0, WIDE).flatMap((one) => (isLetter(one) ? [{ sign: word(one, 'sign'), label: word(one, 'label') }] : []));
       const { first, more } = firstOf(body, listOf(body['rows']), (one) => ({
         name: word(one, 'name'),
+        says: textOf(one['says']),
         values: listOf(one['values']).slice(0, WIDE).map((value) => {
           const [its, state] = isLetter(value) ? [value, stateOf(value['state'])] : [];
           return state ? { text: textOf(its!['text']), state } : (textOf(its ? its['text'] : value) ?? '');
@@ -117,3 +120,10 @@ export function readBody(body: unknown): NockerlWidgetBody | undefined {
       return undefined;
   }
 }
+
+/** Reads what stands below each other in a large card. A server can send one of them without a list, and one that is not known is left out. */
+export const readBodies = (bodies: unknown): NockerlWidgetLargeBody[] =>
+  (Array.isArray(bodies) ? bodies.slice(0, BELOW) : [bodies]).flatMap((one) => {
+    const body = readBody(one);
+    return body ? [{ ...body, title: textOf((one as Letter)['title']) }] : [];
+  });

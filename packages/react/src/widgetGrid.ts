@@ -12,6 +12,21 @@ export interface NockerlWidgetGridItem {
   /** What it is called, for a screen reader and for the menu. */
   name: string;
   shape: NockerlWidgetShape;
+  /** What it becomes with a tap: as high as two squares, as wide as two, or both. Without it, the widget has no more to say than what stands in it already. */
+  grows?: 'tall' | 'wide' | 'large' | undefined;
+}
+
+/** How much of the page one takes. */
+export interface GridTakes {
+  shape: NockerlWidgetShape;
+  /** Somebody has made it larger, and this is its shape otherwise. So it stays in the row in which it stands then. */
+  small?: NockerlWidgetShape | undefined;
+}
+
+/** The shape that has room for both. */
+export function largerOf(...both: readonly NockerlWidgetShape[]): NockerlWidgetShape {
+  const [isWide, isTall] = (['wide', 'tall'] as const).map((side) => both.includes(side) || both.includes('large'));
+  return isWide && isTall ? 'large' : isWide ? 'wide' : isTall ? 'tall' : 'square';
 }
 
 /** A grid that is narrower than this is on a phone. There, always two stand beside each other, and a little closer. */
@@ -57,61 +72,71 @@ export const spanOf = (shape: NockerlWidgetShape, many: number): GridPlace => ({
   down: shape === 'tall' || shape === 'large' ? 2 : 1,
 });
 
-/** A page that fills up. Its fields have numbers, along the rows. */
-function filling(many: number) {
-  const taken = new Set<number>();
-  /** The first one that is free. */
-  let first = 0;
-  const fields = ({ across, down }: GridPlace, span: GridPlace): number[] =>
-    Array.from({ length: span.across * span.down }, (_, i) => (down + Math.floor(i / span.across)) * many + across + (i % span.across));
-  /** The first place that has room for it. */
-  const roomFor = (shape: NockerlWidgetShape): GridPlace => {
-    const span = spanOf(shape, many);
-    for (let one = first; ; one++) {
-      const place = { across: one % many, down: Math.floor(one / many) };
-      if (place.across + span.across <= many && fields(place, span).every((field) => !taken.has(field))) return place;
-    }
-  };
-  const put = (shape: NockerlWidgetShape): GridPlace => {
-    const place = roomFor(shape);
-    for (const field of fields(place, spanOf(shape, many))) taken.add(field);
-    while (taken.has(first)) first++;
-    return place;
-  };
-  return { roomFor, put };
-}
-
 /**
  * Where they stand, in this order. Each one goes to the first place that has room for it, from the beginning of a row to its end, and then to the next row. So
  * a small one goes up into what a wide one before it has left free, and there is a hole only when nobody behind it fits in there.
+ *
+ * **One that somebody has made larger keeps its row.** It grows from the place where it stands when it is small, and at the end of a row toward its beginning. Whoever
+ * is in its way goes behind it. It stands farther down only when that is not possible: when another large one is there, or one that begins higher up.
  */
-export function placesIn(shapes: readonly NockerlWidgetShape[], many: number): GridPlace[] {
-  const { put } = filling(many);
-  return shapes.map((shape) => put(shape));
+export function placesIn(those: readonly GridTakes[], many: number): GridPlace[] {
+  const places: GridPlace[] = [];
+  const spans = those.map(({ shape }) => spanOf(shape, many));
+  /** Who has a field. The fields have numbers, along the rows, and all before `first` are taken. */
+  const whose = new Map<number, number>();
+  let first = 0;
+  const fieldsOf = ({ across, down }: GridPlace, span: GridPlace): number[] =>
+    Array.from({ length: span.across * span.down }, (_, i) => (down + Math.floor(i / span.across)) * many + across + (i % span.across));
+  const freeFor = (span: GridPlace): GridPlace => {
+    for (let one = first; ; one++) {
+      const place = { across: one % many, down: Math.floor(one / many) };
+      if (place.across + span.across <= many && fieldsOf(place, span).every((field) => !whose.has(field))) return place;
+    }
+  };
+  /** Who would have to go for a large one: nobody knows that where it can't stand. */
+  const inTheWay = (place: GridPlace, span: GridPlace): number[] | undefined => {
+    if (place.across < 0 || place.across + span.across > many) return undefined;
+    const others = [...new Set(fieldsOf(place, span).flatMap((field) => whose.get(field) ?? []))];
+    return others.every((one) => !those[one]!.small && places[one]!.down >= place.down) ? others : undefined;
+  };
+
+  const waiting = [...those.keys()];
+  for (let i = waiting.shift(); i !== undefined; i = waiting.shift()) {
+    const [{ small }, span] = [those[i]!, spans[i]!];
+    let place = freeFor(small ? spanOf(small, many) : span);
+    if (small) {
+      const from = place;
+      let away = inTheWay(place, span);
+      for (let step = 1; !away; step++) {
+        place = { across: from.across - (step % 2), down: from.down + Math.floor(step / 2) };
+        away = inTheWay(place, span);
+      }
+      for (const one of away) for (const field of fieldsOf(places[one]!, spans[one]!)) whose.delete(field);
+      waiting.unshift(...away.sort((one, other) => one - other));
+      first = 0;
+    }
+    places[i] = place;
+    for (const field of fieldsOf(place, span)) whose.set(field, i);
+    while (whose.has(first)) first++;
+  }
+  return places;
 }
 
 /** How many rows they need. */
-export const rowsFor = (shapes: readonly NockerlWidgetShape[], many: number): number => Math.max(0, ...placesIn(shapes, many).map(({ down }, i) => down + spanOf(shapes[i]!, many).down));
+export const rowsFor = (those: readonly GridTakes[], many: number): number => Math.max(0, ...placesIn(those, many).map(({ down }, i) => down + spanOf(those[i]!.shape, many).down));
 
 /** Below 0 when somebody who reads the page comes to `one` first. */
 const reads = (one: GridPlace, other: GridPlace): number => one.down - other.down || one.across - other.across;
 
 /** Their numbers in the list, in the order that one sees. It is another order than the one of the list when a small one has gone up. */
-export function seenOrder(shapes: readonly NockerlWidgetShape[], many: number): number[] {
-  const places = placesIn(shapes, many);
-  return shapes.map((_, i) => i).sort((one, other) => reads(places[one]!, places[other]!));
+export function seenOrder(those: readonly GridTakes[], many: number): number[] {
+  const places = placesIn(those, many);
+  return those.map((_, i) => i).sort((one, other) => reads(places[one]!, places[other]!));
 }
 
-/** Where one more of this shape would stand: in front of the first one, in front of the second one, and so on, and behind the last one. */
-export function placesAmong(others: readonly NockerlWidgetShape[], shape: NockerlWidgetShape, many: number): GridPlace[] {
-  const { roomFor, put } = filling(many);
-  const places = others.map((other) => {
-    const place = roomFor(shape);
-    put(other);
-    return place;
-  });
-  return [...places, roomFor(shape)];
-}
+/** Where one more of them would stand: in front of the first one, in front of the second one, and so on, and behind the last one. */
+export const placesAmong = (others: readonly GridTakes[], its: GridTakes, many: number): GridPlace[] =>
+  [...others, its].map((_, at) => placesIn([...others.slice(0, at), its, ...others.slice(at)], many)[at]!);
 
 /** The first of them after `before` has sorted them. It is often at the same place in several orders, and then the others move least in the one that is closest to `now`. */
 const firstOf = (those: readonly number[], now: number, before: (one: number, other: number) => number): number | undefined =>

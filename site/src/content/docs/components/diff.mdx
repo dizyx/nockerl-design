@@ -17,7 +17,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **The words that changed are marked,** and not only their lines. An old line finds the new one that took its place, also when
   others came before it.
 - **Unchanged lines fold up.** Three stay beside each change, and a click or a tap brings back the others.
-- **One sign copies, and that is the new text.** On the web, whoever holds the name of the file copies its path, and
+- **One sign copies, and that is the new text.** Whoever holds the name of the file copies its path, and
   [a tap on it](#the-file-itself) can open the file.
 - **Every changed line has a sign,** so nobody needs the colors. A screen reader says which lines are new and which are old.
 - **Below a width of 640 there is one column,** whatever `view` says. That depends on the width of the diff and not of the
@@ -228,13 +228,24 @@ export function Change() {
 
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlDiff
+import com.dizyx.nockerl.design.components.NockerlFile
+import com.dizyx.nockerl.design.components.NockerlFileContent
+import com.dizyx.nockerl.design.components.NockerlFileName
+import com.dizyx.nockerl.design.components.NockerlFileViewer
+import com.dizyx.nockerl.design.components.NockerlPlace
 
-NockerlDiff(
-    before = before,
-    after = after,
-    path = path,
-    onOpen = { openFile(path) },
-)
+val file = NockerlFile(NockerlFileName("src/net/backoff.ts"), NockerlFileContent.Text(after))
+
+@Composable
+fun Change() {
+    var from by remember { mutableStateOf<NockerlPlace?>(null) }
+    NockerlDiff(before, after, path = file.name.path, onOpen = { from = it })
+    NockerlFileViewer(
+        file = if (from != null) file else null,
+        onDismiss = { from = null },
+        from = from,
+    )
+}
 ```
 
 </Fragment>

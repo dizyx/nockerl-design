@@ -73,11 +73,62 @@ export function Reply({ text }: { text: string }) {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlFile
+import com.dizyx.nockerl.design.components.NockerlFileName
+import com.dizyx.nockerl.design.components.NockerlFileViewer
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
+import com.dizyx.nockerl.design.components.NockerlPlace
+import com.dizyx.nockerl.design.components.NockerlProseText
+import com.dizyx.nockerl.design.components.appendNockerlFileLink
+import com.dizyx.nockerl.design.components.nockerlFileName
+
+@Composable
+fun Reply(words: List<Word>) {
+    var open by remember { mutableStateOf<NockerlFileName?>(null) }
+    var from by remember { mutableStateOf<NockerlPlace?>(null) }
+
+    // Once for each text, and not anew with every change.
+    val text = remember(words) {
+        buildAnnotatedString {
+            for (word in words) {
+                val name = if (word.isCode) nockerlFileName(word.text) else null
+                // Only the app knows which files there are.
+                if (name != null && isInTheProject(name.path)) {
+                    appendNockerlFileLink(name) { place ->
+                        open = name
+                        from = place
+                    }
+                } else {
+                    append(word.text)
+                }
+            }
+        }
+    }
+
+    NockerlMessage(from = NockerlMessageFrom.AGENT) { NockerlProseText(text) }
+    NockerlFileViewer(
+        // Nothing as long as it loads.
+        file = open?.let { NockerlFile(it, contentOf(it.path)) },
+        onDismiss = { open = null },
+        from = from,
+    )
+}
+```
+
+</Fragment>
 </DocTabs>
 
 - **`from` is what the window grows out of:** the name, or any other element, such as a [row in a list](/components/list-item/) or a file in a
   [tree](/components/tree/). It has to stay on the page. When a parser gets its `components` anew with every change, React makes every name
   anew, too, and the window comes out of the middle.
+- **On Android it is a `NockerlPlace`.** A name in a text has one by itself, and everything else gets one with
+  `Modifier.nockerlPlace(rememberNockerlPlace())`.
+- **A name on Android stands in quotes that nobody sees.** They make room for the sign, and whoever copies the text gets them, too. A path in quotes
+  still works in a terminal.
 - **One window is enough for a whole page.** A name in the file opens the next file in the same window, and at the end it goes back into the first
   name.
 - **The way back of the browser belongs to the app.** When it writes the open file into the address, "back" closes it.
@@ -100,15 +151,18 @@ an address.
 
 ## What it shows
 
-| `content` | What somebody sees |
-| --- | --- |
-| nothing yet | Gray lines, in the shape of what comes |
-| `{ kind: 'text', text }` | [Code](/components/code-block/#a-whole-file). The lines that it is about stand out, and the first one stands at a third of the height |
-| `{ kind: 'text', text, page }` | "Preview" and "Code". The `page` is what a parser has made out of the text, for a [page to read](/components/prose/#three-densities) |
-| `{ kind: 'picture', src, width, height, bytes }` | The picture, and how large it is |
-| `{ kind: 'large', bytes, most }` | "Too large to show", with both numbers |
-| `{ kind: 'other', what }` | "Nothing to read", and "This file is a font." for `what="a font"` |
-| `{ kind: 'failed', why, onRetry }` | "It can't be opened", the reason, and "Try again" |
+| `content` | In Kotlin | What somebody sees |
+| --- | --- | --- |
+| nothing yet | `null` | Gray lines, in the shape of what comes |
+| `{ kind: 'text', text }` | `Text(text)` | [Code](/components/code-block/#a-whole-file). The lines that it is about stand out, and the first one stands at a third of the height |
+| `{ kind: 'text', text, page }` | | "Preview" and "Code". The `page` is what a parser has made out of the text, for a [page to read](/components/prose/#three-densities) |
+| `{ kind: 'picture', src, width, height, bytes }` | `Picture(width, height, bytes) { }` | The picture, and how large it is |
+| `{ kind: 'large', bytes, most }` | `Large(bytes, most)` | "Too large to show", with both numbers |
+| `{ kind: 'other', what }` | `Other(what)` | "Nothing to read", and "This file is a font." for "a font" |
+| `{ kind: 'failed', why, onRetry }` | `Failed(why, onRetry)` | "It can't be opened", the reason, and "Try again" |
+
+The Kotlin ones are parts of `NockerlFileContent`. A `Picture` draws itself, as an `Image` with `ContentScale.Fit`, and says with `isLoading` that it
+is still on its way.
 
 - **A long file costs little.** Only what is near the screen is drawn, and the window moves as easily with 30,000 lines as with 20.
 - **When the text changes meanwhile,** nobody loses the place where he reads.
@@ -125,8 +179,12 @@ What counts is the room that there is, and not the device.
 | Its head | The sign, a large name, and the folder beside it | An arrow back, the name, and the folder below it |
 | A page to read | 720 wide, in the middle | 20 are free at both sides |
 | Closing it | The cross, a click beside it, <kbd>Esc</kbd> | The arrow, <kbd>Esc</kbd>, or a finger that pulls it down at its head |
+| Closing it on Android | The same, and the way back of the system | The same, and the way back of the system |
 
-## Props
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 <PropsTable nameLabel="Prop" component="NockerlFileViewer" of="NockerlFileViewer" />
 
@@ -138,15 +196,64 @@ The name in a text takes the same three, and one more:
 
 <PropsTable nameLabel="Prop" component="NockerlFileLink" of="NockerlFileLink" />
 
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlFileViewer"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'file', type: 'NockerlFile?', required: true, description: 'The file that is open, or <code>null</code> while the window is closed. As long as it has no <code>content</code>, it still loads.' },
+    { name: 'onDismiss', type: '() -> Unit', required: true, description: 'Called when somebody closes it: with the cross or the arrow, with the way back of the system, with Escape, with a tap beside it, or by pulling it down.' },
+    { name: 'from', type: 'NockerlPlace?', default: 'null', description: 'What the window grows out of and goes back into. Without it, the window comes and goes where it stands.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlFile"
+  nameLabel="Field"
+  rows={[
+    { name: 'name', type: 'NockerlFileName', required: true, description: 'Its path, and the lines that somebody means in it. Code begins there, and they are marked.' },
+    { name: 'content', type: 'NockerlFileContent?', default: 'null', description: 'What is in it, as in the table above. Without it, the file still loads.' },
+  ]}
+/>
+
+What `nockerlFileName` finds out about a word:
+
+<PropsTable
+  of="NockerlFileName"
+  nameLabel="Field"
+  rows={[
+    { name: 'path', type: 'String', required: true, description: 'From the folder of the project on, like <code>src/main/kotlin/Peak.kt</code>.' },
+    { name: 'line', type: 'Int?', default: 'null', description: 'The line it is about, or the first of several.' },
+    { name: 'lastLine', type: 'Int?', default: 'null', description: 'The last of them.' },
+  ]}
+/>
+
+It writes the name into a text, for a `NockerlProseText`:
+
+<PropsTable
+  of="appendNockerlFileLink"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'file', type: 'NockerlFileName', required: true, description: 'Its path, and the lines behind it.' },
+    { name: 'onOpen', type: '(from: NockerlPlace) -> Unit', required: true, description: 'Called with a tap, or with the Enter key. <code>from</code> is the place of the name, so that the window can grow out of it.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>
+
 ## With the keyboard, and for a screen reader
 
-- **The name is a button,** called "research/wide-screens.md, open the file". <kbd>Enter</kbd> and <kbd>Space</kbd> open it.
+- **The name is a button,** called "research/wide-screens.md, open the file". <kbd>Enter</kbd> and <kbd>Space</kbd> open it. On
+  Android it is a link among the words, and <kbd>Enter</kbd> opens it.
 - **The window is a dialog** with the name of the file. The focus is on what scrolls in it, so the arrow keys, <kbd>Space</kbd> and
   <kbd>Page Down</kbd> work at once. <kbd>Tab</kbd> goes around in it.
 - **At the end, the focus is back** on the name.
 - **While a file loads,** a screen reader hears "Loading pump.md" once, and nothing about the gray lines.
 - **With less motion,** the window is there and gone at once.
 
-<DocCallout tone="note" title="Only on the web so far">
-Kotlin gets the same window, with the same names. Swift does not need it, because Nockerl Voice shows no files.
+<DocCallout tone="note" title="A page to read is only on the web so far">
+On Android, a Markdown file opens as code. Swift does not need the window, because Nockerl Voice shows no files.
 </DocCallout>

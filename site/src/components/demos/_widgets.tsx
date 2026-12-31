@@ -1,6 +1,6 @@
 /** _widgets.tsx: made-up widgets, as a server would send them. More than one demo shows them. */
 import type { ReactNode } from 'react';
-import { NockerlIcon, NockerlProductMark, type NockerlWidgetBody, type NockerlWidgetState } from '@dizyx/nockerl-react';
+import { NockerlIcon, NockerlProductMark, type NockerlWidgetBody, type NockerlWidgetGridItem, type NockerlWidgetLargeBody, type NockerlWidgetState } from '@dizyx/nockerl-react';
 
 /** What the app makes out of the words of the server. */
 export const SIGNS: Record<string, ReactNode> = {
@@ -31,6 +31,11 @@ const MARKS = [
   { id: 'noon', at: 0.58, label: '1:55 PM, mail' },
   { id: 'evening', at: 0.83, label: '7:02 PM, garden' },
 ];
+const WRONG: Rows = [
+  { id: 'evening', sign: 'project:garden', name: 'The pump did not answer', says: 'Next try in 5 minutes', end: '7:02 PM' },
+  { id: 'noon', sign: 'project:mail', name: 'A letter came back', says: 'Its address is not known any more', end: '1:55 PM' },
+  { id: 'night', sign: 'project:books', name: 'A page took longer than 30 seconds', says: 'The search for a book', end: '5:17 AM' },
+];
 const LOG = [
   { id: 'new', of: 'garden', at: '7:02 PM', text: 'The pump did not answer. Next try in 5 minutes.', state: 'failed' as const },
   { id: 'order', of: 'bookshop', at: '6:58 PM', text: 'Three books went out, and the letter with them.' },
@@ -58,11 +63,15 @@ export interface Sent {
   state?: NockerlWidgetState;
   isTall?: boolean;
   body: NockerlWidgetBody;
+  /** How large it gets with a tap, and what it says then. */
+  grows?: NockerlWidgetGridItem['grows'];
+  largeBody?: NockerlWidgetLargeBody[];
 }
 /** All of them at one of two moments, 0 or 1. */
 export function widgetsAt(moment: number): Sent[] {
   const isLater = moment === 1;
   const errors = MARKS.slice(0, 2 + moment);
+  const visitors = VISITORS.slice(moment, moment + 30).map((value, i) => ({ id: `${i}`, label: i === 29 ? 'Today' : `Dec ${1 + i + moment}`, value }));
   return [
     {
       id: 'services',
@@ -77,8 +86,16 @@ export function widgetsAt(moment: number): Sent[] {
       },
     },
     // Of all changes, the server has sent only the first ten.
-    { id: 'changes', title: 'Open changes', value: isLater ? '24' : '6', isTall: true, body: { kind: 'rows', lines: 2, rows: isLater ? CHANGES : CHANGES.slice(0, 6), more: isLater ? 14 : 0 } },
-    { id: 'errors', title: 'Errors', value: `${errors.length}`, says: 'today', state: 'failed', body: { kind: 'marks', marks: errors, from: '12 AM', to: 'Now' } },
+    {
+      ...{ id: 'changes', title: 'Open changes', value: isLater ? '24' : '6', isTall: true, body: { kind: 'rows', lines: 2, rows: isLater ? CHANGES : CHANGES.slice(0, 6), more: isLater ? 14 : 0 } },
+      grows: 'large',
+      largeBody: [{ kind: 'rows', rows: CHANGES.map((one, i) => ({ ...one, says: ['Design', 'Bookshop', 'Bookshop', 'Garden', 'Voice', 'Garden', 'Bookshop', 'Design', 'Garden', 'Bookshop'][i]!, end: `${4 + i * 7} min` })), more: isLater ? 14 : 0 }],
+    },
+    {
+      ...{ id: 'errors', title: 'Errors', value: `${errors.length}`, says: 'today', state: 'failed', body: { kind: 'marks', marks: errors, from: '12 AM', to: 'Now' } },
+      grows: 'large',
+      largeBody: [{ kind: 'marks', marks: errors, from: '12 AM', to: 'Now' }, { kind: 'rows', rows: WRONG.slice(1 - moment) }],
+    },
     {
       id: 'projects',
       title: 'Projects',
@@ -98,6 +115,27 @@ export function widgetsAt(moment: number): Sent[] {
           { id: 'garden', name: 'garden', values: ['8 %', '1 GB'] },
         ],
       },
+      grows: 'large',
+      largeBody: [
+        {
+          kind: 'table',
+          columns: [{ sign: 'cpu', label: 'Load' }, { sign: 'arrow-left-right', label: 'Traffic' }],
+          rows: [
+            { id: 'books', name: 'books', says: 'Runs since 5 hours', values: [isLater ? '44 %' : '41 %', '18 GB'] },
+            { id: 'mail', name: 'mail', says: 'Runs since 12 days', values: [isLater ? { text: '97 %', state: 'waits' } : '62 %', '7 GB'] },
+            { id: 'garden', name: 'garden', says: 'Runs since 41 days', values: ['8 %', '1 GB'] },
+          ],
+        },
+        {
+          kind: 'table',
+          title: 'Backups',
+          rows: [
+            { id: 'books', name: 'books', values: ['5:12 AM', '2.7 GB'] },
+            { id: 'mail', name: 'mail', values: ['5:14 AM', '17 GB'] },
+            { id: 'garden', name: 'garden', values: ['5:15 AM', '40 MB'] },
+          ],
+        },
+      ],
     },
     { id: 'log', title: 'Log', isTall: true, body: { kind: 'log', lines: isLater ? LOG : LOG.slice(1), more: isLater ? 212 : 0 } },
     {
@@ -105,7 +143,12 @@ export function widgetsAt(moment: number): Sent[] {
       title: 'Visitors',
       value: isLater ? '1,240' : '1,183',
       says: 'in 30 days',
-      body: { kind: 'peaks', peaks: VISITORS.slice(moment, moment + 30).map((value, i) => ({ id: `${i}`, label: i === 29 ? 'Today' : `Dec ${1 + i + moment}`, value })) },
+      body: { kind: 'peaks', peaks: visitors },
+      grows: 'large',
+      largeBody: [
+        { kind: 'peaks', peaks: visitors },
+        { kind: 'bars', title: 'What they read', bars: [['The new books', 512], ['The garden in winter', 388], ['Questions', 190], ['Everything else', 150]].map(([label, value]) => ({ id: `${label}`, label: `${label}`, value: Number(value) })) },
+      ],
     },
     {
       id: 'left',
@@ -119,6 +162,8 @@ export function widgetsAt(moment: number): Sent[] {
           { id: 'mail', label: 'Mail', value: isLater ? 4 : 7, said: isLater ? '4 %' : '7 %', tone: 'waits' },
         ],
       },
+      grows: 'tall',
+      largeBody: [{ kind: 'bars', max: 100, bars: [['Disk', 61], ['Photos', 88], ['Mail', 7], ['Books', 42], ['Music', 73], ['Letters', 94], ['Films', 29]].map(([label, value]) => ({ id: `${label}`, label: `${label}`, value: Number(value), said: `${value} %`, tone: Number(value) < 10 ? 'waits' : undefined })) }],
     },
     { id: 'newest', title: 'The newest error', body: { kind: 'words', text: isLater ? 'The pump did not answer' : 'The letter to a reader came back', by: isLater ? 'Garden, 7:02 PM' : 'Mail, 5:30 PM', state: 'failed' } },
   ];

@@ -117,6 +117,8 @@ internal class CodeView(
  *
  * @param side free at the left and at the right.
  * @param end free at the right instead, when something else is there.
+ * @param scroll how far it is scrolled sideways.
+ * @param hasKeys whether the keyboard can stop here and scroll it sideways. Not when something around it does both.
  */
 @Composable
 internal fun CodeArea(
@@ -128,9 +130,10 @@ internal fun CodeArea(
     side: Dp,
     end: Dp = side,
     modifier: Modifier = Modifier,
+    scroll: ScrollState = rememberScrollState(),
+    hasKeys: Boolean = true,
 ) {
     val colors = LocalNockerlColors.current
-    val scroll = rememberScrollState()
     val letters = view.letters
     val hasNumbers = view.numbers > 0.dp
     val near = rememberPartsNear(view.count, letters.height)
@@ -150,7 +153,7 @@ internal fun CodeArea(
                             drawRect(colors.accentPrimary.copy(alpha = MARK), Offset(0f, from), Size(size.width, high))
                             drawRect(colors.accentPrimary, Offset(view.numbers.toPx(), from), Size(2.dp.toPx(), high))
                         }
-                    }.then(if (view.wrap) Modifier else Modifier.reachedByKeys(scroll, label, shape))
+                    }.then(if (view.wrap || !hasKeys) Modifier else Modifier.reachedByKeys(scroll, label, shape))
                     .padding(top = top, bottom = bottom),
         ) {
             if (hasNumbers) Numbers(view, near.parts)

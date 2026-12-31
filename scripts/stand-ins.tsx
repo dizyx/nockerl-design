@@ -332,6 +332,8 @@ declare function useContentOf(path: string | undefined): import('@dizyx/nockerl-
 declare const onlyErrors: boolean;
 declare function save(widgets: import('@dizyx/nockerl-react').NockerlWidgetGridItem[]): Promise<void>;
 declare function dataOf(id: string): import('@dizyx/nockerl-react').NockerlWidgetProps;
+declare function moreOf(id: string): import('@dizyx/nockerl-react').NockerlWidgetLargeBody[] | undefined;
+declare function saveLarge(ids: string[]): Promise<void>;
 declare function openCatalog(): void;
 
 // == widgets
