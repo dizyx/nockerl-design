@@ -14,11 +14,17 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 
 ## 2.16.0
 
-A whole page can have its filter as one pill at its lower edge. Above a change stands only one sign that copies, and a tap on the name opens its file. The end of a chat stays in view while the message box is open over it, and a few quiet words can stand in its empty field.
+Released 2026-12-31. A whole page can have its filter as one pill at its lower edge, and a card of a page with widgets grows with a tap. Above a change stands only one sign that copies, and a tap on the name opens its file. The end of a chat stays in view while the message box is open over it, and a few quiet words can stand in its empty field. On Android, a page has a head of its own, and a project goes to another place on the line, as on the web. Nothing has to change in an app.
 
 ### React
 
 - **New: `NockerlFilterPill`,** the filter of a whole page. A pill in the middle of its lower edge says how many things there are and what is chosen. A tap opens it: a mountain comes out of it and becomes a card with all projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays. An app puts it at the end of the page and counts no pixels.
+- **A card of a `NockerlWidgetGrid` grows with a tap,** when one of its `widgets` says with `grows` how large: `tall`, `wide` or `large`. A tap on its title makes it small again. It stays in its row, whoever is in its way goes behind it, and the page scrolls along. What is there both times glides to its new place, a graph gets more room, and only what is new fades in. With the keyboard, that is Enter on the title and Escape. `large` and `onLarge` let an app keep who is large.
+- **A large card says more,** with the new `largeBody` of a `NockerlWidget`: up to four bodies below each other, each with a `title` when it needs one. It can come later than the tap. A list in it scrolls and fades at its lower edge, and a row of a table has a second line there, `says`.
+- **A graph in a card has more of its words.** Below the mountains they may stand a little closer to each other there, so a wide card has five of them.
+- **A card that a filter takes away again at once is gone.** When it had not even begun to come yet, it stayed in the page, where nobody saw it.
+- **A graph that has no room at all takes no card down.** In a very low card, it said "Could not load." Now there is only no graph.
+- **A graph has all of its words when its card only gets higher.** Those in the middle stayed away when it had been too low for any words before.
 - **The name above a `NockerlDiff` opens its file,** with `onOpen`. It has the color of a link then, and a `NockerlFileViewer` can grow out of it.
 - **One sign above a `NockerlDiff` copies, and that is the new text.** The second one, behind the path, is gone. Whoever holds the name of the file copies the whole path. With a mouse the right button does that, and with a keyboard the menu key. A check behind the name says that it has worked.
 - **A `NockerlChatInput` can say a few words as long as it is empty,** with `aside`: a sign and two or three quiet words at the end of its field, like "No ZDR". The placeholder ends in front of them, and they go with the first letter.
@@ -34,6 +40,8 @@ A whole page can have its filter as one pill at its lower edge. Above a change s
 
 ### Android
 
+- **New: `NockerlPageHead`,** the top of a page that has a few pages of its own, or only a title, as on the web. The words stand right on the triangles: the open one is large, and `back` leads back from something that is open there, together with "Back" of the system. In a `NockerlNavLine` it knows whether the line lies across the top.
+- **A tap on the name in the edge of a `NockerlSessionChipsBar` brings the names of the line,** as on the web, when a `NockerlNavLine` is around it. The app says nothing for that, and with an `onTitle` of its own it decides itself. While all names stand beside the page, the one in the edge is gone.
 - **A project goes where somebody puts it on the line,** as on the web, with `onMove` on a `NockerlNavLine`. Whoever stays on one for a moment has it in his hand. Along the line the others make room for it, and far away from the line, letting go closes it there. While all names stand beside the page, the whole row comes up. A keyboard moves a project with Alt and up or down, and TalkBack without holding anything.
 - **A project of a `NockerlNavLine` can say how old it is,** with `since`. The oldest one gets the letters that say most, wherever it stands. And `nockerlLetters` says the letters of each project, so it has the same sign in a list of the app as on the line. Both as on the web.
 - **The name above a `NockerlDiff` opens its file,** with `onOpen`. It has the color of a link then, and the app hears where it stands, for a window that grows out of it. Whoever holds the name copies the whole path, with a mouse by the right button, and with a keyboard by the menu key. A check behind the name says that it has worked.
@@ -41,6 +49,8 @@ A whole page can have its filter as one pill at its lower edge. Above a change s
 - **The chat can make room for the open message box,** as on the web. `onOpenHeight` of a `NockerlChatInput` says how much higher the box gets: once at the beginning of each movement, with the height at its end, and 0 as soon as it closes. So the last words are still seen above a question, and they are often what it is about. The docs have a chat that does it.
 - **A few quiet words at the end of the empty field,** with `aside` on a `NockerlChatInput`: a sign and "No ZDR", for example. They go with the first letter and come back when the field is empty again. The placeholder ends in front of them, and TalkBack reads them with the field.
 - **A message that waits says why,** as on the web, with `waitsReason`: "Next step: subagents still work". TalkBack hears every new reason once. Until now, an app had to write all of the line with `statusText`, also the word of the part and what TalkBack says for it.
+- **The line of a `NockerlNavLine` begins below the clock.** At the side it went up to the edge of the screen, right through the time in the status bar.
+- **The number at the last sign of a small screen is never cut off.** Of "23" there was only half of the 3, and of "99+" even less. A number that has no room behind the sign grows to the other side.
 - **A finger on "Cancel" of a recording never stops the reply.** While the message box was open, "Stop" on its edge took the lower end of what stands right above it: a recording, a chip or a photo. Whatever stands above the box keeps every finger that is on it now.
 
 ## 2.15.0

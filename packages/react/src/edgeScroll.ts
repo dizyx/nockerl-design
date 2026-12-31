@@ -1,5 +1,4 @@
 /** edgeScroll.ts: a page that scrolls for as long as somebody holds something at its upper or lower edge. The closer to the edge, the faster. */
-import { wantsLessMotion } from './spring.js';
 import { scrollerOf, viewOf } from './unfolds.js';
 
 /** So close to an edge it begins. */
@@ -55,11 +54,9 @@ export function edgeScroll(inside: Element, onScroll: () => void): EdgeScroll {
 /** Free around what comes into view. */
 const AROUND = 16;
 
-/** Scrolls until what is from `top` to `bottom` in the window can be seen, and no farther. */
-export function comeIntoView(inside: Element, top: number, bottom: number): void {
-  const scroller = scrollerOf(inside);
+/** So far a page has to scroll until what is from `top` to `bottom` in the window can be seen, and no farther. */
+export function wayIntoView(scroller: Element, top: number, bottom: number): number {
   const seen = seenOf(scroller);
   const [above, below] = [top - AROUND - seen.top, bottom + AROUND - seen.bottom];
-  const by = above < 0 ? above : Math.min(above, Math.max(0, below));
-  if (by !== 0) scroller.scrollBy({ top: by, behavior: wantsLessMotion() ? 'instant' : 'smooth' });
+  return above < 0 ? above : Math.min(above, Math.max(0, below));
 }

@@ -1,6 +1,7 @@
 /** scenes-widget-cards.tsx: the card of a page with widgets, with everything that a server can say in it, what it looks like while it loads and when it has failed, and a whole page of them. */
 import type { ReactNode } from 'react';
 import { NockerlIcon, NockerlProductMark, NockerlWidget, NockerlWidgetGrid, type NockerlWidgetBody, type NockerlWidgetProps, type NockerlWidgetShape } from '../packages/react/src/index';
+import { GROWING, picture as pictureOf, sign as signOf } from './growing';
 import type { Scene } from './scene';
 
 const nothing = (): void => {};
@@ -117,4 +118,21 @@ const page: Scene = {
   ),
 };
 
-export const WIDGET_CARDS: readonly Scene[] = [cards, quiet, page];
+/** Somebody has made some of them larger. One at the right edge has grown to the left, and the last one of them has nothing more to say. */
+const grown: Scene = {
+  name: 'widget-grown',
+  widths: [443, 1000],
+  show: () => (
+    <NockerlWidgetGrid
+      widgets={['keys', 'errors', 'servers', 'disks', 'messages', 'traffic', 'news'].map((id) => ({ id, name: GROWING[id]!.title, shape: GROWING[id]!.shape, grows: GROWING[id]!.grows }))}
+      large={['errors', 'servers', 'disks', 'messages']}
+    >
+      {(id) => {
+        const { shape: _, grows: __, ...rest } = GROWING[id]!;
+        return <NockerlWidget sign={signOf} picture={pictureOf} {...rest} />;
+      }}
+    </NockerlWidgetGrid>
+  ),
+};
+
+export const WIDGET_CARDS: readonly Scene[] = [cards, quiet, page, grown];

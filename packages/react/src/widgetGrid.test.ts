@@ -1,9 +1,19 @@
 import { expect, test } from 'bun:test';
-import { closestAmong, gridRoom, orderAfter, placesAmong, placesIn, rowsFor, seenOrder, spanOf, stepAmong, wideFor, type GridStep, type NockerlWidgetShape } from './widgetGrid.js';
+import { closestAmong, gridRoom, largerOf, orderAfter, placesAmong, placesIn, rowsFor, seenOrder, spanOf, stepAmong, wideFor, type GridStep, type GridTakes, type NockerlWidgetShape } from './widgetGrid.js';
 
-const LETTERS: Record<string, NockerlWidgetShape> = { s: 'square', T: 'tall', W: 'wide', L: 'large' };
+const LETTERS: Record<string, GridTakes> = {
+  s: { shape: 'square' },
+  T: { shape: 'tall' },
+  W: { shape: 'wide' },
+  L: { shape: 'large' },
+  // Somebody has made these larger. The first three were squares, and the last one a tall one.
+  t: { shape: 'tall', small: 'square' },
+  w: { shape: 'wide', small: 'square' },
+  l: { shape: 'large', small: 'square' },
+  g: { shape: 'large', small: 'tall' },
+};
 /** So that a page can be written as a word: `s` is a square, `T` a tall one, `W` a wide one and `L` a large one. */
-const shapes = (word: string): NockerlWidgetShape[] => [...word].map((one) => LETTERS[one]!);
+const shapes = (word: string): GridTakes[] => [...word].map((one) => LETTERS[one]!);
 /** A place is written as its column and its row, such as "1 0". */
 const written = ({ across, down }: { across: number; down: number }): string => `${across} ${down}`;
 
@@ -78,6 +88,28 @@ const PLACES: readonly [page: string, many: number, places: string, rows: number
   ['sLWsTs', 4, '0 0, 1 0, 0 2, 3 0, 3 1, 0 1', 3],
   // Where only one stands beside each other, a wide one is a square, and a large one is a tall one.
   ['sWTLs', 1, '0 0, 0 1, 0 2, 0 4, 0 6', 7],
+  // One that somebody has made larger keeps its row, and whoever stood beside it goes behind it.
+  ['sssls', 2, '0 0, 1 0, 0 3, 0 1, 1 3', 4],
+  ['sslss', 2, '0 0, 1 0, 0 1, 0 3, 1 3', 4],
+  ['ls', 2, '0 0, 0 2', 3],
+  ['sl', 2, '0 2, 0 0', 3],
+  // It had gone up beside the first one, so it is in that row now.
+  ['sWl', 2, '0 2, 0 3, 0 0', 4],
+  // Beside a tall one that begins higher up it has no room, so it stands below that one.
+  ['sTlss', 2, '0 0, 1 0, 0 2, 0 1, 0 4', 5],
+  // At the end of a row, it grows toward the beginning.
+  ['ssslss', 4, '0 0, 1 0, 0 1, 2 0, 1 1, 0 2', 3],
+  ['swss', 3, '0 0, 1 0, 0 1, 1 1', 2],
+  ['ssw', 3, '0 0, 0 1, 1 0', 2],
+  // Two of them never move each other.
+  ['lls', 4, '0 0, 2 0, 0 2', 3],
+  ['llss', 3, '0 0, 1 2, 2 0, 2 1', 4],
+  ['ww', 2, '0 0, 0 1', 2],
+  // Higher only: the one below it goes on, and so does everybody behind it.
+  ['stss', 2, '0 0, 1 0, 0 1, 0 2', 3],
+  ['sgss', 2, '0 2, 0 0, 1 2, 0 3', 4],
+  ['sls', 1, '0 0, 0 1, 0 3', 4],
+  ['sws', 1, '0 0, 0 1, 0 2', 3],
 ];
 for (const [page, many, places, rows] of PLACES)
   test(`${page || 'nobody'} with ${many} beside each other`, () => {
@@ -89,13 +121,13 @@ for (const [page, many, places, rows] of PLACES)
 const mixed = (many: number, from: number): number[] => Array.from({ length: many }, (_, i) => ((i + 1) * 7919 + from * 104729) % 101);
 
 /** All of them have a number here, so that no two pages are alike. */
-const pageOf = (size: number, from: number, letters: string): NockerlWidgetShape[] => shapes(mixed(size, from).map((one) => letters[one % letters.length]).join(''));
+const pageOf = (size: number, from: number, letters: string): GridTakes[] => shapes(mixed(size, from).map((one) => letters[one % letters.length]).join(''));
 
 test('on every page of squares and tall ones: no hole, and the list is in the order that one sees', () => {
   for (let size = 1; size <= 40; size++) {
     for (let many = 1; many <= 6; many++) {
       const page = pageOf(size, many, 'Tss');
-      const taken = placesIn(page, many).flatMap(({ across, down }, i) => (page[i] === 'tall' ? [`${across} ${down}`, `${across} ${down + 1}`] : [`${across} ${down}`]));
+      const taken = placesIn(page, many).flatMap(({ across, down }, i) => (page[i]!.shape === 'tall' ? [`${across} ${down}`, `${across} ${down + 1}`] : [`${across} ${down}`]));
       // Each place that has one below it is taken, too.
       for (const one of taken) {
         const [across, down] = one.split(' ').map(Number) as [number, number];
@@ -112,7 +144,7 @@ test('on every page: nobody stands on somebody else or beyond the edge, and nobo
       const page = pageOf(size, many, 'sTWsLs');
       const taken = new Set<string>();
       placesIn(page, many).forEach(({ across, down }, i) => {
-        const span = spanOf(page[i]!, many);
+        const span = spanOf(page[i]!.shape, many);
         const fieldsAt = (x: number, y: number): string[] => Array.from({ length: span.across }, (_, dx) => Array.from({ length: span.down }, (__, dy) => `${x + dx} ${y + dy}`)).flat();
         const hasRoom = (x: number, y: number): boolean => x + span.across <= many && fieldsAt(x, y).every((field) => !taken.has(field));
         const ahead = Array.from({ length: down * many + across }, (_, one) => [one % many, Math.floor(one / many)] as const);
@@ -122,6 +154,37 @@ test('on every page: nobody stands on somebody else or beyond the edge, and nobo
     }
   }
 });
+
+test('on every page where some are larger now: nobody stands on somebody else or beyond the edge, and each of them stands in the row in which it was, or below that', () => {
+  for (let size = 1; size <= 30; size++) {
+    for (let many = 1; many <= 6; many++) {
+      const page = pageOf(size, many, 'slTswsLgst');
+      const taken = new Set<string>();
+      const places = placesIn(page, many);
+      places.forEach(({ across, down }, i) => {
+        const span = spanOf(page[i]!.shape, many);
+        for (let x = across; x < across + span.across; x++)
+          for (let y = down; y < down + span.down; y++) {
+            expect([x < many, taken.has(`${x} ${y}`)]).toEqual([true, false]);
+            taken.add(`${x} ${y}`);
+          }
+        if (page[i]!.small) expect(down).toBeGreaterThanOrEqual(placesIn([...page.slice(0, i).map((one) => (one.small ? { shape: one.small } : one)), { shape: page[i]!.small! }], many)[i]!.down);
+      });
+    }
+  }
+});
+
+const LARGER: readonly [one: NockerlWidgetShape, other: NockerlWidgetShape, both: NockerlWidgetShape][] = [
+  ['square', 'tall', 'tall'],
+  ['square', 'wide', 'wide'],
+  ['square', 'large', 'large'],
+  ['tall', 'tall', 'tall'],
+  ['tall', 'wide', 'large'],
+  ['wide', 'tall', 'large'],
+  ['wide', 'large', 'large'],
+  ['large', 'wide', 'large'],
+];
+for (const [one, other, both] of LARGER) test(`${one} and ${other}: ${both}`, () => expect([largerOf(one, other), largerOf(other, one)]).toEqual([both, both]));
 
 /** Which ones there are, how many stand beside each other, and their numbers in the order that one sees. */
 const SEEN: readonly [page: string, many: number, order: string][] = [
@@ -135,6 +198,9 @@ const SEEN: readonly [page: string, many: number, order: string][] = [
   ['sLss', 2, '0 2 1 3'],
   ['sLWsTs', 4, '0 1 3 5 4 2'],
   ['sWs', 1, '0 1 2'],
+  // The large one was the second one, and has gone in front of the first one.
+  ['sls', 2, '1 0 2'],
+  ['ssslss', 4, '0 1 3 2 4 5'],
 ];
 for (const [page, many, order] of SEEN) test(`${page || 'nobody'} with ${many} beside each other, as one sees them`, () => expect(seenOrder(shapes(page), many).join(' ')).toBe(order));
 
@@ -149,6 +215,10 @@ const AMONG: readonly [others: string, its: string, many: number, places: string
   ['ssss', 'L', 4, '0 0, 1 0, 2 0, 0 1, 0 1'],
   ['WW', 's', 3, '0 0, 2 0, 2 0'],
   ['WW', 'L', 1, '0 0, 0 1, 0 2'],
+  ['sss', 'l', 2, '0 0, 0 0, 0 1, 0 1'],
+  // Whoever comes later can still move it: here the large one, when only this one stands before it.
+  ['l', 's', 2, '0 2, 0 2'],
+  ['sl', 's', 2, '0 0, 1 0, 1 2'],
 ];
 for (const [others, its, many, places] of AMONG)
   test(`all places of ${its} among ${others || 'nobody'}, with ${many} beside each other`, () => {
@@ -183,6 +253,8 @@ const HELD: readonly [others: string, its: string, many: number, across: number,
   ['WW', 's', 3, 1.7, 0.9, 0, 1],
   ['ssss', 'L', 4, 1.6, 0.3, 0, 2],
   ['ssss', 'L', 4, 0.4, 0.8, 0, 3],
+  ['ssss', 'l', 2, 0, 0.7, 1, 2],
+  ['ssss', 'l', 2, 0.3, 1.8, 0, 4],
 ];
 for (const [others, its, many, across, down, now, to] of HELD)
   test(`${its} at number ${now}, held at ${across} ${down} among ${others || 'nobody'}, with ${many} beside each other: number ${to}`, () =>

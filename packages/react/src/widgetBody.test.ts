@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { NockerlWidgetBody } from './widget.js';
-import { isNothing, readBody, sentId } from './widgetBody.js';
+import { isNothing, readBodies, readBody, sentId } from './widgetBody.js';
 
 /** What a server has sent, as text, because it can be anything. And what a card draws of it. */
 const CASES: readonly [what: string, sent: string, read: NockerlWidgetBody | undefined][] = [
@@ -71,6 +71,13 @@ test('of a very long list, a card takes the first ones and counts the others. Of
   expect(sizeOf({ kind: 'pictures', pictures: many, more: 1 })).toEqual({ many: 400, first: '0', last: '399', more: 101 });
   expect(sizeOf({ kind: 'peaks', peaks: many })).toEqual({ many: 400, first: '100', last: '499', more: undefined });
   expect(sizeOf({ kind: 'marks', marks: many })).toEqual({ many: 400, first: '100', last: '499', more: undefined });
+});
+
+test('of a large card, all bodies are read, four at most, each with its title', () => {
+  const words = (text: string, title?: unknown) => ({ kind: 'words', text, title });
+  expect(readBodies([words('a'), words('b', 'Below'), words('c', 7), words('d', ['e']), words('f')])).toEqual([words('a'), words('b', 'Below'), words('c', '7'), words('d')] as ReturnType<typeof readBodies>);
+  expect([undefined, null, 'words', 4, [], {}, [null, { kind: 'map' }]].map(readBodies)).toEqual([[], [], [], [], [], [], []]);
+  expect(readBodies(words('alone'))).toEqual([words('alone')] as ReturnType<typeof readBodies>);
 });
 
 test('a very long text ends, and the address of a picture never does', () => {

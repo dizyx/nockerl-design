@@ -83,6 +83,9 @@ test.each([168, 395])('the mouse goes over all mountains, and the words are alwa
   await show({ wide, peaks: DAYS, opens: true });
   const box = (await page.locator('.nk-pkc').boundingBox())!;
   const seen: string[] = [];
+  // Safari hears of a mouse that has just come a picture later.
+  await page.mouse.move(box.x + 1, box.y + box.height / 2);
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   for (let x = 1; x < wide; x += wide < 200 ? 1 : 3) {
     await page.mouse.move(box.x + x, box.y + box.height / 2);
     const { words, tip, over } = await pointed();

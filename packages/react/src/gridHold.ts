@@ -7,7 +7,7 @@ import { edgeScroll, type EdgeScroll } from './edgeScroll.js';
 import type { GridCorner, GridMovement, GridSize } from './gridMovement.js';
 import { isEscape, spendEscape } from './layers.js';
 import type { NockerlHoldPlace } from './useHold.js';
-import { closestAmong, gridRoom, orderAfter, placesAmong, rowsFor, spanOf, type GridPlace, type NockerlWidgetGridItem } from './widgetGrid.js';
+import { closestAmong, gridRoom, orderAfter, placesAmong, rowsFor, spanOf, type GridPlace, type GridTakes, type NockerlWidgetGridItem } from './widgetGrid.js';
 
 /** So long somebody stays on a card until it lifts, in milliseconds. */
 const HOLDS_AFTER = 400;
@@ -18,12 +18,15 @@ const PULLS = 6;
 /** What a finger feels when it lifts, in milliseconds, on a device that can do that. */
 const LIFTS = 16;
 
+/** One that is on the page, with the shape that it has there. */
+export type GridItem = NockerlWidgetGridItem & GridTakes;
+
 /** What the grid looks like at this moment. */
 export interface GridNow {
   /** All widgets of the app, also those that a filter hides. */
   all: readonly string[];
   /** Those that are on the page. */
-  shown: readonly NockerlWidgetGridItem[];
+  shown: readonly GridItem[];
   size: GridSize | undefined;
   movement: GridMovement | undefined;
   /** Whose card an element is in. */
@@ -37,10 +40,15 @@ export interface GridNow {
   hasMenu: (byKey: boolean) => boolean;
 }
 
+/** For the last one that somebody has asked about. With many cards it takes a few milliseconds, and a finger asks for each picture. */
+const known = new WeakMap<GridNow['shown'], { id: string; many: number; places: readonly GridPlace[] }>();
 /** All places that this one can have among the others on the page. */
-export function placesOf(shown: GridNow['shown'], id: string, many: number): GridPlace[] {
-  const others = shown.flatMap((one) => (one.id === id ? [] : [one.shape]));
-  return placesAmong(others, shown.find((one) => one.id === id)?.shape ?? 'square', many);
+export function placesOf(shown: GridNow['shown'], id: string, many: number): readonly GridPlace[] {
+  const last = known.get(shown);
+  if (last?.id === id && last.many === many) return last.places;
+  const places = placesAmong(shown.filter((one) => one.id !== id), shown.find((one) => one.id === id) ?? { shape: 'square' }, many);
+  known.set(shown, { id, many, places });
+  return places;
 }
 
 /** Those on the page, with this one at place `to`. */
@@ -83,8 +91,12 @@ export interface GridHold {
   again: () => void;
   /** It goes back to where it was. */
   cancel: () => void;
+  /** Whether somebody has one at his finger. */
+  isOn: () => boolean;
 }
 
+/** In a card that is large, a finger scrolls the lists. So only its head can be held. */
+const SCROLLS = '.nk-wdg__all--large > .nk-wdg__in';
 /** What somebody writes in, or pulls by itself. There, a finger and the right button mean something else. */
 const ITS_OWN = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="textbox"], [draggable="true"], video, audio';
 
@@ -93,8 +105,8 @@ export function gridHold(now: () => GridNow, listOf: () => HTMLElement | null): 
   let scroll: EdgeScroll | undefined;
   /** Whoever has held something and lets go has not clicked on it. */
   let isClick = true;
-  /** A browser does not say who has asked for a menu. So it is whoever was there last, a pointer or a key. */
-  let isByKey = false;
+  /** A browser does not say who has asked for a menu. So it is whoever was there last, a finger, a mouse or a key. */
+  let by: 'finger' | 'mouse' | 'key' = 'mouse';
 
   /** Where a finger is, from the beginning of the grid. */
   function pointAt({ x, y }: { x: number; y: number }, { wide, isMirrored }: GridSize): GridCorner {
@@ -111,7 +123,7 @@ export function gridHold(now: () => GridNow, listOf: () => HTMLElement | null): 
     const { id, grab } = press;
     const { many, gap, side } = gridRoom(size.wide);
     const [wide, high, span, places] = [side + gap, size.high + gap, spanOf(its.shape, many), placesOf(shown, id, many)];
-    const rows = rowsFor([...shown.filter((one) => one !== its), its].map(({ shape }) => shape), many);
+    const rows = rowsFor([...shown.filter((one) => one !== its), its], many);
     const lowest = Math.max(rows - span.down, ...places.map(({ down }) => down));
     const within = (at: number, most: number): number => Math.max(-gap / 2, Math.min(most + gap / 2, at));
     const at = pointAt(press, size);
@@ -180,15 +192,16 @@ export function gridHold(now: () => GridNow, listOf: () => HTMLElement | null): 
   return {
     hears: {
       onPointerDown(event) {
-        isByKey = false;
+        const isMouse = event.pointerType === 'mouse';
+        by = isMouse ? 'mouse' : 'finger';
         // A second finger changes nothing.
         if (!event.isPrimary) return;
         isClick = true;
         cancel();
         const target = event.target as Element;
-        const [{ idOf, onOrder, hasMenu, isTaken }, isMouse] = [now(), event.pointerType === 'mouse'];
+        const { idOf, onOrder, hasMenu, isTaken } = now();
         const id = idOf(target);
-        if (id === undefined || isTaken || event.defaultPrevented || event.button !== 0 || event.ctrlKey || !(onOrder || hasMenu(false)) || target.closest(ITS_OWN)) return;
+        if (id === undefined || isTaken || event.defaultPrevented || event.button !== 0 || event.ctrlKey || !(onOrder || hasMenu(false)) || target.closest(`${ITS_OWN}, ${SCROLLS}`)) return;
         const { pointerId: pointer, clientX: x, clientY: y } = event;
         press = { id, pointer, isMouse, from: { x, y }, x, y, isMoved: false, to: 0, timer: setTimeout(() => lift(false), HOLDS_AFTER) };
       },
@@ -227,9 +240,9 @@ export function gridHold(now: () => GridNow, listOf: () => HTMLElement | null): 
       },
       onContextMenu(event) {
         const { idOf, onMenu, hasMenu, isTaken } = now();
-        const [target, byKey] = [event.target as Element, isByKey];
+        const [target, byKey] = [event.target as Element, by === 'key'];
         const id = idOf(target);
-        if (id === undefined || event.defaultPrevented || isTaken || !onMenu || !hasMenu(byKey) || target.closest(ITS_OWN)) return;
+        if (id === undefined || event.defaultPrevented || isTaken || !onMenu || !hasMenu(byKey) || target.closest(by === 'finger' ? `${ITS_OWN}, ${SCROLLS}` : ITS_OWN)) return;
         event.preventDefault();
         // A phone sends this for a finger that stays, too. What that one gets, it hears when it lets go.
         if (!isClick || (press && !press.isMouse)) return;
@@ -242,7 +255,7 @@ export function gridHold(now: () => GridNow, listOf: () => HTMLElement | null): 
         if (press) event.preventDefault();
       },
       onKeyDownCapture() {
-        isByKey = true;
+        by = 'key';
       },
     },
     listen(list) {
@@ -265,5 +278,6 @@ export function gridHold(now: () => GridNow, listOf: () => HTMLElement | null): 
       else follow();
     },
     cancel,
+    isOn: () => press?.grab !== undefined,
   };
 }

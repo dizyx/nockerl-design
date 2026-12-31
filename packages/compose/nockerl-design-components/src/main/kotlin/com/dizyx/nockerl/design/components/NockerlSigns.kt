@@ -140,6 +140,9 @@ internal val ThinChevronSign: ImageVector = sign("ThinChevron", "m6 9 6 6 6-6", 
 /** Leads down to the end of something, like a chat. */
 internal val ArrowDownSign: ImageVector = sign("ArrowDown", "M12 5v14M19 12l-7 7-7-7")
 
+/** Leads back from something of a page to the page. It stands beside thin words, so it is thinner than the others. */
+internal val BackSign: ImageVector = sign("Back", "M19 12H5m7 7-7-7 7-7", thick = 1.5f)
+
 /** Copies something, everywhere the same. */
 internal val CopyTextSign: ImageVector =
     sign(

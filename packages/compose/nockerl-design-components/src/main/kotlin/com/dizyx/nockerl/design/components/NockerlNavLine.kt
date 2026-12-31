@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -79,7 +80,7 @@ import com.dizyx.nockerl.design.tokens.NockerlCardShape
  * enough for both, from 1000dp on. On all others they lie above the page, and only until somebody has chosen something.
  * @param onOutChange called when somebody lets them stand there, or pushes them back, so that the app can remember it.
  * @param animateBackground whether the ground moves.
- * @param insets what the system needs at the edges. No sign stands there.
+ * @param insets what the system needs at the edges. No sign stands there, and at the side the line begins below the clock.
  * @param page the page for an id. What it keeps with `rememberSaveable` is still there when somebody comes back to it, and
  * also when he turns his tablet and it gets another place.
  */
@@ -129,7 +130,8 @@ fun NockerlNavLine(
     LaunchedEffect(model) { model.live() }
     val grown = LocalDensity.current.fontScale.coerceIn(1f, MOST_GROWN)
     val stays = setOfNotNull(open, beside)
-    val pages = rememberNavLinePages(page)
+    val frame = remember(model) { NavFrame(model) }
+    val pages = rememberNavLinePages { CompositionLocalProvider(LocalNavFrame provides frame) { page(it) } }
     // "Back" is for the pages first, so this comes before them. Then the second one goes, as with a tap on its sign.
     val second = beside.takeIf { it != open }
     GoesBack(second != null) { onOpen(if (model.shown == second) open else second ?: open) }

@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import kotlinx.coroutines.delay
 import kotlin.math.max
@@ -59,7 +60,7 @@ internal fun NavLineSigns(
                 {
                     WithLargeSigns(grown) {
                         for (state in seen) {
-                            key(state.sign.id) { NavLineSign(state, model, Modifier.layoutId(state)) }
+                            key(state.sign.id) { NavLineSign(state, model, grown, Modifier.layoutId(state)) }
                         }
                     }
                 },
@@ -114,6 +115,7 @@ internal fun WithLargeSigns(
 private fun NavLineSign(
     state: NavSignState,
     model: NavLineModel,
+    grown: Float,
     modifier: Modifier,
 ) {
     val isSide = model.room?.shape != NavLineShape.TOP
@@ -155,6 +157,8 @@ private fun NavLineSign(
             isMarkAtStart = isOpen && isSide,
             ring = if (state.hasRing) ({ model.frame.let { (state.ring.at * (1 - state.disc)).toFloat() } }) else null,
             mark = { model.frame.let { 1 - max(model.namesStay, state.disc).toFloat() } },
+            // Behind the last one across the top, the screen ends.
+            reach = if (!isSide && sign.kind == NavSignKind.DOTS) (NAV_LAST_REACHES / grown).dp else null,
             modifier =
                 if (state.isAbove) Modifier.discInHand { model.frame.let { state.disc.toFloat() } } else Modifier,
         )
