@@ -23,7 +23,8 @@ const STYLES = `
 
 const act = (label: string, icon: ReactNode, onClick: () => void = () => {}): NockerlMessageAction => ({ label, icon, onClick });
 const RETRY = <NockerlIcon path="M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" />;
-const DISCARD = <NockerlIcon name="x" />;
+/** Lucide: trash-2 */
+const DISCARD = <NockerlIcon path="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" />;
 const UP = <NockerlIcon path="M12 19V5M5 12l7-7 7 7" />;
 
 const Stage = ({ isWriting = false, children }: { isWriting?: boolean; children: ReactNode }) => (

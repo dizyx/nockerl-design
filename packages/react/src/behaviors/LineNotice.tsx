@@ -36,11 +36,11 @@ export const LINE_NOTICE_STYLES = `
 .nk-ci-note__text { box-sizing: border-box; flex: 1 1 0; min-width: 0; margin: 0; padding-top: var(--space-0-5); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); white-space: pre-wrap; overflow-wrap: anywhere; }
 `;
 
-/** The coin is a circle already, so this one has none of its own. */
-const MARK = <NockerlIcon path="M12 5v8M12 18.5h.01" strokeWidth={2.6} />;
+/** Something went wrong. In a coin the line is thicker, or nobody would see it. */
+const FAILED = <NockerlIcon name="x" strokeWidth={2.6} />;
 
 export function LineNotice({ fullText = '', icon, isError = false }: NockerlNotice) {
-  const sign = isError ? MARK : icon;
+  const sign = isError ? FAILED : icon;
   return (
     <div className="nk-ci-note">
       {sign && (
