@@ -2,6 +2,7 @@ package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -12,12 +13,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.LayoutDirection
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.Radius
@@ -36,7 +39,7 @@ internal fun Mountains(
     onOpen: ((String) -> Unit)?,
     modifier: Modifier,
 ) {
-    val words = rememberChartWords()
+    val words = rememberWordsOf(chart)
     val plan = remember(chart, words) { MountainsPlan(chart, words) }
     val seen = rememberSeen()
     val risen = seen.rises()
@@ -45,20 +48,16 @@ internal fun Mountains(
     val pointed = remember { Pointed() }
     val opens: ((Int) -> Unit)? = onOpen?.let { open -> { i -> open(chart.peaks[i].id) } }
     pointed.Rises(plan.highs)
-    // Without words and without a button, there is nothing that somebody could do with it.
-    val hand = if (chart.hasWords || onOpen != null) Modifier.pointedAt(pointed, plan, opens) else Modifier
-    val said =
-        Modifier.semantics {
-            pointed.chosen?.let { stateDescription = chart.said(minOf(it, chart.peaks.lastIndex)) }
-        }
     ChartFrame(
         plan = plan,
         seen = seen,
         modifier =
             modifier
-                .then(hand)
-                .then(said)
-                .then(if (onOpen == null) Modifier.chartSays(chart, name) else Modifier.chartGroup(name)),
+                // Without words and without a button, there is nothing that somebody could do with it.
+                .then(if (plan.canHaveWords || onOpen != null) Modifier.pointedAt(pointed, plan, opens) else Modifier)
+                .semantics {
+                    pointed.chosen?.let { stateDescription = chart.said(minOf(it, chart.peaks.lastIndex)) }
+                }.then(if (onOpen == null) Modifier.chartSays(chart, name) else Modifier.chartGroup(name)),
         rooms = {
             if (onOpen != null) {
                 for ((i, peak) in chart.peaks.withIndex()) key(peak.id) { Heard(chart.said(i)) { onOpen(peak.id) } }
@@ -69,9 +68,21 @@ internal fun Mountains(
     }
 }
 
+/** Small mountains, one for each number, as high as their row. That has to say by itself what they are. */
+@Composable
+internal fun SmallMountains(values: List<Number>) {
+    // One mountain alone has no distance to the next one, and none at all has no line.
+    val some = if (values.size > 1) values else (listOf(0, 0) + values).takeLast(2)
+    val peaks = some.mapIndexed { i, value -> NockerlPeak("$i", "", value) }
+    val chart = ChartValues(peaks, some.map { "" }, topOf(some, max = null), MountainLine.MOST, ChartFits.IN_ROW)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Mountains(chart, name = null, onOpen = null, modifier = Modifier)
+    }
+}
+
 /** What a screen reader hears of one of them, and it can open it. There is nothing to see, all of them are one drawing. */
 @Composable
-private fun Heard(
+internal fun Heard(
     said: String,
     onOpen: () -> Unit,
 ) = Spacer(
@@ -89,65 +100,88 @@ private fun Heard(
 /** Where everything in a chart with mountains stands. */
 internal class MountainsPlan(
     private val chart: ChartValues,
-    private val words: ChartWords,
-) : ChartPlan<MountainsPlan.Places>() {
-    val highs = chart.peaks.map { MountainLine.highOf(it.value.toDouble(), chart.top, chart.height) }
-    private val last = highs.lastIndex
+    words: ChartWords,
+) : ChartPlan<MountainsPlan.Places>(chart.height, chart.fits, words),
+    CanBePointedAt {
+    /** How high they are in a drawing that is as high as the chart. In a card it can be lower. */
+    private val heights = MountainLine.heights(chart.height, canHaveWords)
+    val highs = chart.peaks.map { heights.of(it.value.toDouble(), chart.top) }
+    override val lastOne = highs.lastIndex
     private val best = highs.indexOfHighest()
     private val path = Path()
-
-    /** Where the line is. Without words, its lower edge is the one of the drawing. */
-    private val low = if (chart.hasWords) words.above + chart.height else chart.height - MountainLine.SMALL_LINE / 2
 
     /**
      * @property middles of the mountains, as soon as nothing moves any more.
      * @property names the ones that have room, each with the number of its mountain.
      */
     class Places(
+        val place: ChartPlace,
+        val heights: Heights,
         val slope: Float,
         val middles: FloatArray,
         val names: List<Pair<Int, ChartWords.ChartWord>>,
     )
 
+    override val line = MountainLine.SMALL_LINE
     override val wanted: Float get() = chart.peaks.size * EACH
 
-    override fun highIn(wide: Float): Float =
-        if (chart.hasWords) low + BELOW_LINE + ABOVE_NAMES + words.nameHigh else chart.height
+    override fun namesHigh(wide: Float): Float = words.nameHigh
 
     override fun roomOf(
         i: Int,
         wide: Float,
+        high: Float,
     ): Pair<Float, Float> {
-        val middles = at(wide).middles
+        val middles = at(wide, high).middles
         val from = if (i == 0) 0f else (middles[i - 1] + middles[i]) / 2
-        return from to if (i == last) wide else (middles[i] + middles[i + 1]) / 2
+        return from to if (i == lastOne) wide else (middles[i] + middles[i + 1]) / 2
     }
 
-    /** Which one is the closest to this place. Without any room, nobody can say it. */
-    fun closestTo(
+    override fun saysSomething(
+        wide: Float,
+        high: Float,
+    ) = at(wide, high).place.hasWords
+
+    /** The closest one. Without any room, nobody can say it. */
+    override fun closestTo(
         x: Float,
         wide: Float,
+        high: Float,
     ): Int? {
-        val middles = at(wide).middles
-        val step = (middles[last] - middles[0]) / last
-        return if (step > 0) ((x - middles[0]) / step).roundToInt().coerceIn(0, last) else null
+        val middles = at(wide, high).middles
+        val step = (middles[lastOne] - middles[0]) / lastOne
+        return if (step > 0) ((x - middles[0]) / step).roundToInt().coerceIn(0, lastOne) else null
     }
 
-    override fun arrange(wide: Float): Places {
-        val slope = MountainLine.slopeOf(chart.height, wide, highs.size)
-        val middles = MountainLine.middlesOf(highs.toFloatArray(), wide, slope)
-        if (!chart.hasWords) return Places(slope, middles, emptyList())
-        val there = MountainLine.namesThere(highs.size, wide)
+    override fun arrange(
+        wide: Float,
+        high: Float,
+    ): Places {
+        val place = placeIn(wide, high)
+        val its = MountainLine.heights(place.height, place.hasWords)
+        val slope = MountainLine.slopeOf(place.height, wide, highs.size, place.hasWords)
+        val middles = MountainLine.middlesOf(FloatArray(highs.size) { its.of(highs[it], heights) }, wide, slope)
+        val names = if (place.hasWords) namesIn(wide, middles) else emptyList()
+        return Places(place, its, slope, middles, names)
+    }
+
+    private fun namesIn(
+        wide: Float,
+        middles: FloatArray,
+    ): List<Pair<Int, ChartWords.ChartWord>> {
+        val between = if (chart.fits == ChartFits.IN_CARD) MountainLine.BETWEEN_IN_CARD else MountainLine.BETWEEN
+        val there = MountainLine.namesThere(highs.size, wide, between)
         val all = there.map { words.name(chart.peaks[it].label) }
-        val shown = MountainLine.namesWithRoom(there, all.map { it.wide }, middles, wide)
-        // The first and the last one are always there. When they don't fit beside each other, both end sooner.
-        val both = all.first().wide + all.last().wide
-        val part = minOf(1f, maxOf(0f, wide - BETWEEN_ENDS) / maxOf(1f, both))
-        val names =
-            there.zip(all).filter { it.first in shown }.map { (i, name) ->
-                i to if (part < 1) words.cutName(chart.peaks[i].label, name.wide * part) else name
+        val shown = MountainLine.namesWithRoom(there, all.map { it.wide }, middles, wide, between)
+        // The first and the last one are always there.
+        val (first, last) = words.bothEnds(chart.peaks.first().label, chart.peaks.last().label, wide)
+        return there.zip(all).filter { it.first in shown }.map { (i, name) ->
+            when (i) {
+                0 -> i to first
+                lastOne -> i to last
+                else -> i to name
             }
-        return Places(slope, middles, names)
+        }
     }
 
     /** What stands above the one that somebody points at. */
@@ -180,33 +214,36 @@ internal class MountainsPlan(
         pointed: Pointed,
         colors: NockerlColors,
     ) {
+        if (size.isEmpty()) return
         val wide = size.width / density
-        val places = at(wide)
-        val middles = MountainLine.middlesOf(now, wide, places.slope)
+        val places = at(wide, size.height / density)
+        val low = places.place.low
+        val highs = FloatArray(now.size) { places.heights.of(now[it], heights) }
+        val middles = MountainLine.middlesOf(highs, wide, places.slope)
         val faces = colors.mountainFaces()
         // They stand in front of each other, and the highest one at the back.
-        for (i in now.indices.sortedByDescending { now[it] }) {
-            val high = now[i] * risen
+        for (i in highs.indices.sortedByDescending { highs[it] }) {
+            val high = highs[i] * risen
             if (high <= 0) continue
             val (x, half) = middles[i] to places.slope * high
             drawMountain(path, faces, Offset(x, low), high, half)
         }
 
-        val step = (middles[last] - middles[0]) / last
+        val step = (middles[lastOne] - middles[0]) / lastOne
         val around = middles[0] + step * pointed.at
-        line(colors.accentPrimary, around, pointed.high, places.slope, wide)
-        if (pointed.on != null) ring(colors.accentPrimary)
-        if (!chart.hasWords) return
+        line(colors.accentPrimary, places, around, places.heights.of(pointed.high, heights), wide)
+        if (pointed.on != null) keyboardRing(colors.accentPrimary)
+        val names = places.place.names ?: return
 
         val chosen = pointed.chosen
         if (chosen == null) {
             val number = saidOf(best, wide).number
-            val y = low - now[best] * risen - ABOVE_MOUNTAIN - number.high
+            val y = low - highs[best] * risen - ABOVE_MOUNTAIN - number.high
             with(number) { draw(within(middles[best], number.wide, wide), y, colors.onCard) }
         } else {
-            val said = saidOf(minOf(chosen, last), wide)
+            val said = saidOf(minOf(chosen, lastOne), wide)
             val left = within(around, said.name.wide + BEFORE_NUMBER + said.number.wide, wide)
-            val top = words.above + SAID - said.number.high
+            val top = low - places.place.height + SAID - said.number.high
             with(said.name) { draw(left, top + said.number.feet - feet, colors.onCardMuted) }
             with(said.number) { draw(left + said.name.wide + BEFORE_NUMBER, top, colors.onCard) }
         }
@@ -214,42 +251,42 @@ internal class MountainsPlan(
             val left =
                 when (i) {
                     0 -> 0f
-                    last -> wide - name.wide
+                    lastOne -> wide - name.wide
                     else -> middles[i] - name.wide / 2
                 }
-            with(name) { draw(left, low + BELOW_LINE + ABOVE_NAMES, colors.onCardMuted) }
+            with(name) { draw(left, names, colors.onCardMuted) }
         }
     }
 
     /** The line, with a peak around one of the mountains. */
     private fun DrawScope.line(
         ink: Color,
+        places: Places,
         x: Float,
         high: Float,
-        slope: Float,
         wide: Float,
     ) {
-        val half = slope * high
+        val (half, low) = places.slope * high to places.place.low
         val peak = listOf(Offset(x - half, low), Offset(x, low - high), Offset(x + half, low))
         path.rewind()
         path.goAlong(listOf(Offset(0f, low)) + (if (high > 0) peak else emptyList()) + Offset(wide, low), density)
-        val thick = if (chart.hasWords) MountainLine.LINE else MountainLine.SMALL_LINE
-        val stroke = Stroke(width = thick * density, miter = MITER)
-        drawPath(path, ink, alpha = if (chart.hasWords) 1f else SMALL, style = stroke)
+        val hasWords = places.place.hasWords
+        val thick = if (hasWords) MountainLine.LINE else MountainLine.SMALL_LINE
+        drawPath(path, ink, if (hasWords) 1f else SMALL, Stroke(width = thick * density, miter = MITER))
     }
+}
 
-    /** The keyboard is here. The line around the mountain says at which one. */
-    private fun DrawScope.ring(ink: Color) {
-        val thick = Space.space05.toPx()
-        val out = Space.space1.toPx() + thick / 2
-        drawRoundRect(
-            color = ink,
-            topLeft = Offset(-out, -out),
-            size = Size(size.width + 2 * out, size.height + 2 * out),
-            cornerRadius = CornerRadius(Radius.small.toPx()),
-            style = Stroke(thick),
-        )
-    }
+/** The keyboard is here. Something else says at which one, such as the line around a mountain. */
+internal fun DrawScope.keyboardRing(ink: Color) {
+    val thick = Space.space05.toPx()
+    val out = Space.space1.toPx() + thick / 2
+    drawRoundRect(
+        color = ink,
+        topLeft = Offset(-out, -out),
+        size = Size(size.width + 2 * out, size.height + 2 * out),
+        cornerRadius = CornerRadius(Radius.small.toPx()),
+        style = Stroke(thick),
+    )
 }
 
 /** So wide each value would like to be. */
@@ -263,9 +300,6 @@ private const val SAID = 21f
 
 /** Between the name of one and its number. */
 private const val BEFORE_NUMBER = 6f
-
-/** At least so much is free between the first name and the last one. */
-private const val BETWEEN_ENDS = 12f
 
 /** How much one sees of the line of a small chart. */
 private const val SMALL = 0.8f
