@@ -131,18 +131,20 @@ fun NockerlNavLine(
         },
     ) {
         NockerlFacetedBackground(Modifier.matchParentSize(), animate = animateBackground)
-        Layout(
-            contents =
-                listOf(
-                    // Another screen can bring another page, and then that is there at once.
-                    { key(model.swaps) { NavLinePage(model.shown, pages) { !model.second.has(it) } } },
-                    { model.second.shown?.let { SecondPage(it, pages, model.second::has) } },
-                    { if (model.liesAbove) TapBeside(model::clear) },
-                    { NavLineSigns(model, grown) },
-                ),
-            measurePolicy =
-                remember(model, all, stays, grown, insets) { NavLineFrame(model, all, stays, grown, insets) },
-        )
+        OnTriangles {
+            Layout(
+                contents =
+                    listOf(
+                        // Another screen can bring another page, and then that is there at once.
+                        { key(model.swaps) { NavLinePage(model.shown, pages) { !model.second.has(it) } } },
+                        { model.second.shown?.let { SecondPage(it, pages, model.second::has) } },
+                        { if (model.liesAbove) TapBeside(model::clear) },
+                        { NavLineSigns(model, grown) },
+                    ),
+                measurePolicy =
+                    remember(model, all, stays, grown, insets) { NavLineFrame(model, all, stays, grown, insets) },
+            )
+        }
     }
     // Whatever lies above the pages hears it before them.
     if (model.liesAbove) GoesBack(true, model::goBack)

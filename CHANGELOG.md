@@ -26,6 +26,10 @@ The line with all projects can be pulled in a browser, too, with a finger or wit
 
 ### Android
 
+- **What stands right on the triangles is solid,** as on the web: a button with an edge, a soft label and a field. For that, `NockerlFacetedBackground` has a `content` now, and everything in it knows where it stands. An app that lays the triangles behind its page in a `Box` gives them the page as their `content`. Without that, everything looks as before. In a `NockerlAppShell` and beside a `NockerlNavLine` it is so already. A card that an app has drawn by itself gives `LocalNockerlOnTriangles` the value `false`, so that a button in it looks as on every other card.
+- **Red words are easier to read in the dark theme,** with a contrast of 5.5 in place of 3.8: on a `DESTRUCTIVE` button, in the title of a red `NockerlToast` and `NockerlBanner`, below a field, and in "Delete". So are the cyan words of a `SECONDARY` button, in both themes. The signs beside them have the same color as before.
+- **`NockerlColors` has three more colors,** the ones above. That matters to an app that makes one of its own.
+- **A `NockerlMessage` at the end of a full page no longer crashes** when it has no height left there, as in a `Column` that does not scroll.
 - **More languages have colors in a `NockerlCodeBlock`,** as on the web: TOML, GraphQL, Markdown, Common Lisp, Clojure, a Dockerfile, and settings like `.properties`, `.ini` and `.service`. In Markdown, code between three backticks has the colors of its own language. And more files are known by their name, like `bun.lock` as JSON, and `gradlew` and `pre-commit` as Bash.
 
 ## 2.12.0

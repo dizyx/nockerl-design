@@ -72,7 +72,7 @@ internal fun NavLineSigns(
                     }
                 },
                 { if (hasNames && !isSide) NavLineList(model, grown) },
-                { if (hasAll) NavLineAll(model, grown) },
+                { if (hasAll) OnSolid { NavLineAll(model, grown) } },
             ),
         modifier =
             Modifier

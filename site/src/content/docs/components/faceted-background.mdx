@@ -36,8 +36,7 @@ export function LastReply() {
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlFacetedBackground
 
-Box {
-    NockerlFacetedBackground(modifier = Modifier.matchParentSize())
+NockerlFacetedBackground(modifier = Modifier.fillMaxSize()) {
     ChatFeed()
 }
 ```
@@ -71,9 +70,10 @@ ZStack {
   of="NockerlFacetedBackground"
   nameLabel="Parameter"
   rows={[
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.matchParentSize()</code> so the field fills the space behind the content.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. Without a size of its own, the field is as large as its content.' },
     { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> shows one still frame, for a switch in the app or for screenshots. It can only stop the motion: with the animations of the system turned off, the field stands still anyway.' },
     { name: 'paused', type: 'Boolean', default: 'false', description: '<code>true</code> stops the motion and keeps the field on screen. Use it while the window is hidden, so it costs no CPU.' },
+    { name: 'content', type: '@Composable BoxScope.() -> Unit', required: true, description: 'What stands on the triangles, and every part of it knows that. It can be left out, and then only the triangles are there.' },
   ]}
 />
 
@@ -115,19 +115,23 @@ Its gray is `--color-surface-facet-base`. The triangles always lie in the same p
 ## What stands on it
 
 A part of the framework knows by itself that it stands right on the triangles. So nothing shines through it there, and a field stays sunken.
-An app passes nothing for that. This is so on the web:
+An app passes nothing for that. This is so on the web and on Android:
 
 | What | On the triangles |
 | --- | --- |
-| A field, like `NockerlTextField` or `NockerlSelect` | It gets `--color-surface-facet-field`, which is darker than the triangles in both themes. |
-| A `NockerlButton` with an edge, and one that is `pressed` | It gets the ground of a card, a thin bright line at its top and a small shadow. |
-| A `NockerlBadge` with `variant="soft"` | It lies on one plain gray, so no edge of a triangle goes through its words. |
+| A field, like `NockerlTextField` or `NockerlSelect` | It gets `--color-surface-facet-field` (`surfaceFacetField` in Kotlin), which is darker than the triangles in both themes. |
+| A `NockerlButton` with an edge, and one that is `pressed` on the web | It gets the ground of a card, a thin bright line at its top and a small shadow. |
+| A soft `NockerlBadge` | It lies on one plain gray, so no edge of a triangle goes through its words. |
 
 On a card all of them look as ever, also when the card lies on the triangles. Whatever covers the triangles says so to everything in it: a
 `NockerlSurface`, a message, a dialog, a menu, a toast.
 
-A card that an app has drawn by itself has to say it, too. It gets the class `nk-on-card`, or its own rule in a style sheet sets
-`--nk-on-triangles: initial`. Without that, a button in it looks as if it lay on the triangles.
+A card that an app has drawn by itself has to say it, too. On the web it gets the class `nk-on-card`, or its own rule in a style sheet sets
+`--nk-on-triangles: initial`. On Android it gives `LocalNockerlOnTriangles` the value `false`. Without that, a button in it looks as if it lay
+on the triangles.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 ```tsx
 import { NockerlButton } from '@dizyx/nockerl-react';
@@ -137,7 +141,24 @@ import { NockerlButton } from '@dizyx/nockerl-react';
 </aside>
 ```
 
-With `bare`, the triangles say it to everything in the element that they fill. So they and the page belong into the same one:
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlButton
+import com.dizyx.nockerl.design.components.NockerlButtonVariant
+import com.dizyx.nockerl.design.tokens.LocalNockerlOnTriangles
+
+CompositionLocalProvider(LocalNockerlOnTriangles provides false) {
+    NockerlButton(text = "New project", onClick = {}, variant = NockerlButtonVariant.TERTIARY)
+}
+```
+
+</Fragment>
+</DocTabs>
+
+The triangles have to know what stands on them. On the web, with `bare`, they say it to everything in the element that they fill, so they and
+the page belong into the same one. On Android the page is their `content`, and a page that only lies above them does not hear it.
 
 ```tsx
 import { NockerlFacetedBackground, NockerlTextField } from '@dizyx/nockerl-react';

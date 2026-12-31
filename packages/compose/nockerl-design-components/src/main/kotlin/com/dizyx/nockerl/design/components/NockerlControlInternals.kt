@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.tokens.LocalNockerlOnTriangles
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlDarkColors
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
@@ -112,6 +114,7 @@ internal val SignOnTile: Color = NockerlDarkColors.canvas
  * @param borderWidth the border stroke width.
  * @param minWidth minimum width of the touch target.
  * @param minHeight minimum height of the touch target.
+ * @param isSolid whether it needs a ground when it stands on the triangles, because its own [fill] lets them through.
  * @param contentAlignment alignment of [content] within the box.
  * @param content the control's inner content (label row, icon, etc.).
  */
@@ -127,12 +130,13 @@ internal fun NockerlControlContainer(
     minWidth: Dp = MinTouchTarget,
     minHeight: Dp = MinTouchTarget,
     litHighlight: Boolean = false,
+    isSolid: Boolean = false,
     contentAlignment: Alignment = Alignment.Center,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val sized = modifier.defaultMinSize(minWidth = minWidth, minHeight = minHeight)
     val clipped =
-        modifier
-            .defaultMinSize(minWidth = minWidth, minHeight = minHeight)
+        (if (isSolid) sized.solidOnTriangles(shape, isRaised = enabled) else sized)
             .clip(shape)
             .background(color = fill, shape = shape)
     val bordered =
@@ -141,11 +145,12 @@ internal fun NockerlControlContainer(
     // catch-light is the SAME `surfaceHighlight` token the web binds: one identical
     // value on every platform, no per-platform highlight drift.
     val lit = if (litHighlight) bordered.nockerlLitSurface(shape = shape) else bordered
-    Box(
-        modifier = lit.clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = contentAlignment,
-        content = content,
-    )
+    Box(modifier = lit.clickable(enabled = enabled, onClick = onClick), contentAlignment = contentAlignment) {
+        val letsThrough = !isSolid && fill.alpha < 1f
+        CompositionLocalProvider(LocalNockerlOnTriangles provides (LocalNockerlOnTriangles.current && letsThrough)) {
+            content()
+        }
+    }
 }
 
 /**

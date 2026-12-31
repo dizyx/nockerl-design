@@ -184,11 +184,9 @@ fun GalleryBottomSheetGrip() {
 @Composable
 fun GalleryFacetedBackground() {
     GalleryGroupFullWidth {
-        Box(modifier = Modifier.fillMaxWidth().height(220.dp)) {
-            // animate = false → frozen at phase 0, so the golden is deterministic
-            // (an infinite transition has no stable Roborazzi capture frame).
-            NockerlFacetedBackground(modifier = Modifier.matchParentSize(), animate = false)
-        }
+        // animate = false → frozen at phase 0, so the golden is deterministic
+        // (an infinite transition has no stable Roborazzi capture frame).
+        NockerlFacetedBackground(modifier = Modifier.fillMaxWidth().height(220.dp), animate = false)
     }
 }
 
@@ -316,9 +314,8 @@ fun GallerySheetHeaderLeadingIcon() {
 fun GalleryNavSurface() {
     GalleryGroupFullWidth {
         val colors = LocalNockerlColors.current
-        Box(modifier = Modifier.fillMaxWidth().height(260.dp)) {
-            // The OPAQUE faceted ground (frozen for a deterministic golden).
-            NockerlFacetedBackground(modifier = Modifier.matchParentSize(), animate = false)
+        // The OPAQUE faceted ground (frozen for a deterministic golden).
+        NockerlFacetedBackground(modifier = Modifier.fillMaxWidth().height(260.dp), animate = false) {
             // The ONE translucent layer: the sidebar surface. The facet whispers through.
             NockerlNavSurface(width = 180.dp) {
                 Column(
@@ -384,9 +381,8 @@ fun GalleryDialogCard() {
 fun GalleryNavSurfaceSolid() {
     GalleryGroupFullWidth {
         val colors = LocalNockerlColors.current
-        Box(modifier = Modifier.fillMaxWidth().height(260.dp)) {
-            // Same frozen facet ground, but the SOLID rail hides it completely.
-            NockerlFacetedBackground(modifier = Modifier.matchParentSize(), animate = false)
+        // Same frozen facet ground, but the SOLID rail hides it completely.
+        NockerlFacetedBackground(modifier = Modifier.fillMaxWidth().height(260.dp), animate = false) {
             NockerlNavSurface(width = 180.dp, surface = NockerlNavSurfaceStyle.SOLID) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -412,9 +408,8 @@ fun GalleryNavSurfaceSolid() {
 @Composable
 fun GalleryNavSurfaceDrawer() {
     GalleryGroupFullWidth {
-        Box(modifier = Modifier.fillMaxWidth().height(260.dp).clipToBounds()) {
-            // The app behind: the frozen facet ground and a card, both dimmed.
-            NockerlFacetedBackground(modifier = Modifier.matchParentSize(), animate = false)
+        // The app behind: the frozen facet ground and a card, both dimmed.
+        NockerlFacetedBackground(modifier = Modifier.fillMaxWidth().height(260.dp).clipToBounds(), animate = false) {
             NockerlCard(modifier = Modifier.fillMaxWidth().padding(16.dp).height(96.dp)) {}
             NockerlNavSurface(
                 modifier = Modifier.matchParentSize(),

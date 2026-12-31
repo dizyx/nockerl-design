@@ -28,15 +28,11 @@ import com.dizyx.nockerl.design.tokens.Space
 /**
  * All of a notice in the box: what has happened, and what somebody can do now. Like the list, it hangs on the lower
  * shoulder and comes out behind the message row. Without room it scrolls. There is nothing to answer, so nothing in it is
- * a button.
- *
- * @param isLive whether somebody can read it. A screen reader does not find it while it closes.
+ * a button. A screen reader does not find it while it closes.
  */
 @Composable
-internal fun NoticeInBox(
-    state: MessageBoxState,
-    isLive: Boolean,
-) {
+internal fun NoticeInBox(state: MessageBoxState) {
+    val isLive = state.isOpenFor(BoxContent.NOTICE)
     // It keeps its words until it is closed, also when the app has only the few on the tag left.
     val last = remember { Ref<NockerlNotice>() }
     state.notice.says
