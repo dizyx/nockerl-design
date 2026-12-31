@@ -28,6 +28,7 @@ import com.dizyx.nockerl.design.components.NockerlListItemRow
 import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlPane
 import com.dizyx.nockerl.design.components.NockerlProjectPage
+import com.dizyx.nockerl.design.components.NockerlTaskList
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /** In a wide window, the tasks stand beside the chat, and not in the pill. */
@@ -117,10 +118,14 @@ private fun NewTask() = NockerlIconButton(PlusIcon, "New task", onClick = {}, ic
 internal fun GreenhouseTool(
     id: String,
     end: Dp,
-) = LazyColumn(contentPadding = PaddingValues(bottom = end)) {
-    items(if (id == "tasks") Tasks else Files) { (name, says, sign) ->
-        InPane(name, says, sign)
-        HorizontalDivider(color = LocalNockerlColors.current.divider)
+) {
+    val free = PaddingValues(bottom = end)
+    if (id == "tasks") return NockerlTaskList(TASKS, GardenTasks.inPane, onOpen = {}, contentPadding = free)
+    LazyColumn(contentPadding = free) {
+        items(Files) { (name, says, sign) ->
+            InPane(name, says, sign)
+            HorizontalDivider(color = LocalNockerlColors.current.divider)
+        }
     }
 }
 
@@ -157,13 +162,7 @@ private val PlusIcon = drawing("M5 12h14M12 5v14", thick = 1.5f)
 private val FolderIcon =
     drawing("M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z")
 
-private val Tasks =
-    listOf(
-        Triple("The heating believes a broken sensor", "3 of 5 steps", TerminalIcon),
-        Triple("Water the tomatoes by the weather", "6 of 9 steps", TerminalIcon),
-        Triple("A new sensor for the door", "Not begun", ClockIcon),
-        Triple("Which beans have room beside the wall in spring", "Not begun", ClockIcon),
-    )
+private const val TASKS = "Tasks of the greenhouse"
 private val Files =
     listOf(
         Triple("sensors", "2 files", FolderIcon),
