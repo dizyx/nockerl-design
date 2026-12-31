@@ -164,6 +164,7 @@ declare function navigate(to: string): void;
 interface Session { id: string; name: string; statusLine: string; status: 'success' | 'warning' | 'error' | 'info' | 'idle'; timeAgo: string }
 interface SessionListProps { sessions: Session[]; activeId: string; onSelect: (id: string) => void }
 interface GroupedSessionsProps { groups: { label: string; sessions: Session[] }[]; activeId: string; onSelect: (id: string) => void }
+interface KeyListProps { keys: { id: string; name: string; lastUsed: string }[]; onOpen: (id: string) => void; onTakeAway: (id: string) => void }
 
 // == menu
 declare function run(id: string): void;

@@ -2497,14 +2497,14 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "What else stands at the end, like a small label. Nothing that somebody can click, because the whole row is one button."
+          "description": "What else stands at the end, like a small label, or a button of its own. A click on that button does not press the row."
         },
         {
           "name": "onSelect",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Called when somebody clicks the row."
+          "description": "Called when somebody clicks the row. Without it, the row only shows something."
         },
         {
           "name": "disabled",
@@ -2763,14 +2763,14 @@
     "NockerlListItem": {
       "file": "packages/react/src/behaviors/ListItem.tsx",
       "propsType": "NockerlListItemProps",
-      "extendsClause": "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'value' | 'onSelect' | 'onToggle'>",
+      "extendsClause": "Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'value' | 'onSelect' | 'onToggle'>, LinkAttributes",
       "props": [
         {
           "name": "primary",
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The main text, on one line. What has no room is cut off."
+          "description": "The main text, on one line. What has no room is cut off, and the browser shows all of it under the mouse."
         },
         {
           "name": "secondary",
@@ -2819,7 +2819,7 @@
           "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "Something at the end, before the arrow, like a <code>NockerlBadge</code>. Nothing that one can click, because the whole row is one button."
+          "description": "Something at the end, before the arrow: a <code>NockerlBadge</code>, or a button of its own, like a <code>NockerlIconButton</code> with an x that takes something away. A click on that button does not press the row."
         },
         {
           "name": "chevron",
@@ -2868,14 +2868,21 @@
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Dims the row, and nobody can click it."
+          "description": "Dims the row, and nobody can click it. A button at its end has a <code>disabled</code> of its own."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Where the row leads. It is a real link then, so it opens in a new tab as well. With <code>onSelect</code>, a plain click calls that instead, for a router."
         },
         {
           "name": "onSelect",
           "type": "() => void",
           "optional": true,
           "default": null,
-          "description": "Called on a click on the row. An <code>expandable</code> row calls <code>onToggle</code> instead."
+          "description": "Called on a click on the row. Without it and without an <code>href</code>, a row only shows something: it is no button, its words can be selected, and its <code>leadingIcon</code> is gray. An <code>expandable</code> row calls <code>onToggle</code> instead."
         }
       ]
     },

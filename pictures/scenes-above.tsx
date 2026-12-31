@@ -137,9 +137,9 @@ const dialogLong: Scene = {
 
 const rows = (
   <>
-    <NockerlListItem primary="nockerl-design · docs" secondary="All tests pass" status="success" value="2m" selected />
-    <NockerlListItem primary="nockerl-cli · pull" secondary="Waits for an answer" status="warning" value="9m" selected={false} />
-    <NockerlListItem primary="laurin · keys" secondary="Nothing to do" status="idle" value="3h" selected={false} />
+    <NockerlListItem onSelect={nothing} primary="nockerl-design · docs" secondary="All tests pass" status="success" value="2m" selected />
+    <NockerlListItem onSelect={nothing} primary="nockerl-cli · pull" secondary="Waits for an answer" status="warning" value="9m" selected={false} />
+    <NockerlListItem onSelect={nothing} primary="laurin · keys" secondary="Nothing to do" status="idle" value="3h" selected={false} />
   </>
 );
 const drawer: Scene = {
@@ -162,9 +162,9 @@ const bottomSheet: Scene = {
   show: () => (
     <Page>
       <NockerlBottomSheet open title="nockerl-design · docs" subtitle="Two tools are running" onDismiss={nothing} footer={<NockerlButton text="Stop" variant="destructive" />}>
-        <NockerlListItem primary="Rename" leadingIcon={pencil} />
-        <NockerlListItem primary="Move" leadingIcon={pencil} disabled />
-        <NockerlListItem primary="Delete" leadingIcon={pencil} danger />
+        <NockerlListItem onSelect={nothing} primary="Rename" leadingIcon={pencil} />
+        <NockerlListItem onSelect={nothing} primary="Move" leadingIcon={pencil} disabled />
+        <NockerlListItem onSelect={nothing} primary="Delete" leadingIcon={pencil} danger />
       </NockerlBottomSheet>
     </Page>
   ),
