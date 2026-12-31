@@ -49,7 +49,7 @@ class TaskProjectsTest {
     }
 
     @Test
-    fun `a screen reader hears how many are open and how many wait, and the tasks are a list with the name of the project`() {
+    fun `a screen reader hears how many are open and wait, and the tasks are a list with the name of the project`() {
         turnScreenReaderOn()
         ProjectsApp(*three).shown {
             val heard =
@@ -115,7 +115,7 @@ class TaskProjectsTest {
             app.has("greenhouse >a", "kitchen >f?")
             val card = hasContentDescriptionExactly("What there is to do")
 
-            fun high() = onAllNodes(card).fetchSemanticsNodes().singleOrNull()?.size?.height
+            fun high() = onAllNodes(card).fetchSemanticsNodes().singleOrNull()?.run { size.height }
             val steps = picturesOf(many = 8) { high() }
             assertEquals("they are simply there: $steps", listOf(133 + 133 + 58 + 12), steps.filterNotNull().distinct())
             assertEquals("Greenhouse Kitchen*", projectOrder())
@@ -132,12 +132,19 @@ class TaskProjectsTest {
         val app = ProjectsApp(nine, "pond >c?").apply { canAll = true }
         app.projects = app.projects.map { it.copy(more = NockerlTaskCounts(backlog = 4, done = 9)) }
         app.shown {
-            assertEquals("only one, and four that the list does not have", "4 more: Pond", onNode(moreOf("Pond")).said())
+            assertEquals(
+                "only one, and four that the list does not have",
+                "4 more: Pond",
+                onNode(moreOf("Pond")).said(),
+            )
             tapProject("Greenhouse")
             assertEquals("g1 g2 g3 g4 g5 g6 g7", taskOrder())
             val more = onNode(moreOf("Greenhouse"))
             assertEquals("6 more: Greenhouse", more.said())
-            assertTrue("it opens nothing here", SemanticsProperties.StateDescription !in more.fetchSemanticsNode().config)
+            assertTrue(
+                "it opens nothing here",
+                SemanticsProperties.StateDescription !in more.fetchSemanticsNode().config,
+            )
             press(moreOf("Greenhouse"))
             assertEquals(listOf("all greenhouse"), app.asked)
             assertEquals(7, tasksSaid().size)

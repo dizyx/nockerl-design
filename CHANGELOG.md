@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.17.0
 
-A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and all of them together are one line above it. And a project has its whole page there, with its tasks and its files beside the chat.
+A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat.
 
 ### Android
 
@@ -17,6 +17,7 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **New: `NockerlTaskList`,** the tasks of a project, as on the web. Each one has the line as its sign: flat to begin with, a peak that rises with every step that is done, and a gray mountain at the end. One that waits for somebody has a yellow line and a yellow hand at the end of its row. Above the rows, all tasks together are one line. A row that gets another place slides there, and nothing jumps for whoever has scrolled down.
 - **Only the rows near the window exist in it,** so 400 tasks cost no more than those. `contentPadding` keeps some room free around what scrolls, like the one for a bar of the system.
 - **New: `NockerlTaskRow`, `NockerlTaskSign` and `NockerlTaskRange`,** its three parts alone: one task among the results of a search, the sign in three sizes for beside a name, and the line of a project.
+- **New: `NockerlTaskProjects`,** the tasks of all projects on one card, as on the web. Each project is a row with its sign, its name, all of its tasks as mountains, and how many are open. One at a time opens in its place, and the row below the finger stays where it is meanwhile. On a page of a `NockerlNavLine`, a project has the same letters as on the line.
 - **A `NockerlInbox` stays where it is when its first message in sight goes to another place.** It scrolled along with that message. Now the others stay, and only this one slides away.
 - **New: `NockerlProjectPage`,** the page of one project, as on the web: the chat with the open session, all sessions in a pill above it, and a pane with what belongs to the whole project. In a window from 1240 dp on, the pane stands beside the chat, which makes room for it. In a smaller one, a tap in the pill brings the same from below. On a phone, the pill goes away while somebody reads on, and comes back on the way up. An early version, like the line that it stands in.
 - **New: `NockerlPane`,** that pane alone, for a page of another kind. A word at its top leads to each of its pages, and with `back` one word leads back in place of all others.
