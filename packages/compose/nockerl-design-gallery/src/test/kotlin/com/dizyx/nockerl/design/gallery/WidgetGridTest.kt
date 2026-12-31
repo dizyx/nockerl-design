@@ -227,11 +227,11 @@ class WidgetGridTest {
             assertEquals(card, screenshot().at(312, 180))
             mainClock.autoAdvance = false
             shown = "a"
-            mainClock.advanceTimeBy(80)
-            val now = screenshot().at(312, 180)
-            assertTrue("a part of it is there", now != card && now != page)
-            mainClock.advanceTimeBy(160)
-            assertEquals(page, screenshot().at(312, 180))
+            // Frame by frame, as a phone does it: the page hears about it in the first one.
+            val after = List(14) { mainClock.advanceTimeByFrame().let { screenshot().at(312, 180) } }
+            assertTrue("a part of it is there", after[5] != card && after[5] != page)
+            assertEquals("each frame has less of it", after.map { it and 0xff }.sortedDescending(), after.map { it and 0xff })
+            assertEquals(page, after.last())
         }
     }
 
