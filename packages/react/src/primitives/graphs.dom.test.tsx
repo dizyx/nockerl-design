@@ -175,3 +175,50 @@ test('the keyboard begins at the last one, and goes from one to the next', () =>
   }
   expect(opened).toEqual(['0']);
 });
+
+test('words of the app stand in place of a number, above a peak and beside a bar', () => {
+  const sized = PEAKS.map((one, i) => ({ ...one, said: ['8 GB', '93 MB', undefined][i] }));
+  const host = mount(<NockerlPeakChart peaks={sized} />);
+  expect([words(host, '.nk-pkc__value'), host.firstElementChild!.getAttribute('aria-label')]).toEqual([['8 GB', '93 MB', '0'], 'High: 8 GB, Medium: 93 MB, None: 0']);
+  const many = mount(<NockerlPeakChart peaks={HIGHER.map((one) => ({ ...one, said: `${one.value} GB` }))} />);
+  expect([said(many), many.firstElementChild!.getAttribute('aria-label')!.startsWith('Day 1: 1 GB, Day 2: 2 GB')]).toEqual([['100 GB'], true]);
+  expect(words(mount(<NockerlBarList bars={[{ id: 'a', label: 'Servers', value: 41, said: '€ 41' }]} />), 'li')).toEqual(['Servers € 41']);
+});
+
+test('in a card, peaks and mountains take what it has left, and without room they have no words', () => {
+  const tall = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight');
+  try {
+    let room = 160;
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get(this: HTMLElement) { return this.className === 'nk-pkc__line' ? room - 28 : room; } });
+    const seen = (peaks: NockerlPeakChartProps['peaks']) => {
+      const host = mount(<NockerlPeakChart height="fill" peaks={peaks} />);
+      const line = host.querySelector<HTMLElement>('.nk-pkc__line')!;
+      return [host.querySelectorAll('.nk-pkc--fill').length, parseFloat(line.style.flexBasis), line.style.height, line.querySelector('svg')!.getAttribute('height'), words(host, '.nk-pkc__names > span').length > 0];
+    };
+    expect([seen(PEAKS), seen(MANY)]).toEqual([[1, 134, '', '132', true], [1, 152, '', '132', true]]);
+    room = 70;
+    expect([seen(PEAKS), seen(MANY)]).toEqual([[1, 47, '', '42', false], [1, 47, '', '42', false]]);
+  } finally {
+    if (tall) Object.defineProperty(HTMLElement.prototype, 'clientHeight', tall);
+    else Reflect.deleteProperty(HTMLElement.prototype, 'clientHeight');
+  }
+});
+
+test('in a card, as many bars as have room are there, and the last line says how many more there are', () => {
+  const measured = HTMLElement.prototype.getBoundingClientRect;
+  try {
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      return { width: 171, height: this.tagName === 'UL' ? 100 : 34 } as DOMRect;
+    };
+    const bars = Array.from({ length: 6 }, (_, i) => ({ id: `${i}`, label: `Bar ${i + 1}`, value: i, tone: 'waits' as const }));
+    const seen = (props: NockerlBarListProps): unknown[] => {
+      const host = mount(<NockerlBarList {...props} />);
+      return [host.querySelectorAll('[data-row]:not([data-away])').length, words(host, '.nk-others')];
+    };
+    expect([seen({ bars, height: 'fill' }), seen({ bars: bars.slice(4), height: 'fill' }), seen({ bars, height: 'fill', more: 3 })]).toEqual([[1, ['and 5 more']], [2, []], [1, ['and 8 more']]]);
+    // Without `fill`, the list is as high as its rows.
+    expect([seen({ bars }), seen({ bars, more: 3 }), document.querySelectorAll('.nk-bl__bar--waits').length]).toEqual([[6, []], [6, ['and 3 more']], 26]);
+  } finally {
+    HTMLElement.prototype.getBoundingClientRect = measured;
+  }
+});
