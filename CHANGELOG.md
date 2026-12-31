@@ -21,6 +21,7 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **A choice in a `NockerlFilterPill` keeps its page, whatever the browser answers.** In the newest Chrome, for somebody who wants less motion, the second choice took the whole app away.
 - **On its way through a `NockerlFilterPill`, the keyboard moves the page nowhere.** On a page with `scroll-padding-bottom` for the pill, it scrolled as soon as the pill had the focus.
 - **The hours of a day below a `NockerlPeakChart` stay whole in a narrow card.** "12 AM" fell apart into three lines there. Now every third one is there, and always the first and the last.
+- **A segment of a `NockerlSegmentedControl` takes any sign as its `icon`,** and not only the eight that it knows by name. The sign gets the color of the words, and a `NockerlLogo` keeps its own colors.
 
 ### Android
 
@@ -52,6 +53,7 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **A `NockerlSelect` says more than names.** An option can have a sign and a second line, with `optionIcon` and `optionSecondary`. For one like "As the project", `optionWhenChosen` says what stands in the closed field: "Large 2.1", and "from the project" in gray behind it.
 - **It says how the loading goes:** with `isLoading`, a ring stands in the place of the arrow. `errorText` says below the field what went wrong, and `onRetry` puts a button beside it that tries it again. `helperText` is a line that helps with choosing.
 - **Its open list has the look of the package,** and no longer the one of Android. It is as wide as its names need and at least as wide as the field, and a name that is longer still goes on in a second line. The chosen one has an outline and a check, and a long list begins where that one is.
+- **A segment of a `NockerlSegmented` can have a sign in colors of its own,** with `segmentSign`: a `NockerlLogo` before the words, for example. `segmentIcon` still paints an icon in the color of the words.
 
 ## 2.16.0
 
