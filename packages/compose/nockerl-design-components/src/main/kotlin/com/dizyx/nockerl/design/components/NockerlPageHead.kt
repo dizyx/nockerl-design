@@ -19,6 +19,9 @@ import com.dizyx.nockerl.design.tokens.Space
  *
  * When there is no room for all words, they scroll sideways, and the open one is always in view.
  *
+ * **With [onSearch] it has a magnifier.** A tap on that, and a field takes the place of everything in the head, as in a
+ * [NockerlInbox]. The x, Escape and "Back" of the system end it.
+ *
  * @param pages the pages, each with its word. A single one is the title.
  * @param open the `id` of the open one.
  * @param modifier outer modifier.
@@ -26,6 +29,11 @@ import com.dizyx.nockerl.design.tokens.Space
  * @param back something of the open page is open itself, like one machine. This word stands in place of all others then,
  *   and leads back: "Machines".
  * @param onBack a tap on that word, and "Back" of the system. Without it, the system does what it always does.
+ * @param search what somebody searches for on the open page. An empty text is the empty field, and without one nobody
+ *   searches.
+ * @param onSearch called with each letter, and with `null` when the search is over. With it, there is a magnifier before the
+ *   [actions].
+ * @param searchLabel what a screen reader calls the magnifier and the field, like "Search in all tasks".
  * @param actions buttons at its end, like a plus.
  */
 @Composable
@@ -36,13 +44,17 @@ fun NockerlPageHead(
     onOpen: (String) -> Unit = {},
     back: String? = null,
     onBack: (() -> Unit)? = null,
+    search: String? = null,
+    onSearch: ((String?) -> Unit)? = null,
+    searchLabel: String = "Search",
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val isAcross = LocalNavFrame.current?.isAcross ?: isWindowNarrow()
     val colors = LocalNockerlColors.current
     val ink = WordsInk(title = colors.onCanvas, open = colors.accentPrimary, others = colors.onCanvasMuted)
     val look = if (isAcross) ACROSS else SIDE
-    HeadOfPages(pages, open, look, ink, onOpen, back, onBack, modifier, actions = actions)
+    val searching = rememberHeadSearch(search.takeIf { onSearch != null }, searchLabel, onSearch)
+    HeadOfPages(pages, open, look, ink, onOpen, back, onBack, modifier, search = searching, actions = actions)
 }
 
 /**

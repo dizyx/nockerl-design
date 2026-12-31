@@ -8,6 +8,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 - **A `NockerlPageHead` can search,** with `onSearch`. A magnifier stands in front of its buttons then. A click on it, and it goes to the beginning of the head, and a field takes the place of everything else, as in the inbox. The x and Escape end the search, and the keyboard is at the magnifier again.
 
+### Android
+
+- **A `NockerlPageHead` can search,** with `onSearch`, as on the web. A magnifier stands in front of its buttons then, and a tap on it puts a field in the place of everything else, as in the inbox. The x, Escape and "Back" end the search.
+
 ## 2.17.0
 
 Released 2026-12-31. A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat. The filter of a whole page is one pill at its lower edge. And on both platforms, a message can be taken back as long as nobody has read it.

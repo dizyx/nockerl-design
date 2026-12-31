@@ -327,6 +327,7 @@ class AskedBeforehandTest {
             "mountains without words" to { NockerlPeakChart(MONTH, height = 24.dp) },
             "the head of a page" to { NockerlPageHead(PumpWords, open = "pumps", actions = { Text("New") }) },
             "a way back" to { NockerlPageHead(PumpWords, open = "pumps", back = "Pumps", onBack = {}) },
+            "a head with a search" to { NockerlPageHead(PumpWords, open = "pumps", search = "tap", onSearch = {}) },
             "the frame of an app" to
                 { NockerlNavLine(listOf(NockerlNavStop("pond", "Pond")), "pond", {}) { LazyColumn {} } },
             "a pane" to
