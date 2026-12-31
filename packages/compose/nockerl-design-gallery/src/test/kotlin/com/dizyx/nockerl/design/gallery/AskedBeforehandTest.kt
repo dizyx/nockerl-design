@@ -326,6 +326,7 @@ class AskedBeforehandTest {
                     tools = GreenhouseTools,
                     tool = "tasks",
                     toolPage = { _, _ -> LazyColumn {} },
+                    below = { Text(REASON) },
                 ) { _, _ -> LazyColumn {} }
             },
         )
