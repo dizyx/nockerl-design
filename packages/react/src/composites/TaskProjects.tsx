@@ -40,7 +40,7 @@ export const NOCKERL_TASK_PROJECTS_STYLES = `
   box-shadow: ${dropShadow('level2')}, inset 0 var(--space-px) 0 var(--color-surface-highlight); color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-24) var(--font-family-sans); text-align: start; }
 .nk-tp:not(:has(.nk-tp__row)) { display: none; }
 /* The first row has no line above it, only its place. */
-.nk-tp__rows { margin: calc(-1 * var(--space-px)) 0 0; padding: 0 var(--space-4); list-style: none; }
+.nk-tp__rows { box-sizing: border-box; margin: calc(-1 * var(--space-px)) 0 0; padding: 0 var(--space-4); list-style: none; }
 .nk-tp__row { margin: 0; padding: 0; }
 .nk-tp__line { height: var(--space-px); background: var(--color-card-hairline); }
 .nk-tp__row:first-child .nk-tp__line { visibility: hidden; }
