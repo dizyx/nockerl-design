@@ -43,6 +43,7 @@ internal data class InboxList(
  * @property news the rows into which something new has come, each time with another number.
  * @property turn with another number, all rows are simply there, as at the beginning.
  * @property again which one was open before the screen was made anew, as when somebody opens his Fold.
+ * @property led the open one, when nobody has touched it here. So it has to come into view by itself.
  */
 internal data class InboxView(
     val entries: List<NockerlInboxEntry>? = null,
@@ -58,9 +59,23 @@ internal data class InboxView(
     val news: Map<String, Int> = emptyMap(),
     val turn: Int = 0,
     val again: Again? = null,
+    val led: Led? = null,
 ) {
+    /** The rows that stood [above] the open one count, because by now the app has it below all the new ones. */
     data class Again(
         val open: String?,
+        val above: List<String> = emptyList(),
+    ) {
+        fun rowsOf(entries: List<NockerlInboxEntry>): InPlace {
+            val byId = entries.associateBy { it.id }
+            return InPlace((above + open).mapNotNull { byId[it] }, held = setOfNotNull(open))
+        }
+    }
+
+    /** One that begins in the upper [part] of the list can stay where it is. Each time is another one, also for the same row. */
+    class Led(
+        val id: String,
+        val part: Float,
     )
 
     /**
@@ -91,7 +106,8 @@ internal data class InboxView(
             } else {
                 anew(entries, list, first, isAwaited, isScrolled)
             }
-        return if (isAwaited && first in entries) next.opens(first).copy(isFirstAwaited = false) else next
+        if (first == null || !isAwaited || first !in entries) return next
+        return next.opens(first).copy(isFirstAwaited = false, led = Led(first, UPPER_HALF))
     }
 
     private fun anew(
@@ -110,16 +126,19 @@ internal data class InboxView(
                 again != null -> again.open
                 this.entries != null || isAwaited -> null
                 else -> entries.firstOrNull { it.state == WAITS }?.id
-            }
+            }?.takeIf { it in entries }
+        val now = if (again != null && open != null) inPlace(entries, again.rowsOf(entries)) else InPlace(entries)
         return InboxView(
             entries = entries,
             list = list,
-            shown = entries,
-            open = open?.takeIf { it in entries },
+            shown = now.entries,
+            held = now.held,
+            open = open,
             first = first,
             isFirstAwaited = isAwaited,
             back = if (list.isSearch) back ?: (this.list to this.open) else null,
             turn = turn + if (isThere) 1 else 0,
+            led = open?.takeIf { again != null }?.let { Led(it, NEARLY_ALL) },
         )
     }
 
@@ -165,12 +184,23 @@ internal data class InboxView(
     }
 
     companion object {
-        /** After the screen has been made anew, the same one is open. Whatever a notification has led to was seen before. */
+        /**
+         * After the screen has been made anew, the same one is open, and between the same rows. Whatever a notification has
+         * led to was seen before.
+         */
         val Saved =
             listSaver<InboxView, String?>(
-                save = { listOf(it.open, it.first.takeIf { _ -> !it.isFirstAwaited }) },
-                restore = { (open, first) -> InboxView(first = first, again = Again(open)) },
+                save = { listOf(it.open, it.first.takeIf { _ -> !it.isFirstAwaited }) + it.aboveOpen() },
+                restore = { InboxView(first = it[1], again = Again(it[0], it.drop(2).filterNotNull())) },
             )
+
+        /** The nearest ones are enough to find its place again. */
+        private fun InboxView.aboveOpen(): List<String> =
+            if (open == null) emptyList() else shown.takeWhile { it.id != open }.takeLast(100).map { it.id }
+
+        /** Where the one that a notification has led to, or that was open before, can stay where it is. */
+        private const val UPPER_HALF = 0.5f
+        private const val NEARLY_ALL = 0.85f
     }
 }
 

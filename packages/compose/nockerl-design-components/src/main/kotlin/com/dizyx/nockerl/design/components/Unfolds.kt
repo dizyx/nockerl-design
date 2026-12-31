@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -60,16 +61,18 @@ internal fun Modifier.comesDown(entry: RowEntry<*>): Modifier {
  * before, and goes to the height of its own.
  *
  * @param what with another one, there is something else in it.
+ * @param spec how it goes there.
  */
 @Composable
 internal fun Becomes(
     what: Any,
     modifier: Modifier = Modifier,
+    spec: AnimationSpec<Float> = UNFOLDS,
     content: @Composable () -> Unit,
 ) {
     val last = remember { intArrayOf(NOTHING) }
     val move = remember(what) { Becoming(from = last[0]) }
-    LaunchedEffect(move) { move.part.animateTo(1f, UNFOLDS) }
+    LaunchedEffect(move) { move.part.animateTo(1f, spec) }
     Box(
         modifier =
             modifier

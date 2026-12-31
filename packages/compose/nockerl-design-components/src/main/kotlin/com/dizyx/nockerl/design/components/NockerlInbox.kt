@@ -115,6 +115,8 @@ fun NockerlInbox(
     if (!isEmptyYet && view.isOther(entries, firstOpen)) {
         view = view.arrives(entries, wanted, firstOpen, isScrolled = list.isScrolled)
     }
+    // What a notification has led to is in view, wherever it stands. So is the open one, when the screen was made anew.
+    remember(list, view.led) { view.led?.also { list.leadTo(it.id, it.part) } }
     // Nobody looks at it any more.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { view = view.released() }
     // A row that is open stays where it is. As soon as none is, new ones push the others down again.

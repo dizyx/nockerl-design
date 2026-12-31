@@ -1,0 +1,125 @@
+package com.dizyx.nockerl.design.components
+
+import com.dizyx.nockerl.design.components.NockerlTaskState.BACKLOG
+import com.dizyx.nockerl.design.components.NockerlTaskState.CANCELLED
+import com.dizyx.nockerl.design.components.NockerlTaskState.DONE
+import com.dizyx.nockerl.design.components.NockerlTaskState.IN_PROGRESS
+import com.dizyx.nockerl.design.components.NockerlTaskState.IN_REVIEW
+import com.dizyx.nockerl.design.components.NockerlTaskState.TODO
+
+/*
+ * How high the peak of a task stands, how many tasks there are of each state, and how all of it sounds. The web has the same
+ * numbers and the same words.
+ */
+
+/** Whether there is still something to do about it. */
+internal val NockerlTaskState.isOpen: Boolean get() = this != DONE && this != CANCELLED
+
+/** Whether somebody still has to do something about it. */
+internal val NockerlTask.isWaiting: Boolean get() = waits && state.isOpen
+
+/** Which part of the steps is done, from 0 to 1. Without any steps nobody knows. */
+private val NockerlTaskSteps.share: Double?
+    get() = if (of > 0) (done / of.toDouble()).coerceIn(0.0, 1.0) else null
+
+/**
+ * How high the line of a task stands, from 0 to 1. Whatever has begun can be seen, and only a task in review reaches the top.
+ */
+internal fun riseOf(
+    state: NockerlTaskState,
+    steps: NockerlTaskSteps? = null,
+): Double =
+    when (state) {
+        IN_REVIEW, DONE -> 1.0
+        IN_PROGRESS -> 0.2 + 0.7 * (steps?.share ?: 0.3)
+        BACKLOG, TODO, CANCELLED -> 0.0
+    }
+
+/** "3 of 5", as long as it says more than the state does. */
+internal fun stepsOf(
+    state: NockerlTaskState,
+    steps: NockerlTaskSteps?,
+): String? =
+    when {
+        steps == null || steps.of <= 0 -> null
+        state == DONE && steps.done >= steps.of -> null
+        else -> "${steps.done} of ${steps.of}"
+    }
+
+internal val NockerlTaskState.said: String
+    get() =
+        when (this) {
+            BACKLOG -> "in the backlog"
+            TODO -> "to do"
+            IN_PROGRESS -> "in progress"
+            IN_REVIEW -> "in review"
+            DONE -> "done"
+            CANCELLED -> "cancelled"
+        }
+
+private const val WAITS = "waits for you"
+
+/** The sign alone, in words: "In progress, waits for you, 3 of 5 done". */
+internal fun signSaid(
+    state: NockerlTaskState,
+    steps: NockerlTaskSteps?,
+    waits: Boolean,
+): String =
+    listOfNotNull(
+        state.said.replaceFirstChar { it.uppercaseChar() },
+        WAITS.takeIf { waits && state.isOpen },
+        stepsOf(state, steps)?.let { "$it done" },
+    ).joinToString()
+
+/** The whole row, in the order in which it stands there. */
+internal fun NockerlTask.said(): String =
+    listOfNotNull(
+        name,
+        state.said,
+        WAITS.takeIf { isWaiting },
+        flag?.let { "${it.label} priority" },
+        stepsOf(state, steps)?.let { "$it done" },
+        number,
+        note,
+    ).filter { it.isNotEmpty() }.joinToString()
+
+/** How many there are of each state, in the list and besides. Cancelled ones don't count. */
+internal fun countOf(
+    tasks: List<NockerlTask>,
+    more: NockerlTaskCounts = NockerlTaskCounts(),
+): NockerlTaskCounts {
+    val each = tasks.groupingBy { it.state }.eachCount()
+
+    fun all(
+        state: NockerlTaskState,
+        besides: Int,
+    ): Int = maxOf(0, besides) + (each[state] ?: 0)
+    return NockerlTaskCounts(
+        backlog = all(BACKLOG, more.backlog),
+        todo = all(TODO, more.todo),
+        inProgress = all(IN_PROGRESS, more.inProgress),
+        inReview = all(IN_REVIEW, more.inReview),
+        done = all(DONE, more.done),
+    )
+}
+
+/** How many are still open, and how many there are at all. */
+internal val NockerlTaskCounts.open: Int get() = backlog + todo + inProgress + inReview
+internal val NockerlTaskCounts.all: Int get() = open + done
+
+/** All of them in one sentence: "4 done, 2 in progress, 7 to do, 1 waits for you". */
+internal fun NockerlTaskCounts.said(waiting: Int = 0): String {
+    val inOrder =
+        listOf(done to DONE, inProgress to IN_PROGRESS, inReview to IN_REVIEW, todo to TODO, backlog to BACKLOG)
+            .filter { (many) -> many > 0 }
+            .map { (many, state) -> "$many ${state.said}" }
+    return (inOrder + listOfNotNull(waitingSaid(waiting))).joinToString()
+}
+
+/** "2 wait for you", or nothing. */
+private fun waitingSaid(waiting: Int): String? =
+    when (waiting) {
+        0 -> null
+        1 -> "1 waits for you"
+        else -> "$waiting wait for you"
+    }

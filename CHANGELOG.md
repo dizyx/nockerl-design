@@ -4,7 +4,11 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.17.0
 
-A file opens in the app on Android, too: with a tap on its name in a text, or above a change. And a project has its whole page there, with its tasks and its files beside the chat.
+A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and all of them together are one line above it. And a project has its whole page there, with its tasks and its files beside the chat.
+
+### React
+
+- **A notification that leads to one of the last messages of a `NockerlInbox` shows all of it.** When the inbox was there already, only the name of the message stood at the lower edge, and its text unfolded below that.
 
 ### Android
 
@@ -14,10 +18,15 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **A Markdown file opens as a page to read in it,** and "Preview" and "Code" at its head lead from one to the other. The app gives the page together with the text, `NockerlFileContent.Text(text) { }`. The name of a file in the page opens that one in the same window.
 - **Text from a parser has a third size, `NockerlProseDensity.PAGE`,** for a whole file to read, as on the web: larger letters, large and thin headings, and more room between them.
 - **New: `NockerlProseBlock.TITLE`,** for the space around the largest heading of a page. `CHAPTER` is the one below it now. In a chat both have the same space, so nothing changes for an app that says `CHAPTER` for both.
-- **New: `NockerlProjectPage`,** the page of one project, as on the web: the chat with the open session, all sessions in a pill above it, and a pane with what belongs to the whole project. In a window from 1240 dp on, the pane stands beside the chat, which makes room for it. In a smaller one, a tap in the pill brings the same from below. On a phone, the pill goes away while somebody reads on, and comes back on the way up. An early version, like the line that it stands in.
+- **New: `NockerlProjectPage`,** the page of one project, as on the web: the chat with the open session, all sessions in a pill above it, and a pane with what belongs to the whole project. In a window from 1240 dp on, the pane stands beside the chat, which makes room for it. In a smaller one, a tap in the pill brings the same from below. On a phone, the pill goes away while somebody reads on, and comes back on the way up. What an app puts `below` the pill, like how the chat is doing, goes up into its place meanwhile. An early version, like the line that it stands in.
 - **New: `NockerlPane`,** that pane alone, for a page of another kind. A word at its top leads to each of its pages, and with `back` one word leads back in place of all others.
 - **The tools at the end of a `NockerlSessionChipsBar` come and go,** when an app gives it some or takes them away. The pill grows for them and does not jump.
 - **One sign for one thing, in the last places, as on the web.** What has failed has the red x: in front of the words below a `NockerlRadioGroup`, and on a notice of the message box. Both had an exclamation mark until now. What somebody should be careful with has the thin yellow triangle, and what is fine the same gray check, also in a `NockerlJobRow`, a `NockerlTodoWidget` and a `NockerlStepper`.
+- **New: `NockerlTaskList`,** the tasks of a project, as on the web. Each one has the line as its sign: flat to begin with, a peak that rises with every step that is done, and a gray mountain at the end. One that waits for somebody has a yellow line and a yellow hand at the end of its row. Above the rows, all tasks together are one line. A row that gets another place slides there, and nothing jumps for whoever has scrolled down.
+- **Only the rows near the window exist in it,** so 400 tasks cost no more than those. `contentPadding` keeps some room free around what scrolls, like the one for a bar of the system.
+- **New: `NockerlTaskRow`, `NockerlTaskSign` and `NockerlTaskRange`,** its three parts alone: one task among the results of a search, the sign in three sizes for beside a name, and the line of a project.
+- **A `NockerlInbox` stays where it is when its first message in sight goes to another place.** It scrolled along with that message. Now the others stay, and only this one slides away.
+- **The open message of a `NockerlInbox` is in view.** The one that a notification has led to comes to the upper edge of the list, as on the web, also when it has been read and stands far below. And whoever unfolds his phone finds the one that he reads between the same rows, and in view. Until now, it could be open somewhere below. A message that somebody opens himself stays where it is.
 
 ## 2.16.0
 

@@ -86,6 +86,43 @@ class HeldPlacesTest {
     }
 
     @Test
+    fun `a row that has to be in view begins at the upper edge, or stays when somebody sees it well`() {
+        list.leadTo("f", part = 0.5f)
+        rows("a b c d e f g h i j")
+        assertEquals(listOf(0), onScreen("f"))
+        rows("new a b c d e f g h i j")
+        assertEquals("nothing pushes it away", listOf(0), onScreen("f"))
+        list.leadTo("g", part = 0.5f)
+        rows("new a b c d e f g h i j")
+        assertEquals("100 is in the upper half of 300", listOf(100), onScreen("g"))
+        list.leadTo("b", part = 0.5f)
+        rows("new a b c d e f g h i j")
+        assertEquals("one above the edge comes back", listOf(0), onScreen("b"))
+    }
+
+    @Test
+    fun `the last row goes up while it unfolds, until somebody scrolls`() {
+        list.leadTo("d", part = 0.5f)
+        for ((high, at) in listOf(100 to 200, 250 to 50, 900 to 0)) {
+            rows("a b c d", "d" to high)
+            assertEquals("$high", listOf(at), onScreen("d"))
+        }
+        list.scrollBy(-20f)
+        rows("a b c d", "d" to 950)
+        assertEquals(listOf(20), onScreen("d"))
+    }
+
+    @Test
+    fun `a row that stands well only as far as anybody has guessed goes up, too`() {
+        val ids = listOf("a", "b", "c", "d", "e")
+        list.leadTo("b", part = 0.5f)
+        for ((heights, at) in listOf(emptyMap<String, Int>() to 100, mapOf("a" to 400, "b" to 100) to 0)) {
+            list.change(ids, heights, guess = 100, above = 0, below = 0, room = 300)
+            assertEquals("$heights", listOf(at), onScreen("b"))
+        }
+    }
+
+    @Test
     fun `when the one that he holds is gone, the first one that he sees counts`() {
         rows("a b c d e f g h")
         list.scrollBy(150f)
@@ -94,6 +131,25 @@ class HeldPlacesTest {
         assertEquals(listOf(-50, 50), onScreen("b d"))
         rows("d e f g h")
         assertEquals("nothing is above it any more", listOf(0), onScreen("d"))
+    }
+
+    @Test
+    fun `when some of them change places, most of the ones that he sees stay where they are`() {
+        rows("a b c d e f g h")
+        list.scrollBy(150f)
+        assertEquals(listOf(-50, 50, 150, 250), onScreen("b c d e"))
+        rows("a c d e f g h b")
+        assertEquals("the first one that he sees goes to the end", listOf(50, 150, 250), onScreen("c d e"))
+        rows("b a c d e f g h")
+        assertEquals("one from below goes to the beginning", listOf(50, 150, 250), onScreen("c d e"))
+        rows("b a d e c f g h")
+        assertEquals(
+            "c goes two further, and only what is above it moves",
+            listOf(50, 150, 250, 350),
+            onScreen("a d e c"),
+        )
+        rows("b a d f e c g h")
+        assertEquals("one more comes between them", listOf(50, 150, 250, 350), onScreen("a d f e"))
     }
 
     @Test
@@ -129,5 +185,18 @@ class HeldPlacesTest {
         list.change(many, taller, guess = 100, above = 0, below = 0, room = 300)
         assertEquals("they are higher than the guess", before, list.onScreen("row100"))
         assertEquals("nothing is there", 0, list.near(emptyList(), guess = 100, further = 200).count())
+    }
+
+    @Test
+    fun `also in another order only the rows near the window exist, before anybody has seen them`() {
+        val many = List(300) { "row$it" }
+        list.startsAt("row100" to 0f)
+        assertEquals("made anew", 97..102, list.near(many, guess = 100, further = 200))
+        list.change(many, emptyMap(), guess = 100, above = 40, below = 0, room = 300)
+        assertEquals(97..105, list.near(many, guess = 100, further = 200))
+        val now = many - "row101" + "row101"
+        assertEquals("one of them has gone to the end", 97..105, list.near(now, guess = 100, further = 200))
+        val later = many.drop(50)
+        assertEquals("fifty above are gone", 47..55, list.near(later, guess = 100, further = 200))
     }
 }
