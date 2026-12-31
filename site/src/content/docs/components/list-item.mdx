@@ -6,6 +6,7 @@ description: One line of a list, with something at its start, one or two lines o
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import ListItemDemo from '../../../components/demos/ListItemDemo.tsx';
+import RowKindsDemo from '../../../components/demos/RowKindsDemo.tsx';
 import RowsInGroupsDemo from '../../../components/demos/RowsInGroupsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
@@ -135,13 +136,58 @@ HStack(spacing: NockerlSpace.space2) {
 </Fragment>
 </DocTabs>
 
+## What a click does
+
+On the web, a row gets what a click on it should do. All of the row is one target then, and each kind of a row is equally high.
+
+<Example caption="Live · web">
+  <RowKindsDemo client:visible />
+</Example>
+
+| A click | What the row gets | What it is then |
+| --- | --- | --- |
+| Does something | `onSelect` | A button |
+| Leads to a page | `href` | A link, so it opens in a new tab as well. With `onSelect`, a plain click calls that instead, for a router |
+| Opens the row | `expandable`, `onToggle` | A button that says whether it is open |
+| Does nothing | None of them | No button. Nothing lights up under the mouse, its words can be selected, and its `leadingIcon` is gray |
+
+- **A button of its own** stands at the end, in `trailing`: an x that takes something away, or a [menu](/components/menu/). A click on it is
+  none on the row. An icon button there is as quiet as the arrow and stands in its place, and a finger hits more than one sees.
+- **A name without enough room** is cut off. The browser shows all of it under the mouse.
+
+```tsx
+import { NockerlIcon, NockerlIconButton, NockerlListItem, NockerlSurface } from '@dizyx/nockerl-react';
+
+export function KeyList({ keys, onOpen, onTakeAway }: KeyListProps) {
+  return (
+    <NockerlSurface level={2} style={{ overflow: 'hidden' }}>
+      {keys.map((key) => (
+        <NockerlListItem
+          key={key.id}
+          primary={key.name}
+          secondary={key.lastUsed}
+          onSelect={() => onOpen(key.id)}
+          trailing={
+            <NockerlIconButton
+              icon={<NockerlIcon name="x" />}
+              label={`Take away ${key.name}`}
+              onClick={() => onTakeAway(key.id)}
+            />
+          }
+        />
+      ))}
+    </NockerlSurface>
+  );
+}
+```
+
 ## Rows in groups
 
 A heading names the rows below it. On the web it is a [divider](/components/divider/) with a label, on Swift `NockerlGroupHeader`,
 and on Kotlin a plain text.
 
 What has happened, like the last hour of a session, stands in rows as well. A sign at the start says what it was, and the time
-stands at the end.
+stands at the end. Nobody can press these, so their signs are gray.
 
 <Example caption="Live · web">
   <RowsInGroupsDemo client:visible />
@@ -294,8 +340,8 @@ group of rows:
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** `NockerlListItem` is a finished row. It brings its padding, the line to the next row, the look of a chosen row, and
-  it can open.
+- **Web:** `NockerlListItem` is a finished row. It brings its padding, the line to the next row, the look of a chosen row and
+  what a click does, and it can open.
 - **Kotlin:** `NockerlListItemRow` only puts the parts beside each other. Padding, click, background and the line to the next row
   are up to the app.
 - **Swift:** has no row, but a heading for a group.
