@@ -182,11 +182,13 @@ private class RowLayout(
     ): IntSize {
         val (behind, head, inside) = parts
         val line = 1.dp.roundToPx()
-        val top = head.single().across(width).at(0, line)
+        val top = head.single().across(width)
+        top.at(0, line)
         val end = line + top.height
         // It begins where the room below the name begins.
         val from = Space.space4.roundToPx()
-        val more = inside.singleOrNull()?.across(width)?.at(0, end - from)
+        val more = inside.singleOrNull()?.across(width)
+        more?.at(0, end - from)
         val high = end + (((more?.height ?: from) - from) * part.value).roundToInt()
         if (top.isReal) behind.single().fill(IntSize(top.width, high)).at(0, 0)
         return IntSize(top.width, high)
