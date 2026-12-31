@@ -42,7 +42,11 @@ describe('the line with marks', () => {
   });
 
   test('whoever points at the line means the nearest mark, and nobody when it is far away', () => {
-    expect([nearest([20, 60, 140], 45, 24), nearest([20, 60, 140], 100, 24), nearest([], 5, 24), nearest([20, 20], 20, 24)]).toEqual([1, undefined, undefined, 0]);
+    expect([nearest([20, 60, 140], 45, 24), nearest([20, 60, 140], 100, 24), nearest([], 5, 24), nearest([20, 60], 40, 24)]).toEqual([1, undefined, undefined, 0]);
+  });
+
+  test('of a few at the same place, each side means another one', () => {
+    expect([19, 20, 21].map((x) => nearest([20, 20, 20], x, 24))).toEqual([0, 0, 2]);
   });
 
   for (const many of [2, 7, 40, 200]) {

@@ -44,6 +44,7 @@ interface Value {
   id: string;
   label: string;
   value: number;
+  said?: string | undefined;
 }
 /** The props of a NockerlPeakChart, with everything that has a default there. */
 interface MountainsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -52,16 +53,18 @@ interface MountainsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'
   /** Without words, however high it is. For a row that says by itself what it is. */
   isSmall?: boolean | undefined;
   max?: number | undefined;
-  valueFormat: (value: number) => string;
+  /** The words of its number. */
+  written: (one: Value) => string;
   onOpen?: ((id: string) => void) | undefined;
   ariaLabel?: string | undefined;
+  /** The same with its name. */
   said: (one: Value) => string;
 }
 
 /** So high is a drawing at most, however much room its card has. */
 const MOST = 150;
 
-export const Mountains = forwardRef<HTMLDivElement, MountainsProps>(function Mountains({ peaks, height: asked, isSmall, max, valueFormat, onOpen, ariaLabel, said, className, ...rest }, ref) {
+export const Mountains = forwardRef<HTMLDivElement, MountainsProps>(function Mountains({ peaks, height: asked, isSmall, max, written, onOpen, ariaLabel, said, className, ...rest }, ref) {
   const { box, wide, high: height, hasWords, style } = useDrawing<HTMLDivElement>(asked, { most: MOST, isSmall });
   const rooms = useRef<HTMLUListElement>(null);
   const isSeen = useSeen(box);
@@ -134,10 +137,10 @@ export const Mountains = forwardRef<HTMLDivElement, MountainsProps>(function Mou
         {hasWords && wide > 0 && (
           <span
             className="nk-pkc__said"
-            style={{ bottom: chosen === undefined ? (now[peaks[best]!.id] ?? 0) + (asked === 'fill' ? 3 : 5) : height - 19, left: saidAt, translate: within(saidAt, wide) }}
+            style={{ bottom: chosen === undefined ? (now[peaks[best]!.id] ?? 0) + 5 : height - 19, left: saidAt, translate: within(saidAt, wide) }}
           >
             {chosen !== undefined && <span className="nk-pkc__whose">{peaks[chosen]!.label}</span>}
-            <span>{valueFormat(peaks[chosen ?? best]!.value)}</span>
+            <span>{written(peaks[chosen ?? best]!)}</span>
           </span>
         )}
       </div>

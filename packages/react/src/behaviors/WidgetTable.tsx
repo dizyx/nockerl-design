@@ -45,6 +45,8 @@ export interface NockerlWidgetTableProps extends Omit<HTMLAttributes<HTMLDivElem
   columns?: readonly NockerlWidgetColumn[] | undefined;
   /** The rows, from the top to the bottom: `{ id, name, values, href }`. */
   rows: readonly NockerlWidgetTableRow[];
+  /** How many there are besides these. The last line counts them with the ones that have no room. */
+  more?: number | undefined;
   /** Makes every row a button, and is called with the `id` of the one that somebody has clicked on. */
   onOpen?: ((id: string) => void) | undefined;
   /** What a screen reader calls the table, such as "Servers". */
@@ -65,8 +67,8 @@ export const NOCKERL_WIDGET_TABLE_STYLES = `
 .nk-wt__table[data-measured] { grid-auto-rows: auto; align-content: start; }
 .nk-wt__table[data-measured] .nk-wt__row { min-height: var(--space-6); }
 .nk-wt__table[data-few]:not([data-measured]) { grid-auto-rows: var(--space-12); align-content: start; }
-.nk-wt__name { all: unset; box-sizing: border-box; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nk-wt__row > .nk-wt__column, .nk-wt__row > .nk-wt__value { display: flex; align-items: center; justify-self: end; gap: calc(var(--space-1) + var(--space-0-5)); color: var(--color-on-card-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nk-wt__name { all: unset; box-sizing: border-box; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nk-wt__row > .nk-wt__column, .nk-wt__row > .nk-wt__value { display: flex; align-items: center; justify-self: end; max-width: 100%; gap: calc(var(--space-1) + var(--space-0-5)); color: var(--color-on-card-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .nk-wt__column svg { display: block; width: var(--icon-md); height: var(--icon-md); stroke-width: 1.5; }
 .nk-wt__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nk-wt__value .nk-state { --nk-state: var(--icon-md); }
@@ -129,11 +131,11 @@ function Value({ value }: { value: NockerlWidgetValue | undefined }) {
  * <NockerlWidgetTable ariaLabel="Servers" columns={[{ sign: cpu, label: 'Load' }]} rows={[{ id: 'web', name: 'Website', values: ['41 %'] }]} />
  * <NockerlWidgetTable ariaLabel="Domains" rows={[{ id: 'hut', name: 'hut.example', values: [{ text: '9 days', state: 'waits' }] }]} />
  */
-export const NockerlWidgetTable = forwardRef<HTMLDivElement, NockerlWidgetTableProps>(function NockerlWidgetTable({ columns = [], rows, onOpen, ariaLabel, className, ...rest }, ref) {
-  const { list, drawn, shown, isFew } = useCardRoom<HTMLTableElement>(rows.length);
+export const NockerlWidgetTable = forwardRef<HTMLDivElement, NockerlWidgetTableProps>(function NockerlWidgetTable({ columns = [], rows, more: besides = 0, onOpen, ariaLabel, className, ...rest }, ref) {
+  const { list, drawn, shown, isFew } = useCardRoom<HTMLTableElement>(rows.length, { hasMore: besides > 0 });
   const values = Math.max(1, columns.length, ...rows.slice(0, drawn).map((row) => row.values.length));
   const every = Array.from({ length: values }, (_, i) => i);
-  const more = rows.length - shown;
+  const more = rows.length - shown + besides;
   return (
     <div {...rest} ref={ref} className={['nk-wt', className].filter(Boolean).join(' ')}>
       {/* The browser forgets what a table is when it is laid out as something else, so every part says it. */}

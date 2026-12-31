@@ -13,6 +13,13 @@ export interface CardList<T> extends CardRoom {
   drawn: number;
 }
 
+interface Asked {
+  /** Without it, all of the rows are simply there. */
+  isOn?: boolean | undefined;
+  /** There are more than these, and the line that says so is always there. */
+  hasMore?: boolean | undefined;
+}
+
 const highOf = (one: Element | null): number => one?.getBoundingClientRect().height ?? 0;
 
 /**
@@ -22,7 +29,7 @@ const highOf = (one: Element | null): number => one?.getBoundingClientRect().hei
  * While the rows are measured, the list has `data-measured`. Then all of them are there, and each is as high as it is by itself. Where nobody has given a card its
  * height, it is as high as all of them.
  */
-export function useCardRoom<T extends HTMLElement>(many: number, isOn = true): CardList<T> {
+export function useCardRoom<T extends HTMLElement>(many: number, { isOn = true, hasMore = false }: Asked = {}): CardList<T> {
   const list = useRef<T>(null);
   const [drawn, setDrawn] = useState(AT_FIRST);
   const [room, setRoom] = useState<CardRoom>();
@@ -35,7 +42,7 @@ export function useCardRoom<T extends HTMLElement>(many: number, isOn = true): C
       one.dataset['measured'] = '';
       const { height, width } = one.getBoundingClientRect();
       const rows = [...one.querySelectorAll('[data-row]')].map(highOf);
-      const next = roomFor(rows, highOf(one.querySelector('[data-more]')) || MORE, height - highOf(one.querySelector('[data-head]')), width);
+      const next = roomFor(rows, highOf(one.querySelector('[data-more]')) || MORE, height - highOf(one.querySelector('[data-head]')), width, hasMore);
       delete one.dataset['measured'];
       // Without a height, nobody sees the list, and all of what is drawn may stay there.
       if (height === 0) return setRoom(undefined);

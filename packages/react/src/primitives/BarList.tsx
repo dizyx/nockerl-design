@@ -34,6 +34,8 @@ export interface NockerlBarRow {
 export interface NockerlBarListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** The rows, from the top to the bottom: `{ id, label, value, said, icon, tone }`. */
   bars: readonly NockerlBarRow[];
+  /** How many there are besides these. The last line says it, and counts the ones that have no room, too. */
+  more?: number | undefined;
   /** One quiet line below them, for what is over and would make all others tiny, such as "2,967 done, 588 cancelled". */
   over?: string | undefined;
   /** The value of a bar that is as wide as the card. Without it, that is the largest one. */
@@ -93,8 +95,8 @@ const written = (value: number): string => value.toLocaleString('en');
  * @example
  * <NockerlBarList ariaLabel="Open tasks" bars={[{ id: 'todo', label: 'To do', value: 113 }, { id: 'runs', label: 'In progress', value: 32, tone: 'runs' }]} over="2,967 done" />
  */
-export const NockerlBarList = forwardRef<HTMLDivElement, NockerlBarListProps>(function NockerlBarList({ bars, over, max, valueFormat = written, height, onOpen, ariaLabel, className, ...rest }, ref) {
-  const { list, drawn, shown, isFew } = useCardRoom<HTMLUListElement>(bars.length, height === 'fill');
+export const NockerlBarList = forwardRef<HTMLDivElement, NockerlBarListProps>(function NockerlBarList({ bars, more = 0, over, max, valueFormat = written, height, onOpen, ariaLabel, className, ...rest }, ref) {
+  const { list, drawn, shown, isFew } = useCardRoom<HTMLUListElement>(bars.length, { isOn: height === 'fill', hasMore: more > 0 });
   const top = max ?? Math.max(...bars.map(({ value }) => value), 0);
   const Row = onOpen ? 'button' : 'div';
   return (
@@ -118,7 +120,7 @@ export const NockerlBarList = forwardRef<HTMLDivElement, NockerlBarListProps>(fu
             </Row>
           </li>
         ))}
-        {moreSaid(bars.length - shown)}
+        {moreSaid(bars.length - shown + more)}
       </ul>
       {over && <p className="nk-bl__over">{over}</p>}
       <ComponentStyles name="bar-list" css={NOCKERL_BAR_LIST_STYLES} />

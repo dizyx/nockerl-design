@@ -29,6 +29,8 @@ interface Room {
 export function useDrawing<T extends HTMLElement>(height: number | 'fill', { most, least = WITH_WORDS, isSmall = false }: Room): Drawing<T> {
   const box = useRef<T>(null);
   const [{ wide, high, room }, setSize] = useState({ wide: 0, high: 0, room: 0 });
+  // Whether there are words depends on all of the room. Their own height would be in it otherwise, and they would come and go.
+  const hasWords = !isSmall && (height === 'fill' ? room === 0 || room >= least + AROUND : height >= least);
   useLayoutEffect(() => {
     const one = box.current;
     if (!one) return;
@@ -42,10 +44,9 @@ export function useDrawing<T extends HTMLElement>(height: number | 'fill', { mos
     const sizes = new ResizeObserver(look);
     for (const each of [one, around]) sizes.observe(each);
     return () => sizes.disconnect();
-  }, []);
+    // Words that come or go change what is left for the drawing, and nobody may see it in between.
+  }, [hasWords]);
 
-  // Whether there are words depends on all of the room. Their own height would be in it otherwise, and they would come and go.
-  const hasWords = !isSmall && (height === 'fill' ? room === 0 || room >= least + AROUND : height >= least);
   const below = hasWords ? 2 : 0;
   if (height !== 'fill') return { box, wide, high: height, hasWords, style: { height: height + below } };
   const top = hasWords || isSmall ? most : least - 1;

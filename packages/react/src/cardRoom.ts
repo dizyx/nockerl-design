@@ -19,16 +19,20 @@ export interface CardRoom {
   isFew: boolean;
 }
 
-/** `rows` says how high each row is, with the least room around it. `more` is the same for the line that says how many more there are. */
-export function roomFor(rows: readonly number[], more: number, high: number, wide: number): CardRoom {
-  let used = rows.reduce((sum, row) => sum + row, 0);
+/**
+ * `rows` says how high each row is, with the least room around it, and `line` the same for the line that says how many more there are. With `hasMore` that line is
+ * always there, because the app has not sent all of them.
+ */
+export function roomFor(rows: readonly number[], line: number, high: number, wide: number, hasMore = false): CardRoom {
+  let used = rows.reduce((sum, row) => sum + row, hasMore ? line : 0);
   let shown = rows.length;
   if (used > high + ROUNDED) {
-    used += more;
+    if (!hasMore) used += line;
     // One is there in any case, or nobody would know what the others are.
     while (shown > 1 && used > high + ROUNDED) used -= rows[--shown]!;
   }
-  // The room between them, when they share the height.
-  const between = (high - used) / (shown + 1);
-  return { shown, isFew: shown === rows.length && shown < ENOUGH && high > wide * TALL && between > APART - LEAST };
+  // So many stand below each other, and so much room is between them, when they share the height.
+  const all = shown + (hasMore ? 1 : 0);
+  const between = (high - used) / (all + 1);
+  return { shown, isFew: shown === rows.length && all < ENOUGH && high > wide * TALL && between > APART - LEAST };
 }

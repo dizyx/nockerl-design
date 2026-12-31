@@ -52,9 +52,17 @@ export function markPaths(marks: readonly Mark[], wide: number, low: number): { 
   return paths;
 }
 
-/** Which mark is meant at the place `x`: the nearest one, and nobody when it is further away than `reach`. */
+/**
+ * Which mark is meant at the place `x`: the nearest one, and nobody when it is further away than `reach`. Of two at the same place, the first one is meant at their
+ * left, and the last one at their right.
+ */
 export function nearest(places: readonly number[], x: number, reach: number): number | undefined {
   let best: number | undefined;
-  for (const [i, place] of places.entries()) if (Math.abs(place - x) <= reach && (best === undefined || Math.abs(place - x) < Math.abs(places[best]! - x))) best = i;
+  let least = reach;
+  for (const [i, place] of places.entries()) {
+    const away = Math.abs(place - x);
+    if (away > least || (best !== undefined && away === least && x <= place)) continue;
+    [best, least] = [i, away];
+  }
   return best;
 }

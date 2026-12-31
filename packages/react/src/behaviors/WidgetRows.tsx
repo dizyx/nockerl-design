@@ -49,6 +49,8 @@ export interface NockerlWidgetRowsProps extends Omit<HTMLAttributes<HTMLDivEleme
   rows: readonly NockerlWidgetRow[];
   /** With 2, a name may take two lines. */
   lines?: 1 | 2 | undefined;
+  /** How many there are besides these. The last line counts them with the ones that have no room. */
+  more?: number | undefined;
   /** Makes every row a button, and is called with the `id` of the one that somebody has clicked on. */
   onOpen?: ((id: string) => void) | undefined;
   /** What a screen reader calls the list, such as "Who works right now". */
@@ -59,10 +61,13 @@ export const NOCKERL_WIDGET_ROWS_STYLES = `
 .nk-wr { box-sizing: border-box; display: flex; flex-direction: column; flex: 1 1 0%; height: 100%; min-width: 0; min-height: 0; padding-top: calc(var(--space-1) + var(--space-0-5)); color: var(--color-on-card);
   font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
 ${sharesHeight('.nk-wr__rows', '.nk-wr__row')}
-.nk-wr__row { all: unset; box-sizing: border-box; position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-template-columns: minmax(0, 1fr); grid-auto-columns: fit-content(60%); column-gap: var(--space-3);
+.nk-wr__row { all: unset; box-sizing: border-box; position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-template-columns: minmax(0, 1fr); grid-auto-columns: fit-content(50%); column-gap: calc(var(--space-2) + var(--space-0-5));
   align-content: center; align-items: center; min-width: 0; }
 .nk-wr__row--signed { grid-template-columns: var(--space-6) minmax(0, 1fr); }
-.nk-wr__sign { display: grid; place-items: center; min-width: 0; min-height: calc(var(--space-5) + var(--space-0-5)); color: var(--color-on-card-muted); white-space: nowrap; }
+/* With a second line below a name, or with mountains, everything is a little further apart. */
+.nk-wr--wide .nk-wr__row { column-gap: var(--space-3); }
+/* Four letters are cut off at their end, and never lie on the name. */
+.nk-wr__sign { display: grid; align-items: center; justify-content: safe center; overflow: hidden; min-width: 0; min-height: calc(var(--space-5) + var(--space-0-5)); color: var(--color-on-card-muted); white-space: nowrap; }
 .nk-wr__sign > svg:not(.nk-mark, .nk-ts) { display: block; width: var(--icon-lg); height: var(--icon-lg); stroke-width: 1.5; }
 .nk-wr__words { display: grid; min-width: 0; }
 .nk-wr__name, .nk-wr__says { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -82,9 +87,9 @@ ${stateWords('.nk-wr__tint.nk-wr__tint')}
 .nk-wr--values > .nk-wr__rows::before, .nk-wr--values > .nk-wr__rows::after { display: none; }
 .nk-wr--values > .nk-wr__rows > li { flex: 1 0 auto; max-height: calc(var(--space-16) + var(--space-3)); }
 .nk-wr--values > .nk-wr__rows > .nk-wr__below { max-height: calc(var(--space-16) + var(--space-8)); }
-.nk-wr--values > .nk-wr__rows > .nk-more { flex: none; }
+.nk-wr--values > .nk-wr__rows > .nk-more { flex: none; padding-bottom: calc(var(--space-1) + var(--space-0-5)); }
 .nk-wr--values > .nk-wr__rows > li > .nk-wr__row { grid-template-rows: minmax(var(--space-6), 1fr); align-content: stretch; align-items: end; padding-block: calc(var(--space-1) + var(--space-0-5)); }
-.nk-wr--values > .nk-wr__rows > .nk-wr__below > .nk-wr__row { grid-auto-flow: row; grid-template: auto minmax(var(--space-5), 1fr) / minmax(0, 1fr) fit-content(60%); align-items: baseline; column-gap: var(--space-2); }
+.nk-wr--values > .nk-wr__rows > .nk-wr__below > .nk-wr__row { grid-auto-flow: row; grid-template: auto minmax(var(--space-5), 1fr) / minmax(0, 1fr) fit-content(50%); align-items: baseline; column-gap: var(--space-2); }
 .nk-wr__values { position: relative; align-self: stretch; min-width: 0; }
 .nk-wr__values > .nk-pkc { position: absolute; inset: 0; }
 .nk-wr__below .nk-wr__values, .nk-wr__below .nk-wr__words:nth-last-child(2) { grid-column: 1 / -1; }
@@ -186,7 +191,7 @@ function Row({ row, onOpen }: { row: NockerlWidgetRow } & Pick<NockerlWidgetRows
 const Range = ({ values }: { values: readonly number[] }) => (
   <span className="nk-wr__values">
     {values.length > 0 && <Said>{inWords(values)}</Said>}
-    <Mountains aria-hidden="true" height="fill" isSmall peaks={enough(values).map((value, i) => ({ id: `${i}`, label: '', value }))} valueFormat={String} said={() => ''} />
+    <Mountains aria-hidden="true" height="fill" isSmall peaks={enough(values).map((value, i) => ({ id: `${i}`, label: '', value }))} written={() => ''} said={() => ''} />
   </span>
 );
 
@@ -196,18 +201,19 @@ const Range = ({ values }: { values: readonly number[] }) => (
  * @example
  * <NockerlWidgetRows ariaLabel="Services" rows={[{ id: 'web', name: 'Website', state: 'done', end: '5 hours' }, { id: 'mail', name: 'Mail', state: 'failed', end: '4 min' }]} />
  */
-export const NockerlWidgetRows = forwardRef<HTMLDivElement, NockerlWidgetRowsProps>(function NockerlWidgetRows({ rows, lines = 1, onOpen, ariaLabel, className, ...rest }, ref) {
-  const { list, drawn, shown, isFew } = useCardRoom<HTMLUListElement>(rows.length);
+export const NockerlWidgetRows = forwardRef<HTMLDivElement, NockerlWidgetRowsProps>(function NockerlWidgetRows({ rows, lines = 1, more = 0, onOpen, ariaLabel, className, ...rest }, ref) {
+  const { list, drawn, shown, isFew } = useCardRoom<HTMLUListElement>(rows.length, { hasMore: more > 0 });
   const hasValues = rows.some(({ values }) => values);
+  const isWide = hasValues || rows.some(({ says }) => says);
   return (
-    <div {...rest} ref={ref} className={['nk-wr', lines === 2 && 'nk-wr--two', hasValues && 'nk-wr--values', className].filter(Boolean).join(' ')}>
+    <div {...rest} ref={ref} className={['nk-wr', lines === 2 && 'nk-wr--two', isWide && 'nk-wr--wide', hasValues && 'nk-wr--values', className].filter(Boolean).join(' ')}>
       <ul ref={list} className="nk-wr__rows" role="list" aria-label={ariaLabel} data-few={isFew && !hasValues ? '' : undefined}>
         {rows.slice(0, drawn).map((row, i) => (
           <li key={row.id} className={row.values && !row.sign ? 'nk-wr__below' : undefined} data-row="" data-away={i < shown ? undefined : ''}>
             <Row row={row} onOpen={onOpen} />
           </li>
         ))}
-        {moreSaid(rows.length - shown)}
+        {moreSaid(rows.length - shown + more)}
       </ul>
       {hasValues && <ComponentStyles name="peak-chart" css={NOCKERL_PEAK_CHART_STYLES} />}
       <ComponentStyles name="widget-rows" css={NOCKERL_WIDGET_ROWS_STYLES} />

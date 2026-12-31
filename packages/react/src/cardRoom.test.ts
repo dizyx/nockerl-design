@@ -6,7 +6,14 @@ const of = (many: number, high: number): number[] => Array.from({ length: many }
 /** What is left for a list in a square card and in a tall one, on a phone with two of them beside each other. */
 const [SQUARE, TALL] = [{ high: 111, wide: 171 }, { high: 328, wide: 171 }];
 
-const CASES: readonly [what: string, rows: number[], room: { high: number; wide: number }, CardRoom][] = [
+/** `hasMore` says that the app has not sent all of them. */
+interface Room {
+  high: number;
+  wide: number;
+  hasMore?: boolean;
+}
+
+const CASES: readonly [what: string, rows: number[], room: Room, CardRoom][] = [
   ['nothing', [], SQUARE, { shown: 0, isFew: false }],
   ['three in a square', of(3, 26), SQUARE, { shown: 3, isFew: false }],
   ['one in a square stands in its middle', of(1, 26), SQUARE, { shown: 1, isFew: false }],
@@ -23,6 +30,11 @@ const CASES: readonly [what: string, rows: number[], room: { high: number; wide:
   ['one pixel more', of(3, 37.4), SQUARE, { shown: 2, isFew: false }],
   ['one is there in any case', of(3, 58), { high: 40, wide: 110 }, { shown: 1, isFew: false }],
   ['a page of its own is as high as all of them', of(40, 40), { high: 1604, wide: 600 }, { shown: 40, isFew: false }],
+  ['there are more than these: the line needs its room, too', of(4, 26), { ...SQUARE, hasMore: true }, { shown: 3, isFew: false }],
+  ['and it has it', of(3, 26), { ...SQUARE, hasMore: true }, { shown: 3, isFew: false }],
+  ['three and the line begin at the top of a tall card', of(3, 40), { ...TALL, hasMore: true }, { shown: 3, isFew: true }],
+  ['four and the line share it', of(4, 40), { ...TALL, hasMore: true }, { shown: 4, isFew: false }],
+  ['none, only the line', [], { ...SQUARE, hasMore: true }, { shown: 0, isFew: false }],
 ];
 
-for (const [what, rows, { high, wide }, room] of CASES) test(what, () => expect(roomFor(rows, 20, high, wide)).toEqual(room));
+for (const [what, rows, { high, wide, hasMore }, room] of CASES) test(what, () => expect(roomFor(rows, 20, high, wide, hasMore)).toEqual(room));
