@@ -45,6 +45,9 @@ internal class GreenhousePage {
     var insets by mutableStateOf(WindowInsets(0))
     var messages: ScrollableState? = null
 
+    /** What stands below the pill, for the `id` of a session. */
+    var below: @Composable (session: String) -> Unit by mutableStateOf({})
+
     /** How high the list of files is. */
     var high by mutableStateOf(120.dp)
 
@@ -78,6 +81,7 @@ internal class GreenhousePage {
                 back = null
             },
             messages = messages,
+            below = below,
             insets = insets,
         ) { session, top ->
             this.top = top

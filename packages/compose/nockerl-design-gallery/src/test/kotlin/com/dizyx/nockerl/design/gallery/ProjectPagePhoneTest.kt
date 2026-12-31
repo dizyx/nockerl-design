@@ -8,14 +8,19 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -213,6 +218,129 @@ class ProjectPagePhoneTest {
         app.insets = WindowInsets(top = 24.dp)
         showInChat(content = { Box(Modifier.fillMaxSize()) { app.Page() } }) {
             assertEquals((24 + 38 + 65 + 16).dp, app.top)
+        }
+    }
+
+    private fun ComposeUiTest.saidAt(tag: String = "main 0"): Float = onNodeWithTag(tag).fetchSemanticsNode().place.top
+
+    /** What the app says below the pill: each of them is so high. */
+    private fun says(vararg heights: Int) {
+        app.below = { session ->
+            heights.forEachIndexed { i, high -> Spacer(Modifier.size(200.dp, high.dp).testTag("$session $i")) }
+        }
+    }
+
+    @Test
+    fun `what the app says below it goes up into its place, and no message jumps`() =
+        show {
+            says(30)
+            waitForIdle()
+            // The pill begins 27 below the line, with the name in its edge, and is 76 high.
+            val top = (27 + 76 + 6 + 30 + 16).dp
+            assertEquals(top, app.top)
+            val (pill, said) = pillAt() to saidAt()
+            assertEquals(54f + 27 + 76 + 6, said, 0f)
+            runBlocking { list.scrollToItem(40) }
+            waitForIdle()
+            mainClock.autoAdvance = false
+            onNodeWithTag("list").performTouchInput {
+                down(center)
+                moveBy(Offset(0f, -viewConfiguration.touchSlop))
+                repeat(5) { moveBy(Offset(0f, -12f)) }
+            }
+            val between =
+                List(24) {
+                    mainClock.advanceTimeByFrame()
+                    waitForIdle()
+                    (pill - pillAt()) / (76 + 27) to (said - saidAt()) / (76 + 6)
+                }
+            for ((its, what) in between) assertEquals("one movement: $between", its, what, 0.02f)
+            assertTrue("$between", between.any { it.first in 0.2f..0.8f })
+            onNodeWithTag("list").performTouchInput { up() }
+            mainClock.autoAdvance = true
+            rests()
+            assertTrue(isAway())
+            assertEquals("where the pill was", 54f + 27, saidAt(), 0f)
+            assertEquals(top, app.top)
+            drags(60)
+            assertEquals(pill to said, pillAt() to saidAt())
+        }
+
+    @Test
+    fun `two things stand below each other, and one that has nothing to say takes no room`() =
+        show {
+            val without = app.top
+            says(0)
+            waitForIdle()
+            assertEquals(without, app.top)
+            says(20, 0, 30)
+            waitForIdle()
+            assertEquals(without + (6 + 20 + 6 + 30).dp, app.top)
+            assertEquals(20f + 6, saidAt("main 2") - saidAt("main 0"), 0f)
+            val place = onNodeWithTag("main 2").fetchSemanticsNode().place
+            assertEquals("in the middle", 443f / 2, (place.left + place.right) / 2, 1f)
+        }
+
+    @Test
+    fun `another session brings what is said about that one`() =
+        show {
+            says(30)
+            waitForIdle()
+            app.open = "pm"
+            rests()
+            onNodeWithTag("main 0").assertDoesNotExist()
+            assertEquals(54f + 27 + 76 + 6, saidAt("pm 0"), 0f)
+        }
+
+    @Test
+    fun `a list below the pill that scrolls does not send it away`() {
+        app.messages = null
+        app.below = {
+            Column(Modifier.size(200.dp, 90.dp).verticalScroll(rememberScrollState()).testTag("left to do")) {
+                Spacer(Modifier.height(900.dp))
+            }
+        }
+        showInChat(content = { Garden(443, 970).App { app.Page { _, top -> Chat(top) } } }) {
+            val rest = pillAt()
+            drags(-60, what = "left to do")
+            assertEquals(rest, pillAt(), 0f)
+        }
+    }
+
+    @Test
+    fun `when the system makes the app anew, the room for it is there at once`() {
+        says(30)
+        var saved = SaveableStateRegistry(restoredValues = null) { true }
+        var isThere by mutableStateOf(true)
+        val tops = mutableListOf<Dp>()
+        showInChat(content = {
+            if (isThere) {
+                CompositionLocalProvider(LocalSaveableStateRegistry provides saved) {
+                    app.Page { _, top -> tops += top }
+                }
+            }
+        }) {
+            runOnIdle {
+                saved = SaveableStateRegistry(saved.performSave()) { true }
+                isThere = false
+            }
+            waitForIdle()
+            tops.clear()
+            isThere = true
+            waitForIdle()
+            assertEquals(listOf((27 + 76 + 6 + 30 + 16).dp), tops.distinct())
+        }
+    }
+
+    @Test
+    fun `a screen reader comes to it after the pill, and before the messages`() {
+        turnScreenReaderOn()
+        app.below = { Text("Reads the log") }
+        show {
+            val all = readingOrder()
+            val (pill, said) = all.indexOfFirst { "Builder 1" in it } to all.indexOf("Reads the log")
+            val message = all.indexOfFirst { it.startsWith("Message ") }
+            assertTrue("$all", pill in 0..<said && said < message)
         }
     }
 }
