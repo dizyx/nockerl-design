@@ -2,6 +2,14 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.15.0
+
+### Android
+
+- **`NockerlInbox` is there,** as on the web: what waits for an answer, what is new, and what has been read, one row for each message. One at a time opens in its place, and the row under the finger stays there while others open, close, come and go. A row can stand for several messages, with a line above them that shows when they came. The head has a search and a menu, and what has no callback has no button.
+- **An entry of a `NockerlMenu` can say how many there are,** with `count`: "Only new" with a 4 at its end.
+- **A session that leaves a `NockerlSessionChipsBar` is gone at the end.** It was there once more, as a whole, for the last picture.
+
 ## 2.14.0
 
 Released 2026-12-31. The message box on Android is whole again with several lines of text. A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. And what is wrong has the same red x in every form, and what is fine the same gray check. Nothing has to change in an app, except where it has styled a `NockerlListItem` with a class of its own: the last point below "React" says what that class belongs to now.

@@ -48,6 +48,16 @@ fun NockerlInsetIcon(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     tone: NockerlInsetIconTone = NockerlInsetIconTone.NEUTRAL,
+) = InsetIcon(icon, contentDescription, tone, WELL_SIZE, modifier)
+
+/** The same in any [size]. The glyph is half as large. */
+@Composable
+internal fun InsetIcon(
+    icon: ImageVector,
+    contentDescription: String?,
+    tone: NockerlInsetIconTone,
+    size: Dp,
+    modifier: Modifier = Modifier,
 ) {
     val colors = LocalNockerlColors.current
     val glyph: Color
@@ -74,7 +84,7 @@ fun NockerlInsetIcon(
     Box(
         modifier =
             modifier
-                .size(WELL_SIZE)
+                .size(size)
                 .nockerlInsetTaper(shape = CircleShape)
                 .background(fill, CircleShape)
                 .border(1.dp, border, CircleShape),
@@ -84,7 +94,7 @@ fun NockerlInsetIcon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = glyph,
-            modifier = Modifier.size(GLYPH_SIZE),
+            modifier = Modifier.size(size / 2),
         )
     }
 }
@@ -103,9 +113,6 @@ enum class NockerlInsetIconTone {
 
 /** Well diameter: the web `space-16` (64). */
 private val WELL_SIZE: Dp = 64.dp
-
-/** Glyph diameter inside the well: the web `space-8` (32). */
-private val GLYPH_SIZE: Dp = 32.dp
 
 /** Brand border alpha (web `accentPrimary 24%`). */
 private const val BRAND_BORDER_ALPHA = 0.24f

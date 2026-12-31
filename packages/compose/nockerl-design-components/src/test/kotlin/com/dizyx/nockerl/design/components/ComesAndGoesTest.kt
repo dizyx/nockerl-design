@@ -38,6 +38,28 @@ class ComesAndGoesTest {
     }
 
     @Test
+    fun `one that has gone is never whole again, and one that comes is not whole yet`() {
+        val row = ComesAndGoes(listOf("a"), most = 1) { it }
+        val a = row.seen.single()
+        assertTrue(a.isWhole)
+        a.isWanted = false
+        assertFalse("in the last picture before the row forgets it, too", a.isWhole)
+        val new = RowEntry("b", "b", part = 0f)
+        assertFalse(new.isWhole)
+    }
+
+    @Test
+    fun `when many come and go at once, they are simply there or gone`() {
+        val row = ComesAndGoes(listOf("a", "b", "c"), most = 3) { it }
+        row.want(listOf("a", "x"))
+        assertEquals("three of them move", listOf("a", "b", "c", "x"), row.seen.map { it.id })
+        assertTrue(row.isMoving)
+        row.want(listOf("p", "q", "r", "x"))
+        assertEquals(listOf("p", "q", "r", "x"), row.seen.map { it.id })
+        assertEquals("whoever was coming still comes", listOf(1f, 1f, 1f, 0f), row.seen.map { it.part })
+    }
+
+    @Test
     fun `whoever is wanted again is still the same one, and one that comes later is not`() {
         val row = ComesAndGoes(listOf("a", "b")) { it.take(1) }
         val a = row.seen.first()
