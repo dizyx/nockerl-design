@@ -38,7 +38,7 @@ export const MOUNTAINS_STYLES = `
 /* The line around its mountain says which one it is. */
 .nk-pkc--many .nk-pkc__rooms { display: block; }
 .nk-pkc--many .nk-pkc__rooms > li { position: absolute; inset-block: 0; }
-.nk-pkc--many .nk-pkc__room { background: none; }
+.nk-pkc--many .nk-pkc__room { border-radius: 0; background: none; }
 .nk-pkc--many .nk-pkc__room:focus-visible { outline: none; }
 `;
 
