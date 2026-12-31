@@ -60,9 +60,12 @@ class CodeHeadTest {
                 { NockerlDiff("a", "b", path = "src/Main.kt") },
                 { NockerlDiff("a", "b", language = "kotlin") },
             )
+        var first = Rect.Zero
         for ((i, head) in heads.withIndex()) {
             show(density = 2f, content = { Column(Modifier.width(200.dp)) { head() } }) { colors ->
-                val words = text(listOf("Main.kt", "kotlin", "src/Main.kt", "kotlin")[i])
+                // For a path, everybody finds what a finger can hit. That is larger, and the words stand where the others do.
+                val words = if (i == 2) first else text(listOf("Main.kt", "kotlin", "", "kotlin")[i])
+                first = words
                 assertEquals("$i, the edge, 12 free, the sign and 7", 1f + 12 + 15 + 7, words.left / 2, 0.6f)
                 // The sign of Kotlin has a straight side at its left.
                 val sign = Rect(26f, words.top, 56f, words.top + 40)

@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
@@ -37,6 +36,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import kotlinx.coroutines.delay
+import kotlin.math.max
 
 /** The line with everything that stands on it, and with the names when somebody has pulled it out. */
 @Composable
@@ -73,6 +73,9 @@ internal fun NavLineSigns(
                 },
                 { if (hasNames && !isSide) NavLineList(model, grown) },
                 { if (hasAll) OnSolid { NavLineAll(model, grown) } },
+                { seen.firstOrNull { it.hasCard }?.let { NavRowInHand(it, model, names) } },
+                { LetGoHint(model) },
+                { SaysPlace(model) },
             ),
         modifier =
             Modifier
@@ -81,11 +84,7 @@ internal fun NavLineSigns(
                 .then(model.keys.leaves())
                 .pointerInput(model, isMirrored) { hearsMouse(model, isMirrored) }
                 .pointerInput(model, isMirrored) {
-                    pullsLine(
-                        model = model,
-                        isMirrored = isMirrored,
-                        onSign = { haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) },
-                    )
+                    pullsLine(model, isMirrored, onFeel = haptics::performHapticFeedback)
                 }.pointerInput(model, isMirrored, isSide) {
                     detectTapGestures {
                         val away =
@@ -136,7 +135,7 @@ private fun NavLineSign(
     Box(
         modifier =
             modifier
-                .saysNavSign(sign, model)
+                .saysNavSign(sign, model, model.hold.seen)
                 .semantics {
                     if (sign.id == model.shown) onClick(does, action = null)
                     if (sign.kind == NavSignKind.LOGO) hideFromAccessibility()
@@ -151,10 +150,13 @@ private fun NavLineSign(
             isLit = isOpen || sign.id == model.lit,
             onSolid = !isSide,
             source = source,
+            isHeld = sign.id == model.hold.id && !state.isRow,
             // At the side, the peak of the open one is where its mark would be.
             isMarkAtStart = isOpen && isSide,
-            ring = if (state.hasRing) ({ model.frame.let { state.ring.at.toFloat() } }) else null,
-            mark = { model.frame.let { 1 - model.namesStay.toFloat() } },
+            ring = if (state.hasRing) ({ model.frame.let { (state.ring.at * (1 - state.disc)).toFloat() } }) else null,
+            mark = { model.frame.let { 1 - max(model.namesStay, state.disc).toFloat() } },
+            modifier =
+                if (state.isAbove) Modifier.discInHand { model.frame.let { state.disc.toFloat() } } else Modifier,
         )
     }
 }

@@ -35,10 +35,10 @@ for the page. An app with a few fixed places takes a [sidebar](/components/sideb
   [the pill](/components/sessions/), and a [project page](/components/project-page/) has that already. At the lower end stand the places that belong to no project, like the inbox.
 - **A project has letters,** like "Gr" for "Greenhouse" and "LM" for "Local Models", or a picture of its own. The line makes the
   letters by itself, and no two are the same. The name of the organization does not count for them. Whoever stands first gets the
-  ones that say most. In React, `since` says how old a project is, and then the oldest one gets them. So a new project never takes the
-  letters of another one, wherever it stands.
-- **The same letters stand wherever the app shows a project,** such as in a row of a [widget](/components/widgets/). In React, `nockerlLetters` takes the two
-  lists of the line, `projects` and `groups`, and says the letters of each `id`.
+  ones that say most. `since` says how old a project is, and then the oldest one gets them. So a new project never takes the letters of
+  another one, wherever it stands.
+- **The same letters stand wherever the app shows a project,** such as in a row of a [widget](/components/widgets/). `nockerlLetters` takes the two lists of the
+  line, `projects` and `groups`, and says the letters of each `id`.
 - **A ring turns around whatever works.** A yellow hand waits for an answer, a red x has failed, and a cyan number says how much
   there is to read. A project in which nothing goes on is gray.
 - **The peak stands at the open page** and points at it. Two peaks are two pages beside each other.
@@ -259,8 +259,8 @@ export function Frame(line: NockerlNavLineProps) {
 
 ## Another order
 
-Only on the web so far. **Whoever stays on a project for a moment has it in his hand.** It comes up, a little larger, and goes where
-the finger or the mouse goes. Along the line the others make room for it, and where it is let go, it stays.
+**Whoever stays on a project for a moment has it in his hand.** It comes up, a little larger, and goes where the finger or the mouse goes.
+Along the line the others make room for it, and where it is let go, it stays.
 
 - **Far away from the line, the others close up.** Letting go closes it there, as the x does, and a word beside it says so. Whoever
   comes back to the line takes that back.
@@ -275,6 +275,9 @@ the finger or the mouse goes. Along the line the others make room for it, and wh
 
 The app hears the whole order in `onMove` and keeps it. Without `onMove` the others make no room, and without `onClose` nobody can
 take one off.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 ```tsx
 import { useState } from 'react';
@@ -291,6 +294,29 @@ function App() {
   );
 }
 ```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlNavLine
+import com.dizyx.nockerl.design.components.NockerlNavStop
+
+var onLine by rememberSaveable { mutableStateOf(listOf("Greenhouse", "Watering", "Pond")) }
+var open by rememberSaveable { mutableStateOf("Greenhouse") }
+
+NockerlNavLine(
+    projects = onLine.map { NockerlNavStop(id = it, name = it) },
+    open = open,
+    onOpen = { open = it },
+    onMove = { onLine = it },
+) { id ->
+    Page(id)
+}
+```
+
+</Fragment>
+</DocTabs>
 
 ## Two pages beside each other
 
@@ -401,6 +427,7 @@ What belongs together is a `NockerlNavGroup`:
     { name: 'groups', type: 'List<NockerlNavGroup>', default: 'emptyList()', description: 'Every organization with all of its projects. Its name stands below each project, and the list behind the plus shows all of them.' },
     { name: 'onAdd', type: '((String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a project that somebody wants to have on the line. The app puts it at the end of <code>projects</code> and opens it. Without this, there is no plus.' },
     { name: 'onClose', type: '((String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a project that somebody takes off the line, with the x behind its name. The app then opens another one. Without this, nobody can. The last one has no x.' },
+    { name: 'onMove', type: '((List<String>) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of all projects in a new order, after somebody has put one somewhere else on the line. The app keeps that. Without this, nobody can.' },
     { name: 'beside', type: 'String?', default: 'null', description: 'The <code>id</code> of a second page. From 1000dp on it stands beside the open one, as a card. A tap on its sign or "Back" calls <code>onOpen</code> with its <code>id</code> once more, so that the app can close it. On a smaller screen it stands there alone, and "Back" calls <code>onOpen</code> with the <code>id</code> of the first one.' },
     { name: 'defaultOut', type: 'Boolean', default: 'false', description: 'Whether the names stand beside the page in the beginning, on a screen that is wide enough.' },
     { name: 'onOutChange', type: '(Boolean) -> Unit', default: '{}', description: 'Called when somebody lets the names stand there, or pushes them back, so that the app can remember it.' },
@@ -426,6 +453,7 @@ Each sign is a `NockerlNavStop`:
     { name: 'count', type: 'Int', default: '0', description: 'How many of its sessions wait to be read, or how many things are new in a place like the inbox.' },
     { name: 'subagents', type: 'Int', default: '0', description: 'How many subagents run there. The number stands beside its name.' },
     { name: 'enabled', type: 'Boolean', default: 'true', description: 'Whether somebody can go there. If not, it is pale.' },
+    { name: 'since', type: 'Long?', default: 'null', description: 'How old it is: a time, or any number that is higher for a younger one. When two projects would like the same letters, the older one gets them, wherever it stands.' },
   ]}
 />
 
@@ -454,13 +482,13 @@ On Kotlin:
 - **While a finger is on the line,** nobody comes and nobody goes, and a second finger changes nothing. When somebody folds the
   device meanwhile, nothing has happened.
 - **With large letters** the signs grow to 1.3 at most, and the names as much as they should.
-- **A screen reader can close each project,** also without the names.
+- **A screen reader can move and close each project,** also without the names and without holding anything.
 - **"Back" takes one step at a time:** the list of all projects, the names, whatever is open in a page, and the second page.
 - **While it moves, the page is neither composed nor measured.** Only beside the names, and beside a second page, it gets narrower.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** a sign with an `href` is a link, so the middle button of the mouse opens its page in a new tab. The Delete key takes the
   project off the line that the keyboard is at. The peak of the line reaches 27 pixels into a page below it. Escape takes back what a finger has pulled.
-- **Kotlin:** ships all of it, apart from another order and the age of a project (`since`).
+- **Kotlin:** ships all of it, apart from `isAdding`, with which an app opens the list by itself.
 - **Swift:** has none. There, a [sidebar](/components/sidebar/) shows the places of an app.
 </DocCallout>

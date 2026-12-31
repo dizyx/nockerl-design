@@ -3,6 +3,8 @@ package com.dizyx.nockerl.design.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -139,7 +141,14 @@ internal fun NockerlIconButton(
                 // around the button goes to whatever lies under it, like a list.
                 .then(if (keepsTouches) Modifier.pointerInput(Unit) {} else Modifier)
                 .minimumInteractiveComponentSize()
-                .size(size),
+                // Right beside it there may be words, but never another button.
+                .then(
+                    if (keepsTouches) {
+                        Modifier
+                    } else {
+                        Modifier.pointerInput(Unit) {}.widthIn(min = 48.dp).wrapContentWidth()
+                    },
+                ).size(size),
     ) {
         NameOnLongPress(name = contentDescription) {
             NockerlControlContainer(

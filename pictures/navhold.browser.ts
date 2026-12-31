@@ -64,6 +64,16 @@ const farthest = (): Promise<[number, number]> =>
     return [x - 44.5, y];
   });
 const farOut = async (): Promise<number> => (await farthest())[0];
+/** Whether no piece of the line at the side is so far from the top. */
+const isFreeAt = (y: number): Promise<boolean> =>
+  page.evaluate(
+    (at) =>
+      document.querySelector('.nk-nl__edge')!.getAttribute('d')!.split('M').slice(1).every((piece) => {
+        const along = piece.match(/[\d.]+ [\d.]+/g)!.map((one) => Number(one.split(' ')[1]));
+        return Math.max(...along) < at || Math.min(...along) > at;
+      }),
+    y,
+  );
 const hint = (): Promise<string> => page.evaluate(() => (document.querySelector<HTMLElement>('.nk-nl__lets-go')!.style.opacity === '1' ? document.querySelector('.nk-nl__lets-go')!.textContent! : ''));
 
 test('whoever stays on a project has it in his hand, and along the line the others make room for it', async () => {
@@ -186,7 +196,8 @@ test('the open one takes its peak along, and leaves it at the line when it is of
   expect([await farthest(), (await signs())['watering']]).toEqual([[27, 180], [44, 84]]);
   await page.mouse.move(44 + 200, 180, { steps: 6 });
   await rests();
-  expect(await farOut()).toBe(0);
+  // Another one has the place where its peak was, and the line goes around the letters of that one, too.
+  expect([await farOut(), (await signs())['weather'], await isFreeAt(180), await isFreeAt(204)]).toEqual([0, [44, 180], true, false]);
   await page.mouse.move(60, 180, { steps: 6 });
   await rests();
   expect(await farthest()).toEqual([27, 180]);

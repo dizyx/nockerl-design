@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Space
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -150,26 +152,12 @@ private fun CopyTextButton(
     iconSize: Dp,
     keepsTouches: Boolean,
 ) {
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
-    var isDone by remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(isDone) {
-        if (isDone != null) {
-            delay(COPY_CONFIRM_MS)
-            isDone = null
-        }
-    }
-    val now =
-        when (isDone) {
-            null -> name
-            true -> "Copied"
-            false -> "Not copied"
-        }
+    val copying = rememberCopying()
     CopyButton(
-        copied = isDone == true,
-        name = now,
-        isNews = isDone != null,
-        onClick = { scope.launch { isDone = clipboard.take(text()) } },
+        copied = copying.isDone == true,
+        name = copying.news ?: name,
+        isNews = copying.isDone != null,
+        onClick = { copying.take(text()) },
         color = color,
         size = size,
         iconSize = iconSize,
@@ -229,14 +217,53 @@ private fun Modifier.roomFor(sign: Dp): Modifier =
         layout(room, room) { larger.place((room - larger.width) / 2, (room - larger.height) / 2) }
     }
 
-/** Whether the clipboard has it now. */
-private suspend fun Clipboard.take(text: String): Boolean =
-    try {
-        setClipEntry(ClipEntry(ClipData.newPlainText("Code", text)))
-        true
-    } catch (_: RuntimeException) {
-        false
+/** Puts a text on the clipboard. For a moment it knows how that went. */
+@Stable
+internal class Copying(
+    private val clipboard: Clipboard,
+    private val scope: CoroutineScope,
+) {
+    /** Whether the clipboard has it now. Before that, and a moment later, it is null. */
+    var isDone: Boolean? by mutableStateOf(null)
+        private set
+
+    /** What a screen reader says about it. */
+    val news: String?
+        get() =
+            when (isDone) {
+                null -> null
+                true -> "Copied"
+                false -> "Not copied"
+            }
+
+    fun take(text: String) {
+        scope.launch {
+            isDone =
+                try {
+                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Code", text)))
+                    true
+                } catch (_: RuntimeException) {
+                    false
+                }
+        }
     }
+
+    /** Waits for as long as the check is there. */
+    suspend fun forgets() {
+        if (isDone == null) return
+        delay(COPY_CONFIRM_MS)
+        isDone = null
+    }
+}
+
+@Composable
+internal fun rememberCopying(): Copying {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val copying = remember(clipboard, scope) { Copying(clipboard, scope) }
+    LaunchedEffect(copying, copying.isDone) { copying.forgets() }
+    return copying
+}
 
 @Composable
 private fun CopyButton(

@@ -91,7 +91,8 @@ export function useFilterPage({ root, stage, button, movement, isOpen, value, tr
 
   // A keyboard on the screen comes and goes, and the filter only gives way to it while it is open.
   useLayoutEffect(place, [place, isOpen]);
-  useEffect(() => {
+  // It ends together with the filter: an effect that ends a moment later would still hear that it has gone.
+  useLayoutEffect(() => {
     const seen = window.visualViewport;
     window.addEventListener('resize', place);
     for (const what of ['resize', 'scroll']) seen?.addEventListener(what, place);

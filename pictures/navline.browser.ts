@@ -563,6 +563,19 @@ test('for somebody who wants less motion, everything is there at once', async ()
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 });
 
+// The dots stand 30 in front of the edge, and a number begins 19 behind the middle of its sign. So "23" has no room there, and "99+" even less.
+test('the number at the last sign of a small window is never cut off', async () => {
+  for (const [count, said, dir] of [[3, '3', 'ltr'], [23, '23', 'ltr'], [123, '99+', 'ltr'], [23, '23', 'rtl'], [123, '99+', 'rtl']] as const) {
+    await show({ only: ['greenhouse'], others: { inbox: { count } } }, 443, 800, dir);
+    const number = page.locator('[data-sign="nockerl:dots"] .nk-ns__count');
+    const [left, right] = await number.evaluate((one) => [one.getBoundingClientRect().left, one.getBoundingClientRect().right] as const);
+    const [toEdge, toMiddle] = dir === 'ltr' ? [443 - right, left - 413] : [left, 30 - right];
+    expect([await number.textContent(), toEdge >= 3.9 && toEdge < 6]).toEqual([said, true]);
+    // One with a single digit begins where it does at every other sign.
+    expect(count > 9 ? toMiddle < 19 : Math.abs(toMiddle - 19) < 0.1).toBe(true);
+  }
+});
+
 // The first thing that a chart does is to look how wide it may be. The line looks after everything that is in its page.
 test('a page has its room from the first moment on, before the line is there', async () => {
   const windows: [width: number, more?: Shown, dir?: string][] = [[320], [599], [600], [1439], [1440], [999, { defaultOut: true }], [1000, { defaultOut: true }], [1680, { defaultOut: false }], [443, {}, 'rtl'], [1440, {}, 'rtl']];

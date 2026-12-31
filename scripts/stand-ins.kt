@@ -150,6 +150,7 @@ val session = Session("x")
 fun delete(s: Session) {}
 
 // == diff
+fun openFile(path: String) {}
 val before = ""
 val after = ""
 val path = ""

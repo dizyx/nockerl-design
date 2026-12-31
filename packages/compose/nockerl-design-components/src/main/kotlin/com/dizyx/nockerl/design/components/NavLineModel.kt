@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -28,6 +29,7 @@ internal class NavLineModel(
     private val onOpen: (String) -> Unit,
     private val onAdd: (String) -> Unit = {},
     private val onClose: (String) -> Unit = {},
+    onMove: (List<String>) -> Unit = {},
     onStaysOut: (Boolean) -> Unit = {},
 ) {
     /** From the beginning of the line to its end. Whoever goes stays in here until nobody sees him any more. */
@@ -38,6 +40,7 @@ internal class NavLineModel(
     val on: OnNavLine<NavSign> get() = all.on
     val groups: List<NavGroup> get() = all.groups
     val hasPlus: Boolean get() = all.hasPlus
+    val canMove: Boolean get() = all.canMove
     var open by mutableStateOf(open)
         private set
 
@@ -47,6 +50,12 @@ internal class NavLineModel(
 
     var frame by mutableLongStateOf(0L)
         private set
+
+    /** The project that somebody holds, and the order that he wants. */
+    val hold = NavLineHold(this, onMove)
+
+    /** The same room in that order. All of them go there. */
+    private val goals by derivedStateOf { room?.let(hold::inOrder) }
 
     /** Where the peak is without a finger, along the line. */
     private val peak = Moving(0.0)
@@ -135,7 +144,9 @@ internal class NavLineModel(
     ) {
         val next = beside.takeIf { it != open }
         if (open != this.open || next != second.id) chosen = null
+        val isInOrder = all.on.projects.map { it.id } == on.projects.map { it.id }
         this.all = all
+        if (!isInOrder) hold.hears()
         this.open = open
         second.id = next
         second.lose(shown)
@@ -167,6 +178,7 @@ internal class NavLineModel(
         room = now
         if (!isSame) {
             letGo(isTakenBack = true)
+            hold.putBack()
             pull.rest()
             out.forget()
             rest()
@@ -179,6 +191,7 @@ internal class NavLineModel(
             if (!state.isSeen) state.along.rest(goal)
             state.isSeen = true
         }
+        hold.looksAgain()
     }
 
     /** Where the line is right now. */
@@ -195,7 +208,15 @@ internal class NavLineModel(
             isBeside = room.isBeside,
             second = second.at,
             secondPart = second.now,
+            deep = hold.peak,
+            bend = hold.bend,
+            bendsAt = hold.bendsAt,
         )
+
+    /** Something has moved that no clock does. */
+    fun redraws() {
+        frame++
+    }
 
     /** How much one sees of the names that stay beside their signs. */
     val namesStay: Double
@@ -236,6 +257,9 @@ internal class NavLineModel(
     fun canClose(sign: NavSign): Boolean = all.hasCrosses && sign.kind == NavSignKind.PROJECT
 
     fun close(sign: NavSign) = onClose(sign.id)
+
+    /** Whether the x stands at the end of its row. While somebody holds that, there is what goes on there again. */
+    fun hasCross(sign: NavSign): Boolean = sign.id == shown && canClose(sign) && sign.id != hold.id
 
     /** What a tap on a sign does. At the open one there is nowhere to go, so the names come, or they go. */
     fun tap(sign: NavSign) =
@@ -384,42 +408,46 @@ internal class NavLineModel(
     }
 
     private fun isStill(): Boolean {
-        val room = room ?: return true
+        val room = goals ?: return true
         fingers
         return pull.isStill() &&
             near.isStill(if (isMouseThere) 1.0 else 0.0) &&
             out.isStill(room) &&
-            second.isStill(room) &&
+            hold.isStill(room) &&
+            second.isStill(room, stays = hold.hasOff(second.id)) &&
             (pull.isHeld || peak.isStill(goal(room), close = 0.05)) &&
-            signs.all { it.isStill(room.at[it.sign.id], showsRing(it)) }
+            signs.all { it.isStill(room.at[it.sign.id], showsRing(it), isHeld = it.sign.id == hold.id) }
     }
 
-    /** Where the peak belongs. */
-    private fun goal(room: NavLineRoom): Double = room.placeOf(chosen ?: leads ?: shown)
+    /** Where the peak belongs. When the open one is in somebody's hand and off the line, it stays where it is. */
+    private fun goal(room: NavLineRoom): Double =
+        if (hold.hasOff(shown)) peak.at else room.placeOf(chosen ?: leads ?: shown)
 
     /** One thousandth of a second further. */
     private fun step() {
-        val room = room ?: return
+        val room = goals ?: return
         pull.step()
         near.step(if (isMouseThere) 1.0 else 0.0, NAV_RUNS_ALONG)
         out.step(room)
-        second.step(room)
+        hold.step(room)
+        second.step(room, stays = hold.hasOff(second.id))
         peak.step(goal(room), NAV_RUNS_ALONG)
-        for (state in signs) state.step(room.at[state.sign.id], showsRing(state))
+        for (state in signs) state.step(room.at[state.sign.id], showsRing(state), isHeld = state.sign.id == hold.id)
     }
 
     /** Everything is where it has to be. */
     private fun rest() {
-        val room = room ?: return
+        val room = goals ?: return
         pull.rest()
         near.rest(if (isMouseThere) 1.0 else 0.0)
         if (!pull.isHeld) named = null
         out.rest(room)
-        second.rest(room)
+        second.rest(room, stays = hold.hasOff(second.id))
         peak.rest(goal(room))
         // When the app has not opened that page until now, the peak goes back to the open one.
         chosen = null
-        for (state in signs) state.rest(room.at[state.sign.id], showsRing(state))
+        for (state in signs) state.rest(room.at[state.sign.id], showsRing(state), isHeld = state.sign.id == hold.id)
+        hold.rest(room)
         signs.removeAll { !it.isThere }
         frame++
     }

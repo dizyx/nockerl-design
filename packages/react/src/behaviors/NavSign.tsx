@@ -20,6 +20,8 @@ export interface NavSignProps {
   hasRing?: boolean | undefined;
   /** Its mark stands at the left, because its peak is at the right. */
   isMarkAtStart?: boolean | undefined;
+  /** It is the last one across the top, so the window ends right behind it. */
+  isLast?: boolean | undefined;
   /** Why somebody should go there stands somewhere else, like at the end of its row. */
   hasNoMark?: boolean | undefined;
 }
@@ -54,6 +56,8 @@ export const NAV_SIGN_STYLES = `
 .nk-ns__mark--failed { color: var(--color-status-error); }
 .nk-ns__mark--failed svg { width: 14px; height: 14px; }
 .nk-ns__count { top: 9px; inset-inline-start: calc(50% + 19px); transform: translateY(-50%); color: var(--color-accent-primary); font: var(--font-weight-label) var(--font-size-12)/1 var(--font-family-sans); }
+/* Behind the last sign across the top there are 11 until the window ends. A number that would come nearer than 4 grows to the other side. */
+.nk-ns--last .nk-ns__count { transform: translate(calc(min(0px, 7px - 100%) * var(--nk-ns-way)), -50%); }
 @keyframes nk-ns-turns { to { transform: rotate(360deg); } }
 @keyframes nk-ns-pulses { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) {
@@ -112,9 +116,9 @@ export function NavMark({ sign: { stop }, isOpen }: Pick<NavSignProps, 'sign' | 
   return stop.count && !isOpen ? <span className="nk-ns__count">{countText(stop.count)}</span> : null;
 }
 
-export function NavSign({ sign, isOpen, hasRing = false, isMarkAtStart = false, hasNoMark = false }: NavSignProps) {
+export function NavSign({ sign, isOpen, hasRing = false, isMarkAtStart = false, isLast = false, hasNoMark = false }: NavSignProps) {
   const isMarked = !!sign.stop.mark && !hasNoMark;
-  const classes = ['nk-ns', isOpen && 'nk-ns--open', isQuiet(sign) && 'nk-ns--quiet', isMarkAtStart && 'nk-ns--start', isMarked && 'nk-ns--marked'];
+  const classes = ['nk-ns', isOpen && 'nk-ns--open', isQuiet(sign) && 'nk-ns--quiet', isMarkAtStart && 'nk-ns--start', isLast && 'nk-ns--last', isMarked && 'nk-ns--marked'];
   return (
     <span className={classes.filter(Boolean).join(' ')} aria-hidden="true">
       {(sign.kind === 'project' || sign.kind === 'place') && (
