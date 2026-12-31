@@ -6,7 +6,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { IS_SOLID } from '../onTriangles.js';
+import { CHOSEN_TILE, flatTile } from '../flatTile.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import type { RadioOption } from '../radioOption.js';
 
@@ -33,12 +33,9 @@ const RADIO_TILE_STYLES = `
 .nk-rts__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .nk-rt { flex: 1 1 calc((var(--nk-rts-count) * (${LEAST}px + var(--space-2)) - var(--space-2) - 100%) * 999); min-width: 0; }
 
-.nk-rt { ${IS_SOLID} --nk-rt-9: calc(var(--space-2) + var(--space-px)); position: relative; box-sizing: border-box; padding: calc(var(--space-3) - var(--space-px)) var(--space-3) calc(var(--space-2) + var(--space-0-5)); border: var(--space-px) solid var(--color-chrome-hairline); border-radius: var(--radius-control);
-  background: var(--color-canvas-alt); color: var(--color-on-chrome); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); text-align: start; overflow-wrap: break-word;
-  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .16s, filter .12s, transform .12s var(--motion-easing-standard); }
-.nk-rt:hover { filter: brightness(1.04); }
-.nk-rt:active { transform: scale(.99); }
-.nk-rt:has(:focus-visible) { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
+${flatTile('nk-rt')}
+.nk-rt { --nk-rt-9: calc(var(--space-2) + var(--space-px)); padding: calc(var(--space-3) - var(--space-px)) var(--space-3) calc(var(--space-2) + var(--space-0-5));
+  font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
 .nk-rt__input { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 
 .nk-rt__head { display: flex; align-items: center; gap: var(--nk-rt-9); font-size: var(--font-size-16); }
@@ -67,8 +64,7 @@ const RADIO_TILE_STYLES = `
 .nk-rt__why { display: block; margin-top: calc(var(--space-2) - var(--space-px)); }
 .nk-rt__why svg { display: inline-block; width: var(--icon-sm); height: var(--icon-sm); margin: 0 calc(var(--space-1) + var(--space-0-5)) 0 0; vertical-align: -.2em; color: var(--color-status-warning); }
 
-/* Chosen: an outline of 1.5 and a cyan name, and no other ground. Nothing moves by it. */
-.nk-rt--on { border-color: var(--color-accent-primary); box-shadow: inset 0 0 0 calc(var(--border-width-floating) - var(--space-px)) var(--color-accent-primary); }
+.nk-rt--on { ${CHOSEN_TILE} }
 .nk-rt--on .nk-rt__head { color: var(--color-accent-primary); font-weight: var(--font-weight-label); }
 .nk-rt--on .nk-rt__head > svg { color: inherit; }
 .nk-rts--invalid .nk-rt:not(.nk-rt--on) { border-color: var(--color-status-error); }
@@ -84,7 +80,6 @@ const RADIO_TILE_STYLES = `
   .nk-rt__words > :only-child { grid-column: 1 / -1; }
   .nk-rt__says + .nk-rt__note { justify-content: flex-end; text-align: end; }
 }
-@media (prefers-reduced-motion: reduce) { .nk-rt { transition: none; } }
 `;
 
 /** The tiles of a group, beside each other. */
