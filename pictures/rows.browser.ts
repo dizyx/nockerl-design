@@ -31,6 +31,9 @@ test.each(['ltr', 'rtl'] as const)('every kind of a row is as high as the usual 
   );
   expect(new Set(places.map(({ high }) => high)).size).toBe(1);
   expect(new Set(places.map(({ begins }) => begins)).size).toBe(1);
+  // What opens out of a row begins with its button. So that one is as large as the row, except for what stands beside it.
+  const wide = (name: string): Promise<number> => line(name).evaluate((one) => one.getBoundingClientRect().width / one.parentElement!.getBoundingClientRect().width);
+  expect([await wide('shows'), await wide('link'), (await wide('button')) < 1]).toEqual([1, 1, true]);
   // The arrow and the x stand below each other.
   expect(places.filter(({ ends }) => ends !== undefined).map(({ ends, wide }) => [ends, wide])).toEqual(Array(4).fill([16, 18]));
   await page.evaluate(() => (globalThis as unknown as OnPage).show('ltr'));
@@ -123,7 +126,7 @@ test('only a row that does something lights up, and Tab goes past the others', a
   const reached: (string | null)[] = [];
   for (let i = 0; i < 8; i++) {
     await page.keyboard.press('Tab');
-    reached.push(await page.evaluate(() => `${document.activeElement!.closest('.nk-li')?.className.split(' ').at(-1)} ${document.activeElement!.tagName}${document.activeElement!.closest('.nk-li__trail') ? ' at the end' : ''}`));
+    reached.push(await page.evaluate(() => `${document.activeElement!.closest('.nk-li')?.className.split(' ').at(-1)} ${document.activeElement!.tagName}${document.activeElement!.closest('.nk-li__end') ? ' at the end' : ''}`));
   }
   expect(reached).toEqual(['opens BUTTON', 'button BUTTON', 'button BUTTON at the end', 'link A', 'router A', 'menu BUTTON', 'menu BUTTON at the end', 'switch BUTTON at the end']);
 });
