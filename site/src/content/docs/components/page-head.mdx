@@ -19,6 +19,8 @@ The top of a page that belongs to no project, like the machines or the settings.
 - **The open word is large and cyan.** The others are small and gray, and a click on one of them goes there.
 - **A page without any others has a title:** its word is large and white, and nobody can click it.
 - **Something open on the page has a way back.** With `back`, the word that leads back stands in place of all others.
+- **A page can have a search.** With `onSearch`, a magnifier stands in front of the buttons. A click on it, and a field takes the place of
+  everything in the head, as in the [inbox](/components/inbox/). The x and Escape end it.
 - **On a phone, the words scroll sideways** when there is no room for all of them, and the open one is always in view.
 
 ## Code
@@ -50,8 +52,24 @@ function Machines() {
   );
 }
 
-// A page that has no others.
-<NockerlPageHead pages={[{ id: 'tasks', label: 'Tasks', count: 24 }]} open="tasks" />
+// A page that has no others, with a search. As long as `search` is undefined, nobody searches.
+function Tasks() {
+  const [search, setSearch] = useState<string>();
+  const found = tasks.filter((task) => task.title.includes(search ?? ''));
+
+  return (
+    <>
+      <NockerlPageHead
+        pages={[{ id: 'tasks', label: 'Tasks', count: tasks.length }]}
+        open="tasks"
+        search={search}
+        onSearch={setSearch}
+        searchLabel="Search in all tasks"
+      />
+      <TaskList tasks={found} />
+    </>
+  );
+}
 ```
 
 </Fragment>

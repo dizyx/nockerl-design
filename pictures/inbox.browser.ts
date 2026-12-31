@@ -220,7 +220,7 @@ test('the field comes out of the magnifier, and after a search somebody is where
   const [opened, its] = [await places(), await isOpen()];
   expect([opened[name], its[0]!.startsWith(name.replace('#', 'Message '))]).toEqual([top, true]);
   const film = await page.evaluate(() => {
-    const [button, bar] = ['.nk-ibh__find', '.nk-ibh__bar'].map((one) => document.querySelector<HTMLElement>(one)!);
+    const [button, bar] = ['.nk-hs__find', '.nk-ibh__bar'].map((one) => document.querySelector<HTMLElement>(one)!);
     const film = (globalThis as unknown as OnPage).film(() => Math.round(button!.getBoundingClientRect().left - bar!.getBoundingClientRect().left));
     button!.click();
     return film;
@@ -280,7 +280,7 @@ test('also the last one, whose text unfolds at the end of an inbox that is there
 
 test('Escape closes one thing after the other: the choices of a filter, then the search, and then nothing more', async () => {
   await page.evaluate((order) => (globalThis as unknown as OnPage).app(order), upTo(4));
-  await page.click('.nk-ibh__find');
+  await page.click('.nk-hs__find');
   await page.getByRole('button', { name: 'Project' }).click();
   await rest();
   const there = (): Promise<number[]> => page.evaluate(() => ['[role="menu"]', '.nk-ibh input', '.nk-ibr__head[aria-expanded="true"]'].map((one) => document.querySelectorAll(one).length));
@@ -298,7 +298,7 @@ test('a choice is cyan and goes away with the next tap, and the rows follow', as
   await page.evaluate((order) => (globalThis as unknown as OnPage).app(order), []);
   const count = (): Promise<number> => page.locator('.nk-ibr:not([inert])').count();
   const all = await count();
-  await page.click('.nk-ibh__find');
+  await page.click('.nk-hs__find');
   await page.getByRole('button', { name: 'Project' }).click();
   await page.getByRole('menuitem', { name: 'Trail map' }).click();
   await rest();
