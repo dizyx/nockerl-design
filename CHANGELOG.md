@@ -10,6 +10,8 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 
 - **A notification that leads to one of the last messages of a `NockerlInbox` shows all of it.** When the inbox was there already, only the name of the message stood at the lower edge, and its text unfolded below that.
 - **`NockerlTaskProjects` says which project is open,** with `onOpenChange`. Given back as `firstOpen`, the list is as it was when somebody returns to it. With `null`, none is open at the beginning.
+- **The list of a `NockerlSelect` is as wide as its longest name needs it,** up to 360 pixels. It was only as wide as its field, and cut the names off. A name that still has no room, like on a phone, goes on in a second line.
+- **Before something is deleted, the keyboard begins on "Cancel".** In a `NockerlDialog` with `tone="destructive"` it began on the red button, and one Enter too many deleted it.
 
 ### Android
 

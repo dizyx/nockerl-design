@@ -12,6 +12,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') heard.push
 
 const SIZES = ['Tiny', 'Small', 'Large'].map((label) => ({ value: label, label }));
 const MANY = Array.from({ length: 30 }, (_, n) => ({ value: `m${n + 1}`, label: `Model ${n + 1}`, group: n < 15 ? 'In the cloud' : 'On your own machines' }));
+const LONG = ['Small', 'Large 4.1 Flash, the one of October'].map((label) => ({ value: label, label }));
+const VERY_LONG = [...LONG, { value: 'v', label: 'A name that is longer than the widest list, so that it goes on in a second line', secondary: 'And what stands below it is as long, because it says so much about it' }];
 
 function Select(props: Partial<NockerlSelectProps> & { label: string }) {
   const [value, setValue] = useState<string | null>(props.value ?? null);
@@ -42,6 +44,9 @@ function Page() {
       </div>
       <div style={{ position: 'absolute', left: 620, top: 520, width: 200 }}><Select label="At the bottom" value="Large" helperText="A line of help" /></div>
       <div style={{ position: 'absolute', left: 620, top: 400, width: 200 }}><Select label="Still loading" options={loaded ? MANY : SIZES} /></div>
+      <div style={{ position: 'absolute', left: 620, top: 60, width: 140 }}><Select label="Long names" options={LONG} value="Small" /></div>
+      <div style={{ position: 'absolute', left: 820, top: 60, width: 140 }}><Select label="Near the edge" options={LONG} /></div>
+      <div style={{ position: 'absolute', left: 20, top: 400, width: 240 }}><Select label="In two lines" options={VERY_LONG} /></div>
       <NockerlDialog open={open} title="New session" onDismiss={() => setOpen(false)} onConfirm={() => setOpen(false)}>
         <Select label="Engine" options={MANY.slice(0, 5)} />
       </NockerlDialog>
