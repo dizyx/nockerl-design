@@ -1,6 +1,6 @@
 /** widget-grid.tsx: the page for widget-grid.browser.ts: a page with widgets that scrolls, like the one of an app. A small letter is a square, and a large one is tall. */
 import { fonts } from './look';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { NockerlWidget, NockerlWidgetGrid, type NockerlWidgetGridItem } from '../packages/react/src/index';
@@ -20,9 +20,12 @@ export interface GridGiven {
   letters?: number;
   /** Nothing in a card opens anything. */
   isStill?: boolean;
+  /** Nothing stands below the grid. */
+  isLast?: boolean;
   /** This one falls over as long as it is there. */
   fails?: string;
 }
+export type Box = [x: number, y: number, wide: number, high: number];
 const calls: string[] = [];
 let put: (next: GridGiven) => void;
 let given: GridGiven = { wide: 0, widgets: '' };
@@ -30,10 +33,13 @@ let given: GridGiven = { wide: 0, widgets: '' };
 const itemOf = (id: string): NockerlWidgetGridItem => ({ id, name: id, shape: id === id.toUpperCase() ? 'tall' : 'square' });
 function One({ id, isStill }: { id: string; isStill: boolean | undefined }) {
   const [many, setMany] = useState(0);
+  // Like a graph that asks how much room it has: the browser calculates the whole page for that, before the grid has moved anything.
+  const link = useRef<HTMLAnchorElement>(null);
+  useLayoutEffect(() => void link.current?.offsetHeight);
   if (given.fails === id) throw new Error('This one falls over on purpose.');
   return (
     <NockerlWidget title={id} value={`${many}`} says="clicks" onOpen={isStill ? undefined : () => (calls.push(`open ${id}`), setMany(many + 1))}>
-      <a href="#nowhere" onClick={(event) => (event.preventDefault(), calls.push(`link ${id}`))}>
+      <a ref={link} href="#nowhere" onClick={(event) => (event.preventDefault(), calls.push(`link ${id}`))}>
         A link
       </a>
       <input aria-label={`Text of ${id}`} defaultValue="text" style={{ width: 60 }} />
@@ -44,7 +50,7 @@ function One({ id, isStill }: { id: string; isStill: boolean | undefined }) {
 function Page() {
   const [now, setNow] = useState<GridGiven>(given);
   put = (next) => setNow((given = next));
-  const { wide, high = 700, widgets, shown, can = 'ora', isDeaf, isMirrored, letters = 100, isStill } = now;
+  const { wide, high = 700, widgets, shown, can = 'ora', isDeaf, isMirrored, letters = 100, isStill, isLast } = now;
   const app = (next: Partial<GridGiven>): void => put({ ...given, ...next });
   return (
     <div id="page" dir={isMirrored ? 'rtl' : 'ltr'} style={{ width: wide, height: high, padding: '0 20px', overflowY: 'auto', ['--type-body-medium-font-size' as string]: `${(14 * letters) / 100}px`, ['--type-body-medium-line-height' as string]: `${(20 * letters) / 100}px` }}>
@@ -73,20 +79,21 @@ function Page() {
       >
         {(id) => <One id={id} isStill={isStill} />}
       </NockerlWidgetGrid>
-      <p style={{ height: 60, margin: 0 }}>Below it</p>
+      {!isLast && <p style={{ height: 60, margin: 0 }}>Below it</p>}
     </div>
   );
 }
 createRoot(document.getElementById('picture')!).render(<Page />);
 
 /** Where each one is, from the corner of the grid: also those that fade, and the last place as "+". */
-function places(): Record<string, [x: number, y: number, wide: number, high: number]> {
+function places(): Record<string, Box> {
   const from = document.querySelector('.nk-wg__list')!.getBoundingClientRect();
+  const round = (one: number): number => Math.round(one * 10) / 10;
   return Object.fromEntries(
     [...document.querySelectorAll<HTMLElement>('.nk-wg__cell')].map((cell) => {
       const { left, top, width, height } = cell.getBoundingClientRect();
       const name = cell.querySelector('.nk-wdg__title')?.textContent ?? '+';
-      return [`${name}${cell.inert ? ' gone' : ''}`, [left - from.left, top - from.top, width, height].map((one) => Math.round(one * 10) / 10)];
+      return [`${name}${cell.inert ? ' gone' : ''}`, [round(left - from.left), round(top - from.top), round(width), round(height)]];
     }),
   );
 }

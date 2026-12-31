@@ -132,6 +132,8 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
       const [now, from] = [cornerOf(id), gone ? BEGINNING : (base?.get(id) ?? stands.get(id)?.to ?? BEGINNING)];
       const [x, y] = [now.x - from.x, now.y - from.y];
       one.style.translate = x === 0 && y === 0 ? '' : `${(way * x).toFixed(2)}px ${y.toFixed(2)}px`;
+      // Only now it gives its place back. A moment ago the height was not written yet, and the browser would have scrolled a page that got lower.
+      one.toggleAttribute('data-gone', gone);
       one.toggleAttribute('data-lifted', held?.id === id);
       one.toggleAttribute('data-above', above === id);
     });

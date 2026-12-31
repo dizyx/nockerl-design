@@ -53,7 +53,8 @@ export const NOCKERL_WIDGET_GRID_STYLES = `
 @container nk-wg (width < ${TWO_FROM}px) { .nk-wg :is(${EACH}) { --nk-wg-many: 1; } }
 @container nk-wg (width >= ${WIDE_FROM}px) { .nk-wg :is(${EACH}) { --nk-wg-gap: ${BETWEEN.wide}px; } }
 ${COLUMNS.map((many) => `@container nk-wg (width >= ${wideFor(many)}px) { .nk-wg :is(${EACH}) { --nk-wg-many: ${many}; } }`).join('\n')}
-.nk-wg__list { position: relative; display: grid; grid-template-columns: repeat(var(--nk-wg-many), minmax(0, 1fr)); grid-auto-rows: var(--nk-wg-row); align-content: start; gap: var(--nk-wg-gap); margin: 0; padding: 0; list-style: none; }
+/* Only its height says how far the page scrolls. Otherwise one that fades far down would hold the page there until it is gone, and then the page would jump. */
+.nk-wg__list { position: relative; contain: layout; display: grid; grid-template-columns: repeat(var(--nk-wg-many), minmax(0, 1fr)); grid-auto-rows: var(--nk-wg-row); align-content: start; gap: var(--nk-wg-gap); margin: 0; padding: 0; list-style: none; }
 /* As wide as the grid and as high as one row. Whoever moves the cards looks here for how large they are. */
 .nk-wg__high { position: absolute; inset: 0 0 auto; height: var(--nk-wg-row); visibility: hidden; pointer-events: none; }
 .nk-wg__cell { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; margin: 0; padding: 0; transition: opacity ${FADES}ms, scale ${FADES}ms var(--motion-easing-standard); }
@@ -61,8 +62,8 @@ ${COLUMNS.map((many) => `@container nk-wg (width >= ${wideFor(many)}px) { .nk-wg
 .nk-wg__list[data-moves] > .nk-wg__cell { will-change: translate; }
 .nk-wg__cell[data-new] { opacity: 0; scale: .94; transition: none; }
 /* One that is gone has given its place back already. */
-.nk-wg__cell[inert] { position: absolute; inset-block-start: 0; inset-inline-start: 0; z-index: -1; grid-row: auto; width: var(--nk-wg-side); height: var(--nk-wg-row); opacity: 0; scale: .94; pointer-events: none; }
-.nk-wg__cell--tall[inert] { height: calc(2 * var(--nk-wg-row) + var(--nk-wg-gap)); }
+.nk-wg__cell[data-gone] { position: absolute; inset-block-start: 0; inset-inline-start: 0; z-index: -1; grid-row: auto; width: var(--nk-wg-side); height: var(--nk-wg-row); opacity: 0; scale: .94; pointer-events: none; }
+.nk-wg__cell--tall[data-gone] { height: calc(2 * var(--nk-wg-row) + var(--nk-wg-gap)); }
 .nk-wg__cell[data-above] { z-index: 1; }
 .nk-wg__cell[data-lifted] { scale: 1.03; }
 .nk-wg__cell .nk-wdg.nk-surface { transition: box-shadow ${FADES}ms, scale var(--motion-duration-fast) var(--motion-easing-standard); }
@@ -147,9 +148,6 @@ export const NockerlWidgetGrid = forwardRef<HTMLDivElement, NockerlWidgetGridPro
 
   const itemsFor = (byKey: boolean): MenuItem[] => [...(byKey && onOrder ? [MOVE] : []), ...(onRemove ? [TAKE_AWAY] : [])];
   useLayoutEffect(() => {
-    // A browser says when the grid gets another size, but not when the page begins to read from right to left.
-    const isMirrored = getComputedStyle(list.current!).direction === 'rtl';
-    if (size.current && size.current.isMirrored !== isMirrored) movement.current?.fit((size.current = { ...size.current, isMirrored }));
     const cellOf = (id: string): Element | undefined => list.current?.children[seen.findIndex(({ item }) => item.id === id)];
     latest.current = {
       all: all.map(({ id }) => id),
@@ -186,6 +184,11 @@ export const NockerlWidgetGrid = forwardRef<HTMLDivElement, NockerlWidgetGridPro
     sizes.observe(high.current!);
     return () => sizes.disconnect();
   }, [hold]);
+  // A browser says when the grid gets another size, but not when the page begins to read from right to left. Asking it that makes it calculate the whole page, so it is asked last.
+  useEffect(() => {
+    const isMirrored = getComputedStyle(list.current!).direction === 'rtl';
+    if (size.current && size.current.isMirrored !== isMirrored) movement.current?.fit((size.current = latest.current!.size = { ...size.current, isMirrored }));
+  });
   useLayoutEffect(() => {
     latest.current!.movement = movement.current ??= gridMovement(list.current!, (id) => setState((was) => ({ ...was, seen: was.seen.filter(({ item, gone }) => !gone || item.id !== id) })));
     movement.current.show(seen.map(({ item, gone }) => ({ id: item.id, shape: item.shape, gone })));

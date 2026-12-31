@@ -1,6 +1,6 @@
 // A card of a page with widgets that somebody holds, pulls with the mouse, or moves with the keyboard: another place, its menu, and back. `bun run pictures:browser`.
 import { afterEach, expect, test } from 'bun:test';
-import { calls, change, lifted, middleOf, on, order, page, places, rests, show, useGrid } from './grid';
+import { calls, change, lifted, on, order, page, places, rests, show, useGrid } from './grid';
 
 useGrid();
 // Whatever has failed, the next one begins without a pressed button.
