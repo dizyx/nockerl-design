@@ -73,6 +73,9 @@ enum class NockerlToolStatus(
 
     internal val isWorthHearing: Boolean get() = this == FAILED || this == NEEDS_ANSWER
 
+    /** Its sign is enough where there is little room. */
+    internal val signSaysIt: Boolean get() = this == RUNNING || this == FAILED
+
     /** `null` for the one that has a ring, because it is going on, and for the one without any sign. */
     internal val sign: ImageVector?
         get() =
@@ -125,7 +128,8 @@ data class NockerlToolSecondLine(
  * @param family outdated: the tile of every tool is gray, so this changes nothing any more.
  * @param labels short facts beside the name: "in 10 min".
  * @param secondLine stands below the name.
- * @param status how the call is doing, as a sign, a word and a color.
+ * @param status how the call is doing, as a sign, a word and a color. On a card that is narrower than 480, "Running" and
+ *   "Failed" leave their room to the command when there is a [time], and a screen reader hears them in every width.
  * @param statusText another word than ours for the status.
  * @param time how long it took, ready to read: "2m 5s".
  * @param fullText what stands behind [line] in full, also with many lines: the whole command. It has a copy button.
@@ -190,13 +194,13 @@ fun NockerlToolCard(
                     for ((place, label) in words.labels.withIndex()) CardLabel(label, place, noRoom)
                 },
                 second = { if (secondLine != null) SecondLine(words, secondLine, noRoom) },
-                end = {
-                    CardEnd(isOpen, canOpen) {
-                        if (status != NockerlToolStatus.UNKNOWN || word != null || time != null) {
-                            SignChip(status.tone(colors), status.sign, status == NockerlToolStatus.RUNNING, word, time)
-                        }
-                    }
-                },
+                end = { ToolEnd(status, word, time, isOpen, canOpen) },
+                endOfNarrow =
+                    if (time != null && statusText == null && status.signSaysIt) {
+                        { ToolEnd(status, word = null, time, isOpen, canOpen) }
+                    } else {
+                        null
+                    },
             )
         },
     ) {
@@ -220,6 +224,21 @@ fun NockerlToolCard(
 }
 
 private const val COMMAND = "Command"
+
+/** How the call is doing, and the arrow. */
+@Composable
+private fun ToolEnd(
+    status: NockerlToolStatus,
+    word: String?,
+    time: String?,
+    isOpen: Boolean,
+    canOpen: () -> Boolean,
+) = CardEnd(isOpen, canOpen) {
+    if (status != NockerlToolStatus.UNKNOWN || word != null || time != null) {
+        val tone = status.tone(LocalNockerlColors.current)
+        SignChip(tone, status.sign, status == NockerlToolStatus.RUNNING, word, time)
+    }
+}
 
 /** Words that have no room in the row. */
 @Composable

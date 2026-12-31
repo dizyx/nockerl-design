@@ -58,22 +58,25 @@ internal class NavLineStrip(
             val middle = side / 2f / wide
             transformOrigin = TransformOrigin(if (isMirrored) 1 - middle else middle, 0.5f)
             val part = state.part.at.toFloat()
-            alpha = part.coerceIn(0f, 1f) * if (isSide) 1f else seen { acrossSeen }
+            alpha = state.seenPart() * if (isSide) 1f else seen { acrossSeen }
             scaleX = (GROWS_FROM + (1 - GROWS_FROM) * part) * model.sizeAt(state.along.at).toFloat()
             scaleY = scaleX
         }
         return layout(constraints.maxWidth, constraints.maxHeight) {
             for ((state, sign) in placed) if (state.isSeen) sign.placeWithLayer(0, 0) { stand(state) }
             val firstRow = (screen.top + NAV_FIRST - NAV_PITCH / 2).dp.roundToPx()
-            for (one in head) one.placeRelativeWithLayer(NAMES.dp.roundToPx(), firstRow) { alpha = seen { namesSeen } }
+            // The name of the app goes with its logo, when a short line has no room for that.
+            for (one in head) {
+                val logo = placed.firstOrNull { (state) -> state.sign.kind == NavSignKind.LOGO }?.first ?: break
+                one.placeRelativeWithLayer(NAMES.dp.roundToPx(), firstRow) {
+                    alpha = seen { namesSeen } * logo.seenPart()
+                }
+            }
             for ((state, one) in end) {
                 val x = (room.outBase - BESIDE_LINE).dp.roundToPx() - one.width
                 one.placeRelativeWithLayer(x, 0) {
                     translationY = (state.along.at * pixels - one.height / 2.0).roundToInt().toFloat()
-                    alpha = seen { namesSeen } *
-                        state.part.at
-                            .toFloat()
-                            .coerceIn(0f, 1f)
+                    alpha = seen { namesSeen } * state.seenPart()
                 }
             }
             for (one in list) one.placeRelativeWithLayer(0, 0) { alpha = seen { namesSeen } }
@@ -87,6 +90,9 @@ internal class NavLineStrip(
         return model.room?.let { model.now(it).of() }?.toFloat() ?: 0f
     }
 }
+
+/** How much of a sign is there, when it comes or goes. */
+private fun NavSignState.seenPart(): Float = part.at.toFloat().coerceIn(0f, 1f)
 
 /** The middle of a sign: how far from the side, and how far from the top. Across the top they stand above the line. */
 private fun NavLineRoom.signAt(along: Double): Pair<Double, Double> =

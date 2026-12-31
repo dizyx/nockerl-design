@@ -3,6 +3,9 @@ package com.dizyx.nockerl.design.gallery
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
@@ -168,6 +171,21 @@ class MessageOthersTest {
     }
 
     @Test
+    fun `whoever asks beforehand hears how high it will be, whatever is in it`() {
+        for ((name, note) in notes) {
+            val (asked, real) =
+                listOf(Modifier.height(IntrinsicSize.Min), Modifier).map { size ->
+                    var high = 0f
+                    showInChat(content = { Row(size.testTag(ROW)) { Note { note() } } }) {
+                        high = onNodeWithTag(ROW).fetchSemanticsNode().place.height
+                    }
+                    high
+                }
+            assertEquals(name, real, asked, 0.5f)
+        }
+    }
+
+    @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun `the third line ends with three dots, and with nothing behind them`() {
         for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
@@ -284,6 +302,7 @@ class MessageOthersTest {
 
     private companion object {
         const val BUBBLE = "bubble"
+        const val ROW = "row"
         const val COLUMN = "column"
         const val OPEN = "Open the chat of PM, Bookshop"
         val PM = NockerlMessageSender("PM", of = "Bookshop", onOpen = {})

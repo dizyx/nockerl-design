@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Dp
 
 /**
  * Where the lines are in something that scrolls. When not all of it has room, its edge goes through the middle of a line,
@@ -108,10 +109,16 @@ internal data class TextLines(
 /** Only what scrolls inside of something that nobody sees all of at once asks for them. */
 internal val LocalLinesInside = compositionLocalOf<LinesInside?> { null }
 
-/** Says where the [lines] of this text are, to whoever cuts a part of it off. */
+/**
+ * Says where the [lines] of this text are, to whoever cuts a part of it off.
+ *
+ * @param high how high one of them is, as its style says it. So that is known before the text has a size.
+ */
 @Composable
-internal fun Modifier.saysItsLines(lines: () -> Lines?): Modifier =
-    saysItsFirstLines(lines).saysItsLinesToAScroll(lines)
+internal fun Modifier.saysItsLines(
+    high: Dp,
+    lines: () -> Lines?,
+): Modifier = saysItsFirstLines(high, lines).saysItsLinesToAScroll(lines)
 
 @Composable
 private fun Modifier.saysItsLinesToAScroll(lines: () -> Lines?): Modifier {
