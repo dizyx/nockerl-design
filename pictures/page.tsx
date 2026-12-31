@@ -30,10 +30,18 @@ async function show(name: string, theme: string): Promise<void> {
 
 /**
  * What moves for ever stands at its beginning, and everything else at its end. A sign that turns has a layer of its own in the browser, and so has all that comes
- * after it. Such a layer cuts off the finest edge of a letter, but only in some of the pictures, depending on how quick the machine is.
+ * after it. Letters in such a layer have other edges, and on a slow machine it was still there in some of the pictures: a browser that has not begun with a movement
+ * yet does not look at its sign again when that is taken away. So something about the sign changes, too.
  */
 async function rest(): Promise<void> {
-  for (const one of document.getAnimations()) if (one.effect?.getComputedTiming().endTime === Infinity) one.cancel(); else one.finish();
+  for (const one of document.getAnimations()) {
+    const effect = one.effect as KeyframeEffect;
+    if (effect.getComputedTiming().endTime !== Infinity) one.finish();
+    else {
+      one.cancel();
+      (effect.target as HTMLElement).style.setProperty('--rests', '1');
+    }
+  }
   await frame();
   await frame();
 }
