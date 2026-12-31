@@ -345,13 +345,16 @@ private fun FactContent(
             }
 
         else ->
-            CutText(
-                text = remember(value) { AnnotatedString(value).asShown() },
-                lines = maxLines,
-                about = item.label,
-                style = style,
-                color = colors.onCard,
-            )
+            // The copy signs of the facts around it are so near that words to mark would take their finger.
+            CompositionLocalProvider(LocalCanBeMarked provides false) {
+                CutText(
+                    text = remember(value) { AnnotatedString(value).asShown() },
+                    lines = maxLines,
+                    about = item.label,
+                    style = style,
+                    color = colors.onCard,
+                )
+            }
     }
 }
 

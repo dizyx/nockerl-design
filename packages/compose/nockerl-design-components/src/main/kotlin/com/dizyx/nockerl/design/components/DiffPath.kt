@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -139,6 +140,8 @@ internal fun DiffPath(
                 Modifier
                     .semantics {
                         text = AnnotatedString(words.said())
+                        // It reaches lower than the rest of the head, and is still the first in it.
+                        traversalIndex = -1f
                         copying.news?.let { stateDescription = it }
                     }.opensAndCopies(touches, onOpen) { copying.take(path) },
             )

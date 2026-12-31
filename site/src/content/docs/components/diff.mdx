@@ -155,6 +155,7 @@ NockerlDiff(
     { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody taps "Show all" or "Show less".' },
     { name: 'isNew', type: 'Boolean', default: 'false', description: 'Says "new file" in the bar.' },
     { name: 'copyText', type: 'String?', default: 'null', description: 'Something else to copy than the new text.' },
+    { name: 'onOpen', type: '(() -> Unit)?', default: 'null', description: 'Opens the file, after a tap on its name. The name has the color of a link then.' },
   ]}
 />
 
@@ -192,7 +193,7 @@ not compared. Then the new text stands there, with a row that says why.
 
 ## The file itself
 
-On the web, a tap on the name opens the file, as soon as there is an `onOpen`. The name is a link then, and its folder stays gray. The app
+A tap on the name opens the file, as soon as there is an `onOpen`. The name is a link then, and its folder stays gray. On the web, the app
 hears which element it was, so a [`NockerlFileViewer`](/components/file-viewer/) can grow out of it.
 
 **Whoever holds the name copies the whole path,** also without an `onOpen`. With a mouse, the right button does that, and with a keyboard the
@@ -220,6 +221,20 @@ export function Change() {
     </>
   );
 }
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlDiff
+
+NockerlDiff(
+    before = before,
+    after = after,
+    path = path,
+    onOpen = { openFile(path) },
+)
 ```
 
 </Fragment>

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -14,6 +15,8 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
@@ -33,8 +36,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
-import com.dizyx.nockerl.design.components.NockerlKeyValue
-import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlSubagentCard
 import com.dizyx.nockerl.design.components.NockerlSystemLine
 import com.dizyx.nockerl.design.components.NockerlThinking
@@ -72,17 +73,15 @@ class WordsToMarkTest {
             "a gray line" to { NockerlSystemLine("Job completed", fullText = WORDS, defaultExpanded = true) },
             "a gray line that copies" to
                 { NockerlSystemLine("Job completed", fullText = WORDS, defaultExpanded = true, onCopy = {}) },
-            "a long one" to
-                { NockerlSystemLine("Job", fullText = "$WORDS\n" + "more\n".repeat(40), defaultExpanded = true) },
+            "a long one" to { NockerlSystemLine("Job", fullText = LONG, defaultExpanded = true) },
             "a thought" to { NockerlThinking(text = WORDS, defaultExpanded = true) },
             "a thought that copies" to { NockerlThinking(text = WORDS, defaultExpanded = true, onCopy = {}) },
             "a result of a subagent" to { NockerlSubagentCard(title = "Look", result = WORDS) },
             "a second line of a tool" to
                 {
-                    val second = NockerlToolSecondLine("$WORDS, and there it goes on for quite some time")
+                    val second = NockerlToolSecondLine(LONG)
                     NockerlToolCard("Read", PencilIcon, secondLine = second, defaultExpanded = true)
                 },
-            "a fact" to { NockerlKeyValue(listOf(NockerlKeyValueItem("Where", WORDS))) },
         )
 
     @Test
@@ -103,14 +102,14 @@ class WordsToMarkTest {
         for ((name, part) in opened) {
             show(part) {
                 val place = words()
-                assertTrue("$name: $place", place.height > 38)
+                assertTrue("$name: $place", place.height > 30)
                 onAllNodes(isRoot()).onFirst().performMouseInput {
                     dragAndDrop(place.topLeft + Offset(0.5f, 9f), place.topLeft + Offset(place.width - 1, 50f))
                 }
                 waitForIdle()
                 copy()
                 val copied = copied().orEmpty()
-                assertTrue("$name: $copied", copied.length > 60 && "$WORDS\nmore".startsWith(copied))
+                assertTrue("$name: $copied", copied.length > 60 && LONG.startsWith(copied))
             }
         }
     }
@@ -138,19 +137,12 @@ class WordsToMarkTest {
     @Test
     fun `the copy sign and the button for the rest work as before`() {
         show({
-            NockerlSystemLine(
-                "Job",
-                fullText = "$WORDS\n" + "more\n".repeat(40),
-                defaultExpanded = true,
-                onCopy = { copies++ },
-            )
+            NockerlSystemLine("Job", fullText = LONG, defaultExpanded = true, onCopy = { copies++ })
         }) {
             onNode(hasCopy).performTouchInput { click() }
             assertEquals(1, copies)
             val before = words().height
-            onNode(
-                hasContentDescription("Show all", substring = true) and hasClickAction(),
-            ).performTouchInput { click() }
+            onNode(showsAll).performTouchInput { click() }
             waitForIdle()
             assertTrue(words().height > before)
         }
@@ -166,6 +158,69 @@ class WordsToMarkTest {
             onNode(hasContentDescription("Read", substring = true)).performTouchInput { click() }
             waitForIdle()
             onNode(hasText("inside")).assertExists()
+        }
+    }
+
+    @Test
+    fun `a finger still hits each button beside the words on 48 dp`() {
+        val second = NockerlToolSecondLine(LONG)
+        val parts: Map<String, @Composable () -> Unit> =
+            mapOf(
+                "a gray line" to
+                    { NockerlSystemLine("Job", fullText = LONG, defaultExpanded = true, onCopy = { copies++ }) },
+                "a thought" to { NockerlThinking(text = LONG, defaultExpanded = true, onCopy = { copies++ }) },
+                "a result of a subagent" to { NockerlSubagentCard("Look", result = LONG, onCopy = { copies++ }) },
+                "a tool" to { NockerlToolCard("Read", PencilIcon, secondLine = second, defaultExpanded = true) },
+            )
+        for ((name, part) in parts) {
+            for (away in listOf(Offset(-23f, 0f), Offset(0f, 23f), Offset(-20f, 13f))) {
+                show(part) {
+                    onNode(hasCopy).performTouchInput { click(center + away) }
+                    waitForIdle()
+                    assertTrue("$name, $away", copies == 1 || copied() == LONG)
+                }
+            }
+            if (onlyCopies(name)) continue
+            show(part) {
+                val before = words().height
+                onNode(showsAll).performTouchInput { click(center - Offset(0f, 23f)) }
+                waitForIdle()
+                assertTrue("$name, all of it", words().height > before)
+            }
+        }
+    }
+
+    @Test
+    fun `holding the last line above a button marks a word, and the button does nothing`() {
+        show({ NockerlSystemLine("Job", fullText = LONG, defaultExpanded = true) }) {
+            val before = words()
+            hold(before.bottomLeft + Offset(12f, -6f))
+            copy()
+            assertEquals("more", copied())
+            assertEquals(before, words())
+        }
+    }
+
+    @Test
+    fun `an address opens with a tap, and nobody can mark it`() {
+        val opened = mutableListOf<String>()
+        val browser =
+            object : UriHandler {
+                override fun openUri(uri: String) {
+                    opened += uri
+                }
+            }
+        show({
+            CompositionLocalProvider(LocalUriHandler provides browser) {
+                val second = NockerlToolSecondLine(LONG, url = "a://b")
+                NockerlToolCard("Read", PencilIcon, secondLine = second, defaultExpanded = true)
+            }
+        }) {
+            onAllNodes(isRoot()).onFirst().performTouchInput { click(words().topLeft + Offset(12f, 9f)) }
+            waitForIdle()
+            assertEquals(listOf("a://b"), opened)
+            hold(words().topLeft + Offset(12f, 9f))
+            assertEquals("no handles", 1, windows())
         }
     }
 
@@ -223,9 +278,14 @@ class WordsToMarkTest {
             ?.toString()
 
     private val hasCopy = hasContentDescription("Copy", substring = true)
+    private val showsAll = hasContentDescription("Show ", substring = true) and hasClickAction()
+
+    /** What is too long for the others is cut there. */
+    private fun onlyCopies(name: String) = name in setOf("a thought", "a tool")
 
     private companion object {
         const val WORDS = "The notes for all of them are in research/wide-screens/closed-fold.md, and the job is done"
+        val LONG = "$WORDS\n" + "more\n".repeat(40).trim()
     }
 }
 

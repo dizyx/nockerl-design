@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.dizyx.nockerl.design.components.NockerlSubagentText.ERROR
 import com.dizyx.nockerl.design.components.NockerlSubagentText.PROMPT
 import com.dizyx.nockerl.design.components.NockerlSubagentText.RESULT
@@ -406,7 +407,8 @@ private fun Part(
                 .padding(start = Space.space3, top = Space.space2, end = Space.space3, bottom = 10.dp),
     ) {
         if (name != null) {
-            Row(modifier = Modifier.padding(bottom = Space.space05)) {
+            // What a finger can hit of the button reaches over the words below.
+            Row(modifier = Modifier.zIndex(1f).padding(bottom = Space.space05)) {
                 Text(name, Modifier.weight(1f), fontWeight = NockerlLabelWeight, color = colors.onCardMuted)
                 if (onCopy != null) CopyInRow(name, line = InCardStyle.lineInDp(), onCopy = onCopy)
             }

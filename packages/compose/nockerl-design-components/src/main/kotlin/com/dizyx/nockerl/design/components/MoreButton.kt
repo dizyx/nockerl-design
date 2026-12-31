@@ -25,12 +25,14 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -65,7 +67,7 @@ internal fun MoreButton(
             inboxSmall()
         } else {
             MaterialTheme.typography.bodySmall
-                .copy(lineHeight = 18.sp)
+                .copy(lineHeight = MORE_LINE)
                 .withFullLines()
         }
     val arrow = if (isLarge) Modifier.size(16.dp.grownWith(14.sp)) else Modifier.size(14.dp.grownWith(12.sp))
@@ -145,3 +147,9 @@ internal fun WordsButton(
 
 /** Free above the words, and so much further reaches what shows a touch. */
 internal val AROUND = 4.dp
+
+private val MORE_LINE = 18.sp
+
+/** So far a finger that hits it on 48 dp reaches over the words above. */
+@Composable
+internal fun moreButtonReach(): Dp = 24.dp - AROUND - with(LocalDensity.current) { MORE_LINE.toDp() } / 2

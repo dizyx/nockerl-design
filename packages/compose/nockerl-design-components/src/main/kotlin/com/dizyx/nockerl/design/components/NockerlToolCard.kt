@@ -248,7 +248,12 @@ fun NockerlToolCard(
 private fun SecondInFull(line: NockerlToolSecondLine) {
     val words = remember(line.text) { AnnotatedString(line.text).withLabels() }
     Row(horizontalArrangement = Arrangement.spacedBy(Space.space2)) {
-        Box(Modifier.weight(1f)) { WordsToMark { SecondWords(words, line) } }
+        Box(Modifier.weight(1f)) {
+            // Whoever lets go of an address opens it.
+            CompositionLocalProvider(LocalCanBeMarked provides (line.url == null)) {
+                WordsToMark { SecondWords(words, line) }
+            }
+        }
         CompositionLocalProvider(LocalOthersAreNear provides true) {
             CopySign(
                 text = { line.copyText ?: line.url ?: line.text },
