@@ -2,13 +2,20 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
-## 2.15.0
+## 2.16.0
 
-A page with many small cards is whole: the card, what a server can say in it, and the page where somebody puts them in his own order. A whole page can have its filter as one pill at its lower edge. A page on a phone stands in its place from the first moment on, and an app that was hidden for a moment comes back as it was. A project on the line keeps its letters when a new one comes, and inside a subagent all signs that copy stand in one column.
+A whole page can have its filter as one pill at its lower edge.
 
 ### React
 
-- **New: `NockerlFilterPill`,** the filter of a whole page. A pill in the middle of its lower edge says how many things there are and what is chosen. A tap opens it: a mountain comes out of it and becomes a card with all projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. An app puts it at the end of the page and counts no pixels.
+- **New: `NockerlFilterPill`,** the filter of a whole page. A pill in the middle of its lower edge says how many things there are and what is chosen. A tap opens it: a mountain comes out of it and becomes a card with all projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays. An app puts it at the end of the page and counts no pixels.
+
+## 2.15.0
+
+A page with many small cards is whole: the card, what a server can say in it, and the page where somebody puts them in his own order. A page on a phone stands in its place from the first moment on, and an app that was hidden for a moment comes back as it was. A project on the line keeps its letters when a new one comes, and inside a subagent all signs that copy stand in one column. A page on a phone stands in its place from the first moment on, and an app that was hidden for a moment comes back as it was.
+
+### React
+
 - **New: `NockerlPageHead`,** the top of a page that has a few pages of its own, or only a title. The words are the ones of a `NockerlPane`, right on the triangles: the open one is large, and `back` leads back from something that is open there. In a `NockerlNavLine` it knows whether the line lies across the top.
 - **The second line of a `NockerlListItem` takes any content,** like a few facts with a small sign before each. `secondary` was only words.
 - **The open word of a `NockerlPane` is always in view,** also when there is no room for all of them.

@@ -52,7 +52,15 @@ const middleOf = async (css: string): Promise<[number, number]> => {
 };
 const said = (): Promise<string | null> => page.locator(PILL).getAttribute('aria-label');
 const isOpen = async (): Promise<boolean> => (await page.locator(PILL).getAttribute('aria-expanded')) === 'true';
-const scrollTo = (top: number): Promise<void> => page.evaluate((to) => void (document.querySelector('main')!.scrollTop = to), top);
+/** Somebody scrolls there with a wheel. */
+const scrollTo = (top: number): Promise<void> =>
+  page.evaluate((to) => {
+    const main = document.querySelector('main')!;
+    main.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
+    main.scrollTop = to;
+  }, top);
+/** The app moves the page there. */
+const goesTo = (top: number): Promise<void> => page.evaluate((to) => document.querySelector('main')!.scrollTo({ top: to, behavior: 'instant' }), top);
 const scrolled = (): Promise<number> => page.evaluate(() => Math.round(document.querySelector('main')!.scrollTop));
 /** How far the pill is below its place. */
 const fallen = (): Promise<number> => page.evaluate(() => Math.round(new DOMMatrix(getComputedStyle(document.querySelector('.nk-fp__box')!).transform).f));
@@ -288,18 +296,19 @@ test('scrolling down lets it fall off the page, and scrolling up brings it back'
   await scrollTo(12);
   await rests();
   expect(await fallen()).toBe(0);
-  // At the top it is always there.
+  // At the top it is always there, whoever has moved the page.
   await scrollTo(300);
   await scrollTo(304);
   await rests();
   expect(await fallen()).toBe(110);
-  await scrollTo(0);
+  await goesTo(0);
   await rests();
   expect(await fallen()).toBe(0);
   // On its way down, somebody scrolls back. It turns around where it is.
   const places = await page.evaluate(async () => {
     const [main, box] = [document.querySelector('main')!, document.querySelector('.nk-fp__box')!];
     const all: number[] = [];
+    main.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
     main.scrollTop = 60;
     for (let i = 0; i < 40; i++) {
       await new Promise((done) => requestAnimationFrame(done));
@@ -316,6 +325,53 @@ test('scrolling down lets it fall off the page, and scrolling up brings it back'
   await scrollTo(400);
   await rests();
   expect([await fallen(), await isOpen()]).toEqual([0, true]);
+});
+
+test('only somebody who scrolls himself lets it fall, and nothing that moves the page', async () => {
+  const falls = async (act: () => Promise<unknown>): Promise<number> => {
+    await act();
+    await page.waitForTimeout(100);
+    await rests();
+    return fallen();
+  };
+  const smoothly = (top: number) => (): Promise<void> => page.evaluate((to) => document.querySelector('main')!.scrollTo({ top: to, behavior: 'smooth' }), top);
+  const wheel = (by: number) => (): Promise<void> => page.mouse.wheel(0, by);
+  const key = (name: string) => (): Promise<void> => page.keyboard.press(name);
+  const hands = await page.context().newCDPSession(page);
+  /** A finger that throws the page. */
+  const finger = (by: number) => async (): Promise<void> => {
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number): Promise<unknown> => hands.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: 200, y }] });
+    await touch('touchStart', 400);
+    for (let i = 1; i <= 8; i++) await touch('touchMove', 400 - (by * i) / 8);
+    await touch('touchEnd');
+  };
+  await show();
+  await page.mouse.move(200, 300);
+  expect(await falls(() => goesTo(300))).toBe(0);
+  expect(await falls(smoothly(700))).toBe(0);
+  // Somebody has just scrolled up, and presses something. What the page does after that is the answer of the app.
+  expect(await falls(wheel(-300))).toBe(0);
+  await page.mouse.wheel(0, -20);
+  await page.mouse.move(200, 90);
+  await page.mouse.down();
+  await page.mouse.up();
+  expect(await falls(smoothly(700))).toBe(0);
+  await page.mouse.move(200, 300);
+  expect(await falls(wheel(60))).toBe(110);
+  // Once it is away, the app does not bring it back either, apart from the top.
+  expect(await falls(smoothly(400))).toBe(110);
+  expect(await falls(wheel(-60))).toBe(0);
+  expect(await falls(key('PageDown'))).toBe(110);
+  expect(await falls(key('ArrowUp'))).toBe(0);
+  expect(await falls(finger(200))).toBe(110);
+  expect(await falls(finger(-200))).toBe(0);
+  // The space bar scrolls, too, but on a button it presses.
+  expect(await falls(key('Space'))).toBe(110);
+  expect(await falls(smoothly(0))).toBe(0);
+  await page.getByRole('button', { name: 'Something else' }).focus();
+  await page.keyboard.press('Space');
+  expect(await falls(smoothly(500))).toBe(0);
+  await hands.detach();
 });
 
 test('with the keyboard it comes back, and the page does not scroll for that', async () => {
@@ -572,7 +628,11 @@ test('turning the phone while it is open keeps it open and in its place', async 
 test('it works the same when the window itself scrolls', async () => {
   await show({ isWindow: true });
   const at = (): Promise<number> => page.evaluate(() => Math.round(window.scrollY));
-  const goTo = (top: number): Promise<void> => page.evaluate((to) => window.scrollTo({ top: to, behavior: 'instant' }), top);
+  const goTo = (top: number): Promise<void> =>
+    page.evaluate((to) => {
+      document.body.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
+      window.scrollTo({ top: to, behavior: 'instant' });
+    }, top);
   expect(await boxOf('.nk-fp__stage')).toEqual({ left: 0, right: 443, top: 0, bottom: 860 });
   await goTo(500);
   await rests();

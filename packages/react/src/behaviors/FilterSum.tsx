@@ -45,7 +45,7 @@ export const FILTER_SUM_STYLES = `
 .nk-fs { box-sizing: border-box; display: flex; align-items: center; gap: ${AFTER_NUMBER}px; height: 100%; padding-inline: ${BEFORE_NUMBER}px var(--space-6); color: var(--color-on-chrome); white-space: nowrap; }
 .nk-fs--cross { padding-inline-end: ${AFTER_CROSS}px; }
 /* What rolls fades at the upper and at the lower edge of its own line. */
-.nk-fs__count { position: relative; flex: 0 0 auto; margin-inline-start: -${OLD_NUMBER}px; padding-inline-start: ${OLD_NUMBER}px; font: var(--font-weight-extralight) ${NUMBER}px/var(--font-line-height-36) var(--font-family-sans); font-variant-numeric: tabular-nums; -webkit-mask: linear-gradient(transparent, black 14%, black 86%, transparent); mask: linear-gradient(transparent, black 14%, black 86%, transparent); }
+.nk-fs__count { box-sizing: border-box; position: relative; flex: 0 0 auto; margin-inline-start: -${OLD_NUMBER}px; padding-inline-start: ${OLD_NUMBER}px; font: var(--font-weight-extralight) ${NUMBER}px/var(--font-line-height-36) var(--font-family-sans); font-variant-numeric: tabular-nums; -webkit-mask: linear-gradient(transparent, black 14%, black 86%, transparent); mask: linear-gradient(transparent, black 14%, black 86%, transparent); }
 .nk-fs__count > span { display: inline-block; }
 .nk-fs__count > span + span { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
 .nk-fs__says { display: flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--color-accent-primary); font: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-24) var(--font-family-sans); }

@@ -9,6 +9,7 @@ import type { FilterMovement } from '../filterMovement.js';
 import { pagePlaces, pillFalls } from '../filterPage.js';
 import { RUNS_ALONG, still } from '../navPulled.js';
 import { hasRing } from '../opening.js';
+import { hearHand } from '../pageHand.js';
 import { isStill, play, pull, wantsLessMotion } from '../spring.js';
 
 /** How much of the page one sees, less a keyboard on the screen. */
@@ -29,9 +30,6 @@ export interface FilterPageOptions {
   value: NockerlFilterValue;
   tried: NockerlFilterValue | undefined;
 }
-
-/** What is on the page changes right after a choice, and that can move it. So for a moment nobody has scrolled. */
-const QUIET = 250;
 
 /** What scrolls around it, also as long as there is nothing to scroll yet. */
 export function pageAround(own: Element): Element {
@@ -117,35 +115,34 @@ export function useFilterPage({ root, stage, button, movement, isOpen, value, tr
     };
   }, [place, root]);
 
-  /** What the page does by itself, and until when nothing counts that moves it. */
+  /** The page goes somewhere by itself, and this is how to stop that. */
   const stopGliding = useRef<() => void>(undefined);
-  const quietUntil = useRef(0);
   const last = useRef(0);
 
   useEffect(() => {
     const its = page.current!;
     const hears: EventTarget = its === document.scrollingElement ? window : its;
+    const ends = new AbortController();
+    const isHis = hearHand(its, {
+      signal: ends.signal,
+      // A finger that slides over the projects does not scroll.
+      isElsewhere: ({ type, target }) => type === 'touchmove' && isOpenNow.current && !!stage.current?.contains(target as Node),
+      onMoves: () => {
+        stopGliding.current?.();
+        stopGliding.current = undefined;
+      },
+    });
     const falls = pillFalls((last.current = its.scrollTop));
     const onScroll = (): void => {
-      const at = (last.current = its.scrollTop);
-      if (isOpenNow.current || stopGliding.current || performance.now() < quietUntil.current) return falls.begins(at);
-      const goes = falls.scrolled(at);
+      const goes = falls((last.current = its.scrollTop), isHis() && !isOpenNow.current && !stopGliding.current);
       // Whoever has come to it with the keyboard still wants to see it.
       if (goes === undefined || (goes && hasRing(button.current) && button.current === document.activeElement)) return;
       movement.current?.fall(goes);
       stage.current?.toggleAttribute('data-away', goes);
     };
-    /** Somebody scrolls while the page goes somewhere by itself. Then it is his. */
-    const isHis = (event: Event): void => {
-      if (stage.current?.contains(event.target as Node)) return;
-      stopGliding.current?.();
-      stopGliding.current = undefined;
-    };
-    hears.addEventListener('scroll', onScroll, { passive: true });
-    for (const what of ['wheel', 'touchmove']) hears.addEventListener(what, isHis, { passive: true });
+    hears.addEventListener('scroll', onScroll, { passive: true, signal: ends.signal });
     return () => {
-      hears.removeEventListener('scroll', onScroll);
-      for (const what of ['wheel', 'touchmove']) hears.removeEventListener(what, isHis);
+      ends.abort();
       stopGliding.current?.();
     };
   }, [button, movement, stage]);
@@ -170,7 +167,6 @@ export function useFilterPage({ root, stage, button, movement, isOpen, value, tr
   useLayoutEffect(() => {
     const [its, to] = [page.current!, goesTo(value, tried, last.current)];
     if (to === undefined) return;
-    quietUntil.current = performance.now() + QUIET;
     const go = (top: number): void => its.scrollTo({ top, behavior: 'instant' });
     stopGliding.current?.();
     stopGliding.current = undefined;
@@ -185,7 +181,6 @@ export function useFilterPage({ root, stage, button, movement, isOpen, value, tr
       () => go(one.at),
       () => {
         go(to);
-        quietUntil.current = performance.now() + QUIET;
         stopGliding.current = undefined;
       },
     );

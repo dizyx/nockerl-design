@@ -38,20 +38,17 @@ const UP = 6;
 /** Near the top of the page it is always there. */
 const TOP = 8;
 
-/** Hears where the page is, each time that somebody has scrolled. It answers whether the pill goes, `true`, or comes back, `false`, and with nothing when it stays as it is. */
-export function pillFalls(at: number): { scrolled: (to: number) => boolean | undefined; begins: (to: number) => void } {
+/**
+ * Hears where the page is, each time that it has moved, and whether somebody has scrolled himself. It answers whether the pill goes, `true`, or comes back,
+ * `false`, and with nothing when it stays as it is.
+ */
+export function pillFalls(at: number): (to: number, isHis: boolean) => boolean | undefined {
   let [last, way] = [at, 0];
-  return {
-    scrolled(to) {
-      const by = to - last;
-      last = to;
-      way = Math.sign(by) === Math.sign(way) ? way + by : by;
-      if (to < TOP || way < -UP) return false;
-      return way > DOWN ? true : undefined;
-    },
-    /** The page has moved by itself, so that says nothing. */
-    begins(to) {
-      [last, way] = [to, 0];
-    },
+  return (to, isHis) => {
+    const by = isHis ? to - last : 0;
+    last = to;
+    way = Math.sign(by) === Math.sign(way) ? way + by : by;
+    if (to < TOP || way < -UP) return false;
+    return way > DOWN ? true : undefined;
   };
 }

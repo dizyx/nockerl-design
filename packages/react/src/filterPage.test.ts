@@ -24,12 +24,14 @@ test('nothing happens when it stays the same, or when a page begins with a filte
 });
 
 test('down it goes and up it comes back, and at the top it is always there', () => {
-  const { scrolled, begins } = pillFalls(100);
+  const falls = pillFalls(100);
+  const scrolled = (to: number): boolean | undefined => falls(to, true);
   expect([104, 108, 111].map(scrolled)).toEqual([undefined, undefined, true]);
   // Another direction counts from the beginning.
   expect([108, 106, 104].map(scrolled)).toEqual([undefined, undefined, false]);
   expect([40, 60, 7].map(scrolled)).toEqual([false, true, false]);
-  // The page has moved by itself.
-  begins(500);
-  expect([505, 512].map(scrolled)).toEqual([undefined, true]);
+  // The page moves by itself, and that says nothing. Only at the top it is always there.
+  expect([300, 500, 200].map((to) => falls(to, false))).toEqual([undefined, undefined, undefined]);
+  expect([205, 212].map(scrolled)).toEqual([undefined, true]);
+  expect(falls(0, false)).toBe(false);
 });

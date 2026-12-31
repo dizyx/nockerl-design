@@ -65,6 +65,7 @@ const OUTLINE = 'var(--border-width-floating) solid color-mix(in srgb, var(--col
 export const FILTER_CARD_STYLES = `
 .nk-fc { position: absolute; bottom: 0; color: var(--color-on-chrome); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .nk-fc[data-scrolls] { touch-action: pan-y; }
+.nk-fc__name, .nk-fc__find, .nk-fc__tiles, .nk-fc__tile, .nk-fc__nobody, .nk-fc__kinds, .nk-fc__groups { box-sizing: border-box; }
 .nk-fc__rows { position: relative; box-sizing: border-box; padding: ${ABOVE_NAMES}px var(--space-3) 0; margin-bottom: ${BELOW.phone}px; }
 .nk-fc--wide .nk-fc__rows { padding: var(--space-3) var(--space-5) 0; margin-bottom: ${BELOW.wide}px; }
 .nk-fc--full .nk-fc__rows { padding: var(--space-4) var(--space-6) 0; }
@@ -101,7 +102,7 @@ export const FILTER_CARD_STYLES = `
 .nk-fc__tile > small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; overflow: hidden; color: var(--color-on-chrome-muted); font: var(--font-weight-light) var(--font-size-12)/${TILE.line}px var(--font-family-sans); text-align: center; text-wrap: balance; overflow-wrap: break-word; transition: color var(--motion-duration-fast); }
 .nk-fc__tile > .nk-fc__one { display: block; text-overflow: ellipsis; white-space: nowrap; }
 .nk-fc .nk-fc__tile--on, .nk-fc__tile--on > small { color: var(--color-accent-primary); }
-.nk-fc__nobody { display: grid; align-items: center; justify-items: center; min-height: ${TILE.high}px; padding: var(--space-0-5) 0 var(--space-2); color: var(--color-on-chrome-muted); }
+.nk-fc__nobody { display: grid; align-items: center; justify-items: center; min-height: calc(${TILE.high}px + var(--space-0-5) + var(--space-2)); padding: var(--space-0-5) 0 var(--space-2); color: var(--color-on-chrome-muted); }
 
 .nk-fc__kinds { display: grid; grid-template-columns: repeat(var(--nk-fc-kinds), minmax(0, 1fr)); padding: ${KIND.above}px 0 var(--space-2); border: solid var(--color-divider); border-width: var(--space-px) 0; }
 .nk-fc__kinds--only { border-top: 0; }
