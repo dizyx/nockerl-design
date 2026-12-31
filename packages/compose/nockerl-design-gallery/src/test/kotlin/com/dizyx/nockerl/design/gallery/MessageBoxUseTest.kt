@@ -12,7 +12,6 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
-import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -35,9 +34,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipe
-import androidx.core.graphics.Insets
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.dizyx.nockerl.design.components.NockerlRunning
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -273,19 +269,6 @@ class MessageBoxUseTest {
             keyboard(0)
             assertEquals(411f / 2, lift() + row, 2f)
         }
-    }
-
-    private fun ComposeUiTest.keyboard(high: Int) {
-        val view = (onRoot().fetchSemanticsNode().root as ViewRootForTest).view
-        val insets =
-            WindowInsetsCompat
-                .Builder()
-                .setInsets(
-                    WindowInsetsCompat.Type.ime(),
-                    Insets.of(0, 0, 0, high),
-                ).build()
-        runOnIdle { ViewCompat.dispatchApplyWindowInsets(view, insets) }
-        waitForIdle()
     }
 
     @Test

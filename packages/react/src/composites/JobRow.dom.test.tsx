@@ -24,12 +24,15 @@ async function draw(element: React.ReactElement): Promise<HTMLElement> {
 test('a click opens a job, unless it is off', async () => {
   let clicks = 0;
   const onSelect = (): void => void (clicks += 1);
-  const row = await draw(<NockerlJobRow title="Build" state="success" onSelect={onSelect} dateTime="2026-12-28T20:00" time="2m" />);
+  const button = async (job: React.ReactElement): Promise<HTMLElement> => (await draw(job)).querySelector('button')!;
+  const row = await button(<NockerlJobRow title="Build" state="success" onSelect={onSelect} dateTime="2026-12-28T20:00" time="2m" />);
   await act(() => row.click());
   expect([clicks, row.tagName, row.title, row.textContent]).toEqual([1, 'BUTTON', '2026-12-28T20:00', 'Build2m']);
-  const off = await draw(<NockerlJobRow title="Build" state="success" onSelect={onSelect} disabled />);
+  const off = await button(<NockerlJobRow title="Build" state="success" onSelect={onSelect} disabled />);
   await act(() => off.click());
   expect(clicks).toBe(1);
+  // Without a click it only says how it is going.
+  expect((await draw(<NockerlJobRow title="Build" state="success" />)).querySelectorAll('button').length).toBe(0);
 });
 
 test('one that runs has a ring that turns, one that waits a clock or a hand, and one that is through its sign', async () => {
