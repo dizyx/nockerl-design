@@ -7549,11 +7549,7 @@
           "type": "NockerlInboxFlag",
           "optional": true,
           "default": null,
-          "description": "One that matters more than others.",
-          "words": [
-            "important",
-            "urgent"
-          ]
+          "description": "One that matters more than others. <code>important</code> is cyan, <code>urgent</code> is red, also when somebody has read it."
         },
         {
           "name": "fresh",
