@@ -323,7 +323,7 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "What a screen reader says, like \"3 unread\", when the badge stands alone. On a corner, say it in the name of the button below it instead."
+          "description": "What a screen reader says in place of what is shown, like \"3 unread\". Without it, it reads a word as it stands there, and nothing at a number or a dot. On a corner, say it in the name of the button below it instead."
         }
       ]
     },
@@ -1542,6 +1542,20 @@
           "optional": true,
           "default": "false",
           "description": "Turns the main button off, and Enter with it, like for as long as a field is empty."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Shows a turning ring on the main button, and nobody can press it again. \"Cancel\", the X and Escape still call <code>onDismiss</code>."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Other words on the main button while it works, like \"Saving…\". With them, it has the same width in both states."
         },
         {
           "name": "stage",
@@ -4522,7 +4536,7 @@
         },
         {
           "name": "options",
-          "type": "NockerlSelectOption[]",
+          "type": "readonly NockerlSelectOption[]",
           "optional": false,
           "default": null,
           "description": "What there is to choose from, in this order."
@@ -4561,6 +4575,13 @@
           "optional": true,
           "default": null,
           "description": "What is wrong. The edge of the field turns red, and these words stand below it."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Puts a red star behind the label. This is no field of HTML, so a form can be sent without it: the app looks by itself whether something is chosen."
         },
         {
           "name": "size",

@@ -5,6 +5,7 @@ import { open } from './serve';
 interface OnPage {
   showFields: (where: string) => Promise<void>;
   showCards: (howMany: number, width: number) => Promise<void>;
+  showRow: (width: number) => Promise<void>;
 }
 let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
@@ -40,6 +41,16 @@ test.each(['form', 'dialog', 'sheet', 'drawer'])('between two fields there are a
   expect([...new Set(begins)]).toEqual([0]);
   expect(begins.length).toBeGreaterThan(8);
   expect([words.length, new Set(words).size]).toEqual([6, 1]);
+});
+
+test('in a row, a field gets as narrow as its row, and nothing reaches over the edge', async () => {
+  await page.evaluate(() => (globalThis as unknown as OnPage).showRow(260));
+  const { row, fields } = await page.evaluate(() => {
+    const all = [...document.querySelectorAll('.nk-field, .nk-area, .nk-sel')].map((one) => one.getBoundingClientRect());
+    return { row: document.querySelector('#row')!.getBoundingClientRect().right, fields: all.map(({ left, right }) => ({ wide: Math.round(right - left), right })) };
+  });
+  expect(fields.map(({ wide }) => wide)).toEqual([80, 80, 80]);
+  expect(Math.max(...fields.map(({ right }) => right))).toBeLessThanOrEqual(row);
 });
 
 test('cards to choose from stand beside each other when each has 160, and otherwise all below each other', async () => {

@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { NockerlSelect, type NockerlSelectProps } from './Select.js';
+import { NockerlSelect, type NockerlSelectOption, type NockerlSelectProps } from './Select.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
 let root: Root | undefined;
@@ -14,7 +14,8 @@ afterEach(async () => {
   document.body.replaceChildren();
 });
 
-const MODELS = [
+// Nobody changes it, so it says so. A list that can be changed fits as well.
+const MODELS: readonly NockerlSelectOption[] = [
   { value: 'l', label: 'Large', group: 'Cloud' },
   { value: 'o', label: 'Old', group: 'Cloud', disabled: true },
   { value: 's', label: 'Small', group: 'Own' },
@@ -51,6 +52,24 @@ test('a click opens the list, a click on an entry takes it, and the focus is bac
   expect([open(), options().map((option) => option.textContent)]).toEqual([true, ['Large', 'Old', 'Small', 'Coder', 'Coder small']]);
   await act(() => options()[2]!.click());
   expect([heard, open(), button.textContent, document.activeElement === button]).toEqual([['s'], false, 'Small', true]);
+});
+
+test('a click on its label gives it the focus, and no click', async () => {
+  const { host, button } = await show();
+  const label = host.querySelector('label')!;
+  expect([label.htmlFor === button.id, button.id === '']).toEqual([true, false]);
+  const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+  await act(() => void label.dispatchEvent(click));
+  // With this, a browser makes no click on the button out of it. That the list stays closed is in pictures/above-select.browser.ts.
+  expect([document.activeElement === button, click.defaultPrevented]).toEqual([true, true]);
+});
+
+test('one that is needed has a star behind its label, and a screen reader says so', async () => {
+  const needed = await show({ required: true });
+  expect([needed.host.querySelector('label')!.textContent, needed.button.getAttribute('aria-required')]).toEqual(['Model*', 'true']);
+  expect(needed.host.querySelector('label > span')!.getAttribute('aria-hidden')).toBe('true');
+  const other = await show();
+  expect([other.host.querySelector('label')!.textContent, other.button.hasAttribute('aria-required')]).toEqual(['Model', false]);
 });
 
 test('a second click closes the list again', async () => {

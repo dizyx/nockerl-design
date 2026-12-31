@@ -119,7 +119,7 @@ export function NockerlJobRow({
     ) : state === 'success' ? (
       <span className="nk-jr__done">{STATUS_ICON.success}</span>
     ) : undefined;
-  const badge = unread && typeof count === 'number' ? <NockerlBadge count={count} tone="accent" /> : undefined;
+  const badge = unread && typeof count === 'number' ? <NockerlBadge count={count} tone="accent" ariaLabel={count === 1 ? '1 message' : `${count} messages`} /> : undefined;
 
   return (
     <>

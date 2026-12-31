@@ -19,6 +19,11 @@ The line with all projects can be pulled in a browser, too, with a finger or wit
 - **A chat can end above a question,** with `onOpenHeight` of a `NockerlChatInput`. It says how much higher the box gets while something is open on its line, at the beginning of the movement and whenever that changes. The page of the component shows how whoever stands at the end of a chat stays there.
 - **A message can say why it has to wait,** with `waitsReason` of a `NockerlMessage`: "Next step: subagents still work". A screen reader hears every new reason.
 - **More room for a finger at the message box.** "Cancel" of a `NockerlRecordingHud` is as high as its pill, and the cross of a picture in a `NockerlAttachmentPopover` takes 48 in place of 18. A finger on the lower edge of what stands above the box doesn't reach a tag on its line any more, such as "Stop".
+- **A `NockerlDialog` can show that it works,** with `loading` and `loadingText`, like while something is saved. The ring turns on its main button, and Enter does nothing meanwhile. When nothing has come of it, the button has the focus again, for another try.
+- **A dialog, a drawer or a sheet that is open from its first moment on takes the focus,** as in `{task && <NockerlDialog open />}`. The focus stayed on the page behind it, which is asleep, so a screen reader heard nothing of it. And one that opens without a click, like after something has loaded, gives the focus back when it closes.
+- **A click on the label of a `NockerlSelect` puts the focus into the field,** as at a text field. With `required` it has the same red star, and a screen reader says that it is needed. Its `options` can be `readonly`.
+- **A `NockerlTextField` and a `NockerlSelect` get as narrow as their row.** A text field was never narrower than about 200, so it reached over the edge of a narrow card.
+- **A screen reader reads the word of a `NockerlBadge`,** like "Blocked" beside a name, also without an `ariaLabel`. A number and a dot are still quiet without one, and in a `NockerlJobRow` the number is "3 messages". No badge has `role="status"` by itself any more, because 50 of them in a table were all read out loud. One that should speak up takes it as a prop.
 - **The row under the mouse can be seen in the light theme:** in a `NockerlTable`, a `NockerlTree` and a list of `NockerlListItem`.
 
 ### Android
