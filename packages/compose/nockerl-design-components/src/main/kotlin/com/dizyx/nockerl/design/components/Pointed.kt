@@ -26,6 +26,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -132,12 +133,17 @@ internal class Pointed {
                 highOfPeak.animateTo(to ?: 0f, RISES)
             }
         }
-        if (isLeft) {
-            val accessibility = LocalAccessibilityManager.current
-            LaunchedEffect(Unit) {
-                delay(accessibility?.calculateRecommendedTimeoutMillis(STANDS, containsText = true) ?: STANDS)
-                leaves()
-            }
+        GoesInTime()
+    }
+
+    /** What stands there for whoever has pointed at something goes a while after the finger. */
+    @Composable
+    fun GoesInTime() {
+        if (!isLeft) return
+        val accessibility = LocalAccessibilityManager.current
+        LaunchedEffect(Unit) {
+            delay(accessibility?.calculateRecommendedTimeoutMillis(STANDS, containsText = true) ?: STANDS)
+            leaves()
         }
     }
 
@@ -154,23 +160,47 @@ internal class Pointed {
         }
 }
 
+/** A chart with values that somebody can point at. Every number here is in dp. */
+internal interface CanBePointedAt {
+    /** The number of the last one. */
+    val lastOne: Int
+
+    /** Which one somebody means who points at this place. */
+    fun closestTo(
+        x: Float,
+        wide: Float,
+        high: Float,
+    ): Int?
+
+    /** Whether there are words for one of them. In a card, there may be no room for any. */
+    fun saysSomething(
+        wide: Float,
+        high: Float,
+    ): Boolean
+}
+
 /** Somebody can point at each value of a chart: with a finger that slides sideways, with a mouse, or with the arrow keys. */
 @Composable
 internal fun Modifier.pointedAt(
     pointed: Pointed,
-    plan: MountainsPlan,
+    plan: CanBePointedAt,
     onOpen: ((Int) -> Unit)?,
 ): Modifier {
     val now by rememberUpdatedState(plan)
     val opens by rememberUpdatedState(onOpen)
+
+    fun PointerInputScope.closestTo(x: Float): Int? {
+        val (wide, high) = size.width / density to size.height / density
+        return if (opens != null || now.saysSomething(wide, high)) now.closestTo(x / density, wide, high) else null
+    }
     return this
         .then(pointed.goesWithPage())
         .pointerInput(pointed) {
-            awaitPointerEventScope { mouse(pointed) { now.closestTo(it / density, size.width / density) } }
+            awaitPointerEventScope { mouse(pointed) { closestTo(it) } }
         }.pointerInput(pointed) {
-            awaitEachGesture { finger(pointed, { now.closestTo(it / density, size.width / density) }, opens) }
-        }.onFocusChanged { pointed.hasKeyboard(it.isFocused, plan.highs.lastIndex) }
-        .onKeyEvent { pointed.hears(it, plan.highs.lastIndex, onOpen) }
+            awaitEachGesture { finger(pointed, { closestTo(it) }, opens) }
+        }.onFocusChanged { pointed.hasKeyboard(it.isFocused, plan.lastOne) }
+        .onKeyEvent { pointed.hears(it, plan.lastOne, onOpen) }
         .focusable()
 }
 
@@ -211,7 +241,11 @@ private suspend fun AwaitPointerEventScope.finger(
         if (!last.pressed) {
             if (!slides && !last.isConsumed) {
                 pointed.pointsAt(at)
-                if (at != null) onOpen?.invoke(at)
+                if (at != null && onOpen != null) {
+                    // All of this may be in a card that opens something else.
+                    last.consume()
+                    onOpen(at)
+                }
             }
             break
         }

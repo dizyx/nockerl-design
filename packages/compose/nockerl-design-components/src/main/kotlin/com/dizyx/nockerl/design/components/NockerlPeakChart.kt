@@ -61,6 +61,8 @@ data class NockerlPeak(
  * @param onOpen makes every peak a button, and is called with the [id][NockerlPeak.id] of the one that somebody has tapped.
  * @param contentDescription what it shows, for a screen reader, such as "Their priority". Behind it come every name and its
  *   number.
+ * @param fillsHeight takes all of the height that its card has left, and the line stands at the lower edge. The [height] does
+ *   not count then.
  */
 @Composable
 fun NockerlPeakChart(
@@ -71,16 +73,20 @@ fun NockerlPeakChart(
     valueFormat: (Number) -> String = ::chartNumber,
     onOpen: ((String) -> Unit)? = null,
     contentDescription: String? = null,
+    fillsHeight: Boolean = false,
 ) {
+    val isMany = peaks.size > PeakLine.FEW
+    val most = if (isMany) MountainLine.MOST else PeakLine.MOST
     val chart =
         ChartValues(
-            peaks,
-            peaks.map { it.said ?: valueFormat(it.value) },
-            topOf(peaks.map { it.value }, max),
-            height.value,
+            peaks = peaks,
+            written = peaks.map { it.said ?: valueFormat(it.value) },
+            top = topOf(peaks.map { it.value }, max),
+            height = if (fillsHeight) most else height.value,
+            fits = if (fillsHeight) ChartFits.IN_CARD else ChartFits.AS_SAID,
         )
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        if (peaks.size > PeakLine.FEW) {
+        if (isMany) {
             Mountains(chart, contentDescription, onOpen, modifier)
         } else {
             Peaks(chart, contentDescription, onOpen, modifier)

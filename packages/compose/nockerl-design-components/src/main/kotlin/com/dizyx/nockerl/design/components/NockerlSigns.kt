@@ -20,7 +20,13 @@ import androidx.compose.ui.unit.dp
  */
 
 /** Done, arrived, or fine. */
-internal val CheckSign: ImageVector = sign("Check", "M20 6 9 17l-5-5")
+internal val CheckSign: ImageVector = sign("Check", CHECK_PATH)
+
+/** The same with a thinner line, where it is alone in a table. */
+internal val ThinCheckSign: ImageVector = sign("ThinCheck", CHECK_PATH, thick = 1.75f)
+
+/** And with the thinnest one, before a name in a widget. */
+internal val FineCheckSign: ImageVector = sign("FineCheck", CHECK_PATH, thick = 1.5f)
 
 /** Not certain, or something to be careful with. */
 internal val TriangleSign: ImageVector =
@@ -73,6 +79,9 @@ internal val HandSign: ImageVector = sign("Hand", HAND_PATH)
 
 /** The same with a thinner line, where it is alone before a name. */
 internal val ThinHandSign: ImageVector = sign("ThinHand", HAND_PATH, thick = 1.75f)
+
+/** And with the thinnest one, before a name in a widget. */
+internal val FineHandSign: ImageVector = sign("FineHand", HAND_PATH, thick = 1.5f)
 
 /** Nobody allowed it. */
 internal val BanSign: ImageVector = sign("Ban", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0ZM4.9 4.9 19.1 19.1")
@@ -253,6 +262,7 @@ private const val SHEET_FOLD = "M14 2v5a1 1 0 0 0 1 1h5"
 private const val FLAG_PATH =
     "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8" +
         "A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"
+private const val CHECK_PATH = "M20 6 9 17l-5-5"
 private const val CROSS_PATH = "M18 6 6 18M6 6l12 12"
 private const val HAND_PATH =
     "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6" +

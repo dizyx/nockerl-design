@@ -1,0 +1,137 @@
+package com.dizyx.nockerl.design.components
+
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.tokens.Space
+import kotlin.math.roundToInt
+
+/**
+ * The rows of a [NockerlWidgetTable] are equally high, the head and the last line, too. Every column is as wide as its widest
+ * value, and the names have the rest. When that is too little, the values share what there is.
+ *
+ * Its parts are the head, the ground of each row, the names, the values one row after the other, and the last line.
+ *
+ * @param values how many columns there are behind the names.
+ */
+internal class WidgetTableLayout(
+    private val there: RowsThere,
+    private val many: Int,
+    private val more: Int,
+    private val values: Int,
+    private val letters: TextUnit,
+) : ArrangedLayout() {
+    /** What stands beside each other: the ground below it, the name, and the values. */
+    private class Line(
+        val ground: Part?,
+        val name: Part?,
+        val values: List<Part>,
+    ) {
+        val high: Int
+            get() = (values + listOfNotNull(name)).maxOfOrNull { it.heightIn(Constraints.Infinity) } ?: 0
+    }
+
+    override fun Density.arrange(
+        parts: List<List<Part>>,
+        width: Int,
+    ): IntSize = arrangeIn(parts, width, 0..Constraints.Infinity)
+
+    override fun Density.arrangeIn(
+        parts: List<List<Part>>,
+        width: Int,
+        high: IntRange,
+    ): IntSize {
+        val (heads, grounds, names, all, last) = parts
+        val rows = names.mapIndexed { i, name -> Line(grounds[i], name, all.subList(i * values, (i + 1) * values)) }
+        val head = if (heads.isEmpty()) emptyList() else listOf(Line(null, null, heads))
+        val least = Space.space6.roundToPx()
+        val each = rows.map { maxOf(least, it.high + 2 * ROW_AROUND.roundToPx()) }
+        val top = ABOVE.roundToPx()
+
+        val apart = APART.roundToPx()
+        val wanted = top + each.sumOf { maxOf(it, apart) } + apart * (head.size + if (more > 0) 1 else 0)
+        val tall = wanted.coerceIn(high)
+        val room = (tall - top).toFloat()
+        val wide = if (width == Constraints.Infinity) widthOf(head + rows) else width
+        val forRows = (room - least * head.size) / density
+        val now = CardRoom.of(each.map { it / density }, least / density, forRows, wide / density, more > 0)
+        val line = last.single()
+        if (line.isReal) there.haveRoom(now.shown, many, hasEnd = high.last != Constraints.Infinity)
+
+        val shown = head + rows.take(now.shown)
+        val hasLine = more > 0 || now.shown < rows.size
+        val highs = head.map { least } + each.take(now.shown) + if (hasLine) listOf(least) else emptyList()
+        val places =
+            if (now.isFew) {
+                RowPlaces.fromTheTop(highs.map { maxOf(it, apart).toFloat() }, above = 0f, between = 0f)
+            } else {
+                RowPlaces.equal(highs.map(Int::toFloat), room)
+            }.map { top + it.roundToInt() }
+
+        val gap = gapIn(wide)
+        val columns = columnsOf(shown, wide, gap)
+        for ((i, one) in shown.withIndex()) {
+            val (from, to) = places[i] to places[i + 1]
+            one.ground?.fill(IntSize(wide, to - from))?.at(0, from)
+            one.name?.fit(columns.first().first.without(gap))?.let { it.at(0, (from + to - it.height) / 2) }
+            for ((part, column) in one.values.zip(columns)) {
+                part.fit(column.last - column.first)
+                part.at(column.last - part.width, (from + to - part.height) / 2)
+            }
+        }
+        if (hasLine) line.fill(IntSize(wide, places[shown.size + 1] - places[shown.size])).at(0, places[shown.size])
+        return IntSize(wide, tall)
+    }
+
+    /** The left and the right edge of each column of values, with a [gap] before each. */
+    private fun Density.columnsOf(
+        shown: List<Line>,
+        wide: Int,
+        gap: Int,
+    ): List<IntRange> {
+        val widest = widest(shown)
+        val room = wide.without(NAME.roundToPx() + gap * values)
+        val widths =
+            if (widest.sum() <= room) {
+                widest
+            } else {
+                RowPlaces
+                    .growing(widest.map { 0f }, room.toFloat(), widest.map(Int::toFloat))
+                    .zipWithNext { from, to -> (to - from).toInt() }
+            }
+        var end = wide
+        return widths
+            .asReversed()
+            .map { one -> (end - one..end).also { end -= one + gap } }
+            .asReversed()
+    }
+
+    private fun widest(lines: List<Line>): List<Int> =
+        List(values) { i -> lines.maxOfOrNull { it.values[i].wanted } ?: 0 }
+
+    /** Free between two columns. In the smallest card it is less, as long as the names need the room. */
+    private fun Density.gapIn(wide: Int): Int =
+        ((wide - NAME_LETTERS * letters.toPx()) / 3).coerceIn(LEAST_GAP.toPx(), GAP.toPx()).roundToInt()
+
+    /** So wide would all of it like to be. */
+    private fun Density.widthOf(lines: List<Line>): Int =
+        (lines.maxOfOrNull { it.name?.wanted ?: 0 } ?: 0) + widest(lines).sum() + values * GAP.roundToPx()
+
+    private companion object {
+        /** Free above the first row. */
+        val ABOVE = 2.dp
+
+        /** So high is each row where there is much room, or where nobody says how high the table is. */
+        val APART = 48.dp
+
+        /** So wide is the place for the names at least. */
+        val NAME = 40.dp
+        val GAP = 14.dp
+        val LEAST_GAP = 6.dp
+
+        /** So many letters of a name and its values have room in the smallest card. */
+        const val NAME_LETTERS = 9.9f
+    }
+}
