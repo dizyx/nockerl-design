@@ -64,6 +64,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
 import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlNavStop
 import com.dizyx.nockerl.design.components.NockerlNotice
+import com.dizyx.nockerl.design.components.NockerlNumberTiles
 import com.dizyx.nockerl.design.components.NockerlPageHead
 import com.dizyx.nockerl.design.components.NockerlPane
 import com.dizyx.nockerl.design.components.NockerlPeak
@@ -311,6 +312,7 @@ class AskedBeforehandTest {
             "a select that loads" to { SampleModelSelect(emptyList(), SampleModels[0], isLoading = true) },
             "a select that could not load" to
                 { SampleModelSelect(emptyList(), null, errorText = REASON, onRetry = {}) },
+            "several numbers" to { NockerlNumberTiles("Sampling", SampleNumbers, { _, _ -> }, {}) },
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
             "an error of a recording" to
                 { NockerlRecordingHud(phase = ERROR, errorMessage = SCRIPT, animate = false, showCancel = true) },

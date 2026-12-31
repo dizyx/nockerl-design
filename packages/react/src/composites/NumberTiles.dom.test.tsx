@@ -90,7 +90,7 @@ test('a second press lets somebody type, and each key counts', async () => {
   expect(heard).toEqual([['temperature', 0], ['temperature', 0.73], ['temperature', 2], ['temperature', 1]]);
   await write('0.5');
   await press('Enter');
-  expect([host.querySelector('input'), said()[0], document.activeElement === tile('Temperature')]).toEqual([null, 'Temperature, 0.50, changed', true]);
+  expect([host.querySelectorAll('input').length, said()[0], document.activeElement === tile('Temperature')]).toEqual([0, 'Temperature, 0.50, changed', true]);
 });
 
 test('Escape takes back what somebody has typed, and closes nothing around it', async () => {

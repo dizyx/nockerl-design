@@ -50,6 +50,8 @@ const LEAST = 91;
 /** How large the number is, and the sign of "All back". */
 const NUMBER = 22;
 const SIGN = 18;
+// Lucide: refresh-cw.
+const REFRESH = 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5';
 
 export const NOCKERL_NUMBER_TILES_STYLES = `
 .nk-nt__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(${LEAST}px, (100% - 3 * var(--space-2)) / 4), 1fr)); gap: var(--space-2); }
@@ -60,7 +62,7 @@ ${flatTile('nk-nt__tile')}
   padding: calc(var(--space-2) + var(--space-px)) calc(var(--space-2) + var(--space-0-5)) calc(var(--space-2) - var(--space-px)); }
 .nk-nt__number { box-sizing: border-box; width: 100%; height: var(--font-line-height-26); margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; appearance: none; background: none; text-align: start;
   font: var(--font-weight-extralight) ${NUMBER}px/var(--font-line-height-26) var(--font-family-sans); color: var(--color-on-chrome-muted); caret-color: var(--color-accent-primary); }
-.nk-nt__name { font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); color: var(--color-on-chrome-muted); }
+.nk-nt__name { max-width: 100%; font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); overflow-wrap: anywhere; color: var(--color-on-chrome-muted); }
 .nk-nt__tile--changed .nk-nt__number { color: var(--color-on-chrome); }
 .nk-nt__tile--on { ${CHOSEN_TILE} }
 .nk-nt__tile--on .nk-nt__name { color: var(--color-accent-primary); }
@@ -192,7 +194,7 @@ export const NockerlNumberTiles = forwardRef<HTMLDivElement, NockerlNumberTilesP
             tiles.current.get(chosen.id)?.focus();
           }}
         >
-          <NockerlIcon path="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5" />
+          <NockerlIcon path={REFRESH} strokeWidth={1.6} />
           <span className="nk-nt__name">All back</span>
         </button>
       </div>

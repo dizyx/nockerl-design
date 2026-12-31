@@ -4,14 +4,18 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.18.0
 
-A choice between two or three things can be a row of small tiles, and each one says how it is doing.
+A choice between two or three things can be a row of small tiles, and each one says how it is doing. Several numbers can stand in tiles, too, with one slider for all of them.
 
 ### React
 
+- **New: `NockerlNumberTiles`,** several numbers at once, and one slider for all of them. It is for settings that most people leave alone, like the ones of a model. A press chooses a number, and with a second one somebody can type it. What nobody has changed is gray, and as soon as one is changed, "All back" stands at the end.
+- **`NockerlSlider` can say a value in words,** with `valueText`: "off" instead of 0.
 - **`NockerlRadioGroup` has a third form, `variant="tile"`:** two or three small tiles beside each other, and each one says something about its option. With `used`, a line shows how much of it is gone, cyan, yellow or red. `note` is a second short line, `state` puts a ring or a yellow triangle before the description, and `disabledBecause` says in words why nobody can choose it. With `showLabel={false}` only a screen reader hears the name of the group.
 
 ### Android
 
+- **New: `NockerlNumberTiles`,** as on the web: a tile for each `NockerlNumber`, and one slider for all of them.
+- **`NockerlSlider` can say a value in words,** with `valueText`, as on the web.
 - **`NockerlRadioGroup` has a third form, `NockerlRadioVariant.TILE`,** as on the web: small tiles that say something about their option. `optionTile` gives each one its `NockerlRadioTile`, with a line for how much is gone, a second line, a sign, or the reason why nobody can choose it. With `showLabel = false` only a screen reader hears the name of the group.
 
 ## 2.17.0
