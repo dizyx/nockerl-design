@@ -25,11 +25,18 @@ export function useGrid(): void {
 type OnPage = { put: (next: GridGiven) => void; places: () => Record<string, Box>; order: () => string; calls: () => string[]; given: () => GridGiven; began?: WeakMap<Animation, number> | undefined };
 /** Where each card is, from the corner of the grid. One that fades is "a gone", and the last place is "+". */
 export const places = (): Promise<Record<string, Box>> => page.evaluate(() => (globalThis as unknown as OnPage).places());
-/** Where the calculation puts them, with the last place. A row is never lower than seven lines. */
-export function expected(ids: string, wide: number, { high = 140, isMirrored, shapes }: { high?: number; isMirrored?: boolean; shapes?: Record<string, NockerlWidgetShape> } = {}): Record<string, Box> {
+/** What else counts for where they stand. By default the last place has a plus, and a row is as high as seven lines, or higher. */
+interface Else {
+  hasPlus?: boolean;
+  high?: number;
+  isMirrored?: boolean;
+  shapes?: Record<string, NockerlWidgetShape>;
+}
+/** Where the calculation puts them. */
+export function expected(ids: string, wide: number, { hasPlus = true, high = 140, isMirrored, shapes }: Else = {}): Record<string, Box> {
   const { many, gap, side } = gridRoom(wide);
   const row = Math.max(side, high);
-  const all = [...ids, '+'].map((id) => ({ id, shape: shapes?.[id] ?? shapeOf(id) }));
+  const all = [...ids, ...(hasPlus ? '+' : '')].map((id) => ({ id, shape: shapes?.[id] ?? shapeOf(id) }));
   return Object.fromEntries(
     placesIn(all.map(({ shape }) => shape), many).map(({ across, down }, i): [string, Box] => {
       const span = spanOf(all[i]!.shape, many);

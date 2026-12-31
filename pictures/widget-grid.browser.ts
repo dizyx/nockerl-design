@@ -20,6 +20,10 @@ test.each(['1', '6', 'a1b', 'ab1c6dEf2gH7ij', '1234567', 'A1B2C3d'])('a wide and
     expect([wide, farthest(await places(), should), await order()]).toEqual([wide, 0, seen]);
   }
 });
+test('a tall one has gone up in front of a wide one, and the browser still puts both where the list says, and not where they would stand in the order of the page', async () => {
+  await show({ wide: 632, widgets: 'aBc1D', can: 'or' });
+  expect([farthest(await places(), expected('aBc1D', 632, { hasPlus: false })), await order()]).toEqual([0, 'aBcD1']);
+});
 test('from right to left, all of it is mirrored', async () => {
   for (const wide of [419, 852]) {
     await show({ wide, widgets: 'aBc1dE6fg', isMirrored: true });
@@ -88,7 +92,7 @@ test('the old ones go first and the new ones come after that, so nobody reads tw
     await change({ shown: 'ac' });
   });
   const seen = again.slice(1).map(({ cards }) => cards['c']!.seen);
-  expect([seen[0]! > 0.4 && seen[0]! < 0.8, seen.every((one, i) => i === 0 || one >= seen[i - 1]!), seen.at(-1)]).toEqual([true, true, 1]);
+  expect([seen[0]! > 0.4 && seen[0]! < 0.8, seen[2]! > seen[0]!, seen.every((one, i) => i === 0 || one >= seen[i - 1]!), seen.at(-1)]).toEqual([true, true, true, 1]);
 });
 
 test('the filter back and forth as quickly as it goes: at the end nobody is at the wrong place, and nobody is there twice', async () => {
