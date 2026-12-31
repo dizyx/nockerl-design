@@ -79,7 +79,7 @@ function useSeen(box: RefObject<HTMLElement | null>): boolean {
       looks.disconnect();
       setSeen(true);
     };
-    const looks = new IntersectionObserver(look, { rootMargin: `0px 0px -${one.offsetHeight}px` });
+    const looks = new IntersectionObserver(look, { rootMargin: `0% 0% -${one.offsetHeight}px` });
     looks.observe(one);
     return () => looks.disconnect();
   }, [box]);
