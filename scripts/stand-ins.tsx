@@ -201,6 +201,8 @@ type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
 interface Picture { id: string; address: string; words: string; width: number; height: number }
 
 // == page-head
+declare const tasks: { title: string }[];
+declare function TaskList(props: { tasks: { title: string }[] }): ReactNode;
 declare function Page(props: { of: string }): ReactNode;
 declare const pumps: { name: string; litres: number }[];
 declare const pumpIcon: ReactNode;
@@ -223,6 +225,8 @@ declare const cleanHtml: string;
 declare const MODELS: { value: string; label: string; description: string }[];
 declare const model: string;
 declare function setModel(next: string): void;
+declare const account: string;
+declare function setAccount(next: string): void;
 
 // == recording-hud
 interface Recorder { isOn: boolean; phase: import('@dizyx/nockerl-react').NockerlRecordingHudPhase; time: string; levels: number[]; wasPasted: boolean; problem: string; start(): void; finish(): void; cancel(): void }
@@ -348,3 +352,8 @@ declare function useWidget(id: string): { answer?: Answer; isLoading: boolean; h
 declare function navigate(to: string): void;
 declare function CpuIcon(): ReactNode;
 declare function TrafficIcon(): ReactNode;
+
+// == window
+declare module 'lucide-react';
+declare function save(task: { name: string; text: string }): Promise<void>;
+interface Props { open: boolean; task: { name: string; text: string }; onClose: () => void; onEdit: () => void }

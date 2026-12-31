@@ -32,6 +32,7 @@ import { TRIANGLES } from './scenes-triangles';
 import { UNSEEN } from './scenes-unseen';
 import { WIDGET_CARDS } from './scenes-widget-cards';
 import { WIDGETS } from './scenes-widgets';
+import { WINDOWS } from './scenes-window';
 import {
   NockerlBadge,
   NockerlButton,
@@ -277,6 +278,7 @@ export const SCENES: Scene[] = [
   ...NOTHING,
   ...GRAPHS,
   ...ABOVE,
+  ...WINDOWS,
   ...CONSOLE,
   ...SESSION_SCENES,
   ...NAV_LINE_SCENES,

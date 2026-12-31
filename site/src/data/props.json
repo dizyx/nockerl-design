@@ -512,7 +512,7 @@
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Called when somebody wants to close it: with a click beside it, Escape, or the X."
+          "description": "Called when somebody wants to close it: with a click beside it, by pulling it down, with Escape, or the X. When it stays open, it goes back to its place."
         },
         {
           "name": "title",
@@ -554,7 +554,7 @@
           "type": "boolean",
           "optional": true,
           "default": "true",
-          "description": "The small bar at the top. It is only a sign, and nothing can be pulled there."
+          "description": "The small bar at the top. Whoever takes the sheet there, or at its head, pulls it down, and that closes it."
         },
         {
           "name": "showClose",
@@ -1576,7 +1576,7 @@
           "type": "() => void",
           "optional": false,
           "default": null,
-          "description": "Called when somebody says yes: with the main button, or with Enter in a field."
+          "description": "Called when somebody says yes: with the main button, with Enter in a field, or with Ctrl and Enter in one with several lines."
         },
         {
           "name": "title",
@@ -3978,6 +3978,27 @@
           "description": "Buttons at its end, like a plus."
         },
         {
+          "name": "search",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What somebody searches for on the open page. An empty text is the empty field, and without it nobody searches."
+        },
+        {
+          "name": "onSearch",
+          "type": "(search: string | undefined) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with each letter, and with nothing when the search is over. With it, there is a magnifier before the <code>actions</code>."
+        },
+        {
+          "name": "searchLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What a screen reader calls the magnifier and the field, like \"Search in all tasks\". Without it, that is \"Search\"."
+        },
+        {
           "name": "className",
           "type": "string",
           "optional": true,
@@ -4630,7 +4651,7 @@
           "type": "(next: string) => void",
           "optional": true,
           "default": null,
-          "description": "Called with the <code>value</code> of the one that somebody chooses."
+          "description": "Called with the <code>value</code> of the one that somebody chooses. A tile also calls it when it is chosen already, so that \"Try again\" works."
         },
         {
           "name": "label",
@@ -4640,11 +4661,18 @@
           "description": "What there is to choose. It stands above the options."
         },
         {
+          "name": "showLabel",
+          "type": "boolean",
+          "optional": true,
+          "default": "true",
+          "description": "With <code>false</code> only a screen reader hears the <code>label</code>, because the page has a heading for it already."
+        },
+        {
           "name": "orientation",
           "type": "'vertical' | 'horizontal'",
           "optional": true,
           "default": "'vertical'",
-          "description": "<code>horizontal</code> puts the options beside each other. Cards stand like that only when each of them has 160, and otherwise all of them stand below each other."
+          "description": "<code>horizontal</code> puts the options beside each other. Tiles always stand like that. Cards stand like that only when each of them has 160, and otherwise all of them stand below each other."
         },
         {
           "name": "size",
@@ -4662,10 +4690,10 @@
         },
         {
           "name": "variant",
-          "type": "'list' | 'card'",
+          "type": "'list' | 'card' | 'tile'",
           "optional": true,
           "default": "'list'",
-          "description": "<code>card</code> puts each option into a card of its own."
+          "description": "<code>card</code> puts each option into a card of its own, and <code>tile</code> into a small tile that says something about it: how much of it is gone, for example."
         }
       ]
     },
@@ -7632,6 +7660,104 @@
           "description": "What a screen reader calls the table, such as \"Servers\"."
         }
       ]
+    },
+    "NockerlWindow": {
+      "file": "packages/react/src/composites/Window.tsx",
+      "propsType": "NockerlWindowProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "optional": false,
+          "default": null,
+          "description": "Whether it is open."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is about, like \"New task\". A screen reader says it when the window opens."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "optional": false,
+          "default": null,
+          "description": "Called when somebody wants to close it: with the X, \"Cancel\", Escape, a click beside it, or by pulling it down on a phone. It closes when <code>open</code> is false. What somebody has typed belongs to the app, so whoever opens it again can find his words."
+        },
+        {
+          "name": "confirmLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The words on the main button. Without them there are no buttons, for something that somebody only looks at."
+        },
+        {
+          "name": "onConfirm",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody says yes: with the main button, with Enter in a field, or with Ctrl and Enter in one with several lines."
+        },
+        {
+          "name": "confirmDisabled",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Turns the main button off, and Enter with it, like for as long as a field is empty."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Shows a turning ring on the main button, and nobody can press it again. All ways to close the window still call <code>onDismiss</code>."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Other words on the main button while it works, like \"Creating…\". With them, it has the same width in both states."
+        },
+        {
+          "name": "cancelLabel",
+          "type": "string | null",
+          "optional": true,
+          "default": "'Cancel'",
+          "description": "The words on the other button. <code>null</code> leaves it out."
+        },
+        {
+          "name": "size",
+          "type": "NockerlWindowSize",
+          "optional": true,
+          "default": null,
+          "description": "How wide it gets in the middle: <code>md</code> is 512 pixels, for a form, and <code>lg</code> 768. On a phone it is always as wide as the screen."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What somebody can do with the thing in it, like an \"Edit\". It stands beside the title, and on a phone below it when the title needs the room."
+        },
+        {
+          "name": "stage",
+          "type": "HTMLElement | null",
+          "optional": true,
+          "default": null,
+          "description": "Leave it out, and the window lies above the whole page. With an element it stays inside of it. <code>null</code> shows nothing yet."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "What is in it, one thing below the other. When it has no room, it scrolls."
+        }
+      ]
     }
   },
   "types": {
@@ -10041,7 +10167,7 @@
       ]
     },
     "RadioOption": {
-      "file": "packages/react/src/composites/RadioGroup.tsx",
+      "file": "packages/react/src/radioOption.ts",
       "propsType": "RadioOption",
       "extendsClause": null,
       "props": [
@@ -10072,6 +10198,48 @@
           "optional": true,
           "default": null,
           "description": "Shows the option, but nobody can choose it."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "For a tile: a sign before the name, 18 large."
+        },
+        {
+          "name": "used",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "For a tile: how much of it is gone, from 0 to 1. The line below the name is cyan, yellow from 0.85 on and red at 1. Say it in the <code>description</code>, too."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "For a tile: a second short line in gray. It stands below the description, and beside it when the group has a width of 560."
+        },
+        {
+          "name": "noteIcon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "For a tile: a sign before the note, 13 large."
+        },
+        {
+          "name": "state",
+          "type": "'ready' | 'busy' | 'warning'",
+          "optional": true,
+          "default": null,
+          "description": "For a tile: <code>busy</code> has a ring before the description, for something that takes a moment, and <code>warning</code> a yellow triangle."
+        },
+        {
+          "name": "disabledBecause",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "For a tile: nobody can choose it, and these words say why. They stand there in the place of the line, the description and the note."
         }
       ]
     },

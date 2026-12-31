@@ -1,5 +1,6 @@
 /**
- * PageHeadDemo: the head of a page on the triangles, with rows in a card below it. A click on a pump opens it, and the word at the top leads back.
+ * PageHeadDemo: the head of a page on the triangles, with rows in a card below it. A click on a pump opens it, and the word at the top leads back. The
+ * magnifier looks for something among the rows of the open page.
  */
 import { useState } from 'react';
 import { NockerlFacetedBackground, NockerlIcon, NockerlListItem, NockerlPageHead, NockerlSurface, type NockerlPageWord } from '@dizyx/nockerl-react';
@@ -33,24 +34,28 @@ const STYLES = `
 export default function PageHeadDemo() {
   const [open, setOpen] = useState('pumps');
   const [one, setOne] = useState<string>();
+  const [search, setSearch] = useState<string>();
   const page = PAGES.find(({ id }) => id === open)!;
   const row = ROWS[open]!.find(([name]) => name === one);
+  const found = ROWS[open]!.filter((words) => words.join(' ').toLowerCase().includes((search ?? '').trim().toLowerCase()));
   const goes = (id: string): void => {
     setOpen(id);
     setOne(undefined);
   };
+  const looksAt = (name: string): void => {
+    setOne(name);
+    setSearch(undefined);
+  };
   return (
     <div className="nk-phd not-content" style={{ minHeight: 380 }}>
       <NockerlFacetedBackground bare />
-      <NockerlPageHead pages={PAGES} open={open} onOpen={goes} back={row && page.label} onBack={() => setOne(undefined)} bodyId="nk-phd-page" />
+      <NockerlPageHead pages={PAGES} open={open} onOpen={goes} back={row && page.label} onBack={() => setOne(undefined)} bodyId="nk-phd-page" search={search} onSearch={row ? undefined : setSearch} searchLabel={`Search in ${page.label}`} />
       <div className="nk-phd__page" id="nk-phd-page" {...(!row && { role: 'tabpanel', 'aria-labelledby': `nk-phd-page-${open}` })}>
         <NockerlSurface level={2}>
-          {row ? (
-            <div className="nk-phd__one">
-              {row[0]}: {row[1]}
-            </div>
+          {row || found.length === 0 ? (
+            <div className="nk-phd__one">{row ? `${row[0]}: ${row[1]}` : `Nothing with "${search}"`}</div>
           ) : (
-            ROWS[open]!.map(([name, facts, is]) => <NockerlListItem key={name} leadingIcon={<NockerlIcon path={SIGNS[open]!} strokeWidth={1.5} />} primary={name} secondary={facts} value={is} chevron onSelect={() => setOne(name)} />)
+            found.map(([name, facts, is]) => <NockerlListItem key={name} leadingIcon={<NockerlIcon path={SIGNS[open]!} strokeWidth={1.5} />} primary={name} secondary={facts} value={is} chevron onSelect={() => looksAt(name)} />)
           )}
         </NockerlSurface>
       </div>

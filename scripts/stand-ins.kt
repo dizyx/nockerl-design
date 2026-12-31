@@ -293,6 +293,9 @@ val guide = "https://example.com"
 data class Engine(val label: String, val description: String? = null)
 val engines = listOf(Engine("a"))
 var selected by mutableStateOf<Engine?>(null)
+data class Account(val name: String, val left: Int, val until: String, val problem: String? = null)
+val accounts = listOf(Account("a", 1, "a"))
+var account by mutableStateOf<Account?>(null)
 
 // == recording-hud
 val levels = listOf(0.1f)
@@ -443,3 +446,8 @@ fun nameOfTheDay(firstMoment: Long) = "Saturday"
 // == widgets
 val cpu = Icons.Filled.Menu
 val traffic = Icons.Filled.Menu
+val signs = mapOf("rocket" to Icons.Filled.Menu)
+@Composable fun Photo(address: String) {}
+class Answer(val title: String, val value: String?, val says: String?, val body: String)
+class AskedWidget(val answer: Answer?, val isLoading: Boolean, val hasFailed: Boolean, val at: String?) { fun ask() {} }
+@Composable fun rememberWidget(id: String) = AskedWidget(null, true, false, null)
