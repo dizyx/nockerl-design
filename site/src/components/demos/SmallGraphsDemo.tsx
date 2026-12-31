@@ -28,12 +28,17 @@ const WEEK = [
   [31, 0, 18, 44, 7, 23, 36],
 ] as const;
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/** One day more than a month has here, so another moment is the next day. */
+const MONTH = [31, 44, 28, 62, 57, 12, 8, 39, 71, 66, 48, 83, 21, 5, 52, 47, 90, 64, 73, 18, 11, 58, 96, 77, 69, 102, 34, 15, 81, 54, 88];
 const PROJECTS = [
-  { name: 'Bookshop', numbers: [3, 9, 0, 4, 12, 0, 5] },
-  { name: 'Garden', numbers: [0, 1, 1, 0, 2, 7, 4] },
+  { name: 'Bookshop', numbers: [9, 14, 22, 18, 31, 12, 4, 27, 35, 29, 41, 38, 47, 52, 33] },
+  { name: 'Garden', numbers: [0, 3, 1, 0, 9, 24, 18, 0, 2, 0, 12, 31, 26, 7, 0] },
 ] as const;
 
 const sign = (state: NockerlTaskState): ReactNode => <NockerlTaskSign state={state} size="sm" ariaLabel={null} />;
+/** The numbers of the last days, and the last one is today. */
+const days = (numbers: readonly number[], many: number, moment: number): NockerlPeak[] =>
+  numbers.slice(moment, moment + many).map((value, i) => ({ id: `${i}`, label: i === many - 1 ? 'Today' : `Dec ${31 - many + i + moment}`, value }));
 const week = (numbers: readonly number[]): NockerlPeak[] => numbers.map((value, i) => ({ id: DAYS[i]!, label: DAYS[i]!, value, tone: i === numbers.length - 1 ? 'runs' : undefined }));
 
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -75,11 +80,14 @@ export default function SmallGraphsDemo() {
         <Card title="Done in this week">
           <NockerlPeakChart ariaLabel="Done in this week" height={96} peaks={week(WEEK[moment])} onOpen={setOpened} />
         </Card>
-        <Card title="In each project">
+        <Card title="Messages of the last 30 days">
+          <NockerlPeakChart ariaLabel="Messages of the last 30 days" height={96} peaks={days(MONTH, 30, moment)} />
+        </Card>
+        <Card title="The last two weeks">
           {PROJECTS.map(({ name, numbers }) => (
             <div className="nk-smg__row" key={name}>
               {name}
-              <NockerlPeakChart ariaLabel={`Done in ${name}`} height={24} peaks={week(numbers)} />
+              <NockerlPeakChart ariaLabel={`Done in ${name}`} height={24} peaks={days(numbers, 14, moment)} />
             </div>
           ))}
         </Card>

@@ -1,9 +1,9 @@
 /**
- * NockerlPeakChart is one line with a peak for each value. The higher a peak, the more there is. For a few things that one compares, and for days. For parts of
- * a whole take a NockerlBarList.
+ * NockerlPeakChart is one line with a peak for each value. The higher a peak, the more there is. For a few things that one compares, and for days or hours. For
+ * parts of a whole take a NockerlBarList.
  *
- * The number stands above its peak, and the name below the line. Up to ten have both of them. With more, only the first and the last name are there, and the
- * number of the highest peak. A small one has no words at all, so it fits into a row.
+ * Up to ten values have their number above the peak and their name below the line. More than ten are mountains in front of each other, see Mountains.tsx. A small
+ * one has no words at all, so it fits into a row.
  *
  * The card and its title belong to the app.
  */
@@ -27,12 +27,12 @@ export interface NockerlPeak {
   /** Its name. */
   label: string;
   value: number;
-  /** `runs` is cyan, for the one that runs right now, or for today. Every other one is gray. */
+  /** `runs` is cyan, for the one that runs right now, or for today. Every other one is gray, and so are all of them when there are more than ten. */
   tone?: 'runs' | undefined;
 }
 
 export interface NockerlPeakChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** The values, from left to right: `{ id, label, value, tone }`. */
+  /** The values, from left to right: `{ id, label, value, tone }`. Up to ten are peaks in one line, and more are mountains in front of each other. */
   peaks: readonly NockerlPeak[];
   /** How high the drawing is down to its line, in pixels. The names stand below that. With less than 48 there are no names and no numbers, so it fits into a row. */
   height?: number | undefined;
@@ -157,7 +157,7 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
  *
  * @example
  * <NockerlPeakChart ariaLabel="Their priority" peaks={[{ id: 'high', label: 'High', value: 41 }, { id: 'medium', label: 'Medium', value: 93 }]} />
- * <NockerlPeakChart ariaLabel="Messages of the last days" height={24} peaks={days} />
+ * <NockerlPeakChart ariaLabel="Messages of the last 30 days" peaks={days} />
  */
 export const NockerlPeakChart = forwardRef<HTMLDivElement, NockerlPeakChartProps>(function NockerlPeakChart({ height = 132, valueFormat = inWords, ...props }, ref) {
   const Drawing = props.peaks.length > FEW ? Mountains : Peaks;

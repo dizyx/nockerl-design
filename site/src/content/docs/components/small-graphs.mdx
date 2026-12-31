@@ -1,6 +1,6 @@
 ---
 title: Small graphs
-description: Two graphs for a small card. A bar below each name, and one line with a peak for each value. Only on the web.
+description: Two graphs for a small card. A bar below each name, and one line with a peak for each value, or with mountains for many. Only on the web.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -22,6 +22,7 @@ that change over a long time take a [chart](/components/chart/), and for a singl
 | --- | --- |
 | The parts of a whole, such as all open tasks | `NockerlBarList`. The names stand below each other, so they can be long, and each can have a sign |
 | A few things beside each other, or the days of a week | `NockerlPeakChart`. The line of Nockerl, and the higher a peak, the more there is |
+| The days of a month, or the hours of a day | `NockerlPeakChart`, too. More than ten values are the mountains of the logo |
 | A trend in the row of a table, or beside a number | `NockerlPeakChart` with a `height` below 48. It has no words then |
 
 ## How they are read
@@ -31,14 +32,18 @@ that change over a long time take a [chart](/components/chart/), and for a singl
 - **What is over has no bar.** 2,967 done tasks would make all others tiny. So they are one quiet line below the bars, with `over`.
 - **The largest value has the longest bar and the highest peak.** With `max`, two cards beside each other can have the same measure. The smallest
   one can still be seen, and a zero is an empty bar or a flat line.
-- **Up to ten peaks have their name and their number.** When the numbers have no room, only the highest one is there. With more than ten, there are the
-  first and the last name, too. A long name breaks.
+- **Up to ten peaks have their name and their number.** In a narrow card every other name stands a line lower, and a long one breaks. When the numbers
+  have no room, only the highest one is there.
+- **More than ten are mountains on a cyan line,** in front of each other. Names stand there as often as they have room, always the first and the last one,
+  and only the highest mountain has its number. Under the mouse, a finger or the arrow keys the line rises around one of them, and its name and its number
+  stand above it.
 - **The peaks rise out of the line** as soon as somebody sees them, and a value that changes moves. For somebody who wants less motion they simply stand
   there.
 
 <DocCallout tone="tip" title="What a screen reader hears">
 The bars are a list, and every row says its name and its number. The line is one picture that says all names and all numbers, also the ones that have no
-room. With `onOpen`, every row and every peak is a button.
+room. With `onOpen`, every row and every peak is a button. Mountains are one stop for the keyboard. It begins at the last one, and the arrow keys, Home and
+End go to the others.
 </DocCallout>
 
 ## Code

@@ -3849,7 +3849,7 @@
           "type": "readonly NockerlPeak[]",
           "optional": false,
           "default": null,
-          "description": "The values, from left to right: <code>{ id, label, value, tone }</code>."
+          "description": "The values, from left to right: <code>{ id, label, value, tone }</code>. Up to ten are peaks in one line, and more are mountains in front of each other."
         },
         {
           "name": "height",
@@ -3869,7 +3869,7 @@
           "name": "valueFormat",
           "type": "(value: number) => string",
           "optional": true,
-          "default": "written",
+          "default": "inWords",
           "description": "Makes the words out of a number. Without it, 2967 is \"2,967\"."
         },
         {
@@ -8022,7 +8022,7 @@
           "type": "'runs'",
           "optional": true,
           "default": null,
-          "description": "<code>runs</code> is cyan, for the one that runs right now, or for today. Every other one is gray."
+          "description": "<code>runs</code> is cyan, for the one that runs right now, or for today. Every other one is gray, and so are all of them when there are more than ten."
         }
       ]
     },
