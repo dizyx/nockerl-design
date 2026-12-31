@@ -177,6 +177,7 @@ class AskedBeforehandTest {
                 { NockerlSystemLine("Check-in", defaultExpanded = true, onCopy = {}) { Text(SCRIPT) } },
             "the sessions of a project" to { Bar(GreenhouseSessions) },
             "a text" to { NockerlProseText(AnnotatedString(SCRIPT)) },
+            "a text with the names of files" to { NamesOfFiles { _, _ -> } },
             "a heading" to { NockerlProseHeading(AnnotatedString(SCRIPT), level = 2) },
             "a point" to { NockerlProsePoint("1.") { Text("Run this:") } },
             "a task" to { NockerlProseTask(done = true) { Text("Tests") } },

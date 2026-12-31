@@ -2,6 +2,16 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.17.0
+
+A file opens in the app on Android, too: with a tap on its name in a text, or above a change.
+
+### Android
+
+- **New: `NockerlFileViewer`,** the window for a file, as on the web. It shows its code, a picture, or in a few words why there is nothing to read. It grows out of what somebody has touched, and goes back into it. On a phone it takes the whole screen, and the way back of the system or a finger that pulls it down at its head leads to the chat again. From 600 dp on, it is a window over the app.
+- **The name of a file in a `NockerlProseText` opens it,** with `appendNockerlFileLink`. It is small code in the color of a link, with the sign of its language. `nockerlFileName` says which words can be the name of a file, and finds the lines behind it: `Peak.kt:42` opens at line 42.
+- **The window takes the place that a `NockerlDiff` says with `onOpen`,** and any other one that has a `Modifier.nockerlPlace`, like a row in a list.
+
 ## 2.16.0
 
 A whole page can have its filter as one pill at its lower edge. Above a change stands only one sign that copies, and a tap on the name opens its file. The end of a chat stays in view while the message box is open over it, and a few quiet words can stand in its empty field.

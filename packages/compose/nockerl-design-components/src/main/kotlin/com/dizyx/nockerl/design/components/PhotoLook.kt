@@ -1,28 +1,17 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.MotionDurationScale
-import kotlinx.coroutines.flow.first
-import kotlin.coroutines.coroutineContext
 import kotlin.math.max
 import kotlin.math.min
 
 /**
  * How a photo grows out of its place until it is as large as the screen, how one takes the place of another one, and how
  * somebody goes closer. One clock moves all of it, and a finger can take it over at any moment. All lengths are pixels.
- *
- * Whoever draws reads [frame]. Nothing is composed or measured again meanwhile.
  */
 @Stable
 internal class PhotoLook(
     isLarge: Boolean,
-) {
+) : SpringClock(moves = !isLarge) {
     /** 0 in its place, and 1 as large as the screen. */
     private val grown = Moving(if (isLarge) 1.0 else 0.0)
 
@@ -36,10 +25,6 @@ internal class PhotoLook(
     private val near = Moving(1.0)
 
     private var goal = 1.0
-    private var moves by mutableStateOf(!isLarge)
-
-    var frame by mutableLongStateOf(0L)
-        private set
 
     val part: Double get() = grown.at
 
@@ -69,7 +54,7 @@ internal class PhotoLook(
     ) {
         this.side.rest(side)
         this.down.rest(down)
-        frame++
+        draw()
     }
 
     /** A finger has let go. The photos go on as quickly as it was, in pixels for each second. */
@@ -85,7 +70,7 @@ internal class PhotoLook(
         this.zoom = zoom
         from = zoom
         near.rest(1.0)
-        frame++
+        draw()
     }
 
     /** Goes there with a movement. */
@@ -138,42 +123,10 @@ internal class PhotoLook(
             .let { (piece, all) -> piece to all }
     }
 
-    /**
-     * Runs for as long as the photo is on the screen, and only works while something has to move.
-     *
-     * @param onBack called when it is back in its place.
-     */
-    suspend fun live(onBack: () -> Unit) {
-        while (true) {
-            snapshotFlow { moves }.first { it }
-            var last: Long? = null
-            while (moves && !isStill()) {
-                val speed = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-                if (speed == 0f) break
-                withFrameNanos { now ->
-                    if (moves) advance(min(64.0, (now - (last ?: now)) / 1_000_000.0 / speed))
-                    last = now
-                }
-            }
-            if (!moves) continue
-            withFrameNanos { rest() }
-            if (goal == 0.0) onBack()
-        }
-    }
+    /** Whether it has to go back to its place, or is there again. */
+    val isGoingBack: Boolean get() = goal == 0.0
 
-    private var left = 0.0
-
-    private fun advance(milliseconds: Double) {
-        left += milliseconds
-        while (left >= 1) {
-            step()
-            left -= 1
-        }
-        frame++
-    }
-
-    /** One thousandth of a second further. */
-    private fun step() {
+    override fun step() {
         val isLarge = goal == 1.0
         grown.step(goal, if (isLarge) GROWS else SHRINKS)
         side.step(0.0, SLIDES)
@@ -181,21 +134,18 @@ internal class PhotoLook(
         near.step(1.0, if (isLarge) SLIDES else SHRINKS)
     }
 
-    private fun isStill(): Boolean =
+    override fun isStill(): Boolean =
         grown.isStill(goal, NOBODY_SEES) &&
             near.isStill(1.0, NOBODY_SEES) &&
             side.isStill(0.0, close = 0.5) &&
             down.isStill(0.0, close = 0.5)
 
-    /** Everything is where it has to go. */
-    private fun rest() {
+    override fun rest() {
         grown.rest(goal)
         side.rest(0.0)
         down.rest(0.0)
         near.rest(1.0)
         from = zoom
-        moves = false
-        frame++
     }
 
     private companion object {
