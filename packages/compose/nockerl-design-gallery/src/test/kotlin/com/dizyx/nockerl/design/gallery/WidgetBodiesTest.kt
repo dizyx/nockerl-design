@@ -106,21 +106,14 @@ class WidgetBodiesTest {
 
     @Test
     fun `the first line of a log is at the top of its card, and as many as have room are there`() {
-        val high = mutableIntStateOf(SQUARE)
+        val high = mutableIntStateOf(150)
         shown(log, high = { high.intValue }) {
-            assertEquals(
-                "above it is 8, and half of the room between two of them",
-                36f + 8,
-                find("shop,").place.top,
-                1f,
-            )
-            assertEquals(listOf("shop,", "and 42 more"), readingOrder().drop(1).map { it.substringBefore(" 9") })
-            high.intValue = 230
+            fun there() = readingOrder().drop(1).map { it.substringBefore(" 9") }
+            assertEquals(listOf("shop,", "and 42 more"), there())
+            high.intValue = SQUARE
             waitForIdle()
-            assertEquals(
-                listOf("shop,", "mail, failed,", "and 41 more"),
-                readingOrder().drop(1).map { it.substringBefore(" 9") },
-            )
+            assertEquals(listOf("shop,", "mail, failed,", "and 41 more"), there())
+            assertEquals("8 below the title", 36f + 8, find("shop,").place.top, 1f)
         }
     }
 

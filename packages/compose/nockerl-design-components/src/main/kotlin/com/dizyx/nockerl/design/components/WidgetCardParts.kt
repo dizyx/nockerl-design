@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -121,9 +122,16 @@ internal fun NumberSign(state: NockerlWidgetState) =
 internal fun widgetTitle(): TextStyle =
     cardWords().copy(fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Light)
 
+/** Its letters reach a little higher and lower than their line, and take none of the room of others for that. */
 @Composable
 internal fun largeNumber(): TextStyle =
-    cardWords().copy(fontSize = NUMBER, lineHeight = 36.sp, fontWeight = FontWeight.ExtraLight)
+    cardWords().copy(
+        fontSize = NUMBER,
+        lineHeight = 36.sp,
+        fontWeight = FontWeight.ExtraLight,
+        lineHeightStyle =
+            LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both, LineHeightStyle.Mode.Tight),
+    )
 
 /** The one line above what stands in a card. */
 @Composable
