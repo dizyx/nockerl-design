@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.17.0
 
-A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat. The filter of a whole page is one pill at its lower edge.
+Released 2026-12-31. A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat. The filter of a whole page is one pill at its lower edge. And on both platforms, a message can be taken back as long as nobody has read it.
 
 ### React
 
@@ -24,6 +24,7 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **A `NockerlMessage` can wait for something else than a reply,** such as an account that is empty. With `waitsUntil` it says "Waits until Sunday, 11 PM", and the only other way is "Now", which tries it right away.
 - **A choice in a `NockerlFilterPill` keeps its page, whatever the browser answers.** In the newest Chrome, for somebody who wants less motion, the second choice took the whole app away.
 - **On its way through a `NockerlFilterPill`, the keyboard moves the page nowhere.** On a page with `scroll-padding-bottom` for the pill, it scrolled as soon as the pill had the focus.
+- **The hours of a day below a `NockerlPeakChart` stay whole in a narrow card.** "12 AM" fell apart into three lines there. Now every third one is there, and always the first and the last.
 
 ### Android
 
@@ -50,6 +51,7 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **"Back" closes the card,** and shows that already on its way. The keyboard of the phone lifts it, and its rows get as high as large letters need.
 - **A message can be taken back as long as nobody has read it,** with `onTakeBack` of a `NockerlMessage`, as on the web.
 - **A `NockerlMessage` can wait for something else than a reply,** with `waitsUntil`, as on the web: "Waits until Sunday, 11 PM".
+- **The hours of a day below a `NockerlPeakChart` stay whole in a narrow card,** as on the web.
 - **Going back from the edge of the screen does nothing else on its way.** It could lead to another photo in a `NockerlPhotoViewer` for a moment. The same for everything else that takes a finger away, also in the window of a file.
 - **A `NockerlSelect` says more than names.** An option can have a sign and a second line, with `optionIcon` and `optionSecondary`. For one like "As the project", `optionWhenChosen` says what stands in the closed field: "Large 2.1", and "from the project" in gray behind it.
 - **It says how the loading goes:** with `isLoading`, a ring stands in the place of the arrow. `errorText` says below the field what went wrong, and `onRetry` puts a button beside it that tries it again. `helperText` is a line that helps with choosing.

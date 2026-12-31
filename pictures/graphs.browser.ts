@@ -69,6 +69,18 @@ test.each(Object.keys(MANY))('every number and every name has its room: %s', asy
   }
 });
 
+test('the hours of a day: in a narrow card some have no name, and no name falls apart', async () => {
+  const HOURS = ['12 AM', '1 AM', '2 AM', '3 AM', '4 AM', '5 AM', '6 AM', '7 AM', '8 AM', 'Now'];
+  for (const [wide, there] of [[155, ['12 AM', '3 AM', '6 AM', 'Now']], [224, HOURS]] as const) {
+    await show({ wide, peaks: named(HOURS.map((_, i) => 9 + i), (i) => HOURS[i]!) });
+    const [names, lines] = await page.evaluate(() => {
+      const seen = [...document.querySelectorAll<HTMLElement>('.nk-pkc__names > span')].filter((one) => getComputedStyle(one).visibility !== 'hidden');
+      return [seen.map((one) => one.textContent), seen.map((one) => Math.round(one.getBoundingClientRect().height / 16))];
+    });
+    expect([names, lines]).toEqual([[...there], there.map(() => 1)]);
+  }
+});
+
 /** What stands above the mountains, and where the cyan line has its tip, from the left edge of the drawing. */
 const pointed = (): Promise<{ words: string; tip: number; over: number }> =>
   page.evaluate(() => {
