@@ -204,22 +204,23 @@ class InboxViewTest {
         assertEquals("The roof is dry, Allowed, Hut, 3 hours, 1 new", saidOf(asked, isOpen = false))
     }
 
-    /** As when somebody opens his Fold: only what can be saved is left of it. */
-    private fun InboxView.madeAnew(): InboxView {
+    /** As when somebody opens his Fold: only what can be saved is left, and the app says the same once more. */
+    private fun InboxView.madeAnew(first: String? = this.first): String {
         val saved = with(InboxView.Saved) { SaverScope { true }.save(this@madeAnew) }
-        return checkNotNull(InboxView.Saved.restore(checkNotNull(saved)))
+        val anew = checkNotNull(InboxView.Saved.restore(checkNotNull(saved)))
+        return anew.comes("?w *a *b", first = first).seen()
     }
 
     @Test
     fun `made anew, the same one is open, and a notification does not open its own a second time`() {
-        val all = "?w *a *b"
-        assertEquals("?w *a *[b]", begin(all).opens("b").madeAnew().comes(all).seen())
-        assertEquals("closed, it stays closed", "?w *a *b", begin(all).opens(null).madeAnew().comes(all).seen())
-        val led = begin(all, first = "a")
-        assertEquals("?w *[a] *b", led.madeAnew().comes(all).seen())
-        assertEquals("?w *a *b", led.opens(null).madeAnew().comes(all, first = "a").seen())
+        val view = begin("?w *a *b")
+        assertEquals("?w *a *[b]", view.opens("b").madeAnew())
+        assertEquals("closed, it stays closed", "?w *a *b", view.opens(null).madeAnew())
+        val led = begin("?w *a *b", first = "a")
+        assertEquals("?w *[a] *b", led.madeAnew())
+        assertEquals("?w *a *b", led.opens(null).madeAnew())
         val waits = begin("?w *b", first = "a")
-        assertEquals("it still waits for that one", "?w *[a] *b", waits.madeAnew().comes(all, first = "a").seen())
+        assertEquals("it still waits for that one", "?w *[a] *b", waits.madeAnew())
     }
 
     @Test
