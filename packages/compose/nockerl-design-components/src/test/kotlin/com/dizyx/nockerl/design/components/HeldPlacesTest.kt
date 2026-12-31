@@ -28,7 +28,8 @@ class HeldPlacesTest {
         assertEquals(listOf(300, 200), listOf(list.window, list.most))
         assertEquals(50f, list.scrollBy(50f))
         assertEquals("the end", 150f, list.scrollBy(1000f))
-        assertEquals("the beginning", -200f, list.scrollBy(-1000f))
+        assertEquals("not a little less", -0.1f, list.scrollBy(-0.1f), 0f)
+        assertEquals("the beginning", -199.9f, list.scrollBy(-1000f), 0.001f)
     }
 
     @Test

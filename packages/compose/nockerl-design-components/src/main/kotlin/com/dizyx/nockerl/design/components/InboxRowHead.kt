@@ -324,7 +324,8 @@ private fun Drawn(
 private fun Modifier.onlyItsLines(line: Dp): Modifier =
     layout { measurable, space ->
         val text = measurable.measure(space)
-        val one = ceil(line.toPx()).toInt()
+        // A line has whole pixels. The smallest rounding error must not make it one higher.
+        val one = ceil(line.toPx() - 0.01f).toInt()
         val high = text.height / one * one
         layout(text.width, high) { text.place(0, (high - text.height) / 2) }
     }

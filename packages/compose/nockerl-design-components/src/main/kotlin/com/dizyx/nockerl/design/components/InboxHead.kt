@@ -46,8 +46,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -192,10 +194,16 @@ private fun Field(
     val colors = LocalNockerlColors.current
     val here = remember { FocusRequester() }
     LaunchedEffect(isSearching) { if (isSearching) here.requestFocus() }
+    var text by remember { mutableStateOf(TextFieldValue(search, TextRange(search.length))) }
+    // The app has another one, for example the one from before the screen was made anew. Then it goes on behind that.
+    if (text.text != search) text = TextFieldValue(search, TextRange(search.length))
     val style = MaterialTheme.typography.headlineSmall
     BasicTextField(
-        value = search,
-        onValueChange = onSearch,
+        value = text,
+        onValueChange = {
+            text = it
+            if (it.text != search) onSearch(it.text)
+        },
         modifier =
             modifier
                 .fillMaxWidth()
@@ -334,8 +342,10 @@ private fun Modifier.slidesFromTheEnd(
 ): Modifier =
     layout { measurable, space ->
         val sign = measurable.measure(space.copy(minWidth = 0, minHeight = 0))
-        val from = maxOf(0, space.maxWidth - beside.roundToPx())
-        layout(space.maxWidth, sign.height) { sign.placeRelative(((1 - part()) * from).roundToInt(), 0) }
+        // Whoever asks beforehand how wide it would like to be has no end yet.
+        val wide = if (space.hasBoundedWidth) space.maxWidth else sign.width
+        val from = maxOf(0, wide - beside.roundToPx())
+        layout(wide, sign.height) { sign.placeRelative(((1 - part()) * from).roundToInt(), 0) }
     }
 
 /** Slow at both ends: 0 until it has reached [from], and 1 as soon as it has reached [to]. */

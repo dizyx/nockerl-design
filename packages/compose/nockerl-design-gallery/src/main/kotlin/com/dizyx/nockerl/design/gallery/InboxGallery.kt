@@ -5,187 +5,30 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
 import com.dizyx.nockerl.design.components.NockerlFacetedBackground
 import com.dizyx.nockerl.design.components.NockerlInbox
-import com.dizyx.nockerl.design.components.NockerlInboxAction
 import com.dizyx.nockerl.design.components.NockerlInboxEntry
-import com.dizyx.nockerl.design.components.NockerlInboxFlag
-import com.dizyx.nockerl.design.components.NockerlInboxKind
-import com.dizyx.nockerl.design.components.NockerlInboxOne
 import com.dizyx.nockerl.design.components.NockerlInboxShow
-import com.dizyx.nockerl.design.components.NockerlInboxState
-
-private fun words(vararg all: String): @Composable () -> Unit =
-    { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { for (one in all) Text(one) } }
-
-private fun entry(
-    id: String,
-    name: String,
-    state: NockerlInboxState,
-    from: String,
-    ago: String,
-    at: String,
-    vararg words: String,
-) = NockerlInboxEntry(id, name, state, from, ago, at, words = words(*words))
-
-/** What stands in the inbox of a mountain hut. */
-internal object HutInbox {
-    private val stove =
-        entry(
-            "stove",
-            "A question about the old stove",
-            NockerlInboxState.WAITS,
-            "Keeper",
-            "5 minutes",
-            "Today, 2:55 PM",
-            "May it go? The new one stands in the hall already, and it warms the room under the roof, too.",
-        ).copy(action = NockerlInboxAction("Open it") {})
-    private val wood =
-        entry(
-            "wood",
-            "The wood runs out tonight",
-            NockerlInboxState.NEW,
-            "Mountain hut",
-            "3 hours",
-            "Today, 11:48 AM",
-            "There is enough until about nine. The next load comes tomorrow at ten.",
-        ).copy(flag = NockerlInboxFlag.IMPORTANT)
-    val snow =
-        entry(
-            "snow",
-            "Half a meter of snow lies on the path to the lake",
-            NockerlInboxState.NEW,
-            "Lake hut",
-            "14 hours",
-            "Today, 12:20 AM",
-            "From the second bend on, there is no path any more. Whoever walks there sinks in up to the knee, and " +
-                "the marks on the stones are below the snow.",
-            "Both guests from yesterday are back, and they have had soup.",
-            "The plough comes on Friday. Until then there is a pole with a red ribbon every twenty steps, and a " +
-                "rope at the steep place behind the bridge.",
-            "Whoever has to go takes the long way through the forest. It needs forty minutes more, and there is a " +
-                "lamp in the box beside the door.",
-        ).copy(action = NockerlInboxAction("Open the chat") {})
-    private val map =
-        entry(
-            "map",
-            "The new map is there, with all paths",
-            NockerlInboxState.NEW,
-            "Trail map",
-            "last night",
-            "Yesterday, 10:31 PM",
-            "The last one was the path along the lake.",
-        )
-    private val bridge =
-        entry(
-            "bridge",
-            "The bridge stays closed until Sunday, there is ice on it",
-            NockerlInboxState.READ,
-            "Lake hut",
-            "16 hours",
-            "Yesterday, 10:40 PM",
-            "A new one hangs there from May on.",
-        )
-    private val school =
-        entry(
-            "school",
-            "A school class wants to sleep in the room under the roof",
-            NockerlInboxState.READ,
-            "Lake hut",
-            "yesterday",
-            "Yesterday, 5:02 PM",
-            "Nineteen children and two teachers, from Tuesday to Thursday.",
-        )
-    private val weather =
-        entry(
-            "weather",
-            "Clear and cold until Saturday",
-            NockerlInboxState.READ,
-            "Weather",
-            "yesterday",
-            "Yesterday, 7:00 AM",
-            "In the night it goes down to twelve below zero.",
-        )
-    private val car =
-        entry(
-            "car",
-            "The first car goes at eight",
-            NockerlInboxState.READ,
-            "Cable car",
-            "yesterday",
-            "Yesterday, 6:15 AM",
-            "It was nine until now.",
-        )
-    val messages = listOf(stove, wood, snow, map, bridge, school, weather, car)
-
-    private val places =
-        listOf(
-            "The upper station",
-            "The middle station, where the small car hangs",
-            "The bridge behind the second pole, on which the wind blows from both sides at once",
-            "The lake",
-            "The forest",
-        )
-    private val hours = listOf(0.1, 1.2, 1.7, 3.2, 5.4, 9.1, 9.3, 9.6, 12.5, 13.1, 13.4, 15.2, 20.1, 20.6, 23.9)
-
-    private fun agoOf(hours: Double): String =
-        when {
-            hours < 1 -> "now"
-            hours > 20 -> "yesterday"
-            else -> "${hours.toInt()} ${if (hours < 2) "hour" else "hours"}"
-        }
-
-    /** So many reports that came during the last day, the newest first. Two of them are new. */
-    fun reports(many: Int): List<NockerlInboxOne> {
-        val now = System.currentTimeMillis()
-        return hours.take(many).mapIndexed { at, one ->
-            val says = at % 4 != 3
-            NockerlInboxOne(
-                id = "report $at",
-                name = places[at % places.size],
-                ago = agoOf(one),
-                time = now - (one * 3_600_000).toLong(),
-                isNew = at < 2,
-                hasWords = says,
-                action = NockerlInboxAction("Open the report") {}.takeIf { says },
-                words =
-                    words(
-                        "No number came from there. The one from before still stands on the board in the valley.",
-                    ),
-            )
-        }
-    }
-
-    val failed =
-        NockerlInboxEntry(
-            id = "reports",
-            name = "The snow report has failed 15 times",
-            state = NockerlInboxState.NEW,
-            from = "Cable car",
-            ago = "now",
-            at = "Today, 2:54 PM",
-            kind = NockerlInboxKind.FAILED,
-            fresh = "2 new",
-            each = reports(15),
-        )
-}
 
 @Composable
 private fun HutInboxWith(
     entries: List<NockerlInboxEntry>,
     firstOpen: String? = null,
     show: NockerlInboxShow = NockerlInboxShow.OPEN,
+    count: Int = 4,
     search: String? = null,
-    isLoading: Boolean = false,
     hasFailed: Boolean = false,
 ) = NockerlInbox(
     entries = entries,
+    count = count,
     show = show,
     onShow = {},
     onRead = {},
@@ -194,7 +37,7 @@ private fun HutInboxWith(
     onArchiveRead = {},
     search = search,
     onSearch = {},
-    isLoading = isLoading,
+    filters = HutInbox.filters,
     hasFailed = hasFailed,
     onRetry = {},
     firstOpen = firstOpen,
@@ -207,17 +50,23 @@ private fun InboxPage(content: @Composable () -> Unit) =
         Box(modifier = Modifier.padding(horizontal = 8.dp, vertical = 16.dp)) { content() }
     }
 
-/** What waits, what is new, and what has been read. */
+/** What waits, what is new, and what has been read. The first one that waits is open. */
 @ShowkaseComposable(name = "Inbox", group = GROUP)
-@Preview
+@Preview(heightDp = 960)
 @Composable
 fun GalleryInbox() = InboxPage { HutInboxWith(HutInbox.messages) }
 
 /** One is open, and all of it can be read there. */
 @ShowkaseComposable(name = "Inbox · One is open", group = GROUP)
-@Preview
+@Preview(heightDp = 1060)
 @Composable
 fun GalleryInboxOpen() = InboxPage { HutInboxWith(HutInbox.messages.take(5), firstOpen = "snow") }
+
+/** The same on an open Fold. */
+@ShowkaseComposable(name = "Inbox · One is open 850dp", group = GROUP)
+@Preview(widthDp = FOLDABLE, heightDp = 880)
+@Composable
+fun GalleryInboxOpenFoldable() = GalleryInboxOpen()
 
 /** A row that stands for several messages: the last day as a line, and below it each of them. */
 @ShowkaseComposable(name = "Inbox · A row for several messages", group = GROUP)
@@ -226,8 +75,37 @@ fun GalleryInboxOpen() = InboxPage { HutInboxWith(HutInbox.messages.take(5), fir
 fun GalleryInboxEach() =
     InboxPage { HutInboxWith(listOf(HutInbox.failed) + HutInbox.messages.slice(3..4), firstOpen = "reports") }
 
-/** Nothing is there. */
-@ShowkaseComposable(name = "Inbox · Empty", group = GROUP)
+/** The magnifier has turned the head into a field, and what somebody searches for is cyan. */
+@ShowkaseComposable(name = "Inbox · Somebody searches", group = GROUP)
 @Preview
 @Composable
-fun GalleryInboxNothing() = InboxPage { HutInboxWith(emptyList()) }
+fun GalleryInboxSearch() = InboxPage { HutInboxWith(HutInbox.found, search = "snow") }
+
+/** Every sign that a row can have. */
+@ShowkaseComposable(name = "Inbox · Every sign", group = GROUP)
+@Preview
+@Composable
+fun GalleryInboxSigns() =
+    InboxPage { HutInboxWith(HutInbox.signs, show = NockerlInboxShow.ALL, firstOpen = HutInbox.signs[4].id) }
+
+/** Nothing is there, nothing was found, and the app could not load it. */
+@ShowkaseComposable(name = "Inbox · With nothing to show", group = GROUP)
+@Preview
+@Composable
+fun GalleryInboxNothing() =
+    InboxPage {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            HutInboxWith(emptyList(), count = 0)
+            HutInboxWith(emptyList(), count = 0, search = "stairs")
+            HutInboxWith(HutInbox.signs.slice(3..3), count = 1, hasFailed = true)
+        }
+    }
+
+/** With larger letters, everything grows along. */
+@ShowkaseComposable(name = "Inbox · Large font", group = GROUP)
+@Preview(heightDp = 1280)
+@Composable
+fun GalleryInboxLargeFont() =
+    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.3f)) {
+        InboxPage { HutInboxWith(HutInbox.messages.take(5)) }
+    }

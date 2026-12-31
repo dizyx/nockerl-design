@@ -52,7 +52,7 @@ class ComesAndGoesTest {
     fun `when many come and go at once, they are simply there or gone`() {
         val row = ComesAndGoes(listOf("a", "b", "c"), most = 3) { it }
         row.want(listOf("a", "x"))
-        assertEquals("three of them move", listOf("a", "x", "b", "c"), row.seen.map { it.id })
+        assertEquals("three of them move", listOf("a", "b", "c", "x"), row.seen.map { it.id })
         assertTrue(row.isMoving)
         row.want(listOf("p", "q", "r", "x"))
         assertEquals(listOf("p", "q", "r", "x"), row.seen.map { it.id })

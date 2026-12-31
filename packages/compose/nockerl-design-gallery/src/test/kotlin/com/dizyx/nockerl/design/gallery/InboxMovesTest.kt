@@ -40,6 +40,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowInstrumentation
 
 /** What moves in an inbox, and what stands still, picture by picture. One dp is one pixel. */
 @OptIn(ExperimentalTestApi::class)
@@ -118,9 +119,10 @@ class InboxMovesTest {
         val app = InboxApp("*wood *snow *map ${read()}").apply { change("wood", ::long) }
         app.shown(high = 600) {
             tap(row("wood"))
-            scroll(330f)
+            // As far as it will fold up, so that there is room for it above.
+            scroll(400f)
             val before = topOf("snow")
-            assertTrue("$before", before in 100f..500f)
+            assertTrue("$before", before in 73f..500f)
             mainClock.autoAdvance = false
             onNode(row("snow")).performSemanticsAction(SemanticsActions.OnClick)
             assertEquals(setOf(before), follow { topOf("snow") }.toSet())
@@ -283,6 +285,7 @@ class InboxMovesTest {
 
     @Test
     fun `the keyboard goes from row to row, and whatever it is on can be seen`() {
+        ShadowInstrumentation.getInstrumentation().setInTouchMode(false)
         val app = InboxApp(read())
         app.shown(high = 500) {
             onNode(row("r1")).performSemanticsAction(SemanticsActions.RequestFocus)

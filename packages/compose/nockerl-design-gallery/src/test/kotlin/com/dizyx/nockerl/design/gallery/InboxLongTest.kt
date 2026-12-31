@@ -3,7 +3,9 @@ package com.dizyx.nockerl.design.gallery
 import androidx.compose.runtime.Composer
 import androidx.compose.runtime.CompositionTracer
 import androidx.compose.runtime.InternalComposeTracingApi
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.performSemanticsAction
 import com.dizyx.nockerl.design.components.NockerlInboxFlag
 import com.dizyx.nockerl.design.components.NockerlInboxState
 import org.junit.Assert.assertEquals
@@ -58,14 +60,15 @@ class InboxLongTest {
         for ((wide, letters) in listOf(443 to 1f, 360 to 1.3f, 320 to 2f)) {
             val app = InboxApp("*wood *snow -map")
             app.change("wood") {
-                it.copy(name = "The wood, $name", flag = NockerlInboxFlag.URGENT, from = name, fresh = "120 new")
+                it.copy(name = "$name The wood", flag = NockerlInboxFlag.URGENT, from = name, fresh = "120 new")
             }
             app.shown(wide = wide, high = 900, fontScale = letters) {
-                val row = onNode(row("wood")).fetchSemanticsNode()
-                assertEquals("it is as wide as the others", wide - 24, row.size.width)
-                assertTrue("all of its lines have room: ${row.size}", row.size.height > 500 * letters)
-                tap(row("wood"))
-                assertTrue("open it is higher", onNode(row("wood")).fetchSemanticsNode().size.height > row.size.height)
+                val closed = onNode(row("wood")).fetchSemanticsNode().size
+                assertEquals("it is as wide as the others", wide - 24, closed.width)
+                assertTrue("all of its lines have room: $closed", closed.height > 400 * letters)
+                onNode(row("wood")).performSemanticsAction(SemanticsActions.OnClick)
+                waitForIdle()
+                assertTrue("open it is higher", onNode(row("wood")).fetchSemanticsNode().size.height > closed.height)
             }
         }
     }

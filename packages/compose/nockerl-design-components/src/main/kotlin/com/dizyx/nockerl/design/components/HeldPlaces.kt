@@ -65,8 +65,10 @@ internal class HeldPlaces {
     /** Somebody scrolls so much further. This says how much of that it could do. */
     fun scrollBy(more: Float): Float {
         val before = scrolled
-        scrolled = (scrolled + more).coerceIn(0f, most.toFloat())
-        return scrolled - before
+        val wanted = scrolled + more
+        scrolled = wanted.coerceIn(0f, most.toFloat())
+        // Whoever scrolls to something stops as soon as anything is missing, also the smallest rounding error.
+        return if (scrolled == wanted) more else scrolled - before
     }
 
     /**
