@@ -103,6 +103,7 @@ class MessageBoxHeightTest {
     @Test
     fun `when something else takes the place, it only says the height of that`() {
         box.question = box.asks("one")
+        box.now(box.tests, box.search)
         showBox {
             val one = heights.single()
             runningTag().performClick()

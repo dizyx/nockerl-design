@@ -32,7 +32,11 @@ import kotlin.math.min
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-mdpi")
 class MessageBoxAsideTest {
-    private val box = BoxOverChat().apply { aside = NockerlChatAside("No ZDR", ShieldOffIcon) }
+    private val box =
+        BoxOverChat().apply {
+            running = null
+            aside = NockerlChatAside("No ZDR", ShieldOffIcon)
+        }
 
     @Before
     fun host() = declareHostActivity()

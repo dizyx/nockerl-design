@@ -88,10 +88,15 @@ class MessageBoxUseTest {
     }
 
     @Test
-    fun `whoever means "Cancel" of a recording above the box does not stop the reply`() {
+    fun `whoever means Cancel of a recording above the box does not stop the reply`() {
         box.stops = true
         box.above = {
-            NockerlRecordingHud(RECORDING, showCancel = true, onCancel = { box.said += "cancel" }, animate = false)
+            NockerlRecordingHud(
+                phase = RECORDING,
+                showCancel = true,
+                onCancel = { box.said += "cancel" },
+                animate = false,
+            )
         }
         showBox {
             for (opens in listOf(false, true)) {
