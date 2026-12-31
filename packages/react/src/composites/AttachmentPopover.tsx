@@ -90,6 +90,8 @@ export const NOCKERL_ATTACHMENT_POPOVER_STYLES = `
   box-shadow: ${dropShadow('level1')};
   transition: transform .12s var(--motion-easing-standard), filter .12s;
 }
+/* A finger has 48 for it, mostly on the picture and above it, because the next picture begins right behind it. */
+.nk-ap__x::before { content: ""; position: absolute; inset: calc(-1 * var(--space-4)) calc(-1 * var(--space-2)) calc(-1 * var(--space-4)) calc(-1 * var(--space-5) - var(--space-0-5)); }
 .nk-ap__x svg { display: block; width: var(--space-3); height: var(--space-3); }
 .nk-ap__x:hover:not(:disabled) { filter: brightness(1.08); transform: scale(1.08); }
 .nk-ap__x:active:not(:disabled) { transform: scale(.92); }

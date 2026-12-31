@@ -96,6 +96,11 @@ export interface NockerlChatInputProps {
   onStop?: (() => void) | undefined;
   /** Somebody has stopped the reply, and it has not answered yet. The button is off then, and says "Stopping". */
   stopping?: boolean | undefined;
+  /**
+   * Called with how much higher the pill gets when something opens on its line, and with 0 when that closes. So the chat can end above a question. It is
+   * called once at the beginning of the movement, with the height at its end, and again when another question or a narrower window changes that.
+   */
+  onOpenHeight?: ((height: number) => void) | undefined;
   /** So many lines the field grows to before it scrolls. */
   maxLines?: number | undefined;
   /** Extra class on the frame around the pill, its line and what stands above them. So a width or a margin counts for all of it. */
@@ -252,6 +257,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     notice,
     onStop,
     stopping,
+    onOpenHeight,
     maxLines = 5,
     className,
   },
@@ -423,7 +429,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     <div className={className ? `nk-ci-host ${className}` : 'nk-ci-host'}>
       <NockerlAttachmentPopover attachments={attachments ?? NO_PICTURES} onRemove={removeAttachment} disabled={disabled} />
       {contextAccessory && <div className="nk-ci-host__ctx">{contextAccessory}</div>}
-      <MessageLine running={running} question={question} notice={notice} onStop={onStop} stopping={stopping}>
+      <MessageLine running={running} question={question} notice={notice} onStop={onStop} stopping={stopping} onOpenHeight={onOpenHeight}>
         {pill}
       </MessageLine>
     </div>

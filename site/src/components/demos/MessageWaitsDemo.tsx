@@ -19,6 +19,8 @@ const MESSAGE = 'Leave the login alone.';
 const ANSWER = 'The login stays as it is.';
 /** So long a step takes here, and so long "Now" takes. */
 const [STEP, NOW] = [2200, 900];
+/** While all tests run, it says why somebody who has chosen "When done" still waits. */
+const TESTS = 3;
 
 interface Talk {
   /** What the reply says above the message, and what stands below it. */
@@ -64,7 +66,7 @@ export default function MessageWaitsDemo() {
         <NockerlMessage from="agent" {...(isDone ? { onCopy: copy(above), meta: ['3:20 PM', 'Large 2.1', '9s'] } : waits && { status: 'working' as const })}>
           {lines(above)}
         </NockerlMessage>
-        <NockerlMessage from="user" status="sent" meta={['3:20 PM']} waits={waits} onWaitsChange={(when) => setTalk({ ...talk, waits: when, runs: true })}>
+        <NockerlMessage from="user" status="sent" meta={['3:20 PM']} waits={waits} waitsReason={above.length === TESTS ? 'the tests still run' : undefined} onWaitsChange={(when) => setTalk({ ...talk, waits: when, runs: true })}>
           {MESSAGE}
         </NockerlMessage>
         {!waits && (

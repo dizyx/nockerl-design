@@ -32,11 +32,11 @@ export const MESSAGE_WAITS_STYLES = `
 .nk-waits__said { ${ONLY_SAID} }
 `;
 
-/** The word, and for a screen reader what it means. */
-export const Waits = ({ when }: { when: NockerlMessageWaits }) => (
+/** The word, and behind it the reason of the app. Without one, a screen reader hears what the word means. */
+export const Waits = ({ when, reason }: { when: NockerlMessageWaits; reason?: string | undefined }) => (
   <span>
     {WAITS[when].word}
-    <span className="nk-waits__said">: {WAITS[when].does}</span>
+    {reason ? `: ${reason}` : <span className="nk-waits__said">: {WAITS[when].does}</span>}
     <ComponentStyles name="message-waits" css={MESSAGE_WAITS_STYLES} />
   </span>
 );

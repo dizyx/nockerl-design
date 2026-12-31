@@ -226,17 +226,43 @@ test('each change is read out once, and that it has been read is quiet', () => {
   expect(heard()).toEqual(['Reads it when done', 'Reads it at the next step', 'Reads it now']);
 });
 
-test('an app can say why "Now" is not possible, and that is read out once', () => {
-  const at = (waits: NockerlMessageWaits, statusText?: string) => <NockerlMessage from="user" waits={waits} statusText={statusText} onWaitsChange={() => {}} />;
-  const { host, render, line } = mount(at('now'));
-  render(at('nextStep', 'Next step, subagents still work'));
-  expect([line()!.querySelector('.nk-msg__about')!.textContent, host.querySelectorAll('button').length]).toEqual(['Next step, subagents still work', 2]);
-  render(at('nextStep', 'Next step, subagents still work'));
-  render(at('nextStep', 'Next step, one subagent still works'));
+/** One that waits, and what the app says about it. */
+function because(first: NockerlMessageWaits, more: Partial<React.ComponentProps<typeof NockerlMessage>> = {}) {
+  const at = (waits: NockerlMessageWaits | undefined, why: typeof more = {}) => <NockerlMessage from="user" status="sent" waits={waits} onWaitsChange={() => {}} {...why} />;
+  const { host, render, line } = mount(at(first, more));
+  return { says: () => line()!.querySelector('.nk-msg__about')!.textContent, choices: () => host.querySelectorAll('button').length, put: (...next: Parameters<typeof at>) => render(at(...next)) };
+}
+
+test('an app can say why it takes longer, and every new reason is read out once', () => {
+  const { says, choices, put } = because('now');
+  put('nextStep', { waitsReason: 'subagents still work' });
+  // The word and the sign are the ones of the part, and what the word means would be too much with it.
+  expect([says(), choices(), document.querySelectorAll('.nk-msg__sign > .nk-msg__dot').length]).toEqual(['Next step: subagents still work', 2, 1]);
+  put('nextStep', { waitsReason: 'subagents still work' });
+  put('nextStep', { waitsReason: 'one subagent still works' });
+  put('whenDone', { waitsReason: 'one subagent still works' });
+  expect(says()).toBe('When done: one subagent still works');
   // Its end is no news.
-  render(at('nextStep'));
-  expect(line()!.querySelector('.nk-msg__about')!.textContent).toBe(NEXT);
-  expect(heard()).toEqual(['Next step, subagents still work', 'Next step, one subagent still works']);
+  put('whenDone');
+  expect(says()).toBe(DONE);
+  expect(heard()).toEqual(['Reads it at the next step: subagents still work', 'Reads it at the next step: one subagent still works', 'Reads it when done: one subagent still works']);
+});
+
+test('a reason that was there from the start is no news, and it is over with "Now" and as soon as the message has been read', () => {
+  const { says, put } = because('nextStep', { waitsReason: 'subagents still work' });
+  expect([says(), heard()]).toEqual(['Next step: subagents still work', []]);
+  put('now', { waitsReason: 'subagents still work' });
+  expect(says()).toBe(NOW);
+  put(undefined, { waitsReason: 'subagents still work' });
+  expect([says(), heard()]).toEqual(['Sent', ['Reads it now']]);
+});
+
+test('an app can say something else altogether, and that is read out once', () => {
+  const { says, put } = because('now');
+  for (const statusText of ['Goes on at 3:30 PM', 'Goes on at 3:30 PM', 'Goes on at 4:00 PM']) put('nextStep', { statusText, waitsReason: 'the limit is reached' });
+  expect(says()).toBe('Goes on at 4:00 PM');
+  put('nextStep');
+  expect([says(), heard()]).toEqual([NEXT, ['Goes on at 3:30 PM', 'Goes on at 4:00 PM']]);
 });
 
 const Nothing = (): null => null;

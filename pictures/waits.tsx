@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { NockerlMessage, NockerlTextField, type NockerlMessageWaits } from '../packages/react/src/index';
 
-interface State { waits: NockerlMessageWaits | undefined; statusText?: string }
+interface State { waits: NockerlMessageWaits | undefined; waitsReason?: string }
 const chosen: string[] = [];
 let put: (next: State) => void;
 
