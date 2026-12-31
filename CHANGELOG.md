@@ -4,11 +4,15 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.16.0
 
-A whole page can have its filter as one pill at its lower edge. The end of a chat stays in view while the message box is open over it, and a few quiet words can stand in its empty field.
+A whole page can have its filter as one pill at its lower edge. Above a change stands only one sign that copies, and a tap on the name opens its file. The end of a chat stays in view while the message box is open over it, and a few quiet words can stand in its empty field.
 
 ### React
 
 - **New: `NockerlFilterPill`,** the filter of a whole page. A pill in the middle of its lower edge says how many things there are and what is chosen. A tap opens it: a mountain comes out of it and becomes a card with all projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays. An app puts it at the end of the page and counts no pixels.
+- **The name above a `NockerlDiff` opens its file,** with `onOpen`. It has the color of a link then, and a `NockerlFileViewer` can grow out of it.
+- **One sign above a `NockerlDiff` copies, and that is the new text.** The second one, behind the path, is gone. Whoever holds the name of the file copies the whole path. With a mouse the right button does that, and with a keyboard the menu key. A check behind the name says that it has worked.
+- **A `NockerlChatInput` can say a few words as long as it is empty,** with `aside`: a sign and two or three quiet words at the end of its field, like "No ZDR". The placeholder ends in front of them, and they go with the first letter.
+- **An app can open the list with all projects of a `NockerlNavLine` by itself,** with `isAdding`, for example with a key. The keyboard is in its search at once, and with Escape it goes back to where it was.
 
 ### Android
 

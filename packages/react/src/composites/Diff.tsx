@@ -11,14 +11,12 @@ import { Fragment, forwardRef, memo, useLayoutEffect, useMemo, useRef, useState 
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { CODE_FRAME_STYLES, CodeFrame } from '../behaviors/CodeFrame.js';
-import { AFTER_SLASHES, breakable } from '../breakable.js';
+import { DIFF_NAME_STYLES, DiffName } from '../behaviors/DiffName.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { halves, linesOf, MOST_LINES, numbered, rowsOf, sections, wordsOf, type Band, type NockerlDiffLine, type Row } from '../diffRows.js';
-import { stemAndEnding } from '../fileName.js';
 import { glued } from '../glued.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlBadge } from '../primitives/Badge.js';
-import { NockerlCopyButton } from '../primitives/CopyButton.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { softInk } from '../softInk.js';
 import { useUnfolds } from '../unfolds.js';
@@ -29,8 +27,10 @@ import { wide } from '../wide.js';
 export type { NockerlDiffKind, NockerlDiffLine } from '../diffRows.js';
 
 export interface NockerlDiffProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** The file. Its folder is gray, and its name is not. The sign behind it copies it. */
+  /** The file. Its folder is gray, and its name is not. Whoever holds the name copies the whole path. With a mouse, the right button does that. */
   path?: string | undefined;
+  /** Opens the file: a tap on its name, which has the color of a link then. `from` is the name itself, so a `NockerlFileViewer` can grow out of it. */
+  onOpen?: ((from: HTMLElement) => void) | undefined;
   /** A small label in the head, in any spelling. */
   language?: string | undefined;
   /** The old text, which is compared with `after`. */
@@ -74,15 +74,8 @@ const ERROR = 'var(--color-status-error)';
 const lineInk = (color: string): string => `color-mix(in srgb, ${color} 75%, var(--color-on-card))`;
 
 const DIFF_STYLES = `
-.nk-code.nk-diff { --nk-code-gutter: calc(var(--nk-code-side) + var(--nk-diff-front) * var(--nk-code-letter)); --nk-code-start: calc(var(--nk-code-gutter) + var(--nk-code-letter)); }
-/* On the bar, the plain gray would be hard to read in the dark theme. */
-.nk-diff__folder { color: color-mix(in srgb, var(--color-on-card) 25%, var(--color-on-card-muted)); }
-.nk-diff__file { color: var(--color-on-card); }
-/* The sign that copies the path is held to its last letters, so it never stands alone in a line. It makes no line higher, and a finger hits more than the sign. */
-.nk-diff__last { white-space: nowrap; }
-.nk-diff__path { position: relative; display: inline-block; width: calc(var(--space-5) + var(--space-0-5)); height: .7em; }
-.nk-ico.nk-diff__copy { position: absolute; inset: 0 auto 0 0; margin-block: auto; }
-.nk-ico.nk-diff__copy:not(.is-copied) { color: color-mix(in srgb, var(--color-on-card) 25%, var(--color-on-card-muted)); }
+/* What stands above something else in it stays inside of it. */
+.nk-code.nk-diff { isolation: isolate; --nk-code-gutter: calc(var(--nk-code-side) + var(--nk-diff-front) * var(--nk-code-letter)); --nk-code-start: calc(var(--nk-code-gutter) + var(--nk-code-letter)); }
 .nk-diff__counts { display: flex; gap: var(--space-2); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 .nk-diff__new { color: ${softInk(SUCCESS)}; }
 .nk-diff__old { color: ${softInk(ERROR)}; }
@@ -128,9 +121,11 @@ button.nk-diff__band:focus-visible { outline: var(--space-0-5) solid var(--color
 .nk-diff__heads { color: var(--color-on-card-muted); font-size: var(--font-size-10); text-transform: uppercase; user-select: none; }
 .nk-diff__heads > * { box-sizing: border-box; padding: var(--space-1) var(--nk-code-side); border-bottom: var(--space-px) solid var(--color-card-hairline); background: color-mix(in srgb, var(--color-on-card) 4%, transparent); }
 
+/* It lies above the room around the name of the file that a finger hits. */
+@media (pointer: coarse) { button.nk-diff__band { position: relative; z-index: 2; } }
 @media (prefers-reduced-motion: reduce) { button.nk-diff__band { transition: none; } }
 `;
-export const NOCKERL_DIFF_STYLES = CODE_FRAME_STYLES + DIFF_STYLES;
+export const NOCKERL_DIFF_STYLES = CODE_FRAME_STYLES + DIFF_NAME_STYLES + DIFF_STYLES;
 
 /** A row, or two of them side by side. */
 type Pair = [Row | undefined, Row | undefined];
@@ -213,12 +208,6 @@ const Part = memo(function Part({ items, numbers, digits, wrap, long }: PartProp
   );
 });
 
-/** The last letters of a name, which have to stay beside what comes behind them: its ending, or only one when that is long or missing. */
-function lastOf(name: string): string {
-  const [stem, ending] = stemAndEnding(name);
-  return ending && ending.length <= 8 ? ending : [...(ending || stem)].at(-1)!;
-}
-
 // Lucide: chevrons-down-up.
 const UNFOLD = <NockerlIcon path="m7 4 5 5 5-5M7 20l5-5 5 5" />;
 const count = (number: number, word: string): string => `${number.toLocaleString('en')} ${word}${number === 1 ? '' : 's'}`;
@@ -292,7 +281,7 @@ function rowsHigh(box: HTMLElement, most: number): number {
  * <NockerlDiff path={input.file_path} before={input.old_string} after={input.new_string} showLineNumbers={false} wrap />
  */
 export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function NockerlDiff(
-  { path, language, before = '', after = '', lines, view = 'unified', collapseContext = 3, size = 'regular', showLineNumbers = size === 'regular', wrap = size === 'slim', maxLines, expanded, onExpandedChange, isNew = false, copyText, className, style, ...rest },
+  { path, onOpen, language, before = '', after = '', lines, view = 'unified', collapseContext = 3, size = 'regular', showLineNumbers = size === 'regular', wrap = size === 'slim', maxLines, expanded, onExpandedChange, isNew = false, copyText, className, style, ...rest },
   ref,
 ) {
   const compared = useMemo(() => (lines ? numbered(lines) : rowsOf(before, after)), [lines, before, after]);
@@ -340,25 +329,8 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
   const numbers = !showLineNumbers ? 0 : split || compared === null ? 1 : 2;
   const columns = useMemo(() => (long ? rows.reduce((most, row) => Math.max(most, row.text.length), 0) : 0), [long, rows]);
 
-  const [folder, file] = path === undefined ? [] : [path.slice(0, path.search(/[^/\\]*$/)), path.slice(path.search(/[^/\\]*$/))];
-  const end = file ? lastOf(file) : '';
-  const name = path !== undefined && (
-    <>
-      <span className="nk-diff__folder">{breakable(folder!, AFTER_SLASHES)}</span>
-      <wbr />
-      <span className="nk-diff__file">
-        {unseen(file!.slice(0, file!.length - end.length))}
-        <span className="nk-diff__last">
-          {unseen(end)}
-          {path && (
-            <span className="nk-diff__path">
-              <NockerlCopyButton className="nk-diff__copy" size={size === 'slim' ? 24 : 28} iconSize={size === 'slim' ? 14 : 16} label="Copy the path" onCopy={() => navigator.clipboard.writeText(path)} />
-            </span>
-          )}
-        </span>
-      </span>
-    </>
-  );
+  const file = path?.slice(path.search(/[^/\\]*$/));
+  const name = path !== undefined && <DiffName path={path} onOpen={onOpen} />;
   const changes = compared && (
     <span className="nk-diff__counts">
       <span className="nk-diff__new" aria-hidden="true">

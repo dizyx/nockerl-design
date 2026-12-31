@@ -907,6 +907,13 @@
           "description": "Shown while the field is empty."
         },
         {
+          "name": "aside",
+          "type": "NockerlChatAside",
+          "optional": true,
+          "default": null,
+          "description": "A sign and a few quiet words at the end of the field, as long as that is empty, like \"No ZDR\". The placeholder ends in front of them, in one line."
+        },
+        {
           "name": "ariaLabel",
           "type": "string",
           "optional": true,
@@ -1653,7 +1660,14 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "The file. Its folder is gray, and its name is not. The sign behind it copies it."
+          "description": "The file. Its folder is gray, and its name is not. Whoever holds the name copies the whole path. With a mouse, the right button does that."
+        },
+        {
+          "name": "onOpen",
+          "type": "(from: HTMLElement) => void",
+          "optional": true,
+          "default": null,
+          "description": "Opens the file: a tap on its name, which has the color of a link then. <code>from</code> is the name itself, so a <code>NockerlFileViewer</code> can grow out of it."
         },
         {
           "name": "language",
@@ -3655,6 +3669,20 @@
           "optional": true,
           "default": null,
           "description": "Somebody lets the names stand there, or pushes them back, so that the app can remember it."
+        },
+        {
+          "name": "isAdding",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Opens the list with all projects, as the plus does, for example with a key of the app. The focus goes into its search, and with Escape it comes back to where it was. Without <code>onAdd</code>, it does nothing."
+        },
+        {
+          "name": "onAddingChange",
+          "type": "(isAdding: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "That list has come or gone in another way: with the plus, with Escape, or because somebody has chosen a project. The app then changes <code>isAdding</code>."
         },
         {
           "name": "animateBackground",
@@ -7854,6 +7882,34 @@
           "optional": false,
           "default": null,
           "description": "Called when somebody clicks on the round button."
+        }
+      ]
+    },
+    "NockerlChatAside": {
+      "file": "packages/react/src/behaviors/ChatAside.tsx",
+      "propsType": "NockerlChatAside",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "words",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Two or three words. They always stand there whole, and the placeholder ends in front of them."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign in front of them, an svg."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What a screen reader says for them when it comes to the field. Without it, it reads the <code>words</code>."
         }
       ]
     },

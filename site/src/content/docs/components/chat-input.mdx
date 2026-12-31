@@ -5,6 +5,7 @@ description: Where somebody writes. A pill that floats over the conversation, wi
 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
+import ChatAsideDemo from '../../../components/demos/ChatAsideDemo.tsx';
 import ChatInputDemo from '../../../components/demos/ChatInputDemo.tsx';
 import NoticeDemo from '../../../components/demos/NoticeDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
@@ -754,8 +755,12 @@ NockerlChatInput(
 
 ## Words in the empty field
 
-Something that is good to know before somebody writes, and only then: that the provider may keep what it gets, for example. On Android, `aside` puts a few
-quiet words with a sign at the end of the empty field, right where somebody writes. They go with the first letter, and come back when the field is empty again.
+Something that is good to know before somebody writes, and only then: that the provider may keep what it gets, for example. `aside` puts a few quiet
+words with a sign at the end of the empty field, right where somebody writes. They go with the first letter, and come back when the field is empty again.
+
+<Example>
+  <ChatAsideDemo client:visible />
+</Example>
 
 - **Two or three words.** They always stand there whole, and the placeholder ends in front of them.
 - **They say something, and nobody has to do anything about it.** They are no button, so a tap on them goes to the field. What needs an answer is a
@@ -763,6 +768,23 @@ quiet words with a sign at the end of the empty field, right where somebody writ
 - **A screen reader** hears them together with the field. A `label` can say more than the words that one sees.
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlChatInput } from '@dizyx/nockerl-react';
+import { ShieldOff } from 'lucide-react';
+
+<NockerlChatInput
+  {...composer}
+  aside={{
+    icon: <ShieldOff />,
+    words: 'No ZDR',
+    label: 'No zero data retention: the provider may keep this',
+  }}
+/>
+```
+
+</Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
@@ -786,6 +808,11 @@ NockerlChatInput(
 </DocTabs>
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Field" component="NockerlChatAside" of="NockerlChatAside" />
+
+</Fragment>
 <Fragment slot="kotlin">
 
 <PropsTable

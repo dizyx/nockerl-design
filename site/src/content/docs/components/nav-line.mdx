@@ -224,6 +224,39 @@ NockerlNavLine(
 </Fragment>
 </DocTabs>
 
+### With a key of the app
+
+On the web, an app can open that list by itself with `isAdding`, from anywhere on the page. It does the same as a click on the plus: the
+keyboard is in the search at once. With Escape it goes back to where it was, for example into a message that somebody has begun. The app hears
+with `onAddingChange` when the list has come or gone in another way.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useEffect, useState } from 'react';
+import { NockerlNavLine, type NockerlNavLineProps } from '@dizyx/nockerl-react';
+
+export function Frame(line: NockerlNavLineProps) {
+  const [isAdding, setIsAdding] = useState(false);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      // On a Mac, Alt with T writes a letter of its own. So the key counts, and not the letter.
+      if (!event.altKey || event.code !== 'KeyT') return;
+      event.preventDefault();
+      setIsAdding((is) => !is);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  return <NockerlNavLine {...line} isAdding={isAdding} onAddingChange={setIsAdding} />;
+}
+```
+
+</Fragment>
+</DocTabs>
+
 ## Another order
 
 Only on the web so far. **Whoever stays on a project for a moment has it in his hand.** It comes up, a little larger, and goes where
@@ -407,7 +440,7 @@ A `NockerlNavGroup` has a `name` and its `projects`. What stands on the line has
   line, and Enter opens a page. Right brings the names, and left or Escape puts them away. Across the top, left and right go along it,
   and down brings the names. With the names, the next Tab comes to the x first.
 - **In the list with all projects,** the keyboard begins in the search. Up and down go through the rows, Enter takes the first one, and
-  Escape leads back to the plus.
+  Escape leads back to the plus, or to where the keyboard was when the app has opened the list.
 - **Under a mouse,** a sign gets larger, and its name stands beside it.
 - **A screen reader** hears each sign with its name and why somebody should go there: "Watering, Garden, waits for an answer".
 - **Whoever wants less motion** has everything there at once. The line still follows a finger.

@@ -5,10 +5,10 @@
  *
  * It does not write to the clipboard by itself, because only the caller knows what to copy.
  */
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
-import { useAnnounce } from '../announce.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { useCopied } from '../useCopied.js';
 import { NockerlIcon } from './Icon.js';
 import { NockerlIconButton, type NockerlIconButtonProps } from './IconButton.js';
 
@@ -26,9 +26,6 @@ export interface NockerlCopyButtonProps extends Omit<NockerlIconButtonProps, 'ic
   /** How large its sign is, in pixels. By default half of the button. */
   iconSize?: number | undefined;
 }
-
-/** How long the check stays. */
-const CHECK_FOR = 2000;
 
 /** The same sign everywhere. Lucide: copy */
 const SIGN = (
@@ -62,23 +59,7 @@ export const NockerlCopyButton = forwardRef<HTMLButtonElement, NockerlCopyButton
   style,
   ...rest
 }, ref) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const announce = useAnnounce();
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const copy = async (): Promise<void> => {
-    try {
-      await onCopy();
-    } catch {
-      return announce(failedLabel);
-    }
-    setCopied(true);
-    announce(copiedLabel);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), CHECK_FOR);
-  };
-
+  const { copied, copy } = useCopied(onCopy, { said: copiedLabel, failed: failedLabel });
   return (
     <>
       <NockerlIconButton

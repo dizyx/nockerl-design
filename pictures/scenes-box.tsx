@@ -34,6 +34,11 @@ const JOBS: NockerlRunningJob[] = [
 const RUNNING = { line: '2 running', time: '3:30 PM', jobs: JOBS };
 const tile = (color: string): NockerlAttachment => ({ src: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52"><rect width="52" height="52" fill="${color}"/></svg>`)}`, alt: 'A picture' });
 const PICTURES = [tile('#818cf8'), tile('#34d399')];
+/** What a chat says about itself, for as long as nobody has written anything. Lucide: shield-off */
+const NO_ZDR = {
+  icon: <NockerlIcon path="m2 2 20 20M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71M9.309 3.652A12.252 12.252 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a9.784 9.784 0 0 1-.08 1.264" />,
+  words: 'No ZDR',
+};
 /** What opens lies over the page above it, so it needs room in a picture. */
 const Below = ({ above, children }: { above: number; children: React.ReactNode }) => <div style={{ paddingTop: above }}>{children}</div>;
 
@@ -53,6 +58,12 @@ const messageBox: Scene = {
       <Box attachments={PICTURES} onRemoveAttachment={nothing} running={RUNNING} />
       <Box contextAccessory={<NockerlChip text="Reply to: the tests" />} running={RUNNING} />
       <Box disabled running={RUNNING} />
+      <Box placeholder="Message Main" aside={NO_ZDR} running={RUNNING} />
+      <Box placeholder="Message Main" aside={NO_ZDR} attachments={PICTURES} onRemoveAttachment={nothing} />
+      <div style={{ width: 300 }}>
+        <Box placeholder="Write what the greenhouse does next" aside={NO_ZDR} />
+      </div>
+      <Box placeholder="Message Main" aside={NO_ZDR} disabled />
     </div>
   ),
 };
