@@ -6,11 +6,12 @@
  *
  * While it loads for the first time, there are quiet lines. When something could not load, the old number stays, with the time that it is from.
  */
-import { Component, forwardRef, useMemo } from 'react';
+import { forwardRef, useMemo } from 'react';
 import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { Opens } from '../behaviors/Opens.js';
+import { Safe } from '../behaviors/Safe.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlSkeleton } from '../primitives/Skeleton.js';
@@ -89,30 +90,11 @@ export const NOCKERL_WIDGET_STYLES = `
 .nk-wdg--opens > .nk-wdg__in :is(${ANSWERS}, [tabindex], .nk-pkc--many, .nk-ml) { pointer-events: auto; }
 .nk-wdg--opens { transition: scale var(--motion-duration-fast) var(--motion-easing-standard); }
 @media (hover: hover) { .nk-wdg--opens:hover:not(:has(> .nk-wdg__in :is(a, button):hover)) .nk-wdg__open::before { background: ${UNDER_THE_MOUSE}; } }
-.nk-wdg--opens:active:not(:has(> .nk-wdg__in :is(a, button):active)) .nk-wdg__open::before { background: ${PRESSED}; }
-@media (hover: none) { .nk-wdg--opens:active:not(:has(> .nk-wdg__in :is(a, button):active)) { scale: .985; } }
+/* One that somebody holds in a grid has been lifted, and does not look pressed any more. */
+.nk-wdg--opens:active:not([data-lifted] *, :has(> .nk-wdg__in :is(a, button):active)) .nk-wdg__open::before { background: ${PRESSED}; }
+@media (hover: none) { .nk-wdg--opens:active:not([data-lifted] *, :has(> .nk-wdg__in :is(a, button):active)) { scale: .985; } }
 @media (prefers-reduced-motion: reduce) { .nk-wdg--opens, :is(a, button).nk-wdg__open::before { transition: none; } .nk-wdg--opens.nk-wdg:active { scale: none; } }
 `;
-
-interface SafeProps {
-  /** Whatever is new here gets another chance. */
-  of: unknown;
-  otherwise: (again: () => void) => ReactNode;
-  children: ReactNode;
-}
-/** One card that falls over takes no other one with it, and not the page. */
-class Safe extends Component<SafeProps, { hasFailed: boolean }> {
-  override state = { hasFailed: false };
-  static getDerivedStateFromError(): { hasFailed: boolean } {
-    return { hasFailed: true };
-  }
-  override componentDidUpdate({ of }: SafeProps): void {
-    if (this.state.hasFailed && of !== this.props.of) this.setState({ hasFailed: false });
-  }
-  override render(): ReactNode {
-    return this.state.hasFailed ? this.props.otherwise(() => this.setState({ hasFailed: false })) : this.props.children;
-  }
-}
 
 const Wrong = ({ onRetry, isLoading }: { onRetry?: (() => void) | undefined; isLoading?: boolean | undefined }) => (
   <div className="nk-wdg__wrong">

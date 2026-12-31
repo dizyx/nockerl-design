@@ -1,0 +1,289 @@
+/**
+ * NockerlWidgetGrid is a page with many small cards: squares, and tall ones that are as high as two of them. As many stand beside each other as have room, and there is
+ * never a hole between them.
+ *
+ * Whoever holds one lifts it and takes it to another place, and the others make room for it. Whoever holds one and lets go gets its menu. The last place has a plus, for
+ * one more. What a filter takes away fades, and the others glide to their new places.
+ */
+import { forwardRef, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { ComponentStyles } from '../ComponentStyles.js';
+import type { ComposeContract } from '../compose-contract.js';
+import { NockerlMenu, type MenuTriggerApi } from '../behaviors/Menu.js';
+import type { MenuItem } from '../behaviors/MenuList.js';
+import { Safe } from '../behaviors/Safe.js';
+import { useGridKeys } from '../behaviors/useGridKeys.js';
+import { dropShadow } from '../dropShadow.js';
+import { gridHold, type GridNow } from '../gridHold.js';
+import { FADES, gridMovement, type GridMovement, type GridSize } from '../gridMovement.js';
+import { keepGone, type Kept } from '../kept.js';
+import { focusIsLost } from '../opening.js';
+import { NockerlIcon } from '../primitives/Icon.js';
+import { NockerlIconButton } from '../primitives/IconButton.js';
+import { UNDER_THE_MOUSE } from '../underTheMouse.js';
+import { BETWEEN, MOST, TWO_FROM, WIDE_FROM, wideFor, type NockerlWidgetGridItem } from '../widgetGrid.js';
+import { NockerlWidget } from './Widget.js';
+
+export interface NockerlWidgetGridProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** All widgets in their order, also those that a filter hides. Their `shape` is `square`, or `tall` for one that is as high as two squares. */
+  widgets: readonly NockerlWidgetGridItem[];
+  /** The `id`s of those that a filter lets through. Without it, all of them are there. */
+  shown?: readonly string[] | undefined;
+  /** Called with the `id`s of all widgets in their new order, also with those that a filter hides. Without it, nobody can move one. */
+  onOrder?: ((ids: string[]) => void) | undefined;
+  /** Called with "Take away" in the menu of a card. It asks nothing first, so the app says with a toast how to undo that. Without it, nobody can take one away. */
+  onRemove?: ((id: string) => void) | undefined;
+  /** Shows the last place, with a plus. It's called with a click there. */
+  onAdd?: (() => void) | undefined;
+  /** What all of them are, for a screen reader. */
+  ariaLabel?: string | undefined;
+  /** Draws one: called with its `id`, it returns a `NockerlWidget`. */
+  children: (id: string) => ReactNode;
+}
+
+const EACH = '.nk-wg__list, .nk-wg__high';
+const COLUMNS = Array.from({ length: MOST - 2 }, (_, i) => i + 3);
+
+export const NOCKERL_WIDGET_GRID_STYLES = `
+/* When cards change places, a browser would like to keep one of them where it is in the window, and scroll the page for that. */
+.nk-wg { container: nk-wg / inline-size; position: relative; isolation: isolate; width: 100%; min-width: 0; overflow-anchor: none; }
+.nk-wg :is(${EACH}) { --nk-wg-many: 2; --nk-wg-gap: ${BETWEEN.phone}px; --nk-wg-side: calc((100cqw - (var(--nk-wg-many) - 1) * var(--nk-wg-gap)) / var(--nk-wg-many)); --nk-wg-row: max(var(--nk-wg-side), 7lh);
+  font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
+@container nk-wg (width < ${WIDE_FROM}px) { .nk-wg__list { --nk-widget-room: calc(var(--space-3) + var(--space-0-5)) var(--space-4) var(--space-3); --nk-widget-words: calc(var(--font-size-12) + var(--space-px)); } }
+@container nk-wg (width < ${TWO_FROM}px) { .nk-wg :is(${EACH}) { --nk-wg-many: 1; } }
+@container nk-wg (width >= ${WIDE_FROM}px) { .nk-wg :is(${EACH}) { --nk-wg-gap: ${BETWEEN.wide}px; } }
+${COLUMNS.map((many) => `@container nk-wg (width >= ${wideFor(many)}px) { .nk-wg :is(${EACH}) { --nk-wg-many: ${many}; } }`).join('\n')}
+.nk-wg__list { position: relative; display: grid; grid-template-columns: repeat(var(--nk-wg-many), minmax(0, 1fr)); grid-auto-rows: var(--nk-wg-row); align-content: start; gap: var(--nk-wg-gap); margin: 0; padding: 0; list-style: none; }
+/* As wide as the grid and as high as one row. Whoever moves the cards looks here for how large they are. */
+.nk-wg__high { position: absolute; inset: 0 0 auto; height: var(--nk-wg-row); visibility: hidden; pointer-events: none; }
+.nk-wg__cell { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; margin: 0; padding: 0; transition: opacity ${FADES}ms, scale ${FADES}ms var(--motion-easing-standard); }
+.nk-wg__cell--tall { grid-row: span 2; }
+.nk-wg__list[data-moves] > .nk-wg__cell { will-change: translate; }
+.nk-wg__cell[data-new] { opacity: 0; scale: .94; transition: none; }
+/* One that is gone has given its place back already. */
+.nk-wg__cell[inert] { position: absolute; inset-block-start: 0; inset-inline-start: 0; z-index: -1; grid-row: auto; width: var(--nk-wg-side); height: var(--nk-wg-row); opacity: 0; scale: .94; pointer-events: none; }
+.nk-wg__cell--tall[inert] { height: calc(2 * var(--nk-wg-row) + var(--nk-wg-gap)); }
+.nk-wg__cell[data-above] { z-index: 1; }
+.nk-wg__cell[data-lifted] { scale: 1.03; }
+.nk-wg__cell .nk-wdg.nk-surface { transition: box-shadow ${FADES}ms, scale var(--motion-duration-fast) var(--motion-easing-standard); }
+.nk-wg__cell[data-lifted] .nk-wdg.nk-surface { box-shadow: ${dropShadow('level3')}, var(--nk-surface-sheen); }
+/* Pulling moves a card, so it does not select its words. And a phone has no menu of its own there. */
+.nk-wg--held .nk-wg__cell { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.nk-wg__cell[data-lifted], .nk-wg__cell[data-lifted] * { cursor: grabbing; }
+/* For the keyboard, each card has a button of its own for its menu. Nobody else sees it: a finger holds the card, and a mouse has another button. */
+.nk-wg__menu.nk-ico { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); z-index: 3; background: var(--color-card-surface2); color: var(--color-on-card-muted); opacity: 0; pointer-events: none; }
+.nk-wg__menu.nk-ico:is(:focus-visible, [aria-expanded="true"]) { opacity: 1; pointer-events: auto; }
+.nk-wg__takes { position: absolute; inset: 0; z-index: 4; border-radius: var(--radius-card); outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
+.nk-wg__add { box-sizing: border-box; display: grid; place-items: center; min-width: 0; margin: 0; padding: 0; border: var(--space-px) dashed color-mix(in srgb, var(--color-on-canvas-muted) 45%, transparent); border-radius: var(--radius-card); background: transparent; color: var(--color-on-canvas-muted); cursor: pointer;
+  transition: background-color var(--motion-duration-fast), color var(--motion-duration-fast), scale var(--motion-duration-fast) var(--motion-easing-standard); -webkit-tap-highlight-color: transparent; }
+.nk-wg__add:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
+@media (hover: hover) { .nk-wg__add:hover { background: ${UNDER_THE_MOUSE}; color: var(--color-on-canvas); } }
+@media (hover: none) { .nk-wg__add:active { scale: .985; } }
+@media (prefers-reduced-motion: reduce) { .nk-wg__cell, .nk-wg__cell .nk-wdg.nk-surface, .nk-wg__add { transition: none; } .nk-wg__add:active { scale: none; } }
+`;
+
+/** The place with the plus is the last one, and no app has a widget with that `id`. */
+const PLUS: NockerlWidgetGridItem = { id: '\u0000plus', name: '', shape: 'square' };
+const DOTS = (
+  <NockerlIcon>
+    <circle cx="12" cy="12" r="1" />
+    <circle cx="19" cy="12" r="1" />
+    <circle cx="5" cy="12" r="1" />
+  </NockerlIcon>
+);
+const MOVE: MenuItem = { id: 'move', label: 'Move', icon: <NockerlIcon path="M12 2v20M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M5 9l-3 3 3 3M9 5l3-3 3 3" /> };
+const TAKE_AWAY: MenuItem = { id: 'take', label: 'Take away', icon: <NockerlIcon name="minus" /> };
+
+const getsFocus = (one: HTMLElement | null): void => one?.focus({ preventScroll: true });
+
+/** What is gone stays as it was, because the app may not know it any more. */
+const AsItWas = memo(
+  function AsItWas({ children }: { isGone: boolean; children?: ReactNode }) {
+    return children;
+  },
+  (_, { isGone }) => isGone,
+);
+/** Whoever opens the menu from outside of it finds it here. */
+function Reaches({ menu, by, children }: { menu: MenuTriggerApi; by: { current: MenuTriggerApi | undefined }; children: ReactNode }) {
+  useLayoutEffect(() => {
+    by.current = menu;
+  });
+  return children;
+}
+
+/**
+ * A page with many small cards.
+ *
+ * @example
+ * <NockerlWidgetGrid widgets={[{ id: 'errors', name: 'Errors', shape: 'square' }, { id: 'log', name: 'Log', shape: 'tall' }]} onOrder={setOrder} onRemove={takeAway} onAdd={showMore}>
+ *   {(id) => <NockerlWidget {...dataOf(id)} />}
+ * </NockerlWidgetGrid>
+ */
+export const NockerlWidgetGrid = forwardRef<HTMLDivElement, NockerlWidgetGridProps>(function NockerlWidgetGrid({ widgets, shown, onOrder, onRemove, onAdd, ariaLabel = 'Widgets', children, className, ...rest }, ref) {
+  const list = useRef<HTMLUListElement>(null);
+  const high = useRef<HTMLDivElement>(null);
+  const menu = useRef<MenuTriggerApi>(undefined);
+  /** Whose menu is open. */
+  const about = useRef<string>(undefined);
+
+  // Each one once, or two of them would have the same place in the page.
+  const all = useMemo(() => [...new Map(widgets.map((one) => [one.id, one])).values()], [widgets]);
+  const here = useMemo(() => (shown ? all.filter(({ id }) => shown.includes(id)) : all), [all, shown]);
+  const hasPlus = !!onAdd;
+  const wanted = useMemo(() => (hasPlus ? [...here, PLUS] : here), [here, hasPlus]);
+  const cards = useMemo(() => new Map(here.map(({ id }) => [id, children(id)])), [here, children]);
+
+  // Who is seen: also whoever has gone just now.
+  const [state, setState] = useState(() => ({ wanted, seen: keepGone<NockerlWidgetGridItem>([], wanted) }));
+  let { seen } = state;
+  if (state.wanted !== wanted) setState({ wanted, seen: (seen = keepGone(seen, wanted)) });
+
+  const movement = useRef<GridMovement>(undefined);
+  const size = useRef<GridSize>(undefined);
+  const latest = useRef<GridNow>(undefined);
+  const now = (): GridNow => latest.current!;
+  const [hold] = useState(() => gridHold(now, () => list.current));
+  const keys = useGridKeys(now, () => list.current);
+
+  const itemsFor = (byKey: boolean): MenuItem[] => [...(byKey && onOrder ? [MOVE] : []), ...(onRemove ? [TAKE_AWAY] : [])];
+  useLayoutEffect(() => {
+    // A browser says when the grid gets another size, but not when the page begins to read from right to left.
+    const isMirrored = getComputedStyle(list.current!).direction === 'rtl';
+    if (size.current && size.current.isMirrored !== isMirrored) movement.current?.fit((size.current = { ...size.current, isMirrored }));
+    const cellOf = (id: string): Element | undefined => list.current?.children[seen.findIndex(({ item }) => item.id === id)];
+    latest.current = {
+      all: all.map(({ id }) => id),
+      shown: here,
+      size: size.current,
+      movement: movement.current,
+      idOf(element) {
+        const cell = element.closest('.nk-wg__cell');
+        const one = cell?.parentElement === list.current ? seen[[...list.current!.children].indexOf(cell!)] : undefined;
+        return one && !one.gone && one.item !== PLUS ? one.item.id : undefined;
+      },
+      isTaken: keys.isMoving(),
+      onOrder,
+      onMenu(id, { x, y, byKey }) {
+        about.current = id;
+        const [cell, focused] = [cellOf(id), document.activeElement];
+        const back = cell?.contains(focused) ? focused : cell?.querySelector('.nk-wg__menu');
+        menu.current?.openAt(x, y, itemsFor(byKey), (back as HTMLElement | null | undefined) ?? null, byKey);
+      },
+      hasMenu: (byKey) => itemsFor(byKey).length > 0,
+    };
+  });
+
+  // The size first, because everything else counts with it.
+  useEffect(() => {
+    if (typeof ResizeObserver !== 'function') return;
+    const sizes = new ResizeObserver(([entry]) => {
+      const { width, height } = entry!.contentRect;
+      const next = { wide: width, high: height, isMirrored: getComputedStyle(list.current!).direction === 'rtl' };
+      size.current = latest.current!.size = next.wide > 0 ? next : undefined;
+      movement.current?.fit(next);
+      hold.again();
+    });
+    sizes.observe(high.current!);
+    return () => sizes.disconnect();
+  }, [hold]);
+  useLayoutEffect(() => {
+    latest.current!.movement = movement.current ??= gridMovement(list.current!, (id) => setState((was) => ({ ...was, seen: was.seen.filter(({ item, gone }) => !gone || item.id !== id) })));
+    movement.current.show(seen.map(({ item, gone }) => ({ id: item.id, shape: item.shape, gone })));
+  }, [seen]);
+  useLayoutEffect(() => {
+    hold.again();
+    keys.again();
+  }, [here]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const stops = hold.listen(list.current!);
+    return () => {
+      stops();
+      hold.cancel();
+      movement.current?.stop();
+    };
+  }, [hold]);
+
+  /** Somebody has taken one away with its menu, so the focus was in it. It goes to the one that has its place now. */
+  const taken = useRef<{ id: string; at: number }>(undefined);
+  useLayoutEffect(() => {
+    const was = taken.current;
+    if (!was || here.some(({ id }) => id === was.id)) return;
+    taken.current = undefined;
+    if (!focusIsLost()) return;
+    const next = here[Math.min(was.at, here.length - 1)] ?? PLUS;
+    const cell = list.current!.children[seen.findIndex(({ item, gone }) => !gone && item.id === next.id)];
+    cell?.querySelector<HTMLElement>('a[href], button')?.focus({ preventScroll: true });
+  }, [here, seen]);
+
+  const { onKeyDownCapture, onClickCapture, ...hears } = hold.hears;
+  const canHold = !!onOrder || !!onRemove;
+  return (
+    <div {...rest} ref={ref} className={['nk-wg', canHold && 'nk-wg--held', className].filter(Boolean).join(' ')}>
+      <NockerlMenu
+        onActivate={({ id }) => {
+          const its = about.current!;
+          if (id === MOVE.id) return keys.start(its);
+          taken.current = { id: its, at: here.findIndex((one) => one.id === its) };
+          onRemove?.(its);
+        }}
+      >
+        {(api) => (
+          <Reaches menu={api} by={menu}>
+            <ul
+              ref={list}
+              className="nk-wg__list"
+              role="list"
+              aria-label={ariaLabel}
+              {...hears}
+              onKeyDownCapture={onKeyDownCapture}
+              onMouseDownCapture={keys.onMouseDownCapture}
+              onClickCapture={(event) => keys.clicks(event) || onClickCapture(event)}
+            >
+              {seen.map(({ item, gone }: Kept<NockerlWidgetGridItem>) => (
+                <li key={item.id} className={`nk-wg__cell${item.shape === 'tall' ? ' nk-wg__cell--tall' : ''}`} inert={gone}>
+                  {item === PLUS ? (
+                    <button type="button" className="nk-wg__add" aria-label="Add a widget" onClick={() => onAdd?.()}>
+                      <NockerlIcon name="plus" size={24} strokeWidth={1.5} />
+                    </button>
+                  ) : (
+                    <>
+                      <AsItWas isGone={gone}>
+                        <Safe of={item.id} otherwise={(again) => <NockerlWidget title={item.name} hasFailed onRetry={again} />}>
+                          {cards.get(item.id)}
+                        </Safe>
+                      </AsItWas>
+                      {canHold && (
+                        <NockerlIconButton
+                          className="nk-wg__menu"
+                          icon={DOTS}
+                          size={32}
+                          label={`${item.name}: ${[onOrder && 'move', onRemove && 'take away'].filter(Boolean).join(' or ')}`}
+                          aria-haspopup="menu"
+                          aria-expanded={api.openTrigger === item.name && about.current === item.id}
+                          onClick={(event) => {
+                            about.current = item.id;
+                            api.open(item.name, itemsFor(true), event.currentTarget, true);
+                          }}
+                        />
+                      )}
+                      {keys.taken === item.id && (
+                        <div ref={getsFocus} className="nk-wg__takes" role="application" tabIndex={0} aria-label={`Move ${item.name}. The arrows move it, Enter keeps it, Escape puts it back.`} {...keys.hears} />
+                      )}
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Reaches>
+        )}
+      </NockerlMenu>
+      <div ref={high} className="nk-wg__high" aria-hidden="true" />
+      <ComponentStyles name="widget-grid" css={NOCKERL_WIDGET_GRID_STYLES} />
+    </div>
+  );
+});
+
+/** CONTAINER: a function draws each card, and the app says what it is. OWNS the button at the last place. */
+export const compose = { slots: { default: { accepts: '*' } }, owns: ['button'] } satisfies ComposeContract;
+
+export default NockerlWidgetGrid;
