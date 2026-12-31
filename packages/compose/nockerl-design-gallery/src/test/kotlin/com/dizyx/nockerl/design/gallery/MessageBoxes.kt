@@ -145,6 +145,10 @@ private val OpensSomething = SemanticsMatcher.keyIsDefined(SemanticsProperties.S
 internal val RunningTag = OpensSomething and !hasContentDescription("question", substring = true)
 internal val QuestionTag = OpensSomething and hasContentDescription("question", substring = true)
 
+/** A notice that only has its words. */
+internal val NoticeTag =
+    hasContentDescription("No connection", substring = true) and !hasContentDescription("Dismiss", substring = true)
+
 /** The tag with "Stop" for the reply. */
 internal val StopTag = hasContentDescription("Stop the reply") or hasContentDescription("Stopping the reply")
 
