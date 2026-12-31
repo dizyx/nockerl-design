@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -333,16 +332,13 @@ private fun Head(
                 canDoWithout = head.sign != null,
             )
         } else {
-            // The path of a file has a copy sign of its own, and that can be close to this one.
-            CompositionLocalProvider(LocalOthersAreNear provides true) {
-                NameAndFacts(
-                    name = { Signed(head, style) { name(Modifier, style) } },
-                    badge = { if (head.badge != null) NockerlLanguageBadge(head.badge) },
-                    facts = facts,
-                    copy = copy,
-                    canDoWithout = head.sign != null,
-                )
-            }
+            NameAndFacts(
+                name = { Signed(head, style) { name(Modifier, style) } },
+                badge = { if (head.badge != null) NockerlLanguageBadge(head.badge) },
+                facts = facts,
+                copy = copy,
+                canDoWithout = head.sign != null,
+            )
         }
     }
 }

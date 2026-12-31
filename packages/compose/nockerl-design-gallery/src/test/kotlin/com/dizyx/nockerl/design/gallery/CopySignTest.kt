@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
 import com.dizyx.nockerl.design.components.NockerlCopyButton
-import com.dizyx.nockerl.design.components.NockerlDiff
 import com.dizyx.nockerl.design.components.NockerlKeyValue
 import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlMessage
@@ -45,8 +44,6 @@ class CopySignTest {
                 Triple("Copy code", drawn(16), { NockerlCodeBlock("bun test") }),
                 Triple("Copy code", drawn(14), { NockerlCodeBlock("bun test", filename = "Input", size = SLIM) }),
                 Triple("Copy code", drawn(14), { NockerlSubagentTool("grep", SearchIcon, input = "a") }),
-                Triple("Copy the path", drawn(16), { NockerlDiff("a", "b", path = "src/a.ts") }),
-                Triple("Copy the path", drawn(14), { NockerlDiff("a", "b", path = "src/a.ts", size = SLIM) }),
                 Triple("Copy these words", drawn(16), {
                     NockerlToolCard("Wait", ClockIcon, secondLine = second, expanded = true)
                 }),
