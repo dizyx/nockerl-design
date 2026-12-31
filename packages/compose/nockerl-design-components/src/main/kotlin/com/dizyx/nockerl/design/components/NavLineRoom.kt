@@ -116,3 +116,6 @@ private const val LEAST = 4
 
 /** The first and the last sign of the line across the top. */
 internal const val NAV_FIRST_ACROSS = 30.0
+
+/** Whatever stands beside the last one ends so far behind its middle, and so 4 before the edge. */
+internal const val NAV_LAST_REACHES = NAV_FIRST_ACROSS - 4

@@ -60,6 +60,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
 import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlNavStop
 import com.dizyx.nockerl.design.components.NockerlNotice
+import com.dizyx.nockerl.design.components.NockerlPageHead
 import com.dizyx.nockerl.design.components.NockerlPeak
 import com.dizyx.nockerl.design.components.NockerlPeakChart
 import com.dizyx.nockerl.design.components.NockerlPhotos
@@ -303,6 +304,8 @@ class AskedBeforehandTest {
             "mountains" to { NockerlPeakChart(MONTH) },
             "mountains that open" to { NockerlPeakChart(MONTH, onOpen = {}) },
             "mountains without words" to { NockerlPeakChart(MONTH, height = 24.dp) },
+            "the head of a page" to { NockerlPageHead(PumpWords, open = "pumps", actions = { Text("New") }) },
+            "a way back" to { NockerlPageHead(PumpWords, open = "pumps", back = "Pumps", onBack = {}) },
             "the frame of an app" to
                 { NockerlNavLine(listOf(NockerlNavStop("pond", "Pond")), "pond", {}) { LazyColumn {} } },
         )

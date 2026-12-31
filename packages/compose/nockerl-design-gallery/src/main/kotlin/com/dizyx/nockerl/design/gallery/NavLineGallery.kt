@@ -185,7 +185,7 @@ private val Letters =
 
 private const val LOG = "bun run log --day yesterday"
 
-private val Projects =
+internal val Projects =
     listOf(
         NockerlNavStop("greenhouse", "Greenhouse", works = true, subagents = 2),
         NockerlNavStop("watering", "Watering", works = true, count = 3, subagents = 1),
@@ -202,7 +202,8 @@ private val Projects =
         NockerlNavStop("sails", "Sails"),
         NockerlNavStop("seeds", "Seeds", count = 2),
     )
-private val Groups =
+
+internal val Groups =
     listOf(
         group("Garden", "Greenhouse", "Watering", "Weather", "Pond", "Seeds", "Compost", "Bees", "Tools", "Shop"),
         group("House", "Voice", "Kitchen", "Roof", "Heating", "Windows"),
@@ -217,7 +218,7 @@ private fun group(
     projects.map { one -> Projects.firstOrNull { it.name == one } ?: NockerlNavStop(one.lowercase(), one) },
 )
 
-private val Places =
+internal val Places =
     listOf(
         NockerlNavStop(
             id = "inbox",

@@ -55,13 +55,45 @@ function Machines() {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlPageHead
+import com.dizyx.nockerl.design.components.NockerlPageWord
+
+val pages = listOf(
+    NockerlPageWord("heating", "Heating"),
+    NockerlPageWord("pumps", "Pumps", count = 3),
+    NockerlPageWord("doors", "Doors"),
+)
+
+@Composable
+fun Machines() {
+    var open by rememberSaveable { mutableStateOf("pumps") }
+
+    Column {
+        NockerlPageHead(pages, open, onOpen = { open = it })
+        Page(open)
+    }
+}
+
+@Composable
+fun Tasks() = Column {
+    // A page that has no others.
+    NockerlPageHead(listOf(NockerlPageWord("tasks", "Tasks", count = 24)), open = "tasks")
+    Page("tasks")
+}
+```
+
+</Fragment>
 </DocTabs>
 
 <DocCallout tone="tip" title="Where things stand">
 - **Beside a line it is 92 high,** and what follows begins 20 below it. Its words begin 12 further in than the card below them.
 - **Where the line lies across the top, as on a phone, it is 84 high,** and what follows begins 12 below it. The peak of the line comes
   from above there, so the words stand further down.
-- **Without a [line](/components/nav-line/) around it,** the second one counts below a width of 600.
+- **Without a [line](/components/nav-line/) around it,** the second one counts below a width of 600: its own on the web, and the one of
+  the window on Kotlin.
 </DocCallout>
 
 ## What stands below it
@@ -91,6 +123,35 @@ import { NockerlListItem, NockerlSurface } from '@dizyx/nockerl-react';
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlListItemRow
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlCard
+
+NockerlCard {
+    Column {
+        for (pump in pumps) {
+            NockerlListItemRow(
+                leadingMark = { Icon(pumpIcon, contentDescription = null, Modifier.size(20.dp)) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { open(pump.name) }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                trailing = { Text("Runs") },
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(pump.name)
+                    Text("${pump.litres} l a minute", color = LocalNockerlColors.current.onCardMuted)
+                }
+            }
+        }
+    }
+}
+```
+
+</Fragment>
 </DocTabs>
 
 ## Parameters
@@ -103,6 +164,35 @@ import { NockerlListItem, NockerlSurface } from '@dizyx/nockerl-react';
 Each page is a `NockerlPageWord`:
 
 <PropsTable nameLabel="Field" component="NockerlPageWord" of="NockerlPageWord" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlPageHead"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'pages', type: 'List<NockerlPageWord>', required: true, description: 'The pages, each with its word. A single one is the title, and nobody can tap it.' },
+    { name: 'open', type: 'String', required: true, description: 'The <code>id</code> of the open one.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, like how wide it is at most.' },
+    { name: 'onOpen', type: '(String) -> Unit', default: '{}', description: 'Somebody goes to another one, with its <code>id</code>.' },
+    { name: 'back', type: 'String?', default: 'null', description: 'Something of the open page is open itself, like one machine. This word stands in place of all others then, and leads back: "Machines".' },
+    { name: 'onBack', type: '(() -> Unit)?', default: 'null', description: 'A tap on that word, and "Back" of the system. Without it, the system does what it always does.' },
+    { name: 'actions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'Buttons at its end, like a plus.' },
+  ]}
+/>
+
+Each page is a `NockerlPageWord`:
+
+<PropsTable
+  of="NockerlPageWord"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'Its own name for the app.' },
+    { name: 'label', type: 'String', required: true, description: 'The word.' },
+    { name: 'count', type: 'Int', default: '0', description: 'A number behind the word while the page is open, like how many tasks there are. A screen reader hears it at each word.' },
+  ]}
+/>
 
 </Fragment>
 </DocTabs>
