@@ -63,7 +63,7 @@ export const NOCKERL_WIDGET_STYLES = `
 .nk-wdg.nk-surface { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--nk-widget-room, var(--space-4) calc(var(--space-4) + var(--space-0-5)) calc(var(--space-3) + var(--space-0-5))); color: var(--color-on-card); -webkit-tap-highlight-color: transparent;
   font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
 .nk-wdg__title, .nk-wdg__number, .nk-wdg__about { flex: none; min-width: 0; margin: 0; white-space: nowrap; }
-.nk-wdg__title { overflow: hidden; text-overflow: ellipsis; font-size: var(--font-size-16); line-height: var(--font-line-height-20); font-weight: var(--font-weight-light); }
+.nk-wdg > .nk-wdg__title { overflow: hidden; text-overflow: ellipsis; color: inherit; font: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-20) var(--font-family-sans); letter-spacing: normal; text-transform: none; text-align: start; }
 .nk-wdg__number { display: flex; align-items: baseline; gap: var(--space-2); margin-top: var(--space-0-5); color: var(--color-on-card-muted); font-size: var(--nk-widget-words, inherit); }
 /* A number that is wider than its card goes on in a second line. Without its last digits, it would be another one. */
 .nk-wdg__number > b { flex: none; max-width: 100%; white-space: normal; overflow-wrap: anywhere; color: var(--color-on-card); font-size: var(--font-size-32); line-height: var(--font-line-height-36); font-weight: var(--font-weight-extralight); }
@@ -114,7 +114,7 @@ class Safe extends Component<SafeProps, { hasFailed: boolean }> {
   }
 }
 
-const Wrong = ({ onRetry, isLoading }: { onRetry?: (() => void) | undefined; isLoading?: boolean }) => (
+const Wrong = ({ onRetry, isLoading }: { onRetry?: (() => void) | undefined; isLoading?: boolean | undefined }) => (
   <div className="nk-wdg__wrong">
     <p>Could not load.</p>
     {onRetry && <NockerlButton size="sm" variant="secondary" text="Try again" loading={isLoading} onClick={onRetry} />}

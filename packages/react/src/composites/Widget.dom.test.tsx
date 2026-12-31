@@ -18,7 +18,7 @@ function mount(all: ReactNode): HTMLElement {
   return host;
 }
 /** With a `body` that can be anything, as from a server. */
-type Sent = Omit<NockerlWidgetProps, 'title' | 'body'> & { title?: string; body?: unknown };
+type Sent = Omit<NockerlWidgetProps, 'title' | 'body'> & { title?: string | undefined; body?: unknown };
 const card = ({ title = 'Errors', body, ...rest }: Sent = {}): HTMLElement => mount(<NockerlWidget title={title} body={body as NockerlWidgetBody} {...rest} />);
 const words = (host: Element, selector: string): string[] => [...host.querySelectorAll(selector)].map((one) => one.textContent!.replace(/\s+/g, ' ').trim());
 const labelOf = (host: Element): string | null => host.querySelector('[role="group"]')!.getAttribute('aria-label');
