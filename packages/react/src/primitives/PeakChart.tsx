@@ -78,7 +78,7 @@ const inWords = (value: number): string => value.toLocaleString('en');
 
 interface PeaksProps extends NockerlPeakChartProps {
   height: number;
-  said: (one: NockerlPeak) => string;
+  said: (one: { label: string; value: number }) => string;
   valueFormat: (value: number) => string;
 }
 

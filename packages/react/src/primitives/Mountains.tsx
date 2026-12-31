@@ -3,7 +3,7 @@
  * has its number. Under the mouse, a finger or the keyboard the line rises around one of them, and above it stands what it is.
  */
 import { forwardRef, useEffect, useRef, useState } from 'react';
-import type { FocusEvent, KeyboardEvent, PointerEvent } from 'react';
+import type { FocusEvent, HTMLAttributes, KeyboardEvent, PointerEvent } from 'react';
 import { useAnnounce } from '../announce.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { useFollows } from '../follows.js';
@@ -13,7 +13,6 @@ import { WITH_WORDS, within } from '../peakLine.js';
 import { useSeen } from '../useSeen.js';
 import { useWide } from '../useWide.js';
 import { useWordWidths } from '../useWordWidths.js';
-import type { NockerlPeak, NockerlPeakChartProps } from './PeakChart.js';
 import { PEAKS } from './TaskSign.js';
 
 export const MOUNTAINS_STYLES = `
@@ -52,10 +51,20 @@ const both =
     ours(event);
   };
 
-interface MountainsProps extends NockerlPeakChartProps {
+interface Value {
+  id: string;
+  label: string;
+  value: number;
+}
+/** The props of a NockerlPeakChart, with everything that has a default there. */
+interface MountainsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  peaks: readonly Value[];
   height: number;
-  said: (one: NockerlPeak) => string;
+  max?: number | undefined;
   valueFormat: (value: number) => string;
+  onOpen?: ((id: string) => void) | undefined;
+  ariaLabel?: string | undefined;
+  said: (one: Value) => string;
 }
 
 export const Mountains = forwardRef<HTMLDivElement, MountainsProps>(function Mountains({ peaks, height, max, valueFormat, onOpen, ariaLabel, said, className, ...rest }, ref) {
@@ -125,7 +134,7 @@ export const Mountains = forwardRef<HTMLDivElement, MountainsProps>(function Mou
         onPointerDown: both(point, rest.onPointerDown),
         onPointerMove: both(point, rest.onPointerMove),
         // A finger that has gone leaves the words there. They go when it touches something else, and when it scrolls.
-        onPointerLeave: both(({ pointerType }: PointerEvent) => pointerType === 'mouse' && setOver(undefined), rest.onPointerLeave),
+        onPointerLeave: both(({ pointerType }: PointerEvent) => pointerType !== 'touch' && setOver(undefined), rest.onPointerLeave),
         onPointerCancel: both(() => setOver(undefined), rest.onPointerCancel),
         onKeyDown: both(go, rest.onKeyDown),
         onFocus: both(({ target }: FocusEvent) => hasRing(target) && setOn((was) => (rooms.current ? roomsOf(rooms.current).indexOf(target as HTMLElement) : (was ?? last))), rest.onFocus),
