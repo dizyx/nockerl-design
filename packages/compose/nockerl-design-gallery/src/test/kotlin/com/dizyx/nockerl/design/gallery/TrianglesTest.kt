@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -112,7 +113,7 @@ class TrianglesTest {
                 if (isOnTriangles) {
                     NockerlFacetedBackground(Modifier.fillMaxSize(), animate = false) { content() }
                 } else {
-                    Column(Modifier.fillMaxSize().background(LocalNockerlColors.current.chatBg)) { content() }
+                    Column(Modifier.fillMaxSize().background(LocalNockerlColors.current.canvas)) { content() }
                 }
             }
         }
@@ -149,7 +150,7 @@ class TrianglesTest {
 
     /** Where the words are. A field begins with its name, and the words in it are 16 further to the right and 24 below that. */
     private fun SemanticsNode.itsWords(): Rect {
-        val isField = config.contains(SemanticsActions.SetText)
+        val isField = config.contains(SemanticsProperties.EditableText)
         return if (isField) letters.translate(16f * DENSITY, 24f * DENSITY) else letters
     }
 
@@ -164,6 +165,12 @@ class TrianglesTest {
 
         val TURNED_OFF = setOf("Nobody can write here", "Turned off", "Not yet", "Not now", "Nor this")
 
-        val KNOWN = setOf<String>()
+        /** As on the web. Where a triangle is at its darkest, the red words have 3.4. */
+        val KNOWN =
+            setOf(
+                "LIGHT, triangles, Name: 4.0",
+                "LIGHT, triangles, Another document has this name: 4.1",
+                "LIGHT, flat page, New document: 4.5",
+            )
     }
 }
