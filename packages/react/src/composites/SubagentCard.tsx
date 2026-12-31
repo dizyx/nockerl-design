@@ -13,6 +13,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import { useAnnounce } from '../announce.js';
 import { CARD_FRAME_STYLES } from '../behaviors/CardFrame.js';
 import { CardHead } from '../behaviors/CardHead.js';
+import { CopyCorner } from '../behaviors/CopyCorner.js';
 import { CutText } from '../behaviors/CutText.js';
 import { OpeningRow } from '../behaviors/OpeningRow.js';
 import { StopButton } from '../behaviors/StopButton.js';
@@ -47,7 +48,7 @@ export type NockerlSubagentStatus =
   | 'invalidSpec'
   | 'unknown';
 
-export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'> {
+export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'title' | 'onCopy'> {
   /** What it does: "Find all uses of the storage". */
   title: string;
   /** What kind of subagent it is: "code-explore". */
@@ -74,6 +75,11 @@ export interface NockerlSubagentCardProps extends Omit<HTMLAttributes<HTMLElemen
   result?: ReactNode;
   /** Why it did not end well. */
   error?: ReactNode;
+  /**
+   * Shows a button that copies, at the end of the rows "Prompt", "Result" and "Error". It is called with the one that somebody has clicked, and writes to
+   * the clipboard. In a group, the button stands in the corner of a long result or error, and only while that is open.
+   */
+  onCopy?: ((what: 'prompt' | 'result' | 'error') => void | Promise<void>) | undefined;
   /** Says that its output was shortened, and where all of it is. */
   trimmed?: string | undefined;
   /** Its last steps, each a `NockerlSubagentStep`. */
@@ -118,6 +124,8 @@ export const InGroup = createContext(false);
 
 /** So many lines of a prompt or a result are shown at first. */
 const LINES = 2;
+/** Its texts, and the word above each of them. */
+const TEXTS = { prompt: 'Prompt', result: 'Result', error: 'Error' };
 
 export const NOCKERL_SUBAGENT_CARD_STYLES = `
 .nk-sub { box-sizing: border-box; color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-12)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--font-family-sans); }
@@ -133,7 +141,8 @@ export const NOCKERL_SUBAGENT_CARD_STYLES = `
 
 /* Alone: one part below the other, each with a line above it. */
 .nk-sub__part { box-sizing: border-box; padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--space-0-5)); border-top: var(--space-px) solid var(--color-card-hairline); }
-.nk-sub__name { margin-bottom: var(--space-0-5); color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
+.nk-sub__name { display: flex; margin-bottom: var(--space-0-5); color: var(--color-on-card-muted); font-weight: var(--font-weight-label); }
+.nk-sub__name, .nk-sub--small > .nk-cut { --nk-copies-line: calc(var(--font-line-height-16) + var(--space-0-5)); }
 .nk-sub__part--steps { padding: var(--space-1) var(--space-3) 0; }
 .nk-sub__part--steps > .nk-opens:first-child { border-top-color: transparent; }
 .nk-sub__part--steps > .nk-sub__latest:last-child { box-sizing: border-box; padding-bottom: calc(var(--space-1) + var(--space-0-5)); }
@@ -152,6 +161,7 @@ export const NOCKERL_SUBAGENT_CARD_STYLES = `
 .nk-sub__fact { color: var(--color-on-card-muted); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); }
 .nk-sub__title { margin-top: var(--space-0-5); font: var(--font-weight-label) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); overflow-wrap: anywhere; }
 .nk-sub--small > :is(.nk-cut, .nk-sub__latest) { margin-top: var(--space-0-5); }
+.nk-sub--small > .nk-cut > .nk-cut__text { color: var(--color-on-card-muted); }
 .nk-surface.nk-sub--small > :has(+ .nk-opens):not(.nk-opens) { margin-bottom: calc(var(--space-1) + var(--space-px)); }
 .nk-sub__said { ${ONLY_SAID} }
 `;
@@ -177,6 +187,7 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
     prompt,
     result,
     error,
+    onCopy,
     trimmed,
     latest,
     steps,
@@ -212,9 +223,10 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
     if (goesOn && goesOn !== was.goesOn) announce(unseenSaid(`${title}: ${goesOn}`));
   }, [announce, goesOn, shownWord, status, title, tone]);
 
-  const text = (what: string, content: ReactNode, ink: string): ReactNode =>
+  const copies = (what: keyof typeof TEXTS): ReactNode => onCopy && <CopyCorner about={TEXTS[what]} inRow={!small} onCopy={() => onCopy(what)} />;
+  const text = (what: keyof typeof TEXTS, content: ReactNode, ink: string): ReactNode =>
     isFilled(content) && (
-      <CutText lines={LINES} more={`Show the whole ${what}`} quiet={small}>
+      <CutText lines={LINES} more={`Show the whole ${what}`} quiet={small} corner={small && copies(what)}>
         <div className={`nk-sub__own ${ink}`}>{typeof content === 'string' ? unseen(content) : content}</div>
       </CutText>
     );
@@ -282,11 +294,15 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
     );
   }
 
-  const part = (name: string, content: ReactNode): ReactNode =>
-    content && (
+  const part = (what: keyof typeof TEXTS, its: ReactNode, besides?: ReactNode): ReactNode =>
+    (its || besides) && (
       <div className="nk-sub__part">
-        <div className="nk-sub__name">{name}</div>
-        {content}
+        <div className="nk-sub__name">
+          {TEXTS[what]}
+          {its && copies(what)}
+        </div>
+        {its}
+        {besides}
       </div>
     );
   return (
@@ -308,20 +324,15 @@ export const NockerlSubagentCard = forwardRef<HTMLElement, NockerlSubagentCardPr
         open
       />
       {whyItGoesOn}
-      {part('Prompt', text('prompt', prompt, 'nk-sub__gray'))}
+      {part('prompt', text('prompt', prompt, 'nk-sub__gray'))}
       {(last || hasSteps || hasCalls) && (
         <div className="nk-sub__part nk-sub__part--steps">
           {last}
           {rows}
         </div>
       )}
-      {part('Result', (isFilled(result) || trimmed) && (
-        <>
-          {text('result', result, '')}
-          {short}
-        </>
-      ))}
-      {part('Error', why)}
+      {part('result', text('result', result, ''), short)}
+      {part('error', why)}
       <ComponentStyles name="card-frame" css={CARD_FRAME_STYLES} />
       <ComponentStyles name="subagent-card" css={NOCKERL_SUBAGENT_CARD_STYLES} />
     </NockerlSurface>
