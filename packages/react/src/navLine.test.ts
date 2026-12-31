@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { countText, dotsFor, DOTS, isQuiet, LOGO, PLUS, saidOfSign, signsOf, weightOf, type NavSign, type NockerlNavStop } from './navLine.js';
+import { countText, dotsFor, DOTS, isQuiet, LOGO, nockerlLetters, PLUS, saidOfSign, signsOf, weightOf, type NavSign, type NockerlNavStop } from './navLine.js';
 
 const stops = (...names: string[]): NockerlNavStop[] => names.map((name) => ({ id: name.toLowerCase(), name }));
 const sign = (stop: Partial<NockerlNavStop> = {}, more: Partial<NavSign> = {}): NavSign => ({ kind: 'project', id: 'pond', stop: { id: 'pond', name: 'Pond', ...stop }, ...more });
@@ -24,6 +24,16 @@ test('the oldest project gets the letters that say most, whatever organization i
   expect(letters(['Wall', 2], ['Walk', 3], ['Water', 1])).toEqual(['Wl', 'Wk', 'Wa']);
   // Nobody knows how old these are. They come last, in the order of the app.
   expect(letters(['Wall'], ['Walk', new Date('not a day')], ['Water', 0])).toEqual(['Wl', 'Wk', 'Wa']);
+});
+
+test('an app gets the same letters as the line, also for a project that is not on it', () => {
+  const groups = [{ name: 'Garden', projects: [...stops('Wall', 'Garden Shop'), { id: 'cli', name: 'CLI', letters: '>_' }] }];
+  const line = [{ id: 'water', name: 'Water', since: 1 }, ...stops('Wall')];
+  const letters = nockerlLetters({ projects: line, groups });
+  expect([...letters].sort()).toEqual([['cli', '>_'], ['garden shop', 'Sh'], ['wall', 'Wl'], ['water', 'Wa']]);
+  for (const { id, letters: its } of signsOf(line, [], groups).projects) expect(letters.get(id)).toBe(its!);
+  expect([...nockerlLetters({ projects: stops('Pond') })]).toEqual([['pond', 'Po']]);
+  expect(nockerlLetters({}).size).toBe(0);
 });
 
 test('each project knows its organization, and on the line it says what goes on there', () => {
