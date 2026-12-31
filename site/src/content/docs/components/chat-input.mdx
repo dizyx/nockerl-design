@@ -443,6 +443,8 @@ Whoever is writing goes on writing meanwhile.
   Kotlin, so that both of them look the same, and nobody says yes out of habit.
 - **Escape, "Back" on Android, or a click on the tag puts it away.** That is no answer. The tag stays, and a click on it brings the question back. When one more
   comes, the box opens again.
+- **An app can take Escape by itself,** on the web, with `closesOnEscape={false}`. Then it puts the question away with `expanded` when it is its turn, for
+  example after a photo above the page. An Escape that is still held down from something else never counts.
 - **When several of them wait,** pass `at` and `of`, and `onMove` for two small arrows.
 - **A message is an answer, too.** When somebody writes and sends while a question waits, don't run the command, and give the message to the
   agent. Otherwise it waits for a next step that never comes.

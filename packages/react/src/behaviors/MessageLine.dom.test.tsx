@@ -72,7 +72,18 @@ function mount(first: NockerlRunning) {
     field,
   };
 }
-const press = (at: EventTarget, key: string): void => act(() => void at.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
+/** `repeat`: the key is still held down. */
+const press = (at: EventTarget, key: string, repeat = false): void => act(() => void at.dispatchEvent(new KeyboardEvent('keydown', { key, repeat, bubbles: true, cancelable: true })));
+/** What the page hears of Escape. */
+function escapes(): () => string[] {
+  const heard: string[] = [];
+  const hear = (event: KeyboardEvent): void => void (event.key === 'Escape' && heard.push(event.repeat ? 'held' : 'pressed'));
+  document.addEventListener('keydown', hear);
+  stops.push(() => document.removeEventListener('keydown', hear));
+  return () => heard.splice(0);
+}
+const stops: (() => void)[] = [];
+afterEach(() => stops.splice(0).forEach((stop) => stop()));
 
 test('without the option it is the same as without a job: the message box of before', () => {
   const without = renderToStaticMarkup(<NockerlChatInput {...NOTHING} />);
@@ -151,6 +162,36 @@ test('Escape closes the list, from the field and when the focus is nowhere, and 
   press(field(), 'Escape');
   expect(heard).toEqual(['Enter', 'Enter', 'Escape']);
   document.removeEventListener('keydown', hear);
+});
+
+test('one press closes one thing: a key that is still held down closes nothing here, and nobody hears the rest of the one that has closed the list', () => {
+  const heard = escapes();
+  const { click, field, list } = mount({ line: '1 running', jobs: [job('a')] });
+  for (const at of [field(), document.body]) {
+    click();
+    // It was meant for something else, and the list has opened meanwhile.
+    press(at, 'Escape', true);
+    expect([list(), heard()]).toEqual([['Job a'], ['held']]);
+    press(at, 'Escape');
+    for (let n = 0; n < 3; n++) press(at, 'Escape', true);
+    expect([list(), heard()]).toEqual([null, []]);
+    press(at, 'Escape');
+    press(at, 'Escape', true);
+    expect(heard()).toEqual(['pressed', 'held']);
+  }
+});
+
+test('an app that takes Escape by itself hears every one, and closes the box when it is its turn', () => {
+  const heard = escapes();
+  const said: boolean[] = [];
+  const at = (expanded: boolean): Props => ({ closesOnEscape: false, question: { id: 'a', line: '1 question', title: 'Run this command?', actions: null, expanded, onExpandedChange: (next) => void said.push(next) } });
+  const { host, render, field } = mountBox(at(true));
+  const isOpen = (): boolean => !!host.querySelector('.nk-ci-ask:not([inert] *)');
+  said.splice(0);
+  for (const target of [field(), document.body, host.querySelector('.nk-ci-ask')!]) press(target, 'Escape');
+  expect([isOpen(), said, heard()]).toEqual([true, [], ['pressed', 'pressed', 'pressed']]);
+  render(at(false));
+  expect(isOpen()).toBe(false);
 });
 
 test('Escape does nothing here when it belongs to something else', () => {

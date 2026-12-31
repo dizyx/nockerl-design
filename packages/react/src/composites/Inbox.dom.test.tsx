@@ -242,7 +242,7 @@ test('the magnifier turns the head into a field, and Escape closes that and noth
   const escapes: string[] = [];
   const outside = (event: KeyboardEvent): void => void escapes.push(event.key);
   document.addEventListener('keydown', outside);
-  const escape = (from: Element): void => act(() => void from.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+  const escape = (from: Element, repeat = false): void => act(() => void from.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', repeat, bubbles: true, cancelable: true })));
   escape(host.querySelector('.nk-ibr__head')!);
   expect([escapes.length, heard()]).toEqual([1, []]);
   press(button('Search in the inbox'));
@@ -255,8 +255,12 @@ test('the magnifier turns the head into a field, and Escape closes that and noth
     field.dispatchEvent(new Event('input', { bubbles: true }));
   });
   expect(heard()).toEqual([['onSearch', 'key']]);
+  // One that is still held down was meant for something else. And nobody hears the rest of the one that ends the search.
+  escape(field, true);
+  expect([heard(), escapes.length]).toEqual([[], 2]);
   escape(field);
-  expect([heard(), escapes.length]).toEqual([[['onSearch', undefined]], 1]);
+  escape(field, true);
+  expect([heard(), escapes.length]).toEqual([[['onSearch', undefined]], 2]);
   render({ search: undefined });
   expect(document.activeElement === button('Search in the inbox')).toBe(true);
   document.removeEventListener('keydown', outside);
