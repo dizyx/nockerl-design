@@ -155,10 +155,11 @@ internal fun DiffPath(
                     }.opensAndCopies(touches, open) { copying.take(path) }
                     // A window grows out of the name, and not out of what a finger can hit.
                     .layout { measurable, zone ->
-                        val all = Rect(0f, 0f, zone.maxWidth.toFloat(), zone.maxHeight.toFloat())
+                        // The least is all of it. When somebody only asks how large it would be, there is no most.
+                        val all = Rect(0f, 0f, zone.minWidth.toFloat(), zone.minHeight.toFloat())
                         val at = laid()?.placeOf(name)
                         val here = if (at == null) all else at.translate(-hitAround(at).topLeft)
-                        layout(zone.maxWidth, zone.maxHeight) { measurable.fill(here).place(here.topLeft.round()) }
+                        layout(zone.minWidth, zone.minHeight) { measurable.fill(here).place(here.topLeft.round()) }
                     }.nockerlPlace(from),
             )
         },
