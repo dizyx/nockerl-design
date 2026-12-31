@@ -309,6 +309,10 @@
         "slug": "components/dialog"
       },
       {
+        "label": "Window",
+        "slug": "components/window"
+      },
+      {
         "label": "Tooltip",
         "slug": "components/tooltip"
       }

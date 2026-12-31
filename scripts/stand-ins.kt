@@ -293,6 +293,9 @@ val guide = "https://example.com"
 data class Engine(val label: String, val description: String? = null)
 val engines = listOf(Engine("a"))
 var selected by mutableStateOf<Engine?>(null)
+data class Account(val name: String, val left: Int, val until: String, val problem: String? = null)
+val accounts = listOf(Account("a", 1, "a"))
+var account by mutableStateOf<Account?>(null)
 
 // == recording-hud
 val levels = listOf(0.1f)
