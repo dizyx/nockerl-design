@@ -101,6 +101,11 @@ export interface NockerlChatInputProps {
    * called once at the beginning of the movement, with the height at its end, and again when another question or a narrower window changes that.
    */
   onOpenHeight?: ((height: number) => void) | undefined;
+  /**
+   * Whether Escape closes what is open on the line. With `false`, that key goes to the app, which closes it with `expanded` when it is its turn: first a photo
+   * above the page, for example, and then the question.
+   */
+  closesOnEscape?: boolean | undefined;
   /** So many lines the field grows to before it scrolls. */
   maxLines?: number | undefined;
   /** Extra class on the frame around the pill, its line and what stands above them. So a width or a margin counts for all of it. */
@@ -258,6 +263,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     onStop,
     stopping,
     onOpenHeight,
+    closesOnEscape,
     maxLines = 5,
     className,
   },
@@ -429,7 +435,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     <div className={className ? `nk-ci-host ${className}` : 'nk-ci-host'}>
       <NockerlAttachmentPopover attachments={attachments ?? NO_PICTURES} onRemove={removeAttachment} disabled={disabled} />
       {contextAccessory && <div className="nk-ci-host__ctx">{contextAccessory}</div>}
-      <MessageLine running={running} question={question} notice={notice} onStop={onStop} stopping={stopping} onOpenHeight={onOpenHeight}>
+      <MessageLine running={running} question={question} notice={notice} onStop={onStop} stopping={stopping} onOpenHeight={onOpenHeight} closesOnEscape={closesOnEscape}>
         {pill}
       </MessageLine>
     </div>

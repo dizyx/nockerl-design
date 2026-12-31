@@ -19,6 +19,8 @@ The line with all projects can be pulled in a browser, too, with a finger or wit
 - **A chat can end above a question,** with `onOpenHeight` of a `NockerlChatInput`. It says how much higher the box gets while something is open on its line, at the beginning of the movement and whenever that changes. The page of the component shows how whoever stands at the end of a chat stays there.
 - **A message can say why it has to wait,** with `waitsReason` of a `NockerlMessage`: "Next step: subagents still work". A screen reader hears every new reason.
 - **More room for a finger at the message box.** "Cancel" of a `NockerlRecordingHud` is as high as its pill, and the cross of a picture in a `NockerlAttachmentPopover` takes 48 in place of 18. A finger on the lower edge of what stands above the box doesn't reach a tag on its line any more, such as "Stop".
+- **An Escape that is held down closes one thing.** One that is still held down when a question comes doesn't put it away any more, and the rest of the press that has closed something reaches nobody. That goes for the message box, the search of a `NockerlInbox`, the names of a `NockerlNavLine` and "Stop?" in a `NockerlSubagentCard`.
+- **An app can take Escape by itself,** with `closesOnEscape={false}` on a `NockerlChatInput`. It closes what is open on the line with `expanded` then, in its own order: first a photo above the page, for example, and then the question.
 - **The row under the mouse can be seen in the light theme:** in a `NockerlTable`, a `NockerlTree` and a list of `NockerlListItem`.
 
 ### Android
