@@ -14,6 +14,7 @@ import { CONSOLE } from './scenes-console';
 import { DIFFS } from './scenes-diff';
 import { FIELDS } from './scenes-fields';
 import { FILES as FILE_SCENES } from './scenes-files';
+import { FILTER } from './scenes-filter';
 import { INBOX } from './scenes-inbox';
 import { LISTS } from './scenes-lists';
 import { NAV_LINE_SCENES } from './scenes-navline';
@@ -247,4 +248,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...INBOX, ...TASKS, ...ALL_TASKS, ...NOTHING, ...GRAPHS, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...NAV_LINE_SCENES, ...PROJECT_SCENES, ...CHAT, ...PHOTOS, ...FILE_SCENES, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN, ...WIDGETS, ...TRIANGLES];
+export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...INBOX, ...TASKS, ...ALL_TASKS, ...NOTHING, ...GRAPHS, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...NAV_LINE_SCENES, ...PROJECT_SCENES, ...CHAT, ...PHOTOS, ...FILE_SCENES, ...FILTER, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN, ...WIDGETS, ...TRIANGLES];

@@ -131,6 +131,12 @@ declare function load(): void;
 declare function useContentOf(path: string | undefined): import('@dizyx/nockerl-react').NockerlFileContent | undefined;
 declare function isInTheProject(path: string): boolean;
 
+// == filter-pill
+declare const webIcon: ReactNode;
+declare const machinesIcon: ReactNode;
+declare function widgetsFor(value: { kind?: string | undefined; group?: string | undefined; projects?: readonly string[] | undefined }): { id: string }[];
+declare function Widgets(props: { of: { id: string }[] }): ReactNode;
+
 // == form-layout
 declare function save(event: import('react').FormEvent): void;
 declare function cancel(): void;

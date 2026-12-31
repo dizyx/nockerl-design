@@ -56,7 +56,9 @@ export { NOCKERL_KEY_VALUE_STYLES, NockerlKeyValue, type NockerlKeyValueItem, ty
 export type { NockerlFile, NockerlFileContent } from './file.js';
 export { nockerlFileName, type NockerlFileName } from './fileName.js';
 export { NOCKERL_FILE_VIEWER_STYLES, NockerlFileViewer, type NockerlFileViewerProps } from './composites/FileViewer.js';
+export { NOCKERL_FILTER_PILL_STYLES, NockerlFilterPill, type NockerlFilterPillProps } from './composites/FilterPill.js';
 export { NOCKERL_NAV_LINE_STYLES, NockerlNavLine, type NockerlNavLineProps } from './composites/NavLine.js';
+export type { NockerlFilterGroup, NockerlFilterKind, NockerlFilterProject, NockerlFilterValue } from './filter.js';
 export type { NockerlNavGroup, NockerlNavMark, NockerlNavStop } from './navLine.js';
 export type { NockerlPhoto } from './photo.js';
 export { NockerlPhotos, type NockerlPhotosProps } from './composites/Photos.js';

@@ -27,6 +27,10 @@
         "slug": "components/chat-input"
       },
       {
+        "label": "Filter",
+        "slug": "components/filter-pill"
+      },
+      {
         "label": "Logo",
         "slug": "components/brand-mark"
       }

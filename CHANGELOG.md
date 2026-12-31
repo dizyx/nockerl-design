@@ -4,10 +4,11 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.15.0
 
-A project on the line keeps its letters when a new one comes, and inside a subagent all signs that copy stand in one column. A page on a phone stands in its place from the first moment on, and an app that was hidden for a moment comes back as it was.
+A whole page can have its filter as one pill at its lower edge. A project on the line keeps its letters when a new one comes, and inside a subagent all signs that copy stand in one column. A page on a phone stands in its place from the first moment on, and an app that was hidden for a moment comes back as it was.
 
 ### React
 
+- **New: `NockerlFilterPill`,** the filter of a whole page. A pill in the middle of its lower edge says how many things there are and what is chosen. A tap opens it: a mountain comes out of it and becomes a card with all projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. An app puts it at the end of the page and counts no pixels.
 - **A project of a `NockerlNavLine` can say how old it is,** with `since`: a date, or any number that is higher for a younger one. The oldest one gets the letters that say most, whatever organization it belongs to. Until now that was whoever stood first, so a new project of the first organization could take the letters of an older one. Without `since`, nothing changes.
 - **Among all steps of a subagent, every sign that copies stands in one column.** The ones of a thought and of what it says stood 20 further to the right than the ones in the boxes of its tools.
 - **A page has its place in a `NockerlNavLine` from the first moment on.** Until now it stood beside the line at first, also on a phone, where it belongs below it, and in a wide window, where it belongs beside the names. So a page from a server jumped, and whatever looks how wide it may be was drawn twice, like the mountains of a `NockerlTaskProjects`. The page beside it (`beside`) and the pane of a `NockerlProjectPage` are as wide as they will be at once, too.
