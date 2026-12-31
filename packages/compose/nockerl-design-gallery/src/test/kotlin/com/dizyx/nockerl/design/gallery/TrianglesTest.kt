@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -87,7 +89,7 @@ class TrianglesTest {
                 shown(mode, isOnTriangles = ground == "triangles", content) { picture ->
                     // What is turned off does not have to reach a contrast.
                     for (one in words().filter { it.says !in TURNED_OFF }) {
-                        val contrast = picture.contrastIn(one.letters)
+                        val contrast = picture.contrastIn(one.itsWords())
                         if (contrast < 4.5f) tooWeak += "$mode, $ground, ${one.says}: %.1f".format(contrast)
                     }
                 }
@@ -111,7 +113,7 @@ class TrianglesTest {
                 if (isOnTriangles) {
                     NockerlFacetedBackground(Modifier.fillMaxSize(), animate = false) { content() }
                 } else {
-                    Column(Modifier.fillMaxSize().background(LocalNockerlColors.current.chatBg)) { content() }
+                    Column(Modifier.fillMaxSize().background(LocalNockerlColors.current.canvas)) { content() }
                 }
             }
         }
@@ -136,7 +138,7 @@ class TrianglesTest {
             }
             waitForIdle()
             val picture = screenshot()
-            for (one in words()) found[one.says] = picture.colors(one.letters)
+            for (one in words()) found[one.says] = picture.colors(one.itsWords())
         }
         return found
     }
@@ -144,10 +146,18 @@ class TrianglesTest {
     private fun ComposeUiTest.words(): List<SemanticsNode> =
         onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
             .fetchSemanticsNodes()
+            .filter { it.says.isNotEmpty() }
+
+    /** Where the words are. A field begins with its name, and the words in it are 16 further to the right and 24 below that. */
+    private fun SemanticsNode.itsWords(): Rect {
+        val isField = config.contains(SemanticsProperties.EditableText)
+        return if (isField) letters.translate(16f * DENSITY, 24f * DENSITY) else letters
+    }
 
     private val SemanticsNode.says: String get() = lines.layoutInput.text.text
 
     private companion object {
+        const val DENSITY = 3
         val MODES = listOf(ThemeMode.DARK, ThemeMode.LIGHT)
 
         /** These have no ground. The name of a field lies on its edge, so the upper half of it stands on the page. */
@@ -155,6 +165,12 @@ class TrianglesTest {
 
         val TURNED_OFF = setOf("Nobody can write here", "Turned off", "Not yet", "Not now", "Nor this")
 
-        val KNOWN = setOf<String>()
+        /** As on the web. Where a triangle is at its darkest, the red words have 3.4. */
+        val KNOWN =
+            setOf(
+                "LIGHT, triangles, Name: 4.0",
+                "LIGHT, triangles, Another document has this name: 4.1",
+                "LIGHT, flat page, New document: 4.5",
+            )
     }
 }

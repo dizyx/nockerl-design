@@ -51,14 +51,11 @@ import kotlin.math.roundToInt
 /**
  * A question in the box: what it asks, what it is about, and the answers. Like the list, it hangs on the lower shoulder
  * and comes out behind the message row. Without room, only the middle of it scrolls, so the answers are always in view.
- *
- * @param isLive whether somebody can use it. While it closes there is nothing to find and nothing to press.
+ * While it closes, there is nothing to find and nothing to press.
  */
 @Composable
-internal fun QuestionInBox(
-    state: MessageBoxState,
-    isLive: Boolean,
-) {
+internal fun QuestionInBox(state: MessageBoxState) {
+    val isLive = state.isOpenFor(BoxContent.QUESTION)
     val says = state.question.says ?: return
     val counts = rememberCounts(says.id, isLive)
     Column(

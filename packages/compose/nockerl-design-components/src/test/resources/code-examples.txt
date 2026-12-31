@@ -860,3 +860,239 @@ kkkkk           ssssss     ttttt
    kk                        kk
 </Layout>
   tttttt
+
+
+== toml: settings of a package
+# What the app is made of
+c cccc ccc ccc cc cccc cc
+[package]
+ttttttttt
+name = "peaks"
+kkkk   sssssss
+version = "2.8.0" # the same everywhere
+kkkkkkk   sssssss c ccc cccc cccccccccc
+edition = 2024
+kkkkkkk   nnnn
+publish = false
+kkkkkkk   nnnnn
+
+
+[[bin]]
+ttttttt
+path = 'src/main.rs'
+kkkk   sssssssssssss
+features = ["sun", "sand"]
+kkkkkkkk    sssss  ssssss
+limits = { cpu = 1.5, memory = 512 }
+kkkkkk     kkk   nnn  kkkkkk   nnn
+"with a name" = 0xff
+kkkkk k kkkkk   nnnn
+about = """
+kkkkk   sss
+A timer
+s sssss
+that one likes to watch. # no comment
+ssss sss sssss ss ssssss s ss sssssss
+"""
+sss
+
+
+== toml: a service, and what Git leaves out
+[Unit]
+tttttt
+Description=A timer that one likes to watch
+kkkkkkkkkkk
+; an older way to say something
+c cc ccccc ccc cc ccc ccccccccc
+After=network.target
+kkkkk
+[Service]
+ttttttttt
+ExecStart=/opt/peaks/bin/peaks --port 3500
+kkkkkkkkk
+Environment=PATH=/usr/bin:/bin
+kkkkkkkkkkk
+RestartSec=30
+kkkkkkkkkk nn
+Restart=always
+kkkkkkk
+distributionUrl=https\://services.gradle.org/gradle-9.9.4-all.zip
+kkkkkkkkkkkkkkk
+# built, and never kept
+c cccccc ccc ccccc cccc
+dist/
+
+*.log
+
+
+== docker: an image in two steps
+# syntax=docker/dockerfile:1
+c cccccccccccccccccccccccccc
+FROM oven/bun:1.5.0 AS build
+kkkk                kk
+ARG VERSION="2.8.0"
+kkk         sssssss
+WORKDIR /app
+kkkkkkk
+COPY --chown=bun:bun package.json bun.lock ./
+kkkk ttttttt
+RUN bun install --frozen-lockfile && \
+kkk fff
+    echo "done with $VERSION" > done.txt # as it is
+         sssss ssss sssssssss            c cc cc cc
+RUN ["bun", "run", "build"]
+kkk  sssss  sssss  sssssss
+FROM nginx:alpine
+kkkk
+ENV PORT=8080 HOST=${HOST:-localhost}
+kkk      nnnn      tttttttttttttttttt
+EXPOSE 8080
+kkkkkk nnnn
+COPY --from=build /app/dist /usr/share/nginx/html
+kkkk tttttt
+HEALTHCHECK --interval=30s CMD wget -q http://localhost:8080 || exit 1
+kkkkkkkkkkk tttttttttt nnn kkk                                       n
+CMD ["nginx", "-g", "daemon off;"]
+kkk  sssssss  ssss  sssssss sssss
+
+
+== graphql: what an app asks for
+# All sessions of a project
+c ccc cccccccc cc c ccccccc
+query Sessions($slug: String!, $first: Int = 20) {
+kkkkk ffffffff        tttttt           ttt   nn
+  project(slug: $slug) @include(if: true) {
+  fffffff              tttttttt     nnnn
+    id
+
+    ...Names
+       ttttt
+    sessions(first: $first, state: WORKS) { type query }
+    ffffffff
+  }
+
+}
+
+fragment Names on Project { name }
+kkkkkkkk ttttt kk ttttttt
+"""
+sss
+What somebody works on.
+ssss ssssssss sssss sss
+"""
+sss
+type Project implements Node & Named @key(fields: "id") {
+kkkk ttttttt kkkkkkkkkk tttt   ttttt tttt         ssss
+  id: ID!
+      tt
+  type: Kind
+        tttt
+  sessions(first: Int = 10): [Session!]!
+  ffffffff        ttt   nn    ttttttt
+}
+
+enum Kind { APP SITE }
+kkkk tttt
+extend type Query { me: User }
+kkkkkk kkkk ttttt       tttt
+directive @auth(role: Role = USER) on FIELD_DEFINITION | OBJECT
+kkkkkkkkk ttttt       tttt         kk
+query {
+kkkkk
+  ... on Session { type query on }
+      kk ttttttt
+}
+
+
+== markdown: a page about a timer
+---
+ccc
+title: Peaks
+kkkkk
+draft: true
+kkkkk  nnnn
+---
+ccc
+# A timer that one likes to **watch**
+k k kkkkk kkkk kkk kkkkk kk kkkkkkkkk
+The sun goes down behind the peaks, with `start()` and ``a ` b``.
+                                         sssssssss     sss s sss
+> A quote, which is quiet
+c c cccccc ccccc cc ccccc
+- [x] draw the peaks
+n nnn
+- the [sun](https://nockerl.ai/sun "bright") and ![sand](sand.png)
+n     fffff tttttttttttttttttttttt                ffffff tttttttt
+1. first
+nn
+2) second
+nn
+```ts
+ccccc
+const left = 60; // seconds
+kkkkk        nn  cc ccccccc
+```
+ccc
+```
+ccc
+nothing knows what this is
+
+```
+ccc
+See <https://nockerl.ai> and [notes].
+    tttttttttttttttttttt
+<!-- not
+cccc ccc
+yet -->
+ccc ccc
+[notes]: ./notes.md
+         tttttttttt
+***
+ccc
+```bash
+ccccccc
+bun run dev
+fff
+
+
+== lisp: a timer
+;;; A timer that one likes to watch.
+ccc c ccccc cccc ccc ccccc cc cccccc
+(defpackage :peaks
+ kkkkkkkkkk tttttt
+  (:use :cl)
+   tttt ttt
+  (:export #:start))
+   ttttttt ttttttt
+(in-package :peaks)
+ kkkkkkkkkk tttttt
+(defparameter *colors* '(:sun #xFFB627 :peak "#5a5f66")
+ kkkkkkkkkkkk            tttt nnnnnnnn ttttt sssssssss
+  "What the picture is made of.")
+  sssss sss sssssss ss ssss ssss
+(defstruct (run (:conc-name run-))
+ kkkkkkkkk  ttt  tttttttttt
+  (began 0 :type integer))
+   fffff n ttttt
+(defun left (run &key (now (get-universal-time)))
+ kkkkk ffff      tttt  fff  ffffffffffffffffff
+  "How many \"seconds\" are left."
+  ssss ssss sssssssssss sss ssssss
+  (let* ((gone (- now (run-began run))))
+   kkkk   ffff  f      fffffffff
+    (if (zerop gone) nil (max 0 (1- gone)))))
+     kk  fffff       nnn  fff n  ff
+(defmacro with-timer (name &body body)
+ kkkkkkkk ffffffffff       ttttt
+  `(let ((,name (make-run))) ,@body))
+    kkk          ffffffff
+#| Not ready yet:
+cc ccc ccccc cccc
+   the sun goes down |#
+   ccc ccc cccc cccc cc
+(loop for x from 1 to 10
+ kkkk            n    nn
+      when (char= #\Space #\;) collect (list x t 3/4 -1.5e3))
+            fffff sssssss sss           ffff   n nnn nnnnnn
+(mapcar (lambda (each) (string-upcase each)) '(a b))
+ ffffff  kkkkkk         fffffffffffff

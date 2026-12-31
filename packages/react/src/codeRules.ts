@@ -268,6 +268,81 @@ const HTML: CodeRule[] = [
   ['number', '&#?[A-Za-z0-9]+;'],
 ];
 
+// ─── settings, Docker, GraphQL, Markdown and Lisp ────────────────────────────
+
+/** One setting on each line: TOML, INI, the units of systemd, `.properties`, and the lists of files that Git leaves out. */
+const TOML: CodeRule[] = [
+  ['comment', re`(?<![^ \t\n])#${REST}|(?=;)${INDENT};${REST}`],
+  ['type', re`(?=\[)${INDENT}\[\[?[A-Za-z0-9_"'][^\n\]]*\]\]?(?=[ \t]*(?:#${REST})?${STOP})`],
+  ['string', re`(?<![${N}])(?:${THREE}|'''[\s\S]*?(?:'''|${END}))`],
+  ['keyword', re`(?=[${N}"'./-])(?:${INDENT}|(?<=[{,][ ]{0,4}))(?:${DOUBLE}|${SINGLE}|[${N}./-]+)(?=[ \t]*[=:](?!//))`],
+  ['string', re`(?<![${N}])(?:${DOUBLE}|${SINGLE})`],
+  // Only as the whole value. A path has numbers in it, too.
+  ['number', re`(?=[tf0-9+-])(?<=[=:,\[][ ]{0,4})(?:true|false|[+-]?(?:0[xob][0-9a-fA-F_]+|[0-9][0-9_]*(?:\.[0-9_]+)?(?:[eE][+-]?[0-9]+)?))(?=[ \t]*(?:[,\]}#;]|${STOP}))`],
+];
+
+const DOCKER: CodeRule[] = [
+  ['comment', re`(?=#)${INDENT}#${REST}`],
+  // What it runs is a command, also over several lines.
+  ['>bash', re`(?<=${START}[ \t]{0,20}(?:RUN|run)[ ](?!\[))(?:[^\\\n]|\\[\s\S])+`],
+  ['keyword', re`(?=[A-Za-z])${INDENT}(?:${any('FROM RUN CMD LABEL MAINTAINER EXPOSE ENV ADD COPY ENTRYPOINT VOLUME USER WORKDIR ARG ONBUILD STOPSIGNAL HEALTHCHECK SHELL')}|${any('from run cmd label maintainer expose env add copy entrypoint volume user workdir arg onbuild stopsignal healthcheck shell')})(?=[ \t])|(?<=[ ])(?:AS|as)(?=[ ])|(?<=(?:ONBUILD|HEALTHCHECK)[ ][^\n]{0,80})${any('RUN CMD COPY ADD NONE')}(?=[ ]|${STOP})`],
+  ['string', re`${DOUBLE}|${SINGLE}`],
+  ['type', re`\$(?:\{[^{}\n]*\}|[A-Za-z_][A-Za-z0-9_]*)|(?<=[ ])--[a-z-]+(?==|[ ])`],
+  ['number', re`(?<![${N}.:/-])[0-9]+(?:\.[0-9]+)*[smh]?(?![${N}.:/-])`],
+];
+
+const GRAPHQL: CodeRule[] = [
+  HASH,
+  ['string', re`${THREE}|${DOUBLE}`],
+  ['plain', re`\$[${N}]+`],
+  ['type', re`@[A-Za-z_][${N}]*|(?<![${N}$])ID(?![${N}])`],
+  values('true false null'),
+  // They begin a line. Further in, any of them can be the name of a field.
+  ['keyword', re`(?=[a-z])(?:${START}|(?<=${START}extend[ ]))${any('directive enum extend fragment input interface mutation query scalar schema subscription type union')}(?![${N}:])|(?<=[ ])(?:implements|repeatable)(?=[ ])|(?<=\.\.\.[ ]?|${START}fragment[ ][${N}]{1,60}[ ]|${START}directive[ ][^\n]{1,200}[ ])on(?=[ ])`],
+  NUMBER,
+  CALL,
+  CAPITAL,
+];
+
+/** Code between two lines of ` ``` `, in the colors of its own language. */
+const fenced = (language: string, names: string): CodeRule => [`>${language}`, re`(?<=${START}[ ]{0,8}\`\`\`(?:${names})(?:[ ][^\n]{0,80})?\n)(?![ ]*\`\`\`)[\s\S]*?(?=\n[ ]{0,8}\`\`\`|${END})`];
+const MARKDOWN: CodeRule[] = [
+  // The settings at its beginning, between two lines of `---`.
+  ['>yaml', re`(?<=(?<![\s\S])---\n)[\s\S]*?(?=\n---${STOP}|${END})`],
+  fenced('typescript', 'ts|typescript|mts'),
+  fenced('react', 'tsx|jsx|js|javascript|mjs'),
+  fenced('bash', 'bash|sh|shell|zsh'),
+  fenced('json', 'jsonc?|json5'),
+  fenced('kotlin', 'kotlin|kts?'),
+  fenced('swift', 'swift'),
+  fenced('python', 'python|py'),
+  fenced('yaml', 'ya?ml'),
+  fenced('sql', 'sql'),
+  fenced('css', 'css'),
+  fenced('html', 'html|xml|svg'),
+  ['comment', re`<!--[\s\S]*?(?:-->|${END})|(?=[\`~])${INDENT}(?:\`\`\`|~~~)${REST}|(?=>)${INDENT}>${REST}|(?=[-*_])${START}(?:---+|\*\*\*+|___+)[ ]*${STOP}`],
+  ['keyword', re`(?=#)${START}#{1,6}[ ]${REST}`],
+  ['string', re`(?<!\`)\`\`[^\n]+?\`\`(?!\`)|(?<!\`)\`[^\`\n]+\`(?!\`)`],
+  ['number', re`(?=[-*+0-9])${INDENT}(?:[-*+]|[0-9]{1,3}[.)])(?=[ ])(?:[ ]\[[ xX]\](?=[ ]))?`],
+  ['type', re`(?<=\]\()[^()\n ]+(?=[ )])|<https?:[^>\n ]+>|(?<=${START}\[[^\]\n]{1,80}\]:[ ]{0,4})[^ \n]+`],
+  ['function', re`(?=\[)!?\[[^\[\]\n]+\](?=\()`],
+];
+
+/** What can stand in a name in Lisp is nearly everything: `string-upcase`, `1+`, `*standard-output*`. */
+const ATOM = re`[^ \t\n()\[\]{}"';,\`|#]`;
+const LISP: CodeRule[] = [
+  ['comment', re`(?<!\\);${REST}|#\|[\s\S]*?(?:\|#|${END})`],
+  // One letter, `#\a` or `#\Space`. A quote or a bracket can be one, too.
+  ['string', re`#\\(?:[A-Za-z][A-Za-z0-9_-]*|[\s\S])|(?<!\\)"[^"\\]*(?:\\[\s\S][^"\\]*)*(?:"|${END})`],
+  ['type', re`(?<!${ATOM})(?:#?:|&)[A-Za-z*+%][^ \t\n()\[\]{}"';,\`|]*`],
+  ['number', re`(?<!${ATOM}|#)(?:nil|NIL|t|T|true|false)(?!${ATOM})|(?<!${ATOM}|#)(?:[+-]?[0-9]+(?:/[0-9]+|\.[0-9]*)?(?:[esfdlESFDL][+-]?[0-9]+)?|\.[0-9]+)(?!${ATOM})|#[xXbBoO][0-9a-fA-F/+-]+`],
+  // The name of what is made, behind the word that makes it.
+  ['type', re`(?<=\((?:defclass|defstruct|deftype|defpackage|in-package|define-condition|defprotocol|defrecord|ns)[ ]\(?)${ATOM}+`],
+  ['keyword', re`(?<=\()${any('and block case catch cond ccase ctypecase declaim declare defclass defconstant defgeneric define-condition define-compiler-macro define-modify-macro define-setf-expander define-symbol-macro defmacro defmethod defn defn- def defmulti defpackage defparameter defprotocol defrecord defsetf defstruct deftype defun defvar destructuring-bind do do* dolist dotimes ecase etypecase eval-when flet fn for go handler-bind handler-case if ignore-errors in-package labels lambda let let* locally loop macrolet multiple-value-bind multiple-value-call multiple-value-prog1 multiple-value-setq ns or prog prog* prog1 prog2 progn progv quote recur restart-bind restart-case return return-from setf setq symbol-macrolet tagbody the throw try typecase unless unwind-protect when with-accessors with-open-file with-open-stream with-output-to-string with-slots').replaceAll('*', '[*]')}(?!${ATOM})`],
+  // The first word in brackets is what gets called. Behind `defun` and `lambda`, and in a list with a quote, it is only a name.
+  ['function', re`(?=[^ \t\n()\[\]{}"';,\`|#0-9:&])(?<=(?<!['\`])\()(?<!\((?:lambda|(?:defun|defmacro|defgeneric|defmethod)[ ]${ATOM}{1,60})[ ]\()${ATOM}+|(?<=\()1[+-](?!${ATOM})|(?<=\((?:defun|defmacro|defgeneric|defmethod|defn-?)[ ])${ATOM}+`],
+];
+
 /** The rules of each language, by the name that its sign has. */
 export const CODE_RULES: Readonly<Record<string, readonly CodeRule[]>> = {
   typescript: TYPESCRIPT,
@@ -287,6 +362,11 @@ export const CODE_RULES: Readonly<Record<string, readonly CodeRule[]>> = {
   html: HTML,
   // TypeScript above, between two lines, and HTML below. A tag with a large letter is a part of the app.
   astro: [['>typescript', re`(?<![\s\S])---\n[\s\S]*?(?:\n---${STOP}|${END})`], ['type', re`(?<=<\/?)[A-Z][${N}.]*`], ...HTML],
+  toml: TOML,
+  docker: DOCKER,
+  graphql: GRAPHQL,
+  markdown: MARKDOWN,
+  lisp: LISP,
   // What somebody has typed stands behind a `$`. Everything else is what came back.
   console: [['>bash', re`(?<=${START}[$%][ ])[^\\\n]+(?:\\[\s\S][^\\\n]*)*`]],
 };
@@ -306,4 +386,30 @@ export const SAME_RULES: Readonly<Record<string, string>> = {
   mysql: 'sql',
   sqlite: 'sql',
   psql: 'sql',
+  mdx: 'markdown',
+  gradle: 'kotlin',
+  clojure: 'lisp',
+  'common-lisp': 'lisp',
+  cl: 'lisp',
+  lsp: 'lisp',
+  asd: 'lisp',
+  el: 'lisp',
+  // What has one setting on each line, and no sign of its own.
+  ini: 'toml',
+  cfg: 'toml',
+  conf: 'toml',
+  properties: 'toml',
+  service: 'toml',
+  timer: 'toml',
+  socket: 'toml',
+  xcconfig: 'toml',
+  editorconfig: 'toml',
+  gitconfig: 'toml',
+  npmrc: 'toml',
+  gitignore: 'toml',
+  gitattributes: 'toml',
+  dockerignore: 'toml',
+  prettierignore: 'toml',
+  npmignore: 'toml',
+  codeowners: 'toml',
 };

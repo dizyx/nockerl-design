@@ -201,10 +201,19 @@ It is on the web for now.
 
 ## Colors
 
-On the web and on Kotlin, the words of a code get their colors by themselves in TypeScript, JavaScript, React, Kotlin, Swift, Python,
-Rust, Go, SQL, Bash, JSON, YAML, CSS, HTML, Astro, Svelte, Vue and XML. The `language` says which one it is, in any
-spelling, or the ending of the `filename`. In every other language the code stays gray, and `colors={false}` turns the
-colors off, on Kotlin `colors = false`. Both platforms have the same rules, so the same code looks the same.
+On the web and on Kotlin, the words of a code get their colors by themselves:
+
+| | |
+| --- | --- |
+| **For the web** | TypeScript, JavaScript, React, HTML, CSS, Astro, Svelte, Vue, GraphQL |
+| **For apps and servers** | Kotlin, Swift, Python, Rust, Go, SQL, Common Lisp, Clojure |
+| **For the terminal** | Bash, a Dockerfile |
+| **Settings** | JSON, YAML, TOML, XML, and what has one setting on each line, like `.properties`, `.ini` or `.service` |
+| **Text** | Markdown. Code in it, between three backticks, has the colors of its own language |
+
+The `language` says which one it is, in any spelling, or the ending of the `filename`. Some files say it with their whole name, like
+`Dockerfile` or `gradlew`. In every other language the code stays gray, and `colors={false}` turns the colors off, on Kotlin
+`colors = false`. Both platforms have the same rules, so the same code looks the same.
 
 - **They come from short lists of rules,** and nothing really reads the code. So at an odd place a word can have the
   wrong color. The text is always the right one.

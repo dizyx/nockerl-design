@@ -7,16 +7,24 @@ import type { RefObject } from 'react';
 import { play, wantsLessMotion } from '../spring.js';
 import { draw } from './lineDrawing.js';
 import { momentAt, moveOn, openFor, type Drawn, type Wanted } from './lineMoment.js';
-import { fitQuestion, fitTags } from './lineRoom.js';
+import { fitQuestion, fitTags, heightOf } from './lineRoom.js';
 
 const idsOf = (all: { item: { id: string } }[]): string[] => all.map(({ item }) => item.id);
 /** What a change is worth a movement for: which one is open, and what stays. That the time of a job goes on is no reason. */
 const keyOf = ({ open, tags, rows }: Wanted): string => JSON.stringify([open, ...[tags, rows].map((all) => idsOf(all.filter(({ gone }) => !gone)))]);
 
-export function useLineMovement(host: RefObject<HTMLDivElement | null>, wanted: Wanted, onRest: () => void): void {
+export function useLineMovement(host: RefObject<HTMLDivElement | null>, wanted: Wanted, onRest: () => void, onHeight: ((height: number) => void) | undefined): void {
   const moment = useRef(momentAt(wanted));
   const stop = useRef<(() => void) | undefined>(undefined);
-  const now = useRef({ wanted, onRest });
+  const now = useRef({ wanted, onRest, onHeight });
+  /** Says how much higher the box gets, once for each height and at the beginning of the way there. */
+  const told = useRef(0);
+  const tell = useRef((): void => {
+    const high = heightOf(host.current!, now.current.wanted);
+    if (high === told.current) return;
+    told.current = high;
+    now.current.onHeight?.(high);
+  }).current;
   const [rested, setRested] = useState(0);
 
   const go = useRef((): void => {
@@ -43,7 +51,7 @@ export function useLineMovement(host: RefObject<HTMLDivElement | null>, wanted: 
   useLayoutEffect(() => {
     const was = before.current;
     before.current = { key, wanted };
-    now.current = { wanted, onRest };
+    now.current = { wanted, onRest, onHeight };
     if (was.key === key) return;
     const { tags, rows } = moment.current;
     if (wanted.open) openFor(moment.current, wanted.open);
@@ -52,6 +60,7 @@ export function useLineMovement(host: RefObject<HTMLDivElement | null>, wanted: 
     for (const { item } of wanted.rows) if (!rows.has(item.id)) rows.set(item.id, { at: idsOf(was.wanted.rows).includes(item.id) || !idsOf(was.wanted.contents).includes(item.of) ? 1 : 0, speed: 0, fades: true });
     fitQuestion(host.current!);
     fitTags(host.current!, wanted, moment.current);
+    tell();
     go();
   });
   useEffect(() => () => stop.current?.(), []);
@@ -75,6 +84,7 @@ export function useLineMovement(host: RefObject<HTMLDivElement | null>, wanted: 
       if (!stop.current) {
         fitQuestion(box);
         moves = fitTags(box, now.current.wanted, moment.current) && isNews;
+        tell();
       }
       box.querySelectorAll<HTMLElement>('.nk-ci-line__row').forEach((row) => {
         const id = row.dataset['row']!;
@@ -98,7 +108,7 @@ export function useLineMovement(host: RefObject<HTMLDivElement | null>, wanted: 
       sizes.disconnect();
       for (const one of windows) one.removeEventListener('resize', again);
     };
-  }, [go, hasTags, host, pieces, rested]);
+  }, [go, hasTags, host, pieces, rested, tell]);
 
   // A tag that says something else gets as wide as its words, and another question makes the box higher or lower. And what comes above the box while it is
   // open, like a picture, stands on the line, too.
