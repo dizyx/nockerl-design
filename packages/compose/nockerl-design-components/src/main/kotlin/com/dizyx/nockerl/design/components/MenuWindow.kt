@@ -32,6 +32,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -62,6 +63,8 @@ import com.dizyx.nockerl.design.tokens.nockerlSurfaceGradient
 internal class MenuPlacing(
     private val view: View,
     private val density: Density,
+    /** It is as wide as its button, like the list of a select. So it stands closer to it, and grows out of its middle. */
+    private val isAsWide: Boolean = false,
 ) : PopupPositionProvider {
     /** What the menu belongs to: its button, or something large that somebody has pressed. */
     var area: LayoutCoordinates? = null
@@ -82,7 +85,8 @@ internal class MenuPlacing(
     /** The shadow below the menu is a part of its window, so that nothing cuts it off. */
     val shadow = with(density) { WINDOW_SHADOW.roundToPx() }
     private val reach = with(density) { REACH.roundToPx() }
-    private val gaps = with(density) { MenuGaps(GAP.roundToPx(), edge, LEAST.roundToPx()) }
+    private val gaps =
+        with(density) { MenuGaps((if (isAsWide) SMALL_GAP else GAP).roundToPx(), edge, LEAST.roundToPx()) }
 
     /** The most that the menu can have where it is, or nothing as long as it has no place yet. */
     var high by mutableIntStateOf(0)
@@ -130,7 +134,7 @@ internal class MenuPlacing(
             )
         isAbove = place.isAbove
         high = place.high
-        corner = place.corner
+        corner = if (isAsWide) place.corner.copy(pivotFractionX = MIDDLE) else place.corner
         return IntOffset(place.left, place.top)
     }
 
@@ -152,6 +156,10 @@ internal class MenuPlacing(
         val GAP = 6.dp
         val EDGE = 8.dp
 
+        /** A list that is as wide as its field is as good as a part of it. */
+        val SMALL_GAP = 4.dp
+        const val MIDDLE = 0.5f
+
         /** A finger covers so much around the point that it touches. */
         val REACH = 24.dp
 
@@ -165,6 +173,8 @@ internal class MenuPlacing(
  *
  * @param shown how much of it is there, from 0 to 1.
  * @param onLeave somebody has touched something beside it, or gone back.
+ * @param wide how wide it is, in pixels. Without it, it is as wide as its widest entry.
+ * @param entries what stands in it.
  */
 @Composable
 internal fun MenuWindow(
@@ -173,6 +183,8 @@ internal fun MenuWindow(
     placing: MenuPlacing,
     shown: () -> Float,
     onLeave: () -> Unit,
+    wide: Int? = null,
+    entries: @Composable () -> Unit = { MenuEntries(items, use) },
 ) {
     val state = use.state
     val leave by rememberUpdatedState(onLeave)
@@ -181,9 +193,9 @@ internal fun MenuWindow(
     // While it goes away, the app already has the keyboard again.
     Popup(placing, goBack, PopupProperties(focusable = use.isThere)) {
         HearsTouchesBeside { leave() }
-        MenuPanel(items, use, placing, shown)
+        MenuPanel(items, use, placing, shown, wide, entries)
         state.GoesWhereItShould()
-        LaunchedEffect(state, use.isThere) { if (use.isThere) state.begin(items, placing.isByKey) }
+        LaunchedEffect(state, use.isThere) { if (use.isThere) state.begin(items, placing.isByKey, use.first) }
     }
 }
 
@@ -209,6 +221,8 @@ private fun MenuPanel(
     use: MenuUse,
     placing: MenuPlacing,
     shown: () -> Float,
+    wide: Int?,
+    entries: @Composable () -> Unit,
 ) {
     val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
     val inputModes = LocalInputModeManager.current
@@ -217,8 +231,7 @@ private fun MenuPanel(
             Modifier
                 .inItsRoom(placing)
                 .growsFrom(shown) { placing.corner }
-                .widthIn(NockerlSize.containerXs, NockerlSize.containerMd.grownWith(FontSize.size14))
-                .width(IntrinsicSize.Max)
+                .asWideAs(wide)
                 .focusRequester(use.state.focus)
                 .onPreviewKeyEvent { event ->
                     val isOurs = use.state.hears(event, items, isMirrored, event.nativeKeyEvent.eventTime)
@@ -232,10 +245,19 @@ private fun MenuPanel(
     ) {
         val inside = Modifier.verticalScroll(use.state.scroll).onPlaced { use.state.content = it }
         Column(modifier = inside.padding(Space.space1)) {
-            MenuEntries(items, use)
+            entries()
         }
     }
 }
+
+/** So many pixels, or as wide as the widest entry when nobody has said how wide. */
+@Composable
+private fun Modifier.asWideAs(wide: Int?): Modifier =
+    if (wide != null) {
+        width(with(LocalDensity.current) { wide.toDp() })
+    } else {
+        widthIn(NockerlSize.containerXs, NockerlSize.containerMd.grownWith(FontSize.size14)).width(IntrinsicSize.Max)
+    }
 
 /**
  * Not higher than the menu can be there. When the list of an entry opens, the window has its new size at once, and the menu

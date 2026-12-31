@@ -99,6 +99,42 @@ NockerlSelect(
 </Fragment>
 </DocTabs>
 
+## More than a name
+
+An option can have a sign, and a second line that helps with choosing. For one like "As the project", the closed field says what
+that is right now, and where it comes from. While the options are on their way, a ring stands in the place of the arrow. When
+they do not come, a line below the field says why, and a button tries it again.
+
+<DocTabs surface={false}>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlSelect
+import com.dizyx.nockerl.design.components.NockerlSelectChosen
+
+val fromProject = NockerlSelectChosen(project.model, note = "from the project")
+
+NockerlSelect(
+    label = "Model",
+    options = models,
+    selected = model,
+    onSelect = { model = it },
+    optionLabel = { it.name },
+    modifier = Modifier.fillMaxWidth(),
+    placeholder = if (isLoading) "Loading the models" else "No models",
+    optionIcon = { it.icon },
+    optionSecondary = { it.about },
+    optionWhenChosen = { if (it.isProject) fromProject else null },
+    helperText = "For every new session.",
+    errorText = error,
+    isLoading = isLoading,
+    onRetry = { load() },
+)
+```
+
+</Fragment>
+</DocTabs>
+
 ## Parameters
 
 <DocTabs surface={false}>
@@ -132,8 +168,32 @@ Each entry is a `NockerlSelectOption`:
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
     { name: 'placeholder', type: 'String', default: '"Select…"', description: 'Shown while nothing is chosen.' },
     { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the field and stops it from responding.' },
+    { name: 'optionIcon', type: '(T) -> ImageVector?', default: '{ null }', description: 'A sign before the name, in the open list only. When one choice has a sign, the names of all others begin at the same place.' },
+    { name: 'optionSecondary', type: '(T) -> String?', default: '{ null }', description: 'A second line below the name, in the open list only.' },
+    { name: 'optionWhenChosen', type: '(T) -> NockerlSelectChosen?', default: '{ null }', description: 'What the closed field says when this choice is taken. Without it, that is its name.' },
+    { name: 'helperText', type: 'String?', default: 'null', description: 'A line below the field that helps with choosing.' },
+    { name: 'errorText', type: 'String?', default: 'null', description: 'What went wrong, in the place of <code>helperText</code>. The field gets a red edge.' },
+    { name: 'isLoading', type: 'Boolean', default: 'false', description: 'The choices are on their way: a ring stands in the place of the arrow, and nobody can open the list. What is chosen stays, and otherwise the field shows the <code>placeholder</code>.' },
+    { name: 'onRetry', type: '(() -> Unit)?', default: 'null', description: 'A small button "Retry" at the end of the <code>errorText</code>. It is only there together with it.' },
   ]}
 />
+
+What the closed field says is a `NockerlSelectChosen`:
+
+<PropsTable
+  of="NockerlSelectChosen"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'label', type: 'String', required: true, description: 'The words that count. They are never cut off.' },
+    { name: 'note', type: 'String?', default: 'null', description: 'Where that comes from, in gray behind them. With too little room, it is cut off first.' },
+  ]}
+/>
+
+- **The list is as wide as the field.** It stands below it, or above it when there is more room, and never covers the label
+  or the line of help. With too little room it scrolls, and it begins where the chosen one is.
+- **Without any choices nothing opens.**
+- **With a keyboard,** Enter opens the list. In it, the arrow keys, Home, End and the first letters of a choice go there, and
+  Enter takes it.
 
 </Fragment>
 <Fragment slot="swift">
@@ -185,10 +245,10 @@ typing a name to jump to it. On an iPhone the list opens as a sheet, like every 
 Every platform marks the chosen row with a check at its end.
 
 - **Label:** web and Kotlin have one built in. On Swift, put a label beside the field.
-- **Second line, status dot, groups and single disabled choices:** web and Swift. A Kotlin row is only
-  its text.
-- **Error message:** `errorText` on web and Swift. On Kotlin, the app shows it under the field.
-- **Loading:** only Swift has `isLoading`.
+- **Status dot, groups and single disabled choices:** web and Swift.
+- **A sign before a choice, and other words for the closed field:** only Kotlin.
+- **Loading:** Kotlin and Swift have `isLoading`, and only Kotlin has a button to try it again.
+- **A list without choices:** on Swift it says so. On Kotlin it does not open.
 - **A star for one that is needed:** only the web has `required`.
 - **Size:** only web has `size`.
 </DocCallout>

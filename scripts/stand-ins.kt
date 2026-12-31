@@ -311,6 +311,15 @@ enum class TaskView(val display: String) { LIST("List"), GRID("Grid") }
 data class Provider(val name: String)
 val providers = listOf(Provider("a"))
 
+data class Model(val name: String, val about: String, val icon: ImageVector?, val isProject: Boolean)
+data class ProjectModels(val model: String)
+val project = ProjectModels("a")
+val models = listOf(Model("a", "b", null, true))
+var model: Model? = null
+val isLoading = false
+val error: String? = null
+fun load() {}
+
 // == sessions
 @Composable fun Chat(session: String) {}
 val tasksIcon = Icons.Filled.Check
