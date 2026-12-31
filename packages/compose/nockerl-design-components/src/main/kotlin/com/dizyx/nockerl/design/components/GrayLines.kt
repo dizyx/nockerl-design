@@ -44,7 +44,7 @@ internal fun GrayDot() = Gray(Modifier.size(20.dp), CircleShape)
 @Composable
 internal fun GrayLine(modifier: Modifier = Modifier) = Gray(modifier.height(12.dp), RoundedCornerShape(Radius.track))
 
-/** One of them. It gets paler and stronger again, and stands still for somebody who wants less motion. */
+/** One of them, a little sunken. It gets paler and stronger again, and stands still for somebody who wants less motion. */
 @Composable
 private fun Gray(
     modifier: Modifier,
@@ -63,6 +63,7 @@ private fun Gray(
     Spacer(
         modifier
             .graphicsLayer { alpha = if (isStill) 0.85f else pale.value }
-            .background(ground, shape),
+            .background(ground, shape)
+            .sunkenShade(shape, strength = 0.4f),
     )
 }

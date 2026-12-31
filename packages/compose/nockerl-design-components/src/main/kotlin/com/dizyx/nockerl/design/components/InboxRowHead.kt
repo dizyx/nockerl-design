@@ -137,7 +137,9 @@ private class HeadOfRow(
             one.below.at(from, top + between { it.end })
         }
         sign.single().fit(from - side).at(side, top)
-        val wide = if (width == ENDLESS) from + small.width + 2 * side + arrow.width else width
+        // As wide as it would like to be, closed and open.
+        val wanted = from + side + maxOf(small.width + side + arrow.width, large?.width ?: 0)
+        val wide = if (width == ENDLESS) wanted else width
         arrow.at(wide - side - arrow.width, top)
         return IntSize(wide, top + between { it.high } + top)
     }

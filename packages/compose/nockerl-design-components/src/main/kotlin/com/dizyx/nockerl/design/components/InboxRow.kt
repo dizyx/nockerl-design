@@ -195,8 +195,9 @@ private class RowLayout(
         val more = inside.singleOrNull()?.across(width)
         more?.at(0, end - from)
         val high = end + (((more?.height ?: from) - from) * part.value).roundToInt()
-        if (top.isReal) behind.single().fill(IntSize(top.width, high)).at(0, 0)
-        return IntSize(top.width, high)
+        val wide = maxOf(top.width, more?.width ?: 0)
+        if (top.isReal) behind.single().fill(IntSize(wide, high)).at(0, 0)
+        return IntSize(wide, high)
     }
 }
 

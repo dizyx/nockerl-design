@@ -298,11 +298,26 @@ private class HeldLayout(
         }
     }
 
-    /** Whoever only asks how high it will be changes nothing in it. */
+    /** Whoever only asks how large it will be changes nothing in it. */
     private fun highOf(
         parts: List<List<IntrinsicMeasurable>>,
         width: Int,
     ): Int = parts.flatten().sumOf { it.maxIntrinsicHeight(width) } + guess * (ids.size - parts[1].size)
+
+    private fun wideOf(
+        parts: List<List<IntrinsicMeasurable>>,
+        height: Int,
+    ): Int = parts.flatten().maxOf { it.maxIntrinsicWidth(height) }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurables: List<List<IntrinsicMeasurable>>,
+        height: Int,
+    ): Int = wideOf(measurables, height)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<List<IntrinsicMeasurable>>,
+        height: Int,
+    ): Int = wideOf(measurables, height)
 
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurables: List<List<IntrinsicMeasurable>>,
