@@ -26,6 +26,10 @@ In Swift, too, many values are the mountains of the logo, and nothing shines thr
 - **New: `NockerlPeakChart`,** many values as mountains on a line, for the days of a month or the hours of a day, as on the web and on Android. Only the highest one has its number. Under the mouse the line rises around one mountain, and its name and its number stand above it. It is as wide and as high as its place, and fits into a row, too. VoiceOver reads each value, and can play all of them as a sound.
 - **A field and a button with an edge are solid right on the triangles,** as on the web and on Android. An app says once for a page that it stands on them, with `.environment(\.nockerlOnTriangles, true)`. Then a field is darker than the triangles, and a `NockerlButton` or a `NockerlIconButton` with an edge has the ground of a card and a small shadow. In a `NockerlCard`, and in everything else that is solid, both look as before. Without that line, nothing changes.
 - **The words of a red button can be read in the dark theme.** `NockerlButton` with `.destructive` has the lighter red of the web and of Android for them, `onCardError`, which is new in `NockerlPalette`. Its edge is as red as before.
+- **VoiceOver presses a tab, a segment, an option of a `NockerlSelect` and a style of the recording pill.** It called them buttons, said that the press was done, and nothing had happened. The X of a tab is an action of that tab for it, "Close".
+- **The keyboard leaves a row of `NockerlTabs`.** Every key ended there, also Tab and Escape. Only a letter or a number does now, and jumps to its tab.
+- **A click in the exact middle of a field reaches it.** Up to macOS 26, the thin line around a field, a well or a card took such a click at some heights, and the field got no cursor.
+- **The gray words of a `NockerlSearchField` go as soon as an accent waits for its letter,** or while something is written in Japanese. Both stood on top of each other.
 
 ## 2.17.0
 

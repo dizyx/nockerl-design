@@ -142,6 +142,15 @@ final class PressTests: XCTestCase {
         XCTAssertEqual(state.value, "three")
     }
 
+    func testWhatALetterIs() {
+        XCTAssertEqual(nockerlTypedLetter("s"), "s")
+        XCTAssertEqual(nockerlTypedLetter("S", .shift), "s")
+        XCTAssertEqual(nockerlTypedLetter("ü"), "ü")
+        XCTAssertEqual(nockerlTypedLetter("4"), "4")
+        for key in ["\t", "\u{19}", "\u{1B}", "\r", ",", "", "ab"] { XCTAssertNil(nockerlTypedLetter(key), key.debugDescription) }
+        for held in [EventModifiers.command, .control, .option, [.command, .shift]] { XCTAssertNil(nockerlTypedLetter("w", held)) }
+    }
+
     // MARK: - The mouse
 
     /// Up to macOS 26, a line that lies over a field takes the click there at every fifth to tenth height.

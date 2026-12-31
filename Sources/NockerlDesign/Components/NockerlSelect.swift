@@ -137,10 +137,9 @@ public struct NockerlSelect: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(palette.fieldGround(onTriangles: onTriangles))
             // "Fields sink": the recessed-well inner top-shade (most visible in light mode).
-            .overlay(alignment: .top) {
+            .nockerlDrawnOver(.top) {
                 LinearGradient(colors: [palette.shadowTint.opacity(0.45), .clear], startPoint: .top, endPoint: .bottom)
                     .frame(height: NockerlSpace.space05)
-                    .allowsHitTesting(false)
             }
             .clipShape(RoundedRectangle(cornerRadius: NockerlRadius.control))
             // Resting = plain hairline; cyan marks the OPEN (choice-in-progress) state; error is warm.
@@ -148,7 +147,7 @@ public struct NockerlSelect: View {
             // `widthSelection` @ `opacity.selection` (the NockerlNavRow reference), NOT the thick
             // `widthFloating` weight. Thick cyan is reserved for surfaces that FLOAT ON TOP of
             // content. Here that is the popover below, never the trigger itself.
-            .overlay(
+            .nockerlDrawnOver {
                 RoundedRectangle(cornerRadius: NockerlRadius.control)
                     .strokeBorder(
                         isError
@@ -160,7 +159,7 @@ public struct NockerlSelect: View {
                             ? 1.5
                             : (open ? NockerlBorder.widthSelection : NockerlSpace.spacePx)
                     )
-            )
+            }
             .animation(.easeInOut(duration: 0.15), value: open)
         }
         .buttonStyle(.plain)
@@ -232,7 +231,12 @@ public struct NockerlSelect: View {
                     .onKeyPress(.return) { commitActive(); return .handled }
                     .onKeyPress(.space) { commitActive(); return .handled }
                     .onKeyPress(.escape) { open = false; return .handled }
-                    .onKeyPress { press in typeahead(press.characters); scroll(proxy); return .handled }
+                    .onKeyPress { press in
+                        guard let letter = nockerlTypedLetter(press.characters, press.modifiers) else { return .ignored }
+                        typeahead(letter)
+                        scroll(proxy)
+                        return .handled
+                    }
             } else {
                 list
             }
@@ -283,7 +287,7 @@ public struct NockerlSelect: View {
         )
         // The selection edge is the THIN `widthSelection` @ `opacity.selection`, matching
         // the NockerlNavRow reference. Selection reads via cyan INK + the check, never via WEIGHT.
-        .overlay(
+        .nockerlDrawnOver {
             RoundedRectangle(cornerRadius: NockerlRadius.control)
                 .strokeBorder(
                     (isSelected || isActive)
@@ -291,13 +295,11 @@ public struct NockerlSelect: View {
                         : .clear,
                     lineWidth: NockerlBorder.widthSelection
                 )
-        )
+        }
         .clipShape(RoundedRectangle(cornerRadius: NockerlRadius.control))
-        .contentShape(Rectangle())
-        .onTapGesture { commit(option) }
-        .accessibilityElement(children: .combine)
+        .nockerlOnPress(if: !option.disabled) { commit(option) }
         .accessibilityLabel(option.secondary.map { "\(option.label), \($0)" } ?? option.label)
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func dot(_ status: NockerlSelectStatus, _ palette: NockerlPalette, size: CGFloat) -> some View {
@@ -344,10 +346,7 @@ public struct NockerlSelect: View {
     }
 
     /// Type-ahead: jump to the next option whose label starts with the typed run.
-    private func typeahead(_ characters: String) {
-        let key = characters.lowercased()
-        guard key.count == 1, let scalar = key.unicodeScalars.first,
-              CharacterSet.alphanumerics.contains(scalar) else { return }
+    private func typeahead(_ key: String) {
         typeBuffer = typeBuffer.isEmpty ? key : typeBuffer + key
         let query = typeBuffer
         let start = typeBuffer.count == 1 ? active + 1 : active
