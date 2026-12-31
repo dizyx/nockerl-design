@@ -201,3 +201,17 @@ test('a graph without any room stays away, and the card does not fall over', asy
       expect([which, wide, high, await page.evaluate(() => document.body.textContent!.includes('Could not load'))]).toEqual([which, wide, high, false]);
     }
 });
+
+test('a graph that gets its words only when its card gets higher has the same ones as in a card that was high from the beginning', async () => {
+  const wordsOf = (): Promise<string[]> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.nk-pkc span')].filter((one) => one.children.length === 0).map((one) => `${one.textContent} ${one.dataset['tight'] ?? '-'} ${one.dataset['line'] ?? '-'} ${one.style.left}`));
+  const long = { kind: 'peaks', peaks: many(7, (i) => ({ id: `${i}`, label: `Day ${i + 1} of it`, value: 1_000_000 + i })) };
+  for (const [which, body] of [['mountains', BODIES['mountains']!.body], ['peaks', long]] as const) {
+    await show({ wide: 303, high: 300, value: '3', body });
+    const should = await wordsOf();
+    await show({ wide: 303, high: 300 });
+    await show({ wide: 303, high: 140, value: '3', body });
+    const before = await wordsOf();
+    await show({ wide: 303, high: 300, value: '3', body });
+    expect([which, before, should.length > 4, await wordsOf()]).toEqual([which, [], true, should]);
+  }
+});

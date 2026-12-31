@@ -8,7 +8,7 @@
  * that has both takes its color.
  */
 import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { MORE_STYLES, moreSaid } from '../moreRows.js';
@@ -95,11 +95,12 @@ ${stateWords('.nk-wr__tint.nk-wr__tint')}
 .nk-wr__below .nk-wr__values, .nk-wr__below .nk-wr__words:nth-last-child(2) { grid-column: 1 / -1; }
 .nk-wr__below .nk-state { --nk-state: var(--icon-sm); }
 /* In a large card there is more room, also for what stands at the end. */
-.nk-wr--large { flex: 1 0 auto; height: auto; }
-${inLarge('.nk-wr--large > .nk-wr__rows', '.nk-wr__row')}
+${inLarge('.nk-wr--large', '.nk-wr__rows', '.nk-wr__row')}
 .nk-wr--large > .nk-wr__rows > li + li { border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-wr--large .nk-wr__end { font-size: inherit; line-height: inherit; font-weight: inherit; }
 .nk-wr--large.nk-wr--values > .nk-wr__rows > li { min-height: calc(var(--space-12) + var(--space-0-5)); }
+.nk-wr--large.nk-wr--values { --nk-wr-most: calc(var(--space-16) + var(--space-3) + var(--space-px)); max-height: calc(var(--nk-rows) * var(--nk-wr-most) - var(--space-3)); }
+.nk-wr--large.nk-wr--values:has(> .nk-wr__rows > .nk-wr__below) { --nk-wr-most: calc(var(--space-16) + var(--space-8) + var(--space-px)); }
 /* As a button, a row has all of the room up to the next one. Its ground is a little wider than its words. */
 :is(a, button).nk-wr__row { cursor: pointer; }
 :is(a, button).nk-wr__row::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--space-2)); border-radius: var(--radius-small); transition: background-color var(--motion-duration-fast); }
@@ -190,12 +191,17 @@ const Range = ({ values }: { values: readonly number[] }) => (
  * @example
  * <NockerlWidgetRows ariaLabel="Services" rows={[{ id: 'web', name: 'Website', state: 'done', end: '5 hours' }, { id: 'mail', name: 'Mail', state: 'failed', end: '4 min' }]} />
  */
-export const NockerlWidgetRows = forwardRef<HTMLDivElement, NockerlWidgetRowsProps>(function NockerlWidgetRows({ rows, lines = 1, more = 0, onOpen, ariaLabel, className, ...rest }, ref) {
+export const NockerlWidgetRows = forwardRef<HTMLDivElement, NockerlWidgetRowsProps>(function NockerlWidgetRows({ rows, lines = 1, more = 0, onOpen, ariaLabel, className, style, ...rest }, ref) {
   const { list, drawn, shown, isFew, isLarge } = useCardRoom<HTMLUListElement>(rows.length, { hasMore: more > 0 });
   const hasValues = rows.some(({ values }) => values);
   const isWide = hasValues || rows.some(({ says }) => says);
   return (
-    <div {...rest} ref={ref} className={['nk-wr', lines === 2 && 'nk-wr--two', isWide && 'nk-wr--wide', hasValues && 'nk-wr--values', isLarge && 'nk-wr--large', className].filter(Boolean).join(' ')}>
+    <div
+      {...rest}
+      ref={ref}
+      className={['nk-wr', lines === 2 && 'nk-wr--two', isWide && 'nk-wr--wide', hasValues && 'nk-wr--values', isLarge && 'nk-wr--large', className].filter(Boolean).join(' ')}
+      style={{ ...(isLarge && { '--nk-rows': rows.length + (more > 0 ? (hasValues ? 0.5 : 0.8) : 0) }), ...style } as CSSProperties}
+    >
       <ul ref={list} className="nk-wr__rows" role="list" aria-label={ariaLabel} data-few={isFew && !hasValues ? '' : undefined}>
         {rows.slice(0, drawn).map((row, i) => (
           <li key={row.id} className={row.values && !row.sign ? 'nk-wr__below' : undefined} data-row={row.name} data-away={i < shown ? undefined : ''}>

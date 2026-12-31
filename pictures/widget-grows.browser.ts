@@ -309,6 +309,35 @@ test('the focus on a row stays there while the app makes its card larger, and sm
   }
 });
 
+test('what is free in a large one is below all of its lists, and not between them', async () => {
+  const between = (): Promise<[number, number]> =>
+    page.evaluate((one) => {
+      const rows = [...document.querySelectorAll(`${one} [data-row]`)].map((row) => row.getBoundingClientRect());
+      const heading = document.querySelector(`${one} .nk-wdg__heading`)!.getBoundingClientRect();
+      return [heading.top - rows[2]!.bottom, document.querySelector(one)!.getBoundingClientRect().bottom - rows[5]!.bottom];
+    }, card('servers'));
+  const found: boolean[][] = [];
+  for (const wide of [404, 612, 1000]) {
+    await show({ wide, high: 1300, ids: ['servers'] });
+    await tap('servers');
+    await rests();
+    const [gap, free] = await between();
+    found.push([18 > gap, free > (wide === 404 ? 4 : 40)]);
+  }
+  expect(found).toEqual([[true, true], [true, true], [true, true]]);
+});
+
+test('a long name in a large one has room for all of its lines', async () => {
+  await show({ wide: 404, high: 900, ids: ['disks'], large: ['disks'] });
+  const [high, words, next] = await page.evaluate(async (one) => {
+    const [first, second] = [...document.querySelectorAll<HTMLElement>(`${one} [data-row]`)] as [HTMLElement, HTMLElement];
+    first.querySelector('.nk-bl__name')!.textContent = 'The pictures of all the years that nobody has looked at since. '.repeat(4);
+    await new Promise(requestAnimationFrame);
+    return [first.offsetHeight, first.scrollHeight, second.getBoundingClientRect().top - first.getBoundingClientRect().bottom];
+  }, card('disks'));
+  expect([high! > 100, words! <= high!, Math.abs(next!) < 1]).toEqual([true, true, true]);
+});
+
 // ── What the page does with it ──
 /** Where a card is in the part of the page that one sees, and how high that is. */
 const inWindow = (id: string): Promise<{ top: number; bottom: number; high: number }> =>

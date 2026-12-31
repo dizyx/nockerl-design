@@ -15,7 +15,7 @@ export const WIDGET_SCROLL_STYLES = `
 .nk-ws--large::-webkit-scrollbar { display: none; }
 /* Some browsers forget the room below the last thing that scrolls. */
 .nk-ws--large::after { content: ""; flex: none; height: var(--nk-wdg-low); }
-/* The first list gets what the others leave free. */
+/* The first list gets what the others leave free, as far as its rows take it. Whatever is free then is below all of them, and not in between. */
 .nk-ws--large > :not(.nk-wdg__heading) ~ :not(.nk-wdg__heading) { flex-grow: 0; }
 .nk-ws:focus { outline: none; }
 .nk-ws:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-1)); }

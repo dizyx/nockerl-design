@@ -92,7 +92,7 @@ export const Mountains = forwardRef<HTMLDivElement, MountainsProps>(function Mou
   const between = asked === 'fill' ? BETWEEN_IN_A_CARD : BETWEEN;
   const there = namesThere(peaks.length, wide, between);
   const names = useRef<HTMLDivElement>(null);
-  const widths = useWordWidths(names, [...there.map((i) => peaks[i]!.label), wide].join('\n'));
+  const widths = useWordWidths(names, [...there.map((i) => peaks[i]!.label), wide, hasWords].join('\n'));
   const theirs = forWords === wide ? middles : middlesOf(highs, forWords, slopeOf(height, forWords, peaks.length, hasWords));
   const shown = widths.length === there.length ? namesWithRoom(there, widths, theirs, forWords, between) : [];
 

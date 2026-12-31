@@ -92,9 +92,17 @@ ${list}[data-few]:not([data-measured])::before { flex: 0 0 var(--space-1); }
 ${list}[data-few]:not([data-measured]) > li { flex-grow: 0; }
 ${list}[data-few]:not([data-measured]) > li > ${row} { padding-block: calc(var(--space-3) - var(--space-px)); }`;
 
-/** The same in a card that is large. It is as high as its rows, and when there is more room, each of them gets some of it. */
-export const inLarge = (list: string, row: string): string => `
-${list} { flex: 1 0 auto; }
-${list}::before, ${list}::after { content: none; }
-${list} > li { flex: 1 0 auto; max-height: 3.8lh; }
-${list} > li > ${row} { padding-block: calc(var(--space-1) + var(--space-0-5)); }`;
+/**
+ * How high a list is in a card that is large: as high as its rows, and where there is more room, up to 3.8 lines for each of them. It ends with its last row, so what is
+ * still free then is below everything else in the card, too. `--nk-rows` says how many rows it has, and `besides` is what stands above them.
+ */
+export const highInLarge = (part: string, besides = '0px'): string =>
+  `${part} { box-sizing: content-box; flex: 1 0 auto; height: auto; min-height: min-content; max-height: calc(var(--nk-rows) * 3.8lh + ${besides}); }`;
+
+/** The rows of `sharesHeight` in such a card. Each of them gets the same of what is free. */
+export const inLarge = (part: string, list: string, row: string): string => `
+${highInLarge(part)}
+${part} > ${list} { flex: 1 0 auto; }
+${part} > ${list}::before, ${part} > ${list}::after { content: none; }
+${part} > ${list} > li { flex: 1 0 auto; }
+${part} > ${list} > li > ${row} { padding-block: calc(var(--space-1) + var(--space-0-5)); }`;

@@ -115,8 +115,8 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
   // How wide the numbers are says whether all of them have room, or only the highest one is there. And the names stand in one line, or in two.
   const [numbers, names] = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
   const words = peaks.map(written);
-  const numbersWide = useWordWidths(numbers, [...words, wide].join('\n'));
-  const namesWide = useWordWidths(names, [...peaks.map(({ label }) => label), wide].join('\n'));
+  const numbersWide = useWordWidths(numbers, [...words, wide, hasWords].join('\n'));
+  const namesWide = useWordWidths(names, [...peaks.map(({ label }) => label), wide, hasWords].join('\n'));
   const room = wide / peaks.length;
   const isTight = wide > 0 && numbersWide.length === peaks.length && !haveRoom(numbersWide, highs, forWords / peaks.length);
   const places = wide > 0 && namesWide.length === peaks.length ? namePlaces(namesWide, wide) : undefined;

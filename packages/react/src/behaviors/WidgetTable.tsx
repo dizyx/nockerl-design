@@ -6,14 +6,14 @@
  * In a card that somebody has made larger, all of them are there, and the card scrolls. No value has a color, unless something waits or has failed.
  */
 import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { moreWords } from '../moreRows.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { StateSign, stateWords } from '../primitives/StateSign.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
-import { useCardRoom } from '../useCardRoom.js';
+import { highInLarge, useCardRoom } from '../useCardRoom.js';
 import type { NockerlWidgetState } from '../widget.js';
 import { Opens } from './Opens.js';
 
@@ -81,10 +81,12 @@ export const NOCKERL_WIDGET_TABLE_STYLES = `
 ${stateWords('.nk-wt__row > .nk-wt__value')}
 .nk-wt__said { ${ONLY_SAID} }
 .nk-wt__row > .nk-wt__more { grid-column: 1 / -1; color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); font-weight: var(--font-weight-label); }
-/* In a large card, it is as high as its rows, and when there is more room, each of them gets some of it. */
-.nk-wt--large { flex: 1 0 auto; height: auto; }
-.nk-wt--large > .nk-wt__table { flex: 1 0 auto; grid-auto-rows: minmax(min-content, 1fr); max-height: calc(var(--nk-wt-rows) * 3.8lh); }
-.nk-wt--large > .nk-wt__table:has(> thead) { grid-template-rows: calc(var(--space-6) + var(--space-1)); max-height: calc(var(--space-6) + var(--space-1) + var(--nk-wt-rows) * 3.8lh); }
+/* In a large card, each row has 3.8 lines where there is the room, and otherwise less, down to its words. The table ends with its last row, so what is still free then is
+   below everything else in the card, too. */
+${highInLarge('.nk-wt--large')}
+${highInLarge('.nk-wt--large:has(> .nk-wt__table > thead)', 'var(--space-6) + var(--space-1)')}
+.nk-wt--large > .nk-wt__table { flex: 1 0 auto; grid-auto-rows: minmax(min-content, 1fr); }
+.nk-wt--large > .nk-wt__table:has(> thead) { grid-template-rows: calc(var(--space-6) + var(--space-1)); }
 .nk-wt--large [data-row], .nk-wt--large [data-more] { min-height: calc(var(--space-8) + var(--space-1)); padding-block: calc(var(--space-1) + var(--space-0-5)); }
 /* The name is the button, and it has all of its row: above the values for a click, and below them for the ground. */
 :is(a, button).nk-wt__name { cursor: pointer; }
@@ -116,15 +118,20 @@ function Value({ value }: { value: NockerlWidgetValue | undefined }) {
  * <NockerlWidgetTable ariaLabel="Servers" columns={[{ sign: cpu, label: 'Load' }]} rows={[{ id: 'web', name: 'Website', values: ['41 %'] }]} />
  * <NockerlWidgetTable ariaLabel="Domains" rows={[{ id: 'hut', name: 'hut.example', values: [{ text: '9 days', state: 'waits' }] }]} />
  */
-export const NockerlWidgetTable = forwardRef<HTMLDivElement, NockerlWidgetTableProps>(function NockerlWidgetTable({ columns = [], rows, more: besides = 0, onOpen, ariaLabel, className, ...rest }, ref) {
+export const NockerlWidgetTable = forwardRef<HTMLDivElement, NockerlWidgetTableProps>(function NockerlWidgetTable({ columns = [], rows, more: besides = 0, onOpen, ariaLabel, className, style, ...rest }, ref) {
   const { list, drawn, shown, isFew, isLarge } = useCardRoom<HTMLTableElement>(rows.length, { hasMore: besides > 0 });
   const values = Math.max(1, columns.length, ...rows.slice(0, drawn).map((row) => row.values.length));
   const every = Array.from({ length: values }, (_, i) => i);
   const more = rows.length - shown + besides;
   return (
-    <div {...rest} ref={ref} className={['nk-wt', isLarge && 'nk-wt--large', className].filter(Boolean).join(' ')}>
+    <div
+      {...rest}
+      ref={ref}
+      className={['nk-wt', isLarge && 'nk-wt--large', className].filter(Boolean).join(' ')}
+      style={{ ...(isLarge && { '--nk-rows': rows.length + (more > 0 ? 1 : 0) }), ...style } as CSSProperties}
+    >
       {/* The browser forgets what a table is when it is laid out as something else, so every part says it. */}
-      <table ref={list} role="table" className="nk-wt__table" aria-label={ariaLabel} data-few={isFew ? '' : undefined} style={{ '--nk-wt-values': values, ...(isLarge && { '--nk-wt-rows': rows.length + (more > 0 ? 1 : 0) }) } as React.CSSProperties}>
+      <table ref={list} role="table" className="nk-wt__table" aria-label={ariaLabel} data-few={isFew ? '' : undefined} style={{ '--nk-wt-values': values } as CSSProperties}>
         {columns.length > 0 && (
           <thead role="rowgroup">
             <tr role="row" className="nk-wt__row" data-head="" data-first="">

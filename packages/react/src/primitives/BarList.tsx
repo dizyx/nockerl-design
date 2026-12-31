@@ -83,8 +83,7 @@ ${sharesHeight('.nk-bl--fill > .nk-bl__rows', '.nk-bl__row')}
 .nk-bl--fill .nk-bl__row { align-content: center; }
 .nk-bl--fill .nk-bl__value { color: var(--color-on-card-muted); }
 .nk-bl--fill button.nk-bl__row::before { inset-block: 0; }
-.nk-bl--large { flex: 1 0 auto; height: auto; }
-${inLarge('.nk-bl--large > .nk-bl__rows', '.nk-bl__row')}
+${inLarge('.nk-bl--large', '.nk-bl__rows', '.nk-bl__row')}
 ${MORE_STYLES}
 @media (prefers-reduced-motion: reduce) { .nk-bl__bar, button.nk-bl__row::before { transition: none; } }
 `;
@@ -97,12 +96,17 @@ const written = (value: number): string => value.toLocaleString('en');
  * @example
  * <NockerlBarList ariaLabel="Open tasks" bars={[{ id: 'todo', label: 'To do', value: 113 }, { id: 'runs', label: 'In progress', value: 32, tone: 'runs' }]} over="2,967 done" />
  */
-export const NockerlBarList = forwardRef<HTMLDivElement, NockerlBarListProps>(function NockerlBarList({ bars, more = 0, over, max, valueFormat = written, height, onOpen, ariaLabel, className, ...rest }, ref) {
+export const NockerlBarList = forwardRef<HTMLDivElement, NockerlBarListProps>(function NockerlBarList({ bars, more = 0, over, max, valueFormat = written, height, onOpen, ariaLabel, className, style, ...rest }, ref) {
   const { list, drawn, shown, isFew, isLarge } = useCardRoom<HTMLUListElement>(bars.length, { isOn: height === 'fill', hasMore: more > 0 });
   const top = max ?? Math.max(...bars.map(({ value }) => value), 0);
   const Row = onOpen ? 'button' : 'div';
   return (
-    <div {...rest} ref={ref} className={['nk-bl', height === 'fill' && 'nk-bl--fill', isLarge && 'nk-bl--large', className].filter(Boolean).join(' ')}>
+    <div
+      {...rest}
+      ref={ref}
+      className={['nk-bl', height === 'fill' && 'nk-bl--fill', isLarge && 'nk-bl--large', className].filter(Boolean).join(' ')}
+      style={{ ...(isLarge && { '--nk-rows': bars.length + (more > 0 ? 0.8 : 0) }), ...style } as CSSProperties}
+    >
       <ul ref={list} className="nk-bl__rows" role="list" aria-label={ariaLabel} data-few={isFew ? '' : undefined}>
         {bars.slice(0, drawn).map(({ id, label, value, said, icon, tone }, i) => (
           <li key={id} data-row={label} data-away={i < shown ? undefined : ''}>
