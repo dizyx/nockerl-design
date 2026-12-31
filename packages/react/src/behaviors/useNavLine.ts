@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent, PointerEvent } from 'react';
 import { keepGone, type Kept } from '../kept.js';
-import { lift, spend } from '../layers.js';
+import { isEscape, lift, spendEscape } from '../layers.js';
 import type { NavFound } from '../navFind.js';
 import { DOTS, dotsFor, LOGO, PLUS, signsOf, type NavSign, type NockerlNavGroup, type NockerlNavStop } from '../navLine.js';
 import type { NavFrame } from '../navFrame.js';
@@ -250,10 +250,10 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
       return;
     }
     if (event.key === 'Escape') {
-      if (!isOut && !isAll) return;
+      if ((!isOut && !isAll) || !isEscape(event.nativeEvent)) return;
       if (isAll) comesBackTo.current = leadsToAll(room);
       pushBack();
-      return spend(event);
+      return spendEscape(event);
     }
     const around = line.current!.querySelector(hasList ? '.nk-nn--list' : '.nk-nl__signs')!;
     const stops = [...around.querySelectorAll<HTMLElement>('.nk-nl-stop:not(:disabled)')].filter((one) => !one.closest('[inert]'));

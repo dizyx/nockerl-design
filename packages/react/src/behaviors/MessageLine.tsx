@@ -12,9 +12,8 @@ import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { useAnnounce } from '../announce.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { endsAWord } from '../composing.js';
 import { keepGone } from '../kept.js';
-import { hasLayers, spend } from '../layers.js';
+import { hasLayers, isEscape, spendEscape } from '../layers.js';
 import { IS_SOLID } from '../onTriangles.js';
 import { hasRing } from '../opening.js';
 import { SIGNS } from '../primitives/SignChip.js';
@@ -48,6 +47,8 @@ export interface MessageLineProps {
   onStop?: (() => void) | undefined;
   /** Somebody has stopped it, and it has not answered yet. */
   stopping?: boolean | undefined;
+  /** Whether Escape closes what is open. Without it, that key belongs to the app. */
+  closesOnEscape?: boolean | undefined;
   /** Hears how much higher the box gets. */
   onOpenHeight?: ((height: number) => void) | undefined;
   /** The row where somebody writes. */
@@ -98,7 +99,7 @@ type Tag = Omit<LineTagProps, 'gone' | 'open' | 'controls'> & { opens?: Opener |
 const saysMore = (notice: NockerlNotice | undefined): boolean => !!notice?.fullText?.trim();
 
 /** All tags in their order. What went wrong counts more than what still runs, so a notice takes its place. */
-function tagsOf({ running, question, notice, onStop, stopping }: Omit<MessageLineProps, 'children' | 'onOpenHeight'>, toggle: (id: Opener) => void): Tag[] {
+function tagsOf({ running, question, notice, onStop, stopping }: Omit<MessageLineProps, 'children' | 'closesOnEscape' | 'onOpenHeight'>, toggle: (id: Opener) => void): Tag[] {
   const tags: Tag[] = [];
   if (question) tags.push({ id: 'question', opens: 'question', tone: 'question', sign: SIGNS.hand, words: question.line, said: `${question.line}: ${question.title}`, onClick: () => toggle('question') });
   if (notice) tags.push({ id: 'notice', tone: notice.isError ? 'error' : undefined, sign: notice.icon ?? (notice.isError ? SIGNS.alert : undefined), words: notice.line, said: notice.line, isNotice: true, onDismiss: notice.onDismiss, ...(saysMore(notice) && { opens: 'notice', onClick: () => toggle('notice') }) });
@@ -118,7 +119,7 @@ const hasCome = (before: NockerlQuestion | undefined, now: NockerlQuestion | und
   return is > was || (is === was && now.id !== before.id);
 };
 
-export function MessageLine({ children, onOpenHeight, ...props }: MessageLineProps) {
+export function MessageLine({ children, closesOnEscape = true, onOpenHeight, ...props }: MessageLineProps) {
   const { running, question, notice, onStop, stopping } = props;
   const isListed = !notice && !!running && running.jobs.length > 0;
   const opensNotice = saysMore(notice);
@@ -203,24 +204,25 @@ export function MessageLine({ children, onOpenHeight, ...props }: MessageLinePro
   });
 
   // Escape closes the box, and nobody else hears that key then: from inside, and when the focus is nowhere.
+  const hearsEscape = !!open && closesOnEscape;
   const onKeyDown = (event: ReactKeyboardEvent): void => {
-    if (!open || event.key !== 'Escape' || event.defaultPrevented || endsAWord(event.nativeEvent)) return;
-    spend(event);
+    if (!hearsEscape || !isEscape(event.nativeEvent)) return;
+    spendEscape(event);
     change(open, false);
   };
   const close = useRef(() => {});
   useEffect(() => void (close.current = () => open && change(open, false)));
   useEffect(() => {
-    if (!open) return;
+    if (!hearsEscape) return;
     const hear = (event: KeyboardEvent): void => {
       const isNowhere = event.target === document.body || event.target === document.documentElement;
-      if (event.key !== 'Escape' || event.defaultPrevented || !isNowhere || hasLayers()) return;
-      spend(event);
+      if (!isNowhere || !isEscape(event) || hasLayers()) return;
+      spendEscape(event);
       close.current();
     };
     window.addEventListener('keydown', hear, true);
     return () => window.removeEventListener('keydown', hear, true);
-  }, [open]);
+  }, [hearsEscape]);
 
   const id = useId();
   const show = (right: boolean) =>

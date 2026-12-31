@@ -30,7 +30,7 @@ export interface NockerlEmptyStateProps extends Omit<HTMLAttributes<HTMLDivEleme
 
 export const NOCKERL_EMPTY_STATE_STYLES = `
 /* It has a place of its own, so it lies above a background that comes before it. */
-.nk-es { position: relative; box-sizing: border-box; flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: var(--space-8) var(--space-6); font-family: var(--font-family-sans); text-align: center; overflow-wrap: break-word; }
+.nk-es { position: relative; box-sizing: border-box; flex: 1 1 auto; align-self: stretch; display: flex; align-items: center; justify-content: center; padding: var(--space-8) var(--space-6); font-family: var(--font-family-sans); text-align: center; overflow-wrap: break-word; }
 .nk-es__body { min-width: 0; max-width: 22rem; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
 .nk-es__body > * { max-width: 100%; }
 .nk-es__icon { display: flex; margin-bottom: var(--space-1); }
