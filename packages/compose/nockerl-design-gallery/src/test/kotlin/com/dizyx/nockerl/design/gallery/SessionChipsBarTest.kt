@@ -275,7 +275,7 @@ class SessionChipsBarTest {
     }
 
     @Test
-    fun `on a phone, what a session runs on is only there when its budget runs low`() {
+    fun `what a session runs on stands in the lower edge, and says when its budget runs low`() {
         fun left(part: Float?) =
             GreenhouseSessions.map {
                 it.copy(
@@ -285,12 +285,13 @@ class SessionChipsBarTest {
         sessions = left(0.16f)
         show {
             val tag = hasText("Large 2.1", substring = true) and hasClickAction()
-            assertEquals(0, onAllNodes(tag).fetchSemanticsNodes().size)
-            for ((part, words) in listOf(0.15f to "15% left", 0.001f to "1% left", 0f to "empty until 7 AM")) {
+            val low = listOf(0.15f to "15% left", 0.001f to "1% left", 0f to "empty until 7 AM")
+            for ((part, words) in listOf(0.16f to null) + low) {
                 runOnIdle { sessions = left(part) }
                 waitForIdle()
                 val said = onNode(tag).fetchSemanticsNode()
-                assertEquals("Large 2.1 · Personal 2 · $words", said.config[SemanticsProperties.Text].single().text)
+                val all = listOfNotNull("Large 2.1", "Personal 2", words).joinToString(" · ")
+                assertEquals(all, said.config[SemanticsProperties.Text].single().text)
                 assertEquals("in the middle", 221.5f, said.place.center.x, 1f)
             }
             onNode(tag).performTouchInput { click() }

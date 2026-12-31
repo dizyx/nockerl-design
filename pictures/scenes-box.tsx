@@ -29,9 +29,9 @@ const clock = (
 const JOBS: NockerlRunningJob[] = [
   { id: 'tests', line: 'Run all tests of the app', icon: terminal, time: '4m 12s', onStop: nothing },
   { id: 'storage', line: 'Find all uses of the storage', icon: bot, time: '1m 5s', onStop: nothing },
-  { id: 'timer', line: 'Goes on at 3:30 PM', icon: clock, time: 'in 10 min' },
+  { id: 'timer', line: 'Goes on at 15:30', icon: clock, time: 'in 10 min' },
 ];
-const RUNNING = { line: '2 running', time: '3:30 PM', jobs: JOBS };
+const RUNNING = { line: '2 running', time: '15:30', jobs: JOBS };
 const tile = (color: string): NockerlAttachment => ({ src: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52"><rect width="52" height="52" fill="${color}"/></svg>`)}`, alt: 'A picture' });
 const PICTURES = [tile('#818cf8'), tile('#34d399')];
 /** What a chat says about itself, for as long as nobody has written anything. Lucide: shield-off */
@@ -52,7 +52,7 @@ const messageBox: Scene = {
       <Box value="Then commit it." running={{ jobs: [] }} />
       <Box running={RUNNING} />
       <Box running={{ line: '2 running', jobs: JOBS }} />
-      <Box running={{ time: '3:30 PM', jobs: JOBS }} />
+      <Box running={{ time: '15:30', jobs: JOBS }} />
       <Box value={'A text with\na few lines,\nand a tag'} running={RUNNING} />
       <Box attachments={PICTURES} onRemoveAttachment={nothing} />
       <Box attachments={PICTURES} onRemoveAttachment={nothing} running={RUNNING} />
@@ -87,13 +87,13 @@ const messageBoxOpen: Scene = {
             jobs: [
               { ...JOBS[0]!, line: 'Run all tests of the app and of the website, and write down which of them are slow' },
               { ...JOBS[1]!, stopping: true, onOpen: nothing },
-              { ...JOBS[2]!, line: 'Look at the numbers', time: '3:30 PM', repeats: true },
+              { ...JOBS[2]!, line: 'Look at the numbers', time: '15:30', repeats: true },
             ],
           }}
         />
       </Below>
       <Below above={70}>
-        <Box attachments={PICTURES} onRemoveAttachment={nothing} running={{ time: '3:30 PM', expanded: true, jobs: [JOBS[2]!] }} />
+        <Box attachments={PICTURES} onRemoveAttachment={nothing} running={{ time: '15:30', expanded: true, jobs: [JOBS[2]!] }} />
       </Below>
       <Below above={290}>
         <Box running={{ line: '9 running', expanded: true, jobs: Array.from({ length: 9 }, (_, i) => ({ ...JOBS[i % 2]!, id: `${i}`, line: `Job number ${i + 1}` })) }} />

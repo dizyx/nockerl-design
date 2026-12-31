@@ -22,7 +22,7 @@ const clock = (
 const JOBS: NockerlRunningJob[] = [
   { id: 'tests', line: 'Run all tests of the app', icon: terminal, time: '4m 12s' },
   { id: 'storage', line: 'Find all uses of the storage', icon: robot, time: '1m 5s' },
-  { id: 'timer', line: 'Goes on at 3:30 PM', icon: clock, time: 'in 10 min' },
+  { id: 'timer', line: 'Goes on at 15:30', icon: clock, time: 'in 10 min' },
 ];
 
 const STYLES = `
@@ -84,7 +84,7 @@ export function StartStage(): ReactNode {
           <NockerlChatInput
             value={text} onValueChange={setText} onMic={nothing} onAttach={nothing} placeholder="Message Nockerl"
             running={{
-              line: running > 0 ? `${running} running` : undefined, time: '3:30 PM', expanded: isOpen, onExpandedChange: setOpen,
+              line: running > 0 ? `${running} running` : undefined, time: '15:30', expanded: isOpen, onExpandedChange: setOpen,
               jobs: jobs.map((job) => (job.id === 'timer' ? job : { ...job, onStop: stop(job.id) })),
             }}
             onSend={() => { if (text.trim()) setSaid(text.trim()); setText(''); }}

@@ -151,6 +151,21 @@ fun GalleryMessageWaits() {
             onWaitsChange = {},
             waitsReason = "subagents still work",
         ) { Text("Now was not possible") }
+        NockerlMessage(
+            from = USER,
+            waits = NockerlWaits.NEXT_STEP,
+            onWaitsChange = {},
+            meta = listOf("3:20 PM"),
+            onTakeBack = {},
+        ) { Text("One that can be taken back") }
+        NockerlMessage(
+            from = USER,
+            waits = NockerlWaits.NEXT_STEP,
+            onWaitsChange = {},
+            meta = listOf("3:20 PM"),
+            waitsUntil = "Sunday, 11 PM",
+            onTakeBack = {},
+        ) { Text("One that waits for a moment") }
         NockerlMessage(from = USER, waits = NockerlWaits.WHEN_DONE) { Text("Nothing to choose") }
         NockerlMessage(
             from = USER,

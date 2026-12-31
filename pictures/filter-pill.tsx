@@ -29,12 +29,14 @@ export interface Shown extends Pick<NockerlFilterPillProps, 'defaultExpanded' | 
   isWindow?: boolean;
   /** The page itself is the grid, so each widget stands right beside the filter. */
   isGrid?: boolean;
+  /** So much the app keeps free at the lower edge of the page, for whatever gets the focus or grows there. */
+  kept?: number;
 }
 
 let setNumber: (count: number) => void;
 const textOf = (value: NockerlFilterValue | undefined): string => (value ? JSON.stringify(value) : 'nothing');
 
-function App({ value: first = {}, projects = PROJECTS.length, hasKinds = true, hasGroups = true, tries = false, beside = 0, isShort = false, isWindow = false, isGrid = false, ...props }: Shown) {
+function App({ value: first = {}, projects = PROJECTS.length, hasKinds = true, hasGroups = true, tries = false, beside = 0, isShort = false, isWindow = false, isGrid = false, kept, ...props }: Shown) {
   const [value, setValue] = useState(first);
   const [tried, setTried] = useState<NockerlFilterValue>();
   const [number, setIts] = useState<number>();
@@ -75,7 +77,7 @@ function App({ value: first = {}, projects = PROJECTS.length, hasKinds = true, h
   );
   const room = { padding: '24px 20px 40px' };
   return (
-    <main className="its-page" style={{ ...(!isWindow && { position: 'absolute', inset: `0 0 0 ${beside}px`, overflow: 'auto', background: 'var(--color-canvas)' }), ...(isGrid && { ...GRID, ...room, gridAutoRows: 'max-content' }) }}>
+    <main className="its-page" style={{ ...(!isWindow && { position: 'absolute', inset: `0 0 0 ${beside}px`, overflow: 'auto', scrollPaddingBottom: kept, background: 'var(--color-canvas)' }), ...(isGrid && { ...GRID, ...room, gridAutoRows: 'max-content' }) }}>
       {isGrid ? inside : <div style={room}>{inside}</div>}
     </main>
   );

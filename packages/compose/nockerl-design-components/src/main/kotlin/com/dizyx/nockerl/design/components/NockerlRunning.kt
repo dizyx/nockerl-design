@@ -13,9 +13,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 data class NockerlRunning(
     /** Everything that runs, or that comes later. */
     val jobs: List<NockerlRunningJob>,
-    /** The words on the tag: "2 running". When only a timer is left, pass `null`. Then the tag has just the [time]. */
+    /**
+     * The words on the tag: "2 running". When only a timer is left, pass `null`. Then the tag has just the [time], behind
+     * an alarm clock.
+     */
     val line: String? = null,
-    /** When it goes on, ready to read: "3:30 PM". */
+    /** When it goes on, ready to read: "15:30". */
     val time: String? = null,
     /** Whether the box is open, when the app keeps track of it, for example to close it with "Back". */
     val expanded: Boolean? = null,

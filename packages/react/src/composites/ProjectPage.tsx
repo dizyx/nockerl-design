@@ -16,7 +16,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { NavFrameContext } from '../navFrame.js';
 import { focusIsLost } from '../opening.js';
-import { warningOf, type NockerlSession, type NockerlTool } from '../sessions.js';
+import type { NockerlSession, NockerlTool } from '../sessions.js';
 import { NockerlBottomSheet } from './BottomSheet.js';
 import { NockerlPane } from './Pane.js';
 import { NockerlSessionChipsBar } from './SessionChipsBar.js';
@@ -145,7 +145,7 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
   }, [isInPane, shown]);
 
   const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
-  const top = PILL_AT[isSmall ? 'across' : 'side'] + PILL + (runsOn && (!isSmall || warningOf(runsOn)) ? RUNS_ON : 0) + FREE;
+  const top = PILL_AT[isSmall ? 'across' : 'side'] + PILL + (runsOn ? RUNS_ON : 0) + FREE;
   const head = { pages: tools, onOpen: puts, back, onBack, actions };
   const sheetId = useId();
   return (

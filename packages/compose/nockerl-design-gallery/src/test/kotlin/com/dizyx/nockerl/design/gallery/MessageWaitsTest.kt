@@ -70,6 +70,8 @@ class MessageWaitsTest {
     private var waits by mutableStateOf<NockerlWaits?>(NEXT_STEP)
     private var reason by mutableStateOf<String?>(null)
     private var because by mutableStateOf<String?>(null)
+    private var until by mutableStateOf<String?>(null)
+    private var takeBack by mutableStateOf<(() -> Unit)?>(null)
     private val chosen = mutableListOf<NockerlWaits>()
 
     @Before
@@ -172,19 +174,19 @@ class MessageWaitsTest {
     @Test
     fun `what the app has to say stands behind it`() {
         turnScreenReaderOn()
-        val back = NockerlMessageAction("Take it back") {}
+        val edit = NockerlMessageAction("Edit") {}
         showInChat(content = {
             NockerlMessage(
                 USER,
                 waits = NEXT_STEP,
                 onWaitsChange = {},
                 meta = listOf("3:20 PM"),
-                actions = listOf(back),
+                actions = listOf(edit),
             ) {
                 Text("a")
             }
         }) {
-            val line = listOf("Reads it at the next step, 3:20 PM", NOW_DOES, DONE_DOES, "Take it back")
+            val line = listOf("Reads it at the next step, 3:20 PM", NOW_DOES, DONE_DOES, "Edit")
             assertEquals(line, readingOrder().drop(2))
         }
     }
@@ -321,6 +323,59 @@ class MessageWaitsTest {
         }
     }
 
+    @Test
+    fun `one that waits for a moment says until when, and the only other way is to try it now`() {
+        val moments = listOf("Sunday, 11 PM" to null, "Monday, 4 AM" to null, "Monday, 4 AM" to "it is empty")
+        turnScreenReaderOn()
+        showInChat(content = { Waiting() }) {
+            for ((moment, why) in moments) {
+                until = moment
+                because = why
+                waitForIdle()
+                val said = listOfNotNull("Waits until $moment", why).joinToString(": ")
+                assertEquals(LiveRegionMode.Polite, announced(said))
+                assertEquals(listOf("You", "Leave the login alone", said, TRY), readingOrder())
+            }
+            until = null
+            because = null
+            waitForIdle()
+            assertEquals("its end is no news", null, announced(NEXT))
+            assertEquals(2, buttons())
+            until = "11 PM"
+            waitForIdle()
+            choose(TRY)
+            assertEquals(listOf(NOW), chosen)
+            assertEquals(listOf("You", "Leave the login alone", "Stops the reply and reads it"), readingOrder())
+        }
+    }
+
+    @Test
+    fun `whoever has sent it can take it back, as long as nobody has read it`() {
+        var taken = 0
+        takeBack = { taken++ }
+        showInChat(content = { Waiting() }) {
+            button(BACK).assertExists()
+            assertEquals("behind the other two", 3, buttons())
+            choose(DONE_DOES)
+            button(BACK).performTouchInput { click() }
+            assertEquals("a quick second tap", 0, taken)
+            choose(BACK)
+            assertEquals(1, taken)
+            until = "11 PM"
+            waitForIdle()
+            assertEquals("and to try it now", 2, buttons())
+            for (way in listOf(NOW, null)) {
+                waits = way
+                waitForIdle()
+                assertEquals("$way", 0, buttons())
+            }
+        }
+        showInChat(content = { NockerlMessage(USER, waits = WHEN_DONE, onTakeBack = {}) { Text("a") } }) {
+            button(BACK).assertExists()
+            assertEquals("also alone", 1, buttons())
+        }
+    }
+
     private fun ComposeUiTest.announced(said: String): LiveRegionMode? =
         onNodeWithContentDescription(said).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
 
@@ -354,10 +409,14 @@ class MessageWaitsTest {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xhdpi")
     fun `with large letters and little room the line breaks, and nothing is cut off`() {
-        for ((letters, wide) in listOf(1f to 387, 1f to 240, 2f to 387, 2f to 280)) {
-            showInChat(density = 2f, fontScale = letters, content = {
-                Column(Modifier.width(wide.dp)) { Waiting() }
-            }) { assertEquals("$letters in $wide", emptyList<String>(), cutOff()) }
+        for (moment in listOf(null, "Sunday, 11 PM")) {
+            until = moment
+            for ((letters, wide) in listOf(1f to 387, 1f to 240, 2f to 387, 2f to 280)) {
+                showInChat(density = 2f, fontScale = letters, content = {
+                    Column(Modifier.width(wide.dp)) { Waiting() }
+                }) { assertEquals("$letters in $wide, $moment", emptyList<String>(), cutOff()) }
+            }
+            takeBack = {}
         }
     }
 
@@ -371,6 +430,8 @@ class MessageWaitsTest {
         statusText = reason,
         waits = waits,
         waitsReason = because,
+        waitsUntil = until,
+        onTakeBack = takeBack,
         onWaitsChange = {
             chosen += it
             waits = it
@@ -409,5 +470,7 @@ class MessageWaitsTest {
         const val NOW_DOES = "Now: stops the reply and reads it"
         const val NEXT_DOES = "Next step: reads it and goes on"
         const val DONE_DOES = "When done: finishes the reply first"
+        const val TRY = "Now: tries it right away"
+        const val BACK = "Take back: nobody reads it"
     }
 }
