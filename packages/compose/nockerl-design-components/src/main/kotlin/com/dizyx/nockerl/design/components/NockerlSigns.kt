@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
  *
  * Lucide: check, triangle-alert, circle-alert, circle-x, square, clock, x, hand, ban, brain, chevron-down.
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
- * Lucide: plus, search, rotate-cw.
+ * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox.
  */
 
 /** Done, or arrived. */

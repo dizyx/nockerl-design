@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.runtime.saveable.SaverScope
 import com.dizyx.nockerl.design.components.NockerlInboxState.ARCHIVED
 import com.dizyx.nockerl.design.components.NockerlInboxState.NEW
 import com.dizyx.nockerl.design.components.NockerlInboxState.READ
@@ -201,6 +202,24 @@ class InboxViewTest {
         for ((first, entry) in says) assertTrue(first, saidOf(entry, isOpen = false).startsWith("$first, "))
         val asked = one.copy(state = READ, flag = null, outcome = "Allowed", fresh = "1 new")
         assertEquals("The roof is dry, Allowed, Hut, 3 hours, 1 new", saidOf(asked, isOpen = false))
+    }
+
+    /** As when somebody opens his Fold: only what can be saved is left of it. */
+    private fun InboxView.madeAnew(): InboxView {
+        val saved = with(InboxView.Saved) { SaverScope { true }.save(this@madeAnew) }
+        return checkNotNull(InboxView.Saved.restore(checkNotNull(saved)))
+    }
+
+    @Test
+    fun `made anew, the same one is open, and a notification does not open its own a second time`() {
+        val all = "?w *a *b"
+        assertEquals("?w *a *[b]", begin(all).opens("b").madeAnew().comes(all).seen())
+        assertEquals("closed, it stays closed", "?w *a *b", begin(all).opens(null).madeAnew().comes(all).seen())
+        val led = begin(all, first = "a")
+        assertEquals("?w *[a] *b", led.madeAnew().comes(all).seen())
+        assertEquals("?w *a *b", led.opens(null).madeAnew().comes(all, first = "a").seen())
+        val waits = begin("?w *b", first = "a")
+        assertEquals("it still waits for that one", "?w *[a] *b", waits.madeAnew().comes(all, first = "a").seen())
     }
 
     @Test

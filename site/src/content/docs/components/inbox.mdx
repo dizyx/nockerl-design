@@ -1,6 +1,6 @@
 ---
 title: Inbox
-description: What waits for an answer, what is new, and what came before. Each message opens in its place, one at a time. Not on Android yet.
+description: What waits for an answer, what is new, and what came before. Each message opens in its place, one at a time.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -36,6 +36,8 @@ stays [in the chat](/components/system-line/).
 | `new`, `timer` | An alarm clock | Something was planned for this time |
 | `read` | A gray check | Somebody has opened it. One that has failed and a timer keep their sign, in gray |
 | `archived` | A gray box | It lies in the archive |
+
+In Kotlin the names are written in capitals, like `NockerlInboxState.WAITS`.
 
 ## Who does what
 
@@ -107,10 +109,64 @@ export function Inbox() {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlInbox
+import com.dizyx.nockerl.design.components.NockerlInboxAction
+import com.dizyx.nockerl.design.components.NockerlInboxEntry
+import com.dizyx.nockerl.design.components.NockerlInboxFlag
+import com.dizyx.nockerl.design.components.NockerlInboxShow
+import com.dizyx.nockerl.design.components.NockerlInboxState
+
+val entries = listOf(
+    NockerlInboxEntry(
+        id = "stove",
+        name = "May the old stove go?",
+        state = NockerlInboxState.WAITS,
+        from = "Keeper",
+        ago = "5 minutes",
+        at = "Today, 2:55 PM",
+        action = NockerlInboxAction("Open it") { openChat("stove") },
+        words = { Text("The new one needs half as much wood.") },
+    ),
+    NockerlInboxEntry(
+        id = "wood",
+        name = "The wood runs out tonight",
+        state = NockerlInboxState.NEW,
+        from = "Mountain hut",
+        ago = "3 hours",
+        at = "Today, 11:48 AM",
+        flag = NockerlInboxFlag.IMPORTANT,
+        words = { Text("The next load comes tomorrow at ten.") },
+    ),
+)
+
+var show by remember { mutableStateOf(NockerlInboxShow.OPEN) }
+var search by remember { mutableStateOf<String?>(null) }
+
+NockerlInbox(
+    entries = entries,
+    // Also the ones that are not loaded yet.
+    count = 2,
+    show = show,
+    onShow = { show = it },
+    onOpen = viewModel::markAsRead,
+    onRead = viewModel::markAsRead,
+    onArchive = viewModel::archive,
+    search = search,
+    onSearch = { search = it },
+)
+```
+
+</Fragment>
 </DocTabs>
 
-The card is as high as what is in it, and never higher than the room that it gets. Then the rows scroll, and the head stays. So whatever
-stands around it needs a height, or a largest one, and `display: flex` with a column.
+The card is as high as what is in it, and never higher than the room that it gets. Then the rows scroll, and the head stays.
+
+- **On the web,** whatever stands around it needs a height, or a largest one, and `display: flex` with a column.
+- **On Android,** it stands on a page of its own, or in a `Column` with `Modifier.weight(1f, fill = false)`. In something that scrolls, all of
+  its rows would exist at once.
 
 ## A row for many
 
@@ -164,11 +220,61 @@ export const Reports = () => (
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlInbox
+import com.dizyx.nockerl.design.components.NockerlInboxAction
+import com.dizyx.nockerl.design.components.NockerlInboxEntry
+import com.dizyx.nockerl.design.components.NockerlInboxKind
+import com.dizyx.nockerl.design.components.NockerlInboxOne
+import com.dizyx.nockerl.design.components.NockerlInboxState
+
+val hour = 3_600_000L
+val now = System.currentTimeMillis()
+val reports = listOf(
+    NockerlInboxOne(
+        id = "lake",
+        name = "The lake",
+        ago = "20 minutes",
+        time = now - hour / 3,
+        isNew = true,
+        action = NockerlInboxAction("Open the report") { openReport("lake") },
+        words = { Text("No number came from there.") },
+    ),
+    NockerlInboxOne(
+        id = "forest",
+        name = "The forest",
+        ago = "5 hours",
+        time = now - 5 * hour,
+        // Nothing more to say, so nobody can open it.
+        hasWords = false,
+    ),
+)
+
+NockerlInbox(
+    entries = listOf(
+        NockerlInboxEntry(
+            id = "reports",
+            name = "The snow report has failed 2 times",
+            state = NockerlInboxState.NEW,
+            from = "Cable car",
+            ago = "20 minutes",
+            at = "Today, 2:40 PM",
+            kind = NockerlInboxKind.FAILED,
+            fresh = "1 new",
+            each = reports,
+        ),
+    ),
+)
+```
+
+</Fragment>
 </DocTabs>
 
 - **From five messages on, a line above them shows when they came.** It goes from the first one to now, and where some have come, there is a
-  peak: the more at once, the higher. Cyan is where a new one is in it. For that, each of them needs `when`. When all of them came at the same
-  moment, there is no line.
+  peak: the more at once, the higher. Cyan is where a new one is in it. For that, each of them needs `when`, which is `time` on Android. When all
+  of them came at the same moment, there is no line.
 - **What was new stays white until somebody folds up the row,** also when the app has marked all of it as read in between.
 - **`onOpenEach` says which one somebody has opened,** so an app can load its words then. Until they are there, three gray lines are.
 
@@ -186,6 +292,100 @@ export const Reports = () => (
 <PropsTable nameLabel="Field" component="NockerlInboxAction" of="NockerlInboxAction" />
 
 <PropsTable nameLabel="Field" component="NockerlInboxFilter" of="NockerlInboxFilter" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlInbox"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'entries', type: 'List<NockerlInboxEntry>', required: true, description: 'The messages, in the order in which they should stand: what waits, what is new, what has been read.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'count', type: 'Int', default: 'entries.count { !it.isQuiet }', description: 'How many wait or are new, also the ones that <code>entries</code> does not have. Without it, the inbox counts the ones that it has.' },
+    { name: 'show', type: 'NockerlInboxShow', default: 'NockerlInboxShow.OPEN', description: 'Which ones they are.' },
+    { name: 'onShow', type: '((NockerlInboxShow) -> Unit)?', default: 'null', description: 'Called when somebody chooses something else behind the three dots.' },
+    { name: 'onOpen', type: '((id: String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of the message that somebody has opened, so that the app marks it as read. Not for the one that is open by itself.' },
+    { name: 'onOpenEach', type: '((id: String, one: String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a row for several messages, and with the one of the message in it that somebody has opened, so that the app loads its words.' },
+    { name: 'onRead', type: '((id: String) -> Unit)?', default: 'null', description: 'Called with "Mark as read", which a new message has.' },
+    { name: 'onArchive', type: '((id: String) -> Unit)?', default: 'null', description: 'Called with "Archive". The row folds up as soon as <code>entries</code> has the message no more.' },
+    { name: 'onReadAll', type: '(() -> Unit)?', default: 'null', description: 'Called with "Mark all as read", behind the three dots.' },
+    { name: 'onArchiveRead', type: '(() -> Unit)?', default: 'null', description: 'Called with "Archive all that is read", behind the three dots.' },
+    { name: 'search', type: 'String?', default: 'null', description: 'What somebody searches for. An empty text is the empty field, and without it nobody searches.' },
+    { name: 'onSearch', type: '((String?) -> Unit)?', default: 'null', description: 'Called with each letter, and with <code>null</code> when the search is over. With it, there is a magnifier.' },
+    { name: 'filters', type: 'List<NockerlInboxFilter>', default: 'emptyList()', description: 'What somebody can search by, below the field.' },
+    { name: 'onFilter', type: '((filter: String, choice: String?) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a filter and the one of a choice, or without a choice when somebody takes it away.' },
+    { name: 'more', type: 'Boolean', default: 'false', description: 'There are more than these.' },
+    { name: 'onMore', type: '(() -> Unit)?', default: 'null', description: 'Called before somebody reaches the last one of them.' },
+    { name: 'isLoading', type: 'Boolean', default: 'false', description: 'The app is still asking. The rows that are there stay, and without any there are gray ones after a moment.' },
+    { name: 'hasFailed', type: 'Boolean', default: 'false', description: 'The app has no answer. That stands above the rows.' },
+    { name: 'onRetry', type: '(() -> Unit)?', default: 'null', description: 'Called with "Try again".' },
+    { name: 'firstOpen', type: 'String?', default: 'null', description: 'The <code>id</code> of the message that is open at the beginning, like the one that a notification has led to. Without it, the first one that waits is.' },
+    { name: 'onClose', type: '(() -> Unit)?', default: 'null', description: 'Called with the x in the head. Without it, there is none.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlInboxEntry"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'The inbox says with it which one somebody has opened, read or archived.' },
+    { name: 'name', type: 'String', required: true, description: 'What it is about, in a few words.' },
+    { name: 'state', type: 'NockerlInboxState', required: true, description: 'Whether it waits for an answer, is new, has been read, or lies in the archive. The sign before the name shows it.' },
+    { name: 'from', type: 'String', required: true, description: 'Who it is from.' },
+    { name: 'ago', type: 'String', required: true, description: 'How long ago it came, as the app writes it: "14 hours".' },
+    { name: 'at', type: 'String', required: true, description: 'When exactly, for the one that is open: "Today, 12:20 AM".' },
+    { name: 'kind', type: 'NockerlInboxKind?', default: 'null', description: 'Changes its sign, for something that has failed and for a timer.' },
+    { name: 'flag', type: 'NockerlInboxFlag?', default: 'null', description: 'For one that matters more than others.' },
+    { name: 'fresh', type: 'String?', default: 'null', description: 'How many are new in a row for several, when somebody has read the others already: "1 new".' },
+    { name: 'outcome', type: 'String?', default: 'null', description: 'What has become of a question: "Allowed".' },
+    { name: 'found', type: 'String?', default: 'null', description: 'For a search whose words are not in the <code>name</code>: the piece of the text around them.' },
+    { name: 'each', type: 'List<NockerlInboxOne>?', default: 'null', description: 'For a row that stands for several messages: each of them, the newest first. They stand in place of its own <code>words</code> and <code>action</code>.' },
+    { name: 'action', type: 'NockerlInboxAction?', default: 'null', description: 'What one can do about it.' },
+    { name: 'words', type: '(@Composable () -> Unit)?', default: 'null', description: 'What is in it. While the app still loads it, it stays away, and three gray lines stand there.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlInboxOne"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: '<code>onOpenEach</code> is called with it.' },
+    { name: 'name', type: 'String', required: true, description: 'What this one is about, like the branch or the file. The row has said the rest.' },
+    { name: 'ago', type: 'String', required: true, description: 'How long ago it came, as the app writes it: "2 hours".' },
+    { name: 'time', type: 'Long?', default: 'null', description: 'The moment in milliseconds, for the line above the list. Only when all of them have one, there is a line.' },
+    { name: 'isNew', type: 'Boolean', default: 'false', description: 'Nobody has seen it yet. It has white words and a cyan dot until somebody folds up the row.' },
+    { name: 'hasWords', type: 'Boolean', default: 'true', description: '<code>false</code> when there is nothing more to say about it. Then nobody can open it.' },
+    { name: 'action', type: 'NockerlInboxAction?', default: 'null', description: 'What one can do about it.' },
+    { name: 'words', type: '(@Composable () -> Unit)?', default: 'null', description: 'What is in it. While the app still loads it, it stays away, and three gray lines stand there.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlInboxAction"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'label', type: 'String', required: true, description: 'What the button says.' },
+    { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when somebody presses it.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlInboxFilter"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: '<code>onFilter</code> is called with it.' },
+    { name: 'name', type: 'String', required: true, description: 'What it says as long as nothing is chosen: "Project".' },
+    { name: 'choices', type: 'List<NockerlInboxChoice>', required: true, description: 'What one can choose. Each one has an <code>id</code> and a <code>name</code>.' },
+    { name: 'chosen', type: 'String?', default: 'null', description: 'The <code>id</code> of the one that is chosen.' },
+  ]}
+/>
+
+What else it does:
+
+- **The way back closes the search first,** and only the next one leaves the page. On a keyboard, Escape does the same.
+- **When the screen is made anew,** as when somebody opens a foldable phone, the same message is open at the same place.
+- **Without animations in the settings of the phone,** everything is there at once.
 
 </Fragment>
 </DocTabs>
