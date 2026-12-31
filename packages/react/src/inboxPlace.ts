@@ -18,7 +18,9 @@ export function useInboxPlace(scroller: RefObject<HTMLElement | null>, { list, s
   const rows = (): HTMLElement[] => [...scroller.current!.querySelectorAll<HTMLElement>('.nk-ibr:not([inert])')];
   const rowOf = (id: string | undefined): HTMLElement | undefined => rows()[shown.findIndex((entry) => entry.id === id)];
   const topOf = (row: HTMLElement): number => row.getBoundingClientRect().top - scroller.current!.getBoundingClientRect().top;
-  const scroll = (by: number): void => scroller.current!.scrollBy({ top: by, behavior: 'instant' });
+  const scroll = (by: number): void => {
+    scroller.current!.scrollBy({ top: by, behavior: 'instant' });
+  };
   /**
    * Brings a row to a place. A browser only guesses how high the ones are that it has not drawn yet. So it draws all of them until nothing moves any more,
    * and remembers that.
