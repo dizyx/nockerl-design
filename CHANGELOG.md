@@ -2,6 +2,13 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.15.0
+
+### Android
+
+- **What is in the pill of a `NockerlRecordingHud` stands in its middle.** Behind "Cancel" was more room than in front of the logo. Both are the same now.
+- **TalkBack says "button" for everything that is one:** a `NockerlButton`, a `NockerlIconButton`, a `NockerlChip`, a `NockerlSettingsRow`, a `NockerlJobRow`, a `NockerlFab` and its menu, the head of a `NockerlAccordion`, and the cross of a picture in a `NockerlAttachmentPopover`. Until now, it only said what a double tap does. A `NockerlSelect` is a drop-down list for it, and the ground behind an open drawer is a button called "Close".
+
 ## 2.14.0
 
 Released 2026-12-31. The message box on Android is whole again with several lines of text. A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. And what is wrong has the same red x in every form, and what is fine the same gray check. Nothing has to change in an app, except where it has styled a `NockerlListItem` with a class of its own: the last point below "React" says what that class belongs to now.
@@ -27,11 +34,6 @@ Released 2026-12-31. The message box on Android is whole again with several line
 - **All four corners of a closed `NockerlChatInput` are equally round,** also with a long tag on its line. With four lines of text or more, the upper right one was less round than the others.
 - **A `NockerlMenu` at something above the keyboard opens above it,** and goes down with it when the keyboard goes. In an app that makes room for the keyboard by itself (`adjustNothing`), it opened into the place where the keyboard was, and lay on its own button after that. A menu that would come to lie on its button, because that moves to the edge of the screen, changes over to the other side.
 - **A `NockerlNavLine` with a second page beside the open one no longer crashes.** The app ended as soon as the peak of the open page came close to the peak of the other one: on its way to a page further on, and when a finger pulled it past that. Both share a foot there now, as on the web.
-
-### Android
-
-- **What is in the pill of a `NockerlRecordingHud` stands in its middle.** Behind "Cancel" was more room than in front of the logo. Both are the same now.
-- **TalkBack says "button" for everything that is one:** a `NockerlButton`, a `NockerlIconButton`, a `NockerlChip`, a `NockerlSettingsRow`, a `NockerlJobRow`, a `NockerlFab` and its menu, the head of a `NockerlAccordion`, and the cross of a picture in a `NockerlAttachmentPopover`. Until now, it only said what a double tap does. A `NockerlSelect` is a drop-down list for it, and the ground behind an open drawer is a button called "Close".
 
 ## 2.13.0
 
