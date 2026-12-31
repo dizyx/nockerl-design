@@ -2,9 +2,24 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.14.0
+
+A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check.
+
+### React
+
+- **A project of a `NockerlNavLine` can be moved while all names stand at the side,** with `onMove`. Whoever stays on its row for a moment has the whole row in his hand, on a card with its name and what goes on there. It goes up and down, and the others make room for it. Until now, only the keyboard did that.
+- **One sign for one thing, in the last places, too.** What is fine has a gray check, also a `NockerlListItem` with `success`, which was green. What has failed has the red x: in front of the words below a `NockerlSelect`, a `NockerlCheckbox` and a `NockerlRadioGroup`, and on a notice of the message box. The empty box of a checkbox that somebody has to check stays empty, and only its edge is red. A check, a triangle and an x are drawn wherever they were a letter, in a field and in a `NockerlChip`, so every system shows the same.
+
+### Android
+
+- **What a subagent was asked and what it found can be copied,** as on the web, with `onCopy` on a `NockerlSubagentCard`. It hears which text it is, as a `NockerlSubagentText`. The sign stands at the end of the rows "Prompt", "Result" and "Error", so no line of a text gets shorter. In a group it comes with the tap that opens a long text. A `NockerlSubagentStep` can have it, too, and shows it while it is open.
+- **A tool of a subagent shows a change with its colors.** A `NockerlSubagentTool` has an `inputContent` and a `resultContent` now, for a slim `NockerlDiff`, or a slim `NockerlCodeBlock` with its language. A text looks as before.
+- **What a subagent says has a sign of its own:** a gray speech bubble, with `NockerlSubagentStepKind.SAID`. Its words have the color of a reply, and TalkBack says "Says:" before them.
+
 ## 2.13.0
 
-The line with all projects can be pulled in a browser, too, with a finger or with a mouse. What stands right on the triangles is as solid as a card. And more languages have colors in a code block, on the web and on Android.
+Released 2026-12-31. The tasks of all projects have a card of their own on the web, and there are two small graphs for a few numbers. The line with all projects can be pulled in a browser, too, with a finger or with a mouse. What a subagent was asked and what it found can be copied. What stands right on the triangles is as solid as a card, and more languages have colors in a code block. Nothing has to change in an app that updates, only an Android app that makes its own `NockerlColors` gives it three more colors.
 
 ### Every platform
 

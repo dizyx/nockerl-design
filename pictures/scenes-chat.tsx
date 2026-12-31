@@ -16,7 +16,7 @@ import EXAMPLES from '../packages/compose/nockerl-design-components/src/test/res
 
 const nothing = (): void => {};
 const RETRY = { label: 'Retry', icon: <NockerlIcon path="M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" />, onClick: () => {} };
-const DISCARD = { label: 'Discard', icon: <NockerlIcon name="x" />, onClick: () => {} };
+const DISCARD = { label: 'Discard', icon: <NockerlIcon path="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" />, onClick: () => {} };
 const LONG =
   'The reconnect loop has no limit, so it hammers the gateway when the network is down. I cap the wait at 30 seconds and add a little randomness, so that not every client comes back at the same moment.';
 

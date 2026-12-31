@@ -54,9 +54,9 @@ test('its name is its words, or the ones that only a screen reader hears', async
   expect((await show({ ariaLabel: 'Choose this row' })).box.getAttribute('aria-label')).toBe('Choose this row');
 });
 
-test('one that is missing says so', async () => {
+test('one that is missing says so, and one without words is described by nothing', async () => {
   const { box } = await show({ label: 'I have read it', invalid: true });
-  expect([box.getAttribute('aria-invalid'), document.getElementById(box.getAttribute('aria-describedby')!)!.textContent]).toEqual(['true', '! Required to continue']);
+  expect([box.getAttribute('aria-invalid'), document.getElementById(box.getAttribute('aria-describedby')!)!.textContent]).toEqual(['true', 'Required to continue']);
 });
 
 test('in a form: a name, a ref and "required" arrive at the box', async () => {

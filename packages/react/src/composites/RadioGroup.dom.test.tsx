@@ -65,5 +65,5 @@ test('a screen reader hears what it is about, what is chosen and what is missing
   const { group, radios } = await show({ value: 'local' });
   expect([named(group, 'aria-labelledby'), radios.map((radio) => radio.getAttribute('aria-checked')), group.hasAttribute('aria-invalid')]).toEqual(['Engine', ['false', 'false', 'true'], false]);
   const missing = await show({ value: '', invalid: true });
-  expect([missing.group.getAttribute('aria-invalid'), named(missing.group, 'aria-describedby')]).toEqual(['true', '!Select an option to continue']);
+  expect([missing.group.getAttribute('aria-invalid'), named(missing.group, 'aria-describedby')]).toEqual(['true', 'Select an option to continue']);
 });
