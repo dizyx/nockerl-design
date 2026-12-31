@@ -57,7 +57,7 @@ export const NOCKERL_PAGE_HEAD_STYLES = `
 /* A finger has 48 there, and nothing between two words is lost. */
 .nk-pgh button.nk-pnh__word::before { content: ""; position: absolute; inset: calc(-1 * var(--space-4)) calc(-.5 * var(--nk-pgh-between)) calc(-1 * var(--space-1)); }
 .nk-pgh .nk-pnh__back { margin-block-start: var(--nk-pgh-top); }
-.nk-pgh .nk-pnh__end { margin-block-start: var(--nk-pgh-top); padding-inline-end: var(--nk-pgh-end); }
+.nk-pgh .nk-pnh__end { box-sizing: border-box; margin-block-start: var(--nk-pgh-top); padding-inline-end: var(--nk-pgh-end); }
 .nk-pgh .nk-pnh__end:empty { padding: 0; }
 `;
 
