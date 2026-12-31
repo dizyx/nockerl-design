@@ -70,6 +70,8 @@ data class NockerlTaskProject(
  *   it, the rest of its tasks opens right there.
  * @param firstOpen the `id` of the project that is open at the beginning. Without it, that is the first one in which something
  *   waits for whoever reads it, and otherwise none.
+ * @param onOpenChange called with the `id` of the project that is open, or with `null` when none is: at the beginning, and
+ *   whenever that changes.
  */
 @Composable
 fun NockerlTaskProjects(
@@ -80,6 +82,7 @@ fun NockerlTaskProjects(
     onHold: ((task: String, project: String) -> Unit)? = null,
     onAll: ((project: String) -> Unit)? = null,
     firstOpen: String? = null,
+    onOpenChange: ((project: String?) -> Unit)? = null,
 ) {
     val onLine = LocalNavFrame.current?.letters.orEmpty()
     val shown = remember(projects, onLine) { openOf(projects, onLine) }
@@ -91,6 +94,10 @@ fun NockerlTaskProjects(
         hasBegun = true
     }
     if (!hasBegun) return
+    // The last task of the open one can be done, and then it is not there any more.
+    val seen = open?.takeIf { id -> shown.any { it.id == id } }
+    val hears by rememberUpdatedState(onOpenChange)
+    LaunchedEffect(seen) { hears?.invoke(seen) }
     val rows = rememberComesAndGoes(shown, most = 10) { it.id }
     // Also the ones that are too far away to exist in the list.
     for (row in rows.seen) if (row.isMoving || !row.isWanted) key(row.id) { rows.Moves(row) }

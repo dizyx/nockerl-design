@@ -34,6 +34,9 @@ internal class ProjectsApp(
     var firstOpen by mutableStateOf<String?>(null)
     val asked = mutableListOf<String>()
 
+    /** The project that is open, each time that it is another one. */
+    val heard = mutableListOf<String?>()
+
     /** The app has these from now on. */
     fun has(vararg short: String) {
         projects = short.map(::project)
@@ -50,6 +53,7 @@ internal class ProjectsApp(
             onHold = { task, project -> asked += "hold $task in $project" },
             onAll = all.takeIf { canAll },
             firstOpen = firstOpen,
+            onOpenChange = { heard += it },
         )
     }
 

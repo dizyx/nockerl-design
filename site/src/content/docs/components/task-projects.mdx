@@ -33,6 +33,8 @@ the same signs.
 - **The sign.** `letters`, `icon` and `picture` are the same as on that line. On a page of the line, the letters come from there by themselves.
 - **Where "22 more" leads.** Seven tasks stand below a project. With `onAll`, the words below them lead to all of its tasks. Without it, the rest opens
   right there.
+- **Which project is open** when somebody comes back to the page. `onOpenChange` says it, and `firstOpen` takes it. A new task can go into that project,
+  too.
 - **What stands above the card:** the title of the page and its buttons.
 
 As long as the app has no projects yet, or no open task at all, nothing is there. An [empty state](/components/empty-state/) can stand in its place.
@@ -163,6 +165,7 @@ NockerlTaskProjects(
     { name: 'onHold', type: '((task: String, project: String) -> Unit)?', default: 'null', description: 'Called with the same on a long press on a task, on the right button of a mouse, and on the menu key.' },
     { name: 'onAll', type: '((project: String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a project on "22 more" below its first seven tasks. The app shows all of them then. Without it, the rest of its tasks opens right there.' },
     { name: 'firstOpen', type: 'String?', default: 'null', description: 'The <code>id</code> of the project that is open at the beginning. Without it, that is the first one in which something waits for whoever reads it, and otherwise none.' },
+    { name: 'onOpenChange', type: '((project: String?) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of the project that is open, or with <code>null</code> when none is: at the beginning, and whenever that changes.' },
   ]}
 />
 
