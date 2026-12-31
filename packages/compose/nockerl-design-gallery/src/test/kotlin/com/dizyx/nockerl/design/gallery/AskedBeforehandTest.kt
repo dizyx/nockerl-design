@@ -43,6 +43,8 @@ import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
 import com.dizyx.nockerl.design.components.NockerlDiff
+import com.dizyx.nockerl.design.components.NockerlFilterPill
+import com.dizyx.nockerl.design.components.NockerlFilterValue
 import com.dizyx.nockerl.design.components.NockerlInbox
 import com.dizyx.nockerl.design.components.NockerlJumpToLatest
 import com.dizyx.nockerl.design.components.NockerlKeyValue
@@ -304,6 +306,9 @@ class AskedBeforehandTest {
                         orientation = NockerlRadioOrientation.HORIZONTAL,
                     )
                 },
+            "a select that loads" to { SampleModelSelect(emptyList(), SampleModels[0], isLoading = true) },
+            "a select that could not load" to
+                { SampleModelSelect(emptyList(), null, errorText = REASON, onRetry = {}) },
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
             "an error of a recording" to
                 { NockerlRecordingHud(phase = ERROR, errorMessage = SCRIPT, animate = false, showCancel = true) },
@@ -340,6 +345,8 @@ class AskedBeforehandTest {
                     below = { Text(REASON) },
                 ) { _, _ -> LazyColumn {} }
             },
+            "the filter of a page" to { FilteredPage(expanded = false) },
+            "the open filter of a page" to { FilteredPage(expanded = true) },
         )
 
     @Test
@@ -398,6 +405,19 @@ class AskedBeforehandTest {
             NockerlSubagentCard("Write the tests", steps = { Text("a") }, stepsActions = actions)
         }
     }
+
+    @Composable
+    private fun FilteredPage(expanded: Boolean) =
+        NockerlFilterPill(
+            count = 24,
+            says = "widgets",
+            value = NockerlFilterValue(kind = "code"),
+            onChange = {},
+            kinds = FilterKinds,
+            groups = FilterGroups,
+            projects = FilterProjects,
+            expanded = expanded,
+        ) { free -> Text(LINES, Modifier.padding(bottom = free)) }
 
     @Composable
     private fun Settings() =

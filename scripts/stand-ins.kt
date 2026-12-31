@@ -182,6 +182,13 @@ class Word(val text: String, val isCode: Boolean)
 fun isInTheProject(path: String): Boolean = path.isNotEmpty()
 @Composable fun contentOf(path: String): com.dizyx.nockerl.design.components.NockerlFileContent? = null
 
+// == filter-pill
+val webIcon = Icons.Filled.Search
+val machinesIcon = Icons.Filled.Settings
+class Shown(val name: String)
+fun widgetsFor(value: com.dizyx.nockerl.design.components.NockerlFilterValue): List<Shown> = listOf()
+@Composable fun Widget(it: Shown) {}
+
 // == form-layout
 var name by mutableStateOf("")
 var email by mutableStateOf("")
@@ -310,6 +317,15 @@ enum class TaskView(val display: String) { LIST("List"), GRID("Grid") }
 // == select
 data class Provider(val name: String)
 val providers = listOf(Provider("a"))
+
+data class Model(val name: String, val about: String, val icon: ImageVector?, val isProject: Boolean)
+data class ProjectModels(val model: String)
+val project = ProjectModels("a")
+val models = listOf(Model("a", "b", null, true))
+var model: Model? = null
+val isLoading = false
+val error: String? = null
+fun load() {}
 
 // == sessions
 @Composable fun Chat(session: String) {}
