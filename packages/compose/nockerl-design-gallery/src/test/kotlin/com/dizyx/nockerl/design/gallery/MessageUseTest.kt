@@ -255,6 +255,18 @@ class MessageUseTest {
             assertEquals("on the bubble", listOf("bubble"), done)
         }
 
+    @Test
+    fun `at the end of a page that is full, a message has no height and crashes nothing`() =
+        showInChat(content = {
+            Column(Modifier.height(40.dp)) {
+                Spacer(Modifier.height(40.dp))
+                NockerlMessage(USER, status = NockerlMessageStatus.SENDING) { Text("Yes.") }
+                NockerlMessage(AGENT) { Text("No.") }
+            }
+        }) {
+            for (words in listOf("Yes.", "No.")) onNodeWithText(words).assertExists()
+        }
+
     /** The copy button has a name, and an action has a word. */
     private fun ComposeUiTest.button(name: String): SemanticsNodeInteraction =
         onNode((hasContentDescription(name) or hasText(name)) and hasClickAction())

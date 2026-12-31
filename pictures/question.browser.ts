@@ -387,6 +387,22 @@ test('Escape and a click on the tag put it away, and the tag brings it back', as
   expect(await called()).toEqual(['opens', 'closes', 'opens', 'closes', 'opens']);
 });
 
+test('an Escape that is still held down when the question comes was meant for something else, and does not put it away', async () => {
+  await show({ ...ONE, questions: [] });
+  for (const target of ['textarea', 'body']) {
+    await page.locator('textarea').click();
+    if (target === 'body') await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await page.keyboard.down('Escape');
+    await show(ONE);
+    for (let n = 0; n < 4; n++) await page.keyboard.down('Escape');
+    await page.keyboard.up('Escape');
+    expect(await count('.nk-ci-ask'), target).toBe(1);
+    await page.keyboard.press('Escape');
+    expect(await count('.nk-ci-ask'), target).toBe(0);
+    await show({ ...ONE, questions: [] });
+  }
+});
+
 test('with little room the question and "Stop" keep their words, and what runs gives way in three steps', async () => {
   const text = (): Promise<string[]> => page.locator('.nk-ci-tag').evaluateAll((all) => all.filter((tag) => tag.getClientRects().length > 0).map((tag) => `${(tag as HTMLElement).innerText.replace(/\s+/g, ' ').trim()}${getComputedStyle(tag.querySelector('.nk-ci-tag__words')!, '::after').content.replace('none', '')}`));
   await show({ ...TWO, reply: 'runs', questions: [{ id: 'build' }] });

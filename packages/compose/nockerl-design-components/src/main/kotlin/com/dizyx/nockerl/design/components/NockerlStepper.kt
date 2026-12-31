@@ -320,7 +320,7 @@ private fun StepLabel(
         fontWeight = NockerlLabelWeight,
         color =
             when (state) {
-                NockerlStepVisualState.ERROR -> colors.statusError
+                NockerlStepVisualState.ERROR -> colors.onCardError
                 NockerlStepVisualState.UPCOMING -> colors.onCardMuted
                 else -> colors.onCard
             },

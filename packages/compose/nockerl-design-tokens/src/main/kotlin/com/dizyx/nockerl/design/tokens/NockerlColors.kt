@@ -69,6 +69,8 @@ data class NockerlColors(
      * tone; a slow diagonal tone-wave modulates them so the field is gently alive.
      */
     val chatBg: Color,
+    /** The ground of a field that stands on the triangles. It is darker than they are, so the field is sunken there. */
+    val surfaceFacetField: Color,
     /** Hairline between canvas zones / outline on canvas-colored chips. */
     val canvasEdge: Color,
     /** Primary text on [canvas]. */
@@ -86,6 +88,8 @@ data class NockerlColors(
     val onCard: Color,
     /** Muted/secondary text on the card tiers. */
     val onCardMuted: Color,
+    /** Red words on a card. In the dark theme they are lighter than [statusError], which is for a sign, an edge or a ground. */
+    val onCardError: Color,
     /** Hairline border drawn on the card tiers. */
     val cardHairline: Color,
     // ── Chrome surface (canvas-cohesive shell) ───────────────────────────────
@@ -199,6 +203,8 @@ data class NockerlColors(
     val accentQuaternary: Color,
     /** Low-alpha [accentPrimary] tint for chip/rail backgrounds. */
     val accentPrimarySoft: Color,
+    /** Cyan words on [accentPrimarySoft]. */
+    val onAccentPrimarySoft: Color,
     /** Low-alpha [accentSecondary] tint. */
     val accentSecondarySoft: Color,
     /** Low-alpha [accentTertiary] tint. */

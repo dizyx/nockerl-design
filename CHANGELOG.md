@@ -20,10 +20,17 @@ The line with all projects can be pulled in a browser, too, with a finger or wit
 - **A message can say why it has to wait,** with `waitsReason` of a `NockerlMessage`: "Next step: subagents still work". A screen reader hears every new reason.
 - **More room for a finger at the message box.** "Cancel" of a `NockerlRecordingHud` is as high as its pill, and the cross of a picture in a `NockerlAttachmentPopover` takes 48 in place of 18. A finger on the lower edge of what stands above the box doesn't reach a tag on its line any more, such as "Stop".
 - **The peaks above the messages of a row in a `NockerlInbox` stay within their line.** With many messages at its beginning or right now, the first or the last one stuck out by 4, with a small hook below it.
+- **An Escape that is held down closes one thing.** One that is still held down when a question comes doesn't put it away any more, and the rest of the press that has closed something reaches nobody. That goes for the message box, the search of a `NockerlInbox`, the names of a `NockerlNavLine` and "Stop?" in a `NockerlSubagentCard`.
+- **An app can take Escape by itself,** with `closesOnEscape={false}` on a `NockerlChatInput`. It closes what is open on the line with `expanded` then, in its own order: first a photo above the page, for example, and then the question.
 - **The row under the mouse can be seen in the light theme:** in a `NockerlTable`, a `NockerlTree` and a list of `NockerlListItem`.
+- **A `NockerlMessage`, a `NockerlSystemLine` and a `NockerlEmptyState` right on a `NockerlFacetedBackground` have the whole width there,** as in a chat. A short message broke into two lines, one from the user stood at the left, and so did what belongs into the middle.
 
 ### Android
 
+- **What stands right on the triangles is solid,** as on the web: a button with an edge, a soft label and a field. For that, `NockerlFacetedBackground` has a `content` now, and everything in it knows where it stands. An app that lays the triangles behind its page in a `Box` gives them the page as their `content`. Without that, everything looks as before. In a `NockerlAppShell` and beside a `NockerlNavLine` it is so already. A card that an app has drawn by itself gives `LocalNockerlOnTriangles` the value `false`, so that a button in it looks as on every other card.
+- **Red words are easier to read in the dark theme,** with a contrast of 5.5 in place of 3.8: on a `DESTRUCTIVE` button, in the title of a red `NockerlToast` and `NockerlBanner`, below a field, and in "Delete". So are the cyan words of a `SECONDARY` button, in both themes. The signs beside them have the same color as before.
+- **`NockerlColors` has three more colors,** the ones above. That matters to an app that makes one of its own.
+- **A `NockerlMessage` at the end of a full page no longer crashes** when it has no height left there, as in a `Column` that does not scroll.
 - **More languages have colors in a `NockerlCodeBlock`,** as on the web: TOML, GraphQL, Markdown, Common Lisp, Clojure, a Dockerfile, and settings like `.properties`, `.ini` and `.service`. In Markdown, code between three backticks has the colors of its own language. And more files are known by their name, like `bun.lock` as JSON, and `gradlew` and `pre-commit` as Bash.
 
 ## 2.12.0

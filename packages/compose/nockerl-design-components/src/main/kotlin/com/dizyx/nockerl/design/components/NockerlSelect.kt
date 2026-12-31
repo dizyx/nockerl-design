@@ -38,7 +38,7 @@ import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
 
 /**
  * The **select**: pick ONE from a fixed list (select docs). The
- * trigger is the shared recessed field well ("fields sink"): `canvasAlt` inset on
+ * trigger is the shared recessed field well ("fields sink"): inset on
  * the 12dp control radius with a hairline border, a persistent [label] above
  * (never placeholder-as-label, law §14), and a trailing chevron that ROTATES on
  * open (transform, law §7). Options open in the platform [DropdownMenu]
@@ -88,9 +88,8 @@ fun <T> NockerlSelect(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = SELECT_MIN_HEIGHT)
                         .nockerlRecessedSurface(shape = NockerlControlShape)
-                        .background(
-                            if (enabled) colors.canvasAlt else colors.canvasAlt.copy(alpha = DISABLED_ALPHA),
-                        ).border(
+                        .background(fieldGround(faint = !enabled))
+                        .border(
                             // OPEN is a SELECTION state, not a floating edge: the trigger
                             // stays IN the page (it is not hovering on top of content), so the cyan
                             // takes the thin selection weight at the softened selection alpha. The

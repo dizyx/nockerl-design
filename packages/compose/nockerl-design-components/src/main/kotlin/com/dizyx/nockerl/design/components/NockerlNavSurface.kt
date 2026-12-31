@@ -19,6 +19,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.LocalNockerlOnTriangles
 
 /**
  * The **nav surface** is the ONE edge-anchored navigation panel: the
@@ -119,7 +120,11 @@ fun NockerlNavSurface(
                         )
                     },
         ) {
-            CompositionLocalProvider(LocalContentColor provides colors.onChrome) {
+            val lets = LocalNockerlOnTriangles.current && surface == NockerlNavSurfaceStyle.TRANSLUCENT
+            CompositionLocalProvider(
+                LocalContentColor provides colors.onChrome,
+                LocalNockerlOnTriangles provides lets,
+            ) {
                 content()
             }
         }
