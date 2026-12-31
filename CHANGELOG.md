@@ -24,6 +24,10 @@ The line with all projects can be pulled in a browser, too, with a finger or wit
 ### Android
 
 - **More languages have colors in a `NockerlCodeBlock`,** as on the web: TOML, GraphQL, Markdown, Common Lisp, Clojure, a Dockerfile, and settings like `.properties`, `.ini` and `.service`. In Markdown, code between three backticks has the colors of its own language. And more files are known by their name, like `bun.lock` as JSON, and `gradlew` and `pre-commit` as Bash.
+- **On a narrow `NockerlToolCard`, the words "Running" and "Failed" leave their room to the command,** as on the web. Below a width of 480 only the sign and the time are there, and a card without a `time` keeps its word. TalkBack says it in every width.
+- **How much has changed is easier to read in the dark theme:** "+1" and "-1" in the head of a `NockerlDiff` are lighter, as on the web.
+- **The name of the app never stands alone on a `NockerlNavLine`.** In a window that is not high, there was no room for the logo, and "Nockerl" was there without it.
+- **A message from somebody else in a row that is as high as what is in it** (`IntrinsicSize.Min`) no longer crashes when its `sender` can be opened, and one with a `NockerlProseText` has no empty room below it any more.
 
 ## 2.12.0
 

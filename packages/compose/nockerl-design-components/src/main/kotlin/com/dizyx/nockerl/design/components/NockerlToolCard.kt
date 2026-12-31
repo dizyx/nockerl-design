@@ -128,7 +128,8 @@ data class NockerlToolSecondLine(
  * @param family outdated: the tile of every tool is gray, so this changes nothing any more.
  * @param labels short facts beside the name: "in 10 min".
  * @param secondLine stands below the name.
- * @param status how the call is doing, as a sign, a word and a color.
+ * @param status how the call is doing, as a sign, a word and a color. On a card that is narrower than 480, "Running" and
+ *   "Failed" leave their room to the command when there is a [time], and a screen reader hears them in every width.
  * @param statusText another word than ours for the status.
  * @param time how long it took, ready to read: "2m 5s".
  * @param fullText what stands behind [line] in full, also with many lines: the whole command. It has a copy button.
