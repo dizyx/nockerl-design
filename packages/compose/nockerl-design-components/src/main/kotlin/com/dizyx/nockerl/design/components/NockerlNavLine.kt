@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -129,7 +130,8 @@ fun NockerlNavLine(
     LaunchedEffect(model) { model.live() }
     val grown = LocalDensity.current.fontScale.coerceIn(1f, MOST_GROWN)
     val stays = setOfNotNull(open, beside)
-    val pages = rememberNavLinePages(page)
+    val frame = remember(model) { NavFrame(model) }
+    val pages = rememberNavLinePages { CompositionLocalProvider(LocalNavFrame provides frame) { page(it) } }
     // "Back" is for the pages first, so this comes before them. Then the second one goes, as with a tap on its sign.
     val second = beside.takeIf { it != open }
     GoesBack(second != null) { onOpen(if (model.shown == second) open else second ?: open) }

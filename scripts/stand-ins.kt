@@ -244,6 +244,12 @@ val inboxIcon = Icons.Filled.Email
 val folderIcon = Icons.Filled.Menu
 @Composable fun Page(id: String) {}
 
+// == page-head
+data class Pump(val name: String, val litres: Int)
+val pumps = listOf<Pump>()
+fun open(name: String) {}
+@Composable fun Page(id: String) {}
+
 // == pagination
 val tasks = listOf<Task>()
 data class Task(val title: String)

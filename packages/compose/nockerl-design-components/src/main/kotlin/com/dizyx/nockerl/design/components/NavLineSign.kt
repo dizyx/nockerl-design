@@ -58,6 +58,7 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
  * @param isHeld somebody has it in his hand. It lies on a disc of its own then.
  * @param ring how much of the ring is there. Without one, nothing works there.
  * @param mark how much one sees of the mark. Beside a name it is gone, because there it stands at the end of the row.
+ * @param reach how far behind its middle a mark or a number may reach, when the screen ends there.
  * @param modifier what is behind it.
  */
 @Composable
@@ -71,6 +72,7 @@ internal fun NavSignPicture(
     isHeld: Boolean = false,
     ring: (() -> Float)? = null,
     mark: (() -> Float)? = null,
+    reach: Dp? = null,
     modifier: Modifier = Modifier,
 ) = Box(
     modifier =
@@ -83,7 +85,7 @@ internal fun NavSignPicture(
 ) {
     if (ring != null) Ring(ring, mark.takeIf { sign.stop.mark != null }, isMarkAtStart)
     Picture(sign, isOpen, isLit && !isHeld, onSolid, isHeld)
-    if (mark != null) Mark(sign.stop, isOpen, isMarkAtStart, mark)
+    if (mark != null) Mark(sign.stop, isOpen, isMarkAtStart, reach, mark)
     Spacer(Modifier.size(FOR_KEYS).ringForKeys(source, corner = FOR_KEYS / 2))
 }
 
@@ -255,17 +257,24 @@ private fun BoxScope.Mark(
     stop: NockerlNavStop,
     isOpen: Boolean,
     isAtStart: Boolean,
+    reach: Dp?,
     seen: () -> Float,
 ) {
     val colors = LocalNockerlColors.current
-    val there = Modifier.graphicsLayer { alpha = seen() }
-    val at = Modifier.align(Alignment.Center).offset(if (isAtStart) -MARK_AWAY else MARK_AWAY, -MARK_AWAY).then(there)
+
+    fun Modifier.beginsAt(away: Dp) =
+        then(if (reach == null) Modifier else Modifier.endsIn(reach - away)).graphicsLayer { alpha = seen() }
+    val at = Modifier.align(Alignment.Center).offset(if (isAtStart) -MARK_AWAY else MARK_AWAY, -MARK_AWAY)
     when {
-        stop.mark != null -> NavWhyThere(stop.mark, at.size(15.dp))
+        stop.mark != null -> NavWhyThere(stop.mark, at.beginsAt(MARK_AWAY - MARK / 2).size(MARK))
         stop.count > 0 && !isOpen ->
             Text(
                 text = nockerlBadgeCountText(stop.count),
-                modifier = Modifier.align(Alignment.CenterStart).offset(NAV_SIGN / 2 + 19.dp, (-15).dp).then(there),
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .offset(NAV_SIGN / 2 + NUMBER_AWAY, (-15).dp)
+                        .beginsAt(NUMBER_AWAY),
                 color = colors.accentPrimary,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = NockerlLabelWeight,
@@ -274,6 +283,13 @@ private fun BoxScope.Mark(
             )
     }
 }
+
+/** What has more than this [room] begins earlier by as much. */
+private fun Modifier.endsIn(room: Dp): Modifier =
+    layout { measurable, constraints ->
+        val what = measurable.measure(constraints)
+        layout(what.width, what.height) { what.placeRelative(minOf(0, room.roundToPx() - what.width), 0) }
+    }
 
 /** How large a sign is for a finger, and what the ring for the keyboard goes around. */
 internal val NAV_SIGN = NAV_PITCH.dp
@@ -291,9 +307,13 @@ private val SMALL_ROOM = 32.dp
 /** How high a capital is, at that size. */
 private val CAPITALS = 13.3.dp
 
-/** The middle of a mark is so far beside the one of its sign, and above it. And so much is free around it. */
+/** How large a mark is. Its middle is so far beside the one of its sign, and above it. And so much is free around it. */
+private val MARK = 15.dp
 private val MARK_AWAY = 17.dp
 private val AROUND_MARK = 9.5.dp
+
+/** A number begins so far behind the middle of its sign. */
+private val NUMBER_AWAY = 19.dp
 
 /** How much one sees of a picture when nothing goes on there. Letters are gray then. */
 private const val ASLEEP = 0.62f

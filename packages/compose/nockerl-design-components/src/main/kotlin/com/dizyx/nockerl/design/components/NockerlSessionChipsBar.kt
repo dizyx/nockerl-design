@@ -1,5 +1,7 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,19 +18,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -38,13 +42,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlBorder
 import com.dizyx.nockerl.design.tokens.NockerlBorderOpacity
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlFloatingBorderWidth
+import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
+import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
 import com.dizyx.nockerl.design.tokens.NockerlSurface
 import com.dizyx.nockerl.design.tokens.Space
@@ -70,7 +79,8 @@ import com.dizyx.nockerl.design.tokens.Space
  * @param onOpen somebody wants to go to another one.
  * @param modifier outer modifier.
  * @param title the name of the project. It stands in the upper edge of the pill.
- * @param onTitle a tap on that name, for a list with all projects.
+ * @param onTitle a tap on that name, for a list with all projects. In a [NockerlNavLine], a tap brings the names of the line
+ *   by itself, and nothing has to be said here. The name is gone while all of them stand beside the page.
  * @param onAdd the plus, for a new session. Without it, there is none.
  * @param onHold a long press on a session, for what one can do with it, or a tap on what the open one runs on.
  * @param tools what stands at the end of the pill, two or three at most. They stay where they are when the sessions scroll.
@@ -93,13 +103,11 @@ fun NockerlSessionChipsBar(
 ) {
     val colors = LocalNockerlColors.current
     // The window decides, and not the room that is left. So nothing changes when something opens beside the chat.
-    val window =
-        with(LocalDensity.current) {
-            LocalWindowInfo.current.containerSize.width
-                .toDp()
-        }
-    val isNarrow = window < NARROW
+    val isNarrow = isWindowNarrow()
     val runsOn = sessions.firstOrNull { it.id == open }?.runsOn?.takeIf { !isNarrow || it.isLow }
+    val frame = LocalNavFrame.current
+    val hasNames = frame?.hasNames == true
+    val name = rememberNameInEdge(title, isAway = hasNames)
     Layout(
         content = {
             NockerlSurface(
@@ -111,9 +119,8 @@ fun NockerlSessionChipsBar(
             ) {
                 Row(
                     modifier =
-                        Modifier.padding(
+                        Modifier.below(name.above).padding(
                             start = INSIDE - AROUND_CHIPS,
-                            top = (if (title == null) INSIDE else AT_LABEL) - AROUND_CHIPS,
                             end = if (tools.isEmpty()) INSIDE - AROUND_CHIPS else INSIDE,
                             bottom = (if (runsOn == null) INSIDE else AT_LABEL) - AROUND_CHIPS,
                         ),
@@ -135,7 +142,12 @@ fun NockerlSessionChipsBar(
                 }
             }
             if (title != null) {
-                TagInEdge(colors.accentPrimary, onTitle, Modifier.layoutId(BarEdge.UPPER)) {
+                val opens = onTitle ?: frame?.let { { it.toggleNames() } }
+                TagInEdge(
+                    colors.accentPrimary,
+                    opens.takeUnless { hasNames },
+                    Modifier.layoutId(BarEdge.UPPER).then(name.seen),
+                ) {
                     WordsInTag(AnnotatedString(title), colors.onChrome)
                 }
             }
@@ -145,6 +157,38 @@ fun NockerlSessionChipsBar(
         measurePolicy = if (isNarrow) NARROW_BAR else WIDE_BAR,
     )
 }
+
+/** How much room the name of the project takes in the pill, and how much one sees of it. */
+private class NameInEdge(
+    val above: () -> Dp,
+    val seen: Modifier,
+)
+
+/** The name fades while it stands somewhere else, and the pill gets a little lower. Its edge stays where it is. */
+@Composable
+private fun rememberNameInEdge(
+    title: String?,
+    isAway: Boolean,
+): NameInEdge {
+    val isThere = title != null && !isAway
+    val takes = tween<Float>(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard)
+    val part = animateFloatAsState(if (isThere) 1f else 0f, takes, label = "name")
+    return remember(part, isThere) {
+        val said = if (isThere) Modifier else Modifier.clearAndSetSemantics {}
+        NameInEdge(
+            above = { lerp(INSIDE, AT_LABEL, part.value) - AROUND_CHIPS },
+            seen = said.graphicsLayer { alpha = part.value },
+        )
+    }
+}
+
+/** A padding at the top that moves without anybody composing again. */
+private fun Modifier.below(room: () -> Dp): Modifier =
+    layout { measurable, constraints ->
+        val above = room().roundToPx()
+        val what = measurable.measure(constraints.offset(vertical = -above))
+        layout(what.width, above + what.height) { what.placeRelative(0, above) }
+    }
 
 private enum class BarEdge { UPPER, LOWER }
 
@@ -294,9 +338,6 @@ private fun WideTool(
         }
     }
 }
-
-/** A narrower window is a phone, or a phone's part of a screen. */
-private val NARROW = 600.dp
 
 /** The pill never gets wider, so that one sees all of it at once. */
 private val WIDEST = 680.dp

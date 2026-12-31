@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
 
 /**
  * The line right now, with its peak at the open sign, or at the finger that pulls it. At the side it has a gap for each
- * sign, and the triangles behind it go through. Pulled, it is the edge of a solid ground with the names. Across the top it
+ * sign, and one for the clock of the system. The triangles behind it go through. Pulled, it is the edge of a solid ground with the names. Across the top it
  * always is.
  */
 internal fun DrawScope.drawNavLine(
@@ -46,14 +46,15 @@ internal fun DrawScope.drawNavLine(
     val whole = lineWithPeaks(length, emptyList(), now.peaks).single()
     val ground = Path().go(whole + listOf(whole.last(), whole.first()).map { NavLinePoint(it.along, -now.base - 1) })
     ground.close()
-    // As soon as the line leaves the signs, it needs no room for them any more.
-    val open = room.screen.grown * (1 - softly(now.base, room.base, room.base + NAV_PEAK_HALF))
+    // As soon as the line leaves the signs, it needs no room for them any more, and none for the clock above them.
+    val open = 1 - softly(now.base, room.base, room.base + NAV_PEAK_HALF)
     val signs = if (isSide) model.signs else emptyList()
+    val clock = NavLinePiece(0.0, if (isSide) room.screen.top * open else 0.0)
     val gaps =
         signs.map {
-            val free = it.free * open * model.sizeAt(it.along.at)
+            val free = it.free * room.screen.grown * open * model.sizeAt(it.along.at)
             NavLinePiece(it.along.at - free, it.along.at + free)
-        }
+        } + clock
     val line = Path()
     for (piece in lineWithPeaks(length, gaps, now.peaks)) line.go(piece)
 
