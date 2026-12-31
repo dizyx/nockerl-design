@@ -183,12 +183,13 @@ private class WidgetRowLayout(
         width: Int,
         high: IntRange,
     ): IntSize {
-        val (sign, words, end, values) = parts.map { it.singleOrNull() }
+        val (sign, words, its, values) = parts.map { it.singleOrNull() }
         val between = gap.roundToPx()
         val around = (if (hasValues) VALUES_AROUND else ROW_AROUND).roundToPx()
-        end?.fit(if (width == Constraints.Infinity) width else width / 2)
+        its?.fit(if (width == Constraints.Infinity) width else width / 2)
         sign?.fit(column?.roundToPx() ?: 0)
         val start = column?.let { it.roundToPx() + between } ?: 0
+        val end = its?.takeIf { words == null || hasRoom(words, width.without(start + it.width + between)) }
         val behind = end?.let { it.width + between } ?: 0
         words?.fit(width.without(start + behind))
         val wide = if (width == Constraints.Infinity) start + (words?.width ?: 0) + behind else width
@@ -205,6 +206,12 @@ private class WidgetRowLayout(
         values?.fill(IntSize(wide.without(start + behind), all.without(2 * around)))?.stand(start)
         return IntSize(wide, all)
     }
+
+    /** With large letters, a name could lose everything but its dots. Then nothing stands at the end of the row. */
+    private fun Density.hasRoom(
+        words: Part,
+        room: Int,
+    ): Boolean = room >= NAME.roundToPx() || room >= words.wanted
 
     /** Mountains without a sign have a line for themselves, below the name. */
     private fun Density.below(
@@ -233,6 +240,9 @@ internal val VALUES_AROUND = 6.dp
 /** So high are mountains at least, behind a sign and below a name. */
 private val BESIDE = 24.dp
 private val BELOW = 20.dp
+
+/** So much of a name stands there at least: two or three letters, and its dots. */
+private val NAME = 24.sp
 
 private val COLUMN = Space.space6
 private val LEAST = 22.dp

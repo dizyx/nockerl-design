@@ -228,7 +228,7 @@ private fun DrawScope.show(
     motion: WidgetGridMotion,
     card: GridCard,
 ) {
-    if (card.seen < 1) motion.frame
+    if (card.isGone || card.seen < 1) motion.frame
     picture.alpha = card.seen.toFloat()
     drawLayer(picture)
 }

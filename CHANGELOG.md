@@ -4,10 +4,11 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.18.0
 
-On Android, too, there are the small cards of an overview, with everything that stands in them.
+On Android, too, there is a page with widgets: many small cards beside each other, and everything that stands in them.
 
 ### Android
 
+- **New: `NockerlWidgetGrid`,** a page with many small cards, as on the web: squares, tall ones, wide ones, and large ones that are both. As many stand beside each other as have room, on a phone always two, and each one goes to the first place where it fits. What a filter takes away fades, and the others glide to their new places. With `onAdd`, the last place has a plus. Only the cards near the window exist, so sixty cost no more than those.
 - **New: `NockerlWidget`,** a small card of an overview, as on the web: a title, one large number with a sign when something is wrong, and what stands in it. A tap anywhere on it opens it, and a row in it opens a place of its own. While it loads for the first time there are quiet lines, and an old number stays with the time that it is from.
 - **A server can say what stands in a `NockerlWidget`,** as a `NockerlWidgetBody`. `nockerlWidgetBody(json)` reads the same JSON as the web and leaves out whatever is wrong in it, so a new widget needs no new version of the app. A log, a sentence and the newest pictures are there only this way.
 - **New: `NockerlWidgetRows`, `NockerlWidgetTable` and `NockerlMarkLine`,** what stands in the small cards of an overview, as on the web: a short list, a small table, and the line of a day with a red peak at each time when something was wrong. The rows share the height of their card. When there are more than have room, the last line says how many, so none is ever cut off.

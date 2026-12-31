@@ -67,10 +67,11 @@ internal class WidgetGridLayout(
         height: Int,
     ): Int = wanted()
 
+    /** It takes all of the room that there is. */
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(
         measurables: List<IntrinsicMeasurable>,
         height: Int,
-    ): Int = wanted()
+    ): Int = wideFor(MOST_BESIDE).dp.roundToPx()
 
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,

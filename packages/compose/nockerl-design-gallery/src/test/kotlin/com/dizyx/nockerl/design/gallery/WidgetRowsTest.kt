@@ -59,8 +59,9 @@ class WidgetRowsTest {
         high: Int? = null,
         more: Int = 0,
         opens: Boolean = false,
+        fontScale: Float = 1f,
         then: ComposeUiTest.(NockerlColors) -> Unit,
-    ) = showInChat(content = {
+    ) = showInChat(fontScale = fontScale, content = {
         InCard(high?.plus(ABOVE)) {
             NockerlWidgetRows(
                 rows = rows,
@@ -114,6 +115,21 @@ class WidgetRowsTest {
                 "Photos",
             )
         shown(rows) { assertEquals(said, readingOrder()) }
+    }
+
+    @Test
+    fun `with large letters a name comes first, and what stands at the end is only said`() {
+        val rows =
+            listOf("Bookshop" to "2 hours", "Go" to "3 h").map { (it, end) ->
+                NockerlWidgetRow(it, it, state = DONE, end = end)
+            }
+        for ((letters, isThere) in listOf(1f to true, 1.3f to true, 2f to false)) {
+            shown(rows, fontScale = letters) {
+                val end = onNode(hasText("2 hours"), useUnmergedTree = true).fetchSemanticsNode()
+                assertEquals("letters $letters times as large", isThere, end.layoutInfo.isPlaced)
+                assertEquals(listOf("Bookshop, done, 2 hours", "Go, done, 3 h"), readingOrder())
+            }
+        }
     }
 
     @Test

@@ -21,7 +21,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -77,6 +80,7 @@ class WidgetGridTest {
     private val scroll = ScrollState(0)
     private val asked = mutableListOf<String>()
     private var added = 0
+    private lateinit var input: InputModeManager
 
     /** What the app knows about each of them. It throws for one that it does not know any more. */
     private var names by mutableStateOf(emptyMap<String, String>())
@@ -111,6 +115,7 @@ class WidgetGridTest {
         showInChat(
             fontScale = fontScale,
             content = {
+                input = LocalInputModeManager.current
                 CompositionLocalProvider(LocalLayoutDirection provides direction) {
                     Column(Modifier.width(wide.dp).verticalScroll(scroll)) {
                         Spacer(Modifier.height(ABOVE.dp))
@@ -129,6 +134,13 @@ class WidgetGridTest {
     }
 
     private fun ComposeUiTest.placeOf(id: String): Rect = onNodeWithTag(id).fetchSemanticsNode().place
+
+    /** The keyboard comes to it. */
+    private fun ComposeUiTest.reach(id: String) {
+        runOnIdle { input.requestInputMode(InputMode.Keyboard) }
+        onNodeWithTag(id).requestFocus()
+        onNodeWithTag(id).assertIsFocused()
+    }
 
     /** The ones that exist. */
     private fun ComposeUiTest.there(): String =
@@ -172,6 +184,7 @@ class WidgetGridTest {
     }
 
     @Test
+    @Config(sdk = [35], qualifiers = "w1100dp-h970dp-land-mdpi")
     fun `in a wide window more of them stand beside each other, and all have the same width`() {
         wide = 1064
         shows("abcdef") {
@@ -237,7 +250,7 @@ class WidgetGridTest {
             runBlocking { scroll.scrollTo(0) }
             waitForIdle()
             onNodeWithText("Widget a: 3").assertExists()
-            onNodeWithTag("a").requestFocus()
+            reach("a")
             runBlocking { scroll.scrollTo(scroll.maxValue) }
             waitForIdle()
             onNodeWithTag("a").assertIsFocused()
@@ -250,10 +263,10 @@ class WidgetGridTest {
         // The last square has gone up beside the first one.
         shows("aWc") {
             assertEquals(
-                listOf("Widgets", "Widget a: 0", "Widget c: 0", "Widget W: 0", "Add a widget"),
+                listOf("Widget a: 0", "Widget c: 0", "Widget W: 0", "Add a widget"),
                 readingOrder(),
             )
-            onNodeWithTag("a").requestFocus()
+            reach("a")
             for (next in listOf("c", "W")) {
                 onRoot().performKeyInput { pressKey(Key.Tab) }
                 onNodeWithTag(next).assertIsFocused()
@@ -266,7 +279,7 @@ class WidgetGridTest {
     @Test
     fun `whoever has the focus keeps it when all of them get other places`() =
         shows("abcd") {
-            onNodeWithTag("d").requestFocus()
+            reach("d")
             widgets = "dbca"
             waitForIdle()
             onNodeWithTag("d").assertIsFocused()

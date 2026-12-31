@@ -54,7 +54,7 @@ private const val TWO_FROM = 252f
 
 /** Everywhere else, as many as have so much room, and so many at most. */
 private const val LEAST_SIDE = 200f
-private const val MOST_BESIDE = 16
+internal const val MOST_BESIDE = 16
 
 private const val BETWEEN_ON_PHONE = 12f
 private const val BETWEEN_ON_WIDE = 16f
