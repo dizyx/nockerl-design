@@ -10,7 +10,7 @@ import { FADES, IsLarge } from '../widgetSize.js';
 export const WIDGET_SCROLL_STYLES = `
 .nk-ws { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; min-height: 0; }
 /* It goes down to the edge of its card and as wide as that, so what scrolls out of it is gone only there. */
-.nk-ws--large { flex: 1 1 auto; margin: 0 calc(-1 * var(--nk-wdg-side)) calc(-1 * var(--nk-wdg-low)); padding: 0 var(--nk-wdg-side); border-end-start-radius: var(--radius-card); border-end-end-radius: var(--radius-card); overflow-y: auto; scrollbar-width: none; scroll-padding-block: var(--space-2) ${FADES}px;
+.nk-ws--large { flex: 1 1 auto; margin: var(--nk-ws-above, 0) calc(-1 * var(--nk-wdg-side)) calc(-1 * var(--nk-wdg-low)); padding: 0 var(--nk-wdg-side); border-end-start-radius: var(--radius-card); border-end-end-radius: var(--radius-card); overflow-y: auto; scrollbar-width: none; scroll-padding-block: var(--space-2) ${FADES}px;
   --nk-ws-fades: calc(var(--nk-ws-more, 0) * ${FADES}px); -webkit-mask: linear-gradient(black calc(100% - var(--nk-ws-fades)), transparent); mask: linear-gradient(black calc(100% - var(--nk-ws-fades)), transparent); }
 .nk-ws--large::-webkit-scrollbar { display: none; }
 /* Some browsers forget the room below the last thing that scrolls. */

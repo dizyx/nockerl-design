@@ -16,7 +16,7 @@ const WIDGETS: NockerlWidgetGridItem[] = [
 const ROWS = { kind: 'rows', rows: [{ id: 'shop', name: 'Shop' }] } as const;
 const LARGE: NockerlWidgetLargeBody[] = [{ kind: 'rows', rows: [{ id: 'shop', name: 'Shop', says: 'Since noon' }] }, { kind: 'words', title: 'What it means', text: 'Nobody could buy anything.' }];
 
-type Given = Partial<Omit<NockerlWidgetGridProps, 'children'>> & { card?: Omit<Partial<NockerlWidgetProps>, 'largeBody'> & { largeBody?: unknown } };
+type Given = Partial<Omit<NockerlWidgetGridProps, 'children'>> & { card?: (Omit<Partial<NockerlWidgetProps>, 'largeBody'> & { largeBody?: unknown }) | undefined };
 const grid = ({ card: { largeBody = LARGE, ...card } = {}, ...props }: Given) => (
   <NockerlWidgetGrid widgets={WIDGETS} {...props}>
     {(id) => <NockerlWidget title={id} body={ROWS} largeBody={largeBody as NockerlWidgetLargeBody[]} {...card} />}

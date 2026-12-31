@@ -6,6 +6,7 @@ const icon = (path: string): ReactNode => <NockerlIcon path={path} />;
 const SIGNS: Record<string, ReactNode> = {
   design: <NockerlProductMark product="design" size={22} ariaLabel={null} />,
   voice: <NockerlProductMark product="voice" size={22} ariaLabel={null} />,
+  website: 'We',
   shop: 'Sh',
   mail: 'Ma',
   cpu: icon('M12 20v2m0-20v2m5 16v2m0-20v2M2 12h2m-2 5h2M2 7h2m16 5h2m-2 5h2M20 7h2M7 20v2M7 2v2M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 4h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z'),
@@ -31,9 +32,9 @@ const marks = [
   { id: 'c', at: 0.83, label: '7:54 PM, website' },
 ];
 const wrong = [
-  { id: 'c', name: 'The answer took longer than 30 seconds', says: 'Website', end: '7:54 PM', state: 'failed' as const },
-  { id: 'b', name: 'A page has not been found', says: 'Mail', end: '1:55 PM', state: 'failed' as const },
-  { id: 'a', name: 'The connection was lost', says: 'Shop', end: '5:10 AM', state: 'failed' as const },
+  { id: 'c', sign: 'website', name: 'The answer took longer than 30 seconds', says: 'Website', end: '7:54 PM' },
+  { id: 'b', sign: 'mail', name: 'A page has not been found', says: 'Mail', end: '1:55 PM' },
+  { id: 'a', sign: 'shop', name: 'The connection was lost', says: 'Shop', end: '5:10 AM' },
 ];
 const disks = [['Website', 41], ['Photos', 88], ['Mail', 23], ['Shop', 62], ['Backups', 91], ['Music', 17], ['Letters', 9]].map(([label, value]) => ({ id: `${label}`, label: `${label}`, value: Number(value), said: `${value} %`, ...(value === 91 && { tone: 'waits' as const }) }));
 const keys = ['Photos', 'Letters', 'Weather', 'Maps', 'Payments', 'Calendar', 'Translations', 'Post', 'Trains', 'Music', 'Search', 'Books'].map((name, i) => ({ id: name, name, end: `${2 + i * 3} min` }));

@@ -41,9 +41,9 @@ interface Thing {
   /** How large its letters are, or how wide the sign is. */
   size: number;
   /** How wide and how high it is, when it is drawn. */
-  drawn?: readonly [wide: number, high: number];
+  drawn?: readonly [wide: number, high: number] | undefined;
   /** So much one sees of words that end with three dots when they are too long. */
-  cut?: number;
+  cut?: number | undefined;
   seen: number;
 }
 
@@ -51,7 +51,7 @@ interface Thing {
 export interface CardLook {
   things: readonly Thing[];
   /** All of it once more, and how far its lists are scrolled. It is not needed when a copy of it is there already. */
-  copy?: HTMLElement;
+  copy?: HTMLElement | undefined;
   scrolled: number;
 }
 

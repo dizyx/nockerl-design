@@ -77,7 +77,7 @@ export const NOCKERL_WIDGET_STYLES = `
 .nk-wdg.nk-surface { --nk-wdg-top: var(--nk-widget-top, var(--space-4)); --nk-wdg-side: var(--nk-widget-side, calc(var(--space-4) + var(--space-0-5))); --nk-wdg-low: var(--nk-widget-low, calc(var(--space-3) + var(--space-0-5)));
   position: relative; isolation: isolate; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; padding: 0; color: var(--color-on-card); -webkit-tap-highlight-color: transparent;
   font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
-.nk-wdg__all { box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--nk-wdg-top) var(--nk-wdg-side) var(--nk-wdg-low); }
+.nk-wdg__all { box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--nk-widget-room, var(--nk-wdg-top) var(--nk-wdg-side) var(--nk-wdg-low)); }
 .nk-wdg__title, .nk-wdg__number, .nk-wdg__about { flex: none; min-width: 0; margin: 0; white-space: nowrap; }
 .nk-wdg :is(.nk-wdg__title, .nk-wdg__heading) { color: inherit; font: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-20) var(--font-family-sans); letter-spacing: normal; text-transform: none; text-align: start; }
 .nk-wdg .nk-wdg__heading { flex: none; margin: var(--space-3) 0 0; overflow-wrap: anywhere; }
@@ -117,7 +117,7 @@ export const NOCKERL_WIDGET_STYLES = `
 .nk-wdg__all--large > .nk-wdg__in > .nk-ml:not(:only-child), .nk-ws--large > .nk-ml:not(:only-child) { flex: none; height: calc(var(--space-16) + var(--space-6) + var(--space-1)); }
 .nk-wdg__all--large > .nk-wdg__in > .nk-pkc:not(:only-child) { flex: 1000 0 0%; min-height: calc(var(--space-16) + var(--space-12)); max-height: calc(3 * var(--space-16) - var(--space-2)); }
 .nk-ws--large > .nk-pkc:not(:only-child) { flex: none; height: calc(2 * var(--space-16)); }
-.nk-wdg__all--large > .nk-wdg__in > * + .nk-ws { margin-top: var(--space-2); }
+.nk-wdg__all--large > .nk-wdg__in > * + .nk-ws { --nk-ws-above: var(--space-2); }
 ${WIDGET_SCROLL_STYLES}
 /* While it changes, nothing of it is ever outside of the frame. What is only in one of the two looks is seen in a copy that fades, see cardGlide.ts. */
 :is(.nk-wdg[data-glides], [data-grows] .nk-wdg) { overflow: clip; }
