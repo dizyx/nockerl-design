@@ -222,7 +222,8 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
     const first: NavPeak = { ...pulledPeak(tipAt, pulled, feet, room), deep: deep.at + pulled };
     const bent: NavPeak = { ...peakAt(bendsAt.at), deep: bend.at };
     const second = peakBeside(peakBeside(peakAt(secondAt.at), first, Math.max(0, two.at)), bent, 1);
-    const peaks = [first, ...(second.deep > 0.3 ? [second] : []), ...(bend.at > 0.5 ? [bent] : [])];
+    // A flat one is a piece of the line. Where somebody has taken the open one off, it would go through the letters of whoever has its place now.
+    const peaks = [...(first.deep > 0.3 ? [first] : []), ...(second.deep > 0.3 ? [second] : []), ...(bend.at > 0.5 ? [bent] : [])];
     const gaps =
       seen.gaps === 0
         ? []

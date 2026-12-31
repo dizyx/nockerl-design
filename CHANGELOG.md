@@ -20,6 +20,7 @@ A whole page can have its filter as one pill at its lower edge. Above a change s
 - **A command in the second line of a `NockerlToolCard` copies its `copyText`,** when it has one. It copied the command.
 - **A photo of a `NockerlPhotoViewer` closes without an error in the console.** There was one now and then, and nothing of it to see.
 - **The number at the last sign of a `NockerlNavLine` is never cut off** in a small window. From 10 on it went over the edge. It ends in front of it now, and grows to the other side.
+- **The line of a `NockerlNavLine` never goes through letters.** It did that while somebody held the open project far away from the line: through the one that has its place then.
 
 ### Android
 
