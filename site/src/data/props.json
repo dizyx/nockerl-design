@@ -5435,7 +5435,7 @@
     "NockerlSubagentCard": {
       "file": "packages/react/src/composites/SubagentCard.tsx",
       "propsType": "NockerlSubagentCardProps",
-      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'>",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children' | 'title' | 'onCopy'>",
       "props": [
         {
           "name": "title",
@@ -5541,6 +5541,13 @@
           "optional": true,
           "default": null,
           "description": "Why it did not end well."
+        },
+        {
+          "name": "onCopy",
+          "type": "(what: 'prompt' | 'result' | 'error') => void | Promise<void>",
+          "optional": true,
+          "default": null,
+          "description": "Shows a button that copies, at the end of the rows \"Prompt\", \"Result\" and \"Error\". It is called with the one that somebody has clicked, and writes to the clipboard. In a group, the button stands in the corner of a long result or error, and only while that is open."
         },
         {
           "name": "trimmed",
@@ -5659,7 +5666,7 @@
     "NockerlSubagentStep": {
       "file": "packages/react/src/composites/SubagentStep.tsx",
       "propsType": "NockerlSubagentStepProps",
-      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onCopy'>",
       "props": [
         {
           "name": "kind",
@@ -5671,6 +5678,7 @@
             "task",
             "tool",
             "thought",
+            "said",
             "state"
           ]
         },
@@ -5706,7 +5714,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "What it was asked to do, what it thinks, or a sentence beside the state. As text, or as any other content, with code in it."
+          "description": "What it was asked to do, what it thinks or says, or a sentence beside the state. As text, or as any other content, with code in it."
         },
         {
           "name": "icon",
@@ -5714,6 +5722,13 @@
           "optional": true,
           "default": null,
           "description": "Another sign, in gray, for a line that only tells something: that the output was cut off, for example."
+        },
+        {
+          "name": "onCopy",
+          "type": "() => void | Promise<void>",
+          "optional": true,
+          "default": null,
+          "description": "Shows a button that copies, at the end of a step that is open, and in the opened list of all steps. Write to the clipboard here."
         }
       ]
     },
@@ -5738,17 +5753,17 @@
         },
         {
           "name": "input",
-          "type": "string",
+          "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "What it was given."
+          "description": "What it was given. A text gets a box of its own. Anything else stands there as it is, like a slim <code>NockerlDiff</code>, or a slim <code>NockerlCodeBlock</code> with its <code>language</code>."
         },
         {
           "name": "result",
-          "type": "string",
+          "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "What came back."
+          "description": "What came back, as a text or as anything else."
         },
         {
           "name": "status",
@@ -6228,6 +6243,55 @@
           "optional": true,
           "default": null,
           "description": "Called with the <code>id</code> of a task on a long press, on the right button of the mouse, and on the menu key. The second value says where a menu belongs, for <code>openAt</code> of <code>NockerlMenu</code>. Without it, the browser shows its own menu."
+        }
+      ]
+    },
+    "NockerlTaskProjects": {
+      "file": "packages/react/src/composites/TaskProjects.tsx",
+      "propsType": "NockerlTaskProjectsProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What a screen reader calls the list, like \"The tasks of all projects\"."
+        },
+        {
+          "name": "projects",
+          "type": "readonly NockerlTaskProject[]",
+          "optional": false,
+          "default": null,
+          "description": "The projects, in the order in which they stand."
+        },
+        {
+          "name": "onOpen",
+          "type": "(task: string, project: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called on a tap on a task, with its <code>id</code> and the one of its project."
+        },
+        {
+          "name": "onHold",
+          "type": "(task: string, project: string, at: NockerlHoldPlace) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called on a long press on a task, on the right button of the mouse, and on the menu key. The last value says where a menu belongs, for <code>openAt</code> of <code>NockerlMenu</code>. Without it, the browser shows its own menu."
+        },
+        {
+          "name": "onAll",
+          "type": "(project: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a project on \"22 more\" below its first seven tasks. The app shows all of them then. Without it, the rest of <code>tasks</code> opens right there."
+        },
+        {
+          "name": "firstOpen",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the project that is open at the beginning. Without it, that is the first one in which something waits for whoever reads it, and otherwise none."
         }
       ]
     },
@@ -7549,11 +7613,7 @@
           "type": "NockerlInboxFlag",
           "optional": true,
           "default": null,
-          "description": "One that matters more than others.",
-          "words": [
-            "important",
-            "urgent"
-          ]
+          "description": "One that matters more than others. <code>important</code> is cyan, <code>urgent</code> is red, also when somebody has read it."
         },
         {
           "name": "fresh",
@@ -8641,6 +8701,62 @@
           "optional": true,
           "default": null,
           "description": "Its address. With it the row is a real link, which also opens in a new tab."
+        }
+      ]
+    },
+    "NockerlTaskProject": {
+      "file": "packages/react/src/composites/TaskProjects.tsx",
+      "propsType": "NockerlTaskProject",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "<code>onOpen</code>, <code>onHold</code> and <code>onAll</code> are called with it."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called: \"Greenhouse\"."
+        },
+        {
+          "name": "letters",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The letters before its name. Without them they are the ones on the line, or when there is no line, letters made from the <code>name</code>."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign in place of letters."
+        },
+        {
+          "name": "picture",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A picture in place of letters: a photo, and that is cut round, or the sign of a product. It gets 26 large, whatever size it has."
+        },
+        {
+          "name": "tasks",
+          "type": "readonly NockerlTask[]",
+          "optional": false,
+          "default": null,
+          "description": "Its tasks, in the order in which they stand. One that is done or cancelled has no row, only its place among the mountains."
+        },
+        {
+          "name": "more",
+          "type": "NockerlTaskCounts",
+          "optional": true,
+          "default": null,
+          "description": "How many more there are that <code>tasks</code> does not have, like <code>{ done: 240, todo: 14 }</code>. The mountains and the number count them, too."
         }
       ]
     },

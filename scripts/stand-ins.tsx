@@ -242,6 +242,7 @@ declare function SessionRow(props: { session: Session }): ReactNode;
 
 // == subagents
 declare function SearchIcon(): ReactNode;
+declare function PencilIcon(): ReactNode;
 declare function RefreshIcon(): ReactNode;
 declare function refresh(): void;
 declare function loadMore(): void;
@@ -251,6 +252,10 @@ declare const whyNot: string | undefined;
 declare const task: string;
 declare const request: string;
 declare const endpoint: string;
+declare const path: string;
+declare const before: string;
+declare const after: string;
+declare const texts: Record<'prompt' | 'result' | 'error', string>;
 
 // == system-line
 declare function CompactIcon(): ReactNode;
@@ -275,6 +280,10 @@ declare function closeFile(path: string): void;
 
 // == task-list
 declare function showMenu(id: string, x: number, y: number): void;
+
+// == task-projects
+declare function go(address: string): void;
+declare function showMenu(task: string, project: string, x: number, y: number): void;
 
 // == text-field
 declare const emailError: string;

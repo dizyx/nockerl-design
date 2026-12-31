@@ -131,6 +131,8 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
   let stopClock: (() => void) | undefined;
   /** How thick the line is, and how many pixels of the screen are one of the page. */
   let [thick, dense] = [1.5, 1];
+  /** What has this thickness. Whoever hides the line for a moment gets a new one. */
+  let edge: HTMLElement | SVGElement | undefined;
   let parts = new Map<string, HTMLElement | SVGElement>();
   let drawn: Drawn[] = [];
   let inPeak: InPeak[] = [];
@@ -369,10 +371,11 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
       if (held && !ids.has(held.id)) held = order = undefined;
       for (const id of stands.keys()) if (!ids.has(id)) stands.delete(id);
       look();
-      if (before?.room.width === room.width && before.room.height === room.height && before.isMirrored === isMirrored) return go();
+      const was = edge;
+      edge = parts.get('edge')!;
+      if (edge === was && before?.room.width === room.width && before.room.height === room.height && before.isMirrored === isMirrored) return go();
       dense = window.devicePixelRatio || 1;
       // A browser makes an edge as wide as whole pixels of the screen allow, and so does the line.
-      const edge = parts.get('edge')!;
       edge.style.strokeWidth = '';
       thick = Math.max(1, Math.floor((parseFloat(getComputedStyle(edge).strokeWidth) || 1.5) * dense)) / dense;
       edge.style.strokeWidth = `${thick}px`;

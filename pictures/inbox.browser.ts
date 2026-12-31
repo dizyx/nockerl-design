@@ -187,6 +187,21 @@ test('a name with 200 letters, and a narrow window', async () => {
   }
 });
 
+test('"Important" is cyan and "Urgent" is red, also in a row that has been read', async () => {
+  const colors = (): Promise<string[]> =>
+    page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      const names = new Map(['accent-primary', 'on-card-error'].map((name) => ((probe.style.color = `var(--color-${name})`), [getComputedStyle(probe).color, name])));
+      probe.remove();
+      return [...document.querySelectorAll('.nk-ibr__face:not(.nk-ibr__face--under) .nk-ibr__flag')].flatMap((flag) => [flag, flag.querySelector('svg')!].map((one) => `${flag.textContent}: ${names.get(getComputedStyle(one).color)}`));
+    });
+  for (const state of ['new', 'read'] as const) {
+    await show([0, 1], { 0: { state, flag: 'important' }, 1: { state, flag: 'urgent' } });
+    await rest();
+    expect(await colors()).toEqual(['Important: accent-primary', 'Important: accent-primary', 'Urgent: on-card-error', 'Urgent: on-card-error']);
+  }
+});
+
 test('hundreds of messages cost little, because a browser draws only the ones that one sees', async () => {
   await show(upTo(200));
   await rest();
