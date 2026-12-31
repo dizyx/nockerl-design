@@ -5,6 +5,7 @@ import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { contrast, THEMES } from '../../../../scripts/contrast';
 import { OPENING_ROW_STYLES } from '../behaviors/OpeningRow.js';
+import { NockerlDiff } from './Diff.js';
 import { NockerlSubagentCall } from './SubagentCall.js';
 import { NOCKERL_SUBAGENT_CARD_STYLES, NockerlSubagentCard, type NockerlSubagentCardProps, type NockerlSubagentStatus } from './SubagentCard.js';
 import { NockerlSubagentGroup } from './SubagentGroup.js';
@@ -176,6 +177,9 @@ test.each<[NockerlSubagentStepProps, string]>([
   [{ kind: 'tool', name: 'bash', status: 'writing' }, 'bash, Writing'],
   [{ kind: 'thought', text: 'First the direct calls.' }, 'Thought: First the direct calls.'],
   [{ kind: 'thought', name: 'thinking' }, 'thinking'],
+  [{ kind: 'thought', text: <b>First the direct calls.</b> }, 'Thought: First the direct calls.'],
+  [{ kind: 'said', text: 'Two files use the storage.' }, 'Says: Two files use the storage.'],
+  [{ kind: 'said', text: <b>Two files use the storage.</b> }, 'Says: Two files use the storage.'],
   [{ kind: 'state', name: 'running web_fetch · 4 tools', text: 'Reading a page' }, 'running web_fetch · 4 tools, Reading a page'],
 ])('a step is one sentence: %o', (props, sentence) => {
   const { heard } = mount(<NockerlSubagentStep {...props} />);
@@ -187,6 +191,50 @@ test('a step with several lines shows the first, and all of them after a click',
   expect(words('.nk-step__line')).toEqual([' cd site …']);
   click(buttons()[0]!);
   expect(words('.nk-step__line')).toEqual([' cd site\nbun run build']);
+});
+
+test('alone, the prompt, the result and the error can be copied, and nothing else', () => {
+  const copied: string[] = [];
+  const card = (more: Partial<NockerlSubagentCardProps>) => <NockerlSubagentCard title="Write the tests" onCopy={(what) => void copied.push(what)} {...more} />;
+  const { buttons, click, render, words } = mount(card({ prompt: 'Only the unit tests.', result: 'All pass.', error: 'No answer' }));
+  const all = ['Copy: Prompt', 'Copy: Result', 'Copy: Error'];
+  expect([buttons(), words('.nk-sub__name')]).toEqual([all, ['Prompt', 'Result', 'Error']]);
+  for (const one of all) click(one);
+  expect(copied).toEqual(['prompt', 'result', 'error']);
+  // What is only a note about the result is not the result.
+  render(card({ trimmed: 'Output trimmed (24k chars).' }));
+  expect([buttons(), words('.nk-sub__name')]).toEqual([[], ['Result']]);
+  render(card({ prompt: 'Only the unit tests.', onCopy: undefined }));
+  expect(buttons()).toEqual([]);
+});
+
+test('a step can be copied while it is open, and it stays open', () => {
+  let copied = 0;
+  const step = (more: Partial<NockerlSubagentStepProps> = {}) => <NockerlSubagentStep kind="tool" name="bash" line={'cd site\nbun run build'} onCopy={() => void copied++} {...more} />;
+  const { buttons, click, render } = mount(step());
+  const line = 'bash, cd site\nbun run build, Done';
+  expect(buttons()).toEqual([line]);
+  click(line);
+  expect(buttons()).toEqual([line, 'Copy: bash']);
+  click('Copy: bash');
+  expect([copied, buttons()]).toEqual([1, [line, 'Copy: bash']]);
+  click(line);
+  expect(buttons()).toEqual([line]);
+  // One that has nothing to open is as quiet as before. In the opened list, every step stands there in full.
+  render(step({ line: 'bun test' }));
+  expect(buttons()).toEqual([]);
+  const words = { name: undefined, line: undefined, text: 'Two files.' };
+  render(inGroup({ steps: <>{step()}{step({ ...words, kind: 'thought' })}{step({ ...words, kind: 'said' })}{step({ onCopy: undefined })}</> }));
+  click('Steps');
+  expect(buttons()).toEqual(['Steps', 'Copy: bash', 'Copy: Thought', 'Copy: What it says']);
+});
+
+test('what a tool was given and what came back can be anything, and a text gets a box of its own', () => {
+  const change = <NockerlDiff size="slim" path="src/pages/Footer.tsx" before="Imprint" after="Legal" />;
+  const { words, render } = mount(<NockerlSubagentTool name="Edit" icon={<svg />} input={change} status="done" />);
+  expect([words('.nk-code__name'), words('.nk-subtool > *').length]).toEqual([['src/pages/Footer.tsx'], 2]);
+  render(<NockerlSubagentTool name="Edit" icon={<svg />} input={change} result="The file has been updated." status="done" />);
+  expect(words('.nk-code__name')).toEqual(['src/pages/Footer.tsx', 'Result']);
 });
 
 test('a tool in the steps has its input and its result, or says that there is none', () => {

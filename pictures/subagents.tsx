@@ -28,6 +28,8 @@ export type Card = Omit<NockerlSubagentCardProps, 'latest' | 'steps' | 'calls' |
   tools?: Omit<NockerlSubagentToolProps, 'icon'>[];
   calls?: NockerlSubagentCallProps[];
   stops?: boolean;
+  /** Its texts and its steps can be copied. */
+  copies?: boolean;
   /** The words of the buttons below the opened steps. */
   actions?: string[];
   /** A prompt in paragraphs, as a parser for Markdown gives it: with a line break between two of them. */
@@ -37,10 +39,11 @@ let shown = 0;
 let stopped = 0;
 const clicked: string[] = [];
 
-const stepsOf = (steps?: NockerlSubagentStepProps[]) => steps?.map((step, i) => <NockerlSubagentStep key={i} {...step} />);
+const copy = (what: string): void => void clicked.push(what);
+const stepsOf = (steps: NockerlSubagentStepProps[] | undefined, copies: boolean) => steps?.map((step, i) => <NockerlSubagentStep key={i} {...(copies && { onCopy: () => copy(step.kind) })} {...step} />);
 const promptOf = (paragraphs: string[]) => <NockerlProse density="compact">{paragraphs.flatMap((text, i) => [i > 0 && '\n', <p key={i}>{text}</p>])}</NockerlProse>;
-const cardOf = ({ latest, steps, tools, calls, stops, actions, paragraphs, ...card }: Card, i: number) => (
-  <NockerlSubagentCard key={i} {...card} {...(paragraphs && { prompt: promptOf(paragraphs) })} {...(actions && { stepsActions: actions.map((label) => ({ label, onClick: () => void clicked.push(label) })) })} latest={stepsOf(latest)} steps={tools ? tools.map((tool, k) => <NockerlSubagentTool key={k} {...tool} icon={<svg />} />) : stepsOf(steps)} calls={calls?.map((call, k) => <NockerlSubagentCall key={k} {...call} />)} {...(stops && { onStop: () => void stopped++ })} />
+const cardOf = ({ latest, steps, tools, calls, stops, copies = false, actions, paragraphs, ...card }: Card, i: number) => (
+  <NockerlSubagentCard key={i} {...card} {...(paragraphs && { prompt: promptOf(paragraphs) })} {...(actions && { stepsActions: actions.map((label) => ({ label, onClick: () => void clicked.push(label) })) })} {...(copies && { onCopy: copy })} latest={stepsOf(latest, copies)} steps={tools ? tools.map((tool, k) => <NockerlSubagentTool key={k} {...tool} icon={<svg />} />) : stepsOf(steps, copies)} calls={calls?.map((call, k) => <NockerlSubagentCall key={k} {...call} />)} {...(stops && { onStop: () => void stopped++ })} />
 );
 
 /** Shows new cards, in a group or alone, and says how many milliseconds it took. */

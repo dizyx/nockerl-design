@@ -242,6 +242,7 @@ declare function SessionRow(props: { session: Session }): ReactNode;
 
 // == subagents
 declare function SearchIcon(): ReactNode;
+declare function PencilIcon(): ReactNode;
 declare function RefreshIcon(): ReactNode;
 declare function refresh(): void;
 declare function loadMore(): void;
@@ -251,6 +252,10 @@ declare const whyNot: string | undefined;
 declare const task: string;
 declare const request: string;
 declare const endpoint: string;
+declare const path: string;
+declare const before: string;
+declare const after: string;
+declare const texts: Record<'prompt' | 'result' | 'error', string>;
 
 // == system-line
 declare function CompactIcon(): ReactNode;
