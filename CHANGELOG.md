@@ -8,9 +8,12 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 
 ### Android
 
-- **New: `NockerlFileViewer`,** the window for a file, as on the web. It shows its code, a picture, or in a few words why there is nothing to read. It grows out of what somebody has touched, and goes back into it. On a phone it takes the whole screen, and the way back of the system or a finger that pulls it down at its head leads to the chat again. From 600 dp on, it is a window over the app.
+- **New: `NockerlFileViewer`,** the window for a file, as on the web. It shows a page to read, its code, a picture, or in a few words why there is nothing to read. It grows out of what somebody has touched, and goes back into it. On a phone it takes the whole screen, and the way back of the system or a finger that pulls it down at its head leads to the chat again. From 600 dp on, it is a window over the app.
+- **A Markdown file opens as a page to read in it,** and "Preview" and "Code" at its head lead from one to the other. The app gives the page together with the text, `NockerlFileContent.Text(text) { }`. The name of a file in the page opens that one in the same window.
 - **The name of a file in a `NockerlProseText` opens it,** with `appendNockerlFileLink`. It is small code in the color of a link, with the sign of its language. `nockerlFileName` says which words can be the name of a file, and finds the lines behind it: `Peak.kt:42` opens at line 42.
 - **The window takes the place that a `NockerlDiff` says with `onOpen`,** and any other one that has a `Modifier.nockerlPlace`, like a row in a list.
+- **Text from a parser has a third size, `NockerlProseDensity.PAGE`,** for a whole file to read, as on the web: larger letters, large and thin headings, and more room between them.
+- **New: `NockerlProseBlock.TITLE`,** for the space around the largest heading of a page. `CHAPTER` is the one below it now. In a chat both have the same space, so nothing changes for an app that says `CHAPTER` for both.
 
 ## 2.16.0
 

@@ -16,8 +16,8 @@ import androidx.compose.ui.text.TextStyle
  * It has one weight, also when a parser finds bold words or a link in it. Many models put stars around a whole heading,
  * and then it would be the thickest thing in the text. A link in it keeps its color and its line.
  *
- * The space above it is [NockerlProseStyle.spaceAbove], with [NockerlProseBlock.CHAPTER] for the first two levels and
- * [NockerlProseBlock.HEADING] for the others.
+ * The space above it is [NockerlProseStyle.spaceAbove], with [NockerlProseBlock.TITLE] for the first level,
+ * [NockerlProseBlock.CHAPTER] for the second one, and [NockerlProseBlock.HEADING] for the others.
  *
  * @param text the words, with links and code.
  * @param level from 1 for the title to 6.

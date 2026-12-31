@@ -90,7 +90,7 @@ import com.dizyx.nockerl.design.components.NockerlProseText
 import com.dizyx.nockerl.design.components.nockerlProseStyle
 
 NockerlMessage(from = NockerlMessageFrom.AGENT) {
-    // `COMPACT` is for a chat. A page needs no density.
+    // `COMPACT` is for a chat, and `PAGE` for a whole file to read.
     val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
 
     // What a parser makes of a paragraph, with these styles.
@@ -109,7 +109,7 @@ NockerlMessage(from = NockerlMessageFrom.AGENT) {
     Column {
         NockerlProseHeading(AnnotatedString("What I changed"), level = 2, style = prose)
         // The space above a block depends on what comes before it.
-        // CHAPTER is h1 and h2, and HEADING all the others.
+        // TITLE is h1, CHAPTER is h2, and HEADING all the others.
         val space = prose.spaceAbove(
             block = NockerlProseBlock.TEXT,
             after = NockerlProseBlock.CHAPTER,
@@ -177,7 +177,7 @@ Text(text)
   of="nockerlProseStyle"
   nameLabel="Parameter"
   rows={[
-    { name: 'density', type: 'NockerlProseDensity', default: 'NockerlProseDensity.COMFORTABLE', description: '<code>COMPACT</code> for a message in a chat, <code>COMFORTABLE</code> for a page. Inside of a <a href="/components/tool-card/">tool card</a>, <code>COMPACT</code> has smaller letters by itself.' },
+    { name: 'density', type: 'NockerlProseDensity', default: 'NockerlProseDensity.COMFORTABLE', description: '<code>COMPACT</code> for a message in a chat, <code>PAGE</code> for a whole file to read, and <code>COMFORTABLE</code> for everything else. Inside of a <a href="/components/tool-card/">tool card</a>, <code>COMPACT</code> has smaller letters by itself.' },
     { name: 'ink', type: 'Color', default: 'LocalContentColor.current', description: 'The color of the text. Inside of a message or of a card it is the right one by itself.' },
   ]}
 />
@@ -315,6 +315,6 @@ and so has every heading for which the table says nothing else. A cell of a tabl
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** ships `NockerlProse` and `NockerlProseTable`. HTML has lists, tasks and quotes by itself.
 - **Kotlin:** Compose has no style sheets. So there are values instead of a frame, and a part of its own for each point,
-  task and quote, and for a text with code in it. It has the first two densities.
+  task and quote, and for a text with code in it.
 - **Swift:** has none. Simple Markdown works with SwiftUI alone.
 </DocCallout>

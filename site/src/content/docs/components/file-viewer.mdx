@@ -155,14 +155,18 @@ an address.
 | --- | --- | --- |
 | nothing yet | `null` | Gray lines, in the shape of what comes |
 | `{ kind: 'text', text }` | `Text(text)` | [Code](/components/code-block/#a-whole-file). The lines that it is about stand out, and the first one stands at a third of the height |
-| `{ kind: 'text', text, page }` | | "Preview" and "Code". The `page` is what a parser has made out of the text, for a [page to read](/components/prose/#three-densities) |
+| `{ kind: 'text', text, page }` | `Text(text) { }` | "Preview" and "Code". The `page` is what a parser has made out of the text, for a [page to read](/components/prose/#three-densities) |
 | `{ kind: 'picture', src, width, height, bytes }` | `Picture(width, height, bytes) { }` | The picture, and how large it is |
 | `{ kind: 'large', bytes, most }` | `Large(bytes, most)` | "Too large to show", with both numbers |
 | `{ kind: 'other', what }` | `Other(what)` | "Nothing to read", and "This file is a font." for "a font" |
 | `{ kind: 'failed', why, onRetry }` | `Failed(why, onRetry)` | "It can't be opened", the reason, and "Try again" |
 
-The Kotlin ones are parts of `NockerlFileContent`. A `Picture` draws itself, as an `Image` with `ContentScale.Fit`, and says with `isLoading` that it
-is still on its way.
+The Kotlin ones are parts of `NockerlFileContent`.
+
+- **A page takes its styles from `nockerlProseStyle(NockerlProseDensity.PAGE)`.** Its room and its scrolling come from the window.
+- **A `Picture` draws itself,** as an `Image` with `ContentScale.Fit`, and says with `isLoading` that it is still on its way.
+
+On both platforms:
 
 - **A long file costs little.** Only what is near the screen is drawn, and the window moves as easily with 30,000 lines as with 20.
 - **When the text changes meanwhile,** nobody loses the place where he reads.
@@ -254,6 +258,8 @@ It writes the name into a text, for a `NockerlProseText`:
 - **While a file loads,** a screen reader hears "Loading pump.md" once, and nothing about the gray lines.
 - **With less motion,** the window is there and gone at once.
 
-<DocCallout tone="note" title="A page to read is only on the web so far">
-On Android, a Markdown file opens as code. Swift does not need the window, because Nockerl Voice shows no files.
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** the name in a text is `NockerlFileLink`, and `from` is any element.
+- **Kotlin:** `appendNockerlFileLink` writes the name into a text, and `from` is a `NockerlPlace`.
+- **Swift:** has none, because Nockerl Voice shows no files.
 </DocCallout>

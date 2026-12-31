@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -48,6 +47,7 @@ import kotlinx.coroutines.launch
  *
  * @param firstNumber the number of the first line.
  * @param copyText what the button at its upper right copies. Without it there is no button.
+ * @param keys asks for the keyboard, so that its keys work at once.
  * @param below free at its end, for the bar of the system that lies above it.
  */
 @Composable
@@ -57,6 +57,7 @@ internal fun CodePage(
     firstNumber: Int,
     marked: Set<Int>,
     copyText: (() -> String)?,
+    keys: FocusRequester,
     modifier: Modifier = Modifier,
     below: Dp = 0.dp,
 ) {
@@ -71,9 +72,6 @@ internal fun CodePage(
         // Another line of the same file begins there again.
         val down = key(first) { rememberScrollState(maxOf(0, begins)) }
         val side = rememberScrollState()
-        // The keys work at once, without a tap into it.
-        val focus = remember { FocusRequester() }
-        LaunchedEffect(focus) { focus.requestFocus() }
         Box(
             Modifier
                 .fillMaxSize()
@@ -81,7 +79,7 @@ internal fun CodePage(
                     drawContent()
                     // The head lies above it, and its shadow falls on the lines that run below that.
                     drawRect(shade, size = Size(this.size.width, 1.dp.toPx()))
-                }.focusRequester(focus)
+                }.focusRequester(keys)
                 .scrolledByKeys(down, side, head.label)
                 .verticalScroll(down)
                 .padding(bottom = below),

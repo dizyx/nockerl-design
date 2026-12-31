@@ -42,7 +42,7 @@ class FilesScreenshotTest(
     private val mode: ThemeMode,
 ) {
     private var open by mutableStateOf<Pair<NockerlFileName, NockerlPlace>?>(null)
-    private var contentOf: (NockerlFileName) -> NockerlFileContent? = ::contentOf
+    private var shown: (NockerlFileName) -> NockerlFileContent? = { contentOf(it) }
 
     @Before
     fun host() = declareHostActivity()
@@ -66,7 +66,7 @@ class FilesScreenshotTest(
 
     @Test
     fun `one that still loads`() {
-        contentOf = { null }
+        shown = { null }
         show {
             mainClock.autoAdvance = false
             tapOnFirstName()
@@ -77,7 +77,7 @@ class FilesScreenshotTest(
 
     @Test
     fun `one that can't be opened`() {
-        contentOf = { NockerlFileContent.Failed("The server of the garden gave no answer.", onRetry = {}) }
+        shown = { NockerlFileContent.Failed("The server of the garden gave no answer.", onRetry = {}) }
         show {
             tapOnFirstName()
             waitForIdle()
@@ -93,6 +93,21 @@ class FilesScreenshotTest(
             open = open?.copy(first = NockerlFileName("pictures/2026-06-21-north-wall.png"))
             waitForIdle()
             save("file-window-852dp")
+        }
+
+    @Test
+    fun `a page to read`() =
+        show {
+            openPage()
+            save("file-window-page")
+        }
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-hdpi")
+    fun `a page to read on a foldable`() =
+        show {
+            openPage()
+            save("file-window-page-852dp")
         }
 
     @Test
@@ -112,7 +127,7 @@ class FilesScreenshotTest(
                 NockerlTheme(mode = mode) {
                     NockerlFacetedBackground(Modifier.fillMaxSize()) { Reply() }
                     NockerlFileViewer(
-                        file = open?.let { (name) -> NockerlFile(name, contentOf(name)) },
+                        file = open?.let { (name) -> NockerlFile(name, shown(name)) },
                         onDismiss = { open = null },
                         from = open?.second,
                     )
@@ -127,6 +142,12 @@ class FilesScreenshotTest(
         NockerlMessage(from = AGENT, modifier = Modifier.padding(horizontal = 12.dp, vertical = 96.dp)) {
             NamesOfFiles { name, from -> open = name to from }
         }
+
+    private fun ComposeUiTest.openPage() {
+        tapOnFirstName()
+        open = open?.copy(first = NockerlFileName("notes/pump.md"))
+        waitForIdle()
+    }
 
     private fun ComposeUiTest.tapOnFirstName() =
         onNodeWithText("The bed is watched", substring = true).performFirstLinkClick()

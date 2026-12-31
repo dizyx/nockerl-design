@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
@@ -42,6 +43,9 @@ internal class FileMotion(
     /** Where the window stands, and where all of this begins on the screen. */
     var stands by mutableStateOf(WindowStands())
     var origin by mutableStateOf(Offset.Zero)
+
+    /** All of the screen that the window lies in. */
+    var stage: LayoutCoordinates? = null
 
     /** Where its head ends. Above that, a finger can take it. */
     var headEnds = 0f
