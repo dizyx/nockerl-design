@@ -10,10 +10,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -185,15 +183,13 @@ internal class MountainsPlan(
         val wide = size.width / density
         val places = at(wide)
         val middles = MountainLine.middlesOf(now, wide, places.slope)
-        val (light, shade) = colors.faces()
+        val faces = colors.mountainFaces()
         // They stand in front of each other, and the highest one at the back.
         for (i in now.indices.sortedByDescending { now[it] }) {
             val high = now[i] * risen
             if (high <= 0) continue
             val (x, half) = middles[i] to places.slope * high
-            // The shaded one goes a little below the light one, so there is no gap between them.
-            face(shade, x, x, x + half, high)
-            face(light, x - half, x, x + MountainLine.LIT * half, high)
+            drawMountain(path, faces, Offset(x, low), high, half)
         }
 
         val step = (middles[last] - middles[0]) / last
@@ -225,20 +221,6 @@ internal class MountainsPlan(
         }
     }
 
-    /** One side of a mountain, from its foot at [from] over the tip to the one at [to]. */
-    private fun DrawScope.face(
-        ink: Color,
-        from: Float,
-        x: Float,
-        to: Float,
-        high: Float,
-    ) {
-        path.rewind()
-        path.goAlong(listOf(Offset(from, low), Offset(x, low - high), Offset(to, low)), density)
-        path.close()
-        drawPath(path, ink)
-    }
-
     /** The line, with a peak around one of the mountains. */
     private fun DrawScope.line(
         ink: Color,
@@ -268,16 +250,6 @@ internal class MountainsPlan(
             style = Stroke(thick),
         )
     }
-}
-
-/**
- * The light side of a mountain, and the shaded one. The light comes from the left, so that side is the lighter one in both
- * themes. Both are solid, because mountains lie in front of each other.
- */
-private fun NockerlColors.faces(): Pair<Color, Color> {
-    val (light, shade) = if (cardSurface1.luminance() < 0.5f) 0.85f to 0.48f else 0.5f to 0.78f
-    return onCardMuted.copy(alpha = light).compositeOver(cardSurface1) to
-        onCardMuted.copy(alpha = shade).compositeOver(cardSurface1)
 }
 
 /** So wide each value would like to be. */

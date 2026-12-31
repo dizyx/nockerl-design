@@ -374,6 +374,11 @@ fun open(s: Session) {}
 // == tabs
 @Composable fun SectionBody(name: String) {}
 
+// == task-list
+object viewModel {
+    fun showMenu(id: String) {}
+}
+
 // == text-area
 var prompt by mutableStateOf("")
 val limit = 10

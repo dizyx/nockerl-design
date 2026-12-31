@@ -134,6 +134,25 @@ class HeldPlacesTest {
     }
 
     @Test
+    fun `when some of them change places, most of the ones that he sees stay where they are`() {
+        rows("a b c d e f g h")
+        list.scrollBy(150f)
+        assertEquals(listOf(-50, 50, 150, 250), onScreen("b c d e"))
+        rows("a c d e f g h b")
+        assertEquals("the first one that he sees goes to the end", listOf(50, 150, 250), onScreen("c d e"))
+        rows("b a c d e f g h")
+        assertEquals("one from below goes to the beginning", listOf(50, 150, 250), onScreen("c d e"))
+        rows("b a d e c f g h")
+        assertEquals(
+            "c goes two further, and only what is above it moves",
+            listOf(50, 150, 250, 350),
+            onScreen("a d e c"),
+        )
+        rows("b a d f e c g h")
+        assertEquals("one more comes between them", listOf(50, 150, 250, 350), onScreen("a d f e"))
+    }
+
+    @Test
     fun `made anew, it begins where it was`() {
         list.startsAt("d" to 40f)
         list.change(emptyList(), emptyMap(), guess = 100, above = 0, below = 0, room = 300)
@@ -166,5 +185,18 @@ class HeldPlacesTest {
         list.change(many, taller, guess = 100, above = 0, below = 0, room = 300)
         assertEquals("they are higher than the guess", before, list.onScreen("row100"))
         assertEquals("nothing is there", 0, list.near(emptyList(), guess = 100, further = 200).count())
+    }
+
+    @Test
+    fun `also in another order only the rows near the window exist, before anybody has seen them`() {
+        val many = List(300) { "row$it" }
+        list.startsAt("row100" to 0f)
+        assertEquals("made anew", 97..102, list.near(many, guess = 100, further = 200))
+        list.change(many, emptyMap(), guess = 100, above = 40, below = 0, room = 300)
+        assertEquals(97..105, list.near(many, guess = 100, further = 200))
+        val now = many - "row101" + "row101"
+        assertEquals("one of them has gone to the end", 97..105, list.near(now, guess = 100, further = 200))
+        val later = many.drop(50)
+        assertEquals("fifty above are gone", 47..55, list.near(later, guess = 100, further = 200))
     }
 }

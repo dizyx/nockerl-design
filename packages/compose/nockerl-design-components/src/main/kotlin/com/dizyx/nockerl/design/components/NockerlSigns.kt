@@ -213,13 +213,10 @@ internal val ArchiveSign: ImageVector =
     )
 
 /** It matters more than others. */
-internal val FlagSign: ImageVector =
-    sign(
-        "Flag",
-        "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8" +
-            "A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528",
-        thick = 1.75f,
-    )
+internal val FlagSign: ImageVector = sign("Flag", FLAG_PATH, thick = 1.75f)
+
+/** It matters most. */
+internal val FullFlagSign: ImageVector = sign("FullFlag", FLAG_PATH, isFull = true, thick = 1.75f)
 
 /** Reads all of them at once. */
 internal val TwoChecksSign: ImageVector =
@@ -259,6 +256,9 @@ private const val SHEET =
     "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
 private const val SHEET_FOLD = "M14 2v5a1 1 0 0 0 1 1h5"
 
+private const val FLAG_PATH =
+    "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8" +
+        "A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"
 private const val CROSS_PATH = "M18 6 6 18M6 6l12 12"
 private const val HAND_PATH =
     "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6" +

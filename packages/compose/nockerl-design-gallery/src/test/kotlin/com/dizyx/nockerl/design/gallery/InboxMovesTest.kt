@@ -189,6 +189,25 @@ class InboxMovesTest {
     }
 
     @Test
+    fun `when the first one that he sees slides up, the others stay where they are`() {
+        // The first row of which he sees all, and the one above it, of which he sees half.
+        for (half in listOf(false, true)) {
+            val app = InboxApp("*a *b ${read()}")
+            app.shown {
+                scroll(700f)
+                val before = tops()
+                val next = before.keys.first()
+                val goes = if (half) "r${next.drop(1).toInt() - 1}" else next
+                assertTrue("$goes: ${topOf(goes)}", topOf(goes) in if (half) 20f..50f else 73f..150f)
+                mainClock.autoAdvance = false
+                app.entries = messages("*$goes *a *b ${read().replace("-$goes ", "")}")
+                val rest = before - goes
+                for (now in follow { tops() }) assertEquals(rest, now.filterKeys { it in rest })
+            }
+        }
+    }
+
+    @Test
     fun `when somebody folds up a long list, its button stays below the finger`() {
         val app = InboxApp("!checks *wood ${read()}")
         app.change("checks") { it.copy(each = ones(30)) }

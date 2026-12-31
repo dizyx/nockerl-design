@@ -17,6 +17,10 @@ internal class HeldPlaces {
     private val known = mutableMapOf<String, Int>()
     private var places = mapOf<String, Place>()
 
+    /** The rows that have these places, and how much stands above the first one. */
+    private var order = emptyList<String>()
+    private var above = 0
+
     /** The row that somebody has touched last. It stays below his finger. */
     var held: String? = null
         private set
@@ -79,6 +83,15 @@ internal class HeldPlaces {
     /** Where a row stands on the screen, or nothing when it has no place yet. */
     fun onScreen(id: String): Float? = places[id]?.let { it.top - scrolled }
 
+    /** Whether somebody sees a row that is so far [beside] its place. */
+    fun isSeen(
+        id: String,
+        beside: Float,
+    ): Boolean {
+        val (top, high) = places[id] ?: return false
+        return top + high + beside > scrolled && top + beside < scrolled + window
+    }
+
     /** Somebody scrolls so much further. This says how much of that it could do. */
     fun scrollBy(more: Float): Float {
         led = null
@@ -110,23 +123,18 @@ internal class HeldPlaces {
         touched: Float? = null,
     ): Boolean {
         val were = Triple(places, whole, window)
-        val anchor = anchorIn(rows)
-        val before = anchor?.let { topOf(it) }
-        if (held != null && touched != null) inside = touched
         known += heights
         known.keys.retainAll(rows.toSet())
-        var top = above
-        places =
-            rows.associateWith { id ->
-                val high = known[id] ?: guess
-                Place(top, high).also { top += high }
-            }
-        whole = top + below
-        window = minOf(whole, room)
-        val moved = if (anchor == null || before == null) 0f else topOf(anchor) - before
-        val start = wanted?.let { (id, at) -> places[id]?.let { it.top - at } }
+        this.above = above
+        val now = placesOf(rows, guess)
+        val start = scrolledFor(rows, now, touched ?: inside)
+        if (held != null && touched != null) inside = touched
         if (rows.isNotEmpty()) wanted = null
-        scrolled = (start ?: (scrolled + moved)).coerceIn(0f, most.toFloat())
+        order = rows
+        places = now
+        whole = above + now.values.sumOf { it.high } + below
+        window = minOf(whole, room)
+        scrolled = start.coerceIn(0f, most.toFloat())
         goesUp()
         return were != Triple(places, whole, window)
     }
@@ -144,16 +152,51 @@ internal class HeldPlaces {
         scrolled = top.coerceAtMost(most).toFloat()
     }
 
-    /** Where a row begins, or in the one that somebody holds, what he has touched. */
-    private fun topOf(id: String): Float = places.getValue(id).top + if (id == held) inside else 0f
+    private fun placesOf(
+        rows: List<String>,
+        guess: Int,
+    ): Map<String, Place> {
+        var top = above
+        return rows.associateWith { id -> Place(top, known[id] ?: guess).also { top += it.high } }
+    }
+
+    /**
+     * So far it has to be scrolled as soon as the rows are in these places, so that nothing moves for somebody who looks at it.
+     *
+     * @param touched so far below the upper edge of the [held] row is by then what somebody has touched in it.
+     */
+    private fun scrolledFor(
+        rows: List<String>,
+        now: Map<String, Place>,
+        touched: Float = inside,
+    ): Float {
+        wanted?.let { (id, at) -> now[id]?.let { return it.top - at } }
+        val anchor = anchorIn(rows, now) ?: return scrolled
+        val moved = now.getValue(anchor).top - places.getValue(anchor).top
+        return scrolled + moved + if (anchor == held) touched - inside else 0f
+    }
 
     /** The row that has to stay where it is. */
-    private fun anchorIn(rows: List<String>): String? {
-        val isThere = rows.toHashSet()
-        val touched = held?.takeIf { it in isThere && it in places && topOf(it) - scrolled in 0f..window.toFloat() }
+    private fun anchorIn(
+        rows: List<String>,
+        now: Map<String, Place>,
+    ): String? {
+        val touched = held?.takeIf { it in now && isTouchSeen(it) }
         if (touched != null) return touched
         if (scrolled == 0f) return null
-        return places.entries.firstOrNull { (id, one) -> id in isThere && one.top + one.high > scrolled }?.key
+        val there = places.entries.asSequence().filter { (id, one) -> id in now && one.top + one.high > scrolled }
+        val first = there.firstOrNull()?.key
+        if (rows == order || order.filter { it in now } == rows.filter { it in places }) return first
+        // One that goes to another place must not take the list along, so most of the ones that he sees stay where they are.
+        val seen = there.takeWhile { it.value.top < scrolled + window }
+        val together = seen.groupBy({ (id, one) -> now.getValue(id).top - one.top }) { it.key }
+        return together.values.maxByOrNull { it.size }?.first() ?: first
+    }
+
+    /** Whether he still sees what he has touched in the row that he holds. */
+    private fun isTouchSeen(id: String): Boolean {
+        val top = places[id]?.top ?: return false
+        return top + inside - scrolled in 0f..window.toFloat()
     }
 
     /** The rows that somebody sees, and the ones that are at most [further] away from that. */
@@ -162,16 +205,17 @@ internal class HeldPlaces {
         guess: Int,
         further: Int,
     ): IntRange {
-        var top = 0
+        // In another order they get other places, and then it is scrolled to another one, too.
+        val now = if (rows == order) places else placesOf(rows, guess)
+        val from = if (rows == order) scrolled else scrolledFor(rows, now)
         var (first, last) = rows.size to -1
         for ((at, id) in rows.withIndex()) {
-            val high = places[id]?.also { top = it.top }?.high ?: guess
-            val isNear = top + high >= scrolled - further && top <= scrolled + window + further
+            val (top, high) = now.getValue(id)
+            val isNear = top + high >= from - further && top <= from + window + further
             if (isNear) {
                 first = minOf(first, at)
                 last = at
             }
-            top += high
         }
         return first..last
     }
