@@ -63,7 +63,11 @@ internal fun CutText(
 ) {
     val most = lines.coerceAtLeast(1)
     val all: @Composable (Modifier) -> Unit = {
-        if (whole == null) Words(text, Int.MAX_VALUE, style, color, it) else Column(it) { whole() }
+        if (whole == null) {
+            WordsToMark { Words(text, Int.MAX_VALUE, style, color, it) }
+        } else {
+            Column(it) { whole() }
+        }
     }
     val hasFewLetters = text.length / SHORT < most
     if (hasFewLetters && (moreOf == null || text.count { it == '\n' } < most)) {
@@ -96,7 +100,13 @@ internal fun CutText(
             listOf(
                 // Only one of the two is shown. The other one is there to say how high it would be. For a closed text
                 // that is one line more, because this tells whether there is anything else.
-                { if (isThere) Unseen { Words(start, most, style, color, it) } else Words(start, most, style, color) },
+                {
+                    if (isThere) {
+                        Unseen { Words(start, most, style, color, it) }
+                    } else {
+                        WordsToMark { Words(start, most, style, color) }
+                    }
+                },
                 {
                     val unseen = if (isCounted) Int.MAX_VALUE else most + 1
                     if (isThere) all(unfolding.clip()) else Unseen { Words(start, unseen, style, color, it) }
