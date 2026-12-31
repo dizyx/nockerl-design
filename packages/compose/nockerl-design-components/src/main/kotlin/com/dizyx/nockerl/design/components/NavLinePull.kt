@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellati
 import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
@@ -101,21 +102,31 @@ internal fun PointerInputScope.onLine(
  *
  * When the line stays out, a finger pushes it back.
  *
+ * **A finger that stays on a project** has that in its hand, and does nothing else any more.
+ *
  * @param isMirrored whether the line is at the right side, for a language that is read from there.
- * @param onSign called when the finger gets to another sign.
+ * @param onFeel called with what a finger feels: it has got to another sign, or something happens to the one in its hand.
  */
 internal suspend fun PointerInputScope.pullsLine(
     model: NavLineModel,
     isMirrored: Boolean,
-    onSign: () -> Unit,
+    onFeel: (HapticFeedbackType) -> Unit,
 ) = awaitEachGesture {
     val down = awaitFirstDown(requireUnconsumed = false)
     val room = model.room ?: return@awaitEachGesture
 
     fun PointerInputChange.onLine() = onLine(position, room, isMirrored)
-    if (model.isOut || model.isAll) return@awaitEachGesture pushesBack(down, model, isMirrored) { it.onLine().away }
+    val project = model.hold.projectAt(down.onLine())
+    val isOut = model.isOut || model.isAll
+    val start =
+        awaitOrHolds(
+            down = down,
+            canHold = project != null,
+            move = { if (isOut) awaitPush(down, model, isMirrored) else awaitFirstMove(down) },
+            holds = { project?.let { carries(it, down, model.hold, onFeel) { change -> change.onLine() } } },
+        ) ?: return@awaitEachGesture
+    if (isOut) return@awaitEachGesture pushesBack(start, model) { it.onLine().away }
 
-    val start = awaitFirstMove(down) ?: return@awaitEachGesture
     val (from, to) = down.onLine() to start.onLine()
     val away = to.away - from.away
     var slides = away <= 0 || away < STEEP * abs(to.along - from.along)
@@ -129,11 +140,54 @@ internal suspend fun PointerInputScope.pullsLine(
     model.pullFrom(start.tip())
     var next: PointerInputChange? = start
     while (next != null && next.pressed && !next.isConsumed) {
-        if (model.pullTo(next.tip())) onSign()
+        if (model.pullTo(next.tip())) onFeel(HapticFeedbackType.SegmentFrequentTick)
         next.consume()
         next = awaitOnly(down.id)
     }
     model.letGo(isTakenBack = next?.isConsumed != false, slides)
+}
+
+/**
+ * Waits for the [move] that decides what a finger does. When it has stayed where it is for so long that a project comes up,
+ * it [holds] that, and there is no move any more.
+ */
+private suspend fun AwaitPointerEventScope.awaitOrHolds(
+    down: PointerInputChange,
+    canHold: Boolean,
+    move: suspend AwaitPointerEventScope.() -> PointerInputChange?,
+    holds: suspend AwaitPointerEventScope.() -> Unit,
+): PointerInputChange? {
+    if (!canHold) return move()
+    var isLate = true
+    val start = withTimeoutOrNull(HOLDS_AFTER) { move().also { isLate = false } }
+    if (!isLate) return start
+    // It has gone along the names meanwhile, so it can still push them back.
+    if ((last(down).position - down.position).getDistance() >= viewConfiguration.touchSlop) return move()
+    holds()
+    return null
+}
+
+/** Where this finger is right now. */
+private fun AwaitPointerEventScope.last(down: PointerInputChange): PointerInputChange =
+    currentEvent.changes.firstOrNull { it.id == down.id } ?: down
+
+/** The [project] is where the finger is, until that lets go. Nobody else hears of this finger any more, so no sign hears a tap. */
+private suspend fun AwaitPointerEventScope.carries(
+    project: NavSignState,
+    down: PointerInputChange,
+    hold: NavLineHold,
+    onFeel: (HapticFeedbackType) -> Unit,
+    onLine: (PointerInputChange) -> NavLinePoint,
+) {
+    hold.take(project, onLine(down), onLine(last(down)))?.let(onFeel)
+    var next = awaitOnly(down.id)
+    while (next != null && next.pressed && !next.isConsumed) {
+        hold.goTo(onLine(next))?.let(onFeel)
+        next.consume()
+        next = awaitOnly(down.id)
+    }
+    hold.letGo(isTakenBack = next?.isConsumed != false)
+    next?.consume()
 }
 
 /** Another finger changes nothing meanwhile, wherever on the line it comes down. So no sign hears of that either. */
@@ -152,21 +206,26 @@ private suspend fun AwaitPointerEventScope.awaitFirstMove(down: PointerInputChan
     }
 }
 
-/** A finger that goes toward the edge of the screen pushes the line back. The names are above it then, and can be moved. */
-private suspend fun AwaitPointerEventScope.pushesBack(
+/** Waits until this finger goes toward the edge of the screen. The names are above it, and can be moved. */
+private suspend fun AwaitPointerEventScope.awaitPush(
     down: PointerInputChange,
     model: NavLineModel,
     isMirrored: Boolean,
+): PointerInputChange? =
+    if (model.room?.shape == NavLineShape.SIDE) {
+        awaitHorizontalTouchSlopOrCancellation(down.id) { change, over ->
+            if ((over > 0) == isMirrored) change.consume()
+        }
+    } else {
+        awaitVerticalTouchSlopOrCancellation(down.id) { change, over -> if (over < 0) change.consume() }
+    }
+
+/** From then on it pushes the line back. */
+private suspend fun AwaitPointerEventScope.pushesBack(
+    start: PointerInputChange,
+    model: NavLineModel,
     away: (PointerInputChange) -> Double,
 ) {
-    val start =
-        if (model.room?.shape == NavLineShape.SIDE) {
-            awaitHorizontalTouchSlopOrCancellation(down.id) { change, over ->
-                if ((over > 0) == isMirrored) change.consume()
-            }
-        } else {
-            awaitVerticalTouchSlopOrCancellation(down.id) { change, over -> if (over < 0) change.consume() }
-        } ?: return
     var by = 0.0
     val hasPushed =
         drag(start.id) { change ->

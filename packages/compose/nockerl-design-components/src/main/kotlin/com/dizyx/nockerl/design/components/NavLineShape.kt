@@ -138,16 +138,18 @@ private fun List<NavLinePeak>.sharedSpans(): List<NavLinePiece> {
 }
 
 /**
- * What is left of a second peak when the first one comes by. It makes room for that, and grows again behind it.
+ * What is left of a peak when an [other] one is close, like the one of a second page when the first one comes by. It makes
+ * room for that, and grows again behind it.
  *
  * @param part how much of it is there, from 0 to 1.
  */
 internal fun NavLinePeak.secondBeside(
-    first: NavLinePeak,
+    other: NavLinePeak,
     part: Double,
 ): NavLinePeak? {
-    val foot = if (at < first.at) first.before else first.after
-    val left = part * softly(abs(at - first.at), foot, foot + NAV_PEAK_HALF)
+    val foot = if (at < other.at) other.before else other.after
+    val isThere = (other.deep / NAV_PEAK_DEEP).coerceIn(0.0, 1.0)
+    val left = part * (1 - isThere * (1 - softly(abs(at - other.at), foot, foot + NAV_PEAK_HALF)))
     return if (left > 0.01) copy(deep = deep * left, before = before * left, after = after * left) else null
 }
 

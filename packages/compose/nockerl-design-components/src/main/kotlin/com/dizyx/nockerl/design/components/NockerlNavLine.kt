@@ -53,6 +53,9 @@ import com.dizyx.nockerl.design.tokens.NockerlCardShape
  * out and lets go of it at the open one. On a wide screen they stay there and the page gets narrower. On all others they lie
  * above it.
  *
+ * **Whoever stays on a project for a moment has it in his hand,** and can put it somewhere else on the line, or take it off.
+ * With all names at the side, that is its whole row, and it only goes up and down.
+ *
  * It draws the [NockerlFacetedBackground] by itself, behind the line and behind the page. The page gets what is left of the
  * insets, so `Modifier.safeDrawingPadding()` is right in there. On a small screen, the peak reaches 27dp into it.
  *
@@ -67,6 +70,8 @@ import com.dizyx.nockerl.design.tokens.NockerlCardShape
  * [projects] and opens it. Without this, there is no plus.
  * @param onClose called with the id of a project that somebody takes off the line, with the x behind its name. The app then
  * opens another one. Without this, nobody can. The last one has no x.
+ * @param onMove called with the ids of all projects in a new order, after somebody has put one somewhere else on the line. The
+ * app keeps that. Without this, nobody can.
  * @param beside the id of a second page beside the open one, or nothing. It has a peak of its own. From 1000dp on, it is a
  * card at the other side, and a tap on its sign or "Back" calls [onOpen] with its id once more, so that the app can close
  * it. On a narrower screen it stands there alone, and "Back" calls [onOpen] with the id of the first one.
@@ -88,6 +93,7 @@ fun NockerlNavLine(
     groups: List<NockerlNavGroup> = emptyList(),
     onAdd: ((String) -> Unit)? = null,
     onClose: ((String) -> Unit)? = null,
+    onMove: ((List<String>) -> Unit)? = null,
     beside: String? = null,
     defaultOut: Boolean = false,
     onOutChange: (Boolean) -> Unit = {},
@@ -95,12 +101,15 @@ fun NockerlNavLine(
     insets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
     page: @Composable (id: String) -> Unit,
 ) {
-    val (canAdd, canClose) = (onAdd != null) to (onClose != null)
+    val (canAdd, canClose, canMove) = Triple(onAdd != null, onClose != null, onMove != null)
     val all =
-        remember(projects, places, groups, canAdd, canClose) { NavSigns(projects, places, groups, canAdd, canClose) }
+        remember(projects, places, groups, canAdd, canClose, canMove) {
+            NavSigns(projects, places, groups, canAdd, canClose, canMove)
+        }
     val opens by rememberUpdatedState(onOpen)
     val adds by rememberUpdatedState(onAdd)
     val closes by rememberUpdatedState(onClose)
+    val moves by rememberUpdatedState(onMove)
     val changes by rememberUpdatedState(onOutChange)
     val model =
         remember {
@@ -112,6 +121,7 @@ fun NockerlNavLine(
                 onOpen = { opens(it) },
                 onAdd = { adds?.invoke(it) },
                 onClose = { closes?.invoke(it) },
+                onMove = { moves?.invoke(it) },
                 onStaysOut = { changes(it) },
             )
         }
@@ -125,8 +135,13 @@ fun NockerlNavLine(
     GoesBack(second != null) { onOpen(if (model.shown == second) open else second ?: open) }
     Box(
         modifier.onPreviewKeyEvent {
-            val closes = model.liesAbove && it.key == Key.Escape
-            if (closes && it.type == KeyEventType.KeyDown) model.goBack().also { model.keys.comeBack() }
+            val isHeld = model.hold.id != null
+            val closes = it.key == Key.Escape && (isHeld || model.liesAbove)
+            when {
+                !closes || it.type != KeyEventType.KeyDown -> {}
+                isHeld -> model.hold.putBack()
+                else -> model.goBack().also { model.keys.comeBack() }
+            }
             closes
         },
     ) {
@@ -146,8 +161,9 @@ fun NockerlNavLine(
             )
         }
     }
-    // Whatever lies above the pages hears it before them.
+    // Whatever lies above the pages hears it before them, and a project in somebody's hand is the first of all.
     if (model.liesAbove) GoesBack(true, model::goBack)
+    if (model.hold.id != null) GoesBack(true, model.hold::putBack)
 }
 
 /** The page beside the open one, on a card. */
@@ -171,7 +187,7 @@ data class NockerlNavStop(
     val name: String,
     /**
      * The letters on the line. Without them, the line makes some from the [name], so that no two are the same. Whoever
-     * stands first gets the ones that say most.
+     * stands first gets the ones that say most, or whoever is the oldest, with [since].
      */
     val letters: String? = null,
     /** A sign in place of letters, for a place. */
@@ -188,6 +204,12 @@ data class NockerlNavStop(
     val subagents: Int = 0,
     /** Whether somebody can go there. If not, it is pale. */
     val enabled: Boolean = true,
+    /**
+     * When it began, in milliseconds, or any other number that is higher for a younger one. The oldest of all
+     * organizations gets the [letters] that say most. So nobody gets others because of a new project, or because
+     * somebody puts them in another order. Whoever has none comes after all of those, in the order of the app.
+     */
+    val since: Long? = null,
 )
 
 /** An organization, or whatever else the projects of an app belong to. */
@@ -197,6 +219,19 @@ data class NockerlNavGroup(
     /** All of its projects, also the ones on the line. Those have the same [NockerlNavStop.id] here. */
     val projects: List<NockerlNavStop>,
 )
+
+/**
+ * The letters of every project on a [NockerlNavLine] with these lists, by its [NockerlNavStop.id]: also of the ones that
+ * are not on the line. With them, a project has the same sign wherever the app shows it.
+ */
+fun nockerlLetters(
+    projects: List<NockerlNavStop> = emptyList(),
+    groups: List<NockerlNavGroup> = emptyList(),
+): Map<String, String> {
+    // Only a line that takes in more projects knows about the ones that are not on it.
+    val all = NavSigns(projects, groups = groups, canAdd = true)
+    return (all.on.projects + all.groups.flatMap { it.projects }).associate { it.id to it.letters }
+}
 
 /** Why somebody should go to a [NockerlNavStop]. */
 enum class NockerlNavMark(
