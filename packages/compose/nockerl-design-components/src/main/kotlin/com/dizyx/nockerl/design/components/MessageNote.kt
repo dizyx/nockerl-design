@@ -60,18 +60,23 @@ import kotlin.math.ceil
  *
  * @param line how high a line of a normal text is.
  * @param about who has written it. A screen reader hears it behind the words of the button.
+ * @param most so many lines are shown at first.
+ * @param isWarm whether it belongs to a warm message, with a button in its colors, and three dots where it ends. In an
+ *   inbox it is gray and just ends there.
  */
 @Composable
 internal fun MessageNote(
     line: Dp,
     about: String?,
+    most: Int = LINES,
+    isWarm: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
     val place = rememberKeepsItsPlace()
     val unfolding = rememberUnfolding(isOpen, place)
-    val lines = remember { FirstLines(most = LINES) }
-    val button = BESIDE_BUTTON * 2 + AROUND + 18.dp.grownWith(18.sp)
+    val lines = remember { FirstLines(most) }
+    val button = BESIDE_BUTTON * 2 + AROUND + (if (isWarm) 18.dp else 20.dp).grownWith(18.sp)
     val dots = rememberTextMeasurer(cacheSize = 1)
     val text = remember { TextPlace() }
     Layout(
@@ -92,7 +97,13 @@ internal fun MessageNote(
                                     if (!isOpen && end != null && text.bottomOf(focused) > end.at) isOpen = true
                                 }.drawWithCache {
                                     val end = lines.end.takeUnless { unfolding.isSeen }
-                                    if (end == null) onDrawWithContent { drawContent() } else endsAt(end, dots)
+                                    if (end == null ||
+                                        !isWarm
+                                    ) {
+                                        onDrawWithContent { drawContent() }
+                                    } else {
+                                        endsAt(end, dots)
+                                    }
                                 }.then(Folded(lines, unfolding, line, button)),
                     ) {
                         CompositionLocalProvider(LocalFirstLines provides lines, content = content)
@@ -105,13 +116,15 @@ internal fun MessageNote(
                             words = word,
                             said = if (about == null) word else "$word: $about",
                             isOpen = isOpen,
-                            ink = LocalNockerlColors.current.warmWords(),
+                            ink = if (isWarm) LocalNockerlColors.current.warmWords() else Color.Unspecified,
+                            isLarge = !isWarm,
                         ) { isOpen = !isOpen }
                     }
                 },
             ),
         modifier = place.modifier,
-        measurePolicy = remember(lines, unfolding, line, button) { NoteLayout(lines, unfolding, line, button) },
+        measurePolicy =
+            remember(lines, unfolding, line, button) { NoteLayout(lines, unfolding, line, button, most) },
     )
 }
 
@@ -183,6 +196,7 @@ private class NoteLayout(
     private val unfolding: Unfolding,
     private val line: Dp,
     private val button: Dp,
+    private val most: Int,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
@@ -205,7 +219,7 @@ private class NoteLayout(
     private fun Density.restOf(whole: Int): Int {
         val end = lines.end
         if (end == null && lines.whole == whole) return 0
-        val shown = end?.at ?: (LINES * ceil((lines.high ?: line).toPx()).toInt())
+        val shown = end?.at ?: (most * ceil((lines.high ?: line).toPx()).toInt())
         return (whole - shown).takeIf { it > button.roundToPx() } ?: 0
     }
 }

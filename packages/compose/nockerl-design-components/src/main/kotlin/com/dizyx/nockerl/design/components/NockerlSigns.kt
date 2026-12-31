@@ -60,19 +60,20 @@ internal val BoltSign: ImageVector =
 internal val CornerArrowSign: ImageVector = sign("CornerArrow", "m15 10 5 5-5 5M4 4v7a4 4 0 0 0 4 4h12")
 
 /** It has failed. On something that can be pressed, it closes that or takes it away. */
-internal val CrossSign: ImageVector = sign("Cross", "M18 6 6 18M6 6l12 12")
+internal val CrossSign: ImageVector = sign("Cross", CROSS_PATH)
+
+/** The same with a thinner line, where it is alone before a name. */
+internal val ThinCrossSign: ImageVector = sign("ThinCross", CROSS_PATH, thick = 1.75f)
 
 /** The error of a code box, in front of its name. */
 internal val CrossInCircleSign: ImageVector =
     sign("CrossInCircle", "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM15 9l-6 6M9 9l6 6")
 
 /** It waits for somebody, and goes on after the answer. */
-internal val HandSign: ImageVector =
-    sign(
-        "Hand",
-        "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6" +
-            "a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15",
-    )
+internal val HandSign: ImageVector = sign("Hand", HAND_PATH)
+
+/** The same with a thinner line, where it is alone before a name. */
+internal val ThinHandSign: ImageVector = sign("ThinHand", HAND_PATH, thick = 1.75f)
 
 /** Nobody allowed it. */
 internal val BanSign: ImageVector = sign("Ban", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0ZM4.9 4.9 19.1 19.1")
@@ -127,6 +128,9 @@ internal val ChipSign: ImageVector =
 /** Opens something below it. */
 internal val ChevronSign: ImageVector = sign("Chevron", "m6 9 6 6 6-6")
 
+/** The same with a thinner line, at the end of a row. */
+internal val ThinChevronSign: ImageVector = sign("ThinChevron", "m6 9 6 6 6-6", thick = 1.5f)
+
 /** Copies something, everywhere the same. */
 internal val CopyTextSign: ImageVector =
     sign(
@@ -171,6 +175,41 @@ internal val PlusSign: ImageVector = sign("Plus", "M5 12h14M12 5v14", thick = 1.
 /** Finds something. It is as thin as the plus beside it. */
 internal val SearchSign: ImageVector =
     sign("Search", "M19 11a8 8 0 1 1-16 0a8 8 0 1 1 16 0ZM21 21l-4.3-4.3", thick = 1.5f)
+
+/** Somebody has read it. */
+internal val ReadSign: ImageVector =
+    sign("Read", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0ZM16 9l-5.5 5.5L8 12", thick = 1.5f)
+
+/** A message of a timer. */
+internal val AlarmSign: ImageVector =
+    sign(
+        "Alarm",
+        "M20 13a8 8 0 1 1-16 0a8 8 0 1 1 16 0ZM12 9v4l2 2M5 3 2 6M22 6l-3-3M6.38 18.7 4 21M17.64 18.67 20 21",
+        thick = 1.5f,
+    )
+
+/** It lies in the archive, or goes there. */
+internal val ArchiveSign: ImageVector =
+    sign(
+        "Archive",
+        "M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM4 8v11a2 2 0 0 0 2 2h12" +
+            "a2 2 0 0 0 2-2V8M10 12h4",
+        thick = 1.5f,
+    )
+
+/** It matters more than others. */
+internal val FlagSign: ImageVector =
+    sign(
+        "Flag",
+        "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8" +
+            "A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528",
+        thick = 1.75f,
+    )
+
+private const val CROSS_PATH = "M18 6 6 18M6 6l12 12"
+private const val HAND_PATH =
+    "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6" +
+        "a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"
 
 /** A line of 2 in a box of 24. It has no color of its own: `Icon` gives it one. */
 private fun sign(
