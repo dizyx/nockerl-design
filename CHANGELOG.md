@@ -17,6 +17,7 @@ The line with all projects can be pulled in a browser, too, with a finger or wit
 - **A `NockerlNavLine` can be pulled,** as on Android. The tip of its peak is where the finger is, and the name there is large. Letting go opens that page, and at the open one all names stay. A finger that only slides along the line does the same, and one that goes toward the edge pushes the names back. Nothing has to change in an app, and a click still does all of it.
 - **More languages have colors in a `NockerlCodeBlock`:** TOML, GraphQL, Markdown, Common Lisp, Clojure, a Dockerfile, and settings like `.properties`, `.ini` and `.service`. In Markdown, code between three backticks has the colors of its own language. And more files are known by their name, like `bun.lock` as JSON, and `gradlew` and `pre-commit` as Bash.
 - **What stands right on the triangles is solid,** without anything from the app. A `NockerlButton` with an edge has the ground of a card there, and a soft `NockerlBadge` one plain gray. A field is sunken in the light theme, too, where it looked raised. A card that an app has drawn by itself gets the class `nk-on-card`, so that a button in it looks as on every other card.
+- **A very long word is answered at once by `nockerlFileName`.** Whatever has more than 4,096 letters is no file, as no path on Linux is longer. Until now, a word of 100,000 letters could hold a page for seconds.
 - **Red words are easier to read in the dark theme,** with a contrast of 5.5 in place of 3.8: on a `destructive` button, in the title of a red `NockerlToast` and `NockerlBanner`, below a field, and in "Delete" and "Urgent". So are the cyan words of a `secondary` button, in both themes. The signs beside them have the same color as before.
 - **A chat can end above a question,** with `onOpenHeight` of a `NockerlChatInput`. It says how much higher the box gets while something is open on its line, at the beginning of the movement and whenever that changes. The page of the component shows how whoever stands at the end of a chat stays there.
 - **A message can say why it has to wait,** with `waitsReason` of a `NockerlMessage`: "Next step: subagents still work". A screen reader hears every new reason.
@@ -31,7 +32,6 @@ The line with all projects can be pulled in a browser, too, with a finger or wit
 - **An app can take Escape by itself,** with `closesOnEscape={false}` on a `NockerlChatInput`. It closes what is open on the line with `expanded` then, in its own order: first a photo above the page, for example, and then the question.
 - **The row under the mouse can be seen in the light theme:** in a `NockerlTable`, a `NockerlTree` and a list of `NockerlListItem`.
 - **A `NockerlMessage`, a `NockerlSystemLine` and a `NockerlEmptyState` right on a `NockerlFacetedBackground` have the whole width there,** as in a chat. A short message broke into two lines, one from the user stood at the left, and so did what belongs into the middle.
-- **A very long word is answered at once by `nockerlFileName`.** Whatever has more than 4,096 letters is no file, as no path on Linux is longer. Until now, a word of 100,000 letters could hold a page for seconds.
 
 ### Android
 
