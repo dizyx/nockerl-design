@@ -4,11 +4,19 @@ import androidx.compose.ui.unit.IntRect
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** Something on a page with widgets, and how much of the page it takes. */
+/**
+ * Something on a page with widgets, and how much of the page it takes.
+ *
+ * @property canGrow somebody can make it larger.
+ */
 internal data class GridCell(
     val id: String,
     val takes: GridTakes,
-)
+    val canGrow: Boolean = false,
+) {
+    /** Whether somebody has done that. Nothing, where nobody can. */
+    val isLarge: Boolean? get() = if (canGrow) takes.small != null else null
+}
 
 /**
  * How large a page with widgets is, and everything on it, in pixels.

@@ -124,7 +124,7 @@ class WidgetGridTest {
                             modifier = Modifier.testTag("page"),
                             shown = shown?.map { "$it" },
                             onAdd = if (hasPlus) ({ added++ }) else null,
-                            widget = widget,
+                            widget = { id, _ -> widget(id) },
                         )
                     }
                 }

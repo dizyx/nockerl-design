@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Puts the [cards] of a page with widgets where they belong. How high the page is does not hang on them, so it is known
- * before any of them exists.
+ * before any of them exists. Behind them comes the column of the [WidgetGridScroll].
  *
  * @property cards the ones that are made, in the order that one sees. The keyboard goes from one to the next along it.
  * @param isOnPhone the cards have been made for a phone.
@@ -33,12 +33,11 @@ internal class WidgetGridLayout(
     ): MeasureResult {
         val wide = if (constraints.hasBoundedWidth) constraints.maxWidth else wanted()
         val isSeen = motion.fit(GridSize(wide, least, density), isOnPhone)
-        val real =
-            measurables.zip(
-                cards,
-            ) { one, card -> one.measure(card.box.run { Constraints.fixed(width, height) }) }
+        val real = cards.mapIndexed { i, card -> measurables[i].measure(card.box.run { Constraints.fixed(width, height) }) }
+        val column = measurables.last().measure(Constraints.fixed(1, WidgetGridScroll.FAR))
         return layout(wide, constraints.constrainHeight(motion.highNow())) {
             if (isSeen) cards.forEachIndexed { i, card -> put(real[i], card, layoutDirection) }
+            column.place(0, -WidgetGridScroll.FAR / 2)
         }
     }
 
@@ -46,7 +45,7 @@ internal class WidgetGridLayout(
         real: Placeable,
         card: GridCard,
         direction: LayoutDirection,
-    ) = real.placeRelativeWithLayer(card.box.left, card.box.top) {
+    ) = real.placeRelativeWithLayer(card.box.left, card.box.top, zIndex = if (card.isAbove) 1f else 0f) {
         motion.frame
         translationX = card.x.at.toFloat() * if (direction == LayoutDirection.Rtl) -1 else 1
         translationY = card.y.at.toFloat()

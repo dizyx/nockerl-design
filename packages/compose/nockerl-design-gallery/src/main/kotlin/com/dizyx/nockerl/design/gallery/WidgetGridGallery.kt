@@ -48,7 +48,7 @@ private fun Page() =
         NockerlWidgetGrid(
             widgets = page.map { NockerlWidgetGridItem(it.title, name = it.title, shape = it.shape) },
             onAdd = {},
-        ) { id ->
+        ) { id, _ ->
             val its = page.single { it.title == id }
             NockerlWidget(
                 title = its.title,

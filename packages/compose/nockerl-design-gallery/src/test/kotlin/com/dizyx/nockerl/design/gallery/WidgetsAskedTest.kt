@@ -112,7 +112,7 @@ class WidgetsAskedTest {
     ) = NockerlWidgetGrid(
         widgets = shapes.mapIndexed { i, shape -> NockerlWidgetGridItem("$i", "Errors", shape) },
         onAdd = onAdd,
-    ) { NockerlWidget("Errors", value = "3") }
+    ) { _, _ -> NockerlWidget("Errors", value = "3") }
 
     private val pages =
         mapOf<String, @Composable () -> Unit>(

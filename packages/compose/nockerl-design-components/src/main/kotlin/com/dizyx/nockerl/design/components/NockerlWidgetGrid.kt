@@ -11,9 +11,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,18 +76,24 @@ enum class NockerlWidgetShape {
  * @property id what it is, different from all others.
  * @property name what it is called, such as "Errors".
  * @property shape how much of the page it takes.
+ * @property grows what it becomes with a tap, because it has more to say. It is as wide and as high then as one of both
+ *   shapes, so a tall one that grows [wide][NockerlWidgetShape.WIDE] is large. Without it, nobody can make it larger.
  */
 @Immutable
 data class NockerlWidgetGridItem(
     val id: String,
     val name: String,
     val shape: NockerlWidgetShape = NockerlWidgetShape.SQUARE,
+    val grows: NockerlWidgetShape? = null,
 )
 
 /**
  * A page with many small cards: squares, tall ones that are as high as two of them, wide ones that are as wide as two, and
  * large ones that are both. As many stand beside each other as have room, and on a phone these are always two. Each one goes
  * to the first place where it fits, so there are no holes between them.
+ *
+ * **One that has more to say grows with a tap,** and a tap on its head makes it small again. It stays in its row, whoever is
+ * in its way goes behind it, and the page scrolls along until all of it can be seen.
  *
  * What a filter takes away fades, and the others glide to their new places. A card that is gone is only a picture until
  * then. So an app can forget all about it at once.
@@ -93,31 +104,39 @@ data class NockerlWidgetGridItem(
  * ```
  * NockerlWidgetGrid(
  *     widgets = listOf(
- *         NockerlWidgetGridItem("errors", "Errors"),
+ *         NockerlWidgetGridItem("errors", "Errors", grows = NockerlWidgetShape.LARGE),
  *         NockerlWidgetGridItem("log", "Log", NockerlWidgetShape.TALL),
  *     ),
  *     onAdd = { showsMore = true },
- * ) { id -> NockerlWidget(title = names.getValue(id), body = bodies[id]) }
+ * ) { id, _ -> NockerlWidget(title = names.getValue(id), body = bodies[id], largeBody = largeBodies[id].orEmpty()) }
  * ```
  *
  * @param widgets all of them, in their order, also those that a filter hides.
  * @param modifier for the page with the cards. It is as wide as its place.
  * @param shown the [id][NockerlWidgetGridItem.id]s that a filter lets through. Without it, all of them are there.
+ * @param large the ids of those that somebody has made larger. Without it, the page keeps that by itself.
+ * @param onLarge called with the ids of all that are large, after somebody has made one larger or small again. An app that
+ *   keeps them has the same page the next time.
  * @param onAdd shows the last place, with a plus, and is called with a tap on it.
  * @param contentDescription what a screen reader calls all of them.
- * @param widget draws one, by its `id`. Most of them are a [NockerlWidget]. It gets the size of its card.
+ * @param widget draws one, by its `id`, and with whether it is large now. Most of them are a [NockerlWidget]. It gets the
+ *   size of its card.
  */
 @Composable
 fun NockerlWidgetGrid(
     widgets: List<NockerlWidgetGridItem>,
     modifier: Modifier = Modifier,
     shown: Collection<String>? = null,
+    large: Collection<String>? = null,
+    onLarge: ((ids: List<String>) -> Unit)? = null,
     onAdd: (() -> Unit)? = null,
     contentDescription: String = "Widgets",
-    widget: @Composable (id: String) -> Unit,
+    widget: @Composable (id: String, isLarge: Boolean) -> Unit,
 ) {
+    var kept by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val larger = large ?: kept
     val hasPlus = onAdd != null
-    val cells = remember(widgets, shown, hasPlus) { cellsOf(widgets, shown, hasPlus) }
+    val cells = remember(widgets, shown, larger, hasPlus) { cellsOf(widgets, shown, larger, hasPlus) }
     // Seven lines have room in a square, also with large letters.
     val least =
         with(LocalDensity.current) {
@@ -129,8 +148,16 @@ fun NockerlWidgetGrid(
     val window = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current.density
     val motion = remember { WidgetGridMotion(GridSize(window.width, least, density), window.height) }
+    motion.scroll.over = LocalLiesOverPage.current
     LaunchedEffect(motion) { motion.live() }
 
+    val changes by rememberUpdatedState { id: String ->
+        val isLarge = id !in larger
+        val next = if (isLarge) larger + id else larger - id
+        motion.taps(id, isLarge)
+        if (large == null) kept = next
+        onLarge?.invoke(next)
+    }
     motion.show(cells)
     val isOnPhone = motion.isOnPhone
     val page =
@@ -143,19 +170,23 @@ fun NockerlWidgetGrid(
             content = {
                 for (card in page.cards) {
                     key(card.id) {
-                        Cell(motion, card, card.number, card.isGone) {
+                        val isLarge = card.isLarge
+                        val place = remember(card, isLarge) { WidgetPlace(card, motion, isLarge) { changes(card.id) } }
+                        Cell(motion, card, place, card.number, card.isGone) {
                             if (card.id == PLUS) {
                                 Plus(onAdd = { onAdd?.invoke() })
                             } else {
                                 // What somebody has scrolled in a card is still so when he comes back to it.
-                                saved.SaveableStateProvider(card.id) { widget(card.id) }
+                                saved.SaveableStateProvider(card.id) { widget(card.id, isLarge == true) }
                             }
                         }
                     }
                 }
+                Spacer(motion.scroll.ofColumn)
             },
             modifier =
                 modifier
+                    .then(motion.scroll.ofGrid)
                     .onGloballyPositioned { motion.see(above = -it.positionInWindow().y, window.height) }
                     .semantics {
                         isTraversalGroup = true
@@ -171,11 +202,18 @@ fun NockerlWidgetGrid(
 private fun cellsOf(
     widgets: List<NockerlWidgetGridItem>,
     shown: Collection<String>?,
+    larger: Collection<String>,
     hasPlus: Boolean,
 ): List<GridCell> {
     val all = widgets.associateBy { it.id }.values.filter { shown == null || it.id in shown }
-    return all.map { GridCell(it.id, GridTakes(it.shape)) } +
+    return all.map { it.asCell(isLarge = it.id in larger) } +
         listOfNotNull(GridCell(PLUS, GridTakes(NockerlWidgetShape.SQUARE)).takeIf { hasPlus })
+}
+
+private fun NockerlWidgetGridItem.asCell(isLarge: Boolean): GridCell {
+    if (grows == null) return GridCell(id, GridTakes(shape))
+    val takes = if (isLarge) GridTakes(largerOf(shape, grows), small = shape) else GridTakes(shape)
+    return GridCell(id, takes, canGrow = true)
 }
 
 /**
@@ -188,6 +226,7 @@ private fun cellsOf(
 private fun Cell(
     motion: WidgetGridMotion,
     card: GridCard,
+    place: WidgetPlace,
     number: Int,
     isGone: Boolean,
     content: @Composable () -> Unit,
@@ -206,10 +245,10 @@ private fun Cell(
                     }.drawWithContent {
                         takesA(picture)
                         show(picture, motion, card)
-                    },
+                    }.then(place.ofFrame),
             propagateMinConstraints = true,
         ) {
-            content()
+            CompositionLocalProvider(LocalWidgetPlace provides place, content = content)
         }
     }
 }

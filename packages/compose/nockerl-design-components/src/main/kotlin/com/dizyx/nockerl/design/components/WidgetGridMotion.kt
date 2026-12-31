@@ -5,106 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.IntRect
 import kotlin.math.floor
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
-
-/**
- * One card of a page with widgets. The page puts it where it belongs, and from there it is only pushed: back to where it was
- * a moment ago.
- *
- * @param isThere it does not have to come. At first, all of them simply are there.
- */
-@Stable
-internal class GridCard(
-    val id: String,
-    isThere: Boolean,
-) {
-    /** Where it belongs, in pixels, and in which rows that is. */
-    var box = IntRect.Zero
-        private set
-    private var rows = IntRange.EMPTY
-    private var hasPlace = false
-
-    /** Its number in the order that one sees. */
-    var number = 0
-        private set
-
-    /** How far it still is away from its place. */
-    val x = Moving(0.0)
-    val y = Moving(0.0)
-
-    /** So many thousandths of a second it waits until it comes. */
-    private var waits = if (isThere) 0 else WAITS_FOR
-
-    /** How much of it is there, from 0 to 1. */
-    var seen = if (isThere) 1.0 else 0.0
-        private set
-
-    /** It is on its way out, and has no place any more. */
-    var isGone = false
-        private set
-
-    /** It really exists. That is only so near the window. */
-    var isMade = false
-
-    /** While it comes and goes, it is a little smaller. */
-    val large: Double get() = 1 - SMALLER_BY * (1 - seen) * (1 - seen)
-
-    /** Whoever [glides] begins where he is. */
-    fun belongsTo(
-        box: IntRect,
-        rows: IntRange,
-        number: Int,
-        glides: Boolean,
-    ) {
-        if (glides && hasPlace) {
-            x.at += this.box.left - box.left
-            y.at += this.box.top - box.top
-        }
-        this.box = box
-        this.rows = rows
-        this.number = number
-        hasPlace = true
-    }
-
-    fun isIn(rows: IntRange): Boolean = this.rows.first <= rows.last && this.rows.last >= rows.first
-
-    /** It goes away, and stands still while it does. */
-    fun goes() {
-        isGone = true
-        x.speed = 0.0
-        y.speed = 0.0
-    }
-
-    /** It is wanted. One that was on its way out turns around at once. */
-    fun stays() {
-        if (isGone) waits = 0
-        isGone = false
-    }
-
-    fun step() {
-        if (isGone) {
-            seen = max(0.0, seen - 1.0 / GOES_FOR)
-            return
-        }
-        x.step(0.0, NAV_RUNS_ALONG)
-        y.step(0.0, NAV_RUNS_ALONG)
-        if (waits > 0) waits-- else seen = min(1.0, seen + 1.0 / COMES_FOR)
-    }
-
-    fun isStill(): Boolean =
-        if (isGone) seen == 0.0 else seen == 1.0 && x.isStill(0.0, UNSEEN) && y.isStill(0.0, UNSEEN)
-
-    fun rest() {
-        x.rest(0.0)
-        y.rest(0.0)
-        waits = 0
-        seen = 1.0
-    }
-}
 
 /**
  * Moves the cards of a page with widgets. One clock takes all of them to their places, and lets them come and go, with the
@@ -136,6 +39,12 @@ internal class WidgetGridMotion(
 
     /** So many pixels of the page are above the window. */
     private var above = 0f
+
+    /** The page scrolls along with a card that grows. */
+    val scroll = WidgetGridScroll()
+
+    /** Somebody has tapped on this one, and wants it to be large, or small again. */
+    private var tapped: Pair<String, Boolean>? = null
 
     /** Somebody has seen it already. */
     private var isSeen = false
@@ -173,6 +82,18 @@ internal class WidgetGridMotion(
         gone = (before.values - here.toSet()).filter { it.isMade && it.seen > 0 }.onEach(GridCard::goes)
         aim(glides = !isFirst)
         changes++
+        val its = tapped?.let { (id, isLarge) -> here.find { it.id == id && it.isLarge == isLarge } } ?: return
+        tapped = null
+        scroll.begins(its.box, size.density)
+        if (!scroll.isStill()) moves = true
+    }
+
+    /** Somebody has tapped on this one. As soon as the app gives it that size, the page goes along until one sees all of it. */
+    fun taps(
+        id: String,
+        isLarge: Boolean,
+    ) {
+        tapped = id to isLarge
     }
 
     /**
@@ -206,6 +127,8 @@ internal class WidgetGridMotion(
         this.above = above
         this.screen = screen
         look()
+        // Only now the page is as high as it will be, and can go the last bit.
+        if (!isMoving) takesAlong()
     }
 
     /** What is in the window, and half a window more at both ends, so that everything is there before somebody sees it. */
@@ -244,7 +167,7 @@ internal class WidgetGridMotion(
         for ((number, i) in order.withIndex()) {
             val (place, span) = places[i] to spanOf(takes[i].shape, size.many)
             val its = place.down until place.down + span.down
-            here[i].belongsTo(size.boxOf(place, span), its, number, glides)
+            here[i].belongsTo(size.boxOf(place, span), its, number, cells!![i], glides)
             rows = max(rows, its.last + 1)
         }
         inOrder = order.map(here::get)
@@ -268,27 +191,21 @@ internal class WidgetGridMotion(
 
     override fun step() {
         higher.step(0.0, NAV_RUNS_ALONG)
+        scroll.step()
         here.forEach(GridCard::step)
         gone.forEach(GridCard::step)
     }
 
-    override fun isStill(): Boolean = higher.isStill(0.0, UNSEEN) && (here + gone).all(GridCard::isStill)
+    override fun takesAlong() = scroll.goes(isLower = higher.at > 0, size.density)
+
+    override fun isStill(): Boolean =
+        higher.isStill(0.0, UNSEEN) && scroll.isStill() && (here + gone).all(GridCard::isStill)
 
     override fun rest() {
         higher.rest(0.0)
+        scroll.rest()
         here.forEach(GridCard::rest)
         if (gone.isNotEmpty()) changes++
         gone = emptyList()
     }
 }
-
-/** So many milliseconds a card needs to go. What comes waits nearly as long, so nobody has to read two at once. */
-private const val GOES_FOR = 110
-private const val WAITS_FOR = 90
-private const val COMES_FOR = 180
-
-/** So much smaller it is at its beginning and at its end. */
-private const val SMALLER_BY = 0.06
-
-/** Nobody sees a movement of less than that, in pixels. */
-private const val UNSEEN = 0.25

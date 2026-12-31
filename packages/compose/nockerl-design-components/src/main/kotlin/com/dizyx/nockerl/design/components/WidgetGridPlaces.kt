@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.components
 
 import com.dizyx.nockerl.design.components.NockerlWidgetShape.LARGE
+import com.dizyx.nockerl.design.components.NockerlWidgetShape.SQUARE
 import com.dizyx.nockerl.design.components.NockerlWidgetShape.TALL
 import com.dizyx.nockerl.design.components.NockerlWidgetShape.WIDE
 import kotlin.math.floor
@@ -80,9 +81,25 @@ internal fun spanOf(
     many: Int,
 ): GridSpan =
     GridSpan(
-        across = if (shape == WIDE || shape == LARGE) minOf(2, many) else 1,
-        down = if (shape == TALL || shape == LARGE) 2 else 1,
+        across = if (shape.isWide) minOf(2, many) else 1,
+        down = if (shape.isTall) 2 else 1,
     )
+
+private val NockerlWidgetShape.isWide get() = this == WIDE || this == LARGE
+private val NockerlWidgetShape.isTall get() = this == TALL || this == LARGE
+
+/** How a card looks that [grows]: as wide and as high as one of both. A tall one that gets wider is large. */
+internal fun largerOf(
+    shape: NockerlWidgetShape,
+    grows: NockerlWidgetShape,
+): NockerlWidgetShape {
+    val isTall = shape.isTall || grows.isTall
+    return if (shape.isWide || grows.isWide) {
+        if (isTall) LARGE else WIDE
+    } else {
+        if (isTall) TALL else SQUARE
+    }
+}
 
 /**
  * Where they stand, in this order, with so [many] beside each other. Each one goes to the first place that has room for it,
