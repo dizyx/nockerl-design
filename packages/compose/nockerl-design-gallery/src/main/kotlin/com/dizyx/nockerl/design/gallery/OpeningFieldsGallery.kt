@@ -58,8 +58,8 @@ private fun AllFields() =
     }
 
 /** Closed, and with each of them open. Three of them have no room beside each other on a phone. */
-@ShowkaseComposable(name = "OpeningFields", group = GROUP)
-@Preview
+@ShowkaseComposable(name = "OpeningFields", group = GROUP, heightDp = 1100)
+@Preview(heightDp = 1100)
 @Composable
 fun GalleryOpeningFields() = AllFields()
 
