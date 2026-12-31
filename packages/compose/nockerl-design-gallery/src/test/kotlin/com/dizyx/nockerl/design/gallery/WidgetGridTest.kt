@@ -227,7 +227,7 @@ class WidgetGridTest {
             assertEquals(card, screenshot().at(312, 180))
             mainClock.autoAdvance = false
             shown = "a"
-            mainClock.advanceTimeBy(48)
+            mainClock.advanceTimeBy(80)
             val now = screenshot().at(312, 180)
             assertTrue("a part of it is there", now != card && now != page)
             mainClock.advanceTimeBy(160)
