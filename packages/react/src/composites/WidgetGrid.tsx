@@ -105,6 +105,7 @@ const DOTS = (
     <circle cx="5" cy="12" r="1" />
   </NockerlIcon>
 );
+/** Lucide: move. */
 const MOVE: MenuItem = { id: 'move', label: 'Move', icon: <NockerlIcon path="M12 2v20M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M5 9l-3 3 3 3M9 5l3-3 3 3" /> };
 const TAKE_AWAY: MenuItem = { id: 'take', label: 'Take away', icon: <NockerlIcon name="minus" /> };
 
