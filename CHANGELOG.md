@@ -2,9 +2,18 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.15.0
+
+A page on a phone stands in its place from the first moment on, and an app that was hidden for a moment comes back as it was.
+
+### React
+
+- **A page has its place in a `NockerlNavLine` from the first moment on.** Until now it stood beside the line at first, also on a phone, where it belongs below it, and in a wide window, where it belongs beside the names. So a page from a server jumped, and whatever looks how wide it may be was drawn twice, like the mountains of a `NockerlTaskProjects`. The page beside it (`beside`) and the pane of a `NockerlProjectPage` are as wide as they will be at once, too.
+- **Whoever hides an app for a moment gets the same line and the same pane back,** as while something else has the whole window. The names that were open still are, and what somebody has written in the pane is still there. Until now, a `NockerlNavLine` and the pane of a `NockerlProjectPage` began anew.
+
 ## 2.14.0
 
-A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check. A page on a phone stands in its place from the first moment on. And the message box on Android is whole again with several lines of text.
+Released 2026-12-31. The message box on Android is whole again with several lines of text. A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. And what is wrong has the same red x in every form, and what is fine the same gray check. Nothing has to change in an app, except where it has styled a `NockerlListItem` with a class of its own: the last point below "React" says what that class belongs to now.
 
 ### React
 
@@ -20,14 +29,13 @@ A page with many small cards has its first parts: rows, a table and a line with 
 - **A `NockerlListItem` that nobody can press only shows something.** Without `onSelect`, `href` and `expandable` it is no button any more: nothing lights up under the mouse, the keyboard goes past it, its words can be selected, and its `leadingIcon` is gray. Until now, it was a button that did nothing.
 - **A long name in a `NockerlListItem` can be read in full.** The browser shows it under the mouse as soon as it is cut off, and an own `title` below it.
 - **`onClick` of a `NockerlListItem` is called,** which it never was, so a row can open a `NockerlMenu`. Its button stands in a `div` now: `className` and `style` belong to the row, and the ref and everything else to that button.
-- **A page has its place in a `NockerlNavLine` from the first moment on.** Until now it stood beside the line at first, also on a phone, where it belongs below it, and in a wide window, where it belongs beside the names. So a page from a server jumped, and whatever looks how wide it may be was drawn twice, like the mountains of a `NockerlTaskProjects`. The page beside it (`beside`) and the pane of a `NockerlProjectPage` are as wide as they will be at once, too.
-- **Whoever hides an app for a moment gets the same line and the same pane back,** as while something else has the whole window. The names that were open still are, and what somebody has written in the pane is still there. Until now, a `NockerlNavLine` and the pane of a `NockerlProjectPage` began anew.
 
 ### Android
 
 - **A `NockerlChatInput` with several lines of text keeps its ground and its edge.** With three lines or more they were gone as soon as only "Stop" or a notice stood on its line, and with five lines also beside a tag that has only a number. The words stood right on what was behind them then.
 - **All four corners of a closed `NockerlChatInput` are equally round,** also with a long tag on its line. With four lines of text or more, the upper right one was less round than the others.
 - **A `NockerlMenu` at something above the keyboard opens above it,** and goes down with it when the keyboard goes. In an app that makes room for the keyboard by itself (`adjustNothing`), it opened into the place where the keyboard was, and lay on its own button after that. A menu that would come to lie on its button, because that moves to the edge of the screen, changes over to the other side.
+- **A `NockerlNavLine` with a second page beside the open one no longer crashes.** The app ended as soon as the peak of the open page came close to the peak of the other one: on its way to a page further on, and when a finger pulled it past that. Both share a foot there now, as on the web.
 
 ## 2.13.0
 
