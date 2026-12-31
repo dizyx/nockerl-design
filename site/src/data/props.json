@@ -4013,6 +4013,27 @@
           "description": "Buttons at its end, like a plus."
         },
         {
+          "name": "search",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What somebody searches for on the open page. An empty text is the empty field, and without it nobody searches."
+        },
+        {
+          "name": "onSearch",
+          "type": "(search: string | undefined) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with each letter, and with nothing when the search is over. With it, there is a magnifier before the <code>actions</code>."
+        },
+        {
+          "name": "searchLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What a screen reader calls the magnifier and the field, like \"Search in all tasks\". Without it, that is \"Search\"."
+        },
+        {
           "name": "className",
           "type": "string",
           "optional": true,
