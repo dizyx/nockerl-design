@@ -10,7 +10,7 @@ import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 
 import type { CSSProperties, ReactNode } from 'react';
 import { NavPages } from '../behaviors/NavPages.js';
 import { PaneHead, wordId } from '../behaviors/PaneHead.js';
-import { usePane } from '../behaviors/usePane.js';
+import { PAGE_KEEPS, usePane } from '../behaviors/usePane.js';
 import { useReadsOn } from '../behaviors/useReadsOn.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -67,6 +67,8 @@ const RUNS_ON = 17;
 /** A label in the upper edge stands so far out of the pill. */
 const LABEL = 11;
 const FREE = 16;
+/** The card and what is free around it. */
+const PANE = { wide: 432, widest: 472 };
 
 export const NOCKERL_PROJECT_PAGE_STYLES = `
 .nk-pp { position: relative; box-sizing: border-box; display: flex; width: 100%; height: 100%; overflow: clip; color: var(--color-on-canvas); }
@@ -76,14 +78,15 @@ export const NOCKERL_PROJECT_PAGE_STYLES = `
 /* Somebody reads on. The keyboard still finds it, and brings it back. */
 .nk-pp__pill--away { transform: translateY(calc(-100% - ${PILL_AT.across}px)); opacity: 0; }
 .nk-pp__place { position: relative; flex: 0 0 auto; width: 0; }
-.nk-pp__pane { box-sizing: border-box; position: absolute; inset-block: 0; inset-inline-start: 0; display: flex; flex-direction: column; width: var(--nk-pp-pane, 0px); padding: var(--space-4); }
+/* usePane.ts says how wide it is, but only when what is in the pane has measured itself already. So whoever is there from the beginning has its width from here. */
+.nk-pp__place--wide { width: min(${PANE.wide}px, 100% - ${PAGE_KEEPS}px); }
+.nk-pp__place--widest { width: min(${PANE.widest}px, 100% - ${PAGE_KEEPS}px); }
+.nk-pp__pane { box-sizing: border-box; position: absolute; inset-block: 0; inset-inline-start: 0; display: flex; flex-direction: column; width: var(--nk-pp-pane, 100%); padding: var(--space-4); }
 @media (prefers-reduced-motion: reduce) { .nk-pp__pill { transition: none; } }
 `;
 
 type Size = 'small' | 'middle' | 'wide' | 'widest';
 const sizeOf = (width: number): Size => (width < 600 ? 'small' : width < 1240 ? 'middle' : width < 1440 ? 'wide' : 'widest');
-/** The card and what is free around it. */
-const PANE = { wide: 432, widest: 472 };
 const NO_TOOLS: readonly NockerlTool[] = [];
 
 export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold, tools = NO_TOOLS, tool, onTool, toolPage, back, onBack, actions, children, className, style }: NockerlProjectPageProps) {
@@ -93,7 +96,9 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
   const [own, setOwn] = useState<Size>();
   useLayoutEffect(() => {
     const one = whole.current!;
-    const look = (): void => setOwn(sizeOf(one.clientWidth));
+    const look = (): void => {
+      if (one.clientWidth > 0) setOwn(sizeOf(one.clientWidth));
+    };
     look();
     const sizes = new ResizeObserver(look);
     sizes.observe(one);
@@ -151,7 +156,7 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
         </div>
         <NavPages open={open}>{() => (typeof children === 'function' ? children(top) : children)}</NavPages>
       </div>
-      <div className="nk-pp__place" ref={place}>
+      <div className={`nk-pp__place${isInPane ? ` nk-pp__place--${size}` : ''}`} ref={place}>
         {isDrawn && shown !== undefined && (
           <div className="nk-pp__pane" inert={!isInPane}>
             <NockerlPane {...head} open={shown} onDismiss={() => puts(undefined)}>

@@ -57,8 +57,11 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   useLayoutEffect(() => {
     const one = box.current!;
     const look = (): void => {
-      const next = { width: one.clientWidth, height: one.clientHeight, isMirrored: getComputedStyle(one).direction === 'rtl' };
-      setSize((before) => (before && before.width === next.width && before.height === next.height && before.isMirrored === next.isMirrored ? before : next));
+      const { clientWidth: width, clientHeight: height } = one;
+      // Whoever hides it for a moment gets the same line back, with everything as it was.
+      if (width === 0 || height === 0) return;
+      const isMirrored = getComputedStyle(one).direction === 'rtl';
+      setSize((before) => (before?.width === width && before.height === height && before.isMirrored === isMirrored ? before : { width, height, isMirrored }));
     };
     look();
     if (typeof ResizeObserver !== 'function') return;
@@ -78,7 +81,7 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   const [canAdd, canClose] = [!!onAdd, !!onClose];
   const on = useMemo(() => signsOf(projects, places, groups, { add: canAdd, close: canClose }), [projects, places, groups, canAdd, canClose]);
   const both = other === undefined || other === main ? undefined : other;
-  const room = useMemo(() => size && size.width > 0 && size.height > 0 ? roomOn(on, size.width, size.height, ...[main, both].filter((id) => id !== undefined)) : undefined, [on, size, main, both]);
+  const room = useMemo(() => size && roomOn(on, size.width, size.height, ...[main, both].filter((id) => id !== undefined)), [on, size, main, both]);
   const isOut = !!room && (room.isBeside ? (stays ?? room.width >= WIDE_FOR_BOTH) : isAbove);
   /** Which page stands there first, and which one beside it. Without room for two only the second one is there, because it came later. */
   const hasRoom = !!room && hasTwoPages(room, isOut);

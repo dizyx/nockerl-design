@@ -1,7 +1,7 @@
 // The frame of an app, with its projects on a line: where it stands, what a mouse, a finger and the keyboard do, and what a narrow window changes. The
 // tests of the Android package say the same about the one there. `bun run pictures:browser`.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import type { Shown } from './navline';
+import type { Room, Shown } from './navline';
 import { open } from './serve';
 
 let page: Awaited<ReturnType<typeof open>>['page'];
@@ -9,7 +9,7 @@ let close: () => Promise<void>;
 beforeAll(async () => void ({ page, close } = await open('navline.tsx', [], { hasTouch: true })));
 afterAll(() => close());
 
-type OnPage = { show: (what: object, isNew: boolean) => Promise<void>; heard: () => string[] };
+type OnPage = { show: (what: object, isNew: boolean) => Promise<void>; heard: () => string[]; rooms: () => Room[] };
 const heard = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OnPage).heard());
 /** Draws it from the beginning, and waits until nothing moves any more. */
 async function show(what: Shown = {}, width = 1280, height = 800, dir = 'ltr'): Promise<void> {
@@ -489,22 +489,49 @@ test('for somebody who wants less motion, everything is there at once', async ()
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 });
 
-test('whoever hides it for a moment gets the same line back', async () => {
-  await show({ open: 'watering' });
-  const drawn = () =>
-    page.evaluate(() => {
-      const edge = document.querySelector('.nk-nl__edge')!;
-      return { thick: getComputedStyle(edge).strokeWidth, line: edge.getAttribute('d'), signs: [...document.querySelectorAll<HTMLElement>('.nk-nl__signs > li')].map((one) => one.style.transform) };
+// The first thing that a chart does is to look how wide it may be. The line looks after everything that is in its page.
+test('a page has its room from the first moment on, before the line is there', async () => {
+  const windows: [width: number, more?: Shown, dir?: string][] = [[320], [599], [600], [1439], [1440], [999, { defaultOut: true }], [1000, { defaultOut: true }], [1680, { defaultOut: false }], [443, {}, 'rtl'], [1440, {}, 'rtl']];
+  for (const [width, more, dir] of windows) {
+    await page.evaluate(() => (globalThis as unknown as OnPage).rooms());
+    await show(more, width, 800, dir);
+    const [first, now] = await page.evaluate(() => {
+      const { left, top, width: wide, height } = document.querySelector('.looks')!.getBoundingClientRect();
+      return [(globalThis as unknown as OnPage).rooms()[0]!, ['greenhouse', left, top, wide, height] as Room];
     });
-  /** An app does that while something else has the whole window. */
-  const hide = (isHidden: boolean): Promise<void> => page.evaluate((none) => void (document.querySelector<HTMLElement>('.nk-nl')!.parentElement!.style.display = none ? 'none' : ''), isHidden);
-  const before = await drawn();
-  await hide(true);
-  await page.waitForFunction(() => !document.querySelector('.nk-nl__edge'));
-  await hide(false);
-  await page.waitForSelector('.nk-nl__edge');
+    expect([width, more, first]).toEqual([width, more, now]);
+  }
+}, 15_000);
+
+test('whoever hides it for a moment gets the same line back', async () => {
+  /** An app does that while something else has the whole window. What was drawn before is still the same element, and it is there at once. */
+  const hide = () =>
+    page.evaluate(async () => {
+      const whole = document.querySelector<HTMLElement>('.nk-nl')!;
+      const look = () => ({
+        classes: whole.className,
+        edge: document.querySelector('.nk-nl__edge')!.outerHTML,
+        thick: getComputedStyle(document.querySelector('.nk-nl__edge')!).strokeWidth,
+        signs: [...document.querySelectorAll<HTMLElement>('.nk-nl__signs > li')].map((one) => `${one.dataset['sign']} ${one.style.transform}`),
+        page: JSON.stringify(document.querySelector('.nk-np')!.getBoundingClientRect()),
+      });
+      const [before, signs] = [look(), [...document.querySelectorAll('.nk-nl__signs > li')]];
+      whole.parentElement!.style.display = 'none';
+      for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done));
+      whole.parentElement!.style.display = '';
+      return { before, after: look(), areSame: signs.every((one) => one.isConnected) };
+    });
+  for (const [what, width] of [[{ open: 'watering' }, 1280], [{ open: 'watering' }, 1680], [{ open: 'watering' }, 443]] as const) {
+    await show(what, width);
+    const { before, after, areSame } = await hide();
+    expect([after, areSame]).toEqual([before, true]);
+  }
+  // And whatever was open above the page is still open.
+  await sign('All names').click();
   await rests();
-  expect(await drawn()).toEqual(before);
+  expect(await areOut()).toBe(true);
+  const { before, after } = await hide();
+  expect(after).toEqual(before);
 });
 
 test('at rest nothing is drawn', async () => {

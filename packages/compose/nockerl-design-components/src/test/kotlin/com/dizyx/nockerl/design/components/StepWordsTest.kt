@@ -12,13 +12,14 @@ class StepWordsTest {
     fun `a step is one sentence for a screen reader, with all of its words`() {
         val expected =
             mapOf(
-                StepWords("bash", "bun test", null).said(isThought = false, DONE) to "bash, bun test, Done",
-                StepWords("bash", "cd site\nls", null).said(isThought = false, FAILED) to "bash, cd site\nls, Failed",
-                StepWords("bash", null, null).said(isThought = false, WRITING) to "bash, Writing",
-                StepWords(null, null, " First.\n").said(isThought = true, null) to "Thought: First.",
-                StepWords("thinking", null, null).said(isThought = true, null) to "thinking",
-                StepWords("running grep", null, "Reading").said(isThought = false, null) to "running grep, Reading",
-                StepWords(null, " ", null).said(isThought = false, null) to "",
+                StepWords("bash", "bun test", null).said(null, DONE) to "bash, bun test, Done",
+                StepWords("bash", "cd site\nls", null).said(null, FAILED) to "bash, cd site\nls, Failed",
+                StepWords("bash", null, null).said(null, WRITING) to "bash, Writing",
+                StepWords(null, null, " First.\n").said("Thought", null) to "Thought: First.",
+                StepWords("thinking", null, null).said("Thought", null) to "thinking",
+                StepWords(null, null, "Two files.").said("Says", null) to "Says: Two files.",
+                StepWords("running grep", null, "Reading").said(null, null) to "running grep, Reading",
+                StepWords(null, " ", null).said(null, null) to "",
             )
         for ((said, words) in expected) assertEquals(words, said)
     }

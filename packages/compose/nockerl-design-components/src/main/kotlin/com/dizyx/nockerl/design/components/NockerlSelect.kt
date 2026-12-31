@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlBorder
@@ -104,7 +105,7 @@ fun <T> NockerlSelect(
                                 },
                             shape = NockerlControlShape,
                         ).clip(NockerlControlShape)
-                        .clickable(enabled = enabled) { expanded = true }
+                        .clickable(enabled = enabled, role = Role.DropdownList) { expanded = true }
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
