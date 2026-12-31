@@ -15,6 +15,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { endsAWord } from '../composing.js';
 import { keepGone } from '../kept.js';
 import { hasLayers, spend } from '../layers.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { hasRing } from '../opening.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
@@ -47,6 +48,8 @@ export interface MessageLineProps {
   onStop?: (() => void) | undefined;
   /** Somebody has stopped it, and it has not answered yet. */
   stopping?: boolean | undefined;
+  /** Hears how much higher the box gets. */
+  onOpenHeight?: ((height: number) => void) | undefined;
   /** The row where somebody writes. */
   children: ReactNode;
 }
@@ -70,7 +73,7 @@ export const MESSAGE_LINE_STYLES = `
 
 /* What stands in the box comes out behind the row where somebody writes. Nothing of it is seen below the upper edge of that row. */
 .nk-ci-line__slot { position: absolute; left: 0; right: 0; bottom: 100%; overflow: clip; pointer-events: none; }
-.nk-ci-line__content { box-sizing: border-box; position: absolute; left: calc(var(--space-2) + var(--space-0-5)); right: calc(var(--space-2) + var(--space-0-5)); bottom: 0; margin: 0; padding: calc(var(--space-2) + var(--space-0-5)) var(--space-2) 0; list-style: none; overflow: hidden; overscroll-behavior: contain; scrollbar-width: thin; pointer-events: auto; }
+.nk-ci-line__content { ${IS_SOLID} box-sizing: border-box; position: absolute; left: calc(var(--space-2) + var(--space-0-5)); right: calc(var(--space-2) + var(--space-0-5)); bottom: 0; margin: 0; padding: calc(var(--space-2) + var(--space-0-5)) var(--space-2) 0; list-style: none; overflow: hidden; overscroll-behavior: contain; scrollbar-width: thin; pointer-events: auto; }
 .nk-ci-line__row { position: relative; margin: 0; padding: 0; }
 .nk-ci-line__row::before, .nk-ci-line__above { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--space-px); background: var(--color-card-hairline); }
 .nk-ci-line__row::before { opacity: var(--nk-ci-hair, 1); }
@@ -95,7 +98,7 @@ type Tag = Omit<LineTagProps, 'gone' | 'open' | 'controls'> & { opens?: Opener |
 const saysMore = (notice: NockerlNotice | undefined): boolean => !!notice?.fullText?.trim();
 
 /** All tags in their order. What went wrong counts more than what still runs, so a notice takes its place. */
-function tagsOf({ running, question, notice, onStop, stopping }: Omit<MessageLineProps, 'children'>, toggle: (id: Opener) => void): Tag[] {
+function tagsOf({ running, question, notice, onStop, stopping }: Omit<MessageLineProps, 'children' | 'onOpenHeight'>, toggle: (id: Opener) => void): Tag[] {
   const tags: Tag[] = [];
   if (question) tags.push({ id: 'question', opens: 'question', tone: 'question', sign: SIGNS.hand, words: question.line, said: `${question.line}: ${question.title}`, onClick: () => toggle('question') });
   if (notice) tags.push({ id: 'notice', tone: notice.isError ? 'error' : undefined, sign: notice.icon ?? (notice.isError ? SIGNS.alert : undefined), words: notice.line, said: notice.line, isNotice: true, onDismiss: notice.onDismiss, ...(saysMore(notice) && { opens: 'notice', onClick: () => toggle('notice') }) });
@@ -115,7 +118,7 @@ const hasCome = (before: NockerlQuestion | undefined, now: NockerlQuestion | und
   return is > was || (is === was && now.id !== before.id);
 };
 
-export function MessageLine({ children, ...props }: MessageLineProps) {
+export function MessageLine({ children, onOpenHeight, ...props }: MessageLineProps) {
   const { running, question, notice, onStop, stopping } = props;
   const isListed = !notice && !!running && running.jobs.length > 0;
   const opensNotice = saysMore(notice);
@@ -158,10 +161,11 @@ export function MessageLine({ children, ...props }: MessageLineProps) {
   const isShown = (id: Opener): boolean => contents.some(({ item }) => item.id === id);
   const alone = (['question', 'notice'] as const).filter(isShown).map((id) => ({ item: { id: `${id}`, of: `${id}` }, gone: false }));
   const allRows = [...alone, ...(isShown('running') ? rows.map(({ item, gone }) => ({ item: { id: `job ${item.id}`, of: 'running' }, gone })) : [])];
-  useLineMovement(host, { open, tags, contents, rows: allRows }, () => {
+  const takeAway = (): void => {
     if ([...tags, ...contents, ...rows].some(({ gone }) => gone))
       setSeen((was) => ({ ...was, tags: was.tags.filter(({ gone }) => !gone), contents: was.contents.filter(({ gone }) => !gone), rows: was.rows.filter(({ gone }) => !gone) }));
-  });
+  };
+  useLineMovement(host, { open, tags, contents, rows: allRows }, takeAway, onOpenHeight);
 
   // When a question comes, the caller hears that the box opens for it, and closes for whatever was in it. When the question is answered, or the notice or the
   // last job is gone, the box closes. And it stays closed when the next one of them comes.

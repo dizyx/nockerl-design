@@ -14,6 +14,7 @@ import { useComesAndGoes } from '../comesAndGoes.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 import { NavFrameContext } from '../navFrame.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
 import { SIGNS } from '../primitives/SignChip.js';
@@ -37,6 +38,7 @@ const outTo = (end: string): string => `calc(-1 * min(var(--nk-scb-held-${end}, 
 
 export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb {
+  ${IS_SOLID}
   box-sizing: border-box; position: relative; display: flex; align-items: center; width: fit-content; max-width: min(100%, 680px); padding: var(--nk-scb-above) var(--space-2) var(--nk-scb-below); pointer-events: auto;
   --nk-scb-above: var(--space-2); --nk-scb-below: var(--space-2);
   /* Somebody pulls the line of the app down to another project, and this one belongs to the open one. */

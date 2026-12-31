@@ -16,6 +16,7 @@ import type { HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { HAS_TRIANGLES, IS_SOLID } from '../onTriangles.js';
 
 export interface NockerlFacetedBackgroundProps extends HTMLAttributes<HTMLDivElement> {
   /** Holds it still. For somebody who wants less motion it stands still by itself, and `false` does not change that. */
@@ -220,7 +221,11 @@ export const NOCKERL_FACETED_BACKGROUND_STYLES = `
   border-radius: var(--radius-card); overflow: clip;
   border: var(--space-px) solid var(--color-card-hairline);
   box-shadow: ${dropShadow('level2')},
-              inset 0 var(--space-px) 0 var(--color-surface-highlight); }
+              inset 0 var(--space-px) 0 var(--color-surface-highlight); ${HAS_TRIANGLES} }
+/* Without its edge it lies beside what stands on it, so the element around both says it. That counts more than when the same element is a card. */
+:has(> .nk-fb-surface.nk-fb--bare) { ${HAS_TRIANGLES} }
+/* For a card that an app has drawn by itself. */
+.nk-on-card { ${IS_SOLID} }
 /* It grows when what stands on it needs more room, as on a narrow phone. That works with \`clip\` alone: with \`hidden\` it would stay as it is and cut off the beginning. */
 .nk-fb-surface:where(:has(> .nk-fb-overlay)) { min-height: auto; }
 /* Only the triangles. They fill the element around them. */

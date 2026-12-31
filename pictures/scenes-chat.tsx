@@ -650,7 +650,7 @@ const messageWaits: Scene = {
       <NockerlMessage from="user" waits="nextStep" onWaitsChange={() => {}} meta={['3:20 PM']} actions={[DISCARD]}>
         With a time and an action of the app
       </NockerlMessage>
-      <NockerlMessage from="user" waits="nextStep" statusText="Next step, subagents still work" onWaitsChange={() => {}} meta={['3:20 PM']}>
+      <NockerlMessage from="user" waits="nextStep" waitsReason="subagents still work" onWaitsChange={() => {}} meta={['3:20 PM']}>
         It could not be read right now
       </NockerlMessage>
       <div style={{ width: 210, marginLeft: 'auto' }}>

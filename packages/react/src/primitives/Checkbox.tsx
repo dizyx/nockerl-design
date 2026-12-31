@@ -194,7 +194,7 @@ export const NOCKERL_CHECKBOX_STYLES = `
   line-height: var(--font-line-height-20); color: var(--color-on-card); }
 .nk-cb__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 .nk-cb--disabled .nk-cb__label { color: var(--color-on-card-muted); }
-.nk-cb__err { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-status-error);
+.nk-cb__err { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-error);
   display: inline-flex; align-items: center; gap: var(--space-1); }
 
 @media (prefers-reduced-motion: reduce) {

@@ -26,6 +26,7 @@ import { MessageSender, nameOf, type NockerlMessageSender } from '../behaviors/M
 import { MessageWaits, Waits, WAITS, type NockerlMessageWaits } from '../behaviors/MessageWaits.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { NockerlCopyButton } from '../primitives/CopyButton.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
@@ -60,10 +61,12 @@ export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, '
   position?: NockerlMessagePosition | undefined;
   /** How it is doing, as a sign and a word below it. For the user `sending`, `sent`, `unsure` or `notSent`, and for the agent `working`, `needsAnswer`, `stopped` or `failed`. With `working` and nothing in it yet, a thin line stands in the place of its box, and it stays there with `needsAnswer`. */
   status?: NockerlMessageStatus | undefined;
-  /** Other words for `status` or `waits`, such as "Not sent: no connection". For `waits`, they can say why "Now" is not possible. */
+  /** Other words for `status` or `waits`, such as "Not sent: no connection". */
   statusText?: string | undefined;
   /** Not for a reply: it has not been read yet, because one is still being written, and this is when it will be. It stands in the place of `status`. With `now`, its dot pulses until the message has been read. */
   waits?: NockerlMessageWaits | undefined;
+  /** Why it can't be read earlier, in a few words that begin small, such as "subagents still work". They stand behind the word of `waits`: "Next step: subagents still work". With `now` they don't. */
+  waitsReason?: string | undefined;
   /** Shows the other two as small buttons, and is called with the one that somebody has clicked on. */
   onWaitsChange?: ((when: NockerlMessageWaits) => void) | undefined;
   /** What else there is to say about it, ready to read: the time, the model, how long it took. */
@@ -94,7 +97,7 @@ export const NOCKERL_MESSAGE_STYLES = `
 /* Half of the name lies above the box, and half of it in there. */
 .nk-msg--other:is(.nk-msg--alone, .nk-msg--first) { --nk-msg-top: calc(var(--space-4) + var(--space-0-5)); padding-top: calc(var(--space-6) + var(--space-0-5)); }
 
-.nk-msg__bubble { box-sizing: border-box; max-width: ${WIDEST}; display: flex; flex-direction: column; gap: 10px;
+.nk-msg__bubble { ${IS_SOLID} box-sizing: border-box; max-width: ${WIDEST}; display: flex; flex-direction: column; gap: 10px;
   padding: var(--space-3); border: var(--space-px) solid; border-radius: var(--radius-bubble); overflow-wrap: break-word;
   /* the smallest one is as high as one with a single line of text */
   min-height: calc(var(--type-body-medium-line-height) + 2 * var(--space-3) + 2 * var(--space-px));
@@ -212,6 +215,7 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
   status: given,
   statusText,
   waits: wanted,
+  waitsReason,
   onWaitsChange,
   meta = [],
   onCopy,
@@ -227,18 +231,20 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
   const status = waits ? undefined : given;
   const state = waits ?? status;
   const words = status && (statusText ?? STATUS[status].word);
+  const reason = waits === 'now' ? undefined : waitsReason;
 
   // Only a change while the message is on the page is news. One from yesterday says it when it is its turn.
   const announce = useAnnounce();
-  const before = useRef({ state, statusText });
+  const why = statusText || reason;
+  const before = useRef({ state, why });
   useEffect(() => {
     const isNew = state !== before.current.state;
-    const isSaid = !!statusText && statusText !== before.current.statusText;
-    before.current = { state, statusText };
+    const isSaid = !!why && why !== before.current.why;
+    before.current = { state, why };
     if (waits) {
-      if (isNew || isSaid) announce(statusText ?? WAITS[waits].news);
+      if (isNew || isSaid) announce(statusText ?? WAITS[waits].news + (reason ? `: ${reason}` : ''));
     } else if (isNew && status && words && WORTH_HEARING.includes(status)) announce(words);
-  }, [announce, state, status, statusText, waits, words]);
+  }, [announce, reason, state, status, statusText, waits, why, words]);
 
   // When the buttons of a message that waits go with the focus on them, it stays at the message.
   const article = useRef<HTMLElement>(null);
@@ -277,7 +283,7 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
                       <span className="nk-msg__sign" aria-hidden="true">
                         {status ? STATUS[status].sign : dot}
                       </span>
-                      {waits ? statusText ?? <Waits when={waits} /> : words}
+                      {waits ? statusText ?? <Waits when={waits} reason={reason} /> : words}
                     </span>
                   )}
                   {state && meta.length > 0 && ' '}

@@ -296,8 +296,9 @@ will be read. Two small buttons change that, as long as it has not been read.
 - **It stays where it was read,** and the reply goes on below it. So that reply has two parts, and only the lower one has a line below
   it: with the state, the time and a copy button that takes both.
 - **After "Now" there is nothing left to choose,** and the dot pulses until the message has been read. When the app can't do that
-  right now, it sets `waits` back, and the buttons are there again. `statusText` says the reason in the place of the word: "Next step,
-  subagents still work".
+  right now, it sets `waits` back, and the buttons are there again.
+- **Why it takes longer** stands behind the word: "Next step: subagents still work". On the web that is `waitsReason`, a few words that
+  begin small, and a screen reader hears every new one. On Android, `statusText` says all of it in the place of the word.
 - **A double click counts once.** In the place of the button stands another one by then, and that would take the choice back.
 - **A screen reader** hears what each button does: "Now: stops the reply and reads it". A change is read out once.
 
@@ -311,6 +312,7 @@ import { NockerlMessage } from '@dizyx/nockerl-react';
   from="user"
   status="sent"
   waits={sent.waits}                              // 'nextStep' at first, and undefined as soon as it has been read
+  waitsReason={sent.reason}                       // "subagents still work", for example
   onWaitsChange={(when) => readAt(sent.id, when)}
 >
   {sent.text}

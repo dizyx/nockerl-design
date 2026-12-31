@@ -46,6 +46,7 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { UNDER_THE_MOUSE } from '../underTheMouse.js';
 
 export type NockerlTableAlign = 'start' | 'end' | 'center';
 export type NockerlTableSortDir = 'asc' | 'desc';
@@ -196,9 +197,9 @@ export const NOCKERL_TABLE_STYLES = `
    runs above and below the row across every cell, closed off at the first and last cell, so
    the row reads as one outlined band with no internal verticals and no left rail. The
    explicit indicator is the row's own select checkbox. Drawn with inset shadows, so the row
-   geometry is identical selected or not. Hover stays the neutral surface highlight. */
+   geometry is identical selected or not. Under the mouse it has the same ground as any other row. */
 .nk-tbl-row { transition: background-color .12s; }
-.nk-tbl-row:hover td, .nk-tbl-row:hover th { background: var(--color-surface-highlight); }
+.nk-tbl-row:hover td, .nk-tbl-row:hover th { background: ${UNDER_THE_MOUSE}; }
 .nk-tbl-row--sel td, .nk-tbl-row--sel th {
   box-shadow: inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-accent-primary) 45%, transparent),
               inset 0 calc(-1 * var(--space-px)) 0 color-mix(in srgb, var(--color-accent-primary) 45%, transparent);
@@ -213,7 +214,7 @@ export const NOCKERL_TABLE_STYLES = `
               inset 0 calc(-1 * var(--space-px)) 0 color-mix(in srgb, var(--color-accent-primary) 45%, transparent),
               inset calc(-1 * var(--space-px)) 0 0 color-mix(in srgb, var(--color-accent-primary) 45%, transparent);
 }
-.nk-tbl-row--sel:hover td, .nk-tbl-row--sel:hover th { background: var(--color-surface-highlight); }
+.nk-tbl-row--sel:hover td, .nk-tbl-row--sel:hover th { background: ${UNDER_THE_MOUSE}; }
 .nk-tbl-row td:first-child { position: relative; }
 /* The select column checkbox is the NockerlCheckbox primitive (its recipe lives in that
    primitive); the cell only sizes the column. */

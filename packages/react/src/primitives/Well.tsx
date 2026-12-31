@@ -32,21 +32,24 @@ import { forwardRef } from 'react';
 import type { AllHTMLAttributes, CSSProperties, ElementType, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { assertComposeChildren, type ComposeContract } from '../compose-contract.js';
+import { IS_SOLID, ON_TRIANGLES } from '../onTriangles.js';
 
 export type NockerlWellLayout = 'field' | 'area';
 
-// The recessed inset well + a cyan focus OUTLINE. Nothing here glows; the only shadows
+// The recessed inset well + a cyan focus OUTLINE. On the triangles its ground is darker than they are, so it is sunken there, too. Nothing here glows; the only shadows
 // are INNER (the sink) + a 1px top line. The layout (flex row vs block) is the only
 // per-variant difference; every state below is shared. Every value is a token.
 export const NOCKERL_WELL_STYLES = `
 .nk-well {
+  --nk-well-ground: ${ON_TRIANGLES} var(--color-surface-facet-field);
   box-sizing: border-box;
-  background: var(--color-canvas-alt);
+  background: var(--nk-well-ground, var(--color-canvas-alt));
   border: var(--space-px) solid var(--color-outline-subtle);
   border-radius: var(--radius-control);
   transition: border-color .12s, box-shadow .12s, background-color .12s;
   box-shadow: inset 0 var(--space-0-5) var(--space-1) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent), inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
+:where(.nk-well) > * { ${IS_SOLID} }
 /* layout: single-line field is a flex ROW (min-touch min-height, horizontal padding). */
 .nk-well--field { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); min-height: var(--size-min-touch); }
 /* layout: multi-line area is a BLOCK with box padding. */
@@ -65,9 +68,9 @@ export const NOCKERL_WELL_STYLES = `
 .nk-well.is-warning { border-color: var(--color-status-warning); }
 .nk-well.is-warning.is-focus { box-shadow: inset 0 var(--space-0-5) var(--space-1) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent), 0 0 0 var(--space-0-5) color-mix(in srgb, var(--color-status-warning) 40%, transparent); }
 /* disabled - still visible (>= 3:1), clearly inert. */
-.nk-well.is-disabled { background: var(--color-canvas); border-color: var(--color-canvas-edge); box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent); }
+.nk-well.is-disabled { background: var(--nk-well-ground, var(--color-canvas)); border-color: var(--color-canvas-edge); box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 40%, transparent); }
 /* read-only - a flatter well: present, selectable, not an editable target. */
-.nk-well.is-readonly { background: var(--color-canvas); border-style: dashed; box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 35%, transparent); }
+.nk-well.is-readonly { background: var(--nk-well-ground, var(--color-canvas)); border-style: dashed; box-shadow: inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 35%, transparent); }
 @media (prefers-reduced-motion: reduce) { .nk-well { transition: none; } }
 `;
 

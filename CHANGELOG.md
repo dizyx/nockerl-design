@@ -4,15 +4,30 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.13.0
 
-The line with all projects can be pulled in a browser, too, with a finger or with a mouse.
+The line with all projects can be pulled in a browser, too, with a finger or with a mouse. What stands right on the triangles is as solid as a card. And more languages have colors in a code block, on the web and on Android.
+
+### Every platform
+
+- **New colors:** `--color-on-card-error` for red words on a card, `--color-on-accent-primary-soft` for cyan words on a cyan wash, and `--color-surface-facet-field` for a field on the triangles. In Kotlin and Swift they are `onCardError`, `onAccentPrimarySoft` and `surfaceFacetField`.
 
 ### React
 
 - **A `NockerlNavLine` can be pulled,** as on Android. The tip of its peak is where the finger is, and the name there is large. Letting go opens that page, and at the open one all names stay. A finger that only slides along the line does the same, and one that goes toward the edge pushes the names back. Nothing has to change in an app, and a click still does all of it.
+- **More languages have colors in a `NockerlCodeBlock`:** TOML, GraphQL, Markdown, Common Lisp, Clojure, a Dockerfile, and settings like `.properties`, `.ini` and `.service`. In Markdown, code between three backticks has the colors of its own language. And more files are known by their name, like `bun.lock` as JSON, and `gradlew` and `pre-commit` as Bash.
+- **What stands right on the triangles is solid,** without anything from the app. A `NockerlButton` with an edge has the ground of a card there, and a soft `NockerlBadge` one plain gray. A field is sunken in the light theme, too, where it looked raised. A card that an app has drawn by itself gets the class `nk-on-card`, so that a button in it looks as on every other card.
+- **Red words are easier to read in the dark theme,** with a contrast of 5.5 in place of 3.8: on a `destructive` button, in the title of a red `NockerlToast` and `NockerlBanner`, below a field, and in "Delete" and "Urgent". So are the cyan words of a `secondary` button, in both themes. The signs beside them have the same color as before.
+- **A chat can end above a question,** with `onOpenHeight` of a `NockerlChatInput`. It says how much higher the box gets while something is open on its line, at the beginning of the movement and whenever that changes. The page of the component shows how whoever stands at the end of a chat stays there.
+- **A message can say why it has to wait,** with `waitsReason` of a `NockerlMessage`: "Next step: subagents still work". A screen reader hears every new reason.
+- **More room for a finger at the message box.** "Cancel" of a `NockerlRecordingHud` is as high as its pill, and the cross of a picture in a `NockerlAttachmentPopover` takes 48 in place of 18. A finger on the lower edge of what stands above the box doesn't reach a tag on its line any more, such as "Stop".
+- **The row under the mouse can be seen in the light theme:** in a `NockerlTable`, a `NockerlTree` and a list of `NockerlListItem`.
+
+### Android
+
+- **More languages have colors in a `NockerlCodeBlock`,** as on the web: TOML, GraphQL, Markdown, Common Lisp, Clojure, a Dockerfile, and settings like `.properties`, `.ini` and `.service`. In Markdown, code between three backticks has the colors of its own language. And more files are known by their name, like `bun.lock` as JSON, and `gradlew` and `pre-commit` as Bash.
 
 ## 2.12.0
 
-Released 2026-12-31. A row of the inbox can list each message that it stands for, the page of a project has a part of its own on the web, and on the line two pages can stand beside each other and the projects can get another order. On Android, "Show all" leaves what somebody has read where it is. Nothing has to change in an app that updates.
+Released 2026-12-30. A row of the inbox can list each message that it stands for, the page of a project has a part of its own on the web, and on the line two pages can stand beside each other and the projects can get another order. On Android, "Show all" leaves what somebody has read where it is. Nothing has to change in an app that updates.
 
 ### React
 

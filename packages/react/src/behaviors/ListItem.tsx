@@ -31,6 +31,7 @@ import type { ButtonHTMLAttributes } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
 
 export type NockerlListItemStatus = 'success' | 'warning' | 'error' | 'info' | 'idle';
 
@@ -116,8 +117,8 @@ export const NOCKERL_LIST_ITEM_STYLES = `
   transition: filter .12s, background-color .12s, transform .12s var(--motion-easing-standard);
 }
 .nk-li + .nk-li { border-top: var(--space-px) solid var(--color-card-hairline); }  /* hairline, not a shadow */
-.nk-li:hover:not(.nk-li--disabled) { background: var(--color-surface-highlight); }
-.nk-li:active:not(.nk-li--disabled) { background: color-mix(in srgb, var(--color-surface-highlight) 50%, transparent); transform: scale(.992); }
+.nk-li:hover:not(.nk-li--disabled) { background: ${UNDER_THE_MOUSE}; }
+.nk-li:active:not(.nk-li--disabled) { background: ${PRESSED}; transform: scale(.992); }
 .nk-li:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: -2px; }
 /* SELECTED (LAW 6, reduce-fills): cyan INK plus the leading check the row already carries,
    and a cyan EDGE bounding the run. No wash, so selection never reads as a fill. Hover keeps
@@ -159,7 +160,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 .nk-li__ico { display: inline-flex; }
 .nk-li__ico svg { display: block; width: 18px; height: 18px; }
 /* On a DESTRUCTIVE row the primary text + leading icon go status-error (a delete action). */
-.nk-li--danger .nk-li__primary { color: var(--color-status-error); }
+.nk-li--danger .nk-li__primary { color: var(--color-on-card-error); }
 .nk-li--danger .nk-li__lead { color: var(--color-status-error); }
 /* text block */
 .nk-li__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }

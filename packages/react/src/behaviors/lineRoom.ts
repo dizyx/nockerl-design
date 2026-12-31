@@ -23,8 +23,18 @@ export const find = <T extends Element = HTMLElement>(name: string, within: Elem
 
 /** How much one sees of the window, without the keyboard of a phone. */
 const windowHigh = (): number => window.visualViewport?.height ?? window.innerHeight;
-/** The most that the list may stand above the row. With it, the box is never higher than half of the window. */
-export const mostOfList = (row: number): number => Math.max(TOP + ROW, Math.min(TOP + MOST * ROW, windowHigh() / 2 - row));
+/** The most that a list or a notice may stand above the row. With it, the box is never higher than half of the window. A question has its room from `fitQuestion`. */
+export const mostOf = (name: string, row: number): number => (name === 'question' ? Infinity : Math.max(TOP + ROW, Math.min(TOP + MOST * ROW, windowHigh() / 2 - row)));
+
+/** How much higher the box is with what is open, as soon as it rests. A row that goes counts for nothing any more. */
+export function heightOf(host: HTMLElement, { open, rows }: Wanted): number {
+  const content = open && host.querySelector(`.nk-ci-line__content[data-content="${open}"]`);
+  if (!content) return 0;
+  const going = new Set(rows.filter(({ gone }) => gone).map(({ item }) => item.id));
+  const stay = [...content.querySelectorAll<HTMLElement>('.nk-ci-line__row')].filter((row) => !going.has(row.dataset['row']!));
+  const all = stay.reduce((sum, row) => sum + (row.firstElementChild as HTMLElement).offsetHeight, TOP);
+  return Math.min(all, mostOf(open, sizeOf(host, 'height')));
+}
 
 /** All tags, and how wide they have to be for what they say. While something moves, their words take as much room as they want, so that is measured then. */
 export function measured(host: HTMLElement) {

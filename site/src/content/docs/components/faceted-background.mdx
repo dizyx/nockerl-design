@@ -112,6 +112,44 @@ behind a page that stays open all day.
 
 Its gray is `--color-surface-facet-base`. The triangles always lie in the same place, so nothing jumps when somebody opens a page again.
 
+## What stands on it
+
+A part of the framework knows by itself that it stands right on the triangles. So nothing shines through it there, and a field stays sunken.
+An app passes nothing for that. This is so on the web:
+
+| What | On the triangles |
+| --- | --- |
+| A field, like `NockerlTextField` or `NockerlSelect` | It gets `--color-surface-facet-field`, which is darker than the triangles in both themes. |
+| A `NockerlButton` with an edge, and one that is `pressed` | It gets the ground of a card, a thin bright line at its top and a small shadow. |
+| A `NockerlBadge` with `variant="soft"` | It lies on one plain gray, so no edge of a triangle goes through its words. |
+
+On a card all of them look as ever, also when the card lies on the triangles. Whatever covers the triangles says so to everything in it: a
+`NockerlSurface`, a message, a dialog, a menu, a toast.
+
+A card that an app has drawn by itself has to say it, too. It gets the class `nk-on-card`, or its own rule in a style sheet sets
+`--nk-on-triangles: initial`. Without that, a button in it looks as if it lay on the triangles.
+
+```tsx
+import { NockerlButton } from '@dizyx/nockerl-react';
+
+<aside className="sidebar nk-on-card">
+  <NockerlButton text="New project" variant="tertiary" />
+</aside>
+```
+
+With `bare`, the triangles say it to everything in the element that they fill. So they and the page belong into the same one:
+
+```tsx
+import { NockerlFacetedBackground, NockerlTextField } from '@dizyx/nockerl-react';
+
+<div style={{ position: 'relative' }}>
+  <NockerlFacetedBackground bare />
+  <main style={{ position: 'relative' }}>
+    <NockerlTextField label="Search" value={words} onChange={setWords} />
+  </main>
+</div>
+```
+
 ## For somebody who wants less motion
 
 Then it stands still, without anything from the app. It also hears it when somebody changes that setting while the page is open.

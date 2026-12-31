@@ -39,8 +39,8 @@ button.nk-tr { cursor: pointer; }
 .nk-tr__flag { display: inline-flex; align-items: center; gap: 5px; color: color-mix(in srgb, var(--color-accent-warm) 80%, var(--color-on-card)); }
 :where(.dark, :root[data-theme='dark']) .nk-tr__flag { color: var(--color-accent-warm); }
 .nk-tr__flag svg { display: block; flex: none; color: var(--color-accent-warm); }
-.nk-tr__flag.nk-tr__flag--urgent, .nk-tr__flag--urgent svg { color: var(--color-status-error); }
-:where(.dark, :root[data-theme='dark']) .nk-tr__flag.nk-tr__flag--urgent { color: color-mix(in srgb, var(--color-status-error) 60%, var(--color-on-card)); }
+.nk-tr__flag.nk-tr__flag--urgent { color: var(--color-on-card-error); }
+.nk-tr__flag--urgent svg { color: var(--color-status-error); }
 .nk-tr__flag--urgent path { fill: currentColor; }
 .nk-tr__said { ${ONLY_SAID} }
 /* What lights up under a mouse is a little wider than the row, so the words stay where they are. */

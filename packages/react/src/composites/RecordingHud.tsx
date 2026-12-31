@@ -14,6 +14,7 @@ import { useAnnounce } from '../announce.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { IS_SOLID } from '../onTriangles.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlLogo } from '../primitives/Logo.js';
 import { SIGNS } from '../primitives/SignChip.js';
@@ -64,7 +65,7 @@ export function barHeight(level: number): number {
 }
 
 export const NOCKERL_RECORDING_HUD_STYLES = `
-.nk-hud { box-sizing: border-box; display: inline-flex; padding: var(--space-2) var(--space-4); overflow: hidden;
+.nk-hud { ${IS_SOLID} box-sizing: border-box; display: inline-flex; padding: var(--space-2) var(--space-4); overflow: hidden;
   border: var(--border-width-floating) solid var(--color-accent-primary); border-radius: var(--radius-pill); background: var(--color-chrome-surface); color: var(--color-on-chrome);
   box-shadow: ${dropShadow('level3')}, inset 0 var(--space-px) 0 var(--color-surface-highlight); font: var(--font-weight-label) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); text-align: left; transition: border-color .2s; }
 .nk-hud--error { border-color: var(--color-status-warning); }
@@ -90,7 +91,9 @@ export const NOCKERL_RECORDING_HUD_STYLES = `
 /* An error can be a whole sentence. It breaks, and nothing of it is cut off. */
 .nk-hud--error .nk-hud__end { flex: 0 1 auto; min-width: 0; font-weight: var(--font-weight-light); white-space: normal; overflow-wrap: anywhere; }
 .nk-hud--error .nk-hud__end > svg { color: var(--color-status-warning); }
-.nk-hud__cancel { flex: 0 0 auto; }
+/* For a finger it is as high as the pill. */
+.nk-hud__cancel { flex: 0 0 auto; position: relative; }
+.nk-hud__cancel::before { content: ""; position: absolute; inset: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); }
 @media (prefers-reduced-motion: reduce) {
   .nk-hud, .nk-hud__bars rect { transition: none; }
   .nk-hud__content, .nk-hud__dot { animation: none; }

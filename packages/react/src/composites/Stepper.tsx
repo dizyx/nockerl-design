@@ -125,10 +125,10 @@ export const NOCKERL_STEPPER_STYLES = `
 .nk-stp__title { font-size: var(--font-size-12); font-weight: var(--font-weight-label); line-height: var(--font-line-height-16);
   color: var(--color-on-card); white-space: nowrap; }
 .nk-stp__title--muted { color: var(--color-on-card-muted); font-weight: var(--font-weight-regular); }
-.nk-stp__title--error { color: var(--color-status-error); }
+.nk-stp__title--error { color: var(--color-on-card-error); }
 .nk-stp__desc { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); }
 /* What went wrong. The x stands in the circle beside it. */
-.nk-stp__desc--error { color: var(--color-status-error); }
+.nk-stp__desc--error { color: var(--color-on-card-error); }
 
 /* ── VERTICAL: disc + label per row, connector is the rail BELOW each disc ── */
 .nk-stp--v { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-width: var(--size-container-lg); }

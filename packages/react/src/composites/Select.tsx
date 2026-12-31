@@ -129,7 +129,7 @@ export const NOCKERL_SELECT_STYLES = `
 /* the option ROW is the NockerlListboxOption primitive (the .nk-opt* recipe). */
 /* helper / error line under the well. Error turns warm and leads with an icon (color + icon + text). */
 .nk-sel__help { margin: 0; overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); display: inline-flex; align-items: center; gap: var(--space-1); }
-.nk-sel__help.is-error { color: var(--color-status-error); }
+.nk-sel__help.is-error { color: var(--color-on-card-error); }
 .nk-sel__help svg { display: block; width: 14px; height: 14px; flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) {
   .nk-sel__chev { transition: none; }
