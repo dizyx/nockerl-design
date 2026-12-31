@@ -7,15 +7,37 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** What a page of a [NockerlNavLine] knows about the line around it. */
+/**
+ * What a page of a [NockerlNavLine] knows about the line around it.
+ *
+ * @param isSecond whether it is the page on the card, beside the open one.
+ */
 @Stable
 internal class NavFrame(
     private val model: NavLineModel,
+    val isSecond: Boolean,
 ) {
     /** The line lies across the top, and its peak comes down into the page. In the first moment nobody knows it. */
     val isAcross: Boolean? by derivedStateOf { model.room?.let { it.shape != NavLineShape.SIDE } }
+
+    /**
+     * How wide the app is, together with the line. A second page has only its card, and the first one what that leaves. The
+     * names of the line take nothing away, and it is the width at rest. So nothing on a page comes or goes only because
+     * something else moves. In the first moment nobody knows it.
+     */
+    val width: Dp? by derivedStateOf {
+        model.room?.let { room ->
+            val card = if (room.isBeside && model.second.id != null) room.wideSecond(model.isOut) else null
+            when {
+                isSecond -> card ?: room.screen.width
+                card != null -> room.screen.width - card - 2 * NAV_AROUND_SECOND
+                else -> room.screen.width
+            }.dp
+        }
+    }
 
     /** All names stand beside the page. So the one of the project does not have to stand above it, too. */
     val hasNames: Boolean by derivedStateOf { model.room?.isBeside == true && model.isOut }
@@ -24,12 +46,21 @@ internal class NavFrame(
     fun toggleNames() = if (model.isAll || model.isOut) model.pushBack() else model.goOut(true)
 }
 
+/** How wide the card of a second page is at rest. */
+private fun NavLineRoom.wideSecond(isOut: Boolean): Double {
+    val from = strip + if (isOut) outBase - base else 0.0
+    return screen.twoPages(from, part = 1.0).secondWide
+}
+
 /** Without a line, there is none, and everything on a page works by itself. */
 internal val LocalNavFrame = staticCompositionLocalOf<NavFrame?> { null }
 
 /** Whether the window is a phone, or a phone's part of a screen. */
 @Composable
-internal fun isWindowNarrow(): Boolean {
+internal fun isWindowNarrow(): Boolean = windowWidth() < 600.dp
+
+@Composable
+internal fun windowWidth(): Dp {
     val width = LocalWindowInfo.current.containerSize.width
-    return with(LocalDensity.current) { width.toDp() } < 600.dp
+    return with(LocalDensity.current) { width.toDp() }
 }

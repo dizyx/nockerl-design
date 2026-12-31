@@ -269,6 +269,15 @@ fun loadAgain(id: String) {}
 val done = 1
 val total = 2
 
+// == project-page
+val tasksIcon = Icons.Filled.Check
+val filesIcon = Icons.Filled.Check
+fun createSession() {}
+@Composable fun Chat(session: String, messages: LazyListState, around: PaddingValues) {}
+@Composable fun Tasks(end: Dp, onOpen: (String) -> Unit = {}) {}
+@Composable fun TaskPage(id: String, end: Dp) {}
+@Composable fun Files(end: Dp) {}
+
 // == prose
 val guide = "https://example.com"
 

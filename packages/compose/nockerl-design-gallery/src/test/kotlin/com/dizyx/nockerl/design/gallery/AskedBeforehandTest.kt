@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlApprovalActions
 import com.dizyx.nockerl.design.components.NockerlApprovalAnswer
@@ -61,9 +63,11 @@ import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlNavStop
 import com.dizyx.nockerl.design.components.NockerlNotice
 import com.dizyx.nockerl.design.components.NockerlPageHead
+import com.dizyx.nockerl.design.components.NockerlPane
 import com.dizyx.nockerl.design.components.NockerlPeak
 import com.dizyx.nockerl.design.components.NockerlPeakChart
 import com.dizyx.nockerl.design.components.NockerlPhotos
+import com.dizyx.nockerl.design.components.NockerlProjectPage
 import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseQuote
@@ -309,6 +313,21 @@ class AskedBeforehandTest {
             "a way back" to { NockerlPageHead(PumpWords, open = "pumps", back = "Pumps", onBack = {}) },
             "the frame of an app" to
                 { NockerlNavLine(listOf(NockerlNavStop("pond", "Pond")), "pond", {}) { LazyColumn {} } },
+            "a pane" to
+                { NockerlPane(GreenhouseTools, open = "tasks", onDismiss = {}) { _, end -> Below(end) } },
+            "a pane with something open in it" to
+                { NockerlPane(GreenhouseTools, open = "tasks", back = REASON) { _, end -> Below(end) } },
+            "the page of a project" to {
+                NockerlProjectPage(
+                    name = "Greenhouse",
+                    sessions = GreenhouseSessions,
+                    open = "main",
+                    onOpen = {},
+                    tools = GreenhouseTools,
+                    tool = "tasks",
+                    toolPage = { _, _ -> LazyColumn {} },
+                ) { _, _ -> LazyColumn {} }
+            },
         )
 
     @Test
@@ -423,6 +442,9 @@ class AskedBeforehandTest {
             calls = {},
             onCopy = {},
         )
+
+    @Composable
+    private fun Below(end: Dp) = Text(REASON, Modifier.padding(bottom = end))
 
     @Composable
     private fun Beside(

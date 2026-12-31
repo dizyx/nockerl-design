@@ -2,12 +2,9 @@ package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.layout.IntrinsicMeasurable
-import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
-import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -26,13 +23,12 @@ internal class NavLineFrame(
     private val open: Set<String>,
     private val grown: Float,
     private val insets: WindowInsets,
-) : MultiContentMeasurePolicy {
+) : TakesAllRoom() {
     override fun MeasureScope.measure(
         measurables: List<List<Measurable>>,
         constraints: Constraints,
     ): MeasureResult {
-        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else WITHOUT_END.roundToPx()
-        val height = if (constraints.hasBoundedHeight) constraints.maxHeight else WITHOUT_END.roundToPx()
+        val (width, height) = widthIn(constraints) to heightIn(constraints)
         val room = all.roomOn(screen(width, height), open)
         // It only tells the line. It must not be measured again because of what the line does with that.
         Snapshot.withoutReadObservation { model.stands(room) }
@@ -94,28 +90,4 @@ internal class NavLineFrame(
             grown = grown.toDouble(),
         )
     }
-
-    // A frame takes all of the room. Whoever asks how large it wants to be hears that before anybody asks the page.
-    override fun IntrinsicMeasureScope.minIntrinsicWidth(
-        measurables: List<List<IntrinsicMeasurable>>,
-        height: Int,
-    ): Int = WITHOUT_END.roundToPx()
-
-    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
-        measurables: List<List<IntrinsicMeasurable>>,
-        height: Int,
-    ): Int = WITHOUT_END.roundToPx()
-
-    override fun IntrinsicMeasureScope.minIntrinsicHeight(
-        measurables: List<List<IntrinsicMeasurable>>,
-        width: Int,
-    ): Int = WITHOUT_END.roundToPx()
-
-    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
-        measurables: List<List<IntrinsicMeasurable>>,
-        width: Int,
-    ): Int = WITHOUT_END.roundToPx()
 }
-
-/** In something that scrolls there is no end to the room. */
-private val WITHOUT_END = 640.dp
