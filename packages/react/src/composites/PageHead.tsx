@@ -3,6 +3,8 @@
  * them, and the open one is large. It stands right on the triangles. A page without any others takes it, too: then its word is the title, and nobody can
  * click it.
  *
+ * With `onSearch` it has a magnifier, and the field takes the place of everything in it, as in the inbox.
+ *
  * It is the head of a NockerlPane with larger sizes. Where the line of a NockerlNavLine lies across the top, as on a phone, everything is a little smaller
  * and further down, because the peak comes from there. Without a line, its own width says which of the two it is.
  */
@@ -31,6 +33,12 @@ export interface NockerlPageHeadProps {
   onBack?: (() => void) | undefined;
   /** Buttons at its end, like a plus. */
   actions?: ReactNode;
+  /** What somebody searches for on the open page. An empty text is the empty field, and without it nobody searches. */
+  search?: string | undefined;
+  /** Called with each letter, and with nothing when the search is over. With it, there is a magnifier before the `actions`. */
+  onSearch?: ((search: string | undefined) => void) | undefined;
+  /** What a screen reader calls the magnifier and the field, like "Search in all tasks". Without it, that is "Search". */
+  searchLabel?: string | undefined;
   /** A class for the head. */
   className?: string | undefined;
   /** Its style, like how wide it is. */
@@ -44,7 +52,8 @@ const ACROSS = `--nk-pgh-high: ${84}px; --nk-pgh-top: ${38}px; --nk-pgh-end: var
 
 export const NOCKERL_PAGE_HEAD_STYLES = `
 .nk-pgh { box-sizing: border-box; container: nk-pgh / inline-size; width: 100%; }
-.nk-pgh > .nk-pnh { ${SIDE} align-items: flex-start; height: var(--nk-pgh-high); color: var(--color-on-canvas-muted); }
+.nk-pgh > .nk-pnh { ${SIDE} align-items: flex-start; height: var(--nk-pgh-high); color: var(--color-on-canvas-muted);
+  --nk-hs-start: var(--nk-pnh-start); --nk-hs-end: var(--nk-pgh-end); --nk-hs-top: var(--nk-pgh-top); --nk-hs-ink: var(--color-on-canvas); --nk-hs-muted: var(--color-on-canvas-muted); }
 .nk-pgh--across > .nk-pnh { ${ACROSS} }
 @container nk-pgh (width < ${600}px) {
   .nk-pgh:not(.nk-pgh--side) > .nk-pnh { ${ACROSS} }
@@ -58,14 +67,19 @@ export const NOCKERL_PAGE_HEAD_STYLES = `
 .nk-pgh button.nk-pnh__word::before { content: ""; position: absolute; inset: calc(-1 * var(--space-4)) calc(-.5 * var(--nk-pgh-between)) calc(-1 * var(--space-1)); }
 .nk-pgh .nk-pnh__back { margin-block-start: var(--nk-pgh-top); }
 .nk-pgh .nk-pnh__end { box-sizing: border-box; margin-block-start: var(--nk-pgh-top); padding-inline-end: var(--nk-pgh-end); }
-.nk-pgh .nk-pnh__end:empty { padding: 0; }
+.nk-pgh .nk-pnh:not(.nk-pnh--finds) .nk-pnh__end:empty { padding: 0; }
+/* The magnifier has its place between the words and the buttons, and goes to the beginning of the head. However wide the buttons are, its way ends before them. */
+.nk-pgh > .nk-pnh--finds { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) ${44}px auto; }
+.nk-pgh .nk-pnh--finds .nk-hs__find { grid-column: 1 / 3; }
+.nk-pgh .nk-pnh--finds .nk-pnh__end { grid-column: 3; }
+.nk-pgh .nk-pnh--finds .nk-pnh__back { max-width: calc(100% - var(--nk-pnh-start) + var(--space-1)); }
 `;
 
-export function NockerlPageHead({ pages, open, onOpen, bodyId, back, onBack, actions, className, style }: NockerlPageHeadProps) {
+export function NockerlPageHead({ pages, open, onOpen, bodyId, back, onBack, actions, search, onSearch, searchLabel, className, style }: NockerlPageHeadProps) {
   const frame = useContext(NavFrameContext);
   return (
     <div className={['nk-pgh', frame && (frame.isAcross ? 'nk-pgh--across' : 'nk-pgh--side'), className].filter(Boolean).join(' ')} style={style}>
-      <PaneHead {...{ pages, open, onOpen, bodyId, back, onBack, actions }} isPage />
+      <PaneHead {...{ pages, open, onOpen, bodyId, back, onBack, actions, onSearch, searchLabel }} search={onSearch && search} isPage />
       <ComponentStyles name="page-head" css={NOCKERL_PAGE_HEAD_STYLES} />
     </div>
   );
