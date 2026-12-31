@@ -4,12 +4,14 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.17.0
 
-A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat.
+A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat. The filter of a whole page is one pill at its lower edge.
 
 ### React
 
 - **A notification that leads to one of the last messages of a `NockerlInbox` shows all of it.** When the inbox was there already, only the name of the message stood at the lower edge, and its text unfolded below that.
 - **`NockerlTaskProjects` says which project is open,** with `onOpenChange`. Given back as `firstOpen`, the list is as it was when somebody returns to it. With `null`, none is open at the beginning.
+- **The list of a `NockerlSelect` is as wide as its longest name needs it,** up to 360 pixels. It was only as wide as its field, and cut the names off. A name that still has no room, like on a phone, goes on in a second line.
+- **Before something is deleted, the keyboard begins on "Cancel".** In a `NockerlDialog` with `tone="destructive"` it began on the red button, and one Enter too many deleted it.
 
 ### Android
 
@@ -32,6 +34,9 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **A `NockerlSelect` says more than names.** An option can have a sign and a second line, with `optionIcon` and `optionSecondary`. For one like "As the project", `optionWhenChosen` says what stands in the closed field: "Large 2.1", and "from the project" in gray behind it.
 - **It says how the loading goes:** with `isLoading`, a ring stands in the place of the arrow. `errorText` says below the field what went wrong, and `onRetry` puts a button beside it that tries it again. `helperText` is a line that helps with choosing.
 - **Its open list has the look of the package,** and no longer the one of Android. It is as wide as its names need and at least as wide as the field, and a name that is longer still goes on in a second line. The chosen one has an outline and a check, and a long list begins where that one is.
+- **New: `NockerlFilterPill`,** the filter of a whole page, as on the web. It lies around the page: a pill in the middle of its lower edge says how many things there are and what is chosen, and a tap opens it. A mountain comes out of it and becomes a card with the projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays, and so it does with a screen reader.
+- **One finger can do all of it in one go:** hold the pill, slide onto something, and let go there. Whoever rests on something sees the page with it already, when the app has an `onTry`. The finger feels each thing that it comes to.
+- **"Back" closes the card,** and shows that already on its way. The keyboard of the phone lifts it, and its rows get as high as large letters need.
 
 ## 2.16.0
 

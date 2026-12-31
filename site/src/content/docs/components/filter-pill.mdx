@@ -45,15 +45,19 @@ all of them stand beside each other.
 
 ## What it finds out by itself
 
-**It is the last thing in the page,** and the app says nothing about sizes. It finds what scrolls around it, stands in the middle of that,
-and keeps the end of the page free. On a page that is not full it stands at the lower edge all the same, and a keyboard on the screen lifts
-it.
+**On the web it is the last thing in the page,** and the app says nothing about sizes. It finds what scrolls around it, stands in the
+middle of that, and keeps the end of the page free. On a page that is not full it stands at the lower edge all the same.
 
-**It knows whether somebody scrolls himself,** with a wheel, a finger, a key or the scroll bar. When the app moves the page, for a card that grows
-for example, the pill stays where it is.
+**In Kotlin it lies around the page.** The page gets `free`, the room that it has to leave free at its end, and what the system needs there
+is a part of that.
 
-**On a page whose [cards grow](/components/widget-grid/),** what scrolls gets `scroll-padding-bottom: 72px` from the app. Then a card that grows comes to
-rest above the pill, and not behind it.
+**A keyboard on the screen lifts it,** and it goes down again together with that.
+
+**It knows whether somebody scrolls himself,** with a wheel, a finger, a key or the scroll bar. When the app moves the page, for a card that
+grows for example, the pill stays where it is.
+
+**On a page whose [cards grow](/components/widget-grid/),** what scrolls on the web gets `scroll-padding-bottom: 72px` from the app. Then a
+card that grows comes to rest above the pill, and not behind it.
 
 In a [`NockerlNavLine`](/components/nav-line/) each project has the same letters as there. Everywhere else they come from the same rules.
 
@@ -100,12 +104,62 @@ function WidgetsPage() {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlFilterGroup
+import com.dizyx.nockerl.design.components.NockerlFilterKind
+import com.dizyx.nockerl.design.components.NockerlFilterPill
+import com.dizyx.nockerl.design.components.NockerlFilterProject
+import com.dizyx.nockerl.design.components.NockerlFilterValue
+
+@Composable
+fun WidgetsPage() {
+    var value by remember { mutableStateOf(NockerlFilterValue()) }
+    // What somebody only rests on. Without this, the page changes with a choice.
+    var tried by remember { mutableStateOf<NockerlFilterValue?>(null) }
+    val shown = widgetsFor(tried ?: value)
+    val page = rememberLazyGridState()
+
+    NockerlFilterPill(
+        count = shown.size,
+        says = "widgets",
+        value = value,
+        onChange = { value = it },
+        kinds = listOf(
+            NockerlFilterKind("web", "Web", webIcon),
+            // On a phone there is only room for a short word.
+            NockerlFilterKind("machines", "Infrastructure", machinesIcon, short = "Infra"),
+        ),
+        groups = listOf(NockerlFilterGroup("garden", "Garden")),
+        projects = listOf(
+            NockerlFilterProject("greenhouse", "Greenhouse", group = "garden", works = true),
+            // Its name without the one of the organization, which is clear there.
+            NockerlFilterProject("shop", "Garden Shop", short = "Shop", group = "garden"),
+        ),
+        last = listOf("shop", "greenhouse"),
+        onTry = { tried = it },
+        // For something new, the page goes to its top.
+        pageState = page,
+    ) { free ->
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(300.dp),
+            state = page,
+            contentPadding = PaddingValues(bottom = free),
+        ) {
+            items(shown) { Widget(it) }
+        }
+    }
+}
+```
+
+</Fragment>
 </DocTabs>
 
 There is either a `group` or `projects` in a value, and never both. When nothing is left on the page, the app says that there, with a way
 out: "Everything from Shop", or "All of Web".
 
-**A back button** that closes the card first needs `expanded` and `onExpandedChange`, because the history belongs to the app.
+**On the web, a back button** that closes the card first needs `expanded` and `onExpandedChange`, because the history belongs to the app.
 
 ## Accessibility
 
@@ -131,4 +185,87 @@ out: "Everything from Shop", or "All of Web".
 <PropsTable nameLabel="Field" component="NockerlFilterProject" of="NockerlFilterProject" />
 
 </Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlFilterPill"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'count', type: 'Int', required: true, description: 'How many things are on the page now, also while somebody only tries something.' },
+    { name: 'says', type: 'String', required: true, description: 'What these are, for a screen reader: "widgets".' },
+    { name: 'value', type: 'NockerlFilterValue', required: true, description: 'What is chosen. An empty one is "All".' },
+    { name: 'onChange', type: '(NockerlFilterValue) -> Unit', required: true, description: 'Called when somebody has chosen something, or has taken it away.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for the page and the filter together.' },
+    { name: 'kinds', type: 'List<NockerlFilterKind>', default: 'emptyList()', description: 'The kinds of things there are, in the order of the app. "All" comes first by itself.' },
+    { name: 'groups', type: 'List<NockerlFilterGroup>', default: 'emptyList()', description: 'What the projects belong to, like organizations. Whoever takes one takes all of its projects.' },
+    { name: 'projects', type: 'List<NockerlFilterProject>', default: 'emptyList()', description: 'All projects, in the order of the app.' },
+    { name: 'last', type: 'List<String>', default: 'emptyList()', description: 'The ids of the ones that were used last, the newest one first. On a phone, six of them stand below "All".' },
+    { name: 'onTry', type: '((NockerlFilterValue?) -> Unit)?', default: 'null', description: 'Called when somebody rests on something and has not taken it yet, so that the page can show it already. It hears <code>null</code> as soon as nobody does any more. Without it, the page only changes with a choice.' },
+    { name: 'pageState', type: 'ScrollableState?', default: 'null', description: 'What scrolls on the page: the state of a list, a grid or a column. With it, the page begins at its top for something new, and goes back to where it was as soon as nothing is chosen any more.' },
+    { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether it is open, when the app decides that.' },
+    { name: 'defaultExpanded', type: 'Boolean', default: 'false', description: 'Whether it is open in the beginning.' },
+    { name: 'onExpandedChange', type: '(Boolean) -> Unit', default: '{}', description: 'Called when somebody opens it, or closes it.' },
+    { name: 'contentDescription', type: 'String', default: '"Filter"', description: 'What it is, for a screen reader.' },
+    { name: 'insets', type: 'WindowInsets', default: 'WindowInsets.systemBars.union(WindowInsets.displayCutout)', description: 'What the system needs at the edges of the page.' },
+    { name: 'page', type: '@Composable (free: Dp) -> Unit', required: true, description: 'The page. It scrolls by itself, and gets the room that it has to leave free at its end.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlFilterValue"
+  nameLabel="Field"
+  rows={[
+    { name: 'kind', type: 'String?', default: 'null', description: 'The <code>id</code> of a kind.' },
+    { name: 'group', type: 'String?', default: 'null', description: 'The <code>id</code> of a group. It stands for all of its projects.' },
+    { name: 'projects', type: 'List<String>', default: 'emptyList()', description: 'The <code>id</code> of each project.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlFilterKind"
+  nameLabel="Field"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'Its own name for the app.' },
+    { name: 'label', type: 'String', required: true, description: 'What it is called: "Infrastructure".' },
+    { name: 'icon', type: 'ImageVector', required: true, description: 'Its sign.' },
+    { name: 'short', type: 'String?', default: 'null', description: 'A shorter word for a phone, where six of them stand beside each other: "Infra".' },
+    { name: 'isEmpty', type: 'Boolean', default: 'false', description: 'There is nothing of this kind for what is chosen besides it. It is pale, and somebody can still choose it.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlFilterGroup"
+  nameLabel="Field"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'Its own name for the app.' },
+    { name: 'label', type: 'String', required: true, description: 'What it is called: "Garden".' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlFilterProject"
+  nameLabel="Field"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'Its own name for the app. When it stands on a <code>NockerlNavLine</code>, it has the same one there.' },
+    { name: 'name', type: 'String', required: true, description: 'What it is called: "Garden Shop".' },
+    { name: 'short', type: 'String?', default: 'null', description: 'Its name without the one of its group: "Shop". It stands beside its sign, where the group is clear already.' },
+    { name: 'group', type: 'String?', default: 'null', description: 'The <code>id</code> of its group.' },
+    { name: 'letters', type: 'String?', default: 'null', description: 'The letters of its sign. Without them it has the same ones as on the line around it, or some are made out of its name.' },
+    { name: 'since', type: 'Long?', default: 'null', description: 'When it began, as on the line. When several would get the same letters, the oldest one chooses first.' },
+    { name: 'picture', type: '(@Composable () -> Unit)?', default: 'null', description: 'A picture in place of letters: the sign of a product, 22dp large, or a photo that fills its place.' },
+    { name: 'works', type: 'Boolean', default: 'false', description: 'Something runs there right now. A ring turns around its sign.' },
+  ]}
+/>
+
+</Fragment>
 </DocTabs>
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** the pill stands inside of the page, and with a mouse the rows of a wide page stand closer together. An app that wants its back
+  button to close the card says so with `expanded`.
+- **Kotlin:** the filter lies around the page. "Back" closes the card by itself, and the card shows that on its way: it goes down a little,
+  and comes back when somebody changes his mind. A search ends first. A finger feels a small tick on each thing, a stronger one for a
+  choice, and one more when it has held a project. With TalkBack the pill never falls off the page. When letters are much larger, three
+  projects stand beside each other and not six.
+- **Swift:** has none. There, a [sidebar](/components/sidebar/) with rows that can be chosen does that.
+</DocCallout>
