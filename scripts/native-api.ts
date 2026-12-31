@@ -195,7 +195,7 @@ export function readKotlin(src: string, file: string, api: NativeApi): void {
         const open = text.indexOf('{', m.index);
         if (open > 0 && open < to) members(entry, open, closing(text, open), false);
       }
-      const name = /^\s*(?:<[^(]*?>\s*)?(?:[\w<>?]+\.)?(\w+)/.exec(rest)?.[1];
+      const name = /^\s*(?:<[^(]*?>\s*)?(?:[\w<>?.]+\.)?(\w+)/.exec(rest)?.[1];
       if (name) entry.members.add(name);
     }
   };
@@ -205,7 +205,7 @@ export function readKotlin(src: string, file: string, api: NativeApi): void {
     const at = m.index + m[0].length;
     const rest = text.slice(at);
     if (m[2] === 'fun') {
-      const head = /^\s*(?:<[^(]*?>\s*)?(?:[\w<>?, ]+\.)?(\w+)\s*(?=\()/.exec(rest);
+      const head = /^\s*(?:<[^(]*?>\s*)?(?:[\w<>?., ]+\.)?(\w+)\s*(?=\()/.exec(rest);
       if (head) entryIn(api, head[1]!, pkg, file).signatures.push(readParams(src, text, at + head[0].length, 'kotlin'));
       continue;
     }

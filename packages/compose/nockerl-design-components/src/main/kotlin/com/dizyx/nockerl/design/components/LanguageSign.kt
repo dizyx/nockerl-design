@@ -19,6 +19,9 @@ internal fun languageSign(
     return name?.let { Drawn.getOrPut(it) { drawing(it) } }
 }
 
+/** The sign in front of the name of a file: the one of its language, or a sheet of paper. */
+internal fun fileSign(path: String): ImageVector = languageSign(language = null, file = path) ?: SheetSign
+
 /** What a language is called: as somebody has written it, and as it is called here, if it has a sign. */
 internal fun languageNames(
     language: String?,

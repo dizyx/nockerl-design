@@ -150,7 +150,6 @@ val session = Session("x")
 fun delete(s: Session) {}
 
 // == diff
-fun openFile(path: String) {}
 val before = ""
 val after = ""
 val path = ""
@@ -177,6 +176,11 @@ var expanded by mutableStateOf(false)
 
 // == faceted-background
 @Composable fun ChatFeed() {}
+
+// == file-viewer
+class Word(val text: String, val isCode: Boolean)
+fun isInTheProject(path: String): Boolean = path.isNotEmpty()
+@Composable fun contentOf(path: String): com.dizyx.nockerl.design.components.NockerlFileContent? = null
 
 // == form-layout
 var name by mutableStateOf("")

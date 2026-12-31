@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
  * Lucide: check, triangle-alert, circle-alert, circle-x, square, clock, x, hand, ban, brain, chevron-down.
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
  * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
- * Lucide: arrow-left.
+ * Lucide: arrow-left, file, file-text, file-exclamation-point, file-question-mark, file-x.
  * Feather: message-square.
  */
 
@@ -140,7 +140,7 @@ internal val ThinChevronSign: ImageVector = sign("ThinChevron", "m6 9 6 6 6-6", 
 /** Leads down to the end of something, like a chat. */
 internal val ArrowDownSign: ImageVector = sign("ArrowDown", "M12 5v14M19 12l-7 7-7-7")
 
-/** Leads back from something of a page to the page. It stands beside thin words, so it is thinner than the others. */
+/** Leads back to where somebody has come from. It stands beside thin words, so it is thinner than the others. */
 internal val BackSign: ImageVector = sign("Back", "M19 12H5m7 7-7-7 7-7", thick = 1.5f)
 
 /** Copies something, everywhere the same. */
@@ -238,6 +238,23 @@ internal val TraySign: ImageVector =
             "A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z",
         thick = 1.5f,
     )
+
+/** Closes what lies above the app. */
+internal val CloseSign: ImageVector = sign("Close", CROSS_PATH, thick = 1.5f)
+
+/** A file whose language has no sign of its own. */
+internal val SheetSign: ImageVector = sign("Sheet", "$SHEET$SHEET_FOLD M10 9H8M16 13H8M16 17H8", thick = 1.5f)
+
+/** A file that nobody can see here: there is nothing in it, it is too large, it is no text, or it could not be loaded. */
+internal val EmptySheetSign: ImageVector = sign("EmptySheet", SHEET + SHEET_FOLD)
+internal val LargeSheetSign: ImageVector = sign("LargeSheet", "$SHEET M12 9v4M12 17h.01")
+internal val OtherSheetSign: ImageVector = sign("OtherSheet", "$SHEET M12 17h.01M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3")
+internal val FailedSheetSign: ImageVector = sign("FailedSheet", "$SHEET$SHEET_FOLD M14.5 12.5l-5 5M9.5 12.5l5 5")
+
+/** A sheet of paper, and its corner that is folded over. */
+private const val SHEET =
+    "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+private const val SHEET_FOLD = "M14 2v5a1 1 0 0 0 1 1h5"
 
 private const val CROSS_PATH = "M18 6 6 18M6 6l12 12"
 private const val HAND_PATH =

@@ -20,10 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.GraphicsLayerScope
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -38,7 +35,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -46,14 +42,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
-import androidx.core.view.WindowCompat
 import com.dizyx.nockerl.design.tokens.NockerlDarkColors
 import kotlinx.coroutines.flow.first
 import kotlin.math.max
@@ -97,8 +88,7 @@ fun NockerlPhotoViewer(
         }
         return
     }
-    Dialog(onDismissRequest = onDismiss, properties = WholeScreen) {
-        QuietWindow()
+    AboveTheApp(onDismiss) {
         // Photos stand from left to right everywhere, and so do the arrows.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             PhotoStage(photos, at, isOpen = shown != null, places, onShow, onDismiss) {
@@ -106,23 +96,6 @@ fun NockerlPhotoViewer(
                 there = null
                 if (last != null) places?.focusOn(last)
             }
-        }
-    }
-}
-
-private val WholeScreen = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
-
-/** Nothing of the window itself moves or dims the app, and the signs in its bars are light. */
-@Composable
-private fun QuietWindow() {
-    val view = LocalView.current
-    val window = (view.parent as? DialogWindowProvider)?.window ?: return
-    SideEffect {
-        window.setDimAmount(0f)
-        window.setWindowAnimations(0)
-        WindowCompat.getInsetsController(window, view).run {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
         }
     }
 }
@@ -158,7 +131,7 @@ private fun PhotoStage(
         hand.onDismiss = onDismiss
     }
     val back by rememberUpdatedState(onBack)
-    LaunchedEffect(look) { look.live { back() } }
+    LaunchedEffect(look) { look.live { if (look.isGoingBack) back() } }
     LaunchedEffect(isOpen) { if (!isOpen || look.part < 1) look.settle(isOpen) }
     LaunchedEffect(shown.id) {
         snapshotFlow { look.frame.let { look.part } }.first { it > 0.999 }
@@ -307,16 +280,6 @@ private fun GraphicsLayerScope.cutTo(
                 cornerRadius = CornerRadius((minOf(round, piece.width / 2, piece.height / 2) / scale).toFloat()),
             ),
         )
-}
-
-private class Cut(
-    private val area: RoundRect,
-) : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density,
-    ): Outline = Outline.Rounded(area)
 }
 
 /**
