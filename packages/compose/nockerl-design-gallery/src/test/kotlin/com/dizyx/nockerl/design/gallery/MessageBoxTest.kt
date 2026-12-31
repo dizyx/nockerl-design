@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
+import com.dizyx.nockerl.design.components.NockerlNotice
 import com.dizyx.nockerl.design.components.NockerlRunning
 import com.dizyx.nockerl.design.tokens.NockerlTheme
 import org.junit.Assert.assertEquals
@@ -46,16 +47,38 @@ class MessageBoxTest {
     @Test
     @Config(qualifiers = "w822dp-h891dp-mdpi")
     fun `apart from its tags, a closed box looks as it does without them`() {
-        for (text in listOf("", "One\nTwo\nThree", "1\n2\n3\n4\n5")) {
-            val (with, tags) = look(text, hasTags = true)
-            val (without, _) = look(text, hasTags = false)
-            val different =
-                with.colors().zip(without.colors()).withIndex().filter { (at, both) ->
-                    val (x, y) = at % with.width + 0.5f to at / with.width + 0.5f
-                    isAnother(both.first, both.second) && tags.none { x in it.left..it.right && y in it.top..it.bottom }
-                }
-            val places = different.take(3).map { (at, _) -> at % with.width to at / with.width }
-            assertEquals("\"$text\": $places are not in $tags", 0, different.size)
+        val notice = NockerlNotice("No connection. It is saved, and goes out later", onDismiss = {})
+        // Alone and together, and one with only a number.
+        val onLine =
+            mapOf<String, (BoxOverChat) -> Unit>(
+                "what runs, and Stop" to { it.stops = true },
+                "a number, and Stop" to {
+                    it.running = NockerlRunning(listOf(it.tests), "1")
+                    it.stops = true
+                },
+                "only Stop" to {
+                    it.running = null
+                    it.stops = true
+                },
+                "a notice" to { it.notice = notice },
+                "a notice, and Stop" to {
+                    it.notice = notice
+                    it.stops = true
+                },
+            )
+        for (text in listOf("", "One\nTwo", "One\nTwo\nThree", "1\n2\n3\n4\n5")) {
+            val (without, _) = look(text) { it.running = null }
+            for ((what, put) in onLine) {
+                val (with, tags) = look(text, put)
+                val different =
+                    with.colors().zip(without.colors()).withIndex().filter { (at, both) ->
+                        val (x, y) = at % with.width + 0.5f to at / with.width + 0.5f
+                        val isBeside = tags.none { x in it.left..it.right && y in it.top..it.bottom }
+                        isAnother(both.first, both.second) && isBeside
+                    }
+                val places = different.take(3).map { (at, _) -> at % with.width to at / with.width }
+                assertEquals("$what, \"$text\": $places are not in $tags", 0, different.size)
+            }
         }
     }
 
@@ -65,18 +88,19 @@ class MessageBoxTest {
         other: Int,
     ) = listOf(0, 8, 16).any { abs((one shr it and 0xFF) - (other shr it and 0xFF)) > 4 }
 
+    /** How it looks with something on its line, and where that stands. */
     private fun look(
         text: String,
-        hasTags: Boolean,
+        put: (BoxOverChat) -> Unit,
     ): Pair<Bitmap, List<Rect>> {
-        val now = BoxOverChat().also { it.text = text }
-        now.stops = hasTags
-        if (!hasTags) now.running = null
+        val now = BoxOverChat().also { it.text = text }.also(put)
         lateinit var picture: Bitmap
         val tags = mutableListOf<Rect>()
         showInChat(density = 2f, content = { now.Chat() }) {
             picture = screenshot()
-            if (hasTags) tags += listOf(pill(RunningTag), pill(StopTag))
+            for (tag in listOf(RunningTag, NoticeTag, StopTag)) {
+                if (onAllNodes(tag).fetchSemanticsNodes().isNotEmpty()) tags += pill(tag)
+            }
         }
         return picture to tags
     }

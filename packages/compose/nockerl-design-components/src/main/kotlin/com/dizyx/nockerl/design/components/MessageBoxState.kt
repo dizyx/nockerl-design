@@ -178,26 +178,16 @@ internal class MessageBoxState(
     }
 
     /** Everything about the box for right now, in dp. */
-    fun size(): BoxSize {
-        val high = row.height / density
-        // In a row with several lines the corners are rounder, as without a tag. An open box has the ones of one line.
-        // The peak begins where the edge is straight, so nothing jumps when it begins to rise.
-        val closed = high / 2
-        val corner = closed + (min(closed, ONE_LINE / 2) - closed) * softly(heights.tag.at, 0.0, 0.3)
-        // The peak is as wide as the tag that pulls the line up. While another one takes over, it goes over there.
-        val from = BoxContent.entries.sumOf { startOf(tagOf(it)) * part(it) }
-        val wide = BoxContent.entries.sumOf { widthOf(tagOf(it)) * part(it) }
-        val peak = max(from, corner)
-        return BoxSize(
+    fun size() =
+        BoxSize(
             width = row.width / density,
-            height = high,
+            height = row.height / density,
             lift = lift / density,
-            tagLeft = peak,
-            tagWidth = from + wide - peak,
-            above = corner,
-            below = closed,
+            // The tag that pulls the line up. While another one takes over, it goes over there.
+            tagLeft = BoxContent.entries.sumOf { startOf(tagOf(it)) * part(it) },
+            tagWidth = BoxContent.entries.sumOf { widthOf(tagOf(it)) * part(it) },
+            round = ONE_LINE / 2,
         )
-    }
 
     /** How far up the edge is at one place, in pixels. */
     fun rise(at: Double): Float = (lift * heights.at(at, size())).toFloat()

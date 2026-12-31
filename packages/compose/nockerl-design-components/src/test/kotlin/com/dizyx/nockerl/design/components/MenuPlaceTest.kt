@@ -69,6 +69,15 @@ class MenuPlaceTest {
     }
 
     @Test
+    fun `when its button moves to the lower edge, it changes over and does not lie on it`() {
+        val it = place(20, 880, stays = false)
+        assertEquals(listOf(true, 880 - 6 - 300), listOf(it.isAbove, it.top))
+        assertEquals("the same at the upper edge", 60 + 40 + 6, place(20, 60, stays = true).top)
+        // With so much room below it stays, and scrolls.
+        assertEquals(false, place(20, 730, stays = false).isAbove)
+    }
+
+    @Test
     fun `with hardly any room beside the button it takes all of it, and lies over the button`() {
         val low = IntRect(0, 0, 443, 300)
         val it = place(20, 130, IntSize(264, 400), low)
