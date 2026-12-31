@@ -41,6 +41,9 @@ internal class RowEntry<T>(
     val goal: Float get() = if (isWanted) 1f else 0f
     val isMoving by derivedStateOf { this.part != goal }
 
+    /** Whether all of it is there. One that has gone isn't, also in the last picture before the row forgets it. */
+    val isWhole by derivedStateOf { isWanted && this.part == 1f }
+
     /** Whoever changes his mind in between sees it turn around, so its speed counts, too. */
     suspend fun goesThere() {
         if (!isMoving) return
@@ -135,7 +138,7 @@ internal fun Modifier.comesAndGoes(
     gap: Dp,
     around: Dp,
 ): Modifier {
-    if (!entry.isMoving) return this
+    if (entry.isWhole) return this
     return this
         .then(if (entry.isWanted) Modifier else Modifier.clearAndSetSemantics {})
         // All of it fades as one picture, and its shadow has room in that.

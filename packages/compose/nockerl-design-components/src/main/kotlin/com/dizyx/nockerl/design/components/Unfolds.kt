@@ -48,7 +48,7 @@ internal val UNFOLDS = spring(Spring.DampingRatioNoBouncy, stiffness = 600f, vis
 
 /** An entry of a list that comes or goes. It has as much of its height as it is there. */
 internal fun Modifier.comesDown(entry: RowEntry<*>): Modifier {
-    if (!entry.isMoving) return this
+    if (entry.isWhole) return this
     return this
         .then(if (entry.isWanted) Modifier else Modifier.clearAndSetSemantics {})
         .graphicsLayer { alpha = entry.part }

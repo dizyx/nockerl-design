@@ -15,7 +15,7 @@ test('the first one is at the beginning of the line, and one that comes now at i
   ]);
   // The same for an hour as for a day.
   expect([...dayOf(ago(0, 1 / 24, 0.5, 0.5, 1), NONE, NOW)!.keys()]).toEqual([23, 12, 0]);
-  expect([placeOf(0, 330), placeOf(23, 330)]).toEqual([14, 316]);
+  expect([placeOf(0, 330), placeOf(23, 330)]).toEqual([18, 312]);
 });
 
 /** So many, the newest first. The first of them has the highest number, so that one more changes no other one. */
@@ -57,6 +57,11 @@ test('there is no line for fewer than five, for five at once, and when nobody kn
 
 test('the more, the higher, and never higher than 40', () => {
   expect([1, 2, 3, 4, 15].map(highOf)).toEqual([21, 30, 39, 40, 40]);
+});
+
+test('the highest peak at either end stays within the line', () => {
+  const { gray } = pathsOf([0, 23].map((part) => ({ x: placeOf(part, 330), high: highOf(9), isNew: false })), 330, 42);
+  expect(gray).toBe('M0 42L0 42L18 2L36 42L294 42L312 2L330 42L330 42');
 });
 
 test('a peak has straight sides, and the line beside it is flat', () => {

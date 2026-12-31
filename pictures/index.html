@@ -7,6 +7,10 @@
   </head>
   <body>
     <div id="picture"></div>
+    <script>
+      // Playwright asks a page something as if somebody had clicked there. Here nobody has, as on a page that has just begun, until a test takes this away.
+      Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: false } });
+    </script>
     <script type="module" src="/page.js"></script>
   </body>
 </html>

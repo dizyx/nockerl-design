@@ -110,6 +110,10 @@ NockerlButton("Rename", variant: .secondary) { asksForName = true }
 
 A dialog with a lot in it is never higher than the window: its middle scrolls, and the title and the buttons stay.
 
+**When the answer takes a second,** like for something that has to be saved, `loading` lets the main button work, and Enter does
+nothing meanwhile. When nothing has come of it, the button has the focus again, for another try. "Cancel", the X and Escape still call
+`onDismiss`, and the app decides what that means.
+
 **In a stage.** For a preview, like the example at the top of this page, give the dialog an element with
 `position: relative` as its `stage`, and render it inside of that element. Then it covers only this one, and the rest of
 the page stays awake.
@@ -187,5 +191,5 @@ reaches it. It comes from below, and it scrolls.
 - **Icon:** `warning` or `fork` on web, any `NockerlAlertIntent` on Kotlin.
 - **Dismiss button:** web shows "Cancel", and none with `cancelLabel={null}`. Kotlin shows one only
   with `dismissLabel`.
-- **Blocking the confirm button:** only web has `confirmDisabled`.
+- **The confirm button:** only the web can turn it off, with `confirmDisabled`, or show that it works, with `loading`.
 </DocCallout>

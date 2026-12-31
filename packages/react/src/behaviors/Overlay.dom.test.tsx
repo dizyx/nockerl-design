@@ -65,6 +65,23 @@ test.each(PARTS)('in a stage, a %s stays in it, and the page beside it stays awa
   expect([!!find('[role=dialog]'), !!find('.nk-above'), asleep(), document.body.style.overflow]).toEqual([true, false, [], '']);
 });
 
+test.each(PARTS)('a %s that is open from its first moment on takes the focus, unless the page has just begun with it or it stands in a stage', async (_name, part) => {
+  const before = Object.getOwnPropertyDescriptor(navigator, 'userActivation');
+  const stage = document.createElement('div');
+  const taken: [string, boolean][] = [];
+  for (const [when, hasBeenActive, where] of [['somebody has clicked', true, {}], ['the page has just begun', false, {}], ['in a stage', true, { stage }]] as const) {
+    Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive } });
+    await show(<section><NockerlButton id="opener" text="Open" /></section>);
+    document.body.append(stage);
+    find('#opener')!.focus();
+    await show(<section><NockerlButton id="opener" text="Open" />{part({ open: true, ...where })}</section>);
+    taken.push([when, !!document.activeElement!.closest('[role=dialog]')]);
+  }
+  if (before) Object.defineProperty(navigator, 'userActivation', before);
+  else Reflect.deleteProperty(navigator, 'userActivation');
+  expect(taken).toEqual([['somebody has clicked', true], ['the page has just begun', false], ['in a stage', false]]);
+});
+
 test('the focus stays where the app puts it while it closes, also in a stage', async () => {
   for (const stage of [document.body, undefined]) {
     const page = (open: boolean): ReactNode => (

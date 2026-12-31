@@ -87,13 +87,13 @@ internal class HeldListState {
     /** Whether somebody has scrolled into it, so that rows are above its upper edge. */
     val isScrolled by derivedStateOf { scrolled > 0f }
 
-    /** How much of it is below its lower edge. */
-    fun below(): Float {
+    /** How much of it is below its lower edge. Nobody knows that before its first picture. */
+    fun below(): Float? {
         turn
-        return places.most - scrolled
+        return if (places.whole > 0) places.most - scrolled else null
     }
 
-    val range = ScrollAxisRange(value = { scrolled }, maxValue = { below() + scrolled })
+    val range = ScrollAxisRange(value = { scrolled }, maxValue = { (below() ?: 0f) + scrolled })
 
     val scrolls =
         ScrollableState { more ->

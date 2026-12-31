@@ -12,9 +12,11 @@ function Page() {
   const [note, setNote] = useState('');
   const [model, setModel] = useState('large');
   const [sure, setSure] = useState(false);
+  const [works, setWorks] = useState(false);
+  Object.assign(globalThis, { works: setWorks });
   return (
     <div ref={setStage} style={{ position: 'relative', height: 720 }}>
-      <NockerlDialog open stage={stage} title="Rename the session" onConfirm={() => asked.push('yes')} onDismiss={() => asked.push('no')}>
+      <NockerlDialog open stage={stage} title="Rename the session" loading={works} onConfirm={() => asked.push('yes')} onDismiss={() => asked.push('no')}>
         <p>Some words.</p>
         <NockerlTextField label="Name" value={name} onChange={setName} />
         <NockerlTextArea label="Note" value={note} onChange={setNote} />

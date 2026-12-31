@@ -1,5 +1,7 @@
 package com.dizyx.nockerl.design.gallery
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
@@ -73,6 +75,8 @@ internal class InboxApp(
     var hasFailed by mutableStateOf(false)
     var firstOpen by mutableStateOf<String?>(null)
     val asked = mutableListOf<String>()
+    lateinit var back: OnBackPressedDispatcher
+        private set
 
     /** The app has these from now on. */
     fun ComposeUiTest.comes(short: String) {
@@ -125,6 +129,7 @@ internal class InboxApp(
         then: ComposeUiTest.() -> Unit,
     ) = runComposeUiTest(effectContext = system) {
         setContent {
+            back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
             NockerlTheme {
                 CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) {
                     Box(Modifier.size(wide.dp, high.dp)) { Inbox() }
@@ -136,9 +141,9 @@ internal class InboxApp(
     }
 }
 
-/** The head of a row, whether it is open or closed. */
+/** The head of a row, whether it is open or closed. Its name is not the last word there. */
 internal fun row(id: String): SemanticsMatcher =
-    hasContentDescription("The $id", substring = true) and
+    hasContentDescription("The $id,", substring = true) and
         SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription)
 
 @OptIn(ExperimentalTestApi::class)
@@ -155,7 +160,7 @@ internal fun ComposeUiTest.rowsSaid(): List<String> =
         .map { node ->
             val open = node.config[SemanticsProperties.StateDescription]
             "${node.config.getOrNull(SemanticsProperties.ContentDescription)?.single()}, $open"
-        }
+        }.filterNot { it.startsWith("Show ") }
 
 /** The rows from above to below: "stove wood". The open one stands in brackets. */
 @OptIn(ExperimentalTestApi::class)

@@ -235,7 +235,7 @@ class InboxUseTest {
             assertEquals(null, app.search)
             app.search = "a"
             waitForIdle()
-            goBack()
+            runOnIdle { app.back.onBackPressed() }
             assertEquals(null, app.search)
         }
     }
@@ -281,6 +281,8 @@ class InboxUseTest {
         val app = InboxApp().apply { isLoading = true }
         val gray = hasContentDescription("Loading the inbox")
         app.shown {
+            assertEquals("not at once", false, isThere(gray))
+            mainClock.advanceTimeBy(400)
             assertTrue(isThere(gray))
             app.isLoading = false
             with(app) { comes("*wood") }

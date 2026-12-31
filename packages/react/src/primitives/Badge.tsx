@@ -26,17 +26,20 @@
  *     brand cyan is its own "accent" tone. It is never a decorative glow.
  *   - depth is a NEUTRAL drop shadow + a top catch-light; the ring that separates
  *     an anchored badge from its host is a token-colored stroke, NOT a halo.
- *   - the badge is PASSIVE: it carries no focus/hover/press affordance; it is
- *     announced to assistive tech via the host's accessible name (aria-label),
- *     and the visual count is aria-hidden so it is not read twice.
+ *   - the badge is PASSIVE: it carries no focus/hover/press affordance.
+ *   - A word is text, and a screen reader reads it where it stands. A number or a dot says
+ *     nothing by itself, so it is quiet: the name of what it belongs to says it, or `ariaLabel`.
+ *     Nothing here speaks up by itself. 50 of them in a table would all be read aloud when they
+ *     come, so `role="status"` is only for an app that asks for it.
  *   - motion animates interpolatable props only: an anchored badge POPS in on
  *     mount (scale + opacity), frozen under prefers-reduced-motion.
  */
 import { forwardRef } from 'react';
-import type { CSSProperties, HTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { ONLY_SAID } from '../onlySaid.js';
 import { ON_TRIANGLES } from '../onTriangles.js';
 import { softInk } from '../softInk.js';
 import { unseen } from '../unseen.js';
@@ -70,8 +73,8 @@ export interface NockerlBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>,
    */
   anchored?: boolean | undefined;
   /**
-   * What a screen reader says, like "3 unread", when the badge stands alone. On a corner, say it in the name of the button
-   * below it instead.
+   * What a screen reader says in place of what is shown, like "3 unread". Without it, it reads a word as it stands there, and
+   * nothing at a number or a dot. On a corner, say it in the name of the button below it instead.
    */
   ariaLabel?: string | undefined;
 }
@@ -137,6 +140,9 @@ export const NOCKERL_BADGE_STYLES = `
 .nk-badge--label.nk-badge--md { padding: var(--space-0-5) var(--space-3); }
 /* MONO renders a code / file-type / version pill (the label reads in the mono family). */
 .nk-badge--mono { font-family: var(--font-family-mono); }
+/* What only a screen reader finds stays at its place in here, so no list that scrolls gets longer by it. */
+.nk-badge__both { position: relative; }
+.nk-badge__said { ${ONLY_SAID} }
 /* DOT is a bare signal (8px / 10px geometry; circle, no label) */
 .nk-badge-dot { display: inline-block; border-radius: var(--radius-pill); }
 .nk-badge-dot--sm { width: 8px; height: 8px; }
@@ -185,7 +191,8 @@ const fmtCount = (count: number, max: number) => (count > max ? `${max}+` : `${c
  * A single Nockerl badge, the unit the spec documents. Pass `count` for a number
  * badge (clamped to `max` → e.g. `99+`), `dot` for a bare unseen signal, or
  * `label` for a compact status pill. `tone` picks the hue, `variant` picks
- * solid-vs-soft. Passive: no interaction; name it via `ariaLabel` when standalone.
+ * solid-vs-soft. Passive: no interaction. A number or a dot that stands alone needs an
+ * `ariaLabel`, and a word is read as it is.
  */
 export const NockerlBadge = forwardRef<HTMLSpanElement, NockerlBadgeProps>(function NockerlBadge({
   count,
@@ -205,18 +212,27 @@ export const NockerlBadge = forwardRef<HTMLSpanElement, NockerlBadgeProps>(funct
 }, ref) {
   // When anchored, the badge pins to the host corner (ringed) and pops in.
   const anchor = anchored ? ' nk-badge-anchor__badge nk-badge-anchor__badge--pop' : '';
+  // A name on something without a role is not heard, so the words are text.
+  const withWords = (shown?: ReactNode): ReactNode =>
+    ariaLabel ? (
+      <span className="nk-badge__both">
+        {shown !== undefined && <span aria-hidden="true">{shown}</span>}
+        <span className="nk-badge__said">{ariaLabel}</span>
+      </span>
+    ) : (
+      shown
+    );
 
   if (dot) {
     return (
       <span
+        aria-hidden={ariaLabel ? undefined : true}
         {...rest}
         ref={ref}
         className={`nk-badge-dot nk-badge-dot--${size}${anchor}${className ? ` ${className}` : ''}`}
         style={{ background: DOT[tone], ...style }}
-        role={ariaLabel ? 'status' : undefined}
-        aria-label={ariaLabel}
-        aria-hidden={ariaLabel ? undefined : true}
       >
+        {withWords()}
         <ComponentStyles name="badge" css={NOCKERL_BADGE_STYLES} />
       </span>
     );
@@ -238,15 +254,13 @@ export const NockerlBadge = forwardRef<HTMLSpanElement, NockerlBadgeProps>(funct
 
   return (
     <span
+      aria-hidden={ariaLabel || isLabel ? undefined : true}
       {...rest}
       ref={ref}
       className={`nk-badge nk-badge--${variant} nk-badge--${size}${isLabel ? ' nk-badge--label' : ''}${mono ? ' nk-badge--mono' : ''}${anchor}${className ? ` ${className}` : ''}`}
       style={{ ...ownStyle, ...style }}
-      role={ariaLabel ? 'status' : undefined}
-      aria-label={ariaLabel}
-      aria-hidden={ariaLabel ? undefined : true}
     >
-      {content}
+      {withWords(content)}
       <ComponentStyles name="badge" css={NOCKERL_BADGE_STYLES} />
     </span>
   );

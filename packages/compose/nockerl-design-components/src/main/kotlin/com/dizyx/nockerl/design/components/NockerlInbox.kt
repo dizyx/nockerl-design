@@ -222,7 +222,7 @@ fun NockerlInbox(
             }
         }
     }
-    val isNearEnd by remember(list) { derivedStateOf { list.below() < NEAR } }
+    val isNearEnd by remember(list) { derivedStateOf { list.below()?.let { it < NEAR } ?: false } }
     val asksForMore by rememberUpdatedState(onMore)
     val wantsMore = more && !isLoading && isNearEnd
     LaunchedEffect(wantsMore, view.entries) { if (wantsMore) asksForMore?.invoke() }

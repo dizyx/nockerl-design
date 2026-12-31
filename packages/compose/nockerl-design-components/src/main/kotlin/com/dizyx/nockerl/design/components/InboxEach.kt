@@ -38,11 +38,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -70,7 +72,9 @@ internal fun InboxEach(
     val known = remember(each) { InboxKnown.of(each, before) }.also { if (before !== it) before = it }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var isAll by rememberSaveable { mutableStateOf(false) }
+    val hasRest = isAll && known.hasMore
     val place = rememberKeepsItsPlace()
+    val unfolding = rememberUnfolding(hasRest, place)
     val onToggle = { one: String, line: HeldLine ->
         val opens = one != open
         calls.onToggleEach(id, one, line, opens)
@@ -84,20 +88,26 @@ internal fun InboxEach(
         Unfolds(isOpen = day != null) { Day(line, since = known.ones.last().ago) }
         Spacer(Modifier.height(Space.space3))
         Ones(known.ones.take(known.many), known.fresh, open, onToggle)
-        OpensBelow(isAll && known.hasMore, place) {
-            Column { Ones(known.ones.drop(known.many), known.fresh, open, onToggle) }
+        if (hasRest || unfolding.isSeen) {
+            Column(Modifier.unfoldsAboveItsButton(unfolding)) {
+                Ones(known.ones.drop(known.many), known.fresh, open, onToggle)
+            }
         }
         if (known.hasMore) {
             val words = if (isAll) "Show less" else "Show all ${known.ones.size}"
             Box(modifier = Modifier.padding(start = BESIDE_DOT, top = Space.space1, bottom = Space.space2)) {
-                MoreButton(words, said = "$words: $about", isAll, isLarge = true) {
-                    place.willChange()
-                    isAll = !isAll
-                }
+                MoreButton(words, said = "$words: $about", isAll, isLarge = true) { isAll = !isAll }
             }
         }
     }
 }
+
+private fun Modifier.unfoldsAboveItsButton(unfolding: Unfolding): Modifier =
+    layout { measurable, space ->
+        val all = measurable.measure(space.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+        unfolding.rest = all.height
+        layout(all.width, all.height - unfolding.hidden()) { all.place(0, 0) }
+    }.then(unfolding.clip())
 
 @Composable
 private fun Ones(

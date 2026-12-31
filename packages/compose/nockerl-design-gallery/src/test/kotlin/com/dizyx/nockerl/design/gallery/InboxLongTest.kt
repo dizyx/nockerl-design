@@ -62,7 +62,7 @@ class InboxLongTest {
             }
             app.shown(wide = wide, high = 900, fontScale = letters) {
                 val row = onNode(row("wood")).fetchSemanticsNode()
-                assertEquals("it is as wide as the others", wide - 2 - 24, row.size.width)
+                assertEquals("it is as wide as the others", wide - 24, row.size.width)
                 assertTrue("all of its lines have room: ${row.size}", row.size.height > 500 * letters)
                 tap(row("wood"))
                 assertTrue("open it is higher", onNode(row("wood")).fetchSemanticsNode().size.height > row.size.height)
