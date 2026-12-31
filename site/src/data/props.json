@@ -432,6 +432,55 @@
         }
       ]
     },
+    "NockerlBarList": {
+      "file": "packages/react/src/primitives/BarList.tsx",
+      "propsType": "NockerlBarListProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "bars",
+          "type": "readonly NockerlBarRow[]",
+          "optional": false,
+          "default": null,
+          "description": "The rows, from the top to the bottom: <code>{ id, label, value, icon, tone }</code>."
+        },
+        {
+          "name": "over",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "One quiet line below them, for what is over and would make all others tiny, such as \"2,967 done, 588 cancelled\"."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The value of a bar that is as wide as the card. Without it, that is the largest one."
+        },
+        {
+          "name": "valueFormat",
+          "type": "(value: number) => string",
+          "optional": true,
+          "default": "written",
+          "description": "Makes the words out of a number. Without it, 2967 is \"2,967\"."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Makes every row a button, and is called with the <code>id</code> of the one that somebody has clicked on."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What a screen reader calls the list, such as \"Open tasks\"."
+        }
+      ]
+    },
     "NockerlBottomSheet": {
       "file": "packages/react/src/composites/BottomSheet.tsx",
       "propsType": "NockerlBottomSheetProps",
@@ -3804,6 +3853,55 @@
         }
       ]
     },
+    "NockerlPeakChart": {
+      "file": "packages/react/src/primitives/PeakChart.tsx",
+      "propsType": "NockerlPeakChartProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "peaks",
+          "type": "readonly NockerlPeak[]",
+          "optional": false,
+          "default": null,
+          "description": "The values, from left to right: <code>{ id, label, value, tone }</code>. Up to ten are peaks in one line, and more are mountains in front of each other."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "optional": true,
+          "default": "132",
+          "description": "How high the drawing is down to its line, in pixels. The names stand below that. With less than 48 there are no names and no numbers, so it fits into a row."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The value of a peak that is as high as it can be. Without it, that is the largest one."
+        },
+        {
+          "name": "valueFormat",
+          "type": "(value: number) => string",
+          "optional": true,
+          "default": "inWords",
+          "description": "Makes the words out of a number. Without it, 2967 is \"2,967\"."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Makes every peak a button, and is called with the <code>id</code> of the one that somebody has clicked on."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What it shows, for a screen reader, such as \"Their priority\". Behind it come every name and its number."
+        }
+      ]
+    },
     "NockerlPhotoViewer": {
       "file": "packages/react/src/composites/PhotoViewer.tsx",
       "propsType": "NockerlPhotoViewerProps",
@@ -7122,6 +7220,48 @@
         }
       ]
     },
+    "NockerlBarRow": {
+      "file": "packages/react/src/primitives/BarList.tsx",
+      "propsType": "NockerlBarRow",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is, different from all others."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its name."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign in front of the name, 20 high."
+        },
+        {
+          "name": "tone",
+          "type": "'runs' | 'urgent'",
+          "optional": true,
+          "default": null,
+          "description": "The color of the bar. <code>runs</code> is cyan, for what runs right now. <code>urgent</code> is red. Every other one is gray."
+        }
+      ]
+    },
     "NockerlChatAction": {
       "file": "packages/react/src/composites/ChatInput.tsx",
       "propsType": "NockerlChatAction",
@@ -7869,6 +8009,41 @@
           "optional": false,
           "default": null,
           "description": "Spread onto the panel: the data-shown flag, a -1 tabindex fallback target, and the trap keydown."
+        }
+      ]
+    },
+    "NockerlPeak": {
+      "file": "packages/react/src/primitives/PeakChart.tsx",
+      "propsType": "NockerlPeak",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is, different from all others."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its name."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "tone",
+          "type": "'runs'",
+          "optional": true,
+          "default": null,
+          "description": "<code>runs</code> is cyan, for the one that runs right now, or for today. Every other one is gray, and so are all of them when there are more than ten."
         }
       ]
     },
