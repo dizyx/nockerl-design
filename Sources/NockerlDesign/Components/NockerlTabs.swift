@@ -255,9 +255,11 @@ public struct NockerlTabs<Panel: View>: View {
                 Rectangle().fill(palette.cardHairline).frame(height: NockerlSpace.spacePx)
             }
         case .enclosed:
-            // The SAME sliding underline row, seated inside a recessed well (reuses ``NockerlWell``).
+            // The SAME sliding underline row, seated inside a recessed well (reuses ``NockerlWell``). It is no field,
+            // so its ground is the same on the triangles, as on the web.
             tabRow(palette)
                 .nockerlWell(.field)
+                .nockerlOnSolid()
         }
     }
 

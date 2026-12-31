@@ -347,3 +347,8 @@ declare function useWidget(id: string): { answer?: Answer; isLoading: boolean; h
 declare function navigate(to: string): void;
 declare function CpuIcon(): ReactNode;
 declare function TrafficIcon(): ReactNode;
+
+// == window
+declare module 'lucide-react';
+declare function save(task: { name: string; text: string }): Promise<void>;
+interface Props { open: boolean; task: { name: string; text: string }; onClose: () => void; onEdit: () => void }

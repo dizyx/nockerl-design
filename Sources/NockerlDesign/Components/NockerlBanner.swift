@@ -101,6 +101,7 @@ public struct NockerlBanner: View {
             }
             .padding(.horizontal, NockerlSpace.space4)
             .padding(.vertical, NockerlSpace.space3)
+            .nockerlOnSolid()
             .background(palette.cardSurface1)
             .overlay(alignment: .top) {
                 Rectangle()

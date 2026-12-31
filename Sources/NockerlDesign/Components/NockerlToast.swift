@@ -127,6 +127,7 @@ public struct NockerlToast: View {
                 }
             }
             .padding(NockerlSpace.space3)
+            .nockerlOnSolid()
             .background(palette.cardSurface2)
             .overlay(alignment: .top) {
                 Rectangle()
