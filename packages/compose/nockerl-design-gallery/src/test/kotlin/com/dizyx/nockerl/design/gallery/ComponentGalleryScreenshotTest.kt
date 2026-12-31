@@ -76,13 +76,22 @@ class ComponentGalleryScreenshotTest(
     /** Render this [case]'s component in its theme and capture it to its PNG. */
     @Test
     fun captureGalleryComponent() {
-        // Higher than it is wide, or Robolectric turns the screen around and swaps the two.
-        case.component.widthDp?.let { RuntimeEnvironment.setQualifiers("+w${it}dp-h${it * 2}dp-hdpi") }
-        case.component.heightDp?.let { RuntimeEnvironment.setQualifiers("+h${it}dp") }
+        val (wide, high) = case.component.run { widthDp to heightDp }
+        if (wide != null) {
+            RuntimeEnvironment.setQualifiers("+${screen(wide, high ?: (wide * 2))}-hdpi")
+        } else if (high != null) {
+            RuntimeEnvironment.setQualifiers("+h${high}dp")
+        }
         captureRoboImage(filePath = case.filePath()) {
             ThemedGalleryEntry(mode = case.theme, content = case.component.component)
         }
     }
+
+    /** A screen that is wider than it is high has to say so, or Robolectric turns it around and swaps the two. */
+    private fun screen(
+        wide: Int,
+        high: Int,
+    ) = "w${wide}dp-h${high}dp-${if (wide > high) "land" else "port"}"
 
     companion object {
         /**

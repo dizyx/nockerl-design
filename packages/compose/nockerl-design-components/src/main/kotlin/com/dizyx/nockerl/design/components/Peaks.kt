@@ -36,7 +36,7 @@ internal fun Peaks(
     onOpen: ((String) -> Unit)?,
     modifier: Modifier,
 ) {
-    val words = rememberChartWords()
+    val words = rememberWordsOf(chart)
     val plan = remember(chart, words) { PeaksPlan(chart, words) }
     val seen = rememberSeen()
     val risen = seen.rises()
@@ -52,8 +52,7 @@ internal fun Peaks(
             }
         },
     ) {
-        val now = highs.map { it.value * risen.value }
-        with(plan) { draw(now, colors) }
+        with(plan) { draw(highs.map { it.value }, risen.value, colors) }
     }
 }
 
@@ -83,16 +82,8 @@ private fun Room(
     val touches = remember { MutableInteractionSource() }
     val isFocused by touches.collectIsFocusedAsState()
     val shape = RoundedCornerShape(Radius.small)
-    val ring =
-        if (isFocused) {
-            Modifier.border(
-                Space.space05,
-                LocalNockerlColors.current.accentPrimary,
-                shape,
-            )
-        } else {
-            Modifier
-        }
+    val ink = LocalNockerlColors.current.accentPrimary
+    val ring = if (isFocused) Modifier.border(Space.space05, ink, shape) else Modifier
     Spacer(
         modifier =
             Modifier
@@ -106,100 +97,121 @@ private fun Room(
 /** Where everything in a line of peaks stands. */
 private class PeaksPlan(
     private val chart: ChartValues,
-    private val words: ChartWords,
-) : ChartPlan<PeaksPlan.Places>() {
-    val highs = chart.peaks.map { PeakLine.highOf(it.value.toDouble(), chart.top, chart.height) }
+    words: ChartWords,
+) : ChartPlan<PeaksPlan.Places>(chart.height, chart.fits, words) {
+    /** How high they are in a drawing that is as high as the chart. In a card it can be lower. */
+    private val heights = PeakLine.heights(chart.height, canHaveWords)
+    val highs = chart.peaks.map { heights.of(it.value.toDouble(), chart.top) }
     private val numbers by lazy { chart.written.map(words::number) }
     private val names by lazy { chart.peaks.map { words.name(it.label) } }
     private val path = Path()
 
-    /**
-     * @property numbers the ones that have room.
-     * @property names each one with the place of its upper left corner, below the line. Of many without room, some are left out.
-     * @property below how high all names are.
-     */
+    /** @property numbers the ones that have room. */
     class Places(
+        val place: ChartPlace,
+        val heights: Heights,
         val numbers: List<ChartWords.ChartWord?>,
-        val names: List<Pair<ChartWords.ChartWord, Offset>?>,
-        val below: Float,
     )
 
-    /** Where the line is flat. Without words, its lower edge is the one of the drawing. */
-    private val low = if (chart.hasWords) words.above + chart.height else chart.height - PeakLine.THICK / 2
+    /**
+     * The names below the line.
+     *
+     * @property all each one with the place of its upper left corner. Of many without room, some are left out.
+     * @property high how high all of them are.
+     */
+    private class Names(
+        val wide: Float,
+        val all: List<Pair<ChartWords.ChartWord, Offset>?>,
+        val high: Float,
+    )
 
+    private var lastNames: Names? = null
+
+    override val line = PeakLine.THICK
     override val wanted: Float
         get() {
-            val widest = if (chart.hasWords) (numbers + names).maxOfOrNull { it.wide } ?: 0f else chart.height * NARROW
-            return chart.peaks.size * widest
+            val widest = (numbers + names).maxOfOrNull { it.wide } ?: 0f
+            return chart.peaks.size * if (canHaveWords) widest + PeakLine.NAMES_APART else chart.height * NARROW
         }
 
-    override fun highIn(wide: Float): Float {
-        if (!chart.hasWords) return chart.height
-        val names = if (chart.peaks.isEmpty()) 0f else ABOVE_NAMES + at(wide).below
-        return low + BELOW_LINE + names
-    }
+    override fun namesHigh(wide: Float): Float = namesIn(wide).high
 
     override fun roomOf(
         i: Int,
         wide: Float,
+        high: Float,
     ): Pair<Float, Float> = wide / chart.peaks.size * i to wide / chart.peaks.size * (i + 1)
 
-    override fun arrange(wide: Float): Places {
-        if (!chart.hasWords || chart.peaks.isEmpty()) return Places(emptyList(), emptyList(), 0f)
-        val room = wide / chart.peaks.size
-        val hasAll = PeakLine.haveRoom(numbers.map { it.wide }, highs, room, words.numberHigh)
+    override fun arrange(
+        wide: Float,
+        high: Float,
+    ): Places {
+        val place = placeIn(wide, high)
+        val its = PeakLine.heights(place.height, place.hasWords)
+        if (!place.hasWords || chart.peaks.isEmpty()) return Places(place, its, emptyList())
+        val now = highs.map { its.of(it, heights) }
+        val hasAll = PeakLine.haveRoom(numbers.map { it.wide }, now, wide / now.size, words.numberHigh)
         val best = highs.indexOfHighest()
-        val places = PeakLine.namePlaces(names.map { it.wide }, wide, letters = LETTERS * words.nameHigh)
-        // A few without room for that stand each below its own peak, and break.
-        val broken = if (places == null) chart.peaks.map { words.nameIn(it.label, room) } else emptyList()
-        val lines = places?.maxOf { (it?.line ?: 0) + 1 }
-        return Places(
-            numbers = numbers.mapIndexed { i, number -> number.takeIf { hasAll || i == best } },
-            names =
-                places?.mapIndexed { i, at -> at?.let { names[i] to Offset(it.left, it.line * words.nameHigh) } }
-                    ?: broken.mapIndexed { i, name -> name to Offset(i * room, 0f) },
-            below = lines?.let { it * words.nameHigh } ?: broken.maxOf { it.high },
-        )
+        return Places(place, its, numbers.mapIndexed { i, number -> number.takeIf { hasAll || i == best } })
     }
 
+    private fun namesIn(wide: Float): Names =
+        lastNames?.takeIf { it.wide == wide } ?: arrangeNames(wide).also { lastNames = it }
+
+    private fun arrangeNames(wide: Float): Names {
+        if (names.isEmpty()) return Names(wide, emptyList(), 0f)
+        val places = PeakLine.namePlaces(names.map { it.wide }, wide, letters = LETTERS * words.nameHigh)
+        if (places != null) {
+            val all = places.mapIndexed { i, at -> at?.let { names[i] to Offset(it.left, it.line * words.nameHigh) } }
+            return Names(wide, all, high = places.maxOf { (it?.line ?: 0) + 1 } * words.nameHigh)
+        }
+        // A few without room for that stand each below its own peak, and break.
+        val room = wide / names.size
+        val all = chart.peaks.mapIndexed { i, peak -> words.nameIn(peak.label, room) to Offset(i * room, 0f) }
+        return Names(wide, all, all.maxOf { it.first.high })
+    }
+
+    /**
+     * @param now how high they are, when a value moves to another one.
+     * @param risen how much of that has come out of the line, from 0 to 1.
+     */
     fun DrawScope.draw(
         now: List<Float>,
+        risen: Float,
         colors: NockerlColors,
     ) {
         val wide = size.width / density
+        val places = at(wide, size.height / density)
+        val low = places.place.low
+        val highs = now.map { places.heights.of(it, heights) * risen }
         val isCyan = chart.peaks.map { it.tone == NockerlPeakTone.RUNS }
-        val lines = PeakLine.lines(now.mapIndexed { i, high -> PeakAt(high, isCyan[i]) }, wide, low)
+        val lines = PeakLine.lines(highs.mapIndexed { i, high -> PeakAt(high, isCyan[i]) }, wide, low)
         val stroke = Stroke(width = PeakLine.THICK * density, miter = MITER)
         for ((pieces, ink) in listOf(lines.gray to colors.onCardMuted, lines.cyan to colors.accentPrimary)) {
             path.rewind()
             for (piece in pieces) path.goAlong(piece, density)
             drawPath(path, ink, style = stroke)
         }
-        val places = at(wide)
+        val above = if (fits == ChartFits.IN_CARD) ABOVE_TIP_IN_CARD else ABOVE_TIP
         for ((i, number) in places.numbers.withIndex()) {
             if (number == null) continue
-            val left = within((i + 0.5f) * wide / now.size, number.wide, wide)
-            with(number) { draw(left, low - now[i] - ABOVE_TIP - number.high, colors.onCard) }
+            val left = within((i + 0.5f) * wide / highs.size, number.wide, wide)
+            with(number) { draw(left, low - highs[i] - above - number.high, colors.onCard) }
         }
-        for ((i, name) in places.names.withIndex()) {
+        val top = places.place.names ?: return
+        for ((i, name) in namesIn(wide).all.withIndex()) {
             val (word, place) = name ?: continue
-            val ink = if (isCyan[i]) colors.accentPrimary else colors.onCardMuted
-            with(word) { draw(place.x, low + BELOW_LINE + ABOVE_NAMES + place.y, ink) }
+            with(word) { draw(place.x, top + place.y, if (isCyan[i]) colors.accentPrimary else colors.onCardMuted) }
         }
     }
 }
 
-/** Free between a peak and its number, where the middle of both sides of the peak meets. */
+/** Free between a peak and its number, where the middle of both sides of the peak meets. In a card it is less. */
 private const val ABOVE_TIP = 5f
+private const val ABOVE_TIP_IN_CARD = 3f
 
 /** So much room each name needs at least before a word in it may break, in lines of it. That is a few letters. */
 private const val LETTERS = 1.5f
-
-/** The lower half of the line, and a little more. */
-internal const val BELOW_LINE = 2f
-
-/** Free between that and the names. */
-internal const val ABOVE_NAMES = 8f
 
 /** How far the tip of a line may go beyond the place where its sides meet, in parts of its width. A steep peak stays sharp. */
 internal const val MITER = 100f

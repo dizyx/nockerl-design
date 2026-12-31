@@ -443,3 +443,7 @@ fun search() {}
 class Said(val id: String, val sentAt: Long, val from: com.dizyx.nockerl.design.components.NockerlMessageFrom, val text: String)
 val messages = listOf<Said>()
 fun nameOfTheDay(firstMoment: Long) = "Saturday"
+
+// == widgets
+val cpu = Icons.Filled.Menu
+val traffic = Icons.Filled.Menu

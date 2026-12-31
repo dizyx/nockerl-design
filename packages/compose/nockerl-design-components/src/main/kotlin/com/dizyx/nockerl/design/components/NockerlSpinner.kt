@@ -60,15 +60,20 @@ fun NockerlSpinner(
 /**
  * The sign for something that runs: the same ring, in front of a word like "Running". That word says it already, so a
  * screen reader hears nothing of the ring. The rest of it is a pale cyan, so that it is a ring in a small size, too.
+ *
+ * @param line how thick it is. Beside thin words it is thinner.
  */
 @Composable
-internal fun RunningSign(size: Dp) {
+internal fun RunningSign(
+    size: Dp,
+    line: Float = SIGN_LINE,
+) {
     val cyan = LocalNockerlColors.current.accentPrimary
     Spacer(
         Modifier
             .size(size)
             .turning(SPINNER_TURN_MS)
-            .drawBehind { ring(cyan, SIGN_LINE, behind = cyan.copy(alpha = REST_OF_SIGN)) },
+            .drawBehind { ring(cyan, line, behind = cyan.copy(alpha = REST_OF_SIGN)) },
     )
 }
 
