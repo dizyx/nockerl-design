@@ -22,12 +22,12 @@ export const NOCKERL_CHANGES_STYLES = `
 /* What lights up under a mouse is a little wider than the words, so everything else stands as far from the edge as they do. */
 .nk-chg { --nk-chg-side: calc(var(--space-1) + var(--space-0-5)); min-width: 0; color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); text-align: start; }
 .nk-chg > div { display: flow-root; }
-.nk-chg__sum { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); margin: 0; padding: var(--space-1) var(--nk-chg-side) var(--space-2); color: var(--color-on-card-muted); }
+.nk-chg__sum { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); margin: 0; padding: var(--space-1) var(--nk-chg-side) var(--space-2); color: var(--color-on-card-muted); }
 .nk-chg__sum > strong { color: var(--color-on-card); font: var(--font-weight-extralight) var(--font-size-40)/var(--font-line-height-44) var(--font-family-sans); }
 .nk-chg__sum > .nk-lc { margin-inline-start: auto; }
 .nk-chg__line { margin: 0 var(--nk-chg-side) calc(var(--space-2) + var(--space-0-5)); }
 /* It begins where the names begin. */
-.nk-chg__more { padding: var(--space-2) var(--nk-chg-side) var(--space-1) calc(var(--nk-chg-side) + var(--icon-lg) + var(--space-2) + var(--space-0-5)); }
+.nk-chg__more { box-sizing: border-box; padding: var(--space-2) var(--nk-chg-side) var(--space-1) calc(var(--nk-chg-side) + var(--icon-lg) + var(--space-2) + var(--space-0-5)); }
 .nk-chg .nk-chg__more .nk-more { margin-bottom: 0; color: var(--color-on-card-muted); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
 .nk-chg .nk-chg__more .nk-more svg { width: var(--icon-md); height: var(--icon-md); stroke-width: 1.5; }
 `;
@@ -61,7 +61,7 @@ export const NockerlChanges = forwardRef<HTMLDivElement, NockerlChangesProps>(fu
   const rows = useHoldsStill(all, list);
   const [first, more] = useMemo(() => [rows.slice(0, MOST), rows.slice(MOST)], [rows]);
   const [isAll, setAll] = useState(false);
-  const rest_ = useUnfolds<HTMLDivElement>(isAll, { can: more.length > 0, button: (one) => one.nextElementSibling });
+  const others = useUnfolds<HTMLDivElement>(isAll, { can: more.length > 0, button: (one) => one.nextElementSibling });
 
   // One of the rows is a stop for Tab, and the arrow keys go on from there.
   const [at, setAt] = useState<string>();
@@ -92,8 +92,8 @@ export const NockerlChanges = forwardRef<HTMLDivElement, NockerlChangesProps>(fu
         </div>
         <div ref={list} onFocus={(event) => setAt((event.target as HTMLElement).dataset.id ?? at)}>
           <ChangedRows {...its} label="Changed files" files={first} />
-          {rest_.there && more.length > 0 && (
-            <div ref={rest_.box} inert={!isAll} style={{ display: 'flow-root' }}>
+          {others.there && more.length > 0 && (
+            <div ref={others.box} inert={!isAll} style={{ display: 'flow-root' }}>
               <ChangedRows {...its} label="More changed files" files={more} />
             </div>
           )}

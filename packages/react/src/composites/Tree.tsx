@@ -1,41 +1,21 @@
 /**
- * NockerlTree: the Tier-3 recursive TREE-VIEW composite. ONE home for the multi-level
- * hierarchy (file tree / task subtree) the dashboard + any nested-list surface needs, so a
- * tree can never drift: recursive nesting with per-node expand/collapse, depth indentation +
- * guide-line rails, disclosure chevrons, single-select (a cyan ring + cyan ink, no fill) OR
- * multi-select tri-state checkboxes that propagate parent↔child, and the full WAI-ARIA tree
- * keyboard pattern (roving tabindex, one tab stop).
+ * NockerlTree: things in things, which somebody opens one by one, like files in folders or the steps of a task. One of them is chosen, or several with
+ * checkboxes, and a folder chooses everything in it. For things in one row below each other there is NockerlListItem, and for a few large sections the
+ * accordion.
  *
- * DISTINCT from its neighbours (do not re-derive in a demo):
- *   • list      = flat sectioned rows (NockerlListItem).
- *   • accordion = a few stacked collapsible sections.
- *   • tree      = a RECURSIVE, multi-level hierarchy with per-node expand/collapse.
- * Reach for NockerlTree only when nesting is genuinely recursive.
+ * A row is a control of its own (`role="treeitem"`), and no NockerlListItem: a button in it would be a second stop for Tab, and the arrow keys would not work.
+ * For the same reason the checkboxes are only drawn, and the row says whether it is checked.
  *
- * COMPOSITION NOTE (a11y decision, preserved from the source island): a tree `treeitem` is a
- * genuinely DISTINCT control from NockerlListItem: it is the focusable role="treeitem" carrying
- * aria-level / aria-setsize / aria-posinset in a single-tab-stop roving-tabindex tree. Nesting a
- * NockerlListItem <button> inside a role="treeitem" is a WAI-ARIA anti-pattern (double tab stop,
- * breaks tree keyboard nav), so the node row is the tree's OWN control (it owns that <button>).
- * The tri-state boxes are decorative spans (the treeitem owns aria-checked), not NockerlCheckbox
- * facsimiles (a real <input role=checkbox> nested in the treeitem would be a second control).
- * NockerlIcon supplies every glyph. This keeps the tree's a11y correct AND its visuals verbatim.
- *
- * Design laws encoded here:
- *   - the CARD lifts (neutral shadow + catch-light, never a glow); rows are FLAT (depth = card
- *     + indentation).
- *   - feedback animates a neutral wash + scale + the chevron rotation only (no fill swap).
+ * How it looks:
+ *   - the card is raised, and the rows on it are flat. A row says with its indent how deep it is.
+ *   - under the mouse there is a neutral ground, and the arrow turns. No fill changes its color.
  *   - a folder unfolds below its row, and folds up again. Rows that had to load first unfold, too.
- *   - a SELECTED node = a selection-weight cyan ring + cyan ink, with no fill (NOT a glow,
- *     NOT a left rail, per LAW 6).
- *   - guide lines + chevron + file icons ride the divider + muted tokens; file-type icons use
- *     the categorical file-type ramp (data color, never the brand cyan).
- *   - focus is an OUTLINE ring on the active row, never a colored shadow.
- *
- * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a var(--token); literals
- * remain only for pure geometry (icon boxes, the 20px indent step, hairline thickness, curves).
+ *   - the chosen row has a thin cyan line around it: no fill, no glow, and no stripe at its left.
+ *   - the sign of a file has the color of its type, and never the cyan of the brand.
+ *   - the focus is a line around the row.
  */
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { FileSign } from '../primitives/FileSign.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { Unfolds } from '../behaviors/Unfolds.js';
@@ -159,7 +139,8 @@ export const NOCKERL_TREE_STYLES = `
   display: inline-block; animation: nk-tree-sp .7s linear infinite; }
 @keyframes nk-tree-sp { to { transform: rotate(360deg); } }
 
-/* Quiet: gray, thin and without a card. It stands on the card of something else, below what is more important, and its rows are round as those there. */
+/* Quiet: gray, thin and without a card. It stands on the card of something else, below what is more important, and its rows are round as those there. A file
+   has the sign of its language. */
 .nk-tree--quiet { padding: 0; color: var(--color-on-card-muted); }
 .nk-tree--quiet .nk-tree__row { min-height: var(--space-8); padding-right: calc(var(--space-1) + var(--space-0-5)); border-radius: var(--radius-control); }
 .nk-tree--quiet :is(.nk-tree__row, .nk-tree__chev--open, .nk-tree__label) { color: inherit; }
@@ -305,7 +286,7 @@ function TreeRow({
         </span>
       )}
       {/* File / folder icon: folder + file-type tints from the categorical ramp. */}
-      <span className="nk-tree__icon" style={quiet ? undefined : { color: FILE_TINT[ft] }} aria-hidden="true">{icon}</span>
+      <span className="nk-tree__icon" style={quiet ? undefined : { color: FILE_TINT[ft] }} aria-hidden="true">{quiet && !isFolder ? <FileSign path={node.name} className="nk-tree__sign" /> : icon}</span>
       <span className={`nk-tree__label${isFolder ? ' nk-tree__label--folder' : ''}`}>{node.name}</span>
       {typeof node.count === 'number' && node.count > 0 && <span className="nk-tree__badge">{node.count}</span>}
     </div>

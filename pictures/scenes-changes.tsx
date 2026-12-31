@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import type { Scene } from './scene';
-import { NockerlChanges, NockerlFileViewer, NockerlMessage, NockerlPane, NockerlTree, type NockerlChangedFile, type NockerlFile, type NockerlTreeNode } from '../packages/react/src/index';
+import { NockerlChanges, NockerlFileViewer, NockerlIcon, NockerlMessage, NockerlPane, NockerlTree, type NockerlChangedFile, type NockerlFile, type NockerlTreeNode } from '../packages/react/src/index';
 
 const nothing = (): void => undefined;
 
@@ -31,11 +31,12 @@ const FILES: NockerlTreeNode[] = [
     ],
   },
   { id: 'notes', name: 'notes', kind: 'folder' },
+  { id: 'README.md', name: 'README.md', kind: 'file' },
   { id: 'package.json', name: 'package.json', kind: 'file' },
 ];
 
 const Pane = ({ children }: { children: ReactNode }) => (
-  <NockerlPane pages={[{ id: 'files', label: 'Files' }]} open="files" onOpen={nothing} onDismiss={nothing} style={{ width: 370, flex: 'none' }}>
+  <NockerlPane pages={[{ id: 'files', label: 'Files', icon: <NockerlIcon path="M4 4h16v16H4Z" /> }]} open="files" onOpen={nothing} onDismiss={nothing} style={{ width: 370, flex: 'none' }}>
     {() => children}
   </NockerlPane>
 );

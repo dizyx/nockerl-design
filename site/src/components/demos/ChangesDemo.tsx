@@ -34,12 +34,12 @@ const ALL: NockerlTreeNode[] = [
     name: 'notes',
     kind: 'folder',
     children: [
-      { id: 'notes/parts.md', name: 'parts.md', kind: 'file', fileType: 'markdown' },
-      { id: 'notes/pump.md', name: 'pump.md', kind: 'file', fileType: 'markdown' },
+      { id: 'notes/parts.md', name: 'parts.md', kind: 'file' },
+      { id: 'notes/pump.md', name: 'pump.md', kind: 'file' },
     ],
   },
-  { id: 'src', name: 'src', kind: 'folder', children: [{ id: 'src/garden.ts', name: 'garden.ts', kind: 'file', fileType: 'typescript' }] },
-  { id: 'package.json', name: 'package.json', kind: 'file', fileType: 'json' },
+  { id: 'src', name: 'src', kind: 'folder', children: [{ id: 'src/garden.ts', name: 'garden.ts', kind: 'file' }] },
+  { id: 'package.json', name: 'package.json', kind: 'file' },
 ];
 
 /** What the window shows of a file. An app gets that from its server. */
