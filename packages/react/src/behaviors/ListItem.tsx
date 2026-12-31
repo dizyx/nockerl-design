@@ -39,8 +39,8 @@ export interface NockerlListItemProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'value' | 'onSelect' | 'onToggle'> {
   /** The main text, on one line. What has no room is cut off. */
   primary: string;
-  /** A second line below it, smaller and gray. */
-  secondary?: string | undefined;
+  /** A second line below it, smaller and gray. Words, or a few facts with a sign before each. Nothing that one can click. */
+  secondary?: React.ReactNode | undefined;
   /** An icon at the start that says how it is doing. Each one has a shape of its own. A screen reader doesn't hear it, so say it in the words, too. */
   status?: NockerlListItemStatus | undefined;
   /** An icon at the start, for a row that does something, like "Rename". A status or the check takes its place. */

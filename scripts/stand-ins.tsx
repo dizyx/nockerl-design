@@ -192,6 +192,13 @@ declare function Page(props: { id: string }): ReactNode;
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
 interface Picture { id: string; address: string; words: string; width: number; height: number }
 
+// == page-head
+declare function Page(props: { of: string }): ReactNode;
+declare const pumps: { name: string; litres: number }[];
+declare const pumpIcon: ReactNode;
+declare const dropIcon: ReactNode;
+declare function open(name: string): void;
+
 // == project-page
 declare const tasksIcon: ReactNode;
 declare const filesIcon: ReactNode;

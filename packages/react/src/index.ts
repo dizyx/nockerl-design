@@ -46,6 +46,8 @@ export type { NockerlMessageSender } from './behaviors/MessageSender.js';
 export type { NockerlMessageWaits } from './behaviors/MessageWaits.js';
 export { NOCKERL_MESSAGE_STYLES, NockerlMessage, type NockerlMessageAction, type NockerlMessageFrom, type NockerlMessagePosition, type NockerlMessageProps, type NockerlMessageStatus } from './composites/Message.js';
 export { NOCKERL_NODE_CELL_STYLES, NockerlNodeCell, type NockerlNodeCellProps, type NockerlNodeMetric } from './composites/NodeCell.js';
+export { NOCKERL_PAGE_HEAD_STYLES, NockerlPageHead, type NockerlPageHeadProps } from './composites/PageHead.js';
+export type { NockerlPageWord } from './behaviors/PaneHead.js';
 export { NOCKERL_PANE_STYLES, NockerlPane, type NockerlPaneProps } from './composites/Pane.js';
 export { NOCKERL_PAGINATION_STYLES, NockerlPagination, pageTokens, type NockerlPaginationProps, type NockerlPaginationVariant } from './composites/Pagination.js';
 export { NOCKERL_DIFF_STYLES, NockerlDiff, type NockerlDiffKind, type NockerlDiffLine, type NockerlDiffProps } from './composites/Diff.js';
