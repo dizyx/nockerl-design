@@ -237,7 +237,7 @@ class GraphsTest {
             val before = highest(colors.accentPrimary)
             mainClock.autoAdvance = false
             value = 100
-            repeat(5) { mainClock.advanceTimeByFrame() }
+            repeat(5) { frame() }
             val between = highest(colors.accentPrimary)
             mainClock.advanceTimeBy(1_000)
             assertTrue("$before $between", between > before && between < highest(colors.accentPrimary) - 10)

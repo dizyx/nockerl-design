@@ -80,12 +80,13 @@ class GraphsUseTest {
         return chart().fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
     }
 
-    /** How high the line rises somewhere, in its color. */
+    /** How high the line rises somewhere, in its color. The ring of the keyboard has it, too, right outside of the chart. */
     private fun ComposeUiTest.rises(colors: NockerlColors): Int {
         val seen = screenshot()
-        val low = 100 - scroll.value + 142
+        val top = 100 - scroll.value
+        val low = top + 142
         val rows =
-            (0 until low - 1).filter {
+            (maxOf(0, top) until low - 1).filter {
                 colors.accentPrimary.toArgb() in
                     seen.colors(Rect(0f, it.toFloat(), 200f, it + 1f))
             }
@@ -112,14 +113,15 @@ class GraphsUseTest {
     @Test
     fun `a finger that stays for a moment is enough, and what it says stands there a while longer than the finger`() =
         shown {
+            mainClock.autoAdvance = false
             chart().performTouchInput { down(Offset(199f, 80f)) }
             assertEquals("nobody knows yet what it wants", null, said())
             mainClock.advanceTimeBy(150)
             assertEquals("Day 11: 11", said())
             chart().performTouchInput { up() }
-            mainClock.advanceTimeBy(3_500)
+            mainClock.advanceTimeBy(3_800)
             assertEquals("Day 11: 11", said())
-            mainClock.advanceTimeBy(1_000)
+            mainClock.advanceTimeBy(300)
             assertEquals(null, said())
         }
 
@@ -150,7 +152,7 @@ class GraphsUseTest {
             fun mouse(what: MouseInjectionScope.() -> Unit) = chart().performMouseInput(what).also { waitForIdle() }
             mouse { moveTo(Offset(199f, 80f)) }
             assertEquals("Day 11: 11", said())
-            mouse { exit() }
+            mouse { moveTo(Offset(199f, -20f)) }
             assertEquals(null, said())
             chart().performTouchInput { click(Offset(1f, 80f)) }
             mouse { click(Offset(199f, 80f)) }

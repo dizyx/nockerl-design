@@ -34,6 +34,8 @@ import com.dizyx.nockerl.design.components.NockerlAvatarSize
 import com.dizyx.nockerl.design.components.NockerlBadge
 import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlBanner
+import com.dizyx.nockerl.design.components.NockerlBarList
+import com.dizyx.nockerl.design.components.NockerlBarRow
 import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
@@ -55,6 +57,8 @@ import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
 import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlNavStop
 import com.dizyx.nockerl.design.components.NockerlNotice
+import com.dizyx.nockerl.design.components.NockerlPeak
+import com.dizyx.nockerl.design.components.NockerlPeakChart
 import com.dizyx.nockerl.design.components.NockerlPhotos
 import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
@@ -276,6 +280,14 @@ class AskedBeforehandTest {
             "steps below each other" to {
                 NockerlStepper(List(2) { NockerlStep(REASON, SCRIPT) }, 1, orientation = VERTICAL)
             },
+            "bars" to { NockerlBarList(BARS, over = SCRIPT) },
+            "bars that open" to { NockerlBarList(BARS, onOpen = {}) },
+            "a line of peaks" to { NockerlPeakChart(PEAKS) },
+            "peaks that open" to { NockerlPeakChart(PEAKS, onOpen = {}) },
+            "peaks without words" to { NockerlPeakChart(PEAKS, height = 24.dp) },
+            "mountains" to { NockerlPeakChart(MONTH) },
+            "mountains that open" to { NockerlPeakChart(MONTH, onOpen = {}) },
+            "mountains without words" to { NockerlPeakChart(MONTH, height = 24.dp) },
             "the frame of an app" to
                 { NockerlNavLine(listOf(NockerlNavStop("pond", "Pond")), "pond", {}) { LazyColumn {} } },
         )
@@ -407,6 +419,9 @@ class AskedBeforehandTest {
         val CHANGED = SCRIPT.replace("--stacktrace", "--info")
         val LINES = (1..30).joinToString("\n")
         val AGAIN = NockerlMessageAction("Try again") {}
+        val BARS = listOf("Backlog", REASON, "To do").mapIndexed { i, name -> NockerlBarRow("$i", name, i) }
+        val PEAKS = BARS.map { NockerlPeak(it.id, it.label, it.value) }
+        val MONTH = List(30) { NockerlPeak("$it", "Dec ${it + 1}", it) }
         val FACTS =
             listOf(
                 NockerlKeyValueItem("file_path", "/home/patrick/projects/dashboard/packages/web/src", mono = true),
