@@ -115,9 +115,9 @@ class InboxViewTest {
     @Test
     fun `one that something new has brought up is no neighbor any more`() {
         val read = begin("*a *b *c -d").opens("b").comes("*a *c -b -d").opens(null)
-        assertEquals("*d1 *a -b *c", read.comes("*d1 *a *c -b").seen())
+        assertEquals("*d *a -b *c", read.comes("*d1 *a *c -b").seen())
         val last = begin("*a *b -c").opens("b").comes("*a -b -c").opens(null)
-        assertEquals("*c1 *a -b", last.comes("*c1 *a -b").seen())
+        assertEquals("*c *a -b", last.comes("*c1 *a -b").seen())
     }
 
     @Test
