@@ -404,6 +404,17 @@ test('the page goes along with the last one of all, too, although it ends right 
     expect([wide, top > 0, bottom <= high + 1]).toEqual([wide, true, true]);
   }
 });
+test('it does that, too, on a page that had nothing to scroll before', async () => {
+  const few = { wide: 852, ids: [...LOW.filter((id) => id !== 'errors'), 'errors'] };
+  await show(few);
+  const lowest = Math.ceil(await page.evaluate(() => Math.max(...[...document.querySelectorAll('[data-id]')].map((one) => one.getBoundingClientRect().bottom)) - document.getElementById('page')!.getBoundingClientRect().top));
+  await show({ ...few, high: lowest + 20 });
+  expect(await page.evaluate(() => document.getElementById('page')!.scrollHeight - document.getElementById('page')!.clientHeight)).toBeLessThan(2);
+  await tap('errors');
+  await rests();
+  const { top, bottom, high } = await inWindow('errors');
+  expect([top > 0, bottom <= high + 1]).toEqual([true, true]);
+});
 test('of one that is higher than the window, the head is in view', async () => {
   await show({ wide: 404, high: 300, ids: LOW });
   await tap('finished');
