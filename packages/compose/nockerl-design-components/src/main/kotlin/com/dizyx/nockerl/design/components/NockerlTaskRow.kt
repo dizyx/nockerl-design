@@ -108,13 +108,20 @@ fun NockerlTaskRow(
 internal fun Modifier.feelsFinger(
     touches: InteractionSource,
     beside: DrawScope.() -> Float = { TASK_LIGHT.toPx() },
+): Modifier = getsSmaller(touches, ROW_SHRINKS).lightsUp(touches, beside)
+
+/** Under a finger it gets smaller, [by] a very small part of its size. */
+@Composable
+internal fun Modifier.getsSmaller(
+    touches: InteractionSource,
+    by: Float,
 ): Modifier {
     val isPressed by touches.collectIsPressedAsState()
     val touch = animateFloatAsState(if (isPressed) 1f else 0f, ROW_FEELS, label = "nockerlTaskTouch")
     return graphicsLayer {
-        scaleX = 1f - ROW_SHRINKS * touch.value
+        scaleX = 1f - by * touch.value
         scaleY = scaleX
-    }.lightsUp(touches, beside)
+    }
 }
 
 /** Under a finger, under a mouse, and for the keyboard it lights up, and the keyboard has a ring, too. */
