@@ -26,8 +26,8 @@ export interface NockerlFileExplorerProps {
   onToggleExpand?: ((next: Set<string>) => void) | undefined;
   /** The id of the chosen file. */
   selectedId?: string | null | undefined;
-  /** Called with the id of a file that somebody clicks. */
-  onSelect?: ((id: string) => void) | undefined;
+  /** Called with the id of a file that somebody clicks, and with its row, so a `NockerlFileViewer` can grow out of it. */
+  onSelect?: ((id: string, row: HTMLElement) => void) | undefined;
   /** What stands there without any files. */
   emptyTitle?: string | undefined;
   /** A line below it. */

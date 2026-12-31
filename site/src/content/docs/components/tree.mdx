@@ -62,6 +62,37 @@ export function ProjectFiles() {
 }
 ```
 
+**A file can open out of its row.** `onSelect` says the row, too, and a [file viewer](/components/file-viewer/) takes it as `from`:
+
+```tsx
+import { useState } from 'react';
+import { NockerlFileViewer, NockerlTree, type NockerlFile, type NockerlTreeNode } from '@dizyx/nockerl-react';
+
+export function FilesThatOpen({ files }: { files: NockerlTreeNode[] }) {
+  const [folders, setFolders] = useState(new Set<string>());
+  const [open, setOpen] = useState<NockerlFile & { from: HTMLElement }>();
+  // Nothing as long as it loads.
+  const content = useContentOf(open?.path);
+  return (
+    <>
+      <NockerlTree
+        ariaLabel="Project files"
+        nodes={files}
+        expandedIds={folders}
+        onToggleExpand={setFolders}
+        selectedId={open?.path}
+        onSelect={(path, from) => setOpen({ path, from })}
+      />
+      <NockerlFileViewer
+        file={open && { ...open, content }}
+        from={open?.from}
+        onDismiss={() => setOpen(undefined)}
+      />
+    </>
+  );
+}
+```
+
 </Fragment>
 <Fragment slot="swift">
 

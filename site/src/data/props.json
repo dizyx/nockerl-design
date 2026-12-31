@@ -2018,10 +2018,10 @@
         },
         {
           "name": "onSelect",
-          "type": "(id: string) => void",
+          "type": "(id: string, row: HTMLElement) => void",
           "optional": true,
           "default": null,
-          "description": "Called with the id of a file that somebody clicks."
+          "description": "Called with the id of a file that somebody clicks, and with its row, so a <code>NockerlFileViewer</code> can grow out of it."
         },
         {
           "name": "emptyTitle",
@@ -7263,10 +7263,10 @@
         },
         {
           "name": "onSelect",
-          "type": "(id: string) => void",
+          "type": "(id: string, row: HTMLElement) => void",
           "optional": true,
           "default": null,
-          "description": "With <code>single</code>: called with the id of a file that somebody clicks. A click on a folder opens it."
+          "description": "With <code>single</code>: called with the id of a file that somebody clicks, and with its row, so a <code>NockerlFileViewer</code> can grow out of it. A click on a folder opens it."
         },
         {
           "name": "checkedIds",

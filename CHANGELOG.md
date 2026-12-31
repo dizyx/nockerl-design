@@ -13,6 +13,8 @@ A whole page can have its filter as one pill at its lower edge. Above a change s
 - **One sign above a `NockerlDiff` copies, and that is the new text.** The second one, behind the path, is gone. Whoever holds the name of the file copies the whole path. With a mouse the right button does that, and with a keyboard the menu key. A check behind the name says that it has worked.
 - **A `NockerlChatInput` can say a few words as long as it is empty,** with `aside`: a sign and two or three quiet words at the end of its field, like "No ZDR". The placeholder ends in front of them, and they go with the first letter.
 - **An app can open the list with all projects of a `NockerlNavLine` by itself,** with `isAdding`, for example with a key. The keyboard is in its search at once, and with Escape it goes back to where it was.
+- **A file of a `NockerlTree` can open out of its row.** `onSelect` says the row as a second value, and a `NockerlFileViewer` takes it as `from`. The same for a `NockerlFileExplorer`.
+- **No line stands beside the open session of a `NockerlSessionChipsBar` any more.** At a zoom of 1.5, as on an open Fold, Chrome drew one there, a pixel wide.
 
 ### Android
 

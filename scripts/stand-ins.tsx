@@ -325,6 +325,9 @@ declare function GlobeIcon(): ReactNode;
 declare function copyLink(): void;
 declare function favorite(): void;
 
+// == tree
+declare function useContentOf(path: string | undefined): import('@dizyx/nockerl-react').NockerlFileContent | undefined;
+
 // == widget-grid
 declare const onlyErrors: boolean;
 declare function save(widgets: import('@dizyx/nockerl-react').NockerlWidgetGridItem[]): Promise<void>;

@@ -75,9 +75,9 @@ export function Reply({ text }: { text: string }) {
 </Fragment>
 </DocTabs>
 
-- **`from` is what the window grows out of:** the name, or any other element, such as a [row in a list](/components/list-item/). It has to stay
-  on the page. When a parser gets its `components` anew with every change, React makes every name anew, too, and the window comes out of the
-  middle.
+- **`from` is what the window grows out of:** the name, or any other element, such as a [row in a list](/components/list-item/) or a file in a
+  [tree](/components/tree/). It has to stay on the page. When a parser gets its `components` anew with every change, React makes every name
+  anew, too, and the window comes out of the middle.
 - **One window is enough for a whole page.** A name in the file opens the next file in the same window, and at the end it goes back into the first
   name.
 - **The way back of the browser belongs to the app.** When it writes the open file into the address, "back" closes it.
