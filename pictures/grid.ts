@@ -29,6 +29,17 @@ export const order = (): Promise<string> => page.evaluate(() => (globalThis as u
 export const calls = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OnPage).calls());
 export const lifted = (): Promise<string | undefined> => page.evaluate(() => document.querySelector('[data-lifted] .nk-wdg__title')?.textContent);
 
+/** What the open menu offers. */
+export const menu = (): Promise<string[]> => page.evaluate(() => [...document.querySelectorAll('.nk-mn-menu[data-shown="true"] .nk-mn-item')].map((one) => one.textContent!.trim()));
+export const hasMenu = (): Promise<unknown> => page.waitForSelector('.nk-mn-menu[data-shown="true"]');
+export const noMenu = (): Promise<unknown> => page.waitForFunction(() => !document.querySelector('.nk-mn-menu'));
+/** Whose card has the focus, and on what. */
+export const focused = (): Promise<string> =>
+  page.evaluate(() => {
+    const at = document.activeElement!;
+    return `${at.closest('.nk-wg__cell')?.querySelector('.nk-wdg__title')?.textContent ?? '-'} ${at.getAttribute('aria-label') ?? at.textContent}`;
+  });
+
 /** Until nothing moves any more: no card, and nothing that comes or goes. */
 export const rests = (): Promise<unknown> =>
   page.evaluate(async () => {
@@ -56,7 +67,7 @@ export async function show(next: GridGiven): Promise<void> {
     (document.activeElement as HTMLElement | null)?.blur();
     document.getElementById('page')!.scrollTop = 0;
   });
-  await change({ shown: undefined, can: undefined, isDeaf: undefined, isMirrored: undefined, letters: undefined, isStill: undefined, isLast: undefined, fails: undefined, ...next });
+  await change({ shown: undefined, can: undefined, isDeaf: undefined, isMirrored: undefined, letters: undefined, isStill: undefined, isLast: undefined, hasTables: undefined, fails: undefined, isGone: undefined, ...next });
   await rests();
   await calls();
 }
@@ -102,10 +113,10 @@ export async function film(act: () => Promise<unknown>, forMs = 900): Promise<Pi
   await page.clock.resume();
   return pictures;
 }
-/** The largest part of its whole way that a card goes from one picture to the next. The spring goes an eighth at most, and a jump is all of it. */
-export function leap(pictures: readonly Picture[]): number {
+/** The largest part of its whole way that a card goes from one picture to the next. The spring goes an eighth at most, and a jump is all of it. One that somebody pulls goes where he goes, so it can stay out of this. */
+export function leap(pictures: readonly Picture[], except?: string): number {
   const far = (one: { x: number; y: number }, other: { x: number; y: number }): number => Math.hypot(one.x - other.x, one.y - other.y);
-  const each = new Set(pictures.flatMap(({ cards }) => Object.keys(cards)));
+  const each = new Set(pictures.flatMap(({ cards }) => Object.keys(cards)).filter((id) => id !== except));
   return Math.max(
     ...[...each].map((id) => {
       const its = pictures.flatMap(({ cards }) => cards[id] ?? []);

@@ -18,12 +18,16 @@ export interface GridGiven {
   isMirrored?: boolean;
   /** How large the letters are, in percent. */
   letters?: number;
+  /** In each card is a small table with three numbers in a row. */
+  hasTables?: boolean;
   /** Nothing in a card opens anything. */
   isStill?: boolean;
   /** Nothing stands below the grid. */
   isLast?: boolean;
   /** This one falls over as long as it is there. */
   fails?: string;
+  /** Somebody has gone to another page. */
+  isGone?: boolean;
 }
 export type Box = [x: number, y: number, wide: number, high: number];
 const calls: string[] = [];
@@ -31,12 +35,14 @@ let put: (next: GridGiven) => void;
 let given: GridGiven = { wide: 0, widgets: '' };
 
 const itemOf = (id: string): NockerlWidgetGridItem => ({ id, name: id, shape: id === id.toUpperCase() ? 'tall' : 'square' });
+const ROWS = Array.from({ length: 6 }, (_, i) => ({ id: `${i}`, name: `Node ${i + 1}`, values: ['72 %', i === 3 ? '100 %' : '80 %', '66°'] }));
 function One({ id, isStill }: { id: string; isStill: boolean | undefined }) {
   const [many, setMany] = useState(0);
   // Like a graph that asks how much room it has: the browser calculates the whole page for that, before the grid has moved anything.
   const link = useRef<HTMLAnchorElement>(null);
   useLayoutEffect(() => void link.current?.offsetHeight);
   if (given.fails === id) throw new Error('This one falls over on purpose.');
+  if (given.hasTables) return <NockerlWidget title={id} body={{ kind: 'table', rows: ROWS }} />;
   return (
     <NockerlWidget title={id} value={`${many}`} says="clicks" onOpen={isStill ? undefined : () => (calls.push(`open ${id}`), setMany(many + 1))}>
       <a ref={link} href="#nowhere" onClick={(event) => (event.preventDefault(), calls.push(`link ${id}`))}>
@@ -50,12 +56,12 @@ function One({ id, isStill }: { id: string; isStill: boolean | undefined }) {
 function Page() {
   const [now, setNow] = useState<GridGiven>(given);
   put = (next) => setNow((given = next));
-  const { wide, high = 700, widgets, shown, can = 'ora', isDeaf, isMirrored, letters = 100, isStill, isLast } = now;
+  const { wide, high = 700, widgets, shown, can = 'ora', isDeaf, isMirrored, letters = 100, isStill, isLast, isGone } = now;
   const app = (next: Partial<GridGiven>): void => put({ ...given, ...next });
   return (
     <div id="page" dir={isMirrored ? 'rtl' : 'ltr'} style={{ width: wide, height: high, padding: '0 20px', overflowY: 'auto', ['--type-body-medium-font-size' as string]: `${(14 * letters) / 100}px`, ['--type-body-medium-line-height' as string]: `${(20 * letters) / 100}px` }}>
       <h1 tabIndex={-1} style={{ height: 80, margin: 0 }}>Widgets</h1>
-      <NockerlWidgetGrid
+      {!isGone && <NockerlWidgetGrid
         id="grid"
         widgets={[...widgets].map(itemOf)}
         shown={shown === undefined ? undefined : [...shown]}
@@ -78,7 +84,7 @@ function Page() {
         onAdd={can.includes('a') ? () => void calls.push('add') : undefined}
       >
         {(id) => <One id={id} isStill={isStill} />}
-      </NockerlWidgetGrid>
+      </NockerlWidgetGrid>}
       {!isLast && <p style={{ height: 60, margin: 0 }}>Below it</p>}
     </div>
   );

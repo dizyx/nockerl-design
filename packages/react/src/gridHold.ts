@@ -161,6 +161,15 @@ export function gridHold(now: () => GridNow, listOf: () => HTMLElement | null): 
   }
 
   const isIts = ({ pointerId }: PointerEvent<HTMLElement>): boolean => press?.pointer === pointerId;
+  function onPointerUp(event: PointerEvent<HTMLElement>): void {
+    if (!isIts(event)) return;
+    const was = drop()!;
+    if (!was.grab) return;
+    if (was.isMoved) return putDown(now(), was.id, was.to);
+    const { movement, onMenu, hasMenu } = now();
+    movement?.letGo(undefined);
+    if (hasMenu(false)) onMenu?.(was.id, { x: was.x, y: was.y, byKey: false });
+  }
   return {
     hears: {
       onPointerDown(event) {
@@ -178,6 +187,8 @@ export function gridHold(now: () => GridNow, listOf: () => HTMLElement | null): 
       },
       onPointerMove(event) {
         if (!isIts(event) || !press) return;
+        // Above a dialog or another window, a browser may not say that he has let go. Then the card would stay at his mouse.
+        if (press.isMouse && event.buttons === 0) return onPointerUp(event);
         const { clientX: x, clientY: y } = event;
         Object.assign(press, { x, y });
         const far = Math.hypot(x - press.from.x, y - press.from.y);
@@ -190,15 +201,7 @@ export function gridHold(now: () => GridNow, listOf: () => HTMLElement | null): 
           else drop();
         }
       },
-      onPointerUp(event) {
-        if (!isIts(event)) return;
-        const was = drop()!;
-        if (!was.grab) return;
-        if (was.isMoved) return putDown(now(), was.id, was.to);
-        const { movement, onMenu, hasMenu } = now();
-        movement?.letGo(undefined);
-        if (hasMenu(false)) onMenu?.(was.id, { x: was.x, y: was.y, byKey: false });
-      },
+      onPointerUp,
       onPointerCancel(event) {
         if (isIts(event)) cancel();
       },

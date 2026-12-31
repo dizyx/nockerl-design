@@ -57,7 +57,7 @@ export const NOCKERL_WIDGET_TABLE_STYLES = `
 .nk-wt { box-sizing: border-box; display: flex; flex-direction: column; flex: 1 1 0%; height: 100%; min-width: 0; min-height: 0; padding-top: var(--space-0-5); color: var(--color-on-card);
   font: var(--type-body-medium-font-weight) var(--nk-widget-words, var(--type-body-medium-font-size))/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
 /* All rows are equally high, the head and the last line, too. Every column is as wide as its widest value. */
-.nk-wt__table { box-sizing: border-box; display: grid; flex: 1 1 0%; min-width: 0; min-height: 0; grid-template-columns: minmax(var(--space-12), 1fr) repeat(var(--nk-wt-values), minmax(0, auto)); grid-auto-rows: minmax(var(--space-6), 1fr); column-gap: calc(var(--space-3) + var(--space-0-5));
+.nk-wt__table { box-sizing: border-box; display: grid; flex: 1 1 0%; min-width: 0; min-height: 0; grid-template-columns: minmax(var(--space-10), 1fr) repeat(var(--nk-wt-values), minmax(0, auto)); grid-auto-rows: minmax(var(--space-6), 1fr); column-gap: var(--nk-widget-between, calc(var(--space-3) + var(--space-0-5)));
   margin: 0; border-collapse: separate; border-spacing: 0; color: inherit; font: inherit; }
 .nk-wt__table > :is(thead, tbody) { display: contents; }
 .nk-wt__row { box-sizing: border-box; position: relative; isolation: isolate; display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }

@@ -49,7 +49,9 @@ export const NOCKERL_WIDGET_GRID_STYLES = `
 .nk-wg { container: nk-wg / inline-size; position: relative; isolation: isolate; width: 100%; min-width: 0; overflow-anchor: none; }
 .nk-wg :is(${EACH}) { --nk-wg-many: 2; --nk-wg-gap: ${BETWEEN.phone}px; --nk-wg-side: calc((100cqw - (var(--nk-wg-many) - 1) * var(--nk-wg-gap)) / var(--nk-wg-many)); --nk-wg-row: max(var(--nk-wg-side), 7lh);
   font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
-@container nk-wg (width < ${WIDE_FROM}px) { .nk-wg__list { --nk-widget-room: calc(var(--space-3) + var(--space-0-5)) var(--space-4) var(--space-3); --nk-widget-words: calc(var(--font-size-12) + var(--space-px)); } }
+/* A short name and three numbers are nearly ten letters wide. In the smallest squares, the columns of a table stand closer together, before a number would be cut off. */
+.nk-wg__list { --nk-wg-room: var(--space-5); --nk-widget-between: clamp(calc(var(--space-1) + var(--space-0-5)), calc((var(--nk-wg-side) - 2 * var(--nk-wg-room) - 9.9 * var(--nk-widget-words, var(--type-body-medium-font-size))) / 3), calc(var(--space-3) + var(--space-0-5))); }
+@container nk-wg (width < ${WIDE_FROM}px) { .nk-wg__list { --nk-wg-room: var(--space-4); --nk-widget-room: calc(var(--space-3) + var(--space-0-5)) var(--space-4) var(--space-3); --nk-widget-words: calc(var(--font-size-12) + var(--space-px)); } }
 @container nk-wg (width < ${TWO_FROM}px) { .nk-wg :is(${EACH}) { --nk-wg-many: 1; } }
 @container nk-wg (width >= ${WIDE_FROM}px) { .nk-wg :is(${EACH}) { --nk-wg-gap: ${BETWEEN.wide}px; } }
 ${COLUMNS.map((many) => `@container nk-wg (width >= ${wideFor(many)}px) { .nk-wg :is(${EACH}) { --nk-wg-many: ${many}; } }`).join('\n')}

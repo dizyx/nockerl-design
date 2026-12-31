@@ -43,6 +43,13 @@ test('with letters twice as large, each row is as high as they need, and a tall 
     expect(farthest(await places(), expected('aBcdEfg', wide, high))).toBeLessThan(0.3);
   }
 });
+test('also in the smallest squares, a table shows a short name and three numbers in full', async () => {
+  for (const wide of [387, 419, 560, 632, 652, 680, 768, 848, 1152]) {
+    await show({ wide, widgets: 'Abc', hasTables: true });
+    const cut = await page.evaluate(() => [...document.querySelectorAll('.nk-wt__name, .nk-wt__text')].filter(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth).map(({ textContent }) => textContent));
+    expect([wide, cut]).toEqual([wide, []]);
+  }
+});
 test('at rest nothing is written on any card', async () => {
   await show({ wide: 852, widgets: 'aBcdEfg' });
   await change({ shown: 'abc' });
@@ -125,4 +132,20 @@ test('the last place goes and comes like a card', async () => {
   await change({ can: 'ora' });
   await rests();
   expect(farthest(await places(), expected('ab', 852))).toBeLessThan(0.3);
+});
+
+test('one that falls over says so in its place, and all others stay', async () => {
+  await show({ wide: 852, widgets: 'aBcd', fails: 'B' });
+  const wrong = page.locator('.nk-wg__cell', { hasText: 'Could not load.' });
+  expect([await wrong.count(), await order(), farthest(await places(), expected('aBcd', 852)) < 0.3]).toEqual([1, 'aBcd+', true]);
+  await wrong.getByRole('button', { name: 'Try again' }).click();
+  expect(await wrong.count()).toBe(1);
+  await change({ fails: undefined });
+  await wrong.getByRole('button', { name: 'Try again' }).click();
+  expect([await wrong.count(), await order()]).toEqual([0, 'aBcd+']);
+});
+
+test('a list with the same widget twice shows it once', async () => {
+  await show({ wide: 852, widgets: 'abaca' });
+  expect(farthest(await places(), expected('abc', 852))).toBeLessThan(0.3);
 });

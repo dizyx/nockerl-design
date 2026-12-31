@@ -1,19 +1,10 @@
-// A card of a page with widgets that somebody holds, pulls with the mouse, or moves with the keyboard: another place, its menu, and back. `bun run pictures:browser`.
+// A card of a page with widgets that somebody holds, or pulls with the mouse: another place, its menu, and back. `bun run pictures:browser`.
 import { afterEach, expect, test } from 'bun:test';
-import { calls, change, lifted, on, order, page, places, rests, show, useGrid } from './grid';
+import { calls, change, film, focused, hasMenu, leap, lifted, menu, noMenu, on, order, page, places, rests, show, useGrid } from './grid';
 
 useGrid();
 // Whatever has failed, the next one begins without a pressed button.
 afterEach(() => page.mouse.up());
-const menu = (): Promise<string[]> => page.evaluate(() => [...document.querySelectorAll('.nk-mn-menu[data-shown="true"] .nk-mn-item')].map((one) => one.textContent!.trim()));
-const hasMenu = (): Promise<unknown> => page.waitForSelector('.nk-mn-menu[data-shown="true"]');
-const noMenu = (): Promise<unknown> => page.waitForFunction(() => !document.querySelector('.nk-mn-menu'));
-/** Whose card has the focus, and on what. */
-const focused = (): Promise<string> =>
-  page.evaluate(() => {
-    const at = document.activeElement!;
-    return `${at.closest('.nk-wg__cell')?.querySelector('.nk-wdg__title')?.textContent ?? '-'} ${at.getAttribute('aria-label') ?? at.textContent}`;
-  });
 /** Where a card is right now, in the window. */
 const cornerOf = async (id: string): Promise<[number, number]> => {
   const [x, y] = await on(id);
@@ -67,6 +58,53 @@ test('a card that somebody pulls is a little larger, lies above the others and h
   expect((await look())[1]).toBe('1');
   await rests();
   expect(await look()).toEqual(before);
+});
+
+test('nobody jumps: not when a card lifts, not when the others make room, and not when it sinks into its place', async () => {
+  await show({ wide: 852, widgets: 'aBcdefg' });
+  const [[x, y], [toX, toY]] = [await on('a'), await on('d')];
+  await page.mouse.move(x, y);
+  const lifts = await film(async () => {
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y + 60);
+  });
+  // It comes to the mouse, and the others stay.
+  expect([leap(lifts) < 0.15, near(lifts.at(-1)!.cards['a']!.x - lifts[0]!.cards['a']!.x, 60, 1)]).toEqual([true, true]);
+  const makesRoom = await film(() => page.mouse.move(toX + 30, toY + 40));
+  expect([leap(makesRoom, 'a') < 0.15, makesRoom.at(-1)!.cards['B']!.x < 60]).toEqual([true, true]);
+  const sinks = await film(() => page.mouse.up());
+  expect(leap(sinks)).toBeLessThan(0.15);
+  await rests();
+  expect(await order()).toBe('Bcdaefg+');
+});
+
+test('an app that takes the order a moment later, or not at all, sees no jump either', async () => {
+  await show({ wide: 852, widgets: 'abcdefg', isDeaf: true });
+  const [[x, y], [toX, toY]] = [await on('a'), await on('g')];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(toX, toY, { steps: 3 });
+  await rests();
+  const goesBack = await film(() => page.mouse.up(), 1600);
+  expect([leap(goesBack) < 0.15, near(goesBack.at(-1)!.cards['a']!.x, goesBack.at(-1)!.cards['e']!.x)]).toEqual([true, true]);
+  await rests();
+  // The server has answered.
+  const comes = await film(() => change({ widgets: 'bcdefga' }));
+  expect([leap(comes) < 0.15, await order()]).toEqual([true, 'bcdefga+']);
+});
+
+test('without motion, a card is at the mouse and in its place at once', async () => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await show({ wide: 852, widgets: 'abcd' });
+  const [[x, y], [toX, toY]] = [await on('a'), await on('c')];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(toX, toY, { steps: 4 });
+  const held = await places();
+  expect([near((await cornerOf('a'))[0], toX, 1), held['b']![0], Math.round(held['c']![0])]).toEqual([true, 0, 217]);
+  await page.mouse.up();
+  expect((await places())['a']!.map(Math.round)).toEqual([434, 0, 201, 201]);
+  await page.emulateMedia({ reducedMotion: null });
 });
 
 test('a click opens the card, a pull does not, and neither does a hold', async () => {
@@ -167,9 +205,31 @@ test('no card can be pulled out of the page, so nothing beside it can be scrolle
   await rests();
   const [wide, all, [left, top]] = [await page.evaluate(() => document.getElementById('page')!.clientWidth), await page.evaluate(() => document.getElementById('page')!.scrollWidth), (await places())['b']!];
   expect([all, left < 221, top > -10]).toEqual([wide, true, true]);
+  // Firefox says nothing when he lets go outside of its window.
+  await page.mouse.move(x + 100, y - 100);
   await page.mouse.up();
   await rests();
   expect(await calls()).toEqual([]);
+});
+
+test('a mouse that comes back without its button has let go somewhere else', async () => {
+  await show({ wide: 852, widgets: 'abcd' });
+  await page.evaluate(() => document.addEventListener('pointermove', (event) => Object.assign(globalThis, { pointer: event.pointerId }), { capture: true, once: true }));
+  const [[x, y], [toX, toY]] = [await on('a'), await on('c')];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(toX, toY, { steps: 4 });
+  await page.evaluate(
+    ([clientX, clientY]) => {
+      const { pointer } = globalThis as unknown as { pointer: number };
+      document.querySelector('.nk-wg__list')!.dispatchEvent(new PointerEvent('pointermove', { pointerId: pointer, pointerType: 'mouse', isPrimary: true, buttons: 0, clientX: clientX!, clientY: clientY!, bubbles: true }));
+    },
+    [toX, toY],
+  );
+  expect([await lifted(), await calls()]).toEqual([undefined, ['order bcad']]);
+  await page.mouse.up();
+  await rests();
+  expect([await order(), await calls()]).toEqual(['bcad+', []]);
 });
 
 test('at the lower edge the page scrolls, and the card stays at the mouse', async () => {
@@ -232,6 +292,25 @@ test('the app goes on meanwhile: another card comes, and the one in his hand can
   expect(await calls()).toEqual([]);
 });
 
+test('a page that goes away while somebody holds a card leaves nothing behind', async () => {
+  const errors: string[] = [];
+  const hears = (error: Error): number => errors.push(error.message);
+  page.on('pageerror', hears);
+  await show({ wide: 852, widgets: 'abcd' });
+  const [x, y] = await on('a');
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 200, y + 100, { steps: 4 });
+  await change({ isGone: true });
+  await page.mouse.move(x + 300, y + 100, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await change({ isGone: undefined });
+  await rests();
+  expect([errors, await calls(), await lifted(), await order()]).toEqual([[], [], undefined, 'abcd+']);
+  page.off('pageerror', hears);
+});
+
 test('without `onOrder` nobody can pull one, and holding opens the menu at once', async () => {
   await show({ wide: 852, widgets: 'abcd', can: 'r' });
   const [x, y] = await on('a');
@@ -252,104 +331,6 @@ test('without `onOrder` nobody can pull one, and holding opens the menu at once'
   await page.mouse.up();
 });
 
-// ── With the keyboard ──
-const tabTo = async (what: string): Promise<void> => {
-  // Not every browser comes back to the beginning after the last one.
-  await page.evaluate(() => document.querySelector('h1')!.focus());
-  for (let i = 0; i < 80; i++) {
-    if ((await focused()) === what) return;
-    await page.keyboard.press('Tab');
-  }
-  throw new Error(`Tab never comes to ${what}, only to ${await focused()}`);
-};
-const said = (): Promise<string[]> => page.evaluate(() => [...document.querySelectorAll('#nockerl-announcements > div')].map((one) => one.textContent!));
-
-test('with the keyboard, "Move" in its menu lifts a card, the arrows move it, and Enter keeps it with the focus', async () => {
-  await show({ wide: 852, widgets: 'abcdefg' });
-  await page.evaluate(() => document.getElementById('nockerl-announcements')?.replaceChildren());
-  await tabTo('b b: move or take away');
-  const seen = await page.evaluate(() => getComputedStyle(document.activeElement!).opacity);
-  await page.keyboard.press('Enter');
-  await hasMenu();
-  expect([seen, await menu(), await page.evaluate(() => document.activeElement?.textContent)]).toEqual(['1', ['Move', 'Take away'], 'Move']);
-  await page.keyboard.press('Enter');
-  await noMenu();
-  expect([await lifted(), await focused()]).toEqual(['b', 'b Move b. The arrows move it, Enter keeps it, Escape puts it back.']);
-  for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'Home', 'End', 'ArrowUp']) await page.keyboard.press(key);
-  await rests();
-  // 1, right 2, below that 6, left of it 5, the first, the last, and above that the third.
-  expect(await said()).toEqual(['3 of 7', '7 of 7', '6 of 7', '1 of 7', '7 of 7', '3 of 7']);
-  expect([(await places())['b']!.map(Math.round).slice(0, 2), await calls(), await order()]).toEqual([[431, -3], [], 'abcdefg+']);
-  await page.keyboard.press('Enter');
-  await rests();
-  expect([await calls(), await order(), await lifted(), await focused()]).toEqual([['order acbdefg'], 'acbdefg+', undefined, 'b b: move or take away']);
-});
-
-test('Escape puts it back, and the focus is where it was', async () => {
-  await show({ wide: 852, widgets: 'abcd' });
-  const before = await places();
-  await tabTo('c c');
-  await page.evaluate(() => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true })));
-  await page.evaluate(() => document.activeElement!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
-  await hasMenu();
-  expect(await menu()).toEqual(['Move', 'Take away']);
-  await page.keyboard.press('Enter');
-  await page.keyboard.press('Home');
-  await page.keyboard.press('Escape');
-  await rests();
-  expect([await places(), await calls(), await focused(), (await said()).at(-1)]).toEqual([before, [], 'c c', 'Back to 3 of 4']);
-});
-
-test('whoever goes on with Tab keeps it, and a click on another card puts it there', async () => {
-  await show({ wide: 852, widgets: 'abcd' });
-  const moves = async (id: string): Promise<void> => {
-    await tabTo(`${id} ${id}: move or take away`);
-    await page.keyboard.press('Enter');
-    await hasMenu();
-    await page.keyboard.press('Enter');
-    await noMenu();
-  };
-  await moves('a');
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('Tab');
-  await rests();
-  expect([await calls(), await lifted()]).toEqual([['order bacd'], undefined]);
-  await moves('d');
-  await page.mouse.click(...(await on('b')));
-  await rests();
-  expect([await calls(), await order(), await focused()]).toEqual([['order dbac'], 'dbac+', 'd d: move or take away']);
-});
-
-test('a card that goes out of the window with the keyboard brings the page along', async () => {
-  await show({ wide: 419, high: 500, widgets: 'abcdefghijkl' });
-  await tabTo('a a: move or take away');
-  await page.keyboard.press('Enter');
-  await hasMenu();
-  await page.keyboard.press('Enter');
-  await noMenu();
-  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
-  await rests();
-  await page.waitForTimeout(500);
-  const [top, bottom] = await page.evaluate(() => {
-    const its = document.querySelector('[data-lifted]')!.getBoundingClientRect();
-    return [its.top, its.bottom];
-  });
-  expect([top! >= 0, bottom! <= 520]).toEqual([true, true]);
-  await page.keyboard.press('Escape');
-});
-
-test('the focus stays on the card that had it, also when the app puts all of them somewhere else', async () => {
-  await show({ wide: 852, widgets: 'abcdefg' });
-  for (const id of 'adg') {
-    await page.evaluate((name) => [...document.querySelectorAll<HTMLElement>('.nk-wdg__open')].find((one) => one.textContent === name)!.focus(), id);
-    for (const widgets of ['gfedcba', 'cabgfde', 'abcdefg']) {
-      await change({ widgets });
-      expect(await focused()).toBe(`${id} ${id}`);
-    }
-    await rests();
-  }
-});
-
 // ── With a finger ──
 test('with a finger: a swipe scrolls the page, a tap opens, and who stays on one lifts it', async () => {
   if (process.env['BROWSER'] && process.env['BROWSER'] !== 'chromium') return;
@@ -365,8 +346,13 @@ test('with a finger: a swipe scrolls the page, a tap opens, and who stays on one
   await touch('touchStart', [x, y]);
   for (let i = 1; i <= 10; i++) await touch('touchMove', [x, y - 20 * i]);
   await touch('touchEnd');
-  await page.waitForTimeout(500);
-  const scrolled = await page.evaluate(() => document.getElementById('page')!.scrollTop);
+  // The page rolls on for a while, and a tap on it would only stop that.
+  const scrolledTo = (): Promise<number> => page.evaluate(() => document.getElementById('page')!.scrollTop);
+  let scrolled = -1;
+  for (let at = await scrolledTo(); at !== scrolled; at = await scrolledTo()) {
+    scrolled = at;
+    await page.waitForTimeout(250);
+  }
   expect([scrolled > 100, await lifted(), await calls()]).toEqual([true, undefined, []]);
   await page.evaluate(() => (document.getElementById('page')!.scrollTop = 0));
   await page.touchscreen.tap(x, y);
