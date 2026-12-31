@@ -32,6 +32,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlButton
 import com.dizyx.nockerl.design.components.NockerlSelectChosen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -56,6 +57,7 @@ class SelectTest {
     private var help by mutableStateOf<String?>(null)
     private var place by mutableStateOf(Alignment.TopStart)
     private var retries = 0
+    private var hasBack = false
 
     @Before
     fun host() = declareHostActivity()
@@ -139,6 +141,8 @@ class SelectTest {
         models = emptyList()
         chosen = null
         error = "The cluster does not answer."
+        // Without the keyboard anywhere, Android gives it to the first thing of the page.
+        hasBack = true
         byKeyboard()
         show {
             tapField()
@@ -218,6 +222,7 @@ class SelectTest {
 
     private fun show(then: ComposeUiTest.() -> Unit) =
         showInChat(content = {
+            if (hasBack) NockerlButton("Back", {})
             Box(Modifier.fillMaxSize().padding(16.dp), place) {
                 SampleModelSelect(
                     models = models,
