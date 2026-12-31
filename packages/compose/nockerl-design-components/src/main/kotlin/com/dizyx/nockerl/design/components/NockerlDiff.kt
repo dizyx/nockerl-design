@@ -88,8 +88,8 @@ enum class NockerlDiffView {
  * @param onExpandedChange called when somebody taps "Show all" or "Show less".
  * @param isNew says "new file" in the bar.
  * @param copyText something else to copy than the new text.
- * @param onOpen called with a tap on the name of the file, which is a link then. Holding the name copies the whole
- *   [path], also without this.
+ * @param onOpen called with a tap on the name of the file, which is a link then. A window can grow out of the place of
+ *   the name. Holding the name copies the whole [path], also without this.
  */
 @Composable
 fun NockerlDiff(
@@ -108,7 +108,7 @@ fun NockerlDiff(
     onExpandedChange: ((Boolean) -> Unit)? = null,
     isNew: Boolean = false,
     copyText: String? = null,
-    onOpen: (() -> Unit)? = null,
+    onOpen: ((from: NockerlPlace) -> Unit)? = null,
 ) = DiffBox(
     text = remember(before, after) { DiffText.of(before, after) },
     head = remember(path, language, size) { CodeHead(path, language, size, hasFacts = true) },
@@ -147,7 +147,7 @@ fun NockerlDiff(
     onExpandedChange: ((Boolean) -> Unit)? = null,
     isNew: Boolean = false,
     copyText: String? = null,
-    onOpen: (() -> Unit)? = null,
+    onOpen: ((from: NockerlPlace) -> Unit)? = null,
 ) = DiffBox(
     text = remember(lines) { DiffText.of(lines) },
     head = remember(path, language, size) { CodeHead(path, language, size, hasFacts = true) },
@@ -177,7 +177,7 @@ private fun DiffBox(
     onExpandedChange: ((Boolean) -> Unit)?,
     isNew: Boolean,
     copyText: String?,
-    onOpen: (() -> Unit)?,
+    onOpen: ((from: NockerlPlace) -> Unit)?,
     modifier: Modifier,
 ) {
     var isOpenHere by rememberSaveable { mutableStateOf(false) }

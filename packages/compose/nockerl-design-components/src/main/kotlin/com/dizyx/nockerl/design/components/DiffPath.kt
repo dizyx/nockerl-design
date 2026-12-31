@@ -49,6 +49,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -64,6 +65,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.sp
@@ -89,7 +91,7 @@ internal fun DiffPath(
     head: CodeHead,
     modifier: Modifier,
     style: TextStyle,
-    onOpen: (() -> Unit)?,
+    onOpen: ((from: NockerlPlace) -> Unit)?,
 ) {
     val colors = LocalNockerlColors.current
     val name = path.nameOfFile().ifEmpty { path }
@@ -123,6 +125,13 @@ internal fun DiffPath(
             Modifier
         }
     var lines by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val laid = { lines?.takeIf { it.layoutInput.text.text == words.text } }
+
+    // What is above the box belongs to somebody else, like the row that has opened it.
+    fun Density.hitAround(name: Rect) = name.atLeast(FINGER.toPx(), top = -head.topOfName.toPx())
+
+    val from = rememberNockerlPlace()
+    val open = if (onOpen == null) null else ({ onOpen(from) })
     Layout(
         modifier = modifier,
         content = {
@@ -143,27 +152,33 @@ internal fun DiffPath(
                         // It reaches lower than the rest of the head, and is still the first in it.
                         traversalIndex = -1f
                         copying.news?.let { stateDescription = it }
-                    }.opensAndCopies(touches, onOpen) { copying.take(path) },
+                    }.opensAndCopies(touches, open) { copying.take(path) }
+                    // A window grows out of the name, and not out of what a finger can hit.
+                    .layout { measurable, zone ->
+                        val all = Rect(0f, 0f, zone.maxWidth.toFloat(), zone.maxHeight.toFloat())
+                        val at = laid()?.placeOf(name)
+                        val here = if (at == null) all else at.translate(-hitAround(at).topLeft)
+                        layout(zone.maxWidth, zone.maxHeight) { measurable.fill(here).place(here.topLeft.round()) }
+                    }.nockerlPlace(from),
             )
         },
-    ) { (ground, text, check, finger), constraints ->
-        val shown = text.measure(constraints)
+    ) { (ground, path, check, finger), constraints ->
+        val shown = path.measure(constraints)
         val sign = check.measure(Constraints())
-        val laid = lines?.takeIf { it.layoutInput.text.text == words.text }
-        val place = laid?.placeOf(name) ?: Rect(0f, 0f, shown.width.toFloat(), shown.height.toFloat())
+        val text = laid()
+        val place = text?.placeOf(name) ?: Rect(0f, 0f, shown.width.toFloat(), shown.height.toFloat())
         val beside = BESIDE.toPx()
-        val around = Rect(place.left - beside, place.top, place.right + beside, place.bottom)
-        val under = ground.fill(around)
-        // What is above the box belongs to somebody else, like the row that has opened it.
-        val hit = place.atLeast(FINGER.toPx(), top = -head.topOfName.toPx())
+        val below = Rect(place.left - beside, place.top, place.right + beside, place.bottom)
+        val under = ground.fill(below)
+        val hit = hitAround(place)
         val zone = finger.fill(hit)
         layout(shown.width, shown.height) {
-            under.place(around.topLeft.round())
+            under.place(below.topLeft.round())
             shown.place(0, 0)
-            val last = laid?.run { lineCount - 1 } ?: 0
-            val behind = ((laid?.getLineRight(last) ?: place.right) + beside).roundToInt()
+            val last = text?.run { lineCount - 1 } ?: 0
+            val behind = ((text?.getLineRight(last) ?: place.right) + beside).roundToInt()
             val end = if (constraints.hasBoundedWidth) constraints.maxWidth - sign.width else behind
-            sign.place(minOf(behind, end), laid?.getLineTop(last)?.roundToInt() ?: 0)
+            sign.place(minOf(behind, end), text?.getLineTop(last)?.roundToInt() ?: 0)
             zone.place(hit.topLeft.round())
         }
     }

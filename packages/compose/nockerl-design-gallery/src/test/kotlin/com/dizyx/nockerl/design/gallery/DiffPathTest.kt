@@ -327,7 +327,7 @@ class DiffPathTest {
                         Modifier.width(width),
                         path = path,
                         size = size,
-                        onOpen = open?.let { { it() } },
+                        onOpen = open?.let { opens -> { opens() } },
                     )
                 }
                 if (isClose) Box(Modifier.fillMaxWidth().height(ABOVE.dp).clickable { above++ })
