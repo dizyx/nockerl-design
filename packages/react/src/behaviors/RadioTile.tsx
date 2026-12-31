@@ -74,7 +74,7 @@ const RADIO_TILE_STYLES = `
 .nk-rts--invalid .nk-rt:not(.nk-rt--on) { border-color: var(--color-status-error); }
 
 /* Nobody can choose it. With a reason, one can read all of it, and only the name is gray. */
-.nk-rt--off { cursor: not-allowed; filter: none; transform: none; }
+.nk-rt--off, .nk-rt--off:is(:hover, :active) { cursor: not-allowed; filter: none; transform: none; }
 .nk-rt--off:not(:has(.nk-rt__why)) { opacity: .55; }
 .nk-rt--off:has(.nk-rt__why) .nk-rt__head { color: var(--color-on-chrome-muted); }
 
