@@ -37,6 +37,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -74,12 +75,16 @@ import com.dizyx.nockerl.design.tokens.nockerlLitSurface
  * @param modifier outer modifier.
  * @param optionDescription a smaller line below them that explains it.
  * @param optionEnabled `false` for an option that everybody sees and nobody can choose.
- * @param variant [NockerlRadioVariant.CARD] puts each option into a card of its own.
- * @param orientation [NockerlRadioOrientation.HORIZONTAL] puts the options beside each other.
+ * @param variant [NockerlRadioVariant.CARD] puts each option into a card of its own, and [NockerlRadioVariant.TILE] into a
+ *   small tile that says something about it.
+ * @param orientation [NockerlRadioOrientation.HORIZONTAL] puts the options beside each other. Tiles always stand like that.
  * @param size how large the circles are.
  * @param invalid for a group in which somebody has to choose. The circles turn red, and "Select an option to continue"
  *   stands below.
  * @param enabled when `false`, nobody can choose anything.
+ * @param optionTile what a tile says about its option: how much of it is gone, for example, or why nobody can choose it. The
+ *   other two forms leave it out.
+ * @param showLabel with `false` only a screen reader hears the [label], because the page has a heading for it already.
  */
 @Composable
 fun <T> NockerlRadioGroup(
@@ -96,8 +101,11 @@ fun <T> NockerlRadioGroup(
     size: NockerlRadioSize = NockerlRadioSize.MD,
     invalid: Boolean = false,
     enabled: Boolean = true,
+    optionTile: (T) -> NockerlRadioTile = { NockerlRadioTile() },
+    showLabel: Boolean = true,
 ) {
     val isCard = variant == NockerlRadioVariant.CARD
+    val isTile = variant == NockerlRadioVariant.TILE
     val option = @Composable { one: T, place: Modifier ->
         RadioOption(
             words = optionLabel(one),
@@ -112,16 +120,35 @@ fun <T> NockerlRadioGroup(
     val beside =
         when {
             isCard -> Space.space3
+            isTile -> Space.space2
             options.any { optionDescription(it) != null } -> ROW
             else -> 0.dp
         }
     Column(modifier = modifier) {
-        RadioLabel(label, invalid)
-        Spacer(modifier = Modifier.height(beside))
+        if (showLabel) {
+            RadioLabel(label, invalid)
+            Spacer(modifier = Modifier.height(beside))
+        }
+        val group = if (showLabel) Modifier else Modifier.semantics { contentDescription = label }
         when {
+            isTile ->
+                RadioTiles(options, group) { one, noteBeside ->
+                    val tile = optionTile(one)
+                    val canBeChosen = enabled && optionEnabled(one) && tile.disabledBecause == null
+                    val look = RadioLook(one == selected, canBeChosen, invalid, size)
+                    RadioTile(
+                        optionLabel(one),
+                        optionDescription(one),
+                        tile,
+                        look,
+                        noteBeside,
+                        onSelect = { onSelect(one) },
+                    )
+                }
+
             orientation == NockerlRadioOrientation.VERTICAL ->
                 Column(
-                    modifier = Modifier.selectableGroup(),
+                    modifier = group.selectableGroup(),
                     verticalArrangement = Arrangement.spacedBy(if (isCard) Space.space3 else 0.dp),
                 ) { for (one in options) option(one, if (isCard) Modifier.fillMaxWidth() else Modifier) }
 
@@ -129,13 +156,13 @@ fun <T> NockerlRadioGroup(
                 val least = LEAST_CARD.grownWith(14.sp)
                 Layout(
                     contents = listOf { for (one in options) option(one, Modifier) },
-                    modifier = Modifier.selectableGroup(),
-                    measurePolicy = remember(least) { CardsBeside(least) },
+                    modifier = group.selectableGroup(),
+                    measurePolicy = remember(least) { BesideEachOther(least, Space.space3) },
                 )
             }
 
             else ->
-                Box(modifier = Modifier.selectableGroup()) {
+                Box(modifier = group.selectableGroup()) {
                     InRows(Beside) { for (one in options) option(one, Modifier) }
                 }
         }
@@ -153,6 +180,12 @@ enum class NockerlRadioVariant {
 
     /** Each option in a card of its own, for a choice that matters. */
     CARD,
+
+    /**
+     * Two or three small tiles beside each other, and each one says something about its option: how much of it is gone, what
+     * runs there, or why nobody can choose it. That stands in its [NockerlRadioTile].
+     */
+    TILE,
 }
 
 /** How the options of a [NockerlRadioGroup] stand. */
@@ -177,7 +210,7 @@ enum class NockerlRadioSize(
 }
 
 /** What decides how an option looks. */
-private data class RadioLook(
+internal data class RadioLook(
     val isChosen: Boolean,
     val isEnabled: Boolean,
     val isInvalid: Boolean,
@@ -348,11 +381,16 @@ private fun Modifier.radioCard(
 private const val ERROR = "Select an option to continue"
 
 /**
- * Cards beside each other, all of them as wide and as high as each other. When one of them would have less room than it
- * needs, they stand below each other.
+ * Cards or tiles beside each other, all of them as wide and as high as each other. When one of them would have less room than
+ * the [least] that it needs, they stand below each other.
+ *
+ * @param near between two of them, and [far] when there is as much room as [wide].
  */
-private class CardsBeside(
+internal class BesideEachOther(
     private val least: Dp,
+    private val near: Dp,
+    private val far: Dp = near,
+    private val wide: Dp = 0.dp,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
@@ -360,7 +398,7 @@ private class CardsBeside(
     ): IntSize {
         val cards = parts.single()
         if (cards.isEmpty()) return IntSize.Zero
-        val gap = Space.space3.roundToPx()
+        val gap = (if (width >= wide.roundToPx()) far else near).roundToPx()
         val between = gap * (cards.size - 1)
         val hasEnd = width != Constraints.Infinity
         val each = if (hasEnd) (width - between) / cards.size else cards.maxOf { it.wanted }
