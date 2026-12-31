@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.16.0
 
-A whole page can have its filter as one pill at its lower edge. A card of a page with widgets grows with a tap. Above a change stands only one sign that copies, and a tap on the name opens its file. The end of a chat stays in view while the message box is open over it, and a few quiet words can stand in its empty field.
+Released 2026-12-31. A whole page can have its filter as one pill at its lower edge, and a card of a page with widgets grows with a tap. Above a change stands only one sign that copies, and a tap on the name opens its file. The end of a chat stays in view while the message box is open over it, and a few quiet words can stand in its empty field. On Android, a page has a head of its own, and a project goes to another place on the line, as on the web. Nothing has to change in an app.
 
 ### React
 
