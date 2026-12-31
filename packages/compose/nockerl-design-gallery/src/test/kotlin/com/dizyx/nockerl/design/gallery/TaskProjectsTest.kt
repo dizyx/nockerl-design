@@ -128,6 +128,23 @@ class TaskProjectsTest {
     }
 
     @Test
+    fun `the app hears which one is open, also the one that has opened by itself`() {
+        val app = ProjectsApp()
+        app.shown {
+            assertEquals(emptyList<String?>(), app.heard)
+            app.has("greenhouse >a", "pond >c?")
+            waitForIdle()
+            assertEquals(listOf("pond"), app.heard)
+            for (name in listOf("Greenhouse", "Greenhouse", "Pond")) tapProject(name)
+            assertEquals(listOf("greenhouse", null, "pond"), app.heard.drop(1))
+            // Its last task is done, so it is not there any more.
+            app.has("greenhouse >a", "pond +c")
+            waitForIdle()
+            assertEquals(listOf<String?>(null), app.heard.drop(4))
+        }
+    }
+
+    @Test
     fun `seven tasks stand below a project, and more of them lead to all of them`() {
         val app = ProjectsApp(nine, "pond >c?").apply { canAll = true }
         app.projects = app.projects.map { it.copy(more = NockerlTaskCounts(backlog = 4, done = 9)) }

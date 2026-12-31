@@ -9,6 +9,7 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 ### React
 
 - **A notification that leads to one of the last messages of a `NockerlInbox` shows all of it.** When the inbox was there already, only the name of the message stood at the lower edge, and its text unfolded below that.
+- **`NockerlTaskProjects` says which project is open,** with `onOpenChange`. Given back as `firstOpen`, the list is as it was when somebody returns to it. With `null`, none is open at the beginning.
 
 ### Android
 
