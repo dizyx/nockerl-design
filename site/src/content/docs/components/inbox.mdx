@@ -39,6 +39,9 @@ stays [in the chat](/components/system-line/).
 
 In Kotlin the names are written in capitals, like `NockerlInboxState.WAITS`.
 
+A message that matters more than others has a `flag`. It stands small below the name, with its word: "Important" in cyan and "Urgent" in red.
+Both keep their color when somebody has read the message.
+
 ## Who does what
 
 The app says which messages there are, in which order they stand, and what a button does. The inbox knows which one is open, holds the rows in
@@ -336,7 +339,7 @@ NockerlInbox(
     { name: 'ago', type: 'String', required: true, description: 'How long ago it came, as the app writes it: "14 hours".' },
     { name: 'at', type: 'String', required: true, description: 'When exactly, for the one that is open: "Today, 12:20 AM".' },
     { name: 'kind', type: 'NockerlInboxKind?', default: 'null', description: 'Changes its sign, for something that has failed and for a timer.' },
-    { name: 'flag', type: 'NockerlInboxFlag?', default: 'null', description: 'For one that matters more than others.' },
+    { name: 'flag', type: 'NockerlInboxFlag?', default: 'null', description: 'For one that matters more than others. <code>IMPORTANT</code> is cyan, and <code>URGENT</code> is red.' },
     { name: 'fresh', type: 'String?', default: 'null', description: 'How many are new in a row for several, when somebody has read the others already: "1 new".' },
     { name: 'outcome', type: 'String?', default: 'null', description: 'What has become of a question: "Allowed".' },
     { name: 'found', type: 'String?', default: 'null', description: 'For a search whose words are not in the <code>name</code>: the piece of the text around them.' },

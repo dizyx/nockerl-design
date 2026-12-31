@@ -28,17 +28,17 @@ enum class NockerlInboxKind {
 }
 
 /**
- * For a message that matters more than others.
+ * For a message that matters more than others. The flag and its word keep their color when somebody has read it.
  *
  * @property label the word beside the flag.
  */
 enum class NockerlInboxFlag(
     val label: String,
 ) {
-    /** A white flag. */
+    /** Cyan. */
     IMPORTANT("Important"),
 
-    /** A red flag. */
+    /** Red. */
     URGENT("Urgent"),
 }
 
@@ -110,7 +110,7 @@ data class NockerlInboxOne(
  * @property ago how long ago it came, as the app writes it: "14 hours".
  * @property at when exactly, for the one that is open: "Today, 12:20 AM".
  * @property kind changes its sign, for something that has failed and for a timer.
- * @property flag for one that matters more than others.
+ * @property flag for one that matters more than others. `IMPORTANT` is cyan, and `URGENT` is red.
  * @property fresh how many are new in a row for several, when somebody has read the others already: "1 new".
  * @property outcome what has become of a question: "Allowed".
  * @property found for a search whose words are not in the [name]: the piece of the text around them.

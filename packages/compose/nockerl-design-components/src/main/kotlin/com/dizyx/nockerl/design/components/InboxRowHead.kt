@@ -234,10 +234,11 @@ private fun Below(
 
 private val SmallLine = RowsLayout(gap = Space.space3, betweenRows = 0.dp)
 
+/** It keeps its color when somebody has read the message. */
 @Composable
 private fun Flag(flag: NockerlInboxFlag) {
     val colors = LocalNockerlColors.current
-    val ink = if (flag == NockerlInboxFlag.URGENT) colors.onCardError else colors.onCard
+    val ink = if (flag == NockerlInboxFlag.URGENT) colors.onCardError else colors.accentPrimary
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(FlagSign, contentDescription = null, modifier = Modifier.size(13.dp.grownWith(14.sp)), tint = ink)
         Text(flag.label, modifier = Modifier.padding(start = Space.space1), style = inboxSmall(), color = ink)

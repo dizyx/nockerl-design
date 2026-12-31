@@ -262,10 +262,6 @@ class InboxUseTest {
         val app = InboxApp("=wood =snow")
         app.change("wood") { it.copy(found = "until the last snow is gone") }
 
-        fun ComposeUiTest.cyan(id: String): Int {
-            val area = onNode(row(id)).fetchSemanticsNode().place
-            return screenshot().colors(area).count { (it and 0xFF) - (it shr 16 and 0xFF) > 90 }
-        }
         app.shown {
             assertEquals(listOf(0, 0), listOf(cyan("wood"), cyan("snow")))
             app.search = "SNOW"
@@ -275,6 +271,26 @@ class InboxUseTest {
             assertTrue("in the name", cyan("snow") > 20)
         }
     }
+
+    @Test
+    fun `Important is cyan and Urgent is red, also in a row that has been read`() {
+        val app = InboxApp("-wood -snow -map")
+        app.change("wood") { it.copy(flag = NockerlInboxFlag.IMPORTANT) }
+        app.change("snow") { it.copy(flag = NockerlInboxFlag.URGENT) }
+        app.shown {
+            assertTrue("Important", cyan("wood") > 20 && red("wood") == 0)
+            assertTrue("Urgent", red("snow") > 20 && cyan("snow") == 0)
+            assertEquals("neither of them", 0, cyan("map") + red("map"))
+        }
+    }
+
+    private fun ComposeUiTest.cyan(id: String): Int = blueness(id).count { it > 90 }
+
+    private fun ComposeUiTest.red(id: String): Int = blueness(id).count { it < -90 }
+
+    /** How much more blue than red there is in each pixel of a row. */
+    private fun ComposeUiTest.blueness(id: String): List<Int> =
+        screenshot().colors(onNode(row(id)).fetchSemanticsNode().place).map { (it and 0xFF) - (it shr 16 and 0xFF) }
 
     @Test
     fun `while it loads there are gray rows after a moment, and rows that are there stay`() {
