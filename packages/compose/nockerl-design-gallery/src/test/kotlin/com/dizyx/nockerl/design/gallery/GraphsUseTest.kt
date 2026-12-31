@@ -54,7 +54,7 @@ class GraphsUseTest {
 
     /** Eleven days, and the fifth one is the highest. */
     private val days =
-        List(11) { NockerlPeak("$it", "Day ${it + 1}", if (it == 4) 100 else it + 1, NockerlPeakTone.RUNS) }
+        List(11) { NockerlPeak("$it", "Day ${it + 1}", if (it == 4) 100 else it + 1, tone = NockerlPeakTone.RUNS) }
 
     /** On a page that scrolls, from 100 on. The line is 200 long. */
     private fun shown(

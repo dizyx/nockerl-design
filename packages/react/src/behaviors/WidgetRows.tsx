@@ -1,0 +1,227 @@
+/**
+ * NockerlWidgetRows is a short list in a card: a sign, a name, and what stands at its end. For who works, for what waits, for services, keys and pull requests.
+ *
+ * The rows share the height of their card. Are there more than have room, the last line says how many, so none is ever cut off. In a tall card with fewer than five,
+ * they begin at the top.
+ *
+ * A state has one color and one sign, and where it stands depends on the row: a row without a sign of its own begins with it, one with a sign ends with it, and one
+ * that has both takes its color.
+ */
+import { forwardRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { isPlainClick } from '../asLink.js';
+import { ComponentStyles } from '../ComponentStyles.js';
+import type { ComposeContract } from '../compose-contract.js';
+import { MORE_STYLES, moreSaid } from '../moreRows.js';
+import { ONLY_SAID } from '../onlySaid.js';
+import { Mountains } from '../primitives/Mountains.js';
+import { NOCKERL_PEAK_CHART_STYLES } from '../primitives/PeakChart.js';
+import { StateSign, stateWords } from '../primitives/StateSign.js';
+import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
+import { sharesHeight, useCardRoom } from '../useCardRoom.js';
+import type { NockerlWidgetState } from '../widget.js';
+
+/** One row of a `NockerlWidgetRows`. */
+export interface NockerlWidgetRow {
+  /** What it is, different from all others. */
+  id: string;
+  /** What stands in front of it: a `NockerlProductMark` that is 22 large, two or three letters, or an icon. Without it, the row begins with the sign of its `state`. */
+  sign?: ReactNode;
+  /** What it is called. A long name ends with three dots. */
+  name: string;
+  /** A second line below the name, small and gray: where it belongs, or when it was. */
+  says?: string | undefined;
+  /** What stands at its end, small and gray, such as "4 min". */
+  end?: string | undefined;
+  /** How it is doing: `done` has a gray check, `runs` a cyan ring, `waits` a yellow hand, and `failed` a red x. */
+  state?: NockerlWidgetState | undefined;
+  /**
+   * Small mountains, one for each number, from left to right. Behind a sign they take the place of the words, and only a screen reader hears the name. Without a sign
+   * they stand below the name.
+   */
+  values?: readonly number[] | undefined;
+  /** Makes the row a link. With `onOpen`, a plain click calls that, and any other one is for the browser. */
+  href?: string | undefined;
+}
+
+export interface NockerlWidgetRowsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** The rows, from the top to the bottom: `{ id, sign, name, says, end, state, values, href }`. */
+  rows: readonly NockerlWidgetRow[];
+  /** With 2, a name may take two lines. */
+  lines?: 1 | 2 | undefined;
+  /** How many there are besides these. The last line counts them with the ones that have no room. */
+  more?: number | undefined;
+  /** Makes every row a button, and is called with the `id` of the one that somebody has clicked on. */
+  onOpen?: ((id: string) => void) | undefined;
+  /** What a screen reader calls the list, such as "Who works right now". */
+  ariaLabel?: string | undefined;
+}
+
+export const NOCKERL_WIDGET_ROWS_STYLES = `
+.nk-wr { box-sizing: border-box; display: flex; flex-direction: column; flex: 1 1 0%; height: 100%; min-width: 0; min-height: 0; padding-top: calc(var(--space-1) + var(--space-0-5)); color: var(--color-on-card);
+  font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
+${sharesHeight('.nk-wr__rows', '.nk-wr__row')}
+.nk-wr__row { all: unset; box-sizing: border-box; position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-template-columns: minmax(0, 1fr); grid-auto-columns: fit-content(50%); column-gap: calc(var(--space-2) + var(--space-0-5));
+  align-content: center; align-items: center; min-width: 0; }
+.nk-wr__row--signed { grid-template-columns: var(--space-6) minmax(0, 1fr); }
+/* With a second line below a name, or with mountains, everything is a little further apart. */
+.nk-wr--wide .nk-wr__row { column-gap: var(--space-3); }
+/* Four letters are cut off at their end, and never lie on the name. */
+.nk-wr__sign { display: grid; align-items: center; justify-content: safe center; overflow: hidden; min-width: 0; min-height: calc(var(--space-5) + var(--space-0-5)); color: var(--color-on-card-muted); white-space: nowrap; }
+.nk-wr__sign > svg:not(.nk-mark, .nk-ts) { display: block; width: var(--icon-lg); height: var(--icon-lg); stroke-width: 1.5; }
+.nk-wr__words { display: grid; min-width: 0; }
+.nk-wr__name, .nk-wr__says { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nk-wr__says { color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
+.nk-wr__end { display: flex; align-items: center; gap: var(--space-1); min-width: 0; color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); font-weight: var(--font-weight-label); white-space: nowrap; }
+.nk-wr__end > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nk-wr--two .nk-wr__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: calc(var(--font-line-height-16) + var(--space-0-5)); white-space: normal; overflow-wrap: anywhere; }
+.nk-wr__name--failed { color: var(--color-on-card-error); }
+${stateWords('.nk-wr__tint.nk-wr__tint')}
+/* The icon beside such words has the color of the signs. */
+.nk-wr__sign.nk-wr__tint--waits { color: var(--color-status-warning); }
+.nk-wr__sign.nk-wr__tint--failed { color: var(--color-status-error); }
+.nk-wr__said { ${ONLY_SAID} }
+/* Mountains share the height, too, and it is theirs. So there is a fixed room between them, and none above the first one. */
+.nk-wr--values { padding-top: var(--space-2); }
+.nk-wr--values > .nk-wr__rows { margin-block: calc(-1 * var(--space-1) - var(--space-0-5)); }
+.nk-wr--values > .nk-wr__rows::before, .nk-wr--values > .nk-wr__rows::after { display: none; }
+.nk-wr--values > .nk-wr__rows > li { flex: 1 0 auto; max-height: calc(var(--space-16) + var(--space-3)); }
+.nk-wr--values > .nk-wr__rows > .nk-wr__below { max-height: calc(var(--space-16) + var(--space-8)); }
+.nk-wr--values > .nk-wr__rows > .nk-others { box-sizing: border-box; flex: none; padding-bottom: calc(var(--space-1) + var(--space-0-5)); }
+.nk-wr--values > .nk-wr__rows > li > .nk-wr__row { grid-template-rows: minmax(var(--space-6), 1fr); align-content: stretch; align-items: end; padding-block: calc(var(--space-1) + var(--space-0-5)); }
+.nk-wr--values > .nk-wr__rows > .nk-wr__below > .nk-wr__row { grid-auto-flow: row; grid-template: auto minmax(var(--space-5), 1fr) / minmax(0, 1fr) fit-content(50%); align-items: baseline; column-gap: var(--space-2); }
+.nk-wr__values { position: relative; align-self: stretch; min-width: 0; }
+.nk-wr__values > .nk-pkc { position: absolute; inset: 0; }
+.nk-wr__below .nk-wr__values, .nk-wr__below .nk-wr__words:nth-last-child(2) { grid-column: 1 / -1; }
+.nk-wr__below .nk-state { --nk-state: var(--icon-sm); }
+/* As a button, a row has all of the room up to the next one. Its ground is a little wider than its words. */
+:is(a, button).nk-wr__row { cursor: pointer; }
+:is(a, button).nk-wr__row::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--space-2)); border-radius: var(--radius-small); transition: background-color var(--motion-duration-fast); }
+@media (hover: hover) { :is(a, button).nk-wr__row:hover::before { background: ${UNDER_THE_MOUSE}; } }
+:is(a, button).nk-wr__row:active::before { background: ${PRESSED}; }
+:is(a, button).nk-wr__row:focus-visible::before { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
+${MORE_STYLES}
+@media (prefers-reduced-motion: reduce) { :is(a, button).nk-wr__row::before { transition: none; } }
+`;
+
+/** What only a screen reader says, behind a short pause. */
+const Said = ({ children }: { children?: ReactNode }) => <span className="nk-wr__said">, {children}</span>;
+
+/** What the mountains show, in words. All of the numbers would be too much to listen to. */
+const inWords = (values: readonly number[]): string => {
+  const [least, most, last] = [Math.min(...values), Math.max(...values), values.at(-1)!].map((value) => value.toLocaleString('en'));
+  return least === most ? `always ${last}` : `between ${least} and ${most}, ${last} at the end`;
+};
+
+/** One mountain alone has no distance to the next one, and none at all has no line. */
+const enough = (values: readonly number[]): readonly number[] => (values.length > 1 ? values : [0, 0, ...values].slice(-2));
+
+function Row({ row, onOpen }: { row: NockerlWidgetRow } & Pick<NockerlWidgetRowsProps, 'onOpen'>) {
+  const { id, sign, name, says, end, state, values, href } = row;
+  const isSigned = Boolean(sign);
+  const isBelow = values && !isSigned;
+  // With a sign and something at the end, both take the color. With only one of them, the sign of the state has the other place. Above mountains it has none of its
+  // own, so there it stands in front of what is at the end.
+  const its = state && <StateSign state={state} />;
+  const first = isSigned ? sign : !isBelow && its;
+  const atEnd = (isSigned && !end) || isBelow ? its : undefined;
+  const tint = state && end && (isSigned || isBelow) ? `nk-wr__tint nk-wr__tint--${state}` : '';
+
+  const nameSaid = (
+    <>
+      {name}
+      {state && <Said>{state}</Said>}
+    </>
+  );
+  const all = (
+    <>
+      {first && (
+        <span className={`nk-wr__sign ${tint}`} aria-hidden="true">
+          {first}
+        </span>
+      )}
+      {values && isSigned ? (
+        <span className="nk-wr__said">{nameSaid}</span>
+      ) : (
+        <span className="nk-wr__words">
+          <span className={!isSigned && state === 'failed' ? 'nk-wr__name nk-wr__name--failed' : 'nk-wr__name'}>{nameSaid}</span>
+          {says && !values && (
+            <span className="nk-wr__says">
+              <Said />
+              {says}
+            </span>
+          )}
+        </span>
+      )}
+      {values && !isBelow && <Range values={values} />}
+      {(atEnd || end) && (
+        <span className={`nk-wr__end ${tint}`}>
+          {end && <Said />}
+          {atEnd}
+          {end && <span>{end}</span>}
+        </span>
+      )}
+      {isBelow && <Range values={values} />}
+    </>
+  );
+  const look = `nk-wr__row${first ? ' nk-wr__row--signed' : ''}`;
+  if (href !== undefined)
+    return (
+      <a
+        className={look}
+        href={href}
+        onClick={(event) => {
+          if (!onOpen || !isPlainClick(event)) return;
+          event.preventDefault();
+          onOpen(id);
+        }}
+      >
+        {all}
+      </a>
+    );
+  if (onOpen)
+    return (
+      <button type="button" className={look} onClick={() => onOpen(id)}>
+        {all}
+      </button>
+    );
+  return <div className={look}>{all}</div>;
+}
+
+const Range = ({ values }: { values: readonly number[] }) => (
+  <span className="nk-wr__values">
+    {values.length > 0 && <Said>{inWords(values)}</Said>}
+    <Mountains aria-hidden="true" height="fill" isSmall peaks={enough(values).map((value, i) => ({ id: `${i}`, label: '', value }))} written={() => ''} said={() => ''} />
+  </span>
+);
+
+/**
+ * A short list in a card.
+ *
+ * @example
+ * <NockerlWidgetRows ariaLabel="Services" rows={[{ id: 'web', name: 'Website', state: 'done', end: '5 hours' }, { id: 'mail', name: 'Mail', state: 'failed', end: '4 min' }]} />
+ */
+export const NockerlWidgetRows = forwardRef<HTMLDivElement, NockerlWidgetRowsProps>(function NockerlWidgetRows({ rows, lines = 1, more = 0, onOpen, ariaLabel, className, ...rest }, ref) {
+  const { list, drawn, shown, isFew } = useCardRoom<HTMLUListElement>(rows.length, { hasMore: more > 0 });
+  const hasValues = rows.some(({ values }) => values);
+  const isWide = hasValues || rows.some(({ says }) => says);
+  return (
+    <div {...rest} ref={ref} className={['nk-wr', lines === 2 && 'nk-wr--two', isWide && 'nk-wr--wide', hasValues && 'nk-wr--values', className].filter(Boolean).join(' ')}>
+      <ul ref={list} className="nk-wr__rows" role="list" aria-label={ariaLabel} data-few={isFew && !hasValues ? '' : undefined}>
+        {rows.slice(0, drawn).map((row, i) => (
+          <li key={row.id} className={row.values && !row.sign ? 'nk-wr__below' : undefined} data-row="" data-away={i < shown ? undefined : ''}>
+            <Row row={row} onOpen={onOpen} />
+          </li>
+        ))}
+        {moreSaid(rows.length - shown + more)}
+      </ul>
+      {hasValues && <ComponentStyles name="peak-chart" css={NOCKERL_PEAK_CHART_STYLES} />}
+      <ComponentStyles name="widget-rows" css={NOCKERL_WIDGET_ROWS_STYLES} />
+    </div>
+  );
+});
+
+/** LEAF: signs and words. OWNS button and a: with `onOpen` or an `href`, a whole row is one, and no NockerlButton. */
+export const compose = { tier: 'leaf', owns: ['button', 'a'] } satisfies ComposeContract;
+
+export default NockerlWidgetRows;

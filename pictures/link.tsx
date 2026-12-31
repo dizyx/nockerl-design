@@ -1,9 +1,9 @@
-/** link.tsx: the page for link.browser.ts. Each of our buttons, or the same ones as links, in a text that would get into a link. */
+/** link.tsx: the page for link.browser.ts. Each of our buttons and a row, or the same ones as links, in a text that would get into a link. */
 import './page';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import type { CSSProperties, ReactNode } from 'react';
-import { NockerlButton, NockerlIcon, NockerlIconButton } from '../packages/react/src/index';
+import { NockerlButton, NockerlIcon, NockerlIconButton, NockerlListItem } from '../packages/react/src/index';
 
 const plus = <NockerlIcon path="M12 5v14M5 12h14" />;
 /** A button resets all of this by itself. */
@@ -17,6 +17,7 @@ const BUTTONS: ((as: As) => ReactNode)[] = [
   (as) => <NockerlButton {...as} text="As wide as there is room, also in two lines" fullWidth style={{ width: 180 }} />,
   (as) => <NockerlIconButton {...as} label="New" icon={plus} />,
   (as) => <NockerlIconButton {...as} label="New" icon={plus} variant="filled-circle" size={48} />,
+  (as) => <NockerlListItem {...as} primary="Pond" secondary="Two pumps are running" leadingIcon={plus} value="2m" chevron onSelect={() => {}} />,
 ];
 
 const root = createRoot(document.getElementById('picture')!);

@@ -42,6 +42,7 @@ fun GalleryBarList() =
     StartPage {
         GraphCard("What the tools did today") { NockerlBarList(TOOLS, over = "2,967 files read, 588 of them twice") }
         GraphCard("Open tasks by their priority") { NockerlBarList(PRIORITIES) }
+        GraphCard("How full the disks are") { NockerlBarList(DISKS, max = 100) }
         GraphCard("What is not usual") {
             NockerlBarList(
                 bars =
@@ -165,7 +166,13 @@ private fun tool(
     icon: ImageVector,
     value: Int,
     tone: NockerlBarTone? = null,
-) = NockerlBarRow(name, name, value, { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) }, tone)
+) = NockerlBarRow(
+    id = name,
+    label = name,
+    value = value,
+    icon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
+    tone = tone,
+)
 
 private val TOOLS =
     listOf(
@@ -180,9 +187,16 @@ private val PRIORITIES =
         NockerlBarRow(name, name, value, tone = NockerlBarTone.URGENT.takeIf { name == "Urgent" })
     }
 
+private val DISKS =
+    listOf(
+        NockerlBarRow("dashboard", "Dashboard", 47, said = "38 of 80 GB"),
+        NockerlBarRow("gateway", "Gateway", 91, said = "218 of 240 GB", tone = NockerlBarTone.WAITS),
+        NockerlBarRow("backups", "Backups", 12, said = "0.6 of 5 TB"),
+    )
+
 private val WEEK =
     listOf("Mon" to 12, "Tue" to 31, "Wed" to 0, "Thu" to 18, "Fri" to 44, "Sat" to 7, "Sun" to 23).map { (day, many) ->
-        NockerlPeak(day, day, many, NockerlPeakTone.RUNS.takeIf { day == "Sun" })
+        NockerlPeak(day, day, many, tone = NockerlPeakTone.RUNS.takeIf { day == "Sun" })
     }
 
 private fun numbers(all: String) = all.split(" ").map { it.toInt() }

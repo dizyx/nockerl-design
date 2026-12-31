@@ -24,11 +24,13 @@ that change over a long time take a [chart](/components/chart/), and for a singl
 | A few things beside each other, or the days of a week | `NockerlPeakChart`. The line of Nockerl, and the higher a peak, the more there is |
 | The days of a month, or the hours of a day | `NockerlPeakChart`, too. More than ten values are the mountains of the logo |
 | A trend in the row of a table, or beside a number | `NockerlPeakChart` with a `height` below 48. It has no words then |
+| Numbers in one of many small cards, all equally high | On the web, both of them with `height="fill"`, see [widgets](/components/widgets/) |
 
 ## How they are read
 
-- **Nearly everything is gray.** With the `tone` "runs", a bar or a peak is cyan, for what runs right now or for today. Only a bar can be red, with
-  "urgent".
+- **Nearly everything is gray.** With the `tone` "runs", a bar or a peak is cyan, for what runs right now or for today. Only a bar can be yellow, with
+  "waits" for what is nearly full or empty, or red, with "urgent".
+- **A number is written as the app wants it.** `valueFormat` is for all of them, and `said` for one, so "85 MB" and "8 GB" can stand beside each other.
 - **What is over has no bar.** 2,967 done tasks would make all others tiny. So they are one quiet line below the bars, with `over`.
 - **The largest value has the longest bar and the highest peak.** With `max`, two cards beside each other can have the same measure. The smallest
   one can still be seen, and a zero is an empty bar or a flat line.
@@ -177,8 +179,9 @@ fun Tasks(onShow: (state: String) -> Unit) {
     { name: 'id', type: 'String', required: true, description: 'What it is, different from all others.' },
     { name: 'label', type: 'String', required: true, description: 'Its name.' },
     { name: 'value', type: 'Number', required: true, description: 'How many there are.' },
+    { name: 'said', type: 'String?', default: 'null', description: 'What stands there in place of the number, such as "€ 41".' },
     { name: 'icon', type: '(@Composable () -> Unit)?', default: 'null', description: 'A sign in front of the name, at most 20 high. It is gray, unless it has a color of its own.' },
-    { name: 'tone', type: 'NockerlBarTone?', default: 'null', description: '<code>RUNS</code> is cyan, for what runs right now. <code>URGENT</code> is red. Every other bar is gray.' },
+    { name: 'tone', type: 'NockerlBarTone?', default: 'null', description: '<code>RUNS</code> is cyan, for what runs right now. <code>WAITS</code> is yellow, for what is nearly full or empty. <code>URGENT</code> is red. Every other bar is gray.' },
   ]}
 />
 
@@ -203,6 +206,7 @@ fun Tasks(onShow: (state: String) -> Unit) {
     { name: 'id', type: 'String', required: true, description: 'What it is, different from all others.' },
     { name: 'label', type: 'String', required: true, description: 'Its name.' },
     { name: 'value', type: 'Number', required: true, description: 'How high it is.' },
+    { name: 'said', type: 'String?', default: 'null', description: 'What stands there in place of the number, such as "8 GB".' },
     { name: 'tone', type: 'NockerlPeakTone?', default: 'null', description: '<code>RUNS</code> is cyan, for the one that runs right now, or for today. With more than ten of them, all are gray.' },
   ]}
 />

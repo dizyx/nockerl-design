@@ -54,6 +54,9 @@ enum class NockerlBarTone {
     /** Cyan, for what runs right now. */
     RUNS,
 
+    /** Yellow, for what is nearly full or empty. */
+    WAITS,
+
     /** Red. */
     URGENT,
 }
@@ -64,6 +67,7 @@ enum class NockerlBarTone {
  * @property id what it is, different from all others.
  * @property label its name.
  * @property value how many there are.
+ * @property said what stands there in place of the number, such as "€ 41".
  * @property icon a sign in front of the name, at most 20 high. It is gray, unless it has a color of its own.
  * @property tone the color of the bar.
  */
@@ -72,6 +76,7 @@ data class NockerlBarRow(
     val id: String,
     val label: String,
     val value: Number,
+    val said: String? = null,
     val icon: (@Composable () -> Unit)? = null,
     val tone: NockerlBarTone? = null,
 )
@@ -120,7 +125,7 @@ fun NockerlBarList(
         }
     Column(modifier = modifier.fillMaxWidth().then(said), verticalArrangement = Arrangement.spacedBy(Space.space3)) {
         for (bar in bars) {
-            key(bar.id) { Bar(bar, bar.part(top), valueFormat(bar.value), onOpen?.let { { it(bar.id) } }) }
+            key(bar.id) { Bar(bar, bar.part(top), bar.said ?: valueFormat(bar.value), onOpen?.let { { it(bar.id) } }) }
         }
         over?.let {
             Text(
@@ -209,6 +214,7 @@ private fun BarLine(
     val ink =
         when (tone) {
             NockerlBarTone.RUNS -> colors.accentPrimary
+            NockerlBarTone.WAITS -> colors.statusWarning
             NockerlBarTone.URGENT -> colors.statusError
             null -> colors.onCardMuted
         }

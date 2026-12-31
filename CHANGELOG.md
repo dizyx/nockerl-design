@@ -4,12 +4,22 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.14.0
 
-A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check.
+A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check.
 
 ### React
 
+- **New: `NockerlWidgetRows`,** a short list in a small card: a sign, a name, and what stands at its end. With `values`, a row has small mountains. The rows share the height of the card, and when there are more than have room, the last line says how many.
+- **New: `NockerlWidgetTable`,** a name and a few values in each row, for servers, domains and versions. Its head has only signs, and a screen reader hears what they mean.
+- **New: `NockerlMarkLine`,** the line of a day or a month with a red peak at each time when something was wrong. Under the mouse, a finger or the arrow keys stands what it was. Without a mark it is only a line.
+- **Both small graphs can be as high as their card has room,** with `height="fill"`. A `NockerlPeakChart` then stands at the lower edge, and a `NockerlBarList` shows as many bars as have room.
+- **A peak can have its own words in place of its number,** with `said`, as "85 MB" beside "8 GB". A bar can, too. And a bar can be yellow, with `tone="waits"`, for what is nearly full or empty.
 - **A project of a `NockerlNavLine` can be moved while all names stand at the side,** with `onMove`. Whoever stays on its row for a moment has the whole row in his hand, on a card with its name and what goes on there. It goes up and down, and the others make room for it. Until now, only the keyboard did that.
 - **One sign for one thing, in the last places, too.** What is fine has a gray check, also a `NockerlListItem` with `success`, which was green. What has failed has the red x: in front of the words below a `NockerlSelect`, a `NockerlCheckbox` and a `NockerlRadioGroup`, and on a notice of the message box. The empty box of a checkbox that somebody has to check stays empty, and only its edge is red. A check, a triangle and an x are drawn wherever they were a letter, in a field and in a `NockerlChip`, so every system shows the same.
+- **A `NockerlListItem` can lead to a page,** with `href`. It is a real link then, so it opens in a new tab as well. With `onSelect`, a plain click calls that instead, for a router.
+- **A `NockerlListItem` can have a button of its own at its end,** in `trailing`, like a `NockerlIconButton` with an x that takes something away, or a menu. A click on it does not press the row, and a finger hits more than one sees. A `NockerlJobRow` can have one, too.
+- **A `NockerlListItem` that nobody can press only shows something.** Without `onSelect`, `href` and `expandable` it is no button any more: nothing lights up under the mouse, the keyboard goes past it, its words can be selected, and its `leadingIcon` is gray. Until now, it was a button that did nothing.
+- **A long name in a `NockerlListItem` can be read in full.** The browser shows it under the mouse as soon as it is cut off, and an own `title` below it.
+- **`onClick` of a `NockerlListItem` is called,** which it never was, so a row can open a `NockerlMenu`. Its button stands in a `div` now: `className` and `style` belong to the row, and the ref and everything else to that button.
 
 ### Android
 

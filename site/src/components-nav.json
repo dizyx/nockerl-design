@@ -113,6 +113,10 @@
         "slug": "components/card"
       },
       {
+        "label": "Widgets",
+        "slug": "components/widgets"
+      },
+      {
         "label": "Avatar",
         "slug": "components/avatar"
       },

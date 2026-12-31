@@ -22,9 +22,9 @@ const NUMBER = 18;
 const TIP = (THICK / 2) * Math.hypot(1, 1 / SLOPE);
 
 /** How high the peak of a value is, without its tip. With a zero, the line stays flat. */
-export function highOf(value: number, top: number, height: number): number {
+export function highOf(value: number, top: number, height: number, hasWords = height >= WITH_WORDS): number {
   if (!(value > 0 && top > 0)) return 0;
-  const most = height < WITH_WORDS ? height - THICK / 2 - TIP : height - NUMBER;
+  const most = hasWords ? height - NUMBER : height - THICK / 2 - TIP;
   const least = Math.min(LEAST, most);
   return least + (most - least) * Math.min(1, value / top);
 }

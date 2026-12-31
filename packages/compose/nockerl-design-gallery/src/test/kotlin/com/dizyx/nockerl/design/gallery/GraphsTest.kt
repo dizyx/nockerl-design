@@ -66,7 +66,7 @@ class GraphsTest {
     private val peaks =
         listOf(
             NockerlPeak("high", "High", 1041),
-            NockerlPeak("medium", "Medium", 93, NockerlPeakTone.RUNS),
+            NockerlPeak("medium", "Medium", 93, tone = NockerlPeakTone.RUNS),
             NockerlPeak("none", "None", 0),
         )
 
@@ -114,6 +114,30 @@ class GraphsTest {
             assertEquals(4f, least.toFloat(), 2f)
             assertEquals(0, none)
         }
+
+    @Test
+    fun `a bar is gray, and cyan, yellow or red only with a tone`() =
+        shown(content = {
+            NockerlBarList((listOf(null) + NockerlBarTone.entries).map { NockerlBarRow("$it", "$it", 5, tone = it) })
+        }) { colors ->
+            val seen = screenshot()
+            val rows = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
+            assertEquals(
+                with(colors) { listOf(onCardMuted, accentPrimary, statusWarning, statusError) }.map { it.toArgb() },
+                rows.map { with(it.place) { seen.colors(Rect(100f, bottom - 3, 101f, bottom - 2)).single() } },
+            )
+        }
+
+    @Test
+    fun `one value can have its own words in place of its number, and a screen reader hears them`() {
+        val memory = listOf(bars.first().copy(said = "2 GB"), bars.last())
+        shown(content = { NockerlBarList(memory, valueFormat = { "$it MB" }) }) {
+            assertEquals(listOf("To do 2 GB", "Blocked 0 MB"), texts())
+        }
+        shown(content = { NockerlPeakChart(listOf(peaks.first().copy(said = "8 GB"), peaks.last())) }) {
+            assertEquals("High: 8 GB, None: 0", pictureSays())
+        }
+    }
 
     @Test
     fun `the app says what the longest bar stands for, and no bar is longer than the card`() =
@@ -210,7 +234,7 @@ class GraphsTest {
     @Test
     fun `the line is flat until somebody sees it down to its lower edge, and the peaks rise from there`() {
         val scroll = ScrollState(0)
-        val today = listOf(NockerlPeak("today", "Today", 5, NockerlPeakTone.RUNS))
+        val today = listOf(NockerlPeak("today", "Today", 5, tone = NockerlPeakTone.RUNS))
         shown(content = {
             Column(Modifier.height(300.dp).verticalScroll(scroll)) {
                 Spacer(Modifier.height(200.dp))
@@ -232,7 +256,7 @@ class GraphsTest {
         var value by mutableStateOf(10)
 
         @Composable
-        fun Chart() = NockerlPeakChart(listOf(NockerlPeak("a", "A", value, NockerlPeakTone.RUNS)), max = 100)
+        fun Chart() = NockerlPeakChart(listOf(NockerlPeak("a", "A", value, tone = NockerlPeakTone.RUNS)), max = 100)
         shown(content = { Chart() }) { colors ->
             val before = highest(colors.accentPrimary)
             mainClock.autoAdvance = false

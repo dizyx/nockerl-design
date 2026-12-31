@@ -21,6 +21,7 @@ enum class NockerlPeakTone {
  * @property id what it is, different from all others.
  * @property label its name.
  * @property value how high it is.
+ * @property said what stands there in place of the number, such as "8 GB".
  * @property tone its color. With more than ten of them, all are gray.
  */
 @Immutable
@@ -28,6 +29,7 @@ data class NockerlPeak(
     val id: String,
     val label: String,
     val value: Number,
+    val said: String? = null,
     val tone: NockerlPeakTone? = null,
 )
 
@@ -71,7 +73,7 @@ fun NockerlPeakChart(
     contentDescription: String? = null,
 ) {
     val chart =
-        ChartValues(peaks, peaks.map { valueFormat(it.value) }, topOf(peaks.map { it.value }, max), height.value)
+        ChartValues(peaks, peaks.map { it.said ?: valueFormat(it.value) }, topOf(peaks.map { it.value }, max), height.value)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         if (peaks.size > PeakLine.FEW) {
             Mountains(chart, contentDescription, onOpen, modifier)
