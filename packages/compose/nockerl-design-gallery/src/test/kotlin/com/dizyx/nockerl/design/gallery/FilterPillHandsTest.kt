@@ -151,6 +151,28 @@ class FilterPillHandsTest {
         }
 
     @Test
+    fun `when the phone takes the finger away, nobody has done anything`() =
+        pages.show {
+            fun isLost(
+                name: String,
+                at: Offset,
+                by: Float = 0f,
+            ) {
+                val before = isOpen()
+                finger { drags(at, by, rests = false, letsGo = false) }
+                finger { cancel() }
+                waitForIdle()
+                assertEquals(name, before to emptyList<String>(), isOpen() to pages.heard())
+            }
+            isLost("the pill", pillPlace().center)
+            tapPill()
+            pages.heard()
+            for (name in listOf("Code", "Kitchen", "Boat")) isLost(name, place(name).center)
+            isLost("beside it", Offset(60f, 24f))
+            isLost("pulled down", pillPlace().center, 100f)
+        }
+
+    @Test
     fun `scrolling the page while it is open moves the page, and nothing else`() =
         pages.show {
             tapPill()

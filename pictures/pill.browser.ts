@@ -145,15 +145,17 @@ test('on a phone the pill is as wide as it can be and tools are signs, and with 
   expect((await sizes())[0]).toBe(680);
 });
 
-test('what the open one runs on stands there on a phone only when the budget runs low', async () => {
+test('what the open one runs on stands in the lower edge, and the sessions are in the middle between that and the name', async () => {
   const seen = async (left: number, width: number): Promise<[string, number]> => {
     await show({ left }, width);
     const label = page.locator('.nk-edge--lower');
-    return [(await label.isVisible()) ? await label.innerText() : '', (await page.locator('.nk-scb').boundingBox())!.height];
+    const [pill, chip] = [(await page.locator('.nk-scb').boundingBox())!, (await page.locator('.nk-cchip').first().boundingBox())!];
+    expect(Math.abs(chip.y - pill.y - (pill.y + pill.height - chip.y - chip.height)), `${left}, ${width}`).toBeLessThan(1);
+    return [(await label.isVisible()) ? await label.innerText() : '', pill.height];
   };
   const [bare, named] = [59, 65].map((high) => high - 1); // the edge is 1.5 thick, and here the browser takes 1
   expect([bare, named]).toEqual([58, 64]);
-  expect(await seen(0.8, 443)).toEqual(['', named!]);
+  expect(await seen(0.8, 443)).toEqual(['Large 2.1 · Personal 2', named! + 6]);
   expect(await seen(0.8, 850)).toEqual(['Large 2.1 · Personal 2', named! + 6]);
   expect(await seen(0.12, 443)).toEqual(['Large 2.1 · Personal 2 · 12% left', named! + 6]);
   await show({ bare: true });

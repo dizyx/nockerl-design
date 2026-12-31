@@ -158,6 +158,12 @@ class FileViewerTest {
             }
             assertEquals("it follows the finger", 100f, edges()!!.top, 2f)
             touch { up() }
+            touch {
+                down(Offset(200f, 40f))
+                repeat(5) { moveBy(Offset(0f, 80f), 16) }
+                cancel()
+            }
+            assertEquals("the phone has taken the finger away", 2 to null, windows() to edges())
             touch { swipe(Offset(200f, 40f), Offset(200f, 400f), 600) }
             assertEquals("far enough", 1, windows())
         }

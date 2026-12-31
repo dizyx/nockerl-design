@@ -28,9 +28,9 @@ import { useLineMovement } from './useLineMovement.js';
 
 /** What still runs, also after the reply, and what comes later. */
 export interface NockerlRunning {
-  /** The words of the tag: "2 running". Leave them out when there are only timers, and the tag says just the time. */
+  /** The words of the tag: "2 running". Leave them out when there are only timers, and the tag has just the time, behind an alarm clock. */
   line?: string | undefined;
-  /** When the next one goes on, ready to read: "3:30 PM". */
+  /** When the next one goes on, ready to read: "15:30". */
   time?: string | undefined;
   /** What stands in the list. Without any of them, there is no tag. */
   jobs: NockerlRunningJob[];
@@ -109,8 +109,10 @@ function tagsOf({ running, question, notice, onStop, stopping }: Omit<MessageLin
   if (notice) tags.push({ id: 'notice', tone: notice.isError ? 'error' : undefined, sign: notice.icon ?? (notice.isError ? FAILED : undefined), words: notice.line, said: notice.line, isNotice: true, onDismiss: notice.onDismiss, ...(saysMore(notice) && { opens: 'notice', onClick: () => toggle('notice') }) });
   else if (running && running.jobs.length > 0) {
     const { line, time, jobs } = running;
-    const said = [line, time && `${line ? 'next' : 'Next'} at ${spokenTime(time)}`].filter(Boolean).join(', ') || `${jobs.length} running`;
-    tags.push({ id: 'running', opens: 'running', sign: 'dot', words: line || (time ? undefined : said), time, said, onClick: () => toggle('running') });
+    const said = [line, time && `${line ? 'next' : 'Goes on'} at ${spokenTime(time)}`].filter(Boolean).join(', ') || `${jobs.length} running`;
+    // Nothing runs, and a time alone would say nothing. An alarm clock says what it is.
+    const isLater = !line && !!time;
+    tags.push({ id: 'running', opens: 'running', ...(isLater ? { tone: 'later', sign: SIGNS.alarm, words: time } : { sign: 'dot', words: line || said, time }), said, onClick: () => toggle('running') });
   }
   if (onStop) tags.push({ id: 'stop', onRight: true, sign: SIGNS.stop, words: stopping ? 'Stopping' : 'Stop', said: stopping ? 'Stopping the reply' : 'Stop the reply', off: stopping, onClick: onStop });
   return tags;

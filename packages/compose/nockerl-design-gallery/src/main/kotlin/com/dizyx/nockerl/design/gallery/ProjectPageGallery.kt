@@ -96,7 +96,7 @@ internal fun GreenhouseInApp(
 ) {
     NockerlProjectPage(
         name = "Greenhouse",
-        sessions = GreenhouseSessions,
+        sessions = withLeft(0.8f),
         open = "main",
         onOpen = {},
         onAdd = {},

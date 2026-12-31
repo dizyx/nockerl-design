@@ -131,7 +131,8 @@ internal class FileMotion(
 
 /**
  * Pulling a window at its head closes it, as long as it takes all of the room. It follows the finger, and goes back into
- * the name when that was far enough, or quick. Otherwise it comes back. This belongs on something that stands still.
+ * the name when that was far enough, or quick. Otherwise it comes back, also when the phone takes the finger away. This
+ * belongs on something that stands still.
  *
  * @param onFar called when it is far enough, so that one can feel it.
  */
@@ -148,9 +149,11 @@ internal suspend fun PointerInputScope.pullsDown(
     var from: Float? = null
     var way = 0f
     var last = first.uptimeMillis
+    var isLost = false
     while (true) {
         val finger = awaitPointerEvent().changes.firstOrNull { it.id == first.id } ?: break
         if (!finger.pressed) {
+            isLost = finger.isConsumed
             // A finger that has not moved for a moment is not quick any more.
             if (finger.uptimeMillis - last > RESTS) speed.resetTracking()
             break
@@ -167,6 +170,7 @@ internal suspend fun PointerInputScope.pullsDown(
         finger.consume()
     }
     if (from == null) return@awaitEachGesture
+    if (isLost) return@awaitEachGesture motion.letGo(0.0)
     val most = QUICKEST.toPx()
     val quick = speed.calculateVelocity(Velocity(most, most)).y
     motion.letGo(quick.toDouble())

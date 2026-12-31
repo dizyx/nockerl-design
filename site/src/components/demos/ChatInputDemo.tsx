@@ -65,7 +65,7 @@ const clock = (
 const JOBS: NockerlRunningJob[] = [
   { id: 'tests', line: 'Run all tests of the app', icon: terminal, time: '4m 12s' },
   { id: 'storage', line: 'Find all uses of the storage', icon: bot, time: '1m 5s' },
-  { id: 'timer', line: 'Goes on at 3:30 PM', icon: clock, time: 'in 10 min' },
+  { id: 'timer', line: 'Goes on at 15:30', icon: clock, time: 'in 10 min' },
 ];
 const isTimer = (job: NockerlRunningJob): boolean => job.id === 'timer';
 
@@ -294,7 +294,7 @@ export default function ChatInputDemo() {
             stopping={sent.some(({ reply }) => reply === 'stopping')}
             running={{
               line: running > 0 ? `${running} running` : undefined,
-              time: jobs.some(isTimer) ? '3:30 PM' : undefined,
+              time: jobs.some(isTimer) ? '15:30' : undefined,
               jobs: jobs.map((job) => (isTimer(job) ? job : { ...job, onStop: () => stop(job.id) })),
             }}
           />

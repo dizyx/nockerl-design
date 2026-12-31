@@ -281,17 +281,17 @@ test('with the keyboard: Enter makes it larger, Escape small again, and the focu
   expect(await leftOver()).toEqual([]);
 });
 
-/** How much of the lower edge of the list in a card fades, and how far that is scrolled. */
-const edge = (id: string): Promise<[fades: number, scrolled: number]> =>
+/** How much of the upper and of the lower edge of the list in a card fades, and how far that is scrolled. */
+const edge = (id: string): Promise<[above: number, below: number, scrolled: number]> =>
   page.evaluate((one) => {
     const list = document.querySelector<HTMLElement>(`${one} .nk-ws`)!;
-    return [Number(list.style.getPropertyValue('--nk-ws-more')), list.scrollTop];
+    return [Number(list.style.getPropertyValue('--nk-ws-gone')), Number(list.style.getPropertyValue('--nk-ws-more')), list.scrollTop];
   }, card(id));
-test('a list that is longer than its card can be reached with Tab, the arrows scroll it, and its lower edge fades as long as there is more', async () => {
+test('a list that is longer than its card can be reached with Tab, the arrows scroll it, and an edge fades as long as there is more behind it', async () => {
   await show({ wide: 404, high: 900, ids: ['log', 'keys', 'errors'] });
   await tap('log');
   await rests();
-  expect(await edge('log')).toEqual([1, 0]);
+  expect(await edge('log')).toEqual([0, 1, 0]);
   await page.locator(title('log')).focus();
   await page.keyboard.press('Tab');
   // A browser that finds it by itself says so in the same way.
@@ -300,10 +300,11 @@ test('a list that is longer than its card can be reached with Tab, the arrows sc
   await page.waitForFunction((one) => document.querySelector(`${one} .nk-ws`)!.scrollTop > 0, card('log'));
   await page.keyboard.press('End');
   await page.waitForFunction((one) => Number(document.querySelector<HTMLElement>(`${one} .nk-ws`)!.style.getPropertyValue('--nk-ws-more')) === 0, card('log'));
+  expect((await edge('log')).slice(0, 2)).toEqual([1, 0]);
   // One that has room for all of its rows is no stop for Tab, and nothing in it fades.
   await tap('errors');
   await rests();
-  expect([await edge('errors'), await page.locator(`${card('errors')} .nk-ws[tabindex]`).count()]).toEqual([[0, 0], 0]);
+  expect([await edge('errors'), await page.locator(`${card('errors')} .nk-ws[tabindex]`).count()]).toEqual([[0, 0, 0], 0]);
 });
 test('how far somebody has scrolled in one stays, also when another one gets larger and the page puts all of them somewhere else', async () => {
   await show({ wide: 852, high: 900, ids: ['news', 'errors', 'keys', 'log', 'messages'] });
@@ -315,13 +316,13 @@ test('how far somebody has scrolled in one stays, also when another one gets lar
   const before = await order();
   for (const id of ['errors', 'keys', 'errors']) await tap(id);
   await rests();
-  expect([(await edge('log'))[1], (await order()).join() === before.join()]).toEqual([90, false]);
+  expect([(await edge('log'))[2], (await order()).join() === before.join()]).toEqual([90, false]);
   // Small and large again, it begins at its beginning.
   await tap('log');
   await rests();
   await tap('log');
   await rests();
-  expect((await edge('log'))[1]).toBe(0);
+  expect((await edge('log'))[2]).toBe(0);
 });
 test('the focus on a row stays there while the app makes its card larger, and small again', async () => {
   await show({ wide: 404, high: 900, ids: ['news', 'working'], large: [], isLinked: true });
@@ -351,6 +352,15 @@ test('what is free in a large one is below all of its lists, and not between the
     found.push([18 > gap, free > (wide === 404 ? 4 : 40)]);
   }
   expect(found).toEqual([[true, true], [true, true], [true, true]]);
+});
+
+test('the first row of a large one keeps away from the number above it', async () => {
+  const ids = Object.keys(GROWING);
+  await show({ wide: 404, high: 900, ids, large: ids });
+  const gaps = await page.evaluate(() =>
+    [...document.querySelectorAll('.nk-wdg__all--large > :is(.nk-wdg__number, .nk-wdg__about) ~ .nk-wdg__in > .nk-ws:first-child')].map((list) => list.getBoundingClientRect().top - list.parentElement!.previousElementSibling!.getBoundingClientRect().bottom),
+  );
+  expect([gaps.length > 0, new Set(gaps.map(Math.round))]).toEqual([true, new Set([8])]);
 });
 
 test('a long name in a large one has room for all of its lines', async () => {
@@ -383,6 +393,16 @@ test('the page goes along until all of it is in view, also above what the app ha
   await rests();
   const its = await inWindow('errors');
   expect([its.bottom <= 640 - 84, its.bottom > 640 - 84 - 24, its.top > 0]).toEqual([true, true, true]);
+});
+test('the page goes along with the last one of all, too, although it ends right below it', async () => {
+  for (const wide of [404, 852]) {
+    await show({ wide, high: 640, ids: [...LOW.filter((id) => id !== 'errors'), 'errors'] });
+    await page.evaluate(() => (document.getElementById('page')!.scrollTop = 99_999));
+    await tap('errors');
+    await rests();
+    const { top, bottom, high } = await inWindow('errors');
+    expect([wide, top > 0, bottom <= high + 1]).toEqual([wide, true, true]);
+  }
 });
 test('of one that is higher than the window, the head is in view', async () => {
   await show({ wide: 404, high: 300, ids: LOW });
@@ -470,7 +490,7 @@ test('with a finger: the list in a large one scrolls, and nothing lifts there. A
   for (let i = 1; i <= 10; i++) await touch('touchMove', [x, y - 12 * i]);
   await touch('touchEnd');
   let before = -1;
-  for (let [, now] = await edge('log'); now !== before; [, now] = await edge('log')) {
+  for (let [, , now] = await edge('log'); now !== before; [, , now] = await edge('log')) {
     before = now;
     await page.waitForTimeout(250);
   }

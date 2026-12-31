@@ -168,6 +168,20 @@ class PhotoViewerTest {
         }
 
     @Test
+    fun `when the phone takes the finger away, the photo goes back to its place`() =
+        showLarge(1) {
+            for (way in listOf(Offset(-60f, 0f), Offset(0f, 60f))) {
+                touch {
+                    down(Offset(300f, 300f))
+                    repeat(4) { moveBy(way, 16) }
+                    cancel()
+                }
+                assertEquals("$way", 2 to setOf(1), windows() to screen().photosAt(445f).keys)
+                assertNear("$way", 0f..411f, large(1)!!, 1f)
+            }
+        }
+
+    @Test
     fun `pulled down it closes, and pulled up it does not`() =
         showLarge(2) {
             touch { swipe(Offset(200f, 500f), Offset(200f, 300f), 300) }

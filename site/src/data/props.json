@@ -9096,14 +9096,14 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "The words of the tag: \"2 running\". Leave them out when there are only timers, and the tag says just the time."
+          "description": "The words of the tag: \"2 running\". Leave them out when there are only timers, and the tag has just the time, behind an alarm clock."
         },
         {
           "name": "time",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "When the next one goes on, ready to read: \"3:30 PM\"."
+          "description": "When the next one goes on, ready to read: \"15:30\"."
         },
         {
           "name": "jobs",
@@ -9349,7 +9349,7 @@
           "type": "NockerlRunsOn",
           "optional": true,
           "default": null,
-          "description": "Which model answers there, and whose budget that uses. For the open session it stands in the lower edge of the pill, in a window below 600 only when the budget runs low."
+          "description": "Which model answers there, and whose budget that uses. For the open session it stands in the lower edge of the pill."
         },
         {
           "name": "href",
