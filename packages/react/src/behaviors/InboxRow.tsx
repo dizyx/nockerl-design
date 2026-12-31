@@ -51,7 +51,8 @@ export const INBOX_ROW_STYLES = `
 .nk-ibr__small { display: flex; flex-wrap: wrap; column-gap: var(--space-3); margin-top: var(--space-0-5); }
 .nk-ibr__small > span { min-width: 0; overflow-wrap: anywhere; }
 .nk-ibr__found { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: var(--space-0-5); overflow-wrap: anywhere; }
-.nk-ibr__small .nk-ibr__flag { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-on-card); }
+/* It keeps its color when somebody has read the message. */
+.nk-ibr__small .nk-ibr__flag { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent-primary); }
 .nk-ibr__flag svg { display: block; flex: none; }
 .nk-ibr__small .nk-ibr__flag--urgent { color: var(--color-on-card-error); }
 .nk-ibr__fresh { color: var(--color-accent-primary); }
