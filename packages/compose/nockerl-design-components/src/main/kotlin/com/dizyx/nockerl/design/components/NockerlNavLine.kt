@@ -229,11 +229,7 @@ data class NockerlNavGroup(
 fun nockerlLetters(
     projects: List<NockerlNavStop> = emptyList(),
     groups: List<NockerlNavGroup> = emptyList(),
-): Map<String, String> {
-    // Only a line that takes in more projects knows about the ones that are not on it.
-    val all = NavSigns(projects, groups = groups, canAdd = true)
-    return (all.on.projects + all.groups.flatMap { it.projects }).associate { it.id to it.letters }
-}
+): Map<String, String> = NavSigns(projects, groups = groups).letters
 
 /** Why somebody should go to a [NockerlNavStop]. */
 enum class NockerlNavMark(

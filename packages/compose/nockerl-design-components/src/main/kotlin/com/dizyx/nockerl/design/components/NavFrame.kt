@@ -20,6 +20,9 @@ internal class NavFrame(
     /** All names stand beside the page. So the one of the project does not have to stand above it, too. */
     val hasNames: Boolean by derivedStateOf { model.room?.isBeside == true && model.isOut }
 
+    /** The letters of each project, by its id. So it has the same ones on a page. */
+    val letters: Map<String, String> by derivedStateOf { model.letters }
+
     /** Brings all names, or takes them away. */
     fun toggleNames() = if (model.isAll || model.isOut) model.pushBack() else model.goOut(true)
 }

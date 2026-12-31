@@ -38,13 +38,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -101,13 +99,6 @@ internal fun InboxEach(
         }
     }
 }
-
-private fun Modifier.unfoldsAboveItsButton(unfolding: Unfolding): Modifier =
-    layout { measurable, space ->
-        val all = measurable.measure(space.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-        unfolding.rest = all.height
-        layout(all.width, all.height - unfolding.hidden()) { all.place(0, 0) }
-    }.then(unfolding.clip())
 
 @Composable
 private fun Ones(
