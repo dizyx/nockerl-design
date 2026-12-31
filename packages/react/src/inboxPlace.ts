@@ -2,14 +2,11 @@
  * inboxPlace.ts: where somebody is in an inbox. The row that he has touched stays below his finger, after a search the same rows stand there again, and the
  * focus never gets lost.
  */
-import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useHeld, type Held } from './held.js';
 import { isSearch, type InboxView } from './inboxView.js';
 
-export interface InboxPlace {
-  /** Somebody has pressed this row. */
-  touch: (row: HTMLElement) => void;
-  /** It calls what draws a movement, and holds that row in its place. */
-  around: (draw: () => void) => void;
+export interface InboxPlace extends Held {
   /** Called before a search begins. */
   remember: () => void;
   /** The button with the focus goes away. So its row gets the focus, or the next one when the whole row goes. */
@@ -30,18 +27,7 @@ export function useInboxPlace(scroller: RefObject<HTMLElement | null>, { list, s
     requestAnimationFrame(() => requestAnimationFrame(() => classList.remove('nk-ib__rows--drawn')));
   };
 
-  const touched = useRef<{ row: HTMLElement; off: number }>(undefined);
-  const around = useCallback((draw: () => void): void => {
-    const one = touched.current;
-    if (!one?.row.isConnected) return draw();
-    const place = topOf(one.row) - one.off;
-    draw();
-    const by = topOf(one.row) - place;
-    if (Math.abs(by) > 0.01) scroll(by);
-    // A browser scrolls whole pixels only, and the next picture makes up for the rest.
-    const off = topOf(one.row) - place;
-    one.off = Math.abs(off) < 1 ? off : 0;
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const held = useHeld(scroller);
 
   /** The first row that one saw, and where it was. */
   const before = useRef<{ list: string; id: string; top: number }>(undefined);
@@ -63,8 +49,7 @@ export function useInboxPlace(scroller: RefObject<HTMLElement | null>, { list, s
   }, [first]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
-    touch: (row) => void (touched.current = { row, off: 0 }),
-    around,
+    ...held,
     remember: () => {
       if (isSearch(list)) return;
       const all = rows();

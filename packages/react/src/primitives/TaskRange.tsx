@@ -8,12 +8,11 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { useFollows, type Wish } from '../follows.js';
 import { rises } from '../spring.js';
-import { MOUNTAIN, PEAK, rangeOf, type Running } from '../taskRange.js';
+import { HIGH, MOUNTAIN, PEAK, rangeOf, type Running } from '../taskRange.js';
 import { countOf, countsSaid, isWaiting, riseOf, type NockerlTask, type NockerlTaskCounts, type NockerlTaskState } from '../tasks.js';
 import { useWide } from '../useWide.js';
 import { PEAKS } from './TaskSign.js';
 
-const HIGH = 62;
 const BASE = 58;
 
 export const NOCKERL_TASK_RANGE_STYLES = `
