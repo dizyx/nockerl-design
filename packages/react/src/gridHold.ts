@@ -67,7 +67,7 @@ interface Press {
   y: number;
   timer: ReturnType<typeof setTimeout>;
   /** From the corner of the card to the finger, as soon as it has lifted. */
-  grab?: GridCorner;
+  grab?: GridCorner | undefined;
   /** He has gone somewhere with it. */
   isMoved: boolean;
   /** At which place of the page it is. */
