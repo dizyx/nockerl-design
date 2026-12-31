@@ -44,8 +44,8 @@ data class NockerlMark(
  * What was wrong stands above a mark as soon as somebody points at it: with a finger, with a mouse, or with the arrows of a
  * keyboard. The number of them, and what they are, belong to the card around it.
  *
- * In a place that has a height, such as a card of a grid, the line stands at its lower edge. It goes from left to right in
- * every language, as the time in it.
+ * With a height, such as the one of a card, the line stands at the lower edge of it. It goes from left to right in every
+ * language, as the time in it.
  *
  * ```
  * NockerlMarkLine(
@@ -59,7 +59,7 @@ data class NockerlMark(
  * @param marks what was wrong, in any order.
  * @param from the word below the beginning of the line, such as "12 AM".
  * @param to the word below its end, such as "Now".
- * @param modifier for the line. It is as wide as its place.
+ * @param modifier for the line. It is as wide as its place. In a card, `Modifier.fillMaxHeight()` gives it all of the height.
  * @param onOpen makes every mark a button, and is called with the [id][NockerlMark.id] of the one that somebody has tapped.
  * @param contentDescription what it shows, for a screen reader, such as "Errors of today". Behind it come the marks.
  */
@@ -145,6 +145,7 @@ private class MarksPlan(
     override val lastOne = marks.lastIndex
     override val line = PeakLine.THICK
     override val least = LEAST
+    override val bare = BARE
     override val above = 0f
     override val wanted = WANTED
 
@@ -172,7 +173,7 @@ private class MarksPlan(
         high: Float,
     ): Places {
         val place = placeIn(wide, high)
-        val its = max(0f, min(MarkLine.HIGH, place.height - if (place.hasWords) ABOVE_TIP else PeakLine.THICK))
+        val its = max(0f, min(MarkLine.HIGH, place.height - if (place.hasWords) ABOVE_MARK else PeakLine.THICK))
         val (first, last) = words.bothEnds(from, to, wide)
         return Places(place, its, marks.map { MarkLine.placeOf(it.at, wide, its) }, first, last)
     }
@@ -222,8 +223,12 @@ private class MarksPlan(
         /** Free between a mark and these words. */
         const val ABOVE_TIP = 5f
 
-        /** A card with less room for the drawing than this has no words. */
+        /** In a card with little room, this is still free above a mark. */
+        const val ABOVE_MARK = 6f
+
+        /** A card with less room for the drawing than this has no words, and then the drawing is so high at most. */
         const val LEAST = 18f
+        const val BARE = 11f
 
         /** So wide would the line like to be. */
         const val WANTED = 160f

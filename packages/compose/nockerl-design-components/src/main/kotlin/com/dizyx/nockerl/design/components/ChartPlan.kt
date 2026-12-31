@@ -19,7 +19,7 @@ internal enum class ChartFits {
     /** The app. One that is lower than [PeakLine.WITH_WORDS] has no words. */
     AS_SAID,
 
-    /** Its card. The line stands at the lower edge of what that has left, and everything is a little closer. */
+    /** Its card. The line stands at the lower edge of that, and everything is a little closer. */
     IN_CARD,
 
     /** The row that it is in. That says by itself what it is, so there are never any words. */
@@ -91,6 +91,9 @@ internal abstract class ChartPlan<A : Any>(
     /** A drawing in a card that would be lower than this has no words. */
     protected open val least = PeakLine.WITH_WORDS
 
+    /** So high is it at most in a card where it has none. */
+    protected open val bare = PeakLine.WITH_WORDS - 1
+
     /** Free above the drawing, for the number of the highest one. It grows with the letters. */
     protected open val above: Float get() = (if (fits == ChartFits.AS_SAID) ABOVE else ABOVE_IN_CARD) + words.more
 
@@ -126,7 +129,7 @@ internal abstract class ChartPlan<A : Any>(
             !canHaveWords -> ChartPlace(height, height - line / 2)
             fits == ChartFits.AS_SAID -> ChartPlace(height, above + height, above + height + BELOW_LINE + aboveNames)
             // Whether there is room for words does not depend on how many lines the names have.
-            high < least + besides + words.nameHigh -> ChartPlace(min(least - 1, high), high - line / 2)
+            high < least + besides + words.nameHigh -> ChartPlace(min(bare, high), high - line / 2)
             else -> {
                 val names = high - namesHigh(wide)
                 ChartPlace(min(height, names - besides), names - aboveNames - BELOW_LINE, names)
@@ -154,14 +157,14 @@ internal abstract class ChartPlan<A : Any>(
         last = now
     }
 
-    /** All of it, in pixels. In a card and in a row it is as high as its place, where that has an end. */
+    /** All of it, in pixels. In a card and in a row it takes the height that it gets. */
     fun Density.sizeIn(
         width: Int,
         high: IntRange,
     ): IntSize {
         val wide = if (width == Constraints.Infinity) (wanted * density).roundToInt() else width
-        val fills = fits != ChartFits.AS_SAID && high.last != Constraints.Infinity
-        return IntSize(wide, if (fills) high.last else (highIn(wide / density) * density).roundToInt())
+        val its = (highIn(wide / density) * density).roundToInt()
+        return IntSize(wide, if (fits == ChartFits.AS_SAID) its else its.coerceIn(high))
     }
 }
 

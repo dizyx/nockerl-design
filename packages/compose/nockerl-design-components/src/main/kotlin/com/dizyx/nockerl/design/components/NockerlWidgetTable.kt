@@ -63,8 +63,8 @@ data class NockerlWidgetTableRow(
  * A small table in a card: a name at the left, and a few values at the right. For servers, domains and versions. For a table
  * in a text there is [NockerlProseTable].
  *
- * Its head has only signs, and a screen reader says what they mean. All rows are equally high. In a place that has a height,
- * such as a card of a grid, they share it. Are there more than have room, the last line says how many.
+ * Its head has only signs, and a screen reader says what they mean. All rows are equally high. With a height, such as the one
+ * of a card, they share it. Are there more than have room, the last line says how many.
  *
  * ```
  * NockerlWidgetTable(
@@ -78,7 +78,7 @@ data class NockerlWidgetTableRow(
  * ```
  *
  * @param rows from the top to the bottom.
- * @param modifier for the table. It is as wide as its place.
+ * @param modifier for the table. It is as wide as its place. In a card, `Modifier.fillMaxHeight()` gives it all of the height.
  * @param columns the head: one sign above each column of values. Without it, there is none.
  * @param more how many rows there are besides these. The last line counts them with the ones that have no room.
  * @param onOpen makes every row a button, and is called with the [id][NockerlWidgetTableRow.id] of the one that somebody has
@@ -117,9 +117,7 @@ fun NockerlWidgetTable(
                 { for (row in made) key(row.id) { NameCell(row, words) } },
                 {
                     for (row in made) {
-                        key(
-                            row.id,
-                        ) { for (i in 0 until values) ValueCell(row.values.getOrNull(i), words) }
+                        key(row.id) { for (i in 0 until values) ValueCell(row.values.getOrNull(i), words) }
                     }
                 },
                 { MoreLine(there, rows.size, more, lineAbove) },

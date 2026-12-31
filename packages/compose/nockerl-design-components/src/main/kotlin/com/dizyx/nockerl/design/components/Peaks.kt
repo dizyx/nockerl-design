@@ -82,16 +82,8 @@ private fun Room(
     val touches = remember { MutableInteractionSource() }
     val isFocused by touches.collectIsFocusedAsState()
     val shape = RoundedCornerShape(Radius.small)
-    val ring =
-        if (isFocused) {
-            Modifier.border(
-                Space.space05,
-                LocalNockerlColors.current.accentPrimary,
-                shape,
-            )
-        } else {
-            Modifier
-        }
+    val ink = LocalNockerlColors.current.accentPrimary
+    val ring = if (isFocused) Modifier.border(Space.space05, ink, shape) else Modifier
     Spacer(
         modifier =
             Modifier

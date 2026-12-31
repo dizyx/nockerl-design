@@ -68,6 +68,13 @@ class CardRoomTest {
     }
 
     @Test
+    fun `the rows of a table are equally high, and one that needs more has it`() {
+        assertEquals(listOf(0f, 30f, 60f, 90f), RowPlaces.equal(listOf(24f, 24f, 24f), 90f))
+        assertEquals(listOf(0f, 20f, 70f, 90f), RowPlaces.equal(listOf(16f, 50f, 16f), 90f))
+        assertEquals("nothing is free", listOf(0f, 24f, 74f), RowPlaces.equal(listOf(24f, 50f), 60f))
+    }
+
+    @Test
     fun `mountains grow with their row, and each one only as far as it may`() {
         fun growing(
             room: Float,

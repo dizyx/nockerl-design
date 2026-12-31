@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -76,6 +77,7 @@ fun NockerlPeakChart(
     fillsHeight: Boolean = false,
 ) {
     val isMany = peaks.size > PeakLine.FEW
+    val place = if (fillsHeight) modifier.fillMaxHeight() else modifier
     val most = if (isMany) MountainLine.MOST else PeakLine.MOST
     val chart =
         ChartValues(
@@ -87,9 +89,9 @@ fun NockerlPeakChart(
         )
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         if (isMany) {
-            Mountains(chart, contentDescription, onOpen, modifier)
+            Mountains(chart, contentDescription, onOpen, place)
         } else {
-            Peaks(chart, contentDescription, onOpen, modifier)
+            Peaks(chart, contentDescription, onOpen, place)
         }
     }
 }

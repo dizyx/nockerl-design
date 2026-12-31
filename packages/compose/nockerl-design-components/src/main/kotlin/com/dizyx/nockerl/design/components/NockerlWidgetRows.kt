@@ -40,9 +40,9 @@ data class NockerlWidgetRow(
  * A short list in a card: a sign, a name, and what stands at its end. For who works, for what waits, for services, keys and
  * pull requests.
  *
- * In a place that has a height, such as a card of a grid, the rows share it. Are there more than have room, the last line says
- * how many, so none is ever cut off. In a tall card with fewer than five, they begin at the top. Anywhere else the list is as
- * high as its rows.
+ * With a height, such as the one of a card, the rows share it. Are there more than have room, the last line says how many, so
+ * none is ever cut off. In a tall card with fewer than five, they begin at the top. Without a height, the list is as high as
+ * its rows.
  *
  * ```
  * NockerlWidgetRows(
@@ -55,7 +55,7 @@ data class NockerlWidgetRow(
  * ```
  *
  * @param rows from the top to the bottom.
- * @param modifier for the list. It is as wide as its place.
+ * @param modifier for the list. It is as wide as its place. In a card, `Modifier.fillMaxHeight()` gives it all of the height.
  * @param lines with 2, a name may take two lines.
  * @param more how many there are besides these. The last line counts them with the ones that have no room.
  * @param onOpen makes every row a button, and is called with the [id][NockerlWidgetRow.id] of the one that somebody has tapped.

@@ -63,12 +63,9 @@ internal class WidgetTableLayout(
         val shown = head + rows.take(now.shown)
         val hasLine = more > 0 || now.shown < rows.size
         val highs = head.map { least } + each.take(now.shown) + if (hasLine) listOf(least) else emptyList()
-        val places =
-            if (now.isFew) {
-                RowPlaces.fromTheTop(highs.map { maxOf(it, apart).toFloat() }, above = 0f, between = 0f)
-            } else {
-                RowPlaces.equal(highs.map(Int::toFloat), room)
-            }.map { top + it.roundToInt() }
+        // Only a few begin at the top. They are as high there as they would like to be.
+        val its = if (now.isFew) minOf(room, highs.sumOf { maxOf(it, apart) }.toFloat()) else room
+        val places = RowPlaces.equal(highs.map(Int::toFloat), its).map { top + it.roundToInt() }
 
         val gap = gapIn(wide)
         val columns = columnsOf(shown, wide, gap)

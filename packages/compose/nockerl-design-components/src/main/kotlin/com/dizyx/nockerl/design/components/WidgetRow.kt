@@ -58,20 +58,13 @@ internal fun WidgetRow(
         contents =
             listOf(
                 {
-                    row.sign?.let {
-                        WidgetSign(
-                            it,
-                            row.state?.takeIf { isTinted }?.signInk(colors) ?: colors.onCardMuted,
-                        )
-                    }
+                    val ink = row.state?.takeIf { isTinted }?.signInk(colors) ?: colors.onCardMuted
+                    row.sign?.let { WidgetSign(it, ink) }
                     stateBefore?.let { StateSign(it, STATE.grownWith(LETTERS)) }
                 },
                 {
-                    if (row.values == null ||
-                        isBelow
-                    ) {
-                        RowWords(row, lines, isRed = !isSigned && row.state == NockerlWidgetState.FAILED)
-                    }
+                    val isRed = !isSigned && row.state == NockerlWidgetState.FAILED
+                    if (row.values == null || isBelow) RowWords(row, lines, isRed)
                 },
                 {
                     if (stateAtEnd != null || row.end != null) {
