@@ -1,0 +1,129 @@
+---
+title: Widgets
+description: "What stands in the small cards of an overview: a short list, a small table, a line with marks, and graphs, each as high as its card has room. Only on the web."
+---
+
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import WidgetsDemo from '../../../components/demos/WidgetsDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+For a page with many small cards that somebody only looks at in passing: how the servers are doing, what waits, what is new. The card and its
+title belong to the app. For one list that fills a page take [rows](/components/list-item/), and for one table a [table](/components/table/).
+
+<Example caption="Live · web">
+  <WidgetsDemo client:visible />
+</Example>
+
+## Which one is for what
+
+| What a card shows | The part |
+| --- | --- |
+| Who works, what waits, services, keys, changes | `NockerlWidgetRows`. A sign, a name, and what stands at its end |
+| Several projects or sites, and how each one was doing | `NockerlWidgetRows`, too. With `values`, a row has small mountains |
+| Servers, domains, versions: a name and a few values | `NockerlWidgetTable`. Its head has only signs |
+| A day or a month in which something went wrong a few times | `NockerlMarkLine`. A red peak at each time, and without one only a line: the good news |
+| Numbers that somebody compares | A [small graph](/components/small-graphs/) with `height="fill"` |
+
+## The room in a card
+
+- **Every part is as high as its card has room.** Rows share the height evenly, and a graph stands at the lower edge. For that, the card has a height
+  and is a column (`display: flex`). Without a height, a part is as high as what is in it.
+- **Nothing is ever cut off.** When a list has more rows than have room, the last line says how many more there are. `more` counts the ones that are not
+  even in the list, because a server has sent only the first few.
+- **Fewer than five rows in a high card begin at its top.** Three rows with a hand's width between them would look like three lists.
+- **A long name ends with three dots,** and never lies on what stands beside it. With `lines={2}` it may take a second line.
+
+## How something is doing
+
+Four words say it everywhere, and each has one sign and one color: `done` is a gray check, `runs` a cyan ring, `waits` a yellow hand, and `failed` a red x.
+Nothing else in a row or in a table has a color. Where it stands depends on what else the row has:
+
+| The row has | What stands there |
+| --- | --- |
+| No sign of its own | It begins with the one of its state. When it has failed, its name is red, too |
+| A sign, and nothing at its end | The sign of the state is at its end |
+| A sign, and something at its end | Both take the color of the state |
+| Small mountains below its name | The sign of the state stands in front of what is at its end |
+
+In a table it stands in front of its value, or alone.
+
+<DocCallout tone="tip" title="What a screen reader hears">
+Rows are a list, and each one is a sentence: "Mail, waits, 4 min". Of small mountains it hears the smallest number, the largest and the last one. A table is a
+table: the signs of its head have words, and each name is the head of its row. The line says all of its marks, or that there are none.
+
+With `onOpen` or an `href`, a whole row is a button or a link. The marks are one stop for the keyboard. It begins at the last one, and the arrow keys, Home and
+End go to the others.
+</DocCallout>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlMarkLine, NockerlWidgetRows, NockerlWidgetTable } from '@dizyx/nockerl-react';
+
+export function Overview() {
+  return (
+    <>
+      <NockerlWidgetRows
+        ariaLabel="Services"
+        rows={[
+          { id: 'shop', name: 'Bookshop', state: 'done', end: '5 hours' },
+          { id: 'mail', name: 'Mail', state: 'failed', end: '4 min', href: '/services/mail' },
+        ]}
+        onOpen={(id) => navigate(`/services/${id}`)}
+      />
+
+      {/* The server knows 200 of them, and has sent the first six. */}
+      <NockerlWidgetRows ariaLabel="Newest changes" lines={2} rows={changes} more={194} />
+
+      <NockerlWidgetTable
+        ariaLabel="Servers"
+        columns={[
+          { sign: <CpuIcon />, label: 'Load' },
+          { sign: <TrafficIcon />, label: 'Traffic' },
+        ]}
+        rows={[
+          { id: 'shop', name: 'shop', values: ['41 %', '18 GB'] },
+          { id: 'mail', name: 'mail', values: [{ text: '97 %', state: 'waits' }, '7 GB'] },
+        ]}
+      />
+
+      <NockerlMarkLine
+        ariaLabel="Errors of today"
+        marks={[{ id: 'mail', at: 0.79, label: '7:02 PM, mail' }]}
+        from="12 AM"
+        to="Now"
+      />
+    </>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlWidgetRows" of="NockerlWidgetRows" />
+
+<PropsTable nameLabel="Field" component="NockerlWidgetRow" of="NockerlWidgetRow" />
+
+<PropsTable nameLabel="Prop" component="NockerlWidgetTable" of="NockerlWidgetTable" />
+
+<PropsTable nameLabel="Field" component="NockerlWidgetTableRow" of="NockerlWidgetTableRow" />
+
+<PropsTable nameLabel="Field" component="NockerlWidgetColumn" of="NockerlWidgetColumn" />
+
+<PropsTable nameLabel="Prop" component="NockerlMarkLine" of="NockerlMarkLine" />
+
+<PropsTable nameLabel="Field" component="NockerlMark" of="NockerlMark" />
+
+</Fragment>
+</DocTabs>

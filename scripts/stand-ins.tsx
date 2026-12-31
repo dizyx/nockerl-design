@@ -311,3 +311,9 @@ declare function GlobeIcon(): ReactNode;
 // == tooltip
 declare function copyLink(): void;
 declare function favorite(): void;
+
+// == widgets
+declare const changes: { id: string; name: string }[];
+declare function navigate(to: string): void;
+declare function CpuIcon(): ReactNode;
+declare function TrafficIcon(): ReactNode;

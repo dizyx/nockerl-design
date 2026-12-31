@@ -1,0 +1,184 @@
+/**
+ * NockerlWidgetTable is a small table in a card: a name at the left, and a few values at the right. For servers, domains and versions. For many rows, for a head with
+ * words and for sorting there is NockerlTable.
+ *
+ * Its head has only signs, and a screen reader hears what they mean. The rows share the height of the card. Are there more than have room, the last line says how many.
+ * No value has a color, unless something waits or has failed.
+ */
+import { forwardRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { isPlainClick } from '../asLink.js';
+import { ComponentStyles } from '../ComponentStyles.js';
+import type { ComposeContract } from '../compose-contract.js';
+import { moreWords } from '../moreRows.js';
+import { ONLY_SAID } from '../onlySaid.js';
+import { StateSign, stateWords } from '../primitives/StateSign.js';
+import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
+import { useCardRoom } from '../useCardRoom.js';
+import type { NockerlWidgetState } from '../widget.js';
+
+/** One column of a `NockerlWidgetTable`, behind the one with the names. */
+export interface NockerlWidgetColumn {
+  /** An icon, 16 large. */
+  sign: ReactNode;
+  /** What it means. A screen reader hears it. */
+  label: string;
+}
+
+/** What stands in a cell: a text, or a state with or without one. */
+export type NockerlWidgetValue = string | { text?: string | undefined; state: NockerlWidgetState };
+
+/** One row of a `NockerlWidgetTable`. */
+export interface NockerlWidgetTableRow {
+  /** What it is, different from all others. */
+  id: string;
+  /** What it is called. A long name ends with three dots. */
+  name: string;
+  /** What stands behind the name, from left to right: `'41 %'`, or `{ text: '9 days', state: 'waits' }` with the sign of its state. */
+  values: readonly NockerlWidgetValue[];
+  /** Makes the row a link. With `onOpen`, a plain click calls that, and any other one is for the browser. */
+  href?: string | undefined;
+}
+
+export interface NockerlWidgetTableProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** The head: one sign above each column of values. Without it, there is none. */
+  columns?: readonly NockerlWidgetColumn[] | undefined;
+  /** The rows, from the top to the bottom: `{ id, name, values, href }`. */
+  rows: readonly NockerlWidgetTableRow[];
+  /** How many there are besides these. The last line counts them with the ones that have no room. */
+  more?: number | undefined;
+  /** Makes every row a button, and is called with the `id` of the one that somebody has clicked on. */
+  onOpen?: ((id: string) => void) | undefined;
+  /** What a screen reader calls the table, such as "Servers". */
+  ariaLabel?: string | undefined;
+}
+
+export const NOCKERL_WIDGET_TABLE_STYLES = `
+.nk-wt { box-sizing: border-box; display: flex; flex-direction: column; flex: 1 1 0%; height: 100%; min-width: 0; min-height: 0; padding-top: var(--space-0-5); color: var(--color-on-card);
+  font: var(--type-body-medium-font-weight) var(--nk-widget-words, var(--type-body-medium-font-size))/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
+/* All rows are equally high, the head and the last line, too. Every column is as wide as its widest value. */
+.nk-wt__table { box-sizing: border-box; display: grid; flex: 1 1 0%; min-width: 0; min-height: 0; grid-template-columns: minmax(var(--space-12), 1fr) repeat(var(--nk-wt-values), minmax(0, auto)); grid-auto-rows: minmax(var(--space-6), 1fr); column-gap: calc(var(--space-3) + var(--space-0-5));
+  margin: 0; border-collapse: separate; border-spacing: 0; color: inherit; font: inherit; }
+.nk-wt__table > :is(thead, tbody) { display: contents; }
+.nk-wt__row { box-sizing: border-box; position: relative; isolation: isolate; display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.nk-wt__row:not([data-first]) { border-top: var(--space-px) solid var(--color-card-hairline); }
+.nk-wt__row > * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; border: 0; font: inherit; text-align: start; }
+.nk-wt__table:not([data-measured]) .nk-wt__row[data-away] { display: none; }
+.nk-wt__table[data-measured] { grid-auto-rows: auto; align-content: start; }
+.nk-wt__table[data-measured] .nk-wt__row { min-height: var(--space-6); }
+.nk-wt__table[data-few]:not([data-measured]) { grid-auto-rows: var(--space-12); align-content: start; }
+.nk-wt__name { all: unset; box-sizing: border-box; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nk-wt__row > .nk-wt__column, .nk-wt__row > .nk-wt__value { display: flex; align-items: center; justify-self: end; max-width: 100%; gap: calc(var(--space-1) + var(--space-0-5)); color: var(--color-on-card-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nk-wt__column svg { display: block; width: var(--icon-md); height: var(--icon-md); stroke-width: 1.5; }
+.nk-wt__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nk-wt__value .nk-state { --nk-state: var(--icon-md); }
+.nk-wt__value .nk-state:has(~ .nk-wt__text) { --nk-state: var(--icon-sm); }
+.nk-wt__value .nk-state svg { stroke-width: 1.75; }
+${stateWords('.nk-wt__row > .nk-wt__value')}
+.nk-wt__said { ${ONLY_SAID} }
+.nk-wt__row > .nk-wt__more { grid-column: 1 / -1; color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); font-weight: var(--font-weight-label); }
+/* The name is the button, and it has all of its row: above the values for a click, and below them for the ground. */
+:is(a, button).nk-wt__name { cursor: pointer; }
+:is(a, button).nk-wt__name::before, :is(a, button).nk-wt__name::after { content: ""; position: absolute; inset: 0 calc(-1 * var(--space-2)); border-radius: var(--radius-small); }
+:is(a, button).nk-wt__name::before { z-index: -1; transition: background-color var(--motion-duration-fast); }
+@media (hover: hover) { :is(a, button).nk-wt__name:hover::before { background: ${UNDER_THE_MOUSE}; } }
+:is(a, button).nk-wt__name:active::before { background: ${PRESSED}; }
+:is(a, button).nk-wt__name:focus-visible::before { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
+@media (prefers-reduced-motion: reduce) { :is(a, button).nk-wt__name::before { transition: none; } }
+`;
+
+const Said = ({ children }: { children: ReactNode }) => <span className="nk-wt__said">{children}</span>;
+
+function Name({ row: { id, name, href }, onOpen }: { row: NockerlWidgetTableRow } & Pick<NockerlWidgetTableProps, 'onOpen'>) {
+  if (href !== undefined)
+    return (
+      <a
+        className="nk-wt__name"
+        href={href}
+        onClick={(event) => {
+          if (!onOpen || !isPlainClick(event)) return;
+          event.preventDefault();
+          onOpen(id);
+        }}
+      >
+        {name}
+      </a>
+    );
+  if (onOpen)
+    return (
+      <button type="button" className="nk-wt__name" onClick={() => onOpen(id)}>
+        {name}
+      </button>
+    );
+  return <span className="nk-wt__name">{name}</span>;
+}
+
+function Value({ value }: { value: NockerlWidgetValue | undefined }) {
+  const { text = '', state } = typeof value === 'string' ? { text: value } : (value ?? {});
+  return (
+    <td role="cell" className={`nk-wt__value${state ? ` nk-wt__value--${state}` : ''}`}>
+      {state && <StateSign state={state} />}
+      {text && <span className="nk-wt__text">{text}</span>}
+      {state && <Said>{text ? `, ${state}` : state}</Said>}
+    </td>
+  );
+}
+
+/**
+ * A small table in a card.
+ *
+ * @example
+ * <NockerlWidgetTable ariaLabel="Servers" columns={[{ sign: cpu, label: 'Load' }]} rows={[{ id: 'web', name: 'Website', values: ['41 %'] }]} />
+ * <NockerlWidgetTable ariaLabel="Domains" rows={[{ id: 'hut', name: 'hut.example', values: [{ text: '9 days', state: 'waits' }] }]} />
+ */
+export const NockerlWidgetTable = forwardRef<HTMLDivElement, NockerlWidgetTableProps>(function NockerlWidgetTable({ columns = [], rows, more: besides = 0, onOpen, ariaLabel, className, ...rest }, ref) {
+  const { list, drawn, shown, isFew } = useCardRoom<HTMLTableElement>(rows.length, { hasMore: besides > 0 });
+  const values = Math.max(1, columns.length, ...rows.slice(0, drawn).map((row) => row.values.length));
+  const every = Array.from({ length: values }, (_, i) => i);
+  const more = rows.length - shown + besides;
+  return (
+    <div {...rest} ref={ref} className={['nk-wt', className].filter(Boolean).join(' ')}>
+      {/* The browser forgets what a table is when it is laid out as something else, so every part says it. */}
+      <table ref={list} role="table" className="nk-wt__table" aria-label={ariaLabel} data-few={isFew ? '' : undefined} style={{ '--nk-wt-values': values } as React.CSSProperties}>
+        {columns.length > 0 && (
+          <thead role="rowgroup">
+            <tr role="row" className="nk-wt__row" data-head="" data-first="">
+              <td role="cell" />
+              {every.map((i) => (
+                <th key={i} role="columnheader" scope="col" className="nk-wt__column">
+                  <span aria-hidden="true">{columns[i]?.sign}</span>
+                  <Said>{columns[i]?.label}</Said>
+                </th>
+              ))}
+            </tr>
+          </thead>
+        )}
+        <tbody role="rowgroup">
+          {rows.slice(0, drawn).map((row, i) => (
+            <tr key={row.id} role="row" className="nk-wt__row" data-first={i === 0 && columns.length === 0 ? '' : undefined} data-row="" data-away={i < shown ? undefined : ''}>
+              <th role="rowheader" scope="row">
+                <Name row={row} onOpen={onOpen} />
+              </th>
+              {every.map((at) => (
+                <Value key={at} value={row.values[at]} />
+              ))}
+            </tr>
+          ))}
+          {more > 0 && (
+            <tr role="row" className="nk-wt__row" data-more="">
+              <td role="cell" colSpan={values + 1} className="nk-wt__more">
+                {moreWords(more)}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+      <ComponentStyles name="widget-table" css={NOCKERL_WIDGET_TABLE_STYLES} />
+    </div>
+  );
+});
+
+/** LEAF: a table of words. OWNS button and a: with `onOpen` or an `href`, a name is one, and no NockerlButton. */
+export const compose = { tier: 'leaf', owns: ['button', 'a'] } satisfies ComposeContract;
+
+export default NockerlWidgetTable;

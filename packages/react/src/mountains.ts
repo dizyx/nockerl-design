@@ -17,13 +17,13 @@ const NUMBER = 24;
 const OVER = 4.5;
 
 /** So far a mountain goes to each side for each pixel of its height. Where many of them share little room, all are steeper. */
-export const slopeOf = (height: number, wide: number, many: number): number =>
-  height < WITH_WORDS ? Math.min(0.42, (OVER * wide) / many / height) : Math.min(0.5, (OVER * wide) / many / (height - NUMBER));
+export const slopeOf = (height: number, wide: number, many: number, hasWords = height >= WITH_WORDS): number =>
+  hasWords ? Math.min(0.5, (OVER * wide) / many / (height - NUMBER)) : Math.min(0.42, (OVER * wide) / many / height);
 
 /** How high the mountain of a value is. A zero has none. */
-export function mountainOf(value: number, top: number, height: number): number {
+export function mountainOf(value: number, top: number, height: number, hasWords = height >= WITH_WORDS): number {
   if (!(value > 0 && top > 0)) return 0;
-  const [least, most] = height < WITH_WORDS ? [3, height - SMALL_LINE / 2] : [5, height - NUMBER];
+  const [least, most] = hasWords ? [5, height - NUMBER] : [3, height - SMALL_LINE / 2];
   return least + (most - least) * Math.min(1, value / top);
 }
 

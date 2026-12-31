@@ -442,7 +442,14 @@
           "type": "readonly NockerlBarRow[]",
           "optional": false,
           "default": null,
-          "description": "The rows, from the top to the bottom: <code>{ id, label, value, icon, tone }</code>."
+          "description": "The rows, from the top to the bottom: <code>{ id, label, value, said, icon, tone }</code>."
+        },
+        {
+          "name": "more",
+          "type": "number",
+          "optional": true,
+          "default": "0",
+          "description": "How many there are besides these. The last line says it, and counts the ones that have no room, too."
         },
         {
           "name": "over",
@@ -464,6 +471,13 @@
           "optional": true,
           "default": "written",
           "description": "Makes the words out of a number. Without it, 2967 is \"2,967\"."
+        },
+        {
+          "name": "height",
+          "type": "'fill'",
+          "optional": true,
+          "default": null,
+          "description": "<code>fill</code> takes what its card has left. Without it, the list is as high as its rows."
         },
         {
           "name": "onOpen",
@@ -3082,6 +3096,48 @@
         }
       ]
     },
+    "NockerlMarkLine": {
+      "file": "packages/react/src/primitives/MarkLine.tsx",
+      "propsType": "NockerlMarkLineProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "marks",
+          "type": "readonly NockerlMark[]",
+          "optional": false,
+          "default": null,
+          "description": "What was wrong, in any order: <code>{ id, at, label }</code>."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The word below the beginning of the line, such as \"12 AM\"."
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The word below its end, such as \"Now\"."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Makes every mark a button, and is called with the <code>id</code> of the one that somebody has clicked on."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What it shows, for a screen reader, such as \"Errors of today\". Behind it come the marks."
+        }
+      ]
+    },
     "NockerlMenu": {
       "file": "packages/react/src/behaviors/Menu.tsx",
       "propsType": "NockerlMenuProps",
@@ -3870,14 +3926,14 @@
           "type": "readonly NockerlPeak[]",
           "optional": false,
           "default": null,
-          "description": "The values, from left to right: <code>{ id, label, value, tone }</code>. Up to ten are peaks in one line, and more are mountains in front of each other."
+          "description": "The values, from left to right: <code>{ id, label, value, said, tone }</code>. Up to ten are peaks in one line, and more are mountains in front of each other."
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "optional": true,
-          "default": "132",
-          "description": "How high the drawing is down to its line, in pixels. The names stand below that. With less than 48 there are no names and no numbers, so it fits into a row."
+          "default": "MOST",
+          "description": "How high the drawing is down to its line, in pixels. The names stand below that. With less than 48 there are no names and no numbers, so it fits into a row. <code>fill</code> takes what its card has left, and the line stands at the lower edge."
         },
         {
           "name": "max",
@@ -7073,6 +7129,90 @@
           "description": "An <code>&lt;input&gt;</code> or a <code>&lt;textarea&gt;</code> without an edge of its own, and what stands beside it."
         }
       ]
+    },
+    "NockerlWidgetRows": {
+      "file": "packages/react/src/behaviors/WidgetRows.tsx",
+      "propsType": "NockerlWidgetRowsProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "rows",
+          "type": "readonly NockerlWidgetRow[]",
+          "optional": false,
+          "default": null,
+          "description": "The rows, from the top to the bottom: <code>{ id, sign, name, says, end, state, values, href }</code>."
+        },
+        {
+          "name": "lines",
+          "type": "1 | 2",
+          "optional": true,
+          "default": "1",
+          "description": "With 2, a name may take two lines."
+        },
+        {
+          "name": "more",
+          "type": "number",
+          "optional": true,
+          "default": "0",
+          "description": "How many there are besides these. The last line counts them with the ones that have no room."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Makes every row a button, and is called with the <code>id</code> of the one that somebody has clicked on."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What a screen reader calls the list, such as \"Who works right now\"."
+        }
+      ]
+    },
+    "NockerlWidgetTable": {
+      "file": "packages/react/src/behaviors/WidgetTable.tsx",
+      "propsType": "NockerlWidgetTableProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "columns",
+          "type": "readonly NockerlWidgetColumn[]",
+          "optional": true,
+          "default": "[]",
+          "description": "The head: one sign above each column of values. Without it, there is none."
+        },
+        {
+          "name": "rows",
+          "type": "readonly NockerlWidgetTableRow[]",
+          "optional": false,
+          "default": null,
+          "description": "The rows, from the top to the bottom: <code>{ id, name, values, href }</code>."
+        },
+        {
+          "name": "more",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many there are besides these. The last line counts them with the ones that have no room."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Makes every row a button, and is called with the <code>id</code> of the one that somebody has clicked on."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What a screen reader calls the table, such as \"Servers\"."
+        }
+      ]
     }
   },
   "types": {
@@ -7318,6 +7458,13 @@
           "description": ""
         },
         {
+          "name": "said",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What stands there in place of the number, such as \"€ 41\"."
+        },
+        {
           "name": "icon",
           "type": "ReactNode",
           "optional": true,
@@ -7326,10 +7473,10 @@
         },
         {
           "name": "tone",
-          "type": "'runs' | 'urgent'",
+          "type": "'runs' | 'waits' | 'urgent'",
           "optional": true,
           "default": null,
-          "description": "The color of the bar. <code>runs</code> is cyan, for what runs right now. <code>urgent</code> is red. Every other one is gray."
+          "description": "The color of the bar. <code>runs</code> is cyan, for what runs right now. <code>waits</code> is yellow, for what is nearly full or empty. <code>urgent</code> is red. Every other one is gray."
         }
       ]
     },
@@ -7778,6 +7925,34 @@
         }
       ]
     },
+    "NockerlMark": {
+      "file": "packages/react/src/primitives/MarkLine.tsx",
+      "propsType": "NockerlMark",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is, different from all others."
+        },
+        {
+          "name": "at",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": "Where it stands: 0 is the beginning of the line, and 1 its end."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "When it was, and what: \"7:02 PM, website\"."
+        }
+      ]
+    },
     "NockerlMessageAction": {
       "file": "packages/react/src/composites/Message.tsx",
       "propsType": "NockerlMessageAction",
@@ -8104,6 +8279,13 @@
           "optional": false,
           "default": null,
           "description": ""
+        },
+        {
+          "name": "said",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What stands there in place of the number, such as \"8 GB\"."
         },
         {
           "name": "tone",
@@ -8996,6 +9178,125 @@
           "optional": true,
           "default": null,
           "description": "Dims the row. Nobody can choose it, open it or close it."
+        }
+      ]
+    },
+    "NockerlWidgetColumn": {
+      "file": "packages/react/src/behaviors/WidgetTable.tsx",
+      "propsType": "NockerlWidgetColumn",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "sign",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "An icon, 16 large."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it means. A screen reader hears it."
+        }
+      ]
+    },
+    "NockerlWidgetRow": {
+      "file": "packages/react/src/behaviors/WidgetRows.tsx",
+      "propsType": "NockerlWidgetRow",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is, different from all others."
+        },
+        {
+          "name": "sign",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What stands in front of it: a <code>NockerlProductMark</code> that is 22 large, two or three letters, or an icon. Without it, the row begins with the sign of its <code>state</code>."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called. A long name ends with three dots."
+        },
+        {
+          "name": "says",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A second line below the name, small and gray: where it belongs, or when it was."
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What stands at its end, small and gray, such as \"4 min\"."
+        },
+        {
+          "name": "state",
+          "type": "NockerlWidgetState",
+          "optional": true,
+          "default": null,
+          "description": "How it is doing: <code>done</code> has a gray check, <code>runs</code> a cyan ring, <code>waits</code> a yellow hand, and <code>failed</code> a red x."
+        },
+        {
+          "name": "values",
+          "type": "readonly number[]",
+          "optional": true,
+          "default": null,
+          "description": "Small mountains, one for each number, from left to right. Behind a sign they take the place of the words, and only a screen reader hears the name. Without a sign they stand below the name."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Makes the row a link. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser."
+        }
+      ]
+    },
+    "NockerlWidgetTableRow": {
+      "file": "packages/react/src/behaviors/WidgetTable.tsx",
+      "propsType": "NockerlWidgetTableRow",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is, different from all others."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called. A long name ends with three dots."
+        },
+        {
+          "name": "values",
+          "type": "readonly NockerlWidgetValue[]",
+          "optional": false,
+          "default": null,
+          "description": "What stands behind the name, from left to right: <code>'41 %'</code>, or <code>{ text: '9 days', state: 'waits' }</code> with the sign of its state."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Makes the row a link. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser."
         }
       ]
     },
