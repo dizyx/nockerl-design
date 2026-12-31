@@ -6,6 +6,7 @@ import android.view.MotionEvent
 import android.view.View
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -60,10 +61,13 @@ import com.dizyx.nockerl.design.tokens.nockerlSurfaceGradient
 @Stable
 internal class MenuPlacing(
     private val view: View,
-    density: Density,
+    private val density: Density,
 ) : PopupPositionProvider {
     /** What the menu belongs to: its button, or something large that somebody has pressed. */
     var area: LayoutCoordinates? = null
+
+    /** The keyboard of the phone, as high as it is right now, also while it goes. */
+    var keyboard: WindowInsets? = null
 
     /** Whether it opens at the finger, and where that is, from the first corner of the [area]. */
     var isAtFinger = false
@@ -130,10 +134,17 @@ internal class MenuPlacing(
         return IntOffset(place.left, place.top)
     }
 
-    /** What the bars of the system and the keyboard of the phone leave of the screen. */
+    /**
+     * What the bars of the system and the keyboard of the phone leave of the screen.
+     *
+     * Android leaves the keyboard out when an app makes room for it by itself (`adjustNothing`), and forgets it as soon as
+     * it begins to go. The button still stands above it then, and a menu would open into the place where it is.
+     */
     private fun View.whatOneSees(): IntRect {
         val seen = Rect().also { getWindowVisibleDisplayFrame(it) }
-        return IntRect(seen.left, seen.top, seen.right, seen.bottom)
+        val end = IntArray(2).also { rootView.getLocationOnScreen(it) }[1] + rootView.height
+        val above = end - (keyboard?.getBottom(density) ?: 0)
+        return IntRect(seen.left, seen.top, seen.right, minOf(seen.bottom, above))
     }
 
     private companion object {
