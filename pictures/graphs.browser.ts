@@ -90,7 +90,7 @@ test('with the keyboard, the ring stands around the whole row and around the who
   expect([await page.evaluate(() => document.activeElement!.getAttribute('aria-label')), await ring()]).toEqual(['Urgent: 4', 'solid']);
 });
 
-test('the peaks rise as soon as somebody sees them, and a value that changes moves', async () => {
+test('the peaks rise as soon as somebody sees their line, and a value that changes moves', async () => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const way = (): Promise<number[]> =>
     page.evaluate(async () => {
@@ -106,9 +106,13 @@ test('the peaks rise as soon as somebody sees them, and a value that changes mov
   // Only the bars at first, so the line is a new one.
   await show({ wide: 224, down: 2000, bars: [] });
   await show({ wide: 224, down: 2000, peaks: named([50, 100]) });
-  await page.waitForTimeout(400);
-  expect(await high()).toBe(0);
-  await page.evaluate(() => scrollTo(0, 2000));
+  // Not yet when only their tips would be there.
+  for (const seen of [0, 100]) {
+    await page.evaluate((pixels) => scrollBy(0, document.querySelector('.nk-pkc__line')!.getBoundingClientRect().top + pixels - innerHeight), seen);
+    await page.waitForTimeout(300);
+    expect(await high(), `${seen}`).toBe(0);
+  }
+  await page.evaluate(() => scrollBy(0, 40));
   const rises = await way();
   expect([rises[0]! < 20, rises.filter((one) => one > 10 && one < 100).length > 3, Math.round(rises.at(-1)!)]).toEqual([true, true, 114]);
   await show({ wide: 224, down: 2000, peaks: named([50, 100]).map((one) => ({ ...one, value: one.value * 10 })), height: 80 });

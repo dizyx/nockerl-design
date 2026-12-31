@@ -68,17 +68,19 @@ export const NOCKERL_PEAK_CHART_STYLES = `
 
 const written = (value: number): string => value.toLocaleString('en');
 
-/** Whether a piece of it has been on the screen. Then the peaks rise, so that somebody sees it. */
+/** Whether it has been on the screen, down to its line. Whoever scrolls to it sees the peaks rise then, and not only their tips. */
 function useSeen(box: RefObject<HTMLElement | null>): boolean {
   const [isSeen, setSeen] = useState(false);
   useLayoutEffect(() => {
     if (typeof IntersectionObserver !== 'function' || wantsLessMotion()) return setSeen(true);
-    const looks = new IntersectionObserver((all) => {
+    const one = box.current!;
+    const look = (all: IntersectionObserverEntry[]): void => {
       if (!all.some(({ isIntersecting }) => isIntersecting)) return;
       looks.disconnect();
       setSeen(true);
-    });
-    looks.observe(box.current!);
+    };
+    const looks = new IntersectionObserver(look, { rootMargin: `0px 0px -${one.offsetHeight}px` });
+    looks.observe(one);
     return () => looks.disconnect();
   }, [box]);
   return isSeen;
