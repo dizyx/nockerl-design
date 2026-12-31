@@ -22,7 +22,7 @@ class WidgetGridMotionTest {
         lives {
             goes("abC")
             assertFalse("nobody has to come", motion.isMoving)
-            assertEquals("the guess was four beside each other, and nobody glides from there", Offset(0f, 212f), at("C"))
+            assertEquals("the guess was four beside each other. Nobody glides from it", Offset(0f, 212f), at("C"))
             assertEquals(listOf(1.0, 1.0, 1.0), motion.made().map { it.seen })
             assertEquals("a square and a tall one below each other", 624, motion.highNow())
         }
@@ -73,11 +73,14 @@ class WidgetGridMotionTest {
                 goes("abcd")
                 passes(time / 2)
             }
-            // One that comes back turns around, and does not begin again.
+            passes(400)
+            goes("ad")
+            passes(60)
+            goes("abcd")
             val seen = card("b").seen
-            assertTrue(seen > 0)
+            assertEquals(0.5, seen, 0.05)
             passes(4)
-            assertTrue(card("b").seen > seen)
+            assertTrue("one that comes back turns around, and does not begin again", card("b").seen > seen)
             passes(800)
             assertEquals(listOf("a", "b", "c", "d"), made())
             assertEquals(listOf(1.0, 1.0, 1.0, 1.0), motion.made().map { it.seen })
@@ -146,6 +149,7 @@ class WidgetGridMotionTest {
     private fun goes(page: String) {
         motion.show(page.map { GridCell("$it", GridTakes(if (it.isUpperCase()) TALL else SQUARE)) })
         motion.fit(size, isForPhone = true)
+        motion.made()
     }
 
     private var size = GridSize(wide = 412, least = 140f, density = 1f)

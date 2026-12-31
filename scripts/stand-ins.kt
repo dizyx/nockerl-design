@@ -438,6 +438,10 @@ class Said(val id: String, val sentAt: Long, val from: com.dizyx.nockerl.design.
 val messages = listOf<Said>()
 fun nameOfTheDay(firstMoment: Long) = "Saturday"
 
+// == widget-grid
+class DataOfWidget(val title: String, val value: String?, val body: com.dizyx.nockerl.design.components.NockerlWidgetBody?)
+@Composable fun rememberDataOf(id: String) = DataOfWidget(id, null, null)
+
 // == widgets
 val cpu = Icons.Filled.Menu
 val traffic = Icons.Filled.Menu

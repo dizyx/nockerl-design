@@ -1,6 +1,6 @@
 ---
 title: A page with widgets
-description: "A whole page of small cards, in four shapes, as many beside each other as have room. A tap makes one larger, a finger, the mouse or the keyboard moves it, and a filter shows only a part of them. Only on the web."
+description: "A whole page of small cards, in four shapes, as many beside each other as have room. A tap makes one larger, a finger, the mouse or the keyboard moves it, and a filter shows only a part of them."
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -10,7 +10,7 @@ import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 An overview that somebody arranges for himself: `NockerlWidgetGrid` puts [widgets](/components/widgets/) beside and below each other, makes them larger, and takes them to
-another place. The app says what stands in each one.
+another place. The app says what stands in each one. On Android, the cards do not grow yet, and nobody can move them.
 
 <Example caption="Live · web">
   <WidgetGridDemo client:visible />
@@ -59,6 +59,8 @@ time. Without them, the grid keeps that until the page loads again.
 
 ## What the app does
 
+- **On Android, it puts the page into something that scrolls,** such as a `Column` with `verticalScroll`. The grid is as high as its cards. Only the ones near the window
+  exist, so sixty cost no more than those, and each one asks for its data when somebody comes near. What it has to remember stands in a `rememberSaveable`, or outside of it.
 - **It takes the new order at once,** and saves it afterwards. `onOrder` gets the `id`s of all widgets, also of those that a filter hides. When the list stays as it was, the
   card goes back to where it came from.
 - **It says how to undo "Take away".** The grid asks nothing first. A [toast](/components/toast/) with "Undo" is enough.
@@ -135,6 +137,40 @@ export function Services({ saved }: { saved: string[] }) {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlWidget
+import com.dizyx.nockerl.design.components.NockerlWidgetGrid
+import com.dizyx.nockerl.design.components.NockerlWidgetGridItem
+import com.dizyx.nockerl.design.components.NockerlWidgetShape
+
+@Composable
+fun Overview(onlyErrors: Boolean, onAdd: () -> Unit, onOpen: (place: String) -> Unit) {
+    // The page scrolls, and not the grid.
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+        NockerlWidgetGrid(
+            widgets = listOf(
+                NockerlWidgetGridItem("errors", "Errors"),
+                NockerlWidgetGridItem("log", "Log", NockerlWidgetShape.TALL),
+                NockerlWidgetGridItem("traffic", "Traffic", NockerlWidgetShape.WIDE),
+            ),
+            shown = if (onlyErrors) setOf("errors", "log") else null,
+            onAdd = onAdd,
+        ) { id ->
+            val data = rememberDataOf(id)
+            NockerlWidget(
+                title = data.title,
+                value = data.value,
+                body = data.body,
+                onOpen = { onOpen(id) },
+            )
+        }
+    }
+}
+```
+
+</Fragment>
 </DocTabs>
 
 ## Parameters
@@ -145,6 +181,32 @@ export function Services({ saved }: { saved: string[] }) {
 <PropsTable nameLabel="Prop" component="NockerlWidgetGrid" of="NockerlWidgetGrid" />
 
 <PropsTable nameLabel="Field" component="NockerlWidgetGridItem" of="NockerlWidgetGridItem" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlWidgetGrid"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'widgets', type: 'List<NockerlWidgetGridItem>', required: true, description: 'All of them, in their order, also those that a filter hides.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'For the page with the cards. It is as wide as its place, and as high as its cards.' },
+    { name: 'shown', type: 'Collection<String>?', default: 'null', description: 'The <code>id</code>s that a filter lets through. Without it, all of them are there.' },
+    { name: 'onAdd', type: '(() -> Unit)?', default: 'null', description: 'Shows the last place, with a plus, and is called with a tap on it.' },
+    { name: 'contentDescription', type: 'String', default: '"Widgets"', description: 'What TalkBack calls all of them.' },
+    { name: 'widget', type: '@Composable (id: String) -> Unit', required: true, description: 'Draws one, by its <code>id</code>. Most of them are a <code>NockerlWidget</code>. It gets the size of its card.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlWidgetGridItem"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'What it is, different from all others.' },
+    { name: 'name', type: 'String', required: true, description: 'What it is called, such as "Errors".' },
+    { name: 'shape', type: 'NockerlWidgetShape', default: 'NockerlWidgetShape.SQUARE', description: 'How much of the page it takes: <code>SQUARE</code>, <code>TALL</code>, <code>WIDE</code> or <code>LARGE</code>.' },
+  ]}
+/>
 
 </Fragment>
 </DocTabs>

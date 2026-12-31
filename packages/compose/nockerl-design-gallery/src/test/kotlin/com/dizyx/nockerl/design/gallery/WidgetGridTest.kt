@@ -147,7 +147,7 @@ class WidgetGridTest {
     fun `two of them beside each other on a phone, and each one at the first place that has room`() {
         hasPlus = true
         shows("aTbWc") {
-            val places = listOf("a", "T", "b", "W", "c").map(::placeOf)
+            val places = listOf("a", "T", "b", "W", "c").map { placeOf(it) }
             val expected =
                 listOf(
                     Rect(0f, 80f, 200f, 280f),

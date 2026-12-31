@@ -10,8 +10,15 @@ import com.dizyx.nockerl.design.components.NockerlPeak
 import com.dizyx.nockerl.design.components.NockerlPeakChart
 import com.dizyx.nockerl.design.components.NockerlWidget
 import com.dizyx.nockerl.design.components.NockerlWidgetColumn
+import com.dizyx.nockerl.design.components.NockerlWidgetGrid
+import com.dizyx.nockerl.design.components.NockerlWidgetGridItem
 import com.dizyx.nockerl.design.components.NockerlWidgetRow
 import com.dizyx.nockerl.design.components.NockerlWidgetRows
+import com.dizyx.nockerl.design.components.NockerlWidgetShape
+import com.dizyx.nockerl.design.components.NockerlWidgetShape.LARGE
+import com.dizyx.nockerl.design.components.NockerlWidgetShape.SQUARE
+import com.dizyx.nockerl.design.components.NockerlWidgetShape.TALL
+import com.dizyx.nockerl.design.components.NockerlWidgetShape.WIDE
 import com.dizyx.nockerl.design.components.NockerlWidgetSign.Letters
 import com.dizyx.nockerl.design.components.NockerlWidgetState.DONE
 import com.dizyx.nockerl.design.components.NockerlWidgetState.FAILED
@@ -98,6 +105,22 @@ class WidgetsAskedTest {
                 { NockerlWidget("Errors", value = "3", body = nockerlWidgetBody(json), onOpen = {}) }
             }
 
+    @Composable
+    private fun Page(
+        vararg shapes: NockerlWidgetShape,
+        onAdd: (() -> Unit)? = null,
+    ) = NockerlWidgetGrid(
+        widgets = shapes.mapIndexed { i, shape -> NockerlWidgetGridItem("$i", "Errors", shape) },
+        onAdd = onAdd,
+    ) { NockerlWidget("Errors", value = "3") }
+
+    private val pages =
+        mapOf<String, @Composable () -> Unit>(
+            "nobody on it" to { Page() },
+            "only the plus" to { Page(onAdd = {}) },
+            "each shape" to { Page(TALL, SQUARE, LARGE, WIDE, SQUARE, onAdd = {}) },
+        )
+
     @Test
     fun `every part says beforehand how high it will be`() = asked(parts, 1f, 1.3f, 2f)
 
@@ -109,4 +132,10 @@ class WidgetsAskedTest {
 
     @Test
     fun `also a card that gets all of the room`() = asked(cards, 1f, takesAll = true)
+
+    @Test
+    fun `and a whole page of them`() {
+        asked(pages, 1f, 2f)
+        asked(pages, 1f, takesAll = true)
+    }
 }
