@@ -106,6 +106,9 @@ NockerlBadge.language("Swift")
 </Fragment>
 </DocTabs>
 
+A screen reader reads a word where it stands. A number that changes is only read out loud by itself with `role="status"`, and that is for one
+that somebody waits for, never for each row of a table.
+
 ## Language tag
 
 The language of a piece of code has a badge of its own. It is gray and in small letters for code, and it is the same in a
@@ -197,6 +200,7 @@ A badge with text:
   its own color.
 - **The dot:** `dot` on the web, a [status dot](/components/status-dot/) on Kotlin, `NockerlBadge.dot(…)` on Swift.
 - **The language:** `NockerlLanguageBadge` on the web and on Kotlin, `NockerlBadge.language(…)` on Swift.
+- **A number for a screen reader:** without words for it, Kotlin and Swift say the number, and the web says nothing.
 - **On a corner:** only the web puts it there by itself, with `anchored`.
 - **What not all of them have:** `max` and `size` are only on the web, orange for agents only on Kotlin and Swift, and
   `.outline` only on Swift.

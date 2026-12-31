@@ -120,7 +120,8 @@ export interface NockerlTextAreaProps
 // here because the err icon is a field-owned descendant of the well; the well keeps its
 // .nk-field__well class (passed through NockerlWell) so this selector still matches.
 export const NOCKERL_TEXT_FIELD_STYLES = `
-.nk-field { display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
+/* Without this, a field in a row is never narrower than a browser makes an <input>, about 200. */
+.nk-field { min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
 .nk-field__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-field__req { color: var(--color-on-card-error); margin-left: var(--space-0-5); }
 .nk-field__input {
@@ -154,7 +155,7 @@ export const NOCKERL_TEXT_FIELD_STYLES = `
 // layout, the label, the textarea, and the footer row (help + counter). The area's well
 // keeps its .nk-area__well class (passed through NockerlWell) so the DOM stays byte-identical.
 export const NOCKERL_TEXT_AREA_STYLES = `
-.nk-area { display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
+.nk-area { min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); overflow-wrap: break-word; }
 .nk-area__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-area__req { color: var(--color-on-card-error); margin-left: var(--space-0-5); }
 .nk-area__input {

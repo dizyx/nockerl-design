@@ -179,6 +179,20 @@ test('the focus goes in, and back to where it was, or stays where the app has pu
   expect(await focused()).toBe('page-field');
 });
 
+test('one that is open from its first moment on takes the focus as well, but not when the page has just begun with it', async () => {
+  await show('dialog');
+  expect(await focused()).not.toBe('first');
+  await page.reload();
+  // From here on, the browser itself says whether somebody has clicked.
+  await page.evaluate(() => Reflect.deleteProperty(navigator, 'userActivation'));
+  await page.click('#below');
+  await show('dialog');
+  expect(await focused()).toBe('first');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('[role=dialog]'));
+  expect(await focused()).toBe('below');
+});
+
 test('one with twelve fields stays in the window: its middle scrolls, its head and its buttons stay', async () => {
   await page.evaluate(() => (globalThis as unknown as OnPage).show('high'));
   await arrived('New task');

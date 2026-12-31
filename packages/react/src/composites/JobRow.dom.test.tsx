@@ -40,8 +40,9 @@ test('one that runs has a ring that turns, one that waits a clock or a hand, and
   expect([await signs('running'), await signs('queued'), await signs('needsAnswer'), await signs('success'), await signs('warning'), await signs('error')]).toEqual(['ring', 'clock', 'hand', 'sign', 'sign', 'sign']);
 });
 
-test('the number only stands there until somebody has read it', async () => {
-  expect((await draw(<NockerlJobRow title="Tests" state="error" count={2} unread />)).querySelector('.nk-badge')!.textContent).toBe('2');
+test('the number only stands there until somebody has read it, and a screen reader hears what it counts', async () => {
+  const badge = (await draw(<NockerlJobRow title="Tests" state="error" count={2} unread />)).querySelector('.nk-badge')!;
+  expect([badge.querySelector('[aria-hidden]')!.textContent, badge.querySelector('.nk-badge__said')!.textContent]).toEqual(['2', '2 messages']);
   expect((await draw(<NockerlJobRow title="Tests" state="error" count={2} />)).querySelectorAll('.nk-badge').length).toBe(0);
 });
 

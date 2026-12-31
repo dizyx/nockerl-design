@@ -72,8 +72,10 @@ const HIGH = 248;
 // the option-row recipe lives in NockerlListboxOption. This block keeps ONLY the chrome those
 // primitives do not set.
 export const NOCKERL_SELECT_STYLES = `
-.nk-sel { display: flex; flex-direction: column; gap: var(--space-1); position: relative; overflow-wrap: break-word; }
+/* In a row, it gets as narrow as the row wants it, and its words are cut. */
+.nk-sel { min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); position: relative; overflow-wrap: break-word; }
 .nk-sel__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
+.nk-sel__req { color: var(--color-on-card-error); margin-left: var(--space-0-5); }
 /* The TRIGGER: a recessed WELL (fields sink). It is a BUTTON, not an input (you pick,
    you don't type). The recessed-well recipe (fill / border / radius / inner sink shadow +
    top catch-light / hover / cyan focus OUTLINE ring / error red border + ring / disabled)
@@ -168,7 +170,7 @@ export interface NockerlSelectProps {
   /** What there is to choose. It stands above the field. */
   label: string;
   /** What there is to choose from, in this order. */
-  options: NockerlSelectOption[];
+  options: readonly NockerlSelectOption[];
   /** The `value` of the chosen one, or `null` while nothing is chosen. */
   value: string | null;
   /** Called with the `value` of the one that somebody chooses. */
@@ -179,6 +181,8 @@ export interface NockerlSelectProps {
   helperText?: string | undefined;
   /** What is wrong. The edge of the field turns red, and these words stand below it. */
   errorText?: string | undefined;
+  /** Puts a red star behind the label. This is no field of HTML, so a form can be sent without it: the app looks by itself whether something is chosen. */
+  required?: boolean | undefined;
   /** `md` is 44 high. `sm` is 34, with smaller letters. */
   size?: NockerlSelectSize | undefined;
   /** Shows the `group` of the entries as a heading above them. */
@@ -196,9 +200,10 @@ export interface NockerlSelectProps {
  */
 export function NockerlSelect({
   label, options, value, onChange, placeholder = 'Select…', helperText,
-  errorText, size = 'md', grouped = false, disabled = false,
+  errorText, required = false, size = 'md', grouped = false, disabled = false,
 }: NockerlSelectProps) {
   const id = useId();
+  const fieldId = `${id}-field`;
   const listId = `${id}-list`;
   const errId = `${id}-err`;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -320,11 +325,16 @@ export function NockerlSelect({
 
   return (
     <div ref={rootRef} className="nk-sel">
-      <label className="nk-sel__label" id={`${id}-lbl`}>{label}</label>
+      {/* A browser would make a click on the button out of it, and the list would open. At its own list, a click there only gives the focus. */}
+      <label className="nk-sel__label" id={`${id}-lbl`} htmlFor={fieldId} onClick={(e) => { e.preventDefault(); triggerRef.current?.focus(); }}>
+        {label}
+        {required && <span className="nk-sel__req" aria-hidden="true">*</span>}
+      </label>
       <NockerlWell
         as="button"
         layout="field"
         ref={triggerRef}
+        id={fieldId}
         type="button"
         disabled={disabled}
         // is-open keeps the chevron flip; is-focus (open OR tracked focus) draws NockerlWell's cyan ring.
@@ -335,6 +345,7 @@ export function NockerlSelect({
         aria-controls={open ? listId : undefined}
         aria-activedescendant={activeId}
         aria-labelledby={`${id}-lbl`}
+        aria-required={required || undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errId : undefined}
         onClick={() => (open ? close() : openPop())}

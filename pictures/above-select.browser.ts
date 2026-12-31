@@ -20,6 +20,14 @@ const field = (name: string): ReturnType<typeof page.getByRole> => page.getByRol
 /** The open ones. A list that goes away is still there for a moment, and nobody can reach it any more. */
 const lists = (): Promise<number> => page.evaluate(() => [...document.querySelectorAll('[role=listbox]')].filter((one) => !one.closest('[inert]')).length);
 const focused = (): Promise<string | null> => page.evaluate(() => document.getElementById(document.activeElement!.getAttribute('aria-labelledby') ?? '')?.textContent ?? document.activeElement!.id);
+
+test('a click on its label puts the focus there and opens nothing, and then the keys work', async () => {
+  await page.getByText('Engine', { exact: true }).or(page.getByText('Model', { exact: true })).first().click();
+  expect([await focused(), await lists()]).toEqual(['Model', 0]);
+  await page.keyboard.press('Enter');
+  expect(await lists()).toBe(1);
+});
+
 /** The open list, and its field with the label and the line of help. */
 const where = async (): Promise<Record<'list' | 'field', { left: number; right: number; top: number; bottom: number }>> => {
   const open = await page.waitForSelector('.nk-sel__pop[data-shown=true]');

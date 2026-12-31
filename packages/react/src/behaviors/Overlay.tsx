@@ -31,7 +31,7 @@
  * transform/opacity only (the consumer's panel), the fill never tweens; reduced-motion
  * makes the scrim appear in place. Every value is a token.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -144,10 +144,16 @@ export function NockerlOverlay({
     const wrap = wrapRef.current;
     return !now || now === document.body || !!wrap?.contains(now) || now === wrap?.previousElementSibling; // the scrim
   }, []);
+  // Where it was has to be known at once. A moment later the page behind it is asleep, and the browser has taken the focus away
+  // there. That is so whenever it opens without a click, like after something has loaded.
+  const beforeRef = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    if (open) beforeRef.current = document.activeElement;
+  }, [open]);
   useEffect(() => {
     if (!open) return;
-    const before = document.activeElement;
     return () => {
+      const before = beforeRef.current;
       if (isLost() && before instanceof HTMLElement && before !== document.body) before.focus({ preventScroll: true });
     };
   }, [open, isLost]);
@@ -155,19 +161,16 @@ export function NockerlOverlay({
   // Move focus INTO the panel once shown: the preferred selector (e.g. a field), else the
   // explicit ref (e.g. a confirm button), else the panel itself (role=dialog, tabIndex -1).
   //
-  // NEVER on the INITIAL mount of an already-open overlay. A demo (or a route that is itself
-  // a modal) can mount with open=true; moving focus on first paint throws a :focus-visible
-  // ring onto a control the user never touched (Chromium DOES apply :focus-visible to a
-  // programmatic focus here, even on a tabIndex=-1 container; the page must load calm).
-  // We skip focus for exactly that mount-open case; every genuine user open (a false -> true
-  // transition) still moves focus in normally, preserving the dialog focus contract.
-  const skipMountFocusRef = useRef(open);
+  // One that is open from its first moment on can be two things. A page can begin with it, and nobody has clicked or typed
+  // anything there yet. Then the focus stays where it is, or a ring would come out of nowhere. Or somebody has just opened it,
+  // because most people write `{task && <NockerlDialog open />}`. Then it takes the focus like any other, because the page
+  // behind it is asleep. In a stage the page stays awake, and a live example takes the focus from nobody who reads there.
+  const isNewRef = useRef(open);
   useEffect(() => {
     if (!shown || !panelRef.current) return;
-    if (skipMountFocusRef.current) {
-      skipMountFocusRef.current = false;
-      return;
-    }
+    const beginsOpen = isNewRef.current;
+    isNewRef.current = false;
+    if (beginsOpen && (stage || !navigator.userActivation?.hasBeenActive)) return;
     const panel = panelRef.current;
     const target =
       (initialFocus ? panel.querySelector<HTMLElement>(initialFocus) : null) ??
@@ -179,7 +182,9 @@ export function NockerlOverlay({
     // the "open makes the background shift/shake" defect. The panel is already positioned; the
     // scrim covers the page; nothing needs scrolling. (Tab-trap focus below keeps default scroll.)
     target.focus({ preventScroll: true });
-  }, [shown, initialFocus, initialFocusRef]);
+    // A main button that is off takes no focus.
+    if (!panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
+  }, [shown, stage, initialFocus, initialFocusRef]);
 
   // The panel keydown: let the consumer act first (Enter=confirm etc.); if it did not
   // consume the event, run the built-in Esc-dismiss + Tab focus-trap.
