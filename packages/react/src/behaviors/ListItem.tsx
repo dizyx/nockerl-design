@@ -54,7 +54,7 @@ export interface NockerlListItemProps
   value?: string | undefined;
   /**
    * Something at the end, before the arrow: a `NockerlBadge`, or a button of its own, like a `NockerlIconButton` with an x that takes something
-   * away. A click on that button is none on the row.
+   * away. A click on that button does not press the row.
    */
   trailing?: React.ReactNode | undefined;
   /** An arrow to the right at the end, for a row that leads somewhere. */
@@ -113,7 +113,7 @@ const ARROW = 18;
 // Rows are FLAT; the card carries the depth. Feedback animates a neutral wash +
 // a subtle scale only. The fill never swaps. All values are tokens.
 export const NOCKERL_LIST_ITEM_STYLES = `
-/* The ROW is flat, with no shadow. Its lines are one button or one link, and what stands at its end lies beside that, so a button there is none in a button. */
+/* The ROW is flat, with no shadow. Its lines are one button or one link, and what stands at its end lies beside that, so no button lies in a button. */
 .nk-li {
   box-sizing: border-box;
   position: relative;

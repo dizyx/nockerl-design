@@ -2483,7 +2483,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "What else stands at the end, like a small label, or a button of its own. A click on that button is none on the row."
+          "description": "What else stands at the end, like a small label, or a button of its own. A click on that button does not press the row."
         },
         {
           "name": "onSelect",
@@ -2805,7 +2805,7 @@
           "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "Something at the end, before the arrow: a <code>NockerlBadge</code>, or a button of its own, like a <code>NockerlIconButton</code> with an x that takes something away. A click on that button is none on the row."
+          "description": "Something at the end, before the arrow: a <code>NockerlBadge</code>, or a button of its own, like a <code>NockerlIconButton</code> with an x that takes something away. A click on that button does not press the row."
         },
         {
           "name": "chevron",
