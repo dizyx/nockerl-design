@@ -34,6 +34,8 @@ import com.dizyx.nockerl.design.components.NockerlAvatarSize
 import com.dizyx.nockerl.design.components.NockerlBadge
 import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlBanner
+import com.dizyx.nockerl.design.components.NockerlBarList
+import com.dizyx.nockerl.design.components.NockerlBarRow
 import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
@@ -56,6 +58,8 @@ import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
 import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlNavStop
 import com.dizyx.nockerl.design.components.NockerlNotice
+import com.dizyx.nockerl.design.components.NockerlPeak
+import com.dizyx.nockerl.design.components.NockerlPeakChart
 import com.dizyx.nockerl.design.components.NockerlPhotos
 import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
@@ -80,6 +84,7 @@ import com.dizyx.nockerl.design.components.NockerlSubagentCard
 import com.dizyx.nockerl.design.components.NockerlSubagentGroup
 import com.dizyx.nockerl.design.components.NockerlSubagentStatus
 import com.dizyx.nockerl.design.components.NockerlSubagentStep
+import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.SAID
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TASK
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.THOUGHT
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TOOL
@@ -215,6 +220,10 @@ class AskedBeforehandTest {
             "a step" to { NockerlSubagentStep(THOUGHT, text = SCRIPT) },
             "what a subagent should do" to { NockerlSubagentStep(TASK, text = SCRIPT) },
             "a tool of a subagent" to { NockerlSubagentTool("grep", SearchIcon, input = SCRIPT, result = "a") },
+            "a tool that shows a change" to {
+                NockerlSubagentTool("Edit", SearchIcon, inputContent = { NockerlDiff(SCRIPT, CHANGED, size = SLIM) })
+            },
+            "what a subagent says" to { NockerlSubagentStep(SAID, text = SCRIPT, onCopy = {}) },
             "a model call" to {
                 NockerlSubagentCall("coder-small", line = REASON, facts = REASON, defaultExpanded = true) { Text("a") }
             },
@@ -281,6 +290,14 @@ class AskedBeforehandTest {
             "steps below each other" to {
                 NockerlStepper(List(2) { NockerlStep(REASON, SCRIPT) }, 1, orientation = VERTICAL)
             },
+            "bars" to { NockerlBarList(BARS, over = SCRIPT) },
+            "bars that open" to { NockerlBarList(BARS, onOpen = {}) },
+            "a line of peaks" to { NockerlPeakChart(PEAKS) },
+            "peaks that open" to { NockerlPeakChart(PEAKS, onOpen = {}) },
+            "peaks without words" to { NockerlPeakChart(PEAKS, height = 24.dp) },
+            "mountains" to { NockerlPeakChart(MONTH) },
+            "mountains that open" to { NockerlPeakChart(MONTH, onOpen = {}) },
+            "mountains without words" to { NockerlPeakChart(MONTH, height = 24.dp) },
             "the frame of an app" to
                 { NockerlNavLine(listOf(NockerlNavStop("pond", "Pond")), "pond", {}) { LazyColumn {} } },
         )
@@ -324,12 +341,17 @@ class AskedBeforehandTest {
         opened(show) { NockerlKeyValue(FACTS, size = COMPACT) }
         opened(hasContentDescription("Show all: PM")) { FromPm { NockerlProseText(AnnotatedString(LINES)) } }
         opened(hasText("Expand", substring = true)) { NockerlDiff(LINES, "$LINES\n$SCRIPT", size = SLIM) }
-        opened(hasContentDescription("Task") and CLOSED) { NockerlSubagentStep(TASK, text = SCRIPT) }
+        opened(hasContentDescription("Task") and CLOSED) { NockerlSubagentStep(TASK, text = SCRIPT, onCopy = {}) }
+        opened(hasContentDescription("Says", substring = true) and CLOSED) {
+            NockerlSubagentStep(SAID, text = SCRIPT, onCopy = {})
+        }
         opened(hasContentDescription("Record: coder-small") and CLOSED) {
             NockerlSubagentCall("coder-small", defaultExpanded = true, record = { Text(SCRIPT) })
         }
         opened(hasContentDescription(REASON, substring = true) and CLOSED) {
-            NockerlSubagentGroup("Group") { NockerlSubagentCard("Write the tests", result = REASON.repeat(9)) }
+            NockerlSubagentGroup("Group") {
+                NockerlSubagentCard("Write the tests", result = REASON.repeat(9), onCopy = {})
+            }
         }
         val actions = List(4) { NockerlMessageAction("Load some more") {} }
         opened(hasText("Steps") and CLOSED) {
@@ -390,6 +412,7 @@ class AskedBeforehandTest {
             latest = { NockerlSubagentStep(TOOL, name = "bash", line = SCRIPT) },
             steps = {},
             calls = {},
+            onCopy = {},
         )
 
     @Composable
@@ -412,6 +435,9 @@ class AskedBeforehandTest {
         val CHANGED = SCRIPT.replace("--stacktrace", "--info")
         val LINES = (1..30).joinToString("\n")
         val AGAIN = NockerlMessageAction("Try again") {}
+        val BARS = listOf("Backlog", REASON, "To do").mapIndexed { i, name -> NockerlBarRow("$i", name, i) }
+        val PEAKS = BARS.map { NockerlPeak(it.id, it.label, it.value) }
+        val MONTH = List(30) { NockerlPeak("$it", "Dec ${it + 1}", it) }
         val FACTS =
             listOf(
                 NockerlKeyValueItem("file_path", "/home/patrick/projects/dashboard/packages/web/src", mono = true),

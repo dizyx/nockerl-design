@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
@@ -93,7 +94,7 @@ fun NockerlChip(
                     modifier =
                         Modifier
                             .size(16.dp)
-                            .clickable(enabled = enabled, onClick = onRemove),
+                            .clickable(enabled = enabled, role = Role.Button, onClick = onRemove),
                 )
             }
         }

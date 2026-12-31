@@ -704,6 +704,7 @@ NockerlChatInput(
   rows={[
     { name: 'icon', type: 'ImageVector', required: true, description: 'Its sign.' },
     { name: 'contentDescription', type: 'String', required: true, description: 'What a screen reader calls it: "Finish the recording".' },
+    { name: 'busy', type: 'Boolean', default: 'false', description: 'Something takes a moment, like the words of a recording that are on their way. A ring turns in the place of the sign, and nobody can press the button.' },
     { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when somebody taps on the round button.' },
   ]}
 />

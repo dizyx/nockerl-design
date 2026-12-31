@@ -121,6 +121,10 @@
         "slug": "components/widgets"
       },
       {
+        "label": "A page with widgets",
+        "slug": "components/widget-grid"
+      },
+      {
         "label": "Avatar",
         "slug": "components/avatar"
       },

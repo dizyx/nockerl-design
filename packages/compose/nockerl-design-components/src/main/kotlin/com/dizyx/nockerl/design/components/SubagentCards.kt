@@ -37,6 +37,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dizyx.nockerl.design.components.NockerlSubagentText.ERROR
+import com.dizyx.nockerl.design.components.NockerlSubagentText.PROMPT
+import com.dizyx.nockerl.design.components.NockerlSubagentText.RESULT
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.Space
@@ -83,7 +86,11 @@ internal class SubagentTexts(
     val prompt: Told?,
     val result: Told?,
     val error: Told?,
-)
+    val onCopy: ((NockerlSubagentText) -> Unit)?,
+) {
+    /** For a button that copies one of them, when the app can do that. */
+    fun copies(what: NockerlSubagentText): (() -> Unit)? = onCopy?.let { { it(what) } }
+}
 
 internal class SubagentRows(
     val latest: (@Composable ColumnScope.() -> Unit)?,
@@ -131,17 +138,22 @@ internal fun SubagentCard(
             )
             GoesOn(subagent, place) { why -> Part(name = null) { why() } }
             if (texts.prompt != null) {
-                Part("Prompt") { ToldText(texts.prompt, "prompt", subagent.title, colors.onCardMuted) }
+                Part(PROMPT.label, texts.copies(PROMPT)) {
+                    ToldText(texts.prompt, PROMPT, subagent.title, colors.onCardMuted)
+                }
             }
             if (rows.latest != null || rows.canOpen) StepsPart(rows)
             if (texts.result != null || subagent.trimmed != null) {
-                Part("Result") {
-                    if (texts.result != null) ToldText(texts.result, "result", subagent.title, colors.onCard)
+                // What is only a note about the result is not the result.
+                Part(RESULT.label, texts.copies(RESULT).takeIf { texts.result != null }) {
+                    if (texts.result != null) ToldText(texts.result, RESULT, subagent.title, colors.onCard)
                     if (subagent.trimmed != null) Trimmed(subagent.trimmed)
                 }
             }
             if (texts.error != null) {
-                Part("Error") { ToldText(texts.error, "error", subagent.title, subagent.errorInk) }
+                Part(ERROR.label, texts.copies(ERROR)) {
+                    ToldText(texts.error, ERROR, subagent.title, subagent.errorInk)
+                }
             }
         }
     }
@@ -180,10 +192,11 @@ internal fun SmallSubagentCard(
                 }
             }
             val below = Modifier.padding(top = Space.space05)
-            val (title, gray) = subagent.title to colors.onCardMuted
             GoesOn(subagent, place) { why -> Box(modifier = below) { why() } }
-            if (texts.result != null) ToldText(texts.result, "result", title, gray, below, isQuiet = true)
-            if (texts.error != null) ToldText(texts.error, "error", title, subagent.errorInk, below, isQuiet = true)
+            for ((told, what) in listOf(texts.result to RESULT, texts.error to ERROR)) {
+                val ink = if (what == ERROR) subagent.errorInk else colors.onCardMuted
+                if (told != null) ToldText(told, what, subagent.title, ink, below, isQuiet = true, texts.copies(what))
+            }
             if (subagent.trimmed != null) Trimmed(subagent.trimmed)
             if (rows.latest != null) Column(modifier = below, content = rows.latest)
             if (rows.canOpen) Spacer(modifier = Modifier.height(5.dp))
@@ -371,10 +384,16 @@ private object FirstRowLayout : ArrangedLayout() {
     }
 }
 
-/** A part of a card that stands alone, with a line above it and its [name]. */
+/**
+ * A part of a card that stands alone, with a line above it and its [name].
+ *
+ * @param onCopy copies it. The button for that stands at the end of the row with the name, so no line of a text gets
+ *   shorter.
+ */
 @Composable
 private fun Part(
     name: String?,
+    onCopy: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalNockerlColors.current
@@ -387,12 +406,10 @@ private fun Part(
                 .padding(start = Space.space3, top = Space.space2, end = Space.space3, bottom = 10.dp),
     ) {
         if (name != null) {
-            Text(
-                text = name,
-                modifier = Modifier.padding(bottom = Space.space05),
-                fontWeight = NockerlLabelWeight,
-                color = colors.onCardMuted,
-            )
+            Row(modifier = Modifier.padding(bottom = Space.space05)) {
+                Text(name, Modifier.weight(1f), fontWeight = NockerlLabelWeight, color = colors.onCardMuted)
+                if (onCopy != null) CopyInRow(name, line = InCardStyle.lineInDp(), onCopy = onCopy)
+            }
         }
         content()
     }
@@ -432,15 +449,17 @@ private fun OpeningRows(
  * A prompt, a result or an error: its first two lines, and a button for all of it.
  *
  * @param isQuiet whether the text itself is that button, as in the small card.
+ * @param onCopy copies it, with a button in its corner while it is open.
  */
 @Composable
 private fun ToldText(
     told: Told,
-    what: String,
+    what: NockerlSubagentText,
     about: String,
     color: Color,
     modifier: Modifier = Modifier,
     isQuiet: Boolean = false,
+    onCopy: (() -> Unit)? = null,
 ) {
     CompositionLocalProvider(LocalContentColor provides color) {
         if (told.text.isNullOrBlank()) {
@@ -453,9 +472,10 @@ private fun ToldText(
                 style = LocalTextStyle.current,
                 color = color,
                 modifier = modifier,
-                more = "Show the whole $what",
+                more = "Show the whole ${what.label.lowercase()}",
                 isQuiet = isQuiet,
                 whole = told.whole,
+                corner = onCopy?.let { { CopyInRow(what.label, line = InCardStyle.lineInDp(), onCopy = it) } },
             )
         }
     }

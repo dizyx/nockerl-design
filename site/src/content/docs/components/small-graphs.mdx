@@ -1,6 +1,6 @@
 ---
 title: Small graphs
-description: Two graphs for a small card. A bar below each name, and one line with a peak for each value, or with mountains for many. Only on the web.
+description: Two graphs for a small card. A bar below each name, and one line with a peak for each value, or with mountains for many. On the web and on Kotlin.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -24,12 +24,12 @@ that change over a long time take a [chart](/components/chart/), and for a singl
 | A few things beside each other, or the days of a week | `NockerlPeakChart`. The line of Nockerl, and the higher a peak, the more there is |
 | The days of a month, or the hours of a day | `NockerlPeakChart`, too. More than ten values are the mountains of the logo |
 | A trend in the row of a table, or beside a number | `NockerlPeakChart` with a `height` below 48. It has no words then |
-| Numbers in one of many small cards, all equally high | Both of them with `height="fill"`, see [widgets](/components/widgets/) |
+| Numbers in one of many small cards, all equally high | On the web, both of them with `height="fill"`, see [widgets](/components/widgets/) |
 
 ## How they are read
 
-- **Nearly everything is gray.** With `tone="runs"`, a bar or a peak is cyan, for what runs right now or for today. Only a bar can be yellow, with
-  `tone="waits"` for what is nearly full or empty, or red, with `tone="urgent"`.
+- **Nearly everything is gray.** With the `tone` "runs", a bar or a peak is cyan, for what runs right now or for today. Only a bar can be yellow, with
+  "waits" for what is nearly full or empty, or red, with "urgent".
 - **A number is written as the app wants it.** `valueFormat` is for all of them, and `said` for one, so "85 MB" and "8 GB" can stand beside each other.
 - **What is over has no bar.** 2,967 done tasks would make all others tiny. So they are one quiet line below the bars, with `over`.
 - **The largest value has the longest bar and the highest peak.** With `max`, two cards beside each other can have the same measure. The smallest
@@ -38,7 +38,8 @@ that change over a long time take a [chart](/components/chart/), and for a singl
   have no room, only the highest one is there.
 - **More than ten are mountains on a cyan line,** in front of each other. Names stand there as often as they have room, always the first and the last one,
   and only the highest mountain has its number. Under the mouse, a finger or the arrow keys the line rises around one of them, and its name and its number
-  stand above it.
+  stand above it. When a finger has gone, they stay to be read: on the web until it touches something else, and on Android for four seconds. When the page
+  scrolls, they go, too.
 - **The peaks rise out of the line** as soon as somebody sees them, and a value that changes moves. For somebody who wants less motion they simply stand
   there.
 
@@ -94,6 +95,51 @@ export function Tasks({ onShow }: { onShow: (state: string) => void }) {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlBarList
+import com.dizyx.nockerl.design.components.NockerlBarRow
+import com.dizyx.nockerl.design.components.NockerlBarTone
+import com.dizyx.nockerl.design.components.NockerlPeak
+import com.dizyx.nockerl.design.components.NockerlPeakChart
+import com.dizyx.nockerl.design.components.NockerlPeakTone
+
+@Composable
+fun Tasks(onShow: (state: String) -> Unit) {
+    NockerlBarList(
+        bars = listOf(
+            NockerlBarRow("todo", "To do", 113),
+            NockerlBarRow("inProgress", "In progress", 32, tone = NockerlBarTone.RUNS),
+        ),
+        over = "2,967 done, 588 cancelled",
+        onOpen = onShow, // or without it, and nothing is a button
+        contentDescription = "Open tasks",
+    )
+
+    NockerlPeakChart(
+        peaks = listOf(
+            NockerlPeak("high", "High", 41),
+            NockerlPeak("medium", "Medium", 93),
+            NockerlPeak("low", "Low", 32),
+        ),
+        contentDescription = "Their priority",
+    )
+
+    // In a row, without words.
+    NockerlPeakChart(
+        peaks = listOf(
+            NockerlPeak("fri", "Friday", 4),
+            NockerlPeak("sat", "Saturday", 0),
+            NockerlPeak("sun", "Sunday", 7, tone = NockerlPeakTone.RUNS),
+        ),
+        height = 24.dp,
+        contentDescription = "Done in this week",
+    )
+}
+```
+
+</Fragment>
 </DocTabs>
 
 ## Parameters
@@ -108,6 +154,62 @@ export function Tasks({ onShow }: { onShow: (state: string) => void }) {
 <PropsTable nameLabel="Prop" component="NockerlPeakChart" of="NockerlPeakChart" />
 
 <PropsTable nameLabel="Field" component="NockerlPeak" of="NockerlPeak" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlBarList"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'bars', type: 'List<NockerlBarRow>', required: true, description: 'The rows, from the top to the bottom.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'For the list. It is as wide as its place.' },
+    { name: 'over', type: 'String?', default: 'null', description: 'One quiet line below them, for what is over and would make all others tiny, such as "2,967 done".' },
+    { name: 'max', type: 'Number?', default: 'null', description: 'The value of a bar that is as wide as the card. Without it, that is the largest one.' },
+    { name: 'valueFormat', type: '(Number) -> String', default: '::chartNumber', description: 'Makes the words out of a number. Without it, 2967 is "2,967".' },
+    { name: 'onOpen', type: '((String) -> Unit)?', default: 'null', description: 'Makes every row a button. It gets the <code>id</code> of the one that somebody has tapped.' },
+    { name: 'contentDescription', type: 'String?', default: 'null', description: 'What TalkBack calls the list, such as "Open tasks".' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlBarRow"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'What it is, different from all others.' },
+    { name: 'label', type: 'String', required: true, description: 'Its name.' },
+    { name: 'value', type: 'Number', required: true, description: 'How many there are.' },
+    { name: 'said', type: 'String?', default: 'null', description: 'What stands there in place of the number, such as "€ 41".' },
+    { name: 'icon', type: '(@Composable () -> Unit)?', default: 'null', description: 'A sign in front of the name, at most 20 high. It is gray, unless it has a color of its own.' },
+    { name: 'tone', type: 'NockerlBarTone?', default: 'null', description: '<code>RUNS</code> is cyan, for what runs right now. <code>WAITS</code> is yellow, for what is nearly full or empty. <code>URGENT</code> is red. Every other bar is gray.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlPeakChart"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'peaks', type: 'List<NockerlPeak>', required: true, description: 'The values, from left to right.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'For the chart. It is as wide as its place.' },
+    { name: 'height', type: 'Dp', default: '132.dp', description: 'How high the drawing is down to its line. The names stand below that. With less than 48 there are no names and no numbers, so it fits into a row.' },
+    { name: 'max', type: 'Number?', default: 'null', description: 'The value of a peak that is as high as it can be. Without it, that is the largest one.' },
+    { name: 'valueFormat', type: '(Number) -> String', default: '::chartNumber', description: 'Makes the words out of a number. Without it, 2967 is "2,967".' },
+    { name: 'onOpen', type: '((String) -> Unit)?', default: 'null', description: 'Makes every peak a button. It gets the <code>id</code> of the one that somebody has tapped.' },
+    { name: 'contentDescription', type: 'String?', default: 'null', description: 'What it shows, for TalkBack, such as "Their priority". Behind it come every name and its number.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlPeak"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'What it is, different from all others.' },
+    { name: 'label', type: 'String', required: true, description: 'Its name.' },
+    { name: 'value', type: 'Number', required: true, description: 'How high it is.' },
+    { name: 'said', type: 'String?', default: 'null', description: 'What stands there in place of the number, such as "8 GB".' },
+    { name: 'tone', type: 'NockerlPeakTone?', default: 'null', description: '<code>RUNS</code> is cyan, for the one that runs right now, or for today. With more than ten of them, all are gray.' },
+  ]}
+/>
 
 </Fragment>
 </DocTabs>

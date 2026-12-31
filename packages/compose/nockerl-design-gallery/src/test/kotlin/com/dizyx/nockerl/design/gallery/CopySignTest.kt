@@ -11,11 +11,14 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
 import com.dizyx.nockerl.design.components.NockerlCopyButton
+import com.dizyx.nockerl.design.components.NockerlDiff
 import com.dizyx.nockerl.design.components.NockerlKeyValue
 import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlSubagentTool
+import com.dizyx.nockerl.design.components.NockerlToolCard
+import com.dizyx.nockerl.design.components.NockerlToolSecondLine
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -35,12 +38,18 @@ class CopySignTest {
 
     @Test
     fun `everywhere it is the same sign, as large as its place needs it`() {
+        val second = NockerlToolSecondLine("so many words that a phone has no room for all of them in one line")
         val parts: List<Triple<String, Size, @Composable () -> Unit>> =
             listOf(
                 Triple("Copy code", drawn(16), { NockerlCodeBlock("bun test", filename = "Command") }),
                 Triple("Copy code", drawn(16), { NockerlCodeBlock("bun test") }),
                 Triple("Copy code", drawn(14), { NockerlCodeBlock("bun test", filename = "Input", size = SLIM) }),
                 Triple("Copy code", drawn(14), { NockerlSubagentTool("grep", SearchIcon, input = "a") }),
+                Triple("Copy the path", drawn(16), { NockerlDiff("a", "b", path = "src/a.ts") }),
+                Triple("Copy the path", drawn(14), { NockerlDiff("a", "b", path = "src/a.ts", size = SLIM) }),
+                Triple("Copy these words", drawn(16), {
+                    NockerlToolCard("Wait", ClockIcon, secondLine = second, expanded = true)
+                }),
                 Triple("Copy message", drawn(13), { NockerlMessage(from = AGENT, onCopy = {}) { Text("Hm") } }),
                 Triple("Copy", drawn(20), { NockerlCopyButton(onCopy = {}) }),
                 Triple("Copy", drawn(20), { NockerlMessage(from = AGENT) { NockerlCopyButton(onCopy = {}) } }),

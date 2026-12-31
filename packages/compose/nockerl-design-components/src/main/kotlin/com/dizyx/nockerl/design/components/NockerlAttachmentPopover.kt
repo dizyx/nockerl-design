@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -123,7 +124,7 @@ private fun AttachmentThumbnail(
                     .clip(CircleShape)
                     .background(colors.statusError)
                     .then(
-                        if (enabled) Modifier.clickable(onClick = onRemove) else Modifier,
+                        if (enabled) Modifier.clickable(role = Role.Button, onClick = onRemove) else Modifier,
                     ).semantics { contentDescription = removeContentDescription },
         ) {
             Icon(
