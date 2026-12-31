@@ -117,6 +117,19 @@ export function signsOf(projects: readonly NockerlNavStop[], places: readonly No
   };
 }
 
+/**
+ * The letters of every project on a `NockerlNavLine` with these lists, by its `id`: also of the ones that are not on the line. With them, a project has the same sign
+ * wherever the app shows it, such as in a row of a `NockerlWidget`.
+ *
+ * @example
+ * const letters = nockerlLetters({ projects, groups });
+ * letters.get('greenhouse'); // "Gr"
+ */
+export function nockerlLetters({ projects = [], groups = [] }: { projects?: readonly NockerlNavStop[] | undefined; groups?: readonly NockerlNavGroup[] | undefined }): ReadonlyMap<string, string> {
+  const on = signsOf(projects, [], groups);
+  return new Map([...on.projects, ...on.groups.flatMap((group) => group.projects)].map(({ id, letters }) => [id, letters!]));
+}
+
 /** How much it says that somebody has to be seen, from 0, for whoever sleeps, to 4. Whoever says least leaves first when there is no room for all. */
 export const weightOf = ({ stop: { mark, works, count = 0 } }: NavSign): number => (mark === 'asks' ? 4 : mark === 'failed' ? 3 : works ? 2 : count > 0 ? 1 : 0);
 

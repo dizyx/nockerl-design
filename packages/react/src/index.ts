@@ -59,7 +59,7 @@ export type { NockerlFile, NockerlFileContent } from './file.js';
 export { nockerlFileName, type NockerlFileName } from './fileName.js';
 export { NOCKERL_FILE_VIEWER_STYLES, NockerlFileViewer, type NockerlFileViewerProps } from './composites/FileViewer.js';
 export { NOCKERL_NAV_LINE_STYLES, NockerlNavLine, type NockerlNavLineProps } from './composites/NavLine.js';
-export type { NockerlNavGroup, NockerlNavMark, NockerlNavStop } from './navLine.js';
+export { nockerlLetters, type NockerlNavGroup, type NockerlNavMark, type NockerlNavStop } from './navLine.js';
 export type { NockerlPhoto } from './photo.js';
 export { NockerlPhotos, type NockerlPhotosProps } from './composites/Photos.js';
 export { NockerlPhotoViewer, type NockerlPhotoViewerProps } from './composites/PhotoViewer.js';
