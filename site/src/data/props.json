@@ -8075,7 +8075,14 @@
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "The letters on the line. Without them, the line makes some from the <code>name</code>, so that no two are the same. Whoever stands first gets the ones that say most."
+          "description": "The letters on the line. Without them, the line makes some from the <code>name</code>, so that no two are the same. Whoever stands first gets the ones that say most, or whoever is the oldest, with <code>since</code>."
+        },
+        {
+          "name": "since",
+          "type": "Date | number",
+          "optional": true,
+          "default": null,
+          "description": "When the project began, as a date or as any number that is higher for a younger one. The oldest of all organizations gets the letters that say most, so a new project never takes them from another one. Whoever has none comes after all of those."
         },
         {
           "name": "icon",

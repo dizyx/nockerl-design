@@ -2,6 +2,15 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.15.0
+
+A project on the line keeps its letters when a new one comes, and inside a subagent all signs that copy stand in one column.
+
+### React
+
+- **A project of a `NockerlNavLine` can say how old it is,** with `since`: a date, or any number that is higher for a younger one. The oldest one gets the letters that say most, whatever organization it belongs to. Until now that was whoever stood first, so a new project of the first organization could take the letters of an older one. Without `since`, nothing changes.
+- **Among all steps of a subagent, every sign that copies stands in one column.** The ones of a thought and of what it says stood 20 further to the right than the ones in the boxes of its tools.
+
 ## 2.14.0
 
 Released 2026-12-31. The message box on Android is whole again with several lines of text. A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. And what is wrong has the same red x in every form, and what is fine the same gray check. Nothing has to change in an app, except where it has styled a `NockerlListItem` with a class of its own: the last point below "React" says what that class belongs to now.
