@@ -2,6 +2,12 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.15.0
+
+### Android
+
+- **New: `NockerlJumpToLatest`,** the round button that floats above a chat and leads back to the newest message, as on the web. It has the thick cyan edge of everything that floats, and at its corner how many messages are new. With `visible = false` it goes back down into the chat, and a finger reaches what is behind it.
+
 ## 2.14.0
 
 Released 2026-12-31. The message box on Android is whole again with several lines of text. A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. And what is wrong has the same red x in every form, and what is fine the same gray check. Nothing has to change in an app, except where it has styled a `NockerlListItem` with a class of its own: the last point below "React" says what that class belongs to now.

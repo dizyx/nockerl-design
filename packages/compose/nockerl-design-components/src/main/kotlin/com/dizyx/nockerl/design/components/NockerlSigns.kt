@@ -127,6 +127,9 @@ internal val ChipSign: ImageVector =
 /** Opens something below it. */
 internal val ChevronSign: ImageVector = sign("Chevron", "m6 9 6 6 6-6")
 
+/** Leads down to the end of something, like a chat. */
+internal val ArrowDownSign: ImageVector = sign("ArrowDown", "M12 5v14M19 12l-7 7-7-7")
+
 /** Copies something, everywhere the same. */
 internal val CopyTextSign: ImageVector =
     sign(

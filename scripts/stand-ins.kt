@@ -286,6 +286,9 @@ val filesIcon = Icons.Filled.Check
 val cloudIcon = Icons.Filled.Check
 fun createSession() {}
 fun showActions(session: String) {}
+fun toTheEnd() {}
+
+val isAtTheEnd = false
 
 // == sidebar
 data class Destination(val label: String)

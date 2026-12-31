@@ -74,6 +74,7 @@ function Greenhouse() {
 <Fragment slot="kotlin">
 
 ```kotlin
+import com.dizyx.nockerl.design.components.NockerlJumpToLatest
 import com.dizyx.nockerl.design.components.NockerlRunsOn
 import com.dizyx.nockerl.design.components.NockerlSession
 import com.dizyx.nockerl.design.components.NockerlSessionChip
@@ -117,6 +118,10 @@ Box {
 
 // One session alone, for a list or a card.
 NockerlSessionChip(NockerlSession("pm", "PM"), selected = false, onClick = { open = "pm" })
+
+// The way back to the newest message. It stands above the end
+// of the chat, wherever the app puts it.
+NockerlJumpToLatest(onClick = { toTheEnd() }, visible = !isAtTheEnd, count = 3)
 ```
 
 </Fragment>
@@ -223,6 +228,20 @@ One session alone, for a list or a card:
   ]}
 />
 
+The way back to the newest message:
+
+<PropsTable
+  of="NockerlJumpToLatest"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'onClick', type: '() -> Unit', required: true, description: 'Leads there.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Where it stands. It is 48 wide and high.' },
+    { name: 'visible', type: 'Boolean', default: 'true', description: '<code>false</code> at the end of the chat. It goes back down into the chat then, and a finger reaches what is behind it.' },
+    { name: 'count', type: 'Int', default: '0', description: 'How many new messages there are. Above 99 it shows "99+", and at 0 nothing.' },
+    { name: 'contentDescription', type: 'String', default: 'jumpToLatest(count)', description: 'What a screen reader says: "Jump to latest", and with a <code>count</code> how many are new.' },
+  ]}
+/>
+
 </Fragment>
 <Fragment slot="swift">
 
@@ -238,6 +257,7 @@ There is no such pill on Swift. The parameters of the one above are on the page
   chips of one's own, as `children`. A `NockerlSessionChip` gets what it shows as single props.
 - **Kotlin:** a `NockerlSessionChip` takes a `NockerlSession`, as it stands in the list.
 - **Swift:** has no such row.
-- **The way back to the newest message:** `NockerlJumpToLatest` on the web. On Kotlin and Swift, only the
-  [transcript panel](/components/transcript-panel/) has one so far, and that goes with 3.0.
+- **The way back to the newest message:** `NockerlJumpToLatest` on the web and on Kotlin. The web hides it with `hidden`, and
+  Kotlin with `visible = false`. On Swift, only the [transcript panel](/components/transcript-panel/) has one so far, and
+  that goes with 3.0.
 </DocCallout>
