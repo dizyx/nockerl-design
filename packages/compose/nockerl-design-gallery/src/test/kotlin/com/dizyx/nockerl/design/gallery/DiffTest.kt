@@ -226,8 +226,8 @@ class DiffTest {
                     at(300, box) { picture = screenshot() }
                     checkNotNull(picture)
                 }
-            // The name of a file is not gray in a card. Behind a path is a sign that copies it, and in front of the other one the counts.
-            val name = if (size == SLIM) 9f else 50f
+            // The name of a file is not gray in a card, and the counts stand in front of the copy button.
+            val name = if (size == SLIM) 9f else 200f
             for (area in listOf(Rect(0f, 0f, name, 24f), Rect(270f, 0f, 300f, 24f))) {
                 assertTrue("$size, $area", code.colors(area) == diff.colors(area))
             }
