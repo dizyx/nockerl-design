@@ -54,6 +54,7 @@ class GraphsInCardTest {
             val seen = screenshot()
             val ink = colors.accentPrimary.toArgb()
             val size = onNodeWithTag("chart").fetchSemanticsNode().size.height
+
             fun hasLine(y: Int) = seen.colors(Rect(0f, y.toFloat(), 171f, y + 1f)).any { it.isNear(ink) }
             its = (0 until size).last(::hasLine) to size
         }

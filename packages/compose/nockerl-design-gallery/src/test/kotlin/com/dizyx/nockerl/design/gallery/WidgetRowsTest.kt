@@ -9,9 +9,11 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -70,13 +72,14 @@ class WidgetRowsTest {
     }, then = then)
 
     private val SemanticsNode.words get() = config[SemanticsProperties.ContentDescription].single()
+    private val SemanticsNode.text get() = config[SemanticsProperties.Text].single().text
+
+    private fun ComposeUiTest.placed(what: SemanticsMatcher): List<SemanticsNode> =
+        onAllNodes(what).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }
 
     /** Where each of the pictures is. */
     private fun ComposeUiTest.places(): List<Rect> =
-        onAllNodes(hasContentDescription("Picture", substring = true))
-            .fetchSemanticsNodes()
-            .filter { it.layoutInfo.isPlaced }
-            .map { it.place }
+        placed(hasContentDescription("Picture", substring = true)).map { it.place }
 
     @Test
     fun `it is a list with a name, and every row is one sentence`() {
@@ -164,11 +167,14 @@ class WidgetRowsTest {
             high: Int? = 111,
             more: Int = 0,
         ): Pair<Int, String?> {
-            lateinit var seen: List<String>
-            shown(pictures(many), high, more) { seen = readingOrder() }
-            val (rows, others) = seen.partition { it.startsWith("Picture") }
-            assertEquals("they are in order", List(rows.size) { "Picture ${it + 1}, done" }, rows)
-            return rows.size to others.singleOrNull()
+            var seen = 0 to null as String?
+            shown(pictures(many), high, more) {
+                val rows = placed(hasContentDescription("Picture", substring = true)).sortedBy { it.place.top }
+                assertEquals("they are in order", List(rows.size) { "Picture ${it + 1}, done" }, rows.map { it.words })
+                val line = placed(hasText("and ", substring = true)).singleOrNull()
+                seen = rows.size to line?.text
+            }
+            return seen
         }
         assertEquals(4 to null, there(4))
         assertEquals(3 to "and 2 more", there(5))
