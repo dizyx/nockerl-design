@@ -171,6 +171,16 @@ function onEscape(e: KeyboardEvent): void {
   // With the focus anywhere else, it belongs to somebody else.
 }
 
+/** Whether somebody has pressed Escape just now, for whoever hears it here. One that is still held down was meant for something else. */
+export const isEscape = (e: KeyboardEvent): boolean => e.key === 'Escape' && !e.repeat && !e.defaultPrevented && !endsAWord(e);
+
+/** An Escape that has closed something without a layer. Nobody else hears it, and nobody hears it again while it is still held down. */
+export function spendEscape(e: Pick<Event, 'preventDefault' | 'stopPropagation'>): void {
+  hearEscape();
+  held = true;
+  spend(e);
+}
+
 /** For everybody further out, this key has done its work. */
 export function spend(e: Pick<Event, 'preventDefault' | 'stopPropagation'>): void {
   e.preventDefault();

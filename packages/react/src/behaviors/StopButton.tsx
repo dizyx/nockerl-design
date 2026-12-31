@@ -9,6 +9,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { isEscape, spendEscape } from '../layers.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { SIGNS } from '../primitives/SignChip.js';
 
@@ -54,7 +55,9 @@ export function StopButton({ about, onStop, stopping }: StopButtonProps) {
     );
   } else if (asks) {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') change(false);
+      if (!isEscape(event.nativeEvent)) return;
+      spendEscape(event);
+      change(false);
     };
     content = (
       <span className="nk-stop" role="group" aria-label={`Stop ${about}?`} onKeyDown={onKeyDown}>

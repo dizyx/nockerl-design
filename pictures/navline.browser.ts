@@ -279,7 +279,9 @@ test('in that list the arrows go through the rows, and Escape goes one step back
   expect(await focused()).toBe('Bees');
   await press('ArrowUp', 'ArrowUp');
   expect(await focused()).toBe('Find a project');
-  await press('Escape');
+  // Held down a little too long, it is still one step.
+  for (let n = 0; n < 4; n++) await page.keyboard.down('Escape');
+  await page.keyboard.up('Escape');
   await rests();
   expect([await areAll(), await areOut(), await focused(), await tip()]).toEqual([false, true, 'Add a project', [395.5, 84]]);
   await press('Escape');

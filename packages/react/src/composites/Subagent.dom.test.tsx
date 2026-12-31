@@ -115,8 +115,13 @@ test('Stop asks back, and a second click right after the first stops nothing', (
   click('No');
   expect([buttons(), focused(), stopped]).toEqual([['Stop Write the tests'], 'Stop', 0]);
   click('Stop Write the tests');
-  act(() => void document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
-  expect([buttons(), stopped]).toEqual([['Stop Write the tests'], 0]);
+  // Escape says no, too, and the page doesn't hear it. Often it stops the reply there.
+  let heard = 0;
+  const hear = (): void => void heard++;
+  document.addEventListener('keydown', hear);
+  act(() => void document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+  document.removeEventListener('keydown', hear);
+  expect([buttons(), stopped, heard]).toEqual([['Stop Write the tests'], 0, 0]);
   click('Stop Write the tests');
   click('Yes');
   expect([buttons(), stopped]).toEqual([['Yes', 'No'], 0]);
