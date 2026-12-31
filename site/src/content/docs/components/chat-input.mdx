@@ -279,7 +279,7 @@ shows that as a tag in the edge of the pill. A click on the tag opens a list, an
 - **A job that ends:** leave it out of `jobs`, and its row closes. After the last one the box closes by itself, and the tag goes back into
   the line.
 - **Stop asks nothing.** Set `stopping` until the app knows that the job has ended. The button is off as long as that.
-- **With nothing but timers,** leave out `line`. Then the tag says just the time.
+- **With nothing but timers,** leave out `line`. Then the tag has an alarm clock and the time.
 - **Words that have no room** end with "…", and a click on them shows all of them.
 - **The list is never higher than half of the window.** With more than five jobs, or above the keyboard of a phone, it scrolls.
 
@@ -293,7 +293,7 @@ import { NockerlChatInput } from '@dizyx/nockerl-react';
   {...composer}
   running={{
     line: `${jobs.length} running`,
-    time: '3:30 PM',                       // the next timer, ready to read
+    time: '15:30',                         // the next timer, ready to read
     jobs: jobs.map((job) => ({
       id: job.id,
       line: job.what,
@@ -333,7 +333,7 @@ NockerlChatInput(
             )
         },
         line = "${jobs.size} running",
-        time = "3:30 PM",                                // the next timer, ready to read
+        time = "15:30",                                  // the next timer, ready to read
     ),
 )
 ```
@@ -358,8 +358,8 @@ What `running` takes, and each job in it:
   nameLabel="Parameter"
   rows={[
     { name: 'jobs', type: 'List<NockerlRunningJob>', required: true, description: 'What stands in the list. Without any of them, there is no tag.' },
-    { name: 'line', type: 'String?', default: 'null', description: 'The words of the tag: "2 running". Leave them out when there are only timers, and the tag says just the time.' },
-    { name: 'time', type: 'String?', default: 'null', description: 'When the next one goes on, ready to read: "3:30 PM".' },
+    { name: 'line', type: 'String?', default: 'null', description: 'The words of the tag: "2 running". Leave them out when there are only timers, and the tag has just the time, behind an alarm clock.' },
+    { name: 'time', type: 'String?', default: 'null', description: 'When the next one goes on, ready to read: "15:30".' },
     { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether the list is open, when the app keeps track of it.' },
     { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes the list, and when it closes because the last job is gone.' },
   ]}
@@ -384,7 +384,7 @@ What `running` takes, and each job in it:
 </Fragment>
 </DocTabs>
 
-A screen reader hears "2 running, next at 3:30 PM" for the tag, and whether the list is open. That a job comes or goes is not read out.
+A screen reader hears "2 running, next at 15:30" for the tag, and whether the list is open. That a job comes or goes is not read out.
 
 ## Stop a reply
 

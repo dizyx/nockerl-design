@@ -93,7 +93,7 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb__tool[aria-pressed="true"] { border-color: color-mix(in srgb, var(--color-accent-primary) 45%, transparent); }
 .nk-scb__tool[aria-pressed="true"], .nk-scb__tool[aria-pressed="true"] .nk-scb__count { color: var(--color-accent-primary); }
 @media (prefers-reduced-motion: reduce) { .nk-scb, .nk-scb__scroll { scroll-behavior: auto; transition: none; } }
-/* A phone: the pill is as wide as it can be, tools are only signs, and nothing stands in the lower edge as long as there is enough of the budget. */
+/* A phone: the pill is as wide as it can be, and tools are only signs. */
 @media (width < 600px) {
   .nk-scb { width: 100%; }
   .nk-scb__sessions { flex: 1 1 0; }
@@ -103,8 +103,6 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
   .nk-scb__rule { margin-inline: calc(var(--space-1) + var(--space-0-5)) var(--space-px); }
   .nk-scb__tool { justify-content: center; width: var(--space-10); padding: 0; }
   .nk-scb__tool > :is(.nk-scb__word, .nk-scb__count) { display: none; }
-  .nk-scb--enough { margin-bottom: 0; --nk-scb-below: var(--space-2); }
-  .nk-scb--enough > .nk-edge--lower { display: none; }
 }
 `;
 
@@ -151,7 +149,7 @@ export function NockerlSessionChipsBar({ sessions = NOBODY, open, onOpen, title,
   const isBeside = !!frame?.hasNames;
   const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
   const warning = runsOn && warningOf(runsOn);
-  const classes = ['nk-scb', title && (isBeside ? 'nk-scb--named-beside' : 'nk-scb--named'), runsOn && 'nk-scb--runs', runsOn && !warning && 'nk-scb--enough', seenTools.length > 0 && 'nk-scb--tools', className];
+  const classes = ['nk-scb', title && (isBeside ? 'nk-scb--named-beside' : 'nk-scb--named'), runsOn && 'nk-scb--runs', seenTools.length > 0 && 'nk-scb--tools', className];
   const waiting = waits && seen[waits.at]?.item;
   return (
     <div className={classes.filter(Boolean).join(' ')} style={style} role="group" aria-label={ariaLabel}>

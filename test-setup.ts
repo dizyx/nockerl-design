@@ -10,3 +10,17 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
 GlobalRegistrator.register();
 (globalThis as Record<string, unknown>)['IS_REACT_ACT_ENVIRONMENT'] = true;
+
+// In the newest browsers, whatever scrolls gives back a Promise. An effect that hands it on gives it to React as the function that cleans up, and with the next
+// change the whole app is gone. TypeScript still says `void` there. So every test runs with the new answer.
+for (const name of ['scroll', 'scrollTo', 'scrollBy', 'scrollIntoView'] as const) {
+  const before = Element.prototype[name] as (...args: unknown[]) => void;
+  Object.defineProperty(Element.prototype, name, {
+    configurable: true,
+    writable: true,
+    value(this: Element, ...args: unknown[]): Promise<void> {
+      before.apply(this, args);
+      return Promise.resolve();
+    },
+  });
+}

@@ -63,22 +63,46 @@ enum class NockerlWaits(
 }
 
 /**
+ * A message that waits, and what somebody can do about it. With "Now" there is nothing left to choose, and nothing is in
+ * the way any more.
+ *
+ * @param until for something else than a reply: the moment that it waits for.
+ * @param reason why it takes longer.
+ */
+internal data class Waiting(
+    val waits: NockerlWaits,
+    val until: String?,
+    val reason: String?,
+    val onChange: ((NockerlWaits) -> Unit)?,
+    val onTakeBack: (() -> Unit)?,
+) {
+    private val isOver get() = waits == NockerlWaits.NOW
+    private val moment get() = until.unlessOver()?.let { "Waits until $it" }
+
+    /** What only the app knows. Without that, the word says it all. */
+    val more get() = listOfNotNull(moment, reason.unlessOver()).joinToString(": ").ifEmpty { null }
+    val words get() = with(waits.label)
+    val said get() = with(waits.said)
+    val hasButtons get() = !isOver && (onChange != null || onTakeBack != null)
+
+    private fun String?.unlessOver() = this?.takeIf { it.isNotEmpty() && !isOver }
+
+    private fun with(word: String) = listOfNotNull(moment ?: word, reason.unlessOver()).joinToString(": ")
+}
+
+/**
  * A gray dot, and when it will be read. The dot pulses only for the moment until that has happened.
  *
- * @param reason why that takes longer. With "Now", nothing is in the way any more.
  * @param text other words for all of it.
  */
 @Composable
 internal fun WaitsWord(
-    waits: NockerlWaits,
-    reason: String?,
+    message: Waiting,
     text: String?,
 ) {
     val gray = LocalNockerlColors.current.onCanvasMuted
-    val why = reason?.takeIf { it.isNotEmpty() && waits != NockerlWaits.NOW }
-    val behind = if (why == null) "" else ": $why"
-    val said = text ?: (waits.said + behind)
-    val isNews = isNew(waits, text ?: why)
+    val said = text ?: message.said
+    val isNews = isNew(message.waits, text ?: message.more)
     Row(
         modifier = Modifier.padding(vertical = LINE_ROOM),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -88,11 +112,11 @@ internal fun WaitsWord(
                 color = gray,
                 contentDescription = null,
                 size = STATUS_DOT.grown(),
-                pulse = waits == NockerlWaits.NOW,
+                pulse = message.waits == NockerlWaits.NOW,
             )
         }
         Text(
-            text = text ?: (waits.label + behind),
+            text = text ?: message.words,
             modifier =
                 Modifier.clearAndSetSemantics {
                     contentDescription = said
@@ -121,8 +145,8 @@ private fun isNew(
 }
 
 /**
- * The other two ways, as long as there is still something to choose. They belong together, so both go into the next row
- * when one of them has no room.
+ * What there is to choose: the other two ways, and "Take back". They belong together, so all of them go into the next row
+ * when one has no room. One that waits for a moment has only one other way, and nobody knows whether that works.
  *
  * In the place of the one that somebody has chosen stands another one after that. So the second tap of a quick one does
  * not count, because it would take the choice back. And the focus of a keyboard stays in its place, because each button
@@ -130,33 +154,36 @@ private fun isNew(
  */
 @Composable
 internal fun OtherWays(
-    waits: NockerlWaits,
-    onWaitsChange: (NockerlWaits) -> Unit,
+    message: Waiting,
     rows: RowsLayout,
     focus: MessageFocus,
 ) {
+    val (waits, until) = message
     var counts by remember { mutableStateOf(false) }
     var taps by remember { mutableIntStateOf(0) }
-    LaunchedEffect(waits, taps) {
+    LaunchedEffect(waits, until, taps) {
         counts = false
         delay(NOT_TWICE)
         counts = true
     }
-    if (waits == NockerlWaits.NOW) return
-    InRows(rows, focus.atButtons) {
-        for (other in NockerlWaits.entries.filter { it != waits }) {
-            val choose = {
-                if (counts) {
-                    counts = false
-                    taps++
-                    onWaitsChange(other)
-                }
+    if (!message.hasButtons) return
+    val button = @Composable { word: String, sign: ImageVector, does: String, choose: () -> Unit ->
+        val once = {
+            if (counts) {
+                counts = false
+                taps++
+                choose()
             }
-            ActionWord(
-                action = NockerlMessageAction(other.label, other.sign, onClick = choose),
-                said = "${other.label}: ${other.does}",
-            )
         }
+        ActionWord(NockerlMessageAction(word, sign, onClick = once), said = "$word: $does")
+    }
+    InRows(rows, focus.atButtons) {
+        message.onChange?.let { choose ->
+            for (way in NockerlWaits.entries.filter { it != waits && (until == null || it == NockerlWaits.NOW) }) {
+                button(way.label, way.sign, if (until == null) way.does else "tries it right away") { choose(way) }
+            }
+        }
+        message.onTakeBack?.let { button("Take back", UndoSign, "nobody reads it", it) }
     }
 }
 

@@ -170,6 +170,10 @@ data class NockerlMessageAction(
  * @param sender only for [NockerlMessageFrom.OTHER]: who has written it. In a run, it stands above the first message.
  * @param waitsReason why it can't be read earlier, in a few words that begin small, like "subagents still work". They
  *   stand behind the word of [waits]: "Next step: subagents still work". With [NockerlWaits.NOW] they don't.
+ * @param waitsUntil for one that waits for something else than a reply, together with [waits]: until when, ready to read,
+ *   like "Sunday, 11 PM". The words are "Waits until Sunday, 11 PM" then, and the only other way is [NockerlWaits.NOW].
+ * @param onTakeBack shows "Take back" behind the other ways, as long as nobody has read it. The app takes the message out
+ *   of the chat then, and puts its words into the message box again.
  * @param content the message itself. Its parts stand below each other, with 10dp between them.
  */
 @Composable
@@ -190,6 +194,8 @@ fun NockerlMessage(
     onWaitsChange: ((NockerlWaits) -> Unit)? = null,
     sender: NockerlMessageSender? = null,
     waitsReason: String? = null,
+    waitsUntil: String? = null,
+    onTakeBack: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalNockerlColors.current
@@ -197,12 +203,12 @@ fun NockerlMessage(
     val fromOther = from == NockerlMessageFrom.OTHER
     val tag = sender?.takeIf { fromOther && position.isFirst }
     val said = if (fromOther && sender != null && fromLabel == from.label) "Message from ${sender.said}" else fromLabel
-    val waitsNow = waits.takeUnless { isReply }
-    val isOnItsWay = waitsNow != null || status == NockerlMessageStatus.SENDING
+    val waiting = waits?.takeUnless { isReply }?.let { Waiting(it, waitsUntil, waitsReason, onWaitsChange, onTakeBack) }
+    val isOnItsWay = waiting != null || status == NockerlMessageStatus.SENDING
     val asks = status == NockerlMessageStatus.NEEDS_ANSWER
     val isWorking = asks || status == NockerlMessageStatus.WORKING
     val focus = remember { MessageFocus() }
-    if (!isReply) focus.StaysHere(waitsNow != null && waitsNow != NockerlWaits.NOW && onWaitsChange != null)
+    if (!isReply) focus.StaysHere(waiting?.hasButtons == true)
     val shape = bubbleShape(from, position)
     val isNews = isNews(status, status.isWorthHearing)
     val first = remember { FirstWord() }
@@ -293,16 +299,14 @@ fun NockerlMessage(
             tag != null -> UnderTag(around, tag = { SenderTag(tag) }) { bubble(Modifier) }
             else -> bubble(around)
         }
-        val hasWord = waitsNow != null || status != null
+        val hasWord = waiting != null || status != null
         if (hasWord || meta.isNotEmpty() || onCopy != null || actions.isNotEmpty()) {
             NockerlMessageLine(
                 side = from.side,
                 status = status,
                 isNews = isNews,
                 statusText = statusText,
-                waits = waitsNow,
-                waitsReason = waitsReason,
-                onWaitsChange = onWaitsChange,
+                waiting = waiting,
                 focus = focus,
                 meta = meta,
                 onCopy = onCopy,

@@ -51,15 +51,18 @@ fun GallerySessionChips() {
     }
 }
 
-/** On a phone it is as wide as it can be, and tasks and files are only signs. The hand says that somebody waits further on. */
+/**
+ * On a phone it is as wide as it can be, and tasks and files are only signs. The hand says that somebody waits further
+ * on. What the open one runs on stands in the lower edge.
+ */
 @ShowkaseComposable(name = "SessionChipsBar · 411dp", group = GROUP)
 @Preview
 @Composable
 fun GallerySessionChipsBar() =
     OnTheGround {
-        Bar(GreenhouseSessions)
-        Bar(on(0.12f).take(3), open = "pm", tool = "tasks")
-        Bar(on(0f).take(1))
+        Bar(withLeft(0.8f))
+        Bar(withLeft(0.12f).take(3), open = "pm", tool = "tasks")
+        Bar(withLeft(0f).take(1))
         NockerlSessionChipsBar(GreenhouseSessions.take(2), "pm", {})
     }
 
@@ -69,8 +72,8 @@ fun GallerySessionChipsBar() =
 @Composable
 fun GallerySessionChipsBarWide() =
     OnTheGround {
-        Bar(on(0.8f).take(3), tool = "tasks")
-        Bar(on(0.12f))
+        Bar(withLeft(0.8f).take(3), tool = "tasks")
+        Bar(withLeft(0.12f))
         Bar(GreenhouseSessions.take(1))
     }
 
@@ -99,7 +102,7 @@ private const val READ_AGAIN =
         "The first leaves come after ten days. From then on, the lamp belongs a little higher every evening."
 
 /** All of them run on the same account, and so much of its budget is left. */
-private fun on(left: Float) =
+internal fun withLeft(left: Float) =
     GreenhouseSessions.map { it.copy(runsOn = NockerlRunsOn("Large 2.1", "Personal 2", Cloud, left, until = "7 AM")) }
 
 private val Cloud = drawing("M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z", thick = 1.75f)

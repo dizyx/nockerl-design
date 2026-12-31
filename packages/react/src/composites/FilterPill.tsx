@@ -103,6 +103,9 @@ export const NOCKERL_FILTER_PILL_STYLES = `
 .nk-fp__press[aria-expanded="true"]:focus-visible { outline-offset: calc(-1 * var(--space-1)); }
 .nk-fp__clear { all: unset; position: absolute; bottom: ${(PILL_HIGH - CROSS) / 2}px; inset-inline-start: calc(var(--nk-fp-wide) / 2 - ${AFTER_CROSS + CROSS}px); width: ${CROSS}px; height: ${CROSS}px; border-radius: var(--radius-pill); cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
 .nk-fp__clear:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-1)); }
+/* An app can keep a strip at the lower edge of its page free, so that whatever gets the focus never lies behind the pill. The pill itself stands in it, and the page must
+   not scroll for that. So for the browser, both of its buttons lie right above the strip. */
+.nk-fp .nk-fp__press, .nk-fp .nk-fp__clear { --nk-fp-up: max(var(--space-0), var(--nk-fp-kept, var(--space-0)) - var(--nk-fp-foot)); scroll-margin: var(--nk-fp-up) 0 calc(-1 * var(--nk-fp-up)); }
 .nk-fp__stage[data-away] .nk-fp__press:not(:focus-visible), .nk-fp__stage[data-away] .nk-fp__clear:not(:focus-visible) { pointer-events: none; }
 `;
 

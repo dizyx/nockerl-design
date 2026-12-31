@@ -82,7 +82,8 @@ internal class FilterAround(
                         awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
                             ?: return@awaitEachGesture
                     val by = (change.position - down.position).getDistance()
-                    if (by > viewConfiguration.touchSlop) return@awaitEachGesture
+                    // It scrolls, or the phone has taken the finger away.
+                    if (by > viewConfiguration.touchSlop || change.isConsumed) return@awaitEachGesture
                     if (change.pressed) continue
                     change.consume()
                     state.open(false)

@@ -60,9 +60,7 @@ internal fun NockerlMessageLine(
     status: NockerlMessageStatus?,
     isNews: Boolean,
     statusText: String?,
-    waits: NockerlWaits?,
-    waitsReason: String?,
-    onWaitsChange: ((NockerlWaits) -> Unit)?,
+    waiting: Waiting?,
     focus: MessageFocus,
     meta: List<String>,
     onCopy: (() -> Unit)?,
@@ -84,7 +82,7 @@ internal fun NockerlMessageLine(
                 iconSize = SIGN.grown(),
             )
         }
-        val hasWord = waits != null || status != null
+        val hasWord = waiting != null || status != null
         if (hasWord || meta.isNotEmpty() || actions.isNotEmpty()) {
             val rows = remember(side) { LineRows(side) }
             InRows(rows.things) {
@@ -92,13 +90,13 @@ internal fun NockerlMessageLine(
                     // One stop for a screen reader: "Sent, 10:25 AM".
                     InRows(rows.words, Modifier.semantics(mergeDescendants = true) {}) {
                         when {
-                            waits != null -> WaitsWord(waits, waitsReason, text = statusText)
+                            waiting != null -> WaitsWord(waiting, text = statusText)
                             status != null -> StatusWord(status, isNews, text = statusText ?: status.label)
                         }
                         if (meta.isNotEmpty()) MetaText(meta.joinToString(" · "))
                     }
                 }
-                if (waits != null && onWaitsChange != null) OtherWays(waits, onWaitsChange, rows.things, focus)
+                if (waiting != null) OtherWays(waiting, rows.things, focus)
                 for (action in actions) ActionWord(action)
             }
         }

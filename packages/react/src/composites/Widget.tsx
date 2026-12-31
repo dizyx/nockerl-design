@@ -117,7 +117,7 @@ export const NOCKERL_WIDGET_STYLES = `
 .nk-wdg__all--large > .nk-wdg__in > .nk-ml:not(:only-child), .nk-ws--large > .nk-ml:not(:only-child) { flex: none; height: calc(var(--space-16) + var(--space-6) + var(--space-1)); }
 .nk-wdg__all--large > .nk-wdg__in > .nk-pkc:not(:only-child) { flex: 1000 0 0%; min-height: calc(var(--space-16) + var(--space-12)); max-height: calc(3 * var(--space-16) - var(--space-2)); }
 .nk-ws--large > .nk-pkc:not(:only-child) { flex: none; height: calc(2 * var(--space-16)); }
-.nk-wdg__all--large > .nk-wdg__in > * + .nk-ws { --nk-ws-above: var(--space-2); }
+:is(.nk-wdg__all--large > .nk-wdg__in > * + .nk-ws, .nk-wdg__all--large > :is(.nk-wdg__number, .nk-wdg__about) ~ .nk-wdg__in > .nk-ws:first-child) { --nk-ws-above: var(--space-2); }
 ${WIDGET_SCROLL_STYLES}
 /* While it changes, nothing of it is ever outside of the frame. What is only in one of the two looks is seen in a copy that fades, see cardGlide.ts. */
 :is(.nk-wdg[data-glides], [data-grows] .nk-wdg) { overflow: clip; }

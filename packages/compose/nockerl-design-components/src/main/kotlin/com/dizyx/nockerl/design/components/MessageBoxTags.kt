@@ -69,9 +69,16 @@ internal fun RunningTag(
         state = state,
         tag = state.running,
         touches = touches,
-        sign = { if (!onlyTime) Spacer(Modifier.size(7.dp).background(colors.accentPrimary, CircleShape)) },
-        besideSign = 8.dp,
-        words = { if (onlyTime) time() else TagText(says.words(), TagStyle, colors.onChrome) },
+        sign = {
+            // Nothing runs, and a time alone would say nothing. An alarm clock says what it is.
+            if (onlyTime) {
+                TagSign(AlarmSign, colors.onChromeMuted)
+            } else {
+                Spacer(Modifier.size(7.dp).background(colors.accentPrimary, CircleShape))
+            }
+        },
+        besideSign = if (onlyTime) 6.dp else 8.dp,
+        words = { TagText(if (onlyTime) says.time.orEmpty() else says.words(), TagStyle, colors.onChrome) },
         short = { if (!onlyTime && number != null) TagText(number, TagStyle, colors.onChrome) },
         time = { if (!onlyTime && says.time != null) time() },
         opens = BoxContent.JOBS,
@@ -201,11 +208,11 @@ private fun order(place: Int): Float = place - 10f
 
 private fun NockerlRunning.words(): String = line ?: "${jobs.size} running"
 
-/** "2 running, next at 3:30 PM", also while the time does not stand there. */
+/** "2 running, next at 15:30", also while the time does not stand there. */
 private fun NockerlRunning.said(): String =
     when (time) {
         null -> words()
-        else -> if (line == null) "Next at $time" else "$line, next at $time"
+        else -> if (line == null) "Goes on at $time" else "$line, next at $time"
     }
 
 /** The number in "2 running". */

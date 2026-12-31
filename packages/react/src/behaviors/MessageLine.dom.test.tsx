@@ -106,14 +106,14 @@ test('whoever is writing goes on writing when something comes: a job, "Stop", a 
 test.each<[string, NockerlRunning, string, string]>([
   ['jobs and a timer', { line: '2 running', time: '3:30 PM', jobs: [job('a')] }, '2 running, next at 3:30 PM', '2 running3:30 PM'],
   ['only jobs', { line: '2 running', jobs: [job('a')] }, '2 running', '2 running'],
-  ['only a timer', { time: '3:30 PM', jobs: [job('a')] }, 'Next at 3:30 PM', '3:30 PM'],
+  ['only a timer', { time: '15:30', jobs: [job('a')] }, 'Goes on at 15:30', '15:30'],
   ['neither words nor a time', { jobs: [job('a'), job('b')] }, '2 running', '2 running'],
   ['a letter that nobody sees', { line: '2\u{202E}', jobs: [job('a')] }, '2 invisible character U+202E ', '2\u{202E}'],
 ])('the tag with %s', (_name, running, said, seen) => {
   const { says, tag } = mount(running);
   expect([says(), tag()!.textContent, tag()!.getAttribute('aria-expanded')]).toEqual([said, seen, 'false']);
-  // The dot says that something runs. A time alone has none.
-  expect(tag()!.querySelectorAll('.nk-ci-tag__dot').length).toBe(said.startsWith('Next') ? 0 : 1);
+  // The dot says that something runs. A time alone has an alarm clock.
+  expect([tag()!.querySelectorAll('.nk-ci-tag__dot').length, tag()!.querySelectorAll('.nk-ci-tag__sign svg').length]).toEqual(running.line || !running.time ? [1, 0] : [0, 1]);
 });
 
 test('a click on the tag opens the list, and a second one closes it', () => {

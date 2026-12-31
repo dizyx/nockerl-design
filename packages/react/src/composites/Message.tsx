@@ -65,10 +65,14 @@ export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, '
   statusText?: string | undefined;
   /** Not for a reply: it has not been read yet, because one is still being written, and this is when it will be. It stands in the place of `status`. With `now`, its dot pulses until the message has been read. */
   waits?: NockerlMessageWaits | undefined;
+  /** For one that waits for something else than a reply, together with `waits`: until when, ready to read, such as "Sunday, 11 PM". The words are "Waits until Sunday, 11 PM" then, and the only other way is "Now". */
+  waitsUntil?: string | undefined;
   /** Why it can't be read earlier, in a few words that begin small, such as "subagents still work". They stand behind the word of `waits`: "Next step: subagents still work". With `now` they don't. */
   waitsReason?: string | undefined;
   /** Shows the other two as small buttons, and is called with the one that somebody has clicked on. */
   onWaitsChange?: ((when: NockerlMessageWaits) => void) | undefined;
+  /** Shows "Take back" behind them, as long as nobody has read it. The app takes the message out of the chat then, and puts its words into the message box again. */
+  onTakeBack?: (() => void) | undefined;
   /** What else there is to say about it, ready to read: the time, the model, how long it took. */
   meta?: string[] | undefined;
   /** Shows a copy button at the start of the line. Write to the clipboard in here, and give back its promise. */
@@ -216,8 +220,10 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
   status: given,
   statusText,
   waits: wanted,
+  waitsUntil,
   waitsReason,
   onWaitsChange,
+  onTakeBack,
   meta = [],
   onCopy,
   actions = [],
@@ -232,20 +238,20 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
   const status = waits ? undefined : given;
   const state = waits ?? status;
   const words = status && (statusText ?? STATUS[status].word);
-  const reason = waits === 'now' ? undefined : waitsReason;
+  const [until, reason] = waits === 'now' ? [] : [waitsUntil, waitsReason];
 
   // Only a change while the message is on the page is news. One from yesterday says it when it is its turn.
   const announce = useAnnounce();
-  const why = statusText || reason;
+  const why = statusText || [until && `Waits until ${until}`, reason].filter(Boolean).join(': ');
   const before = useRef({ state, why });
   useEffect(() => {
     const isNew = state !== before.current.state;
     const isSaid = !!why && why !== before.current.why;
     before.current = { state, why };
     if (waits) {
-      if (isNew || isSaid) announce(statusText ?? WAITS[waits].news + (reason ? `: ${reason}` : ''));
+      if (isNew || isSaid) announce(statusText ?? (until ? why : WAITS[waits].news + (reason ? `: ${reason}` : '')));
     } else if (isNew && status && words && WORTH_HEARING.includes(status)) announce(words);
-  }, [announce, reason, state, status, statusText, waits, why, words]);
+  }, [announce, reason, state, status, statusText, until, waits, why, words]);
 
   // When the buttons of a message that waits go with the focus on them, it stays at the message.
   const article = useRef<HTMLElement>(null);
@@ -284,14 +290,14 @@ export const NockerlMessage = forwardRef<HTMLElement, NockerlMessageProps>(funct
                       <span className="nk-msg__sign" aria-hidden="true">
                         {status ? STATUS[status].sign : dot}
                       </span>
-                      {waits ? statusText ?? <Waits when={waits} reason={reason} /> : words}
+                      {waits ? statusText ?? <Waits when={waits} until={until} reason={reason} /> : words}
                     </span>
                   )}
                   {state && meta.length > 0 && ' '}
                   {meta.length > 0 && <span className="nk-msg__meta">{meta.join(' · ')}</span>}
                 </div>
               )}
-              {waits && onWaitsChange && <MessageWaits waits={waits} onChange={onWaitsChange} focusLostRef={focusLost} />}
+              {waits && <MessageWaits waits={waits} until={until} onChange={onWaitsChange} onTakeBack={onTakeBack} focusLostRef={focusLost} />}
               {actions.map(({ label, icon, onClick, disabled = false }) => (
                 <button key={label} type="button" className="nk-msg__action" disabled={disabled} onClick={onClick}>
                   {icon}

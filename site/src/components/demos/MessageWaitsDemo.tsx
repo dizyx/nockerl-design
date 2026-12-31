@@ -1,6 +1,6 @@
 /**
  * MessageWaitsDemo: a reply that goes on step by step, and a message that somebody has sent meanwhile. It stands still until somebody
- * chooses when the message is read. Everything on the stage is the published part.
+ * chooses when the message is read, or takes it back. Everything on the stage is the published part.
  */
 import { useEffect, useState } from 'react';
 import { NockerlButton, NockerlFacetedBackground, NockerlMessage, type NockerlMessageWaits } from '@dizyx/nockerl-react';
@@ -28,16 +28,19 @@ interface Talk {
   below: string[];
   waits: NockerlMessageWaits | undefined;
   runs: boolean;
+  /** Somebody has taken the message back, so the reply goes on as if it had never been there. */
+  isBack: boolean;
 }
-const BEGINNING: Talk = { above: STEPS.slice(0, 1), below: [], waits: 'nextStep', runs: false };
+const BEGINNING: Talk = { above: STEPS.slice(0, 1), below: [], waits: 'nextStep', runs: false, isBack: false };
 
 /** One step further. A message is read where the reply is in that moment, and the reply goes on below it, after a moment without a word. */
-function goOn({ above, below, waits }: Talk): Talk {
+function goOn({ above, below, waits, isBack }: Talk): Talk {
   const left = STEPS.filter((step) => !above.includes(step) && !below.includes(step));
-  if (waits === 'whenDone' && left[0]) return { above: [...above, left[0]], below, waits, runs: true };
-  if (waits) return { above, below, waits: undefined, runs: true };
-  if (below.length === 0) return { above, below: [ANSWER], waits, runs: left.length > 0 };
-  return { above, below: [...below, ...left.slice(0, 1)], waits, runs: left.length > 1 };
+  if (isBack) return { above: [...above, ...left.slice(0, 1)], below, waits, runs: left.length > 1, isBack };
+  if (waits === 'whenDone' && left[0]) return { above: [...above, left[0]], below, waits, runs: true, isBack };
+  if (waits) return { above, below, waits: undefined, runs: true, isBack };
+  if (below.length === 0) return { above, below: [ANSWER], waits, runs: left.length > 0, isBack };
+  return { above, below: [...below, ...left.slice(0, 1)], waits, runs: left.length > 1, isBack };
 }
 
 const lines = (words: string[]) => words.map((line) => <p key={line}>{line}</p>);
@@ -45,7 +48,7 @@ const copy = (words: string[]) => () => navigator.clipboard.writeText(words.join
 
 export default function MessageWaitsDemo() {
   const [talk, setTalk] = useState(BEGINNING);
-  const { above, below, waits, runs } = talk;
+  const { above, below, waits, runs, isBack } = talk;
   useEffect(() => {
     if (!runs) return;
     const timer = setTimeout(() => setTalk(goOn), waits === 'now' ? NOW : STEP);
@@ -63,13 +66,23 @@ export default function MessageWaitsDemo() {
       </div>
       <div className="nk-waitd__stage">
         <NockerlFacetedBackground bare aria-hidden="true" />
-        <NockerlMessage from="agent" {...(isDone ? { onCopy: copy(above), meta: ['3:20 PM', 'Large 2.1', '9s'] } : waits && { status: 'working' as const })}>
+        <NockerlMessage from="agent" {...(isDone ? { onCopy: copy(above), meta: ['3:20 PM', 'Large 2.1', '9s'] } : (waits || isBack) && { status: 'working' as const })}>
           {lines(above)}
         </NockerlMessage>
-        <NockerlMessage from="user" status="sent" meta={['3:20 PM']} waits={waits} waitsReason={above.length === TESTS ? 'the tests still run' : undefined} onWaitsChange={(when) => setTalk({ ...talk, waits: when, runs: true })}>
-          {MESSAGE}
-        </NockerlMessage>
-        {!waits && (
+        {!isBack && (
+          <NockerlMessage
+            from="user"
+            status="sent"
+            meta={['3:20 PM']}
+            waits={waits}
+            waitsReason={above.length === TESTS ? 'the tests still run' : undefined}
+            onWaitsChange={(when) => setTalk({ ...talk, waits: when, runs: true })}
+            onTakeBack={() => setTalk({ ...talk, waits: undefined, runs: !isDone, isBack: true })}
+          >
+            {MESSAGE}
+          </NockerlMessage>
+        )}
+        {!waits && !isBack && (
           <NockerlMessage from="agent" {...(runs ? { status: 'working' } : { onCopy: copy(isDone ? below : [...above, ...below]), meta: ['3:21 PM', 'Large 2.1', isDone ? '2s' : '11s'] })}>
             {lines(below)}
           </NockerlMessage>
