@@ -90,7 +90,7 @@ test('small mountains take the place of the words, and a screen reader hears the
 });
 
 test('as many as have room are there, and the last line says how many more there are', () => {
-  const there = (host: HTMLElement): (number | string)[] => [host.querySelectorAll('li[data-row]:not([data-away])').length, words(host, '.nk-more').join()];
+  const there = (host: HTMLElement): (number | string)[] => [host.querySelectorAll('li[data-row]:not([data-away])').length, words(host, '.nk-others').join()];
   withRoom(111, 26);
   expect(there(mount({ rows: many(4) }))).toEqual([4, '']);
   expect(there(mount({ rows: many(5) }))).toEqual([3, 'and 2 more']);
@@ -107,7 +107,7 @@ test('as many as have room are there, and the last line says how many more there
 test('a high page shows all of them, however many there are', () => {
   withRoom(9000, 26);
   const host = mount({ rows: many(200) });
-  expect([host.querySelectorAll('li[data-row]:not([data-away])').length, words(host, '.nk-more')]).toEqual([200, []]);
+  expect([host.querySelectorAll('li[data-row]:not([data-away])').length, words(host, '.nk-others')]).toEqual([200, []]);
 });
 
 test('fewer than five begin at the top of a high card, but mountains have all of its height', () => {

@@ -87,7 +87,7 @@ ${stateWords('.nk-wr__tint.nk-wr__tint')}
 .nk-wr--values > .nk-wr__rows::before, .nk-wr--values > .nk-wr__rows::after { display: none; }
 .nk-wr--values > .nk-wr__rows > li { flex: 1 0 auto; max-height: calc(var(--space-16) + var(--space-3)); }
 .nk-wr--values > .nk-wr__rows > .nk-wr__below { max-height: calc(var(--space-16) + var(--space-8)); }
-.nk-wr--values > .nk-wr__rows > .nk-more { flex: none; padding-bottom: calc(var(--space-1) + var(--space-0-5)); }
+.nk-wr--values > .nk-wr__rows > .nk-others { box-sizing: border-box; flex: none; padding-bottom: calc(var(--space-1) + var(--space-0-5)); }
 .nk-wr--values > .nk-wr__rows > li > .nk-wr__row { grid-template-rows: minmax(var(--space-6), 1fr); align-content: stretch; align-items: end; padding-block: calc(var(--space-1) + var(--space-0-5)); }
 .nk-wr--values > .nk-wr__rows > .nk-wr__below > .nk-wr__row { grid-auto-flow: row; grid-template: auto minmax(var(--space-5), 1fr) / minmax(0, 1fr) fit-content(50%); align-items: baseline; column-gap: var(--space-2); }
 .nk-wr__values { position: relative; align-self: stretch; min-width: 0; }

@@ -213,7 +213,7 @@ test('in a card, as many bars as have room are there, and the last line says how
     const bars = Array.from({ length: 6 }, (_, i) => ({ id: `${i}`, label: `Bar ${i + 1}`, value: i, tone: 'waits' as const }));
     const seen = (props: NockerlBarListProps): unknown[] => {
       const host = mount(<NockerlBarList {...props} />);
-      return [host.querySelectorAll('[data-row]:not([data-away])').length, words(host, '.nk-more')];
+      return [host.querySelectorAll('[data-row]:not([data-away])').length, words(host, '.nk-others')];
     };
     expect([seen({ bars, height: 'fill' }), seen({ bars: bars.slice(4), height: 'fill' }), seen({ bars, height: 'fill', more: 3 })]).toEqual([[1, ['and 5 more']], [2, []], [1, ['and 8 more']]]);
     // Without `fill`, the list is as high as its rows.

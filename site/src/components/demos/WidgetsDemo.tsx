@@ -57,6 +57,7 @@ const WEEKS = {
   voice: [0, 3, 1, 0, 9, 24, 18, 0, 2, 0, 12, 31, 26, 7, 0],
   books: [40, 35, 41, 22, 8, 12, 31, 28, 44, 51, 39, 20, 14, 29, 47],
   garden: [2, 5, 11, 19, 32, 41, 38, 24, 12, 6, 3, 8, 15, 22, 30],
+  mail: [22, 28, 19, 31, 26, 9, 11, 24, 33, 29, 35, 27, 14, 12, 30],
 };
 
 /** The numbers of the last days, and the last one is today. */
@@ -82,7 +83,8 @@ export default function WidgetsDemo() {
   const [moment, setMoment] = useState<0 | 1>(0);
   const [opened, setOpened] = useState<string>();
   const isLater = moment === 1;
-  const changes = CHANGES.slice(0, isLater ? 10 : 6);
+  // Of all of them, the server has sent only the first ten.
+  const [changes, more] = isLater ? [CHANGES, 14] : [CHANGES.slice(0, 6), 0];
   const services: NockerlWidgetRow[] = [
     { id: 'Bookshop', name: 'Bookshop', state: 'done', end: '5 hours' },
     { id: 'Mail', name: 'Mail', state: isLater ? 'done' : 'runs', end: isLater ? '2 min' : 'starts' },
@@ -96,8 +98,8 @@ export default function WidgetsDemo() {
         <Card title="Services">
           <NockerlWidgetRows ariaLabel="Services" rows={services} onOpen={setOpened} />
         </Card>
-        <Card title="Open changes" number={`${changes.length}`} isTall>
-          <NockerlWidgetRows ariaLabel="Open changes" lines={2} rows={changes} />
+        <Card title="Open changes" number={`${changes.length + more}`} isTall>
+          <NockerlWidgetRows ariaLabel="Open changes" lines={2} rows={changes} more={more} />
         </Card>
         <Card title="Errors" number={isLater ? '3' : '2'}>
           <NockerlMarkLine ariaLabel="Errors of today" marks={isLater ? MARKS : MARKS.slice(0, 2)} from="12 AM" to="Now" />
@@ -110,6 +112,7 @@ export default function WidgetsDemo() {
               { id: 'voice', sign: voice, name: 'Nockerl Voice', values: values(WEEKS.voice) },
               { id: 'books', sign: 'Bo', name: 'Bookshop', values: values(WEEKS.books) },
               { id: 'garden', sign: 'Ga', name: 'Garden', values: values(WEEKS.garden) },
+              { id: 'mail', sign: 'Ma', name: 'Mail', values: values(WEEKS.mail) },
             ]}
           />
         </Card>

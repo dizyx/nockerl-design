@@ -44,7 +44,7 @@ const seen = () =>
         const [{ top, bottom, right, height }, { paddingTop, paddingBottom }] = [one.getBoundingClientRect(), getComputedStyle(one)];
         return height === 0 || one.closest('.nk-wr__said, .nk-wt__said, svg') ? [] : [{ top: top + parseFloat(paddingTop), bottom: bottom - parseFloat(paddingBottom), right }];
       });
-    const [words, parts] = [inner('[data-row] .nk-wr__words, .nk-more > *'), inner('[data-row] *, [data-more] *')];
+    const [words, parts] = [inner('[data-row] .nk-wr__words, .nk-others > *'), inner('[data-row] *, [data-more] *')];
     return {
       many: rows.length,
       said: more?.textContent ?? '',
