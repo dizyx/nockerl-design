@@ -107,6 +107,14 @@ internal class Unfolding(
             }.then(clip(free))
 }
 
+/** For the rest of something, with the button for it below. */
+internal fun Modifier.unfoldsAboveItsButton(unfolding: Unfolding): Modifier =
+    layout { measurable, space ->
+        val all = measurable.measure(space.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+        unfolding.rest = all.height
+        layout(all.width, all.height - unfolding.hidden()) { all.place(0, 0) }
+    }.then(unfolding.clip())
+
 @Composable
 internal fun rememberUnfolding(
     isOpen: Boolean,

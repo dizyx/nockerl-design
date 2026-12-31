@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -257,7 +255,7 @@ private fun StepDisc(
                 ) {
                     Icon(
                         imageVector =
-                            if (state == NockerlStepVisualState.DONE) Icons.Filled.Check else CrossSign,
+                            if (state == NockerlStepVisualState.DONE) CheckSign else CrossSign,
                         contentDescription = null, // named by stateDescription + label
                         modifier = Modifier.size(16.dp),
                         tint = colors.inkOn(fill),

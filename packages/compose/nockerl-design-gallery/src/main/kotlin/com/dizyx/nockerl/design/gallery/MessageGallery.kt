@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -275,7 +275,7 @@ private val Done = listOf("10:26 AM", "Large 2.1", "1m 12s")
 
 private val Retry = NockerlMessageAction("Retry", Icons.Filled.Refresh) {}
 
-private val Discard = NockerlMessageAction("Discard", Icons.Filled.Close) {}
+private val Discard = NockerlMessageAction("Discard", Icons.Outlined.Delete) {}
 
 /** The width of an opened foldable and of a tablet. Without one, a picture has the width of a phone. */
 internal const val FOLDABLE = 850

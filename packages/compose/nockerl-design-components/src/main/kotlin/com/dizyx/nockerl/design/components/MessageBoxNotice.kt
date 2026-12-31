@@ -74,7 +74,7 @@ internal fun NoticeInBox(state: MessageBoxState) {
 @Composable
 private fun NoticeCoin(says: NockerlNotice) {
     val colors = LocalNockerlColors.current
-    val sign = if (says.isError) MarkSign else says.icon ?: return
+    val sign = if (says.isError) ThickCrossSign else says.icon ?: return
     val ground = if (says.isError) colors.statusError else colors.onChrome.copy(alpha = COIN)
     Box(
         modifier = Modifier.size(24.dp.grownWith(LETTERS)).background(ground, CircleShape),

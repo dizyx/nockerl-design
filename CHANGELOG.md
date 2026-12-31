@@ -4,7 +4,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.17.0
 
-A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and all of them together are one line above it. And a project has its whole page there, with its tasks and its files beside the chat.
+A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat.
+
+### React
+
+- **A notification that leads to one of the last messages of a `NockerlInbox` shows all of it.** When the inbox was there already, only the name of the message stood at the lower edge, and its text unfolded below that.
+- **`NockerlTaskProjects` says which project is open,** with `onOpenChange`. Given back as `firstOpen`, the list is as it was when somebody returns to it. With `null`, none is open at the beginning.
 
 ### Android
 
@@ -24,6 +29,9 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **It says how the loading goes:** with `isLoading`, a ring stands in the place of the arrow. `errorText` says below the field what went wrong, and `onRetry` puts a button beside it that tries it again. `helperText` is a line that helps with choosing.
 - **Its open list has the look of the package,** and no longer the one of Android. It is as wide as the field, the chosen one has an outline and a check, and a long list begins where that one is.
 - **The tools at the end of a `NockerlSessionChipsBar` come and go,** when an app gives it some or takes them away. The pill grows for them and does not jump.
+- **One sign for one thing, in the last places, as on the web.** What has failed has the red x: in front of the words below a `NockerlRadioGroup`, and on a notice of the message box. Both had an exclamation mark until now. What somebody should be careful with has the thin yellow triangle, and what is fine the same gray check, also in a `NockerlJobRow`, a `NockerlTodoWidget` and a `NockerlStepper`.
+- **New: `NockerlTaskProjects`,** the tasks of all projects on one card, as on the web. Each project is a row with its sign, its name, all of its tasks as mountains, and how many are open. One at a time opens in its place, and the row below the finger stays where it is meanwhile. On a page of a `NockerlNavLine`, a project has the same letters as on the line.
+- **The open message of a `NockerlInbox` is in view.** The one that a notification has led to comes to the upper edge of the list, as on the web, also when it has been read and stands far below. And whoever unfolds his phone finds the one that he reads between the same rows, and in view. Until now, it could be open somewhere below. A message that somebody opens himself stays where it is.
 
 ## 2.16.0
 

@@ -1,6 +1,6 @@
 ---
 title: Tasks of all projects
-description: What there is to do in every project of an app. Each project is one row with its tasks as mountains, and one at a time opens and shows them. Not on Android yet.
+description: What there is to do in every project of an app. Each project is one row with its tasks as mountains, and one at a time opens and shows them.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -33,6 +33,8 @@ the same signs.
 - **The sign.** `letters`, `icon` and `picture` are the same as on that line. On a page of the line, the letters come from there by themselves.
 - **Where "22 more" leads.** Seven tasks stand below a project. With `onAll`, the words below them lead to all of its tasks. Without it, the rest opens
   right there.
+- **Which project is open** when somebody comes back to the page. `onOpenChange` says it, and `firstOpen` takes it. A new task can go into that project,
+  too.
 - **What stands above the card:** the title of the page and its buttons.
 
 As long as the app has no projects yet, or no open task at all, nothing is there. An [empty state](/components/empty-state/) can stand in its place.
@@ -85,9 +87,60 @@ export function AllTasks() {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlTask
+import com.dizyx.nockerl.design.components.NockerlTaskCounts
+import com.dizyx.nockerl.design.components.NockerlTaskProject
+import com.dizyx.nockerl.design.components.NockerlTaskProjects
+import com.dizyx.nockerl.design.components.NockerlTaskState
+import com.dizyx.nockerl.design.components.NockerlTaskSteps
+
+val projects = listOf(
+    NockerlTaskProject(
+        id = "greenhouse",
+        name = "Greenhouse",
+        tasks = listOf(
+            NockerlTask(
+                id = "12",
+                name = "The heating believes a broken sensor",
+                state = NockerlTaskState.IN_PROGRESS,
+                steps = NockerlTaskSteps(done = 3, of = 5),
+            ),
+            NockerlTask("30", "A second pane of glass", NockerlTaskState.TODO),
+        ),
+        // These have no row. The mountains and the number count them, too.
+        more = NockerlTaskCounts(done = 240, todo = 14),
+    ),
+    NockerlTaskProject(
+        id = "pond",
+        name = "Pond",
+        letters = "Po",
+        tasks = listOf(
+            NockerlTask("3", "How deep may it be?", NockerlTaskState.IN_PROGRESS, waits = true),
+        ),
+    ),
+)
+
+NockerlTaskProjects(
+    label = "The tasks of all projects",
+    projects = projects,
+    onOpen = { task, project -> openTask(project, task) },
+    onHold = { task, project -> showMenu(project, task) },
+    onAll = { project -> openTasks(project) },
+)
+```
+
+</Fragment>
 </DocTabs>
 
-A task with an `href` is a real link, as in the list of a single project.
+- **On the web,** a task with an `href` is a real link, as in the list of a single project.
+- **On Android,** the projects scroll by themselves inside their card. So it stands on a page of its own, or in a `Column` with
+  `Modifier.weight(1f, fill = false)`. Only the projects near the window exist.
+- **An Android app that shows a task in the place of this list** keeps the list in a `SaveableStateProvider`. Then the same project is open when
+  somebody comes back.
+- **What one can do with a task on Android** is a `NockerlMenu` with `atFinger` around the list. It opens where somebody holds the row.
 
 ## Parameters
 
@@ -97,6 +150,38 @@ A task with an `href` is a real link, as in the list of a single project.
 <PropsTable nameLabel="Prop" component="NockerlTaskProjects" of="NockerlTaskProjects" />
 
 <PropsTable nameLabel="Field" component="NockerlTaskProject" of="NockerlTaskProject" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlTaskProjects"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'label', type: 'String', required: true, description: 'What a screen reader calls the list, like "The tasks of all projects".' },
+    { name: 'projects', type: 'List<NockerlTaskProject>', required: true, description: 'The projects, in the order in which they stand.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'onOpen', type: '((task: String, project: String) -> Unit)?', default: 'null', description: 'Called on a tap on a task, with its <code>id</code> and the one of its project.' },
+    { name: 'onHold', type: '((task: String, project: String) -> Unit)?', default: 'null', description: 'Called with the same on a long press on a task, on the right button of a mouse, and on the menu key.' },
+    { name: 'onAll', type: '((project: String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a project on "22 more" below its first seven tasks. The app shows all of them then. Without it, the rest of its tasks opens right there.' },
+    { name: 'firstOpen', type: 'String?', default: 'null', description: 'The <code>id</code> of the project that is open at the beginning. Without it, that is the first one in which something waits for whoever reads it, and otherwise none.' },
+    { name: 'onOpenChange', type: '((project: String?) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of the project that is open, or with <code>null</code> when none is: at the beginning, and whenever that changes.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlTaskProject"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: '<code>onOpen</code>, <code>onHold</code> and <code>onAll</code> are called with it.' },
+    { name: 'name', type: 'String', required: true, description: 'What it is called: "Greenhouse".' },
+    { name: 'tasks', type: 'List<NockerlTask>', required: true, description: 'Its tasks, in the order in which they stand. One that is done or cancelled has no row, only its place among the mountains.' },
+    { name: 'more', type: 'NockerlTaskCounts', default: 'NockerlTaskCounts()', description: 'How many more there are that <code>tasks</code> does not have. The mountains and the number count them, too.' },
+    { name: 'letters', type: 'String?', default: 'null', description: 'The letters before its name. Without them they are the ones on the line, or when there is no line, letters made from the <code>name</code>.' },
+    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'A sign in place of letters.' },
+    { name: 'picture', type: '(@Composable () -> Unit)?', default: 'null', description: 'A picture in place of letters: the sign of a product, or a photo that is cut round. It gets 26 dp large, whatever size it has.' },
+  ]}
+/>
 
 </Fragment>
 </DocTabs>

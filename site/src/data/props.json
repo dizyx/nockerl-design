@@ -6547,10 +6547,17 @@
         },
         {
           "name": "firstOpen",
-          "type": "string",
+          "type": "string | null",
           "optional": true,
           "default": null,
-          "description": "The <code>id</code> of the project that is open at the beginning. Without it, that is the first one in which something waits for whoever reads it, and otherwise none."
+          "description": "The <code>id</code> of the project that is open at the beginning, or <code>null</code> for none. Without it, that is the first one in which something waits for whoever reads it, and otherwise none."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(project: string | null) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of the project that is open, or with <code>null</code> when none is: at the beginning, and whenever that changes. An app that keeps it gives it back as <code>firstOpen</code>."
         }
       ]
     },

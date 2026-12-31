@@ -4,7 +4,7 @@
  *
  * It has the order of the app. A project without an open task is not there.
  */
-import { forwardRef, isValidElement, memo, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, isValidElement, memo, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode, RefObject } from 'react';
 import { TaskRows } from '../behaviors/TaskRows.js';
 import { Unfolds } from '../behaviors/Unfolds.js';
@@ -122,8 +122,10 @@ export interface NockerlTaskProjectsProps extends Omit<HTMLAttributes<HTMLDivEle
   onHold?: ((task: string, project: string, at: NockerlHoldPlace) => void) | undefined;
   /** Called with the `id` of a project on "22 more" below its first seven tasks. The app shows all of them then. Without it, the rest of `tasks` opens right there. */
   onAll?: ((project: string) => void) | undefined;
-  /** The `id` of the project that is open at the beginning. Without it, that is the first one in which something waits for whoever reads it, and otherwise none. */
-  firstOpen?: string | undefined;
+  /** The `id` of the project that is open at the beginning, or `null` for none. Without it, that is the first one in which something waits for whoever reads it, and otherwise none. */
+  firstOpen?: string | null | undefined;
+  /** Called with the `id` of the project that is open, or with `null` when none is: at the beginning, and whenever that changes. An app that keeps it gives it back as `firstOpen`. */
+  onOpenChange?: ((project: string | null) => void) | undefined;
 }
 
 /** So many tasks stand below a project. */
@@ -279,12 +281,25 @@ function useLetters(projects: readonly NockerlTaskProject[]): ReadonlyMap<string
  * @example
  * <NockerlTaskProjects label="The tasks of all projects" projects={projects} onOpen={showTask} onAll={showProject} />
  */
-export const NockerlTaskProjects = forwardRef<HTMLDivElement, NockerlTaskProjectsProps>(function NockerlTaskProjects({ label, projects, onOpen, onHold, onAll, firstOpen, className, style, ...rest }, ref) {
+export const NockerlTaskProjects = forwardRef<HTMLDivElement, NockerlTaskProjectsProps>(function NockerlTaskProjects({ label, projects, onOpen, onHold, onAll, firstOpen, onOpenChange, className, style, ...rest }, ref) {
   const shown = useMemo(() => projects.filter(({ tasks, more }) => countOpen(tasks, more) > 0), [projects]);
   // The app may still be asking its server. So the beginning is when the first projects are there.
   const [view, setView] = useState<{ open: string | undefined }>();
   let now = view;
-  if (!now && shown.length > 0) setView((now = { open: (shown.find(({ id }) => id === firstOpen) ?? shown.find((project) => waitingIn(project) > 0))?.id }));
+  if (!now && shown.length > 0) {
+    const first = firstOpen === null ? undefined : (shown.find(({ id }) => id === firstOpen) ?? shown.find((project) => waitingIn(project) > 0));
+    setView((now = { open: first?.id }));
+  }
+
+  // The last task of the open one can be done, and then it is not there any more.
+  const its = now?.open;
+  const open = now && (shown.find(({ id }) => id === its)?.id ?? null);
+  const heard = useRef<string | null>(undefined);
+  useEffect(() => {
+    if (open === undefined || open === heard.current) return;
+    heard.current = open;
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
 
   const { touch, around } = useHeld();
   const calls = useRef<Calls>({ around, onToggle: () => {} });

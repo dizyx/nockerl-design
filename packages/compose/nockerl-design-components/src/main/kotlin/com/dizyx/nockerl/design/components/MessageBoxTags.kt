@@ -95,14 +95,16 @@ internal fun NoticeTag(
     val colors = LocalNockerlColors.current
     val touches = remember { MutableInteractionSource() }
     val red = colors.statusError
-    val sign = says.icon ?: if (says.isError) AlertSign else null
+    val sign = says.icon ?: if (says.isError) CrossSign else null
+    // In a box as large as the one of the other signs, an x would look smaller than they do.
+    val size = if (sign === CrossSign) 14.dp else 12.dp
     val ink = if (says.isError) colors.softInk(red) else colors.onChrome
     LineTag(
         state = state,
         tag = state.notice,
         touches = touches,
         edge = if (says.isError) red else colors.accentPrimary,
-        sign = { if (sign != null) TagSign(sign, if (says.isError) ink else colors.onChromeMuted) },
+        sign = { if (sign != null) TagSign(sign, if (says.isError) ink else colors.onChromeMuted, size) },
         words = { TagText(says.line, TagStyle, ink) },
         cross = { if (says.onDismiss != null) TagCross(state, says.line, says.onDismiss) },
         opens = BoxContent.NOTICE.takeIf { says.saysMore },

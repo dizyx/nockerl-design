@@ -123,3 +123,10 @@ private fun waitingSaid(waiting: Int): String? =
         1 -> "1 waits for you"
         else -> "$waiting wait for you"
     }
+
+/** A project in one sentence, like "Greenhouse, 5 open, 1 waits for you". */
+internal fun projectSaid(
+    name: String,
+    open: Int,
+    waiting: Int,
+): String = listOfNotNull(name, "$open open", waitingSaid(waiting)).joinToString()
