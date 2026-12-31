@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -267,6 +268,19 @@ class InboxMovesTest {
             app.more = false
             waitForIdle()
             assertEquals("once for this piece", listOf("more"), app.asked)
+        }
+    }
+
+    @Test
+    fun `the app hears that it is time for more when less than 600dp are below, on every screen`() {
+        for (density in listOf(1f, 2f)) {
+            val app = InboxApp((1..90).joinToString(" ") { "-r$it" }).apply { more = true }
+            app.shown(wide = 220, high = 450, density = density) {
+                while (app.asked.isEmpty()) scroll(20 * density)
+                val range = onNode(hasScrollAction()).fetchSemanticsNode().config[VerticalScrollAxisRange]
+                val below = (range.maxValue() - range.value()) / density
+                assertTrue("$density pixels for each dp, and $below are below", below in 579f..600f)
+            }
         }
     }
 

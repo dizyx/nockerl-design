@@ -59,7 +59,7 @@ class InboxDayTest {
     @Test
     fun `a peak is higher the more have come, and stands where they came`() {
         assertEquals(listOf(21f, 30f, 39f, 40f, 40f), listOf(1, 2, 3, 4, 50).map(::highOf))
-        assertEquals(listOf(14, 192, 386), listOf(0, 11, 23).map { placeOf(it, 400f).roundToInt() })
+        assertEquals(listOf(18, 312), listOf(0, 23).map { placeOf(it, 330f).roundToInt() })
     }
 
     private fun old(
@@ -80,6 +80,15 @@ class InboxDayTest {
         assertEquals(listOf(0f, 41f, 50f, 59f, 82f), before.map { it.x })
         assertEquals(listOf(Offset(82f, 42f), Offset(100f, 2f), Offset(118f, 42f)), new)
         assertEquals(listOf(Offset(118f, 42f), Offset(200f, 42f)), after)
+    }
+
+    @Test
+    fun `the highest peak at either end stays within the line`() {
+        val ends = listOf(0, 23).map { old(placeOf(it, 330f), highOf(9)) }
+        val line = strokesOf(ends, wide = 330f, low = 42f).single().points
+        val (feet, tips) = listOf(0f, 0f, 36f, 294f, 330f, 330f) to listOf(18f, 312f)
+        assertEquals(feet, line.filter { it.y == 42f }.map { it.x })
+        assertEquals(tips, line.filter { it.y == 2f }.map { it.x })
     }
 
     @Test

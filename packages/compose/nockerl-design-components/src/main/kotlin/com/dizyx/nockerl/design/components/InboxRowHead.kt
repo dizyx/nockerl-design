@@ -246,7 +246,7 @@ private fun Flag(flag: NockerlInboxFlag) {
 }
 
 /** What happens to a message counts more than what it is about. */
-private enum class InboxSign(
+internal enum class InboxSign(
     val sign: ImageVector?,
     val size: Dp,
     val ink: (NockerlColors) -> Color,
@@ -275,29 +275,35 @@ private enum class InboxSign(
     }
 }
 
+/**
+ * A [sign], and the one whose place it takes. That one goes while the new one comes, which begins with nothing. It says so
+ * by itself, because an effect would only say it after the first picture.
+ */
+internal class InboxSignNow(
+    val sign: InboxSign,
+    val before: InboxSign? = null,
+) {
+    val part = Animatable(if (before == null) 1f else 0f)
+}
+
 /** When it becomes another one, both are there for a moment. It stays beside the first line of the name. */
 @Composable
 private fun RowSign(entry: NockerlInboxEntry) {
-    val now = InboxSign.of(entry)
-    var shown by remember { mutableStateOf(now) }
-    var before by remember { mutableStateOf<InboxSign?>(null) }
-    val part = remember { Animatable(1f) }
-    if (now != shown) {
-        before = shown
-        shown = now
+    val sign = InboxSign.of(entry)
+    var now by remember { mutableStateOf(InboxSignNow(sign)) }
+    if (sign != now.sign) now = InboxSignNow(sign, before = now.sign)
+    LaunchedEffect(now) {
+        if (now.before == null) return@LaunchedEffect
+        now.part.animateTo(1f, SIGN_COMES)
+        now = InboxSignNow(now.sign)
     }
-    LaunchedEffect(shown) {
-        if (before == null) return@LaunchedEffect
-        part.snapTo(0f)
-        part.animateTo(1f, SIGN_COMES)
-        before = null
-    }
+    val part = now.part
     Box(
         modifier = Modifier.size(width = 24.dp, height = 22.dp.grownWith(LETTERS)),
         contentAlignment = Alignment.Center,
     ) {
-        before?.let { Drawn(it, Modifier.comes { 1f - part.value }) }
-        Drawn(shown, Modifier.comes { if (before == null) 1f else part.value })
+        now.before?.let { Drawn(it, Modifier.comes { 1f - part.value }) }
+        Drawn(now.sign, Modifier.comes { part.value })
     }
 }
 

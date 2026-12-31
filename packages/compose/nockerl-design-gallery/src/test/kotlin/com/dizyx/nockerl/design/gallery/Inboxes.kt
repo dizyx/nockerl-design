@@ -124,6 +124,7 @@ internal class InboxApp(
     fun shown(
         wide: Int = 443,
         high: Int = 900,
+        density: Float = 1f,
         fontScale: Float = 1f,
         system: AnimationScale = AnimationScale(1f),
         then: ComposeUiTest.() -> Unit,
@@ -131,7 +132,7 @@ internal class InboxApp(
         setContent {
             back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
             NockerlTheme {
-                CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) {
+                CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
                     Box(Modifier.size(wide.dp, high.dp)) { Inbox() }
                 }
             }

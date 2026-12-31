@@ -224,6 +224,12 @@ class InboxViewTest {
     }
 
     @Test
+    fun `a sign that takes the place of another one begins with nothing, before any effect has run`() {
+        assertEquals("it was there from the beginning", 1f, InboxSignNow(InboxSign.NEW).part.value)
+        assertEquals(0f, InboxSignNow(InboxSign.READ, before = InboxSign.NEW).part.value)
+    }
+
+    @Test
     fun `an empty list says why it is empty`() {
         assertEquals("Nothing new", nothingOf(NockerlInboxShow.OPEN, null))
         assertEquals("Nothing archived", nothingOf(NockerlInboxShow.ARCHIVED, null))

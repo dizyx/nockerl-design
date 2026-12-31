@@ -73,11 +73,14 @@ internal fun dayOf(
 /** The highest peak. */
 internal const val INBOX_PEAK = 40f
 
-/** So far the middle of the outermost peak is away from the end of the line. */
-private const val ENDS = 14f
-
 /** A peak is so wide at each side of its foot, for each dp that it is high. */
 private const val SLOPE = 0.45f
+
+/**
+ * So far the middle of the outermost peak is away from the end of the line. The highest one begins right where the line
+ * begins, and none of them sticks out.
+ */
+private const val ENDS = INBOX_PEAK * SLOPE
 
 /** Where so many messages have come, the line is so high. */
 internal fun highOf(many: Int): Float = minOf(INBOX_PEAK, 12f + 9 * many)

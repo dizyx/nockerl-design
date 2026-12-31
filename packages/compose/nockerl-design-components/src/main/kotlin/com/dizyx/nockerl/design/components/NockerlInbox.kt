@@ -30,6 +30,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -222,7 +223,8 @@ fun NockerlInbox(
             }
         }
     }
-    val isNearEnd by remember(list) { derivedStateOf { list.below()?.let { it < NEAR } ?: false } }
+    val near = with(LocalDensity.current) { NEAR.toPx() }
+    val isNearEnd by remember(list, near) { derivedStateOf { list.below()?.let { it < near } ?: false } }
     val asksForMore by rememberUpdatedState(onMore)
     val wantsMore = more && !isLoading && isNearEnd
     LaunchedEffect(wantsMore, view.entries) { if (wantsMore) asksForMore?.invoke() }
@@ -365,5 +367,5 @@ private fun GrayRows() {
 /** How wide the names and the small lines of the gray rows are. */
 private val GRAY = listOf(0.64f to 0.34f, 0.82f to 0.42f, 0.56f to 0.3f, 0.74f to 0.38f, 0.48f to 0.28f)
 
-/** So near its end, in pixels, the app gets more of them in time. */
-private const val NEAR = 1500f
+/** So near its end, the app gets more of them in time. */
+private val NEAR = 600.dp
