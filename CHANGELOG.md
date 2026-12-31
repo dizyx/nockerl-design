@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.18.0
 
-A list of tasks has smaller letters, and an epic in it shows and hides its tasks. And on Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day. A choice between two or three things can be a row of small tiles, and each one says how it is doing. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day.
+A list of tasks has smaller letters, and an epic in it shows and hides its tasks. There is a window for a form, and a choice between two or three things can be a row of small tiles that say how each one is doing. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day.
 
 ### React
 
