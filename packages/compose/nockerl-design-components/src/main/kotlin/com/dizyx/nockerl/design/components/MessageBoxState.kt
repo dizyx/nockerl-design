@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlin.coroutines.coroutineContext
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * The box around the message row: what it shows, and where everything is right now. **One clock moves all of it,** so
@@ -72,8 +73,31 @@ internal class MessageBoxState(
         private set
     private var density = 1.0
 
+    /** How high the list can be at most, in pixels. With more in it, it scrolls. */
+    private var mostForJobs by mutableIntStateOf(0)
+
     /** Whether it should be open, and for what. */
     val isOpen: Boolean get() = open != null
+
+    /**
+     * How high what stands above the message row is when nothing moves any more, in pixels. `null` as long as nobody has
+     * measured that.
+     */
+    val goesTo: Int?
+        get() =
+            when (open) {
+                null -> 0.0
+                BoxContent.QUESTION -> asked.goalFor(question.says)
+                BoxContent.NOTICE -> told.goalFor(notice.says)
+                BoxContent.JOBS -> jobsGoTo()
+            }?.roundToInt()
+
+    /** A row that is just going does not count any more. */
+    private fun jobsGoTo(): Double? {
+        val high = rows.filter { it.isThere }.map { it.high.goal }
+        val all = high.sum() + FREE_ABOVE.value * density
+        return min(all, mostForJobs.toDouble()).takeIf { high.all { it > 0 } }
+    }
 
     fun isOpenFor(content: BoxContent): Boolean = open == content
 
@@ -170,10 +194,12 @@ internal class MessageBoxState(
     fun measured(
         row: IntSize,
         lift: Int,
+        mostForJobs: Int,
         density: Float,
     ) {
         this.row = row
         this.lift = lift
+        this.mostForJobs = mostForJobs
         this.density = density.toDouble()
     }
 

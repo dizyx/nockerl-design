@@ -10,9 +10,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Dp
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.filterNotNull
 
 /**
  * Remembers what the message box is open for, when the app does not do that. Only one thing is open at a time, and a
@@ -61,6 +67,27 @@ internal fun rememberMessageBox(says: OnLine): Pair<MessageBoxState, (BoxContent
     val view = LocalView.current
     LaunchedEffect(says.notice?.line) { says.notice?.let { view.readOut(it.line) } }
     return state to change
+}
+
+/**
+ * Says how much higher the box gets, so that the chat can make room for it: once at the beginning of each movement, with
+ * the height at its end, and 0 as soon as it closes. One that is closed from the start says nothing.
+ */
+@Composable
+internal fun SaysHeight(
+    state: MessageBoxState,
+    onOpenHeight: ((Dp) -> Unit)?,
+) {
+    if (onOpenHeight == null) return
+    val say by rememberUpdatedState(onOpenHeight)
+    val density by rememberUpdatedState(LocalDensity.current)
+    LaunchedEffect(state) {
+        snapshotFlow { state.goesTo }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .dropWhile { it == 0 }
+            .collect { say(with(density) { it.toDp() }) }
+    }
 }
 
 /**

@@ -63,8 +63,8 @@ fun copy(text: String) {}
 fun openMenu() {}
 fun retry() {}
 fun discard() {}
-data class Sent(val id: String, val text: String, val waits: com.dizyx.nockerl.design.components.NockerlWaits?)
-val sent = Sent("", "", null)
+data class Sent(val id: String, val text: String, val waits: com.dizyx.nockerl.design.components.NockerlWaits?, val reason: String?)
+val sent = Sent("", "", null, null)
 fun readAt(id: String, way: com.dizyx.nockerl.design.components.NockerlWaits) {}
 data class Note(val text: androidx.compose.ui.text.AnnotatedString, val sender: String)
 val note = Note(androidx.compose.ui.text.AnnotatedString(""), "")
@@ -98,6 +98,9 @@ val pendingPainters = listOf<Painter>()
 data class Job(val id: String, val what: String, val duration: String, val isStopping: Boolean)
 val jobs = listOf<Job>()
 val isWorking = true
+val messages = listOf<String>()
+@Composable fun Message(text: String) {}
+val shieldOffIcon = Icons.Filled.Lock
 val isStopping = false
 
 // == checkbox

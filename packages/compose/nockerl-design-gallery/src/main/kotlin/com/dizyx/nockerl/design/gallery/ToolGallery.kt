@@ -309,6 +309,13 @@ internal val TerminalIcon = drawing("M12 19h8M4 17l6-6-6-6")
 internal val FileIcon =
     drawing("M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2zM14 2v6h6M10 9H8M16 13H8M16 17H8")
 internal val GlobeIcon = drawing("M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20$CIRCLE")
+internal val ShieldOffIcon =
+    drawing(
+        "m2 2 20 20M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71" +
+            "M9.309 3.652A12.252 12.252 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7" +
+            "a9.784 9.784 0 0 1-.08 1.264",
+        thick = 1.75f,
+    )
 internal val ClockIcon = drawing("M12 6v6l4 2$CIRCLE")
 internal val PencilIcon =
     drawing(

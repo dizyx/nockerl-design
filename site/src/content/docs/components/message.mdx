@@ -155,7 +155,7 @@ NockerlMessage(from = NockerlMessageFrom.AGENT, position = NockerlMessagePositio
     { name: 'fromLabel', type: 'String', default: 'from.label', description: 'What a screen reader says before the message, such as the name of the agent. By default "You", "Reply", or "Message from" and the name of the <code>sender</code>.' },
     { name: 'position', type: 'NockerlMessagePosition', default: 'ALONE', description: 'Where it stands in a run, which is several in a row from the same side: <code>ALONE</code>, <code>FIRST</code>, <code>MIDDLE</code> or <code>LAST</code>. It decides the corners and the space above.' },
     { name: 'status', type: 'NockerlMessageStatus?', default: 'null', description: 'How it is doing, as a sign and a word below it. For the user <code>SENDING</code>, <code>SENT</code>, <code>UNSURE</code> or <code>NOT_SENT</code>, for the agent <code>WORKING</code>, <code>NEEDS_ANSWER</code>, <code>STOPPED</code> or <code>FAILED</code>. With <code>WORKING</code> and nothing in it yet, a thin line stands in the place of its box.' },
-    { name: 'statusText', type: 'String?', default: 'null', description: 'Other words for <code>status</code> or <code>waits</code>, such as "Not sent: no connection". For <code>waits</code>, they can say why "Now" is not possible.' },
+    { name: 'statusText', type: 'String?', default: 'null', description: 'Other words for <code>status</code> or <code>waits</code>, such as "Not sent: no connection". For <code>waits</code>, they stand in the place of all of it, also of <code>waitsReason</code>.' },
     { name: 'meta', type: 'List<String>', default: 'emptyList()', description: 'What else there is to say about it, ready to read: the time, the model, how long it took.' },
     { name: 'onCopy', type: '(() -> Unit)?', default: 'null', description: 'Shows a copy button at the start of the line. Put the text on the clipboard here.' },
     { name: 'actions', type: 'List<NockerlMessageAction>', default: 'emptyList()', description: 'What can be done about it, at the end of the line. Each one has a <code>label</code>, and can have an <code>icon</code>. With <code>enabled = false</code> it is pale and does nothing.' },
@@ -165,6 +165,7 @@ NockerlMessage(from = NockerlMessageFrom.AGENT, position = NockerlMessagePositio
     { name: 'waits', type: 'NockerlWaits?', default: 'null', description: 'Not for a reply: the message has not been read yet, because one is still being written, and this is when it will be. <code>NEXT_STEP</code>, <code>WHEN_DONE</code> or <code>NOW</code>. It stands in the place of <code>status</code>.' },
     { name: 'onWaitsChange', type: '((NockerlWaits) -> Unit)?', default: 'null', description: 'Shows the other two ways as buttons, and is called with the one that somebody taps on.' },
     { name: 'sender', type: 'NockerlMessageSender?', default: 'null', description: 'Only for <code>OTHER</code>: who has written it, with a <code>name</code>, the project that it belongs to as <code>of</code>, an <code>icon</code> and <code>onOpen</code>. It stands in the upper edge of the first message of a run, and a tap opens the chat of whoever it was.' },
+    { name: 'waitsReason', type: 'String?', default: 'null', description: 'Why it takes longer, in a few words that begin small, such as "subagents still work". They stand behind the word of <code>waits</code>: "Next step: subagents still work". With <code>NOW</code> there are none.' },
     { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The message itself. Its parts stand below each other. Text without a style or a color of its own gets the right ones. As long as there is nothing, a reply has no box.' },
   ]}
 />
@@ -297,8 +298,8 @@ will be read. Two small buttons change that, as long as it has not been read.
   it: with the state, the time and a copy button that takes both.
 - **After "Now" there is nothing left to choose,** and the dot pulses until the message has been read. When the app can't do that
   right now, it sets `waits` back, and the buttons are there again.
-- **Why it takes longer** stands behind the word: "Next step: subagents still work". On the web that is `waitsReason`, a few words that
-  begin small, and a screen reader hears every new one. On Android, `statusText` says all of it in the place of the word.
+- **Why it takes longer** stands behind the word: "Next step: subagents still work". That is `waitsReason`, a few words that begin small, and
+  a screen reader hears every new one.
 - **A double click counts once.** In the place of the button stands another one by then, and that would take the choice back.
 - **A screen reader** hears what each button does: "Now: stops the reply and reads it". A change is read out once.
 
@@ -331,6 +332,7 @@ NockerlMessage(
     from = NockerlMessageFrom.USER,
     status = NockerlMessageStatus.SENT,
     waits = sent.waits,                                 // null as soon as it has been read
+    waitsReason = sent.reason,                          // "subagents still work", for example
     onWaitsChange = { way -> readAt(sent.id, way) },    // NockerlWaits.NOW, for example
 ) {
     Text(sent.text)

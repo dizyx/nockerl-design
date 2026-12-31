@@ -155,8 +155,8 @@ data class NockerlMessageAction(
  *   [NockerlMessageFrom.OTHER] it is "Message from" and the name of the [sender].
  * @param position where the message stands in a run. It decides the corners and the space above.
  * @param status how it is doing, as a sign and a word below the message. `null` shows nothing.
- * @param statusText other words for [status] or [waits], like "Not sent: no connection". For [waits], they can say why
- *   "Now" is not possible.
+ * @param statusText other words for [status] or [waits], like "Not sent: no connection". For [waits], they stand in the
+ *   place of all of it, also of [waitsReason].
  * @param meta what else there is to say, ready to read: the time, the model, how long it took.
  * @param onCopy shows a copy button at the start of the line. The caller writes to the clipboard.
  * @param actions what can be done about the message, at the end of the line.
@@ -168,6 +168,8 @@ data class NockerlMessageAction(
  * @param onWaitsChange shows the other two ways as buttons, and is called with the one that somebody taps on. A tap
  *   counts half a second after the last change, so a quick second one does not take a choice back.
  * @param sender only for [NockerlMessageFrom.OTHER]: who has written it. In a run, it stands above the first message.
+ * @param waitsReason why it can't be read earlier, in a few words that begin small, like "subagents still work". They
+ *   stand behind the word of [waits]: "Next step: subagents still work". With [NockerlWaits.NOW] they don't.
  * @param content the message itself. Its parts stand below each other, with 10dp between them.
  */
 @Composable
@@ -187,6 +189,7 @@ fun NockerlMessage(
     waits: NockerlWaits? = null,
     onWaitsChange: ((NockerlWaits) -> Unit)? = null,
     sender: NockerlMessageSender? = null,
+    waitsReason: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalNockerlColors.current
@@ -298,6 +301,7 @@ fun NockerlMessage(
                 isNews = isNews,
                 statusText = statusText,
                 waits = waitsNow,
+                waitsReason = waitsReason,
                 onWaitsChange = onWaitsChange,
                 focus = focus,
                 meta = meta,

@@ -48,7 +48,7 @@ internal fun NoticeInBox(state: MessageBoxState) {
                     .fillMaxWidth()
                     .passesFocusOn(state, state.notice, isLive)
                     .then(if (isLive) Modifier else Modifier.clearAndSetSemantics {})
-                    .hangs(state, state.told)
+                    .hangs(state, state.told, says)
                     .cutThrough(lines)
                     .verticalScroll(rememberScrollState())
                     .then(lines.place)

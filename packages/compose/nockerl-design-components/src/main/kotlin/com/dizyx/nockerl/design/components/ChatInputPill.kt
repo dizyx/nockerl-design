@@ -101,6 +101,7 @@ internal fun ChatInputPill(
     onSend: () -> Unit,
     onMic: () -> Unit,
     placeholder: String,
+    aside: NockerlChatAside?,
     enabled: Boolean,
     onAttach: (() -> Unit)?,
     attachIcon: ImageVector,
@@ -168,14 +169,18 @@ internal fun ChatInputPill(
                     )
                 }
 
-                DraftField(
-                    draft = draft,
-                    placeholder = placeholder,
-                    enabled = enabled,
-                    maxLines = maxLines,
-                    onKey = sendWithKey.takeIf { keyboardSends },
-                    modifier = Modifier.weight(1f).focusRequester(focus),
-                )
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    DraftField(
+                        draft = draft,
+                        placeholder = placeholder,
+                        aside = aside,
+                        enabled = enabled,
+                        maxLines = maxLines,
+                        onKey = sendWithKey.takeIf { keyboardSends },
+                        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                    )
+                    if (aside != null) AsideOverField(aside, isSeen = words.isEmpty(), enabled)
+                }
 
                 Spacer(modifier = Modifier.width(4.dp))
 
@@ -215,13 +220,20 @@ internal fun ChatInputPill(
 private fun DraftField(
     draft: Draft,
     placeholder: String,
+    aside: NockerlChatAside?,
     enabled: Boolean,
     maxLines: Int,
     onKey: (() -> Unit)?,
     modifier: Modifier,
 ) {
     val colors = LocalNockerlColors.current
-    val says = @Composable { Text(text = placeholder, color = colors.onChromeMuted) }
+    val says = @Composable {
+        if (aside == null) {
+            Text(text = placeholder, color = colors.onChromeMuted)
+        } else {
+            PlaceholderBeside(aside, placeholder)
+        }
+    }
     val keyboard = if (onKey == null) KeyboardOptions.Default else KeyboardOptions(imeAction = ImeAction.Send)
     // Transparent borders so the field reads as part of the pill (not a
     // box-in-a-box); ink rides the chrome on-tokens, cursor is the accent.

@@ -65,16 +65,20 @@ enum class NockerlWaits(
 /**
  * A gray dot, and when it will be read. The dot pulses only for the moment until that has happened.
  *
- * @param text other words for it, like the reason why "Now" is not possible.
+ * @param reason why that takes longer. With "Now", nothing is in the way any more.
+ * @param text other words for all of it.
  */
 @Composable
 internal fun WaitsWord(
     waits: NockerlWaits,
+    reason: String?,
     text: String?,
 ) {
     val gray = LocalNockerlColors.current.onCanvasMuted
-    val said = text ?: waits.said
-    val isNews = isNew(waits, text)
+    val why = reason?.takeIf { it.isNotEmpty() && waits != NockerlWaits.NOW }
+    val behind = if (why == null) "" else ": $why"
+    val said = text ?: (waits.said + behind)
+    val isNews = isNew(waits, text ?: why)
     Row(
         modifier = Modifier.padding(vertical = LINE_ROOM),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -88,7 +92,7 @@ internal fun WaitsWord(
             )
         }
         Text(
-            text = text ?: waits.label,
+            text = text ?: (waits.label + behind),
             modifier =
                 Modifier.clearAndSetSemantics {
                     contentDescription = said

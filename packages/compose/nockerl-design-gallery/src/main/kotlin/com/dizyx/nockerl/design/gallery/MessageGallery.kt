@@ -149,7 +149,7 @@ fun GalleryMessageWaits() {
             from = USER,
             waits = NockerlWaits.NEXT_STEP,
             onWaitsChange = {},
-            statusText = "Next step, subagents still work",
+            waitsReason = "subagents still work",
         ) { Text("Now was not possible") }
         NockerlMessage(from = USER, waits = NockerlWaits.WHEN_DONE) { Text("Nothing to choose") }
         NockerlMessage(

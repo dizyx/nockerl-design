@@ -14,7 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.dizyx.nockerl.design.tokens.NockerlSize
 
 /**
@@ -26,6 +28,9 @@ import com.dizyx.nockerl.design.tokens.NockerlSize
  * recording. **In its edge** stand what still runs and "Stop". A tap on what runs opens a list: the edge rises and
  * becomes the edge of that. It lies over the conversation and pushes nothing away, and whatever stands above the pill
  * goes up with it. All of this counts for nothing in the height of the pill, so nothing around it may cut it off.
+ *
+ * **The conversation has to end 32 above the pill.** A finger hits what stands in the edge up to 27 above it, and whoever
+ * means the last message must not stop the reply. [onOpenHeight] says how much more it is while the box is open.
  *
  * It only knows how it looks. The microphone, the upload and the sending belong to the app.
  *
@@ -59,6 +64,9 @@ import com.dizyx.nockerl.design.tokens.NockerlSize
  * @param action what the round button does, when that is neither the microphone nor "Send".
  * @param keyboardSends whether the key of the keyboard says "Send" and does that. As long as there is nothing to send, it
  *   does nothing. Without it, that key begins a new line.
+ * @param onOpenHeight called with how much higher the box gets, once at the beginning of each movement, and with 0 as soon
+ *   as it closes. So a chat can get as much more room at its end, and nobody loses sight of the last words.
+ * @param aside a few quiet words at the end of the empty field, like "No ZDR".
  */
 @Composable
 fun NockerlChatInput(
@@ -87,6 +95,8 @@ fun NockerlChatInput(
     notice: NockerlNotice? = null,
     action: NockerlChatAction? = null,
     keyboardSends: Boolean = false,
+    onOpenHeight: ((Dp) -> Unit)? = null,
+    aside: NockerlChatAside? = null,
 ) = ChatInput(
     draft = Draft.Value(value, onValueChange),
     onSend = onSend,
@@ -112,6 +122,8 @@ fun NockerlChatInput(
     notice = notice,
     action = action,
     keyboardSends = keyboardSends,
+    onOpenHeight = onOpenHeight,
+    aside = aside,
 )
 
 /**
@@ -149,6 +161,8 @@ fun NockerlChatInput(
     notice: NockerlNotice? = null,
     action: NockerlChatAction? = null,
     keyboardSends: Boolean = false,
+    onOpenHeight: ((Dp) -> Unit)? = null,
+    aside: NockerlChatAside? = null,
 ) = ChatInput(
     draft = remember(state) { Draft.State(state) },
     onSend = onSend,
@@ -174,6 +188,8 @@ fun NockerlChatInput(
     notice = notice,
     action = action,
     keyboardSends = keyboardSends,
+    onOpenHeight = onOpenHeight,
+    aside = aside,
 )
 
 @Composable
@@ -202,24 +218,29 @@ private fun ChatInput(
     notice: NockerlNotice?,
     action: NockerlChatAction?,
     keyboardSends: Boolean,
+    onOpenHeight: ((Dp) -> Unit)?,
+    aside: NockerlChatAside?,
 ) {
     val onLine = OnLine(question, running, notice, onStop?.let { StopReply(stopping, it) })
     val (box, onOpenChange) = rememberMessageBox(onLine)
+    SaysHeight(box, onOpenHeight)
     // The message row always stands at the same place in here. So the field keeps its text, the focus and the keyboard
     // when something comes above it.
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Column(modifier = Modifier.atMostWide(NockerlSize.chatColumnMax).fillMaxWidth()) {
+            // A finger can hit a tag above its edge, too. But it takes none from what stands there.
+            val first = Modifier.zIndex(1f)
             if (attachments.isNotEmpty()) {
                 NockerlAttachmentPopover(
                     attachments = attachments,
                     onRemove = { onRemoveAttachment?.invoke(it) },
-                    modifier = Modifier.ridesOn(box),
+                    modifier = first.ridesOn(box),
                     enabled = enabled,
                 )
                 Spacer(modifier = Modifier.height(GAP))
             }
             if (contextAccessory != null) {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Box(modifier = first.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Box(modifier = Modifier.ridesOn(box)) { contextAccessory() }
                 }
                 Spacer(modifier = Modifier.height(GAP))
@@ -232,6 +253,7 @@ private fun ChatInput(
                     onSend = onSend,
                     onMic = onMic,
                     placeholder = placeholder,
+                    aside = aside,
                     enabled = enabled,
                     onAttach = onAttach,
                     attachIcon = attachIcon,

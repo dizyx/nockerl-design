@@ -2,6 +2,17 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.16.0
+
+The end of a chat stays in view while the message box is open over it, and a few quiet words can stand in its empty field.
+
+### Android
+
+- **The chat can make room for the open message box,** as on the web. `onOpenHeight` of a `NockerlChatInput` says how much higher the box gets: once at the beginning of each movement, with the height at its end, and 0 as soon as it closes. So the last words are still seen above a question, and they are often what it is about. The docs have a chat that does it.
+- **A few quiet words at the end of the empty field,** with `aside` on a `NockerlChatInput`: a sign and "No ZDR", for example. They go with the first letter and come back when the field is empty again. The placeholder ends in front of them, and TalkBack reads them with the field.
+- **A message that waits says why,** as on the web, with `waitsReason`: "Next step: subagents still work". TalkBack hears every new reason once. Until now, an app had to write all of the line with `statusText`, also the word of the part and what TalkBack says for it.
+- **A finger on "Cancel" of a recording never stops the reply.** While the message box was open, "Stop" on its edge took the lower end of what stands right above it: a recording, a chip or a photo. Whatever stands above the box keeps every finger that is on it now.
+
 ## 2.15.0
 
 A page with many small cards is whole: the card, what a server can say in it, and the page where somebody puts them in his own order. A page on a phone stands in its place from the first moment on, and an app that was hidden for a moment comes back as it was. A project on the line keeps its letters when a new one comes, and inside a subagent all signs that copy stand in one column. A page on a phone stands in its place from the first moment on, and an app that was hidden for a moment comes back as it was.
