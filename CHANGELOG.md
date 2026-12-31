@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.18.0
 
-A list of tasks has smaller letters, and an epic in it shows and hides its tasks. There is a window for a form, and a choice between two or three things can be a row of small tiles that say how each one is doing. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day. On Android, too, there are the small cards of an overview, with everything that stands in them. In Swift, too, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles.
+A list of tasks has smaller letters, and an epic in it shows and hides its tasks. There is a window for a form, and a choice between two or three things can be a row of small tiles that say how each one is doing. On Android, too, there are the small cards of an overview, with everything that stands in them. In Swift, too, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles.
 
 ### React
 
