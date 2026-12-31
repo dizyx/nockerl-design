@@ -220,7 +220,7 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
                         {...(kind !== 'project' && kind !== 'place' && { 'aria-expanded': leadsToList ? isAll : isOut })}
                       >
                         {/* The peak of the open one is where its mark would be. */}
-                        <NavSign sign={item} isOpen={hasPeak(id)} hasRing={hasRing(item, { room: now.room, open, second, isOut, isAll })} isMarkAtStart={hasPeak(id) && now.room.isSide} />
+                        <NavSign sign={item} isOpen={hasPeak(id)} hasRing={hasRing(item, { room: now.room, open, second, isOut, isAll })} isMarkAtStart={hasPeak(id) && now.room.isSide} isLast={kind === 'dots' && !now.room.isSide} />
                       </NavStop>
                     </NockerlTooltip>
                     {now.room.isSide && hasCross(item) && (
