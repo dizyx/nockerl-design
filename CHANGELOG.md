@@ -23,6 +23,7 @@ A page with many small cards is whole: the card, what a server can say in it, an
 
 ### Android
 
+- **New: `NockerlJumpToLatest`,** the round button that floats above a chat and leads back to the newest message, as on the web. It has the thick cyan edge of everything that floats, and at its corner how many messages are new. With `visible = false` it goes back down into the chat, and a finger reaches what is behind it.
 - **`NockerlInbox` is there,** as on the web: what waits for an answer, what is new, and what has been read, one row for each message. One at a time opens in its place, and the row under the finger stays there while others open, close, come and go. A row can stand for several messages, with a line above them that shows when they came. The head has a search and a menu, and what has no callback has no button.
 - **An entry of a `NockerlMenu` can say how many there are,** with `count`: "Only new" with a 4 at its end.
 - **A session that leaves a `NockerlSessionChipsBar` is gone at the end.** It was there once more, as a whole, for the last picture.
