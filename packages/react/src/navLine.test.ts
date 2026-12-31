@@ -13,6 +13,19 @@ test('a sign keeps its letters, whoever stands beside it', () => {
   expect(all.projects.map(({ letters }) => letters)).toEqual(['Wt', 'Sh', 'Gr', 'Wa', 'Ro']);
 });
 
+test('the oldest project gets the letters that say most, whatever organization it belongs to', () => {
+  const letters = (...all: [name: string, since?: Date | number][]): (string | undefined)[] => {
+    const [first, ...others] = all.map(([name, since]) => ({ id: name.toLowerCase(), name, ...(since !== undefined && { since }) }));
+    return signsOf([first!, ...others], [], [{ name: 'Garden', projects: [first!] }, { name: 'House', projects: others }]).projects.map((one) => one.letters);
+  };
+  expect(letters(['Wall'], ['Walk'], ['Water'])).toEqual(['Wa', 'Wl', 'Wt']);
+  // The wall is new, so it gets what the others have left.
+  expect(letters(['Wall', new Date('2026-12-31')], ['Walk', new Date('2024-05-01')], ['Water', new Date('2025-05-01')])).toEqual(['Wl', 'Wa', 'Wt']);
+  expect(letters(['Wall', 2], ['Walk', 3], ['Water', 1])).toEqual(['Wl', 'Wk', 'Wa']);
+  // Nobody knows how old these are. They come last, in the order of the app.
+  expect(letters(['Wall'], ['Walk', new Date('not a day')], ['Water', 0])).toEqual(['Wl', 'Wk', 'Wa']);
+});
+
 test('each project knows its organization, and on the line it says what goes on there', () => {
   const groups = [{ name: 'Garden', projects: stops('Pond', 'Greenhouse') }, { name: 'House', projects: stops('Roof') }];
   const works = { id: 'roof', name: 'Roof', works: true };
