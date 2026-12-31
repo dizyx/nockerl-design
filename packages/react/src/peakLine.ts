@@ -70,3 +70,6 @@ export function haveRoom(widths: readonly number[], highs: readonly number[], ro
   const touch = (one: number, other: number): boolean => Math.abs(highs[one]! - highs[other]!) < WORDS && (widths[one]! + widths[other]!) / 2 > room;
   return widths.every((wide, i) => (i === best ? ![i - 1, i + 1].some((next) => next in widths && touch(i, next)) : wide <= room));
 }
+
+/** The `translate` of words that stand above the place `x`, and never beyond an end of the line. It knows how wide they are. */
+export const within = (x: number, wide: number): string => (wide > 0 ? `clamp(${-x}px, -50%, calc(${wide - x}px - 100%))` : '-50%');
