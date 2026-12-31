@@ -18,6 +18,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -76,6 +77,8 @@ class PageHeadSearchTest {
         }
         CompositionLocalProvider(LocalLayoutDirection provides direction) {
             Column {
+                // Without another one, Android would give the keyboard back to the magnifier by itself.
+                NockerlButton("Before it", onClick = {})
                 NockerlPageHead(
                     pages = PumpWords,
                     open = open,
@@ -99,7 +102,9 @@ class PageHeadSearchTest {
 
     private fun shown(then: ComposeUiTest.() -> Unit) = showInChat(content = { Page() }) { then() }
 
-    private val magnifier = hasContentDescription("Search in all pumps") and !hasSetTextAction()
+    // While the field goes, nobody can write in it any more, but it still has its name.
+    private val writes = SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)
+    private val magnifier = hasContentDescription("Search in all pumps") and !writes
     private val field = hasSetTextAction()
     private val cross = hasContentDescription("Close the search")
     private val plus = hasContentDescription("New")
@@ -241,7 +246,7 @@ class PageHeadSearchTest {
     @Test
     fun `nobody hits what the field covers, and as soon as one sees another word again, it can be tapped`() =
         shown {
-            val (other, button) = at(hasText("Light")).center to at(plus).center
+            val (other, button) = listOf(hasText("Light"), plus).map { onNode(it).fetchSemanticsNode().place.center }
             val place = at(magnifier).left
             mainClock.autoAdvance = false
             onNode(magnifier).performClick()
