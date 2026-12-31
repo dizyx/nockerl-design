@@ -7,15 +7,16 @@
  *
  * The card and its title belong to the app.
  */
-import { forwardRef, useLayoutEffect, useState } from 'react';
+import { forwardRef, useRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { useFollows } from '../follows.js';
-import { FEW, haveRoom, highOf, peakPaths, THICK, WITH_WORDS, within } from '../peakLine.js';
+import { FEW, haveRoom, highOf, namePlaces, peakPaths, THICK, WITH_WORDS, within } from '../peakLine.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
 import { useSeen } from '../useSeen.js';
 import { useWide } from '../useWide.js';
+import { useWordWidths } from '../useWordWidths.js';
 import { Mountains, MOUNTAINS_STYLES } from './Mountains.js';
 import { PEAKS } from './TaskSign.js';
 
@@ -56,6 +57,12 @@ export const NOCKERL_PEAK_CHART_STYLES = `
 .nk-pkc__value { position: absolute; white-space: nowrap; }
 .nk-pkc__value[data-tight] { visibility: hidden; }
 .nk-pkc__names { position: relative; display: grid; margin-top: var(--space-2); color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); font-weight: var(--font-weight-label); text-align: center; overflow-wrap: anywhere; pointer-events: none; }
+/* Each name stands below its peak. In little room they stand in one line and give way a little, or every other one stands lower. A long word breaks. */
+.nk-pkc__names[data-lines] { display: block; height: var(--font-line-height-16); }
+.nk-pkc__names[data-lines='2'] { height: calc(2 * var(--font-line-height-16)); }
+.nk-pkc__names[data-lines] > span { position: absolute; top: 0; }
+.nk-pkc__names[data-lines] > [data-line='1'] { top: var(--font-line-height-16); }
+.nk-pkc__names[data-measured] > span, .nk-pkc__names[data-lines] > span { width: max-content; white-space: nowrap; }
 .nk-pkc__name--runs { color: var(--color-accent-primary); }
 /* The buttons lie below the drawing, so their ground does, too. */
 .nk-pkc__rooms { position: absolute; inset: 0; display: grid; margin: 0; padding: 0; list-style: none; }
@@ -67,7 +74,7 @@ export const NOCKERL_PEAK_CHART_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-pkc__room { transition: none; } }
 ${MOUNTAINS_STYLES}`;
 
-const written = (value: number): string => value.toLocaleString('en');
+const inWords = (value: number): string => value.toLocaleString('en');
 
 interface PeaksProps extends NockerlPeakChartProps {
   height: number;
@@ -89,16 +96,14 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
   const low = hasWords ? height : height - THICK / 2;
   const { gray, cyan } = peakPaths(peaks.map(({ id, tone }) => ({ high: now[id] ?? 0, isCyan: tone === 'runs' })), wide, low);
 
-  // How wide the numbers are says whether all of them have room, or only the highest one is there.
-  const [widths, setWidths] = useState<readonly number[]>([]);
-  const numbers = peaks.map(({ value }) => valueFormat(value));
-  const key = numbers.join('\n');
-  useLayoutEffect(() => {
-    const next = [...box.current!.querySelectorAll<HTMLElement>('.nk-pkc__value')].map((one) => one.offsetWidth);
-    setWidths((was) => (was.join() === next.join() ? was : next));
-  }, [box, key, wide]);
+  // How wide the numbers are says whether all of them have room, or only the highest one is there. And the names stand in one line, or in two.
+  const [numbers, names] = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
+  const written = peaks.map(({ value }) => valueFormat(value));
+  const numbersWide = useWordWidths(numbers, [...written, wide].join('\n'));
+  const namesWide = useWordWidths(names, [...peaks.map(({ label }) => label), wide].join('\n'));
   const room = wide / peaks.length;
-  const isTight = wide > 0 && widths.length === numbers.length && !haveRoom(widths, highs, room);
+  const isTight = wide > 0 && numbersWide.length === peaks.length && !haveRoom(numbersWide, highs, room);
+  const places = wide > 0 && namesWide.length === peaks.length ? namePlaces(namesWide, wide) : undefined;
 
   const columns = { gridTemplateColumns: `repeat(${peaks.length}, minmax(0, 1fr))` };
   return (
@@ -124,17 +129,20 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
             {cyan && <path className="nk-pkc__runs" d={cyan} />}
           </svg>
         )}
-        {hasWords &&
-          peaks.map(({ id }, i) => (
+        {hasWords && (
+          <div ref={numbers}>
+            {peaks.map(({ id }, i) => (
             <span key={id} className="nk-pkc__value" data-tight={isTight && i !== best ? '' : undefined} style={{ left: `${((i + 0.5) / peaks.length) * 100}%`, bottom: (now[id] ?? 0) + 7, translate: within((i + 0.5) * room, wide) }}>
-              {numbers[i]}
+              {written[i]}
             </span>
           ))}
+          </div>
+        )}
       </div>
       {hasWords && peaks.length > 0 && (
-        <div className="nk-pkc__names" aria-hidden="true" style={columns}>
-          {peaks.map(({ id, label, tone }) => (
-            <span key={id} className={tone === 'runs' ? 'nk-pkc__name--runs' : undefined}>
+        <div ref={names} className="nk-pkc__names" data-lines={places && Math.max(...places.map(({ line }) => line)) + 1} aria-hidden="true" style={columns}>
+          {peaks.map(({ id, label, tone }, i) => (
+            <span key={id} className={tone === 'runs' ? 'nk-pkc__name--runs' : undefined} data-line={places?.[i]!.line} style={places && { left: places[i]!.left }}>
               {label}
             </span>
           ))}
@@ -151,7 +159,7 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
  * <NockerlPeakChart ariaLabel="Their priority" peaks={[{ id: 'high', label: 'High', value: 41 }, { id: 'medium', label: 'Medium', value: 93 }]} />
  * <NockerlPeakChart ariaLabel="Messages of the last days" height={24} peaks={days} />
  */
-export const NockerlPeakChart = forwardRef<HTMLDivElement, NockerlPeakChartProps>(function NockerlPeakChart({ height = 132, valueFormat = written, ...props }, ref) {
+export const NockerlPeakChart = forwardRef<HTMLDivElement, NockerlPeakChartProps>(function NockerlPeakChart({ height = 132, valueFormat = inWords, ...props }, ref) {
   const Drawing = props.peaks.length > FEW ? Mountains : Peaks;
   return (
     <>

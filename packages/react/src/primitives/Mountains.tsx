@@ -2,7 +2,7 @@
  * Mountains is what a NockerlPeakChart draws with more than ten values: the mountains of the logo on a cyan line, in front of each other. Only the highest one
  * has its number. Under the mouse, a finger or the keyboard the line rises around one of them, and above it stands what it is.
  */
-import { forwardRef, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent, PointerEvent } from 'react';
 import { useAnnounce } from '../announce.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -12,6 +12,7 @@ import { hasRing } from '../opening.js';
 import { WITH_WORDS, within } from '../peakLine.js';
 import { useSeen } from '../useSeen.js';
 import { useWide } from '../useWide.js';
+import { useWordWidths } from '../useWordWidths.js';
 import type { NockerlPeak, NockerlPeakChartProps } from './PeakChart.js';
 import { PEAKS } from './TaskSign.js';
 
@@ -28,7 +29,7 @@ export const MOUNTAINS_STYLES = `
 .nk-pkc__line svg .nk-pkc__ground { stroke: var(--color-accent-primary); stroke-width: ${LINE}; }
 .nk-pkc--many:not(.nk-pkc--words) .nk-pkc__ground { stroke-width: ${SMALL_LINE}; opacity: .8; }
 /* It stands above the middle of its mountain, and never beyond the end of the line. */
-.nk-pkc__said { position: absolute; box-sizing: border-box; display: flex; align-items: baseline; gap: var(--space-1-5); max-width: 100%; white-space: nowrap; }
+.nk-pkc__said { position: absolute; box-sizing: border-box; display: flex; align-items: baseline; gap: calc(var(--space-1) + var(--space-0-5)); max-width: 100%; white-space: nowrap; }
 .nk-pkc__whose { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
 .nk-pkc__names--many { display: flex; justify-content: space-between; gap: var(--space-3); }
 .nk-pkc__names--many > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -91,13 +92,8 @@ export const Mountains = forwardRef<HTMLDivElement, MountainsProps>(function Mou
   // As many names as have room. The ones that could have some are there, so that their width is known.
   const there = namesThere(peaks.length, wide);
   const names = useRef<HTMLDivElement>(null);
-  const [widths, setWidths] = useState<readonly number[]>([]);
-  const words = there.map((i) => peaks[i]!.label).join('\n');
-  useLayoutEffect(() => {
-    const next = [...(names.current?.children ?? [])].map((name) => (name as HTMLElement).offsetWidth);
-    setWidths((was) => (was.join() === next.join() ? was : next));
-  }, [words, wide]);
-  const shown = namesWithRoom(there, widths, middles, wide);
+  const widths = useWordWidths(names, [...there.map((i) => peaks[i]!.label), wide].join('\n'));
+  const shown = widths.length === there.length ? namesWithRoom(there, widths, middles, wide) : [];
 
   const low = hasWords ? height : height - SMALL_LINE / 2;
   const x = (i: number): number => ends.first! + step * i;

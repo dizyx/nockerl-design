@@ -73,3 +73,36 @@ export function haveRoom(widths: readonly number[], highs: readonly number[], ro
 
 /** The `translate` of words that stand above the place `x`, and never beyond an end of the line. It knows how wide they are. */
 export const within = (x: number, wide: number): string => (wide > 0 ? `clamp(${-x}px, -50%, calc(${wide - x}px - 100%))` : '-50%');
+
+/** The left edges of words that stand in one line, each as near to its middle as the others let it. Nothing, when one would have to move further than `most`. */
+function inOneLine(widths: readonly number[], middles: readonly number[], wide: number, gap: number, most: number): readonly number[] | undefined {
+  const pushed = (sizes: readonly number[], places: readonly number[]): readonly number[] => {
+    const lefts: number[] = [];
+    for (const [i, x] of places.entries()) lefts.push(Math.max(i ? lefts[i - 1]! + sizes[i - 1]! + gap : 0, x - sizes[i]! / 2));
+    for (let i = lefts.length - 1; i >= 0; i--) lefts[i] = Math.min(lefts[i]!, (i + 1 < lefts.length ? lefts[i + 1]! - gap : wide) - sizes[i]!);
+    return lefts;
+  };
+  // Once from the left and once from the right. In the middle of both, each of two that are in each other's way moves by half.
+  const fromLeft = pushed(widths, middles);
+  const fromRight = pushed([...widths].reverse(), middles.map((x) => wide - x).reverse()).map((left, i) => wide - left - widths[widths.length - 1 - i]!).reverse();
+  const lefts = fromLeft.map((left, i) => (left + fromRight[i]!) / 2);
+  return fromLeft.every((left) => left >= 0) && lefts.every((left, i) => Math.abs(left + widths[i]! / 2 - middles[i]!) <= most) ? lefts : undefined;
+}
+
+/**
+ * Where the names of all peaks stand. In one line, exactly below their peaks, also with very little between them. With more between them, they may give way to each
+ * other. Otherwise every other one stands a line lower, so each has twice as much room. Nothing, when that is not enough either.
+ */
+export function namePlaces(widths: readonly number[], wide: number): readonly { left: number; line: number }[] | undefined {
+  const room = wide / widths.length;
+  for (const [lines, gap, most] of [[1, 2, 2], [1, 6, room / 3], [2, 6, room / 3]] as const) {
+    const places = widths.map((_, i) => ({ i, line: i % lines, left: NaN }));
+    for (let line = 0; line < lines; line++) {
+      const some = places.filter((one) => one.line === line);
+      const lefts = inOneLine(some.map(({ i }) => widths[i]!), some.map(({ i }) => (i + 0.5) * room), wide, gap, most);
+      for (const [at, one] of some.entries()) one.left = lefts?.[at] ?? NaN;
+    }
+    if (places.every(({ left }) => left >= 0)) return places;
+  }
+  return undefined;
+}
