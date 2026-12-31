@@ -200,6 +200,12 @@ declare function Page(props: { id: string }): ReactNode;
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
 interface Picture { id: string; address: string; words: string; width: number; height: number }
 
+// == opening-fields
+declare const models: import('@dizyx/nockerl-react').RadioOption[];
+declare function StarIcon(): ReactNode;
+declare function SlidersIcon(): ReactNode;
+declare function Sampling(): ReactNode;
+
 // == page-head
 declare function Page(props: { of: string }): ReactNode;
 declare const pumps: { name: string; litres: number }[];

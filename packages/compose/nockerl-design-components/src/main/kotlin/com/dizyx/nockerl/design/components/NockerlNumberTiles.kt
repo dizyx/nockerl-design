@@ -59,7 +59,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -379,18 +378,14 @@ private class FourBeside(
         width: Int,
     ): IntSize {
         val gap = 8.dp.roundToPx()
-        val need = least.toPx().toInt()
-        val room = if (width == Constraints.Infinity) FOUR * (need + gap) - gap else width
-        val beside = ((room + gap) / (need + gap)).coerceIn(1, FOUR)
-        val left = { i: Int -> i * (room + gap) / beside }
-        val wide = { i: Int -> left(i + 1) - gap - left(i) }
+        val places = EqualPlaces(width, FOUR, least.toPx().toInt(), gap)
         var y = 0
-        for (row in parts.single().chunked(beside)) {
-            val high = row.withIndex().maxOf { (i, tile) -> tile.heightIn(wide(i)) }
-            row.forEachIndexed { i, tile -> tile.fill(IntSize(wide(i), high)).at(left(i), y) }
+        for (row in parts.single().chunked(places.beside)) {
+            val high = row.withIndex().maxOf { (i, tile) -> tile.heightIn(places.wide(i)) }
+            row.forEachIndexed { i, tile -> tile.fill(IntSize(places.wide(i), high)).at(places.left(i), y) }
             y += high + gap
         }
-        return IntSize(room, y - gap)
+        return IntSize(places.room, y - gap)
     }
 }
 

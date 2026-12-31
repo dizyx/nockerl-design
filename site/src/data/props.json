@@ -3833,6 +3833,34 @@
         }
       ]
     },
+    "NockerlOpeningFields": {
+      "file": "packages/react/src/composites/OpeningFields.tsx",
+      "propsType": "NockerlOpeningFieldsProps",
+      "extendsClause": "HTMLAttributes<HTMLDivElement>",
+      "props": [
+        {
+          "name": "fields",
+          "type": "NockerlOpeningField[]",
+          "optional": false,
+          "default": null,
+          "description": "The fields, in this order. They stand beside each other, and below each other where there is little room."
+        },
+        {
+          "name": "open",
+          "type": "string | null",
+          "optional": false,
+          "default": null,
+          "description": "The <code>id</code> of the open one, or <code>null</code>."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(id: string | null) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with the <code>id</code> of the field that somebody opens, and with <code>null</code> when somebody closes the open one."
+        }
+      ]
+    },
     "NockerlOverlay": {
       "file": "packages/react/src/behaviors/Overlay.tsx",
       "propsType": "NockerlOverlayProps",
@@ -8943,6 +8971,48 @@
           "optional": true,
           "default": null,
           "description": "The number that turns it off. The tile says \"off\" then."
+        }
+      ]
+    },
+    "NockerlOpeningField": {
+      "file": "packages/react/src/composites/OpeningFields.tsx",
+      "propsType": "NockerlOpeningField",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Names the field."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is, like \"Model\". One reads it as long as there is no <code>value</code>, and a screen reader always says it."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What is set there now, like \"Opus 5.6\"."
+        },
+        {
+          "name": "icon",
+          "type": "ReactElement",
+          "optional": true,
+          "default": null,
+          "description": "A sign before the words."
+        },
+        {
+          "name": "content",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "What stands below the field while it is open."
         }
       ]
     },

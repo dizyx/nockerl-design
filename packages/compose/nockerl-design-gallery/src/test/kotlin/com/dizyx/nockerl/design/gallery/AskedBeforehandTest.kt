@@ -312,6 +312,7 @@ class AskedBeforehandTest {
             "a select that loads" to { SampleModelSelect(emptyList(), SampleModels[0], isLoading = true) },
             "a select that could not load" to
                 { SampleModelSelect(emptyList(), null, errorText = REASON, onRetry = {}) },
+            "a field that is open" to { SampleOpeningFields(SampleFields, "work") },
             "several numbers" to { NockerlNumberTiles("Sampling", SampleNumbers, { _, _ -> }, {}) },
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
             "an error of a recording" to

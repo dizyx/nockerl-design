@@ -292,6 +292,15 @@ val guide = "https://example.com"
 // == number-tiles
 var values by mutableStateOf(mapOf<String, Double>())
 
+// == opening-fields
+class SomeModel(val name: String)
+var model by mutableStateOf(SomeModel("a"))
+var open by mutableStateOf<String?>(null)
+val starIcon = Icons.Filled.Check
+val slidersIcon = Icons.Filled.Check
+@Composable fun Models(chosen: SomeModel, onChoose: (SomeModel) -> Unit) {}
+@Composable fun Sampling() {}
+
 // == radio-group
 data class Engine(val label: String, val description: String? = null)
 val engines = listOf(Engine("a"))
