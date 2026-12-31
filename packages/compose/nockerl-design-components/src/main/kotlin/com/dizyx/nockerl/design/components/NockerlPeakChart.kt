@@ -73,7 +73,12 @@ fun NockerlPeakChart(
     contentDescription: String? = null,
 ) {
     val chart =
-        ChartValues(peaks, peaks.map { it.said ?: valueFormat(it.value) }, topOf(peaks.map { it.value }, max), height.value)
+        ChartValues(
+            peaks,
+            peaks.map { it.said ?: valueFormat(it.value) },
+            topOf(peaks.map { it.value }, max),
+            height.value,
+        )
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         if (peaks.size > PeakLine.FEW) {
             Mountains(chart, contentDescription, onOpen, modifier)

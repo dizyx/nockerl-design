@@ -35,8 +35,8 @@ import com.dizyx.nockerl.design.tokens.NockerlCard
 /** Gallery entries for the **two small graphs**, in cards as a start page has them. */
 
 /** A name, its number, and a bar below them. */
-@ShowkaseComposable(name = "BarList", group = GROUP, heightDp = 1000)
-@Preview(heightDp = 1000)
+@ShowkaseComposable(name = "BarList", group = GROUP, heightDp = 1200)
+@Preview(heightDp = 1200)
 @Composable
 fun GalleryBarList() =
     StartPage {
