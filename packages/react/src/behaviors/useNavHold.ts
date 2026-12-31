@@ -1,10 +1,11 @@
 /**
  * useNavHold.ts: somebody stays on a project of the line until it comes up. Then it is at his finger, or at his mouse: along the line the others make room
- * for it, and far away from the line, letting go takes it off. With the keyboard, Alt with up and down puts it one place on.
+ * for it, and far away from the line, letting go takes it off. With all names at the side its whole row comes up, and only goes up and down. With the
+ * keyboard, Alt with up and down puts it one place on.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { DragEvent, KeyboardEvent, MouseEvent, PointerEvent, RefObject } from 'react';
-import { HOLDS_AFTER, isOffAt, orderAt, placedAt, STILL, type NavHeld } from '../navHold.js';
+import { HOLDS_AFTER, isOffAt, orderAt, placedAt, rowAt, STILL, type NavHeld } from '../navHold.js';
 import type { NavSign } from '../navLine.js';
 import type { NavMovement } from '../navMovement.js';
 import type { NavRoom } from '../navRoom.js';
@@ -17,8 +18,8 @@ export interface NavHoldOptions {
   isMirrored: boolean;
   /** All projects, in the order of the app. */
   projects: readonly NavSign[];
-  /** The names or the list with all projects are there, so nobody holds a sign now. */
-  isOut: boolean;
+  /** What comes up when somebody holds a project. Without it, nobody can. */
+  comesUp: 'sign' | 'row' | undefined;
   onMove: ((ids: string[]) => void) | undefined;
   /** Without this, nobody can take one off. */
   onClose: ((id: string) => void) | undefined;
@@ -33,6 +34,8 @@ interface Press {
   from: { x: number; y: number };
   x: number;
   y: number;
+  /** So far below the middle of its row that was. */
+  below: number;
   timer: ReturnType<typeof setTimeout>;
 }
 
@@ -41,14 +44,15 @@ const COMES_UP = 16;
 const PASSES = 7;
 const LEAVES = 12;
 
-export function useNavHold({ box, line, movement, room, isMirrored, projects, isOut, onMove, onClose }: NavHoldOptions) {
+export function useNavHold({ box, line, movement, room, isMirrored, projects, comesUp, onMove, onClose }: NavHoldOptions) {
   const ids = useMemo(() => projects.map(({ id }) => id), [projects]);
   const press = useRef<Press>(undefined);
   const [heldId, setHeldId] = useState<string>();
   const held = useRef<NavHeld>(undefined);
   /** Whoever has held something and lets go has not clicked on it. */
   const isClick = useRef(true);
-  const canHold = !!room && !isOut && (!!onMove || !!onClose);
+  const isRow = comesUp === 'row';
+  const canHold = !!room && !!comesUp && (!!onMove || (!isRow && !!onClose));
 
   /** What it means that the finger is there. */
   const holds = useRef((_id: string, _x: number, _y: number) => {});
@@ -57,11 +61,11 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, is
       if (!room) return;
       const { left, right, top } = box.current!.getBoundingClientRect();
       const [across, down] = [isMirrored ? right - x : x - left, y - top];
-      const [along, away] = room.isSide ? [down, across - room.base] : [across, down - room.base];
+      const [along, away] = isRow ? [rowAt(ids, room.at, down - press.current!.below), 0] : room.isSide ? [down, across - room.base] : [across, down - room.base];
       const isOff = !!onClose && isOffAt(away);
       const order = onMove || isOff ? orderAt(ids, room.at, id, along, isOff) : ids;
       const before = held.current;
-      movement.current?.hold((held.current = { id, along, away, order, isOff }));
+      movement.current?.hold((held.current = { id, along, away, order, isOff, isRow }));
       if (press.current?.isMouse !== false) return;
       if (!before) navigator.vibrate?.(COMES_UP);
       else if (before.isOff !== isOff) navigator.vibrate?.(LEAVES);
@@ -80,6 +84,12 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, is
     letGo();
   }, [letGo, movement]);
   useEffect(() => letGo, [letGo]);
+  /** Puts back what he holds. Whether there was something. */
+  const putBack = (): boolean => {
+    const is = held.current !== undefined;
+    if (is) cancel();
+    return is;
+  };
 
   // While somebody holds one, the app goes on. Another order of its own counts, and one that it takes away is gone.
   useLayoutEffect(() => {
@@ -106,11 +116,13 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, is
     // A second finger changes nothing.
     if (!event.isPrimary) return;
     isClick.current = true;
-    const id = (event.target as HTMLElement).closest<HTMLElement>('[data-sign]')?.dataset['sign'];
-    if (!canHold || event.button !== 0 || id === undefined || !ids.includes(id)) return;
+    const target = event.target as HTMLElement;
+    const id = target.closest<HTMLElement>('[data-sign]')?.dataset['sign'];
+    // The x at the end of a row is a button of its own.
+    if (!canHold || event.button !== 0 || id === undefined || !ids.includes(id) || target.closest('.nk-nx')) return;
     const { pointerId: pointer, pointerType, clientX: x, clientY: y } = event;
     clearTimeout(press.current?.timer);
-    const comesUp = (): void => {
+    const hasIt = (): void => {
       isClick.current = false;
       try {
         // From here on, everything that this finger does belongs to the line.
@@ -121,7 +133,8 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, is
       setHeldId(id);
       holds.current(id, press.current!.x, press.current!.y);
     };
-    press.current = { id, pointer, isMouse: pointerType === 'mouse', from: { x, y }, x, y, timer: setTimeout(comesUp, HOLDS_AFTER) };
+    const below = y - box.current!.getBoundingClientRect().top - (room.at.get(id) ?? 0);
+    press.current = { id, pointer, isMouse: pointerType === 'mouse', from: { x, y }, x, y, below, timer: setTimeout(hasIt, HOLDS_AFTER) };
   };
   const onPointerMove = ({ pointerId, clientX: x, clientY: y }: PointerEvent<HTMLElement>): void => {
     const now = press.current;
@@ -184,6 +197,7 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, is
   return {
     heldId,
     isHolding: (): boolean => held.current !== undefined,
+    putBack,
     said,
     moves,
     hears: {

@@ -1,6 +1,6 @@
 // A sign that somebody holds: where the others go meanwhile, how far the line bends after it, and when it is off.
 import { expect, test } from 'bun:test';
-import { bendAt, isOffAt, orderAt, placedAt, placesIn } from './navHold.js';
+import { bendAt, isOffAt, orderAt, placedAt, placesIn, rowAt } from './navHold.js';
 
 /** Five projects. The one in the middle has no room on this screen. */
 const IDS = ['a', 'b', 'hidden', 'c', 'd'];
@@ -28,6 +28,12 @@ test('the one that is off comes last, so the others close up', () => {
   expect(at('a', 84, true)).toBe('b hidden c d a');
   const places = placesIn(orderAt(IDS, AT, 'a', 84, true), AT);
   expect(['logo', 'b', 'c', 'd', 'a', 'inbox'].map((id) => places.get(id))).toEqual([34, 84, 132, 180, 228, 700]);
+});
+
+test('a whole row goes no farther than to the first place and to the last one', () => {
+  expect([0, 84, 100, 228, 700].map((along) => rowAt(IDS, AT, along))).toEqual([84, 84, 100, 228, 228]);
+  // With a single project, it stays where it is.
+  expect([0, 84, 700].map((along) => rowAt(['a'], AT, along))).toEqual([84, 84, 84]);
 });
 
 test('the line bends after it like a string, and snaps back when it is too far away', () => {
