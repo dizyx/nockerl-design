@@ -126,17 +126,26 @@ import { NockerlListItem, NockerlSurface } from '@dizyx/nockerl-react';
 <Fragment slot="kotlin">
 
 ```kotlin
-import com.dizyx.nockerl.design.components.NockerlSettingsRow
+import com.dizyx.nockerl.design.components.NockerlListItemRow
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
 
 NockerlCard {
     Column {
         for (pump in pumps) {
-            NockerlSettingsRow(
-                label = pump.name,
-                value = "${pump.litres} l a minute",
-                onClick = { open(pump.name) },
-            )
+            NockerlListItemRow(
+                leadingMark = { Icon(pumpIcon, contentDescription = null, Modifier.size(20.dp)) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { open(pump.name) }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                trailing = { Text("Runs") },
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(pump.name)
+                    Text("${pump.litres} l a minute", color = LocalNockerlColors.current.onCardMuted)
+                }
+            }
         }
     }
 }

@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -13,10 +17,11 @@ import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
 import com.dizyx.nockerl.design.components.NockerlFacetedBackground
 import com.dizyx.nockerl.design.components.NockerlIconButton
+import com.dizyx.nockerl.design.components.NockerlListItemRow
 import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlPageHead
 import com.dizyx.nockerl.design.components.NockerlPageWord
-import com.dizyx.nockerl.design.components.NockerlSettingsRow
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
 
 /** A page that belongs to no project and has a few pages of its own. Beside the line, its words stand further in. */
@@ -71,10 +76,30 @@ private fun Pumps(
         val card = if (isPhone) Modifier.padding(12.dp) else Modifier.padding(24.dp, 20.dp, 32.dp)
         NockerlCard(card) {
             Column {
-                for ((name, water) in listOf("north" to 40, "south" to 25, "pond" to 120)) {
-                    NockerlSettingsRow(name, onClick = {}, value = "$water l a minute")
-                }
+                OnePump("north", 40)
+                HorizontalDivider(color = LocalNockerlColors.current.divider)
+                OnePump("south", 25)
+                HorizontalDivider(color = LocalNockerlColors.current.divider)
+                OnePump("pond", 120)
             }
+        }
+    }
+}
+
+@Composable
+private fun OnePump(
+    name: String,
+    litres: Int,
+) {
+    val colors = LocalNockerlColors.current
+    NockerlListItemRow(
+        leadingMark = { Icon(PumpIcon, contentDescription = null, Modifier.size(20.dp), tint = colors.onCard) },
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        trailing = { Text("Runs", color = colors.onCard, style = MaterialTheme.typography.bodyMedium) },
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(name, color = colors.onCard, style = MaterialTheme.typography.bodyMedium)
+            Text("$litres l a minute", color = colors.onCardMuted, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -94,3 +119,9 @@ internal val PumpWords =
 internal val MoreWords = PumpWords + NockerlPageWord("windows", "Windows") + NockerlPageWord("power", "Power")
 
 private val PlusIcon = drawing("M5 12h14M12 5v14", thick = 1.5f)
+private val PumpIcon =
+    drawing(
+        "M5 3h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" +
+            "M5 13h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2ZM7 7h.01M7 17h.01",
+        thick = 1.5f,
+    )

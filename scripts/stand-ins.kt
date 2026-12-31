@@ -247,6 +247,7 @@ val folderIcon = Icons.Filled.Menu
 // == page-head
 data class Pump(val name: String, val litres: Int)
 val pumps = listOf<Pump>()
+val pumpIcon = Icons.Filled.Menu
 fun open(name: String) {}
 @Composable fun Page(id: String) {}
 
