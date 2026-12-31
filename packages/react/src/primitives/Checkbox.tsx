@@ -41,6 +41,7 @@ import { forwardRef, useId } from 'react';
 import type { InputHTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { NockerlIcon } from './Icon.js';
 
 export type NockerlCheckboxSize = 'sm' | 'md';
 /** Tri-state value: false (off), true (on), 'mixed' (indeterminate parent). */
@@ -175,13 +176,8 @@ export const NOCKERL_CHECKBOX_STYLES = `
 .nk-cb__input:checked ~ .nk-cb__box .nk-cb__mark--tick path { stroke-dashoffset: 0; }
 .nk-cb__input:indeterminate ~ .nk-cb__box .nk-cb__mark--dash path { stroke-dashoffset: 0; }
 
-/* Invalid adds a WARM error border + a "!" glyph in the well + a message. The error
-   box stays a recessed well (unchecked-invalid) so color is never the only signal. */
+/* Somebody has to check it. The empty box stays empty, and only its edge is red. The x stands in front of the words below. */
 .nk-cb--invalid .nk-cb__box { border-color: var(--color-status-error); }
-.nk-cb--invalid .nk-cb__bang { color: var(--color-status-error); opacity: 1; }
-.nk-cb__bang { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0;
-  font-size: var(--font-size-12); font-weight: var(--font-weight-label); line-height: 1; pointer-events: none; }
-.nk-cb__input:checked ~ .nk-cb__box .nk-cb__bang { opacity: 0; }
 
 /* The disabled state stays inert but clearly legible (never faded to invisible). */
 .nk-cb--disabled .nk-cb__box { filter: none; }
@@ -196,6 +192,7 @@ export const NOCKERL_CHECKBOX_STYLES = `
 .nk-cb--disabled .nk-cb__label { color: var(--color-on-card-muted); }
 .nk-cb__err { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-error);
   display: inline-flex; align-items: center; gap: var(--space-1); }
+.nk-cb__err svg { flex: 0 0 auto; display: block; width: var(--icon-xs); height: var(--icon-xs); }
 
 @media (prefers-reduced-motion: reduce) {
   .nk-cb__box, .nk-cb__box::after, .nk-cb__mark path { transition: none; }
@@ -267,14 +264,13 @@ export const NockerlCheckbox = forwardRef<HTMLInputElement, NockerlCheckboxProps
         aria-checked={isMixed ? 'mixed' : isOn}
         aria-label={label ? undefined : ariaLabel}
         aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? errId : undefined}
+        aria-describedby={invalid && label ? errId : undefined}
         disabled={disabled}
         onChange={disabled ? undefined : (e) => onChange?.(e.target.checked)}
       />
       <span className="nk-cb__box" aria-hidden="true">
         {Tick}
         {Dash}
-        {invalid && !isOn && !isMixed && <span className="nk-cb__bang">!</span>}
       </span>
     </span>
   );
@@ -295,7 +291,8 @@ export const NockerlCheckbox = forwardRef<HTMLInputElement, NockerlCheckboxProps
         {description && <span className="nk-cb__desc">{description}</span>}
         {invalid && (
           <span className="nk-cb__err" id={errId}>
-            <span aria-hidden="true">!</span> Required to continue
+            <NockerlIcon name="x" />
+            Required to continue
           </span>
         )}
       </span>
