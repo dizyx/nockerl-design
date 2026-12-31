@@ -16,12 +16,12 @@ import com.dizyx.nockerl.design.tokens.FontSize
 import com.dizyx.nockerl.design.tokens.Space
 
 /**
- * **The head of a page that has a few pages of its own**, like the machines and the domains of an infrastructure. A word leads
- * to each of them, and the open one is large. It stands right on the triangles. A page without any others takes it, too: then
- * its word is the title, and nobody can tap it.
+ * **The head of a page that has a few pages of its own**, like the machines and the domains of an infrastructure. A word
+ * leads to each of them, and the open one is large. It stands right on the triangles. A page without any others takes it,
+ * too: then its word is the title, and nobody can tap it.
  *
- * In a [NockerlNavLine] it knows whether the line lies across the top. There everything is a little smaller and further down,
- * because the peak comes from above. Without a line, that is so in a window that is narrower than 600dp.
+ * In a [NockerlNavLine] it knows whether the line lies across the top. There everything is a little smaller and further
+ * down, because the peak comes from above. Without a line, that is so in a window that is narrower than 600dp.
  *
  * When there is no room for all words, they scroll sideways, and the open one is always in view.
  *
@@ -29,9 +29,9 @@ import com.dizyx.nockerl.design.tokens.Space
  * @param open the `id` of the open one.
  * @param modifier outer modifier.
  * @param onOpen somebody goes to another one, with its `id`.
- * @param back something of the open page is open itself, like one machine. This word stands in place of all others then, and
- *   leads back: "Machines".
- * @param onBack a tap on that word, or "Back".
+ * @param back something of the open page is open itself, like one machine. This word stands in place of all others then,
+ *   and leads back: "Machines".
+ * @param onBack a tap on that word, and "Back" of the system. Without it, the system does what it always does.
  * @param actions buttons at its end, like a plus.
  */
 @Composable
@@ -77,7 +77,10 @@ private class HeadLook(
     val words: WordsLook,
 )
 
-/** Beside the line, the page begins 32 from it, so that the peak has its room. The words stand 12 further in than a card below. */
+/**
+ * Beside the line, the page begins 32 from it, so that the peak has its room. The words stand 12 further in than a card
+ * below them.
+ */
 private val SIDE =
     HeadLook(
         above = 30.dp,

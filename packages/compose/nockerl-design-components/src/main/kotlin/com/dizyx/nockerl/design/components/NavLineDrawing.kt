@@ -17,8 +17,8 @@ import kotlin.math.roundToInt
 
 /**
  * The line right now, with its peak at the open sign, or at the finger that pulls it. At the side it has a gap for each
- * sign, and one for the clock of the system. The triangles behind it go through. Pulled, it is the edge of a solid ground with the names. Across the top it
- * always is.
+ * sign, and one for the clock of the system. The triangles behind it go through. Pulled, it is the edge of a solid ground
+ * with the names. Across the top it always is.
  */
 internal fun DrawScope.drawNavLine(
     model: NavLineModel,

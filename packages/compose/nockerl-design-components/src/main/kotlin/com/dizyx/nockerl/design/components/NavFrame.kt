@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 internal class NavFrame(
     private val model: NavLineModel,
 ) {
-    /** The line lies across the top, and its peak comes down into the page. Nobody knows it before the first picture. */
+    /** The line lies across the top, and its peak comes down into the page. In the first moment nobody knows it. */
     val isAcross: Boolean? by derivedStateOf { model.room?.let { it.shape != NavLineShape.SIDE } }
 
     /** All names stand beside the page. So the one of the project does not have to stand above it, too. */

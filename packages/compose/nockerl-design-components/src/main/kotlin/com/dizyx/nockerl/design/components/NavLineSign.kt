@@ -307,7 +307,7 @@ private val SMALL_ROOM = 32.dp
 /** How high a capital is, at that size. */
 private val CAPITALS = 13.3.dp
 
-/** How large a mark is. Its middle is so far beside the one of its sign, and above it. And so much is free around it. */
+/** How large a mark is. Its middle is so far beside the one of its sign, and above it. So much is free around it. */
 private val MARK = 15.dp
 private val MARK_AWAY = 17.dp
 private val AROUND_MARK = 9.5.dp

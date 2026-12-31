@@ -80,7 +80,7 @@ import com.dizyx.nockerl.design.tokens.NockerlCardShape
  * enough for both, from 1000dp on. On all others they lie above the page, and only until somebody has chosen something.
  * @param onOutChange called when somebody lets them stand there, or pushes them back, so that the app can remember it.
  * @param animateBackground whether the ground moves.
- * @param insets what the system needs at the edges. No sign stands there.
+ * @param insets what the system needs at the edges. No sign stands there, and at the side the line begins below the clock.
  * @param page the page for an id. What it keeps with `rememberSaveable` is still there when somebody comes back to it, and
  * also when he turns his tablet and it gets another place.
  */

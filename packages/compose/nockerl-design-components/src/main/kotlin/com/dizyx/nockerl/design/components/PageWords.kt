@@ -61,7 +61,10 @@ data class NockerlPageWord(
     val id: String,
     /** The word. */
     val label: String,
-    /** A number behind the word while the page is open, like how many tasks there are. A screen reader hears it at each word. */
+    /**
+     * A number behind the word while the page is open, like how many tasks there are. A screen reader hears it at each
+     * word.
+     */
     val count: Int = 0,
 )
 
