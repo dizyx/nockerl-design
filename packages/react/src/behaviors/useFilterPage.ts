@@ -7,6 +7,7 @@ import type { RefObject } from 'react';
 import type { NockerlFilterValue } from '../filter.js';
 import type { FilterMovement } from '../filterMovement.js';
 import { pagePlaces, pillFalls } from '../filterPage.js';
+import { keyboardOver } from '../keyboard.js';
 import { RUNS_ALONG, still } from '../navPulled.js';
 import { hasRing } from '../opening.js';
 import { hearHand } from '../pageHand.js';
@@ -57,12 +58,6 @@ function below(own: Element, page: Element): number {
     if (at.parentElement !== page) all += (parseFloat(borderBottomWidth) || 0) + Math.max(0, parseFloat(marginBottom) || 0);
   }
   return all;
-}
-
-/** How far a keyboard on the screen reaches over the page. Somebody who has made the page larger with two fingers has none. */
-function keyboardOver(bottom: number): number {
-  const seen = window.visualViewport;
-  return seen && seen.scale < 1.01 ? Math.max(0, Math.round(bottom - seen.offsetTop - seen.height)) : 0;
 }
 
 export function useFilterPage({ root, stage, button, movement, isOpen, value, tried }: FilterPageOptions): FilterRoom | undefined {
