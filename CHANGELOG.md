@@ -8,6 +8,7 @@ On Android, too, there is a page with widgets: many small cards beside each othe
 
 ### React
 
+- **A `NockerlPageHead` can search,** with `onSearch`. A magnifier stands in front of its buttons then. A click on it, and it goes to the beginning of the head, and a field takes the place of everything else, as in the inbox. The x and Escape end the search, and the keyboard is at the magnifier again.
 - **Nothing of a `NockerlFilterPill` is seen beside its mountain while that opens or closes.** For a moment, the lines between the rows, the magnifier, and a sliver of light stood beside the peak.
 - **New: `NockerlWindow`,** for something longer than a question: a form, a task to look at, a list to choose from. On a wide screen it stands in the middle, and on a phone it comes from below and can be pulled down. Its head and its buttons stay while the middle scrolls, and it stands right above a keyboard on the screen. Whoever unfolds his phone meanwhile keeps every word. Its numbers are new tokens, on every platform: `--size-window-md`, `--size-window-lg` and `--font-size-22`.
 - **A `NockerlBottomSheet` can be pulled down,** at its small bar or at its title, and that calls `onDismiss`. When the app leaves it open, it goes back to its place. Until now nobody could pull it on the web.
