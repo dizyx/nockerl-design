@@ -2,7 +2,7 @@
  * Mountains is what a NockerlPeakChart draws with more than ten values: the mountains of the logo on a cyan line, in front of each other. Only the highest one
  * has its number. Under the mouse, a finger or the keyboard the line rises around one of them, and above it stands what it is.
  */
-import { forwardRef, useRef, useState } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent, PointerEvent } from 'react';
 import { useAnnounce } from '../announce.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -41,6 +41,16 @@ export const MOUNTAINS_STYLES = `
 .nk-pkc--many .nk-pkc__room { background: none; }
 .nk-pkc--many .nk-pkc__room:focus-visible { outline: none; }
 `;
+
+const roomsOf = (list: HTMLElement): HTMLElement[] => [...list.querySelectorAll<HTMLElement>('.nk-pkc__room')];
+
+/** What the part does, and what the app does with the same event. */
+const both =
+  <E,>(ours: (event: E) => unknown, theirs?: (event: E) => void) =>
+  (event: E): void => {
+    theirs?.(event);
+    ours(event);
+  };
 
 interface MountainsProps extends NockerlPeakChartProps {
   height: number;
@@ -84,10 +94,17 @@ export const Mountains = forwardRef<HTMLDivElement, MountainsProps>(function Mou
     const next = Math.max(0, Math.min(last, to));
     setOver(undefined);
     setOn(next);
-    if (onOpen) rooms.current!.querySelectorAll<HTMLElement>('.nk-pkc__room')[next]!.focus();
+    if (rooms.current) roomsOf(rooms.current)[next]!.focus();
     else if (next !== on) announce(said(peaks[next]!));
   };
   const isPointed = hasWords || !!onOpen;
+  const isOver = over !== undefined;
+  useEffect(() => {
+    if (!isOver) return;
+    const elsewhere = ({ target }: Event): void => void (box.current?.parentElement?.contains(target as Node) || setOver(undefined));
+    document.addEventListener('pointerdown', elsewhere, true);
+    return () => document.removeEventListener('pointerdown', elsewhere, true);
+  }, [box, isOver]);
 
   // As many names as have room. The ones that could have some are there, so that their width is known.
   const there = namesThere(peaks.length, wide);
@@ -105,14 +122,14 @@ export const Mountains = forwardRef<HTMLDivElement, MountainsProps>(function Mou
       className={['nk-pkc nk-pkc--many', hasWords && 'nk-pkc--words', className].filter(Boolean).join(' ')}
       {...(!onOpen && { role: 'img', 'aria-label': [ariaLabel, peaks.map(said).join(', ')].filter(Boolean).join('. '), tabIndex: hasWords ? 0 : undefined })}
       {...(isPointed && {
-        onPointerDown: point,
-        onPointerMove: point,
-        // A finger that has gone leaves the words there. They go when it touches something else.
-        onPointerLeave: ({ pointerType }: PointerEvent) => pointerType === 'mouse' && setOver(undefined),
-        onPointerCancel: () => setOver(undefined),
-        onKeyDown: go,
-        onFocus: ({ target }: FocusEvent) => hasRing(target) && setOn((was) => was ?? last),
-        onBlur: () => setOn(undefined),
+        onPointerDown: both(point, rest.onPointerDown),
+        onPointerMove: both(point, rest.onPointerMove),
+        // A finger that has gone leaves the words there. They go when it touches something else, and when it scrolls.
+        onPointerLeave: both(({ pointerType }: PointerEvent) => pointerType === 'mouse' && setOver(undefined), rest.onPointerLeave),
+        onPointerCancel: both(() => setOver(undefined), rest.onPointerCancel),
+        onKeyDown: both(go, rest.onKeyDown),
+        onFocus: both(({ target }: FocusEvent) => hasRing(target) && setOn((was) => (rooms.current ? roomsOf(rooms.current).indexOf(target as HTMLElement) : (was ?? last))), rest.onFocus),
+        onBlur: both(() => setOn(undefined), rest.onBlur),
       })}
     >
       {onOpen && (

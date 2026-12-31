@@ -7,7 +7,7 @@ import { NockerlPeakChart, type NockerlPeakChartProps } from './PeakChart.js';
 
 let root: Root | undefined;
 let see: (() => void)[] = [];
-const kept = { looks: globalThis.IntersectionObserver, wide: Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth') };
+const kept = { looks: globalThis.IntersectionObserver, media: window.matchMedia, wide: Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth') };
 beforeEach(() => {
   see = [];
   globalThis.IntersectionObserver = class {
@@ -23,6 +23,7 @@ afterEach(() => {
   void act(() => root?.unmount());
   document.body.replaceChildren();
   globalThis.IntersectionObserver = kept.looks;
+  window.matchMedia = kept.media;
   if (kept.wide) Object.defineProperty(HTMLElement.prototype, 'clientWidth', kept.wide);
   else Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
 });
@@ -33,6 +34,7 @@ function mount(element: React.ReactNode) {
   act(() => root!.render(element));
   return host;
 }
+const withLessMotion = (): void => void (window.matchMedia = (() => ({ matches: true })) as unknown as typeof matchMedia);
 const words = (host: Element, selector: string): string[] => [...host.querySelectorAll(selector)].map((one) => one.textContent!.replace(/\s+/g, ' ').trim());
 
 const BARS: NockerlBarListProps['bars'] = [
@@ -80,13 +82,13 @@ test('a line with peaks is one picture that says every name and every number', (
   expect(said({ valueFormat: (value) => `${value}%` })).toEqual(['img', 'High: 1041%, Medium: 93%, None: 0%']);
 });
 
-test('up to ten have their name and their number, more have the first and the last name and the largest number, and a small one has no words', () => {
+test('up to ten have their name and their number, more have some of the names and the largest number, and a small one has no words', () => {
   const seen = (props: NockerlPeakChartProps): string[][] => {
     const host = mount(<NockerlPeakChart {...props} />);
-    return [words(host, '.nk-pkc__names > span'), words(host, '.nk-pkc__value')];
+    return [words(host, '.nk-pkc__names > span:not([data-tight])'), words(host, '.nk-pkc__value, .nk-pkc__said')];
   };
   expect(seen({ peaks: PEAKS })).toEqual([['High', 'Medium', 'None'], ['1,041', '93', '0']]);
-  expect(seen({ peaks: MANY })).toEqual([['Day 1', 'Day 11'], ['99']]);
+  expect(seen({ peaks: MANY })).toEqual([['Day 1', 'Day 6', 'Day 11'], ['99']]);
   expect(seen({ peaks: MANY.slice(1) }).map((all) => all.length)).toEqual([10, 10]);
   expect(seen({ peaks: PEAKS, height: 47 })).toEqual([[], []]);
   expect(seen({ peaks: [] })).toEqual([[], []]);
@@ -109,4 +111,67 @@ test('the line is flat until somebody sees it, and the peaks rise from there', a
   act(() => see[0]!());
   await act(() => new Promise((done) => setTimeout(done, 1200)));
   expect([heights()[0], heights()[2], path().split('L').length]).toEqual([121, 7, 6]);
+});
+
+const event = (type: string, all: object): Event => Object.assign(new Event(type, { bubbles: true }), all);
+const said = (host: HTMLElement): string[] => words(host, '.nk-pkc__said > span');
+const cyan = (host: HTMLElement): string => host.querySelector('.nk-pkc__ground')!.getAttribute('d')!;
+const HIGHER = MANY.map((one) => ({ ...one, value: one.value + 1 }));
+
+test('more than ten are mountains without a color, the highest one at the back, and a zero is none', async () => {
+  const host = mount(<NockerlPeakChart peaks={MANY.map((one) => ({ ...one, tone: 'runs' as const }))} />);
+  act(() => see[0]!());
+  await act(() => new Promise((done) => setTimeout(done, 1200)));
+  const tips = [...host.querySelectorAll('.nk-pkc__light')].map((one) => parseFloat(one.getAttribute('d')!.split('L')[1]!.split(' ')[1]!));
+  expect([tips.length, tips[0], tips.join() === [...tips].sort((a, b) => a - b).join(), cyan(host)]).toEqual([10, 24, true, 'M0 132L200 132']);
+});
+
+test('under the mouse the line rises around one of them, and above it stands what it is', () => {
+  withLessMotion();
+  const moves: number[] = [];
+  const host = mount(<NockerlPeakChart peaks={HIGHER} onPointerMove={() => moves.push(1)} />);
+  const chart = host.firstElementChild!;
+  Object.assign(host.querySelector('.nk-pkc__line')!, { getBoundingClientRect: () => ({ left: 100, width: 200 }) });
+  expect(said(host)).toEqual(['100']);
+  act(() => void chart.dispatchEvent(event('pointermove', { clientX: 100, pointerType: 'mouse' })));
+  expect([said(host), moves.length]).toEqual([['Day 1', '1'], 1]);
+  act(() => void chart.dispatchEvent(event('pointermove', { clientX: 300, pointerType: 'mouse' })));
+  expect(said(host)).toEqual(['Day 11', '11']);
+  expect(cyan(host).split('L').length).toBe(5);
+  act(() => void chart.dispatchEvent(event('pointerout', { pointerType: 'mouse', relatedTarget: document.body })));
+  expect(said(host)).toEqual(['100']);
+});
+
+test('a finger leaves the words there until it touches something else', () => {
+  withLessMotion();
+  const host = mount(<NockerlPeakChart peaks={HIGHER} />);
+  const chart = host.firstElementChild!;
+  Object.assign(host.querySelector('.nk-pkc__line')!, { getBoundingClientRect: () => ({ left: 0, width: 200 }) });
+  act(() => void chart.dispatchEvent(event('pointerdown', { clientX: 0, pointerType: 'touch' })));
+  act(() => void chart.dispatchEvent(event('pointerout', { pointerType: 'touch', relatedTarget: document.body })));
+  expect(said(host)).toEqual(['Day 1', '1']);
+  act(() => void document.body.dispatchEvent(event('pointerdown', { pointerType: 'touch' })));
+  expect(said(host)).toEqual(['100']);
+});
+
+test('the keyboard begins at the last one, and goes from one to the next', () => {
+  withLessMotion();
+  const opened: string[] = [];
+  for (const onOpen of [undefined, (id: string) => opened.push(id)]) {
+    const host = mount(<NockerlPeakChart peaks={HIGHER} onOpen={onOpen as ((id: string) => void) | undefined} />);
+    const stops = [...host.querySelectorAll<HTMLElement>('[tabindex="0"]')];
+    expect(stops.map((one) => one.getAttribute('aria-label')?.slice(-10))).toEqual(['Day 11: 11']);
+    act(() => stops[0]!.focus());
+    expect(said(host)).toEqual(['Day 11', '11']);
+    const press = (key: string): void => act(() => void document.activeElement!.dispatchEvent(event('keydown', { key })));
+    press('ArrowRight');
+    press('ArrowLeft');
+    expect(said(host)).toEqual(['Day 10', '10']);
+    press('Home');
+    expect(said(host)).toEqual(['Day 1', '1']);
+    if (onOpen) act(() => (document.activeElement as HTMLElement).click());
+    act(() => (document.activeElement as HTMLElement).blur());
+    expect(said(host)).toEqual(['100']);
+  }
+  expect(opened).toEqual(['0']);
 });
