@@ -203,7 +203,7 @@ class ProjectPagePhoneTest {
             waitForIdle()
             drags(-60)
             assertTrue(isAway())
-            enter(app, button("Files"))
+            enterByKeys(app, toolButton("Files"))
             rests()
             assertEquals(rest, pillAt(), 0f)
         }

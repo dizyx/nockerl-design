@@ -52,7 +52,7 @@ class ProjectPageSheetTest {
         show {
             assertFalse("nobody has asked", isThere("tasks"))
             assertEquals(listOf("Tasks", "Files"), inPill())
-            button("Tasks").performClick()
+            toolButton("Tasks").performClick()
             rests()
             assertTrue("now he has", isThere("tasks"))
             word("Tasks").assertIsSelected()
@@ -70,7 +70,7 @@ class ProjectPageSheetTest {
     @Test
     fun `a word in it leads to the files, and the system goes back one step after the other`() =
         show {
-            button("Tasks").performClick()
+            toolButton("Tasks").performClick()
             rests()
             word("Files").performClick()
             rests()
@@ -109,7 +109,7 @@ class ProjectPageSheetTest {
     fun `it is never higher than most of the window`() {
         app.high = 5000.dp
         show {
-            button("Files").performClick()
+            toolButton("Files").performClick()
             rests()
             val head = word("Files").fetchSemanticsNode()
             // Its words begin 14 below the top of the sheet.

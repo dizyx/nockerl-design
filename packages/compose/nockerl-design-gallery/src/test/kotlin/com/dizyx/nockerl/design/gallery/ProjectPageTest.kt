@@ -55,8 +55,8 @@ class ProjectPageTest {
         app.tool = "tasks"
         showInChat(content = { Garden().App { app.Page() } }) {
             // 400 wide, with 16 around it. The chat begins behind the strip of the line.
-            assertEquals(Rect(864f, 16f, 1264f, 16f + 72 + 300 + 14), pane().place)
-            assertEquals(Rect(76f, 0f, 848f, 800f), chat())
+            assertEquals(Rect(864f, 16f, 1264f, 16f + 72 + 300 + 14), paneNode().place)
+            assertEquals(Rect(76f, 0f, 848f, 800f), chatPlace())
             assertEquals("they only stand in one of the two", emptyList<String>(), inPill())
             assertEquals("the first message begins below the pill", (26 + 65 + 16).dp, app.top)
         }
@@ -67,8 +67,8 @@ class ProjectPageTest {
     fun `in a wider window it is a little wider`() {
         app.tool = "tasks"
         show(Garden(1440, 800)) {
-            assertEquals(984f to 1424f, pane().place.left to pane().place.right)
-            assertEquals(968f, chat().right)
+            assertEquals(984f to 1424f, paneNode().place.left to paneNode().place.right)
+            assertEquals(968f, chatPlace().right)
         }
     }
 
@@ -81,7 +81,7 @@ class ProjectPageTest {
             val seen =
                 List(5) {
                     goes()
-                    onNodeWithTag("tasks", useUnmergedTree = true).fetchSemanticsNode().place to chat().right
+                    onNodeWithTag("tasks", useUnmergedTree = true).fetchSemanticsNode().place to chatPlace().right
                 }
             assertEquals("nothing in it breaks into other lines", setOf(374f), seen.map { it.first.width }.toSet())
             assertTrue("the chat gets that room: $seen", seen.first().second < seen.last().second)
@@ -90,12 +90,12 @@ class ProjectPageTest {
             goes(frames = 60)
             onNodeWithTag("tasks", useUnmergedTree = true).assertDoesNotExist()
             assertEquals(listOf("tool null"), app.heard)
-            assertEquals(1280f to listOf("Tasks", "Files"), chat().right to inPill())
-            button("Files").performClick()
+            assertEquals(1280f to listOf("Tasks", "Files"), chatPlace().right to inPill())
+            toolButton("Files").performClick()
             goes(frames = 90)
             assertEquals(listOf("tool null", "tool files"), app.heard)
-            assertEquals(16f + 72 + 120 + 14 to emptyList<String>(), pane().place.bottom to inPill())
-            assertEquals("the chat makes room", 848f, chat().right)
+            assertEquals(16f + 72 + 120 + 14 to emptyList<String>(), paneNode().place.bottom to inPill())
+            assertEquals("the chat makes room", 848f, chatPlace().right)
         }
     }
 
@@ -105,8 +105,8 @@ class ProjectPageTest {
         show {
             onNode(hasText("Greenhouse")).performClick()
             rests()
-            assertEquals(400f to 880f, chat().left to chat().right)
-            assertEquals(896f to 1264f, pane().place.left to pane().place.right)
+            assertEquals(400f to 880f, chatPlace().left to chatPlace().right)
+            assertEquals(896f to 1264f, paneNode().place.left to paneNode().place.right)
         }
     }
 
@@ -119,7 +119,7 @@ class ProjectPageTest {
             rests()
             assertFalse(isPaneThere())
             assertEquals(listOf("Tasks", "Files"), inPill())
-            assertEquals("one card at the end, and never two", 1280f - 16 - 560 - 16, chat().right)
+            assertEquals("one card at the end, and never two", 1280f - 16 - 560 - 16, chatPlace().right)
             garden.beside = null
             rests()
             assertTrue(isPaneThere())
@@ -133,7 +133,7 @@ class ProjectPageTest {
         val garden = Garden().apply { beside = "inbox" }
         showInChat(content = { garden.App { if (it == "greenhouse") app.Page() } }) {
             assertFalse(isPaneThere())
-            assertEquals(1280f - 16 - 560 - 16, chat().right)
+            assertEquals(1280f - 16 - 560 - 16, chatPlace().right)
         }
     }
 
@@ -150,7 +150,7 @@ class ProjectPageTest {
             assertEquals(before, now)
             goes(frames = 40)
             onNodeWithTag("chat main").assertDoesNotExist()
-            assertEquals(76f, chat("pm").left)
+            assertEquals(76f, chatPlace("pm").left)
         }
 
     @Test
@@ -159,11 +159,11 @@ class ProjectPageTest {
         app.insets = WindowInsets(top = 24.dp, bottom = 48.dp)
         val garden = Garden().apply { insets = app.insets }
         showInChat(content = { garden.App { app.Page() } }) {
-            assertEquals("the pane begins below the clock", 24f, pane().place.top)
-            assertEquals("the chat goes on behind it", Rect(76f, 0f, 848f, 800f), chat())
+            assertEquals("the pane begins below the clock", 24f, paneNode().place.top)
+            assertEquals("the chat goes on behind it", Rect(76f, 0f, 848f, 800f), chatPlace())
             assertEquals("and its first message begins below the pill", (24 + 26 + 65 + 16).dp, app.top)
             keyboard(500)
-            assertEquals("the keyboard takes some of its room", 800f - 500 - 16, pane().place.bottom)
+            assertEquals("the keyboard takes some of its room", 800f - 500 - 16, paneNode().place.bottom)
         }
     }
 
@@ -186,11 +186,11 @@ class ProjectPageTest {
     @Test
     fun `the keyboard goes with a tool from the pill into the pane, and back`() =
         show {
-            enter(app, button("Files"))
+            enterByKeys(app, toolButton("Files"))
             rests()
             word("Files").assertIsFocused()
-            enter(app, onNode(hasContentDescription("Close")))
+            enterByKeys(app, onNode(hasContentDescription("Close")))
             rests()
-            button("Files").assertIsFocused()
+            toolButton("Files").assertIsFocused()
         }
 }

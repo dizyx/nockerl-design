@@ -99,7 +99,7 @@ internal class GreenhousePage {
 
 /** Everything that a screen reader says about this button. */
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.button(name: String) =
+internal fun ComposeUiTest.toolButton(name: String) =
     onNode(
         SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button) and
             hasContentDescription(name, substring = true),
@@ -107,7 +107,7 @@ internal fun ComposeUiTest.button(name: String) =
 
 /** Somebody goes there with the keys of a keyboard, and presses Enter. */
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.enter(
+internal fun ComposeUiTest.enterByKeys(
     app: GreenhousePage,
     node: SemanticsNodeInteraction,
 ) {
@@ -135,10 +135,10 @@ internal fun ComposeUiTest.isPaneThere(): Boolean =
         .isNotEmpty()
 
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.chat(session: String = "main"): Rect =
+internal fun ComposeUiTest.chatPlace(session: String = "main"): Rect =
     onNodeWithTag("chat $session").fetchSemanticsNode().place
 
 /** The pane is an area of its own for a screen reader, with the names of all of its pages. */
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.pane() =
+internal fun ComposeUiTest.paneNode() =
     onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Tasks, Files")).fetchSemanticsNode()

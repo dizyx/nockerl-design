@@ -125,13 +125,13 @@ class PaneTest {
     fun `it is as high as what is in it, and never higher than its place`() =
         show {
             // Its head, the page, 12 below that, and one edge around all of it.
-            assertEquals(Rect(0f, 0f, 400f, 72f + 300 + 12 + 2), pane().place)
+            assertEquals(Rect(0f, 0f, 400f, 72f + 300 + 12 + 2), paneNode().place)
             tasks = 500
             waitForIdle()
-            assertEquals("the page has got higher", 72f + 500 + 14, pane().place.height)
+            assertEquals("the page has got higher", 72f + 500 + 14, paneNode().place.height)
             long = true
             waitForIdle()
-            assertEquals("a long one stops at its place", 800f, pane().place.height)
+            assertEquals("a long one stops at its place", 800f, paneNode().place.height)
             assertTrue("and only has the rows that one sees: ${drawn.size}", drawn.size in 18..24)
             val head = word("Tasks").fetchSemanticsNode().place
             onNode(hasScrollToIndexAction()).performScrollToIndex(399)
@@ -149,7 +149,7 @@ class PaneTest {
             val heights =
                 List(20) {
                     goes(frames = 1)
-                    pane().place.height
+                    paneNode().place.height
                 }
             assertTrue("it begins where it was: $heights", heights.first() > 360)
             assertTrue("and never goes back: $heights", heights.zipWithNext().all { (one, next) -> next <= one })
@@ -158,10 +158,10 @@ class PaneTest {
             // What changes on the same page is there at once, like a folder that opens by itself.
             open = "tasks"
             goes(frames = 30)
-            assertEquals(72f + 300 + 14, pane().place.height)
+            assertEquals(72f + 300 + 14, paneNode().place.height)
             tasks = 200
             goes(frames = 1)
-            assertEquals(72f + 200 + 14, pane().place.height)
+            assertEquals(72f + 200 + 14, paneNode().place.height)
         }
 
     @Test
@@ -187,7 +187,7 @@ class PaneTest {
         back = "Tasks"
         show {
             onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertDoesNotExist()
-            assertEquals(72f + 100 + 2, pane().place.height)
+            assertEquals(72f + 100 + 2, paneNode().place.height)
             onNode(hasContentDescription("Back to Tasks") and hasClickAction()).performClick()
             waitForIdle()
             word("Tasks").assertExists()
@@ -228,12 +228,12 @@ class PaneTest {
                     Pane()
                 }
             },
-        ) { assertEquals(72f + 300 + 14, pane().place.height) }
+        ) { assertEquals(72f + 300 + 14, paneNode().place.height) }
 
     @Test
     fun `with large letters the head gets higher, and nothing is cut off`() =
         show(fontScale = 2f) {
-            val head = pane().place.height - 300 - 14
+            val head = paneNode().place.height - 300 - 14
             assertTrue("the words need more room: $head", head > 72)
             val words = listOf("Tasks", "Files").map { word(it).fetchSemanticsNode().place }
             assertTrue("$words in $head", words.all { it.top > 0 && it.bottom < head })
