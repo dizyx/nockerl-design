@@ -2,6 +2,14 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.14.0
+
+A project can be moved on the line while all names stand there.
+
+### React
+
+- **A project of a `NockerlNavLine` can be moved while all names stand at the side,** with `onMove`. Whoever stays on its row for a moment has the whole row in his hand, on a card with its name and what goes on there. It goes up and down, and the others make room for it. Until now, only the keyboard did that.
+
 ## 2.13.0
 
 Released 2026-12-31. The tasks of all projects have a card of their own on the web, and there are two small graphs for a few numbers. The line with all projects can be pulled in a browser, too, with a finger or with a mouse. What a subagent was asked and what it found can be copied. What stands right on the triangles is as solid as a card, and more languages have colors in a code block. Nothing has to change in an app that updates, only an Android app that makes its own `NockerlColors` gives it three more colors.
@@ -15,7 +23,6 @@ Released 2026-12-31. The tasks of all projects have a card of their own on the w
 - **New: `NockerlBarList`,** a bar below each name, for a few numbers in a small card. What is over and would make all others tiny is one quiet line below them, with `over`. With `onOpen`, every row is a button.
 - **New: `NockerlPeakChart`,** one line with a peak for each value. For a few things beside each other, and for the days of a week. More than ten values are the mountains of the logo on a cyan line, for the days of a month or the hours of a day. Under the mouse, a finger or the arrow keys the line rises around one of them, and its name and its number stand above it. With a `height` below 48 it has no words, so it fits into a row.
 - **A `NockerlNavLine` can be pulled,** as on Android. The tip of its peak is where the finger is, and the name there is large. Letting go opens that page, and at the open one all names stay. A finger that only slides along the line does the same, and one that goes toward the edge pushes the names back. Nothing has to change in an app, and a click still does all of it.
-- **A project of a `NockerlNavLine` can be moved while all names stand at the side,** with `onMove`. Whoever stays on its row for a moment has the whole row in his hand, on a card with its name and what goes on there. It goes up and down, and the others make room for it. Until now, only the keyboard did that.
 - **A `NockerlNavLine` that an app hides for a moment comes back as thin as before.** On a screen with one pixel for each, it was half a pixel thicker then.
 - **New: `NockerlTaskProjects`,** the tasks of all projects on one card. Each project is a row with its sign, its name, all of its tasks as mountains, and how many are open. One at a time opens in its place, and the row below the finger stays where it is meanwhile. On a page of a `NockerlNavLine`, a project has the same letters as on the line.
 - **What a subagent was asked and what it found can be copied,** with `onCopy` on a `NockerlSubagentCard`. The sign stands at the end of the rows "Prompt", "Result" and "Error", so no line of a text gets shorter. In a group it comes with the click that opens a long text. A `NockerlSubagentStep` can have it, too, and shows it while it is open.
