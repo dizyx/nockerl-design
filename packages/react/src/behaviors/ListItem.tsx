@@ -20,24 +20,27 @@
  *   - an EXPANDABLE row is an accordion: the trailing chevron points DOWN at rest and
  *     ROTATES to UP when expanded (never the right-pointing nav chevron), revealing a
  *     sibling body region below via an interpolated height (grid-rows) + opacity.
- *   - leading STATUS marks use status colors (success / warning / error / info),
+ *   - leading STATUS marks use status colors (warning / error / info, and gray for success),
  *     never the brand cyan. Cyan is reserved for selection.
- *   - the whole row is ONE tap target with ONE accessible name; a trailing
- *     control (e.g. a toggle) is a SEPARATE focusable target.
+ *   - the whole row is ONE tap target with ONE accessible name: a button, or a link that leads
+ *     to a page. What stands at its end lies beside that target and above it, so a button there
+ *     is a separate one. A row with nothing to press is neither: it only shows something.
  *   - focus is an OUTLINE (focus-visible cyan ring), never a colored shadow.
  */
-import { forwardRef, useId } from 'react';
-import type { ButtonHTMLAttributes } from 'react';
+import { forwardRef, useEffect, useId, useRef } from 'react';
+import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, Ref } from 'react';
+import { isPlainClick, LINK_AS_BUTTON, type LinkAttributes } from '../asLink.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { cutOff } from '../oneLine.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
 
 export type NockerlListItemStatus = 'success' | 'warning' | 'error' | 'info' | 'idle';
 
 export interface NockerlListItemProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'value' | 'onSelect' | 'onToggle'> {
-  /** The main text, on one line. What has no room is cut off. */
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'value' | 'onSelect' | 'onToggle'>, LinkAttributes {
+  /** The main text, on one line. What has no room is cut off, and the browser shows all of it under the mouse. */
   primary: string;
   /** A second line below it, smaller and gray. Words, or a few facts with a sign before each. Nothing that one can click. */
   secondary?: React.ReactNode | undefined;
@@ -49,7 +52,10 @@ export interface NockerlListItemProps
   danger?: boolean | undefined;
   /** A short text at the end, like a time or a number. */
   value?: string | undefined;
-  /** Something at the end, before the arrow, like a `NockerlBadge`. Nothing that one can click, because the whole row is one button. */
+  /**
+   * Something at the end, before the arrow: a `NockerlBadge`, or a button of its own, like a `NockerlIconButton` with an x that takes something
+   * away. A click on that button does not press the row.
+   */
   trailing?: React.ReactNode | undefined;
   /** An arrow to the right at the end, for a row that leads somewhere. */
   chevron?: boolean | undefined;
@@ -66,15 +72,20 @@ export interface NockerlListItemProps
    * row that only leads somewhere goes without it.
    */
   selected?: boolean | undefined;
-  /** Dims the row, and nobody can click it. */
+  /** Dims the row, and nobody can click it. A button at its end has a `disabled` of its own. */
   disabled?: boolean | undefined;
-  /** Called on a click on the row. An `expandable` row calls `onToggle` instead. */
+  /** Where the row leads. It is a real link then, so it opens in a new tab as well. With `onSelect`, a plain click calls that instead, for a router. */
+  href?: string | undefined;
+  /**
+   * Called on a click on the row. Without it and without an `href`, a row only shows something: it is no button, its words can be selected, and
+   * its `leadingIcon` is gray. An `expandable` row calls `onToggle` instead.
+   */
   onSelect?: (() => void) | undefined;
 }
 
-// The leading status mark uses STATUS tokens only; cyan is reserved for selection.
+// A color is for what has to catch the eye, so what is fine is gray. Cyan is reserved for selection.
 const STATUS_COLOR: Record<NockerlListItemStatus, string> = {
-  success: 'var(--color-status-success)',
+  success: 'var(--color-on-card-muted)',
   warning: 'var(--color-status-warning)',
   error: 'var(--color-status-error)',
   info: 'var(--color-status-info)',
@@ -94,32 +105,53 @@ export const STATUS_ICON: Record<NockerlListItemStatus, React.ReactNode> = {
   idle: <NockerlIcon><circle cx="12" cy="12" r="8" /></NockerlIcon>,
 };
 
+/** What takes a click for itself, and a layer that has opened there. */
+const CLICKS = 'a, button, input, select, textarea, label, summary, [role="button"], [tabindex], [popover]';
+/** The arrow at the end, in pixels. */
+const ARROW = 18;
+
 // Rows are FLAT; the card carries the depth. Feedback animates a neutral wash +
 // a subtle scale only. The fill never swaps. All values are tokens.
 export const NOCKERL_LIST_ITEM_STYLES = `
-/* The ROW is flat, with no shadow. It is one button = one tap target = one name. */
+/* The ROW is flat, with no shadow. All of it is one button or one link, and what an app puts at its end lies beside that, so no button lies in a button. */
 .nk-li {
   box-sizing: border-box;
   position: relative;
+  isolation: isolate;
   width: 100%;
+  display: flex;
+  min-height: calc(var(--space-12) + var(--space-2));   /* 56, clears the 48dp law */
+  border-radius: var(--radius-none);
+  color: var(--color-on-card);
+  transition: transform .12s var(--motion-easing-standard);
+}
+.nk-li + .nk-li { border-top: var(--space-px) solid var(--color-card-hairline); }  /* hairline, not a shadow */
+:where(a, div).nk-li__main { ${LINK_AS_BUTTON} }
+.nk-li__main {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  margin: 0;
   padding: var(--space-3) var(--space-4);
-  min-height: calc(var(--space-12) + var(--space-2));   /* 56, clears the 48dp law */
   background: transparent;     /* FLAT: no per-row fill or shadow */
   border: 0;
-  border-radius: var(--radius-none);
-  text-align: left;
-  color: var(--color-on-card);
-  cursor: pointer;
+  border-radius: inherit;
+  text-align: start;
+  color: inherit;
   font: inherit;
-  transition: filter .12s, background-color .12s, transform .12s var(--motion-easing-standard);
 }
-.nk-li + .nk-li { border-top: var(--space-px) solid var(--color-card-hairline); }  /* hairline, not a shadow */
-.nk-li:hover:not(.nk-li--disabled) { background: ${UNDER_THE_MOUSE}; }
-.nk-li:active:not(.nk-li--disabled) { background: ${PRESSED}; transform: scale(.992); }
-.nk-li:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: -2px; }
+/* Its ground reaches over the hairline and over what stands at the end. So one can click anywhere, and all of the row lights up. */
+:is(button, a).nk-li__main { cursor: pointer; }
+:is(button, a).nk-li__main::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; transition: background-color .12s; }
+.nk-li + .nk-li > .nk-li__main::before { top: calc(-1 * var(--space-px)); }
+.nk-li__main:not(:disabled):hover::before { background-color: ${UNDER_THE_MOUSE}; }
+.nk-li__main:not(:disabled):active::before { background-color: ${PRESSED}; }
+.nk-li:has(> :is(button, a).nk-li__main:active:not(:disabled)) { transform: scale(.992); }
+.nk-li__main:focus-visible { outline: 0; }
+.nk-li__main:focus-visible::before { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: -2px; }
 /* SELECTED (LAW 6, reduce-fills): cyan INK plus the leading check the row already carries,
    and a cyan EDGE bounding the run. No wash, so selection never reads as a fill. Hover keeps
    the same neutral highlight every other row uses: unlike the nav row, a list row does not own
@@ -145,7 +177,10 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 .nk-li:not(.nk-li--selected) + .nk-li--selected { border-top-color: color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent); }
 .nk-li--selected + .nk-li:not(.nk-li--selected) { border-top-color: color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent); }
 .nk-li--selected + .nk-li--selected { border-top-color: transparent; }
-.nk-li--disabled { cursor: not-allowed; opacity: .55; }   /* inert but still legible */
+/* Inert, but still legible. A button at the end is not off with the row, so it is not dimmed either. */
+.nk-li--disabled > :is(.nk-li__main, .nk-li__end:not(:has(${CLICKS}))), .nk-li--disabled > .nk-li__end:has(${CLICKS}) > :not(${CLICKS}, :has(${CLICKS})) { opacity: .55; }
+.nk-li + .nk-li--disabled { border-top-color: color-mix(in srgb, var(--color-card-hairline) 55%, transparent); }
+.nk-li__main:disabled { cursor: not-allowed; }
 /* the leading slot holds the status mark OR the selection check (selection lives here,
    so it never fights the trailing nav/expand chevron for one slot). */
 .nk-li__lead { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: var(--space-5); }
@@ -159,6 +194,8 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 /* leading ICON (action rows), sized like the row's other glyphs; tints via currentColor. */
 .nk-li__ico { display: inline-flex; }
 .nk-li__ico svg { display: block; width: 18px; height: 18px; }
+/* Nobody can press a row that only shows something, so its sign is as quiet as an arrow. */
+.nk-li--shows .nk-li__lead { color: var(--color-on-card-muted); }
 /* On a DESTRUCTIVE row the primary text + leading icon go status-error (a delete action). */
 .nk-li--danger .nk-li__primary { color: var(--color-on-card-error); }
 .nk-li--danger .nk-li__lead { color: var(--color-status-error); }
@@ -171,11 +208,24 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 /* trailing slot */
 .nk-li__trail { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-on-card-muted); }
 .nk-li__value { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
+/* What an app puts there comes behind the value and before the arrow, with the same room as they have. */
+.nk-li__end { flex: 0 0 auto; align-self: center; display: inline-flex; align-items: center; gap: var(--space-2); margin-inline-end: var(--space-4); color: var(--color-on-card-muted); }
+.nk-li__main:has(+ .nk-li__end) { padding-inline-end: 0; }
+.nk-li__main:has(.nk-li__value) + .nk-li__end:not(:empty) { margin-inline-start: var(--space-2); }
+/* It lies above the button of the row. A click on a badge is one on the row, and only what one can click takes its own. A layer that opens there does so, too. */
+:is(button, a).nk-li__main + .nk-li__end { pointer-events: none; }
+:where(.nk-li__end) :where(${CLICKS}) { pointer-events: auto; }
+/* An icon button at the end is as quiet as the arrow and stands in its place: below one, their middles are in one line. A finger hits more than one sees. */
+span.nk-li__end > :where(.nk-ico--plain) { color: inherit; }
+span.nk-li__end > :where(.nk-ico--plain) svg { width: ${ARROW}px; height: ${ARROW}px; }
+span.nk-li__end > :where(.nk-ico) { position: relative; }
+span.nk-li__end > :where(.nk-ico:last-child) { margin-inline-end: calc((${ARROW}px - var(--nk-ico-size)) / 2); }
+span.nk-li__end > :where(.nk-ico)::after { content: ""; position: absolute; inset: min(0px, calc((100% - var(--space-12)) / 2)); }
 /* The SELECTION check now lives in the LEADING slot (cyan mark), never the trailing chevron slot. */
 .nk-li__check { color: var(--color-accent-primary); display: inline-flex; }
 /* NAV chevron: static, right-pointing; for genuinely navigational rows only. */
 .nk-li__chev { color: var(--color-on-card-muted); display: inline-flex; }
-.nk-li__chev svg, .nk-li__check svg { display: block; width: 18px; height: 18px; }
+.nk-li__chev svg, .nk-li__check svg { display: block; width: ${ARROW}px; height: ${ARROW}px; }
 /* The EXPAND chevron points DOWN at rest and ROTATES to UP when expanded (the canonical
    tree disclosure pattern, made interpolatable). Reused 1:1 from TreeDemo nk-tree__chev. */
 .nk-li__chev--expand { transition: transform .2s var(--motion-easing-standard), color .12s; }
@@ -210,19 +260,29 @@ export const NOCKERL_LIST_ITEM_STYLES = `
   color: var(--color-on-card-muted); overflow-wrap: break-word;
 }
 @media (prefers-reduced-motion: reduce) {
-  .nk-li, .nk-li__chev--expand, .nk-li__body { transition: none; }
+  .nk-li, .nk-li__main::before, .nk-li__chev--expand, .nk-li__body { transition: none; }
 }
 `;
 
+/** What is cut off, in full. The browser shows it under the mouse, and an own `title` below it. */
+function showsAll(row: HTMLElement, title: string | undefined): void {
+  const cut = [...row.querySelectorAll('.nk-li__primary, .nk-li__secondary')].filter((words) => cutOff(words)).map((words) => words.textContent);
+  const full = [...cut, title].filter(Boolean).join('\n');
+  if (full) row.title = full;
+  else row.removeAttribute('title');
+}
+
 /**
- * A single Nockerl list item, the unit the spec documents. The WHOLE row is one
- * button (one accessible name); a leading status mark (status color, never cyan) OR
- * a leading selection check (cyan); primary + optional secondary text; an optional
- * trailing value + a trailing chevron. The trailing chevron is EITHER a static
+ * A single Nockerl list item, the unit the spec documents. The WHOLE row is ONE button, or a link with an `href`
+ * (one accessible name); without anything to press, it only shows something. A leading status mark (status color,
+ * never cyan) OR a leading selection check (cyan); primary + optional secondary text; an optional value, then what the
+ * app puts at the end, beside the button, and a trailing chevron. The trailing chevron is EITHER a static
  * right-pointing NAV chevron (`chevron`) OR a down/up rotating EXPAND affordance
  * (`expandable`). Selection now lives in the LEADING slot so it never fights the
  * trailing chevron for one place. A selected row reads via a cyan edge, cyan ink and the
  * leading check, never a glow, never a left-rail.
+ *
+ * `className` and `style` belong to the row, and the ref and everything else to its button or its link.
  */
 export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProps>(function NockerlListItem({
   primary,
@@ -239,38 +299,65 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
   details,
   selected,
   disabled = false,
+  href,
+  target,
+  rel,
+  download,
   onSelect,
+  onClick,
+  onPointerEnter,
+  title,
   className,
+  style,
   ...rest
 }, ref) {
   const reactId = useId();
   const bodyId = `nk-li-body-${reactId}`;
   const primaryId = `nk-li-primary-${reactId}`;
+  const all = useRef<HTMLDivElement>(null);
+  const isLink = href !== undefined && !expandable && !disabled;
+  const isButton = !isLink && (expandable || onSelect !== undefined || onClick !== undefined || href !== undefined);
 
-  // The button row itself is identical for both variants; only the click target and
-  // the trailing affordance differ. An expandable row toggles; a selectable/nav row
-  // selects. A selected row shows the LEADING check; the status dot yields to it.
-  const row = (
-    <button
-      {...rest}
-      ref={ref}
-      type="button"
-      className={[
-        'nk-li',
-        selected ? 'nk-li--selected' : '',
-        disabled ? 'nk-li--disabled' : '',
-        danger ? 'nk-li--danger' : '',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      disabled={disabled}
-      // Without `selected` nobody can choose the row, so it is a plain button for a screen reader.
-      aria-pressed={expandable ? undefined : selected}
-      aria-expanded={expandable ? expanded : undefined}
-      aria-controls={expandable ? bodyId : undefined}
-      onClick={disabled ? undefined : expandable ? onToggle : onSelect}
-    >
+  // A badge at the end belongs to the name of the row, and a button there has a name of its own. Only the page knows which of the two it is.
+  useEffect(() => {
+    if (rest['aria-labelledby'] !== undefined) return;
+    const [main, end] = [...all.current!.children];
+    const isSaid = (one: Element): boolean => !one.matches(`${CLICKS}, .nk-li__chev`) && !one.querySelector(CLICKS);
+    const said = !end || !(isLink || isButton) || rest['aria-label'] !== undefined ? [] : isSaid(end) ? [end] : [...end.children].filter(isSaid);
+    for (const [i, one] of said.entries()) one.id ||= `${end!.id}-${i}`;
+    if (said.length > 0) main!.setAttribute('aria-labelledby', [main!, ...said].map(({ id }) => id).join(' '));
+    else main!.removeAttribute('aria-labelledby');
+  });
+
+  // An expandable row toggles; a selectable/nav row selects. A link does it with a plain click, and any other one is for the browser.
+  const click = (event: MouseEvent<HTMLElement>): void => {
+    onClick?.(event as MouseEvent<HTMLButtonElement>);
+    if (event.defaultPrevented) return;
+    if (expandable) return onToggle?.();
+    if (!onSelect || (isLink && !isPlainClick(event))) return;
+    if (isLink) event.preventDefault();
+    onSelect();
+  };
+  const props: HTMLAttributes<HTMLElement> = {
+    ...rest,
+    id: rest.id ?? `nk-li-${reactId}`,
+    className: 'nk-li__main',
+    title,
+    onPointerEnter: (event) => {
+      onPointerEnter?.(event as Parameters<typeof onPointerEnter>[0]);
+      showsAll(event.currentTarget, title);
+    },
+  };
+  const arrow = expandable ? (
+    <span className={`nk-li__chev nk-li__chev--expand${expanded ? ' nk-li__chev--open' : ''}`}>
+      <NockerlIcon name="chevronDown" />
+    </span>
+  ) : (
+    chevron && <span className="nk-li__chev"><NockerlIcon name="chevronRight" /></span>
+  );
+  // A selected row shows the LEADING check; the status mark yields to it.
+  const inside = (
+    <>
       <span className="nk-li__lead" aria-hidden="true">
         {selected ? (
           <span className="nk-li__check"><NockerlIcon name="check" /></span>
@@ -286,17 +373,56 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
       </span>
       <span className="nk-li__trail">
         {value && <span className="nk-li__value">{value}</span>}
-        {trailing}
-        {expandable ? (
-          <span className={`nk-li__chev nk-li__chev--expand${expanded ? ' nk-li__chev--open' : ''}`}>
-            <NockerlIcon name="chevronDown" />
-          </span>
-        ) : (
-          chevron && <span className="nk-li__chev"><NockerlIcon name="chevronRight" /></span>
-        )}
+        {!trailing && arrow}
       </span>
-      <ComponentStyles name="list-item" css={NOCKERL_LIST_ITEM_STYLES} />
+    </>
+  );
+  const main = isLink ? (
+    <a {...props} ref={ref as unknown as Ref<HTMLAnchorElement>} href={href} target={target} rel={rel} download={download} aria-current={selected || rest['aria-current']} onClick={click}>
+      {inside}
+    </a>
+  ) : isButton ? (
+    <button
+      {...props}
+      ref={ref}
+      type="button"
+      disabled={disabled}
+      // Without `selected` nobody can choose the row, so it is a plain button for a screen reader.
+      {...(expandable ? { 'aria-expanded': expanded, 'aria-controls': bodyId } : selected !== undefined && { 'aria-pressed': selected })}
+      onClick={click}
+    >
+      {inside}
     </button>
+  ) : (
+    <div {...props} ref={ref as unknown as Ref<HTMLDivElement>} aria-current={selected || rest['aria-current']}>
+      {inside}
+    </div>
+  );
+
+  const row = (
+    <div
+      ref={all}
+      className={[
+        'nk-li',
+        isLink || isButton ? '' : 'nk-li--shows',
+        selected ? 'nk-li--selected' : '',
+        disabled ? 'nk-li--disabled' : '',
+        danger ? 'nk-li--danger' : '',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      style={style}
+    >
+      {main}
+      {trailing && (
+        <span className="nk-li__end" id={`nk-li-end-${reactId}`}>
+          {trailing}
+          {arrow}
+        </span>
+      )}
+      <ComponentStyles name="list-item" css={NOCKERL_LIST_ITEM_STYLES} />
+    </div>
   );
 
   if (!expandable) return row;
@@ -323,12 +449,12 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
   );
 });
 
-/** CONTAINER: the list-row primitive. Owns its raw <button> row; composes NockerlIcon for
+/** CONTAINER: the list-row primitive. Owns its raw <button> or <a>; composes NockerlIcon for
  *  the check/chevron. `details` holds the accordion body (any content). leadingIcon is
  *  glyph ornamentation, not a modeled slot. */
 export const compose = {
   slots: { details: { accepts: '*' }, trailing: { accepts: '*' } },
-  owns: ['button'],
+  owns: ['button', 'a'],
 } satisfies ComposeContract;
 
 export default NockerlListItem;

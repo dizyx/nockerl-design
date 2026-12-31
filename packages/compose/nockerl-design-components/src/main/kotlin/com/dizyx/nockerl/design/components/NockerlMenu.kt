@@ -2,6 +2,8 @@ package com.dizyx.nockerl.design.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -47,6 +49,7 @@ enum class NockerlMenuItemKind {
  * @property submenu more entries, in a list that this one opens below itself.
  * @property sectionAbove a heading above it.
  * @property dividerAbove a line above it.
+ * @property count how many there are, in cyan at its end: "Only new" with a 4.
  */
 @Immutable
 data class NockerlMenuItem(
@@ -60,6 +63,7 @@ data class NockerlMenuItem(
     val submenu: List<NockerlMenuItem> = emptyList(),
     val sectionAbove: String? = null,
     val dividerAbove: Boolean = false,
+    val count: Int? = null,
 )
 
 /**
@@ -79,7 +83,8 @@ data class NockerlMenuItem(
  * ```
  *
  * - **It stands below its button,** or above it when it has more room there. It never leaves the part of the screen that one
- *   sees, and scrolls when it has too little room. When the button moves, the menu goes along.
+ *   sees, and scrolls when it has too little room. When the button moves, the menu goes along: at a message box above the
+ *   keyboard, for example, which goes down when the keyboard does.
  * - **For something large that somebody presses for a moment,** like a message, take [atFinger].
  * - **"Back" closes one thing after the other:** first the list of an entry, then the menu. A touch beside it closes all of it,
  *   and does nothing else.
@@ -133,6 +138,8 @@ fun NockerlMenu(
     Box(modifier = modifier.menuArea(placing), propagateMinConstraints = true) {
         CompositionLocalProvider(LocalHasOpened provides expanded, content)
         if (expanded || isSeen) {
+            val keyboard = WindowInsets.ime
+            SideEffect { placing.keyboard = keyboard }
             val state = remember { MenuListState() }
             val use =
                 MenuUse(

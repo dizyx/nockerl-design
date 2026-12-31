@@ -54,7 +54,7 @@ export interface NockerlInboxEntry {
   ago: string;
   /** When exactly, for the one that is open: "Today, 12:20 AM". */
   at: string;
-  /** One that matters more than others. */
+  /** One that matters more than others. `important` is cyan, `urgent` is red, also when somebody has read it. */
   flag?: NockerlInboxFlag | undefined;
   /** How many are new in a row that stands for several, when somebody has read the others already: "1 new". */
   fresh?: string | undefined;

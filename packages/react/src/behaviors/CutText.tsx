@@ -13,6 +13,7 @@ import { useBackIntoView } from '../backIntoView.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { MoreButton } from '../primitives/MoreButton.js';
 import { endOfLine, linesHigh, useUnfolds } from '../unfolds.js';
+import { comesAlong } from './CopyCorner.js';
 
 export interface CutTextProps {
   /** So many lines are shown at first. */
@@ -25,7 +26,10 @@ export interface CutTextProps {
   about?: string | undefined;
   /** No button below while it is closed. The text itself is what somebody clicks on. */
   quiet?: boolean | undefined;
-  /** What stands in its top right corner, like the button that copies. A short text goes around it. A long one is narrower, so that no word moves when it opens. */
+  /**
+   * What stands in its top right corner: a `CopyCorner`. A short text goes around it. A long one is narrower, so that no word moves when it opens. In a
+   * `quiet` one it is only there while the text is open, so a short one has none.
+   */
   corner?: ReactNode;
   children: ReactNode;
 }
@@ -67,7 +71,7 @@ export function CutText({ lines, more = 'Show all', less = 'Show less', about, q
   const [count, setCount] = useState(0);
   const tall = count > lines;
   const [open, setOpen] = useState(false);
-  const { there, box } = useUnfolds<HTMLDivElement>(open, { can: tall, closed: (text) => Math.max(linesHigh(text, lines), endOfLine(text, lines) ?? 0), button: (text) => text.nextElementSibling });
+  const { there, box } = useUnfolds<HTMLDivElement>(open, { can: tall, closed: (text) => Math.max(linesHigh(text, lines), endOfLine(text, lines) ?? 0), button: (text) => text.nextElementSibling, along: quiet ? comesAlong : undefined });
   const comesBack = useBackIntoView(frame, there);
   useLayoutEffect(() => {
     const text = box.current!;
@@ -99,7 +103,7 @@ export function CutText({ lines, more = 'Show all', less = 'Show less', about, q
   return (
     <div ref={frame} className={['nk-cut', quiet && 'nk-cut--quiet', tall && corner && 'nk-cut--corner'].filter(Boolean).join(' ')} style={{ '--nk-cut-lines': lines } as CSSProperties}>
       <div ref={box} className={tall && !there ? `nk-cut__text ${CUT}` : 'nk-cut__text'}>
-        {corner}
+        {(!quiet || there) && corner}
         {children}
       </div>
       {tall && (quiet && !open ? <button ref={button} type="button" className="nk-cut__all" aria-expanded={false} aria-label={label ?? word} onClick={toggle} /> : <MoreButton ref={button} words={word} label={label} open={open} onClick={toggle} />)}

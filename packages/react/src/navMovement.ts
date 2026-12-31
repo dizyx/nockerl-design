@@ -75,11 +75,12 @@ const BELOW_HELD = 44;
 export const hasRing = ({ id, stop }: NavSign, { room, open, second, isOut, isAll }: Pick<NavWanted, 'room' | 'open' | 'second' | 'isOut' | 'isAll'>): boolean =>
   !!stop.works && ((id !== open && id !== second) || ((isOut || isAll) && room.isSide));
 
-/** Where a sign is, how much of it is there, and how much of its ring. In somebody's hand it is `away` from the other signs, and has come `up`. */
+/** Where a sign is, how much of it is there, and how much of its ring. In somebody's hand it is `away` from the other signs, and has come `up`, alone or with its whole row. */
 interface Stands {
   along: Moving;
   away: Moving;
   up: Moving;
+  isRow: boolean;
   part: Moving;
   ring: Moving;
 }
@@ -284,14 +285,16 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
       const isLit = id === atFinger && far > IS_LIT;
       sign.toggleAttribute('data-lit', isLit);
       const [at, away, there] = [sharp(its.along.at), sharp(its.away.at), Math.min(1, Math.max(0, its.part.at))];
-      const up = Math.min(1, Math.max(0, its.up.at));
-      const size = (GROWS_FROM + (1 - GROWS_FROM) * its.part.at) * sizeAt(its.along.at) * (1 + HELD_GROWS * its.up.at);
+      const [up, raised] = its.isRow ? [0, Math.min(1, Math.max(0, its.up.at))] : [Math.min(1, Math.max(0, its.up.at)), 0];
+      const size = (GROWS_FROM + (1 - GROWS_FROM) * its.part.at) * sizeAt(its.along.at) * (its.isRow ? 1 : 1 + HELD_GROWS * its.up.at);
       if (away === 0) sign.style.transform = isSide ? `translateY(${at}px)` : `translateX(${way * at}px)`;
       else sign.style.transform = isSide ? `translate(${way * away}px, ${at}px)` : `translate(${way * at}px, ${away}px)`;
       // It lies above all others, as long as anything of that can be seen.
-      sign.style.zIndex = up === 0 && away === 0 ? '' : '1';
-      if (up === 0) sign.style.removeProperty('--nk-nl-up');
-      else sign.style.setProperty('--nk-nl-up', `${up}`);
+      sign.style.zIndex = up === 0 && raised === 0 && away === 0 ? '' : '1';
+      for (const [name, part] of [['--nk-nl-up', up], ['--nk-nl-raised', raised]] as const) {
+        if (part === 0) sign.style.removeProperty(name);
+        else sign.style.setProperty(name, `${part}`);
+      }
       sign.style.opacity = there * seen.signs === 1 ? '' : `${there * seen.signs}`;
       // Behind the list with all names, neither the keyboard nor a screen reader finds them.
       sign.style.visibility = !isSide && (isOut || isAll) && seen.signs === 0 ? 'hidden' : '';
@@ -364,7 +367,7 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
       // The app has an order of its own now. When it has taken the one that somebody wanted, nobody moves.
       if (!held && before && idsOf(before) !== idsOf(next)) order = undefined;
       // A new sign grows where it stands, and the others make room for it.
-      for (const { item } of signs) if (!stands.has(item.id)) stands.set(item.id, { along: still(room.at.get(item.id) ?? 0), away: still(0), up: still(0), part: still(0), ring: still(0) });
+      for (const { item } of signs) if (!stands.has(item.id)) stands.set(item.id, { along: still(room.at.get(item.id) ?? 0), away: still(0), up: still(0), isRow: false, part: still(0), ring: still(0) });
       const ids = new Set(signs.map(({ item }) => item.id));
       if (held && !ids.has(held.id)) held = order = undefined;
       for (const id of stands.keys()) if (!ids.has(id)) stands.delete(id);
@@ -395,6 +398,7 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
       }
       held = next;
       order = next.order;
+      its.isRow = next.isRow;
       go();
     },
     letGo(next) {

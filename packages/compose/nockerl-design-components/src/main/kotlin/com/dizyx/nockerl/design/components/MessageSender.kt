@@ -161,9 +161,13 @@ internal fun tagHeight(): Dp = Space.space6.grownWith(12.sp)
 /** What says little in a warm message: the project, and "Show all". */
 internal fun NockerlColors.warmWords(): Color = accentWarm.copy(alpha = WARM).compositeOver(onOtherCard)
 
-/** It takes 48dp. Below the tag the words of the message begin, so it reaches further up. */
+/**
+ * It takes 48dp. Below the tag the words of the message begin, so it reaches further up. It never makes the tag larger, also
+ * when somebody asks beforehand how high it will be.
+ */
 private fun Modifier.forAFinger(): Modifier =
     layout { measurable, tag ->
+        if (!tag.hasBoundedWidth || !tag.hasBoundedHeight) return@layout layout(tag.minWidth, tag.minHeight) {}
         val (beside, above, below) = listOf(Space.space2, Space.space4, Space.space2).map { it.roundToPx() }
         val area = measurable.measure(Constraints.fixed(tag.maxWidth + 2 * beside, tag.maxHeight + above + below))
         layout(tag.maxWidth, tag.maxHeight) { area.place(-beside, -above) }

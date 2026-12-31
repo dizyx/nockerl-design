@@ -131,7 +131,8 @@ export const NockerlIconButton = forwardRef<HTMLButtonElement, NockerlIconButton
   ...rest
 }, ref) {
   const isLink = href !== undefined && !disabled;
-  const style: CSSProperties = { width: size, height: size, ...styleProp };
+  // Whatever holds it can know how large it is, like a row that puts it below an arrow.
+  const style = { '--nk-ico-size': `${size}px`, width: size, height: size, ...styleProp } as CSSProperties;
   if (variant === 'filled-circle') style.background = accent;
   const cls = ['nk-ico', `nk-ico--${variant}`, pressed && !isLink ? 'is-pressed' : '', className].filter(Boolean).join(' ');
   const inside = (

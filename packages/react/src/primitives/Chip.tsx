@@ -23,6 +23,7 @@ import type { ButtonHTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { softInk } from '../softInk.js';
+import { NockerlIcon } from './Icon.js';
 
 export interface NockerlChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
   /** Its words. */
@@ -108,12 +109,11 @@ export const NOCKERL_CHIP_STYLES = `
   height: var(--space-4);
   margin-right: -3px; /* geometry: pull the x toward the pill edge */
   border-radius: var(--radius-pill);
-  font-size: var(--font-size-10);
-  line-height: 1;
   color: inherit;
   opacity: .8;
   transition: opacity .12s, background-color .12s;
 }
+.nk-chip__x svg { display: block; width: var(--icon-xs); height: var(--icon-xs); }
 .nk-chip__x:hover { opacity: 1; background: color-mix(in srgb, var(--color-shadow-tint) 18%, transparent); }
 .nk-chip__x:focus-visible { outline: var(--space-0-5) solid var(--color-on-accent); outline-offset: var(--space-px); opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
@@ -157,7 +157,7 @@ export const NockerlChip = forwardRef<HTMLButtonElement, NockerlChipProps>(funct
             }
           }}
         >
-          ✕
+          <NockerlIcon name="x" />
         </span>
       )}
       <ComponentStyles name="chip" css={NOCKERL_CHIP_STYLES} />

@@ -71,6 +71,7 @@ export const LINE_TAG_STYLES = `
 .nk-ci-tag__dot { flex: 0 0 auto; width: calc(var(--space-2) - var(--space-px)); height: calc(var(--space-2) - var(--space-px)); margin-right: var(--space-2); border-radius: var(--radius-pill); background: var(--color-accent-primary); }
 .nk-ci-tag__sign { flex: 0 0 auto; margin-right: calc(var(--space-1) + var(--space-0-5)); }
 .nk-ci-tag__sign svg, .nk-ci-tag__arrow svg { display: block; width: var(--icon-xs); height: var(--icon-xs); }
+.nk-ci-tag__sign .nk-ci-tag__failed { width: var(--icon-sm); height: var(--icon-sm); }
 .nk-ci-tag__time { flex: 0 0 auto; color: var(--color-on-chrome-muted); font-family: var(--font-family-mono); }
 .nk-ci-tag__words + .nk-ci-tag__time { margin-left: calc(var(--space-2) + var(--space-px)); }
 .nk-ci-line:is([data-tight="no-time"], [data-tight="number"], [data-tight="none"]) .nk-ci-tag.nk-ci-tag .nk-ci-tag__words + .nk-ci-tag__time { display: none; }

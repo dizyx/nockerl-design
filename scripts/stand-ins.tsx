@@ -164,6 +164,7 @@ declare function navigate(to: string): void;
 interface Session { id: string; name: string; statusLine: string; status: 'success' | 'warning' | 'error' | 'info' | 'idle'; timeAgo: string }
 interface SessionListProps { sessions: Session[]; activeId: string; onSelect: (id: string) => void }
 interface GroupedSessionsProps { groups: { label: string; sessions: Session[] }[]; activeId: string; onSelect: (id: string) => void }
+interface KeyListProps { keys: { id: string; name: string; lastUsed: string }[]; onOpen: (id: string) => void; onTakeAway: (id: string) => void }
 
 // == menu
 declare function run(id: string): void;
@@ -249,6 +250,7 @@ declare function SessionRow(props: { session: Session }): ReactNode;
 
 // == subagents
 declare function SearchIcon(): ReactNode;
+declare function PencilIcon(): ReactNode;
 declare function RefreshIcon(): ReactNode;
 declare function refresh(): void;
 declare function loadMore(): void;
@@ -258,6 +260,10 @@ declare const whyNot: string | undefined;
 declare const task: string;
 declare const request: string;
 declare const endpoint: string;
+declare const path: string;
+declare const before: string;
+declare const after: string;
+declare const texts: Record<'prompt' | 'result' | 'error', string>;
 
 // == system-line
 declare function CompactIcon(): ReactNode;
@@ -282,6 +288,10 @@ declare function closeFile(path: string): void;
 
 // == task-list
 declare function showMenu(id: string, x: number, y: number): void;
+
+// == task-projects
+declare function go(address: string): void;
+declare function showMenu(task: string, project: string, x: number, y: number): void;
 
 // == text-field
 declare const emailError: string;
@@ -308,3 +318,9 @@ declare function GlobeIcon(): ReactNode;
 // == tooltip
 declare function copyLink(): void;
 declare function favorite(): void;
+
+// == widgets
+declare const changes: { id: string; name: string }[];
+declare function navigate(to: string): void;
+declare function CpuIcon(): ReactNode;
+declare function TrafficIcon(): ReactNode;

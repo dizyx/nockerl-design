@@ -4,10 +4,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sqrt
 import kotlin.math.tan
 
@@ -19,10 +21,10 @@ import kotlin.math.tan
 /**
  * @property height of the message row.
  * @property lift how much higher the open box is.
- * @property tagLeft where the tag begins, and with it the peak.
- * @property tagWidth how wide the peak is at its top.
- * @property above the radius of the upper corners.
- * @property below the radius of the lower corners.
+ * @property tagLeft where the tag begins that pulls the line up.
+ * @property tagWidth how wide it is.
+ * @property round the radius of the upper corners of the open box. They are as round as the ends of the closed one with
+ *   one line of text.
  */
 internal class BoxSize(
     val width: Double,
@@ -30,9 +32,14 @@ internal class BoxSize(
     val lift: Double,
     val tagLeft: Double,
     val tagWidth: Double,
-    val above: Double,
-    val below: Double = above,
+    val round: Double,
 )
+
+/** How round the upper corners are. Closed, both ends are half circles, however many lines somebody has written. */
+private fun BoxSize.corner(heights: EdgeHeights): Double {
+    val closed = height / 2
+    return closed + (min(closed, round) - closed) * softly(heights.tag.at, 0.0, 0.3)
+}
 
 /**
  * The outline for one moment. The first piece says where it begins, and it closes by itself.
@@ -49,27 +56,38 @@ internal fun outline(
     fun top(height: Double) = -size.lift * height + inset + down
     val (left, right) = inset to size.width - inset
     val bottom = size.height - inset + down
-    val (above, below) = size.above - inset to size.below - inset
+    // Only the upper corners change, and only while it opens.
+    val (above, below) = size.corner(heights) - inset to size.height / 2 - inset
+    val (start, end) = size.peak(heights, right)
     val peak = top(heights.tag.at)
     return polygon(
-        listOf(
+        listOfNotNull(
             Corner(left, bottom, below),
             Corner(left, top(heights.left.at), above),
-            Corner(size.tagLeft, peak, PEAK_START),
-            Corner(size.peakEnd(heights, right), peak, PEAK_END),
+            Corner(start, peak, PEAK_START),
+            // A peak without any width has one corner.
+            Corner(end, peak, PEAK_END).takeIf { end > start },
             Corner(right, top(heights.right.at), above),
             Corner(right, bottom, below),
         ),
     )
 }
 
-/** The peak is as wide as the tag at first, and becomes the whole upper edge while the shoulders arrive. */
-private fun BoxSize.peakEnd(
+/**
+ * Where the peak begins and ends. It begins at the tag, but not before the edge is straight, so that no corner jumps
+ * when it begins to rise. It is as wide as the tag at first, and becomes the whole upper edge while the shoulders arrive.
+ *
+ * With several lines of text, the ends of the box are so round that a short tag ends before the edge is straight. Then
+ * the peak has no width at first. It never ends before it begins.
+ */
+private fun BoxSize.peak(
     heights: EdgeHeights,
     right: Double,
-): Double {
-    val end = tagLeft + tagWidth
-    return end + (right - above - end) * softly(heights.right.at, 0.0, 1.0)
+): Pair<Double, Double> {
+    val corner = corner(heights)
+    val start = max(tagLeft, corner)
+    val end = max(start, tagLeft + tagWidth)
+    return start to end + (right - corner - end) * softly(heights.right.at, 0.0, 1.0)
 }
 
 /** How high the edge is at [x], from 0 to 1: on the peak, or on one of the slopes that lead down to the shoulders. */
@@ -77,9 +95,9 @@ internal fun EdgeHeights.at(
     x: Double,
     size: BoxSize,
 ): Double {
-    val end = size.peakEnd(this, size.width)
+    val (start, end) = size.peak(this, size.width)
     return when {
-        x < size.tagLeft -> left.at + (tag.at - left.at) * x / size.tagLeft
+        x < start -> left.at + (tag.at - left.at) * x / start
         x <= end -> tag.at
         else -> tag.at + (right.at - tag.at) * (x - end) / (size.width - end)
     }
@@ -113,35 +131,51 @@ private class Corner(
     val r: Double,
 )
 
-/** A corner with the directions to its neighbors, and how far away from it the round part begins. */
+/**
+ * A corner with the directions to its neighbors, and how far away from it the round part begins.
+ *
+ * @property isFlat it lies on a straight edge, as those of the peak do while the box is closed. Nothing there is round.
+ */
 private class Turn(
     val corner: Corner,
     val before: Pair<Double, Double>,
     val after: Pair<Double, Double>,
     val toNext: Double,
     val half: Double,
-    var from: Double,
-)
+    val isFlat: Boolean,
+) {
+    // One that turns all the way back stays sharp. Its round part would never end, and nobody would see the box.
+    var from = if (isFlat || corner.r <= 0 || half < FLAT) 0.0 else corner.r / half
 
-/** A polygon with round corners. A corner never takes more than its share of an edge, and a flat one has no arc. */
+    /** Whether another one, a flat one, lies where this one is round. */
+    fun covers(other: Corner): Boolean {
+        val (x, y) = other.x - corner.x to other.y - corner.y
+
+        fun isOn(way: Pair<Double, Double>) =
+            abs(way.first * y - way.second * x) < 0.01 && way.first * x + way.second * y > 0
+        return hypot(x, y) < from && (isOn(before) || isOn(after))
+    }
+}
+
+/** A polygon with round corners. When two of them have no room beside each other, both get smaller. */
 private fun polygon(corners: List<Corner>): List<OutlinePiece> {
-    val turns =
+    val all =
         corners.mapIndexed { i, corner ->
             val (before, _) = corner.toward(corners[(i + corners.size - 1) % corners.size])
             val (after, toNext) = corner.toward(corners[(i + 1) % corners.size])
             val angle = acos((before.first * after.first + before.second * after.second).coerceIn(-1.0, 1.0))
-            val half = tan(angle / 2)
-            Turn(corner, before, after, toNext, half, if (corner.r > 0 && PI - angle > FLAT) corner.r / half else 0.0)
+            Turn(corner, before, after, toNext, tan(angle / 2), isFlat = PI - angle <= FLAT)
         }
+    val turns = all.filterNot { it.isFlat }
     turns.forEachIndexed { i, turn ->
         val next = turns[(i + 1) % turns.size]
-        val over = (turn.from + next.from) / turn.toNext
+        val over = (turn.from + next.from) / all.roomAfter(turn)
         if (over > 1) {
             turn.from /= over
             next.from /= over
         }
     }
-    return turns.flatMap { turn ->
+    return all.filterNot { flat -> flat.isFlat && turns.any { it.covers(flat.corner) } }.flatMap { turn ->
         val (x, y) = turn.corner.x to turn.corner.y
         val (inX, inY) = turn.before
         val (outX, outY) = turn.after
@@ -150,6 +184,17 @@ private fun polygon(corners: List<Corner>): List<OutlinePiece> {
         val clockwise = inX * outY - inY * outX < 0
         listOf(start, OutlinePiece.Arc(turn.from * turn.half, clockwise, x + outX * turn.from, y + outY * turn.from))
     }
+}
+
+/** How far it is from one corner to the next one that is not flat. */
+private fun List<Turn>.roomAfter(turn: Turn): Double {
+    var i = indexOf(turn)
+    var room = 0.0
+    do {
+        room += this[i % size].toNext
+        i++
+    } while (this[i % size].isFlat)
+    return room
 }
 
 /** The direction to another corner, with a length of 1, and how far away it is. */

@@ -229,6 +229,19 @@ class NavLineNamesTest {
         }
     }
 
+    @Test
+    fun `without room for the logo, the name of the app does not stand there either`() {
+        for ((high, hasLogo) in listOf(1200 to true, 500 to false)) {
+            val garden = Garden(1300, high)
+            garden.projects += Garden.stops(*Array(4) { "Bed ${it + 1}" })
+            show(garden) {
+                sign("Greenhouse").performClick()
+                val seen = onAllNodes(hasText("Nockerl")).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }
+                assertEquals("$high", hasLogo, seen.isNotEmpty())
+            }
+        }
+    }
+
     private fun show(
         garden: Garden,
         then: ComposeUiTest.() -> Unit,

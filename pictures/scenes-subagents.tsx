@@ -4,6 +4,8 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { SCREENS, type Scene } from './scene';
 import {
+  NockerlCodeBlock,
+  NockerlDiff,
   NockerlIcon,
   NockerlKeyValue,
   NockerlMessage,
@@ -40,15 +42,19 @@ const lastSteps = (
 const closed: ReactNode = 'closed';
 
 /** Clicks on some things in it, because a picture shows only what is there at first. */
-function After({ clicks, children }: { clicks: string[]; children: ReactNode }) {
+function After({ clicks, rests = false, children }: { clicks: string[]; /** At the end, nothing has the focus. */ rests?: boolean; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const click = (): void => {
-      for (const text of clicks) [...box.current!.querySelectorAll('button')].find((button) => (button.getAttribute('aria-label') ?? button.textContent)!.startsWith(text))?.click();
+    const click = async (): Promise<void> => {
+      for (const text of clicks) {
+        [...box.current!.querySelectorAll('button')].find((button) => (button.getAttribute('aria-label') ?? button.textContent)!.startsWith(text))?.click();
+        await Promise.resolve(); // what this one has opened can have the next one in it
+      }
+      if (rests) (document.activeElement as HTMLElement).blur();
     };
     // After the first drawing, like a finger.
-    queueMicrotask(click);
-  }, [clicks]);
+    queueMicrotask(() => void click());
+  }, [clicks, rests]);
   return (
     <div ref={box} className="column">
       {children}
@@ -239,4 +245,59 @@ const subagentOpened: Scene = {
   ),
 };
 
-export const SUBAGENTS: Scene[] = [subagents, subagentAlone, subagentGoesOn, subagentEnds, subagentOpened];
+const LINKS = 'Look at every page below src/pages, and follow each link. Report the file and the line of every one that does not answer, and what it answered. Change nothing, and do not start the website.';
+const BROKEN = 'Two links lead nowhere. Footer.tsx, line 41: the page of the imprint has moved below legal. Watering.tsx, line 12: the address has one letter too many. All 212 others answer, and none of them takes longer than a second.';
+const pencil = <NockerlIcon path="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" />;
+const terminal = <NockerlIcon path="M12 19h8M4 17l6-6-6-6" />;
+/** What can be copied, what a subagent says, and a change with its colors. */
+const subagentInside: Scene = {
+  name: 'subagent-inside',
+  widths: [411, 850],
+  on: 'chat',
+  show: () => (
+    <After rests clicks={['Says: The footer', 'Show the whole result', '4 steps', 'Task']}>
+      <NockerlMessage from="agent">
+        <NockerlSubagentCard
+          title="Find every link that leads nowhere"
+          type="Explore"
+          status="running"
+          time="34s"
+          prompt={LINKS}
+          onCopy={nothing}
+          latest={
+            <>
+              <NockerlSubagentStep kind="tool" status="done" name="Read" line="Footer.tsx" />
+              <NockerlSubagentStep kind="said" text="The footer has one that is broken, because its page has moved below legal. Now the others, from the top of the page to its end." onCopy={nothing} />
+              <NockerlSubagentStep kind="tool" status="running" name="Bash" line="bun run check:links" />
+            </>
+          }
+          steps={closed}
+          stepsLabel="6 earlier steps"
+        />
+        <NockerlSubagentGroup title="Spawned 1 subagent" facts="2m 5s">
+          <NockerlSubagentCard
+            title="Mend every link that leads nowhere"
+            type="code-write"
+            model="coder-small"
+            place="local"
+            status="done"
+            time="2m 5s"
+            result={BROKEN}
+            onCopy={nothing}
+            stepsLabel="4 steps"
+            steps={
+              <>
+                <NockerlSubagentStep kind="task" text={LINKS} onCopy={nothing} />
+                <NockerlSubagentStep kind="said" text="The footer first." onCopy={nothing} />
+                <NockerlSubagentTool name="Edit" icon={pencil} status="done" input={<NockerlDiff size="slim" path="src/pages/Footer.tsx" before={'<a href="/imprint">\n  Imprint\n</a>\n'} after={'<a href="/legal/imprint">\n  Imprint\n</a>\n'} />} />
+                <NockerlSubagentTool name="Bash" icon={terminal} status="done" input={<NockerlCodeBlock size="slim" language="bash" wrap code={'bun run check:links --only "src/pages"'} />} result="All 214 links answer." />
+              </>
+            }
+          />
+        </NockerlSubagentGroup>
+      </NockerlMessage>
+    </After>
+  ),
+};
+
+export const SUBAGENTS: Scene[] = [subagents, subagentAlone, subagentGoesOn, subagentEnds, subagentOpened, subagentInside];

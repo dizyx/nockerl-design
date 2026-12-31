@@ -4,6 +4,8 @@ export interface Scene {
   name: string;
   /** The widths of the window, in pixels. A part that looks the same in every width needs one. */
   widths: number[];
+  /** How high the window is, in pixels, for a part that takes as much of it as it may. By default the window is as high as the picture, and at least 800. */
+  high?: number;
   /** What it stands on. By default the page. */
   on?: 'chat';
   /** What comes a moment later than the rest, a selector. The picture waits for it. */

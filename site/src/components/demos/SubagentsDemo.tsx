@@ -5,6 +5,7 @@
 import { useState, type ReactNode } from 'react';
 import {
   NockerlCodeBlock,
+  NockerlDiff,
   NockerlKeyValue,
   NockerlProse,
   NockerlProseTable,
@@ -15,7 +16,7 @@ import {
   NockerlSubagentTool,
   type NockerlSubagentStatus,
 } from '@dizyx/nockerl-react';
-import { FileIcon, RefreshIcon, ScissorsIcon, SearchIcon, SquareIcon } from './_toolIcons';
+import { FileIcon, PencilIcon, RefreshIcon, ScissorsIcon, SearchIcon, SquareIcon } from './_toolIcons';
 
 const STYLES = `
 .nk-sbd { display: flex; flex-direction: column; gap: var(--space-6); font-family: var(--font-family-sans); font-size: var(--font-size-14); color: var(--color-on-canvas); }
@@ -29,20 +30,25 @@ const nothing = (): void => {};
 const REFRESH = { label: 'Refresh', icon: RefreshIcon, onClick: nothing };
 const LOAD_MORE = { label: 'Load more', onClick: nothing };
 
-/** The task, a thought, a text, and two tools with everything that went in and came out. */
+const copy = (text: string): Promise<void> => navigator.clipboard.writeText(text);
+
+const TASK = 'Find every place that reads or writes localStorage.\nSay for each one which key it uses.';
+const [BEFORE, AFTER] = ['export function save(theme: string) {\n  localStorage.setItem(KEY, theme);\n}\n', 'export function save(theme: string) {\n  write(KEY, theme);\n}\n'];
+/** The task, a thought, what it says, and three tools with everything that went in and came out. */
 const steps = (
   <>
-    <NockerlSubagentStep kind="task" text={'Find every place that reads or writes localStorage.\nSay for each one which key it uses.'} />
+    <NockerlSubagentStep kind="task" text={TASK} onCopy={() => copy(TASK)} />
     <NockerlSubagentStep kind="thought" text="First the direct calls, then the functions around them." />
-    <p>Two files use the storage directly. I look at both.</p>
+    <NockerlSubagentStep kind="said" text="Two files use the storage directly. I look at both." />
     <NockerlSubagentTool name="grep" icon={SearchIcon} input={'{\n  "pattern": "localStorage"\n}'} result="src/lib/theme.ts:12:  localStorage.setItem(KEY, theme);" status="done" />
     <NockerlSubagentTool name="read" icon={FileIcon} input={'{\n  "path": "src/lib/unit.ts"\n}'} result="No such file: src/lib/unit.ts" status="failed" />
+    <NockerlSubagentTool name="edit" icon={PencilIcon} input={<NockerlDiff size="slim" path="src/lib/theme.ts" before={BEFORE} after={AFTER} />} status="done" />
   </>
 );
 /** Steps that were cut off in the middle. */
 const cutOff = (
   <>
-    <p>Two files use the storage directly. I look at</p>
+    <NockerlSubagentStep kind="said" text="Two files use the storage directly. I look at" />
     <NockerlSubagentTool name="read" icon={FileIcon} input={'{\n  "path": "src/lib/theme.ts"\n}'} note="no result recorded" />
     <NockerlSubagentStep kind="state" icon={ScissorsIcon} text="Cut off here: the turn was interrupted, and the text above is its partial output." />
     <NockerlSubagentStep kind="state" icon={SquareIcon} text="Aborted. The parent turn was cancelled." />
@@ -139,6 +145,11 @@ function Running() {
 
 const WHY_NOT = 'Could not be stopped. The other side did not answer.';
 
+/** What was asked, and what has come back. The card shows the result with its code, and copies it as text. */
+const PROMPT = 'Find every place that reads or writes localStorage.\nSay for each one which key it uses, and whether a full storage is caught.\nDo not change anything.';
+const RESULT = 'Two files write to the storage: theme.ts catches a full storage, units.ts does not. The first one has a function for it, which the second one could use as well.\n\nI would move that function to its own file, so that a third one finds it, too.';
+const PAGES = 'Most apps keep the query for one visit only. Three of eight keep it for longer, and all of these have a button that clears it. A list of the pages is below, with a picture of each search box and a note about what is good in it and what is not.';
+
 const ENDS: { status: NockerlSubagentStatus; time?: string; error?: string }[] = [
   { status: 'failed', time: '1m 1s', error: 'The model did not answer within 60 s' },
   { status: 'rateLimited', time: '0.9s', error: 'Too many requests, try again in 30 s' },
@@ -166,7 +177,7 @@ export default function SubagentsDemo() {
       <section className="nk-sbd__sec">
         <p className="nk-sbd__lbl">When they are done</p>
         <NockerlSubagentGroup title="Spawned 2 subagents" label="research" facts="2m 5s · 12.9k tok">
-          <NockerlSubagentCard title="Find all uses of the storage" type="code-explore" model="coder-small" place="local" status="done" time="2m 5s" tokens="8.4k tok" result="Two files write to the storage: theme.ts catches a full storage, units.ts does not. I would follow the first one." steps={steps} stepsActions={[REFRESH]} stepsFact="2 tool calls · 30 words" calls={calls} callsActions={[LOAD_MORE, REFRESH]} />
+          <NockerlSubagentCard title="Find all uses of the storage" type="code-explore" model="coder-small" place="local" status="done" time="2m 5s" tokens="8.4k tok" result="Two files write to the storage: theme.ts catches a full storage, units.ts does not. I would follow the first one." steps={steps} stepsActions={[REFRESH]} stepsFact="3 tool calls · 30 words" calls={calls} callsActions={[LOAD_MORE, REFRESH]} />
           <NockerlSubagentCard
             title="Look how other apps keep the last query"
             type="web-research"
@@ -176,7 +187,8 @@ export default function SubagentsDemo() {
             status="done"
             time="48s"
             tokens="4.5k tok"
-            result="Most apps keep the query for one visit only. Three of eight keep it for longer, and all of these have a button that clears it. A list of the pages is below, with a picture of each search box and a note about what is good in it and what is not."
+            result={PAGES}
+            onCopy={() => copy(PAGES)}
             trimmed="Output trimmed (24k chars). The steps have the full text."
             steps={steps}
             stepsActions={[REFRESH]}
@@ -196,10 +208,11 @@ export default function SubagentsDemo() {
           id="b41c7d20"
           status="done"
           time="2m 5s"
-          prompt={'Find every place that reads or writes localStorage.\nSay for each one which key it uses, and whether a full storage is caught.\nDo not change anything.'}
+          prompt={PROMPT}
+          onCopy={(what) => copy(what === 'prompt' ? PROMPT : RESULT)}
           steps={steps}
           stepsActions={[REFRESH]}
-          stepsFact="2 tool calls"
+          stepsFact="3 tool calls"
           result={
             <NockerlProse density="compact">
               <p>
@@ -215,7 +228,7 @@ export default function SubagentsDemo() {
         <p className="nk-sbd__lbl">What the two rows open</p>
         <div ref={openRows} className="nk-sbd__open">
           <NockerlSubagentGroup title="Spawned 1 subagent" facts="2m 5s · 8.4k tok">
-            <NockerlSubagentCard title="Find all uses of the storage" type="code-explore" model="coder-small" place="local" status="done" time="2m 5s" tokens="8.4k tok" result="Two files write to the storage: theme.ts catches a full storage, units.ts does not." steps={steps} stepsActions={[REFRESH]} stepsFact={<>2 tool calls · 30 words · <code>agent:a-steps</code></>} calls={calls} callsActions={[LOAD_MORE, REFRESH]} />
+            <NockerlSubagentCard title="Find all uses of the storage" type="code-explore" model="coder-small" place="local" status="done" time="2m 5s" tokens="8.4k tok" result="Two files write to the storage: theme.ts catches a full storage, units.ts does not." steps={steps} stepsActions={[REFRESH]} stepsFact={<>3 tool calls · 30 words · <code>agent:a-steps</code></>} calls={calls} callsActions={[LOAD_MORE, REFRESH]} />
           </NockerlSubagentGroup>
         </div>
       </section>

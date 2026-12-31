@@ -18,7 +18,7 @@ import twoPagesDark from '../../../../../packages/compose/nockerl-design-gallery
 import twoPagesLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-two-pages-1280dp.png';
 
 **This is an early version.** What one can do with the line will still change, and its options with it. So it is there to try, and not
-ready for an app yet. On the web, nobody can pull it yet.
+ready for an app yet.
 
 <Example caption="Live · web">
   <NavLineDemo client:visible />
@@ -34,7 +34,9 @@ for the page. An app with a few fixed places takes a [sidebar](/components/sideb
 - **Projects, and nothing of what is in them.** The sessions of the open project belong on its page, in
   [the pill](/components/sessions/), and a [project page](/components/project-page/) has that already. At the lower end stand the places that belong to no project, like the inbox.
 - **A project has letters,** like "Gr" for "Greenhouse" and "LM" for "Local Models", or a picture of its own. The line makes the
-  letters by itself, and no two are the same. The name of the organization does not count for them.
+  letters by itself, and no two are the same. The name of the organization does not count for them. Whoever stands first gets the
+  ones that say most. In React, `since` says how old a project is, and then the oldest one gets them. So a new project never takes the
+  letters of another one, wherever it stands.
 - **A ring turns around whatever works.** A yellow hand waits for an answer, a red x has failed, and a cyan number says how much
   there is to read. A project in which nothing goes on is gray.
 - **The peak stands at the open page** and points at it. Two peaks are two pages beside each other.
@@ -231,8 +233,10 @@ the finger or the mouse goes. Along the line the others make room for it, and wh
 - **With a keyboard,** Alt with up or down puts the project one place on, also across the top. A screen reader hears where it stands
   now: "Pond, 3 of 8".
 - **What has no room on the line** keeps its place among the others.
-- **Only a project can be held.** The logo, the plus and the places at the lower end stay where they are. While the names are there,
-  none can be held, and the keyboard is the way.
+- **While all names stand at the side, the whole row comes up,** on a card of its own. It only goes up and down, no farther than the
+  first and the last project. Letting go far beside it closes nothing, because the row has its x.
+- **Only a project can be held.** The logo, the plus and the places at the lower end stay where they are. In the list across the top
+  none can be held, because the names scroll there, and the keyboard is the way.
 
 The app hears the whole order in `onMove` and keeps it. Without `onMove` the others make no room, and without `onClose` nobody can
 take one off.
@@ -422,6 +426,6 @@ On Kotlin:
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** a sign with an `href` is a link, so the middle button of the mouse opens its page in a new tab. The Delete key takes the
   project off the line that the keyboard is at. The peak of the line reaches 27 pixels into a page below it. Escape takes back what a finger has pulled.
-- **Kotlin:** ships all of it, apart from another order.
+- **Kotlin:** ships all of it, apart from another order and the age of a project (`since`).
 - **Swift:** has none. There, a [sidebar](/components/sidebar/) shows the places of an app.
 </DocCallout>

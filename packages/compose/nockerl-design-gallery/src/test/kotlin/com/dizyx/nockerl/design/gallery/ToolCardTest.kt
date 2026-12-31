@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlMessage
@@ -19,7 +20,9 @@ import com.dizyx.nockerl.design.components.NockerlToolFamily
 import com.dizyx.nockerl.design.components.NockerlToolSecondLine
 import com.dizyx.nockerl.design.components.NockerlToolStatus
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
+import com.dizyx.nockerl.design.components.NockerlToolStatus.FAILED
 import com.dizyx.nockerl.design.components.NockerlToolStatus.NEEDS_ANSWER
+import com.dizyx.nockerl.design.components.NockerlToolStatus.RUNNING
 import com.dizyx.nockerl.design.components.NockerlToolStatus.STOPPED
 import com.dizyx.nockerl.design.tokens.ThemeMode
 import org.junit.Assert.assertEquals
@@ -166,6 +169,43 @@ class ToolCardTest {
         for ((index, card) in heights.withIndex()) {
             showInChat(content = card.second) { assertEquals("card $index", card.first, card().height) }
         }
+    }
+
+    @Test
+    @Config(qualifiers = "w600dp-h891dp-mdpi")
+    fun `on a narrow card, a word that the sign says already leaves its room when there is a time`() {
+        for (status in listOf(RUNNING, FAILED)) {
+            val (narrow, wide) = chip(479, status) to chip(480, status)
+            assertTrue("$status: $narrow and $wide", narrow > 30 && narrow < wide - 30)
+            assertEquals("$status, without a time", chip(480, status, time = null), chip(479, status, time = null))
+            assertEquals("$status, with a word of the app", chip(480, status, "Hm"), chip(479, status, "Hm"))
+        }
+        for (other in listOf(STOPPED, NEEDS_ANSWER, DONE)) assertEquals("$other", chip(480, other), chip(479, other))
+    }
+
+    @Test
+    fun `without the word on it, a screen reader still hears how it is doing`() =
+        showInChat(content = {
+            NockerlToolCard("Bash", TerminalIcon, status = FAILED, time = "6s")
+        }) { onNodeWithContentDescription("Bash, Failed, 6 seconds").assertExists() }
+
+    /** So wide is the sign with its word and the time, on a card that is [wide]. */
+    private fun chip(
+        wide: Int,
+        status: NockerlToolStatus,
+        statusText: String? = null,
+        time: String? = "6s",
+    ): Int {
+        var found = 0
+        showInChat(content = {
+            val size = Modifier.width(wide.dp)
+            NockerlToolCard("Bash", TerminalIcon, size, status = status, statusText = statusText, time = time)
+        }) { colors ->
+            // Right above its letters, behind the name and before the arrow.
+            val row = screenshot().colors(Rect(100f, 18f, wide - 39f, 19f))
+            found = row.count { it != colors.cardSurface1.toArgb() }
+        }
+        return found
     }
 
     @Composable

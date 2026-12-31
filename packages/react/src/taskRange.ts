@@ -36,6 +36,8 @@ const PARTS = ['done', 'runs', 'todo', 'backlog'] as const;
 type Rooms = Record<(typeof PARTS)[number], number>;
 const sumOf = (rooms: Rooms): number => PARTS.reduce((sum, part) => sum + rooms[part], 0);
 
+/** How high the drawing is. */
+export const HIGH = 62;
 /** How wide a mountain and a peak are to each side of their top, for a height of 1. */
 export const MOUNTAIN = 0.57;
 export const PEAK = 0.45;

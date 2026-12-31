@@ -97,6 +97,10 @@
         "slug": "components/task-list"
       },
       {
+        "label": "Tasks of all projects",
+        "slug": "components/task-projects"
+      },
+      {
         "label": "Inbox",
         "slug": "components/inbox"
       },
@@ -111,6 +115,10 @@
       {
         "label": "Card",
         "slug": "components/card"
+      },
+      {
+        "label": "Widgets",
+        "slug": "components/widgets"
       },
       {
         "label": "Avatar",
@@ -156,6 +164,10 @@
       {
         "label": "Chart",
         "slug": "components/chart"
+      },
+      {
+        "label": "Small graphs",
+        "slug": "components/small-graphs"
       },
       {
         "label": "Cluster",

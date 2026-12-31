@@ -3,12 +3,13 @@
  * goes first, so that nobody reads two at once. The new one comes after that, from the side to which the peak of the line has pointed. It is an inner part,
  * and it is not published.
  *
- * A second page can stand beside it, on a card. Then the first one makes room for that. navMovement.ts moves both, and says how wide they are.
+ * A second page can stand beside it, on a card. Then the first one makes room for that. navMovement.ts moves both, and says how wide they are. But what is
+ * in the second one measures itself before that, so its width at rest is in the styles, too.
  *
  * The old one keeps what it has drawn last. The app has nothing to say about it any more, and perhaps its project is gone already.
  */
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode, Ref } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { NockerlSurface } from '../primitives/Surface.js';
@@ -17,6 +18,8 @@ export interface NavPagesProps {
   open: string;
   /** The page beside it. */
   beside?: string | undefined;
+  /** How wide that one is at rest. */
+  wide?: number | undefined;
   /** Its card is there, also while it goes. */
   hasCard?: boolean | undefined;
   /** Nobody has seen any of it until now, so nothing has to move. */
@@ -34,7 +37,7 @@ export const NAV_PAGES_STYLES = `
 .nk-np:dir(rtl) { --nk-np-way: -1; }
 .nk-np__page { position: absolute; inset: 0; overflow: auto; }
 /* The second one begins behind the end of the first one. So it comes from beyond the window, as soon as that one makes room. */
-.nk-np__card.nk-surface, .nk-np__page--second { box-sizing: border-box; position: absolute; inset-block: var(--space-4); inset-inline: calc(100% + var(--space-4)) auto; }
+.nk-np__card.nk-surface, .nk-np__page--second { box-sizing: border-box; position: absolute; inset-block: var(--space-4); inset-inline: calc(100% + var(--space-4)) auto; width: var(--nk-np-wide); }
 .nk-np__card.nk-surface { background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); }
 .nk-np__page--second { border: var(--space-px) solid transparent; border-radius: var(--radius-card); color: var(--color-on-card); }
 .nk-np__page--comes { animation: nk-np-comes .24s var(--motion-easing-standard) ${GOES}ms backwards; }
@@ -86,14 +89,14 @@ function usePlace(id: string | undefined, content: ReactNode, isThere: boolean, 
 }
 
 /** What the line does by itself, like growing under a mouse, is no reason to draw a page anew. */
-export const NavPages = memo(function NavPages({ open, beside, hasCard = false, isNew = false, children, ref }: NavPagesProps) {
+export const NavPages = memo(function NavPages({ open, beside, wide, hasCard = false, isNew = false, children, ref }: NavPagesProps) {
   const [content, second] = [children(open), beside === undefined ? undefined : children(beside)];
   const [first, card] = [usePlace(open, content, true, isNew), usePlace(beside, second, hasCard, isNew)];
   /** A page is only in one of the two places. When it goes to the other one, it keeps everything that is in it. */
   const isGone = ({ id }: Page): boolean => id !== open && id !== beside;
   // All of them stand in one row, with a name each. So the browser never draws a page anew because another one has come or gone.
   return (
-    <div className="nk-np" ref={ref}>
+    <div className="nk-np" style={wide ? ({ '--nk-np-wide': `${wide}px` } as CSSProperties) : undefined} ref={ref}>
       {first.old && isGone(first.old) && (
         <div key={`page ${first.old.id}`} className="nk-np__page nk-np__page--goes" inert>
           {first.old.content}

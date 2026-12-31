@@ -51,6 +51,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 import { IS_SOLID } from '../onTriangles.js';
+import { NockerlIcon } from '../primitives/Icon.js';
 
 export type RadioSize = 'sm' | 'md';
 
@@ -167,7 +168,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 }
 
 /* Invalid: a WARM error ring on the unselected wells (color is never alone; the
-   group also shows a "!" message). The selected circle keeps the cyan ring. */
+   group also shows a message with an x). The selected circle keeps the cyan ring. */
 .nk-rg--invalid .nk-ro__input:not(:checked) ~ .nk-ro__circle { border-color: var(--color-status-error); }
 
 /* Disabled: inert but still clearly legible (never faded to invisible). */
@@ -218,11 +219,9 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 .nk-ro--card.nk-ro--disabled { opacity: .55; }
 
 /* ── The group error message: color + icon + text (never color alone) ───────── */
-.nk-rg__err { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3);
+.nk-rg__err { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3);
   font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-error); }
-.nk-rg__err-mark { box-sizing: border-box; display: inline-grid; place-items: center; width: var(--space-4); height: var(--space-4);
-  border-radius: var(--radius-pill); border: var(--space-px) solid currentColor;
-  font-size: var(--font-size-10); font-weight: var(--font-weight-label); line-height: 1; }
+.nk-rg__err svg { flex: 0 0 auto; display: block; width: var(--icon-xs); height: var(--icon-xs); }
 
 /* ── The group legend: the radiogroup's visible accessible name ─────────────── */
 .nk-rg__legend { display: block; overflow-wrap: break-word; font-size: var(--font-size-12); font-weight: var(--font-weight-label);
@@ -354,7 +353,7 @@ export const NockerlRadioGroup = forwardRef<HTMLDivElement, NockerlRadioGroupPro
 
       {invalid && (
         <span className="nk-rg__err" id={errId}>
-          <span className="nk-rg__err-mark" aria-hidden="true">!</span>
+          <NockerlIcon name="x" />
           Select an option to continue
         </span>
       )}

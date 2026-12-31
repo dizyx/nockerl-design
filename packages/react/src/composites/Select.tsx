@@ -132,7 +132,7 @@ export const NOCKERL_SELECT_STYLES = `
 /* helper / error line under the well. Error turns warm and leads with an icon (color + icon + text). */
 .nk-sel__help { margin: 0; overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); display: inline-flex; align-items: center; gap: var(--space-1); }
 .nk-sel__help.is-error { color: var(--color-on-card-error); }
-.nk-sel__help svg { display: block; width: 14px; height: 14px; flex: 0 0 auto; }
+.nk-sel__help svg { display: block; width: var(--icon-xs); height: var(--icon-xs); flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) {
   .nk-sel__chev { transition: none; }
 }
@@ -140,8 +140,6 @@ export const NOCKERL_SELECT_STYLES = `
 
 // ─── Inline glyphs (stroke icons in currentColor, so each slot tints correctly) ──
 const IconChevron = <NockerlIcon path="m6 9 6 6 6-6" />;
-// Feather: alert-triangle.
-const IconWarn = <NockerlIcon><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></NockerlIcon>;
 
 interface OptionRowProps {
   option: NockerlSelectOption; id: string; selected: boolean; active: boolean;
@@ -379,7 +377,7 @@ export function NockerlSelect({
 
       {(errorText || helperText) && (
         <p className={['nk-sel__help', invalid ? 'is-error' : ''].filter(Boolean).join(' ')} id={invalid ? errId : undefined}>
-          {invalid && IconWarn}
+          {invalid && <NockerlIcon name="x" />}
           {errorText ?? helperText}
         </p>
       )}

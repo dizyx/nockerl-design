@@ -57,8 +57,11 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   useLayoutEffect(() => {
     const one = box.current!;
     const look = (): void => {
-      const next = { width: one.clientWidth, height: one.clientHeight, isMirrored: getComputedStyle(one).direction === 'rtl' };
-      setSize((before) => (before && before.width === next.width && before.height === next.height && before.isMirrored === next.isMirrored ? before : next));
+      const { clientWidth: width, clientHeight: height } = one;
+      // Whoever hides it for a moment gets the same line back, with everything as it was.
+      if (width === 0 || height === 0) return;
+      const isMirrored = getComputedStyle(one).direction === 'rtl';
+      setSize((before) => (before?.width === width && before.height === height && before.isMirrored === isMirrored ? before : { width, height, isMirrored }));
     };
     look();
     if (typeof ResizeObserver !== 'function') return;
@@ -78,7 +81,7 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   const [canAdd, canClose] = [!!onAdd, !!onClose];
   const on = useMemo(() => signsOf(projects, places, groups, { add: canAdd, close: canClose }), [projects, places, groups, canAdd, canClose]);
   const both = other === undefined || other === main ? undefined : other;
-  const room = useMemo(() => size && size.width > 0 && size.height > 0 ? roomOn(on, size.width, size.height, ...[main, both].filter((id) => id !== undefined)) : undefined, [on, size, main, both]);
+  const room = useMemo(() => size && roomOn(on, size.width, size.height, ...[main, both].filter((id) => id !== undefined)), [on, size, main, both]);
   const isOut = !!room && (room.isBeside ? (stays ?? room.width >= WIDE_FOR_BOTH) : isAbove);
   /** Which page stands there first, and which one beside it. Without room for two only the second one is there, because it came later. */
   const hasRoom = !!room && hasTwoPages(room, isOut);
@@ -103,17 +106,20 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   const isTwo = second !== undefined;
   if (state.stands !== stands || (isAll && !hasAll) || (isTwo && !hasSecond)) setState({ stands, seen: (seen = keepGone(seen, stands)), hasAll: (hasAll ||= isAll), hasSecond: (hasSecond ||= isTwo) });
 
-  const isThere = useRef({ hasAll: isAll, hasSecond: isTwo });
+  /** The project whose whole row somebody holds. When he lets go, it is up until it lies in its place. */
+  const [raised, setRaised] = useState<string>();
+  const isThere = useRef({ hasAll: isAll, hasSecond: isTwo, raised });
   useLayoutEffect(() => {
-    isThere.current = { hasAll: isAll, hasSecond: isTwo };
+    isThere.current = { hasAll: isAll, hasSecond: isTwo, raised: heldRow };
     if (!room) return;
-    movement.current ??= navMovement(line.current!, page.current!, () =>
+    movement.current ??= navMovement(line.current!, page.current!, () => {
+      const { hasAll: all, hasSecond: two, raised: up } = isThere.current;
+      setRaised(up);
       setState((now) => {
-        const { hasAll: all, hasSecond: two } = isThere.current;
         const isDone = now.hasAll === all && now.hasSecond === two && !now.seen.some(({ gone }) => gone);
         return isDone ? now : { ...now, seen: now.seen.filter(({ gone }) => !gone), hasAll: all, hasSecond: two };
-      }),
-    );
+      });
+    });
     movement.current.show({ room, signs: seen, open, second, isOut, isAll, isMirrored: size!.isMirrored });
   });
   useEffect(() => () => movement.current?.stop(), []);
@@ -173,13 +179,16 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
     line.current?.querySelector<HTMLElement>(`.nk-nl__signs [data-sign="${before}"] .nk-nl-stop`)?.focus({ preventScroll: true });
   }, [open, second]);
 
-  /** Somebody can hold a project, as long as the line is where it belongs. */
-  const { heldId, isHolding, said, moves, hears: hearsHold } = useNavHold({
+  /** Somebody can hold a project: its sign, as long as the line is where it belongs, and its whole row with all names at the side. */
+  const hasRows = !!room?.isSide && isOut;
+  const { heldId, isHolding, putBack, said, moves, hears: hearsHold } = useNavHold({
     ...{ box, line, movement, room, projects: on.projects, onMove },
     isMirrored: !!size?.isMirrored,
-    isOut: isOut || isAll,
+    comesUp: isAll ? undefined : hasRows ? 'row' : isOut ? undefined : 'sign',
     onClose: on.hasCrosses ? (id) => close({ id }) : undefined,
   });
+  const heldRow = hasRows ? heldId : undefined;
+  if (heldRow !== undefined && raised !== heldRow) setRaised(heldRow);
 
   const { isPulled, hears: hearsPull } = useNavPull({
     ...{ box, line, movement, room, isHolding },
@@ -196,21 +205,27 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
 
   /** A click on the line itself, on its peak, or on the name of the open project above its page. */
   const toggle = (): void => (isAll || isOut ? pushBack() : goOut(true));
+  /** What Escape does. A row in somebody's hand goes back first, and the names stay. */
+  const stepBack = (): void => {
+    if (!putBack()) pushBack();
+  };
   const back = useRef(() => {});
   const toggles = useRef(() => {});
   useLayoutEffect(() => {
-    back.current = pushBack;
+    back.current = stepBack;
     toggles.current = toggle;
   });
   /** What a page knows about the line. */
   const [frameWidth, isAcross, hasNames] = [room?.width, !!room && !room.isSide, isOut && !!room?.isBeside];
   /** How wide the second page is, when it is there. The first one has less room then. */
   const wide = room && isTwo ? secondWidth(room.width, room.strip + (isOut ? room.outBase - room.base : 0)) : 0;
+  const itsLetters = JSON.stringify([...on.groups.flatMap((group) => group.projects), ...on.projects].flatMap(({ id, letters }) => (letters ? [[id, letters]] : [])));
+  const letters = useMemo(() => new Map(JSON.parse(itsLetters) as [string, string][]), [itsLetters]);
   const frames = useMemo<{ first: NavFrame; second: NavFrame } | undefined>(() => {
     if (frameWidth === undefined) return undefined;
-    const all = { isAcross, hasNames, toggleNames: () => toggles.current() };
+    const all = { isAcross, hasNames, letters, toggleNames: () => toggles.current() };
     return { first: { ...all, width: frameWidth - (wide && wide + 2 * AROUND_SECOND) }, second: { ...all, width: wide } };
-  }, [frameWidth, isAcross, hasNames, wide]);
+  }, [frameWidth, isAcross, hasNames, letters, wide]);
   useLayoutEffect(() => (liesAbove ? lift({ element: line.current!, close: () => back.current(), isDialog: false }) : undefined), [liesAbove]);
 
   // ── The keyboard. Tab comes to the line once, to the sign with the peak, and the next one leads into the page. From there the arrows go along the line ──
@@ -252,7 +267,7 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
     if (event.key === 'Escape') {
       if ((!isOut && !isAll) || !isEscape(event.nativeEvent)) return;
       if (isAll) comesBackTo.current = leadsToAll(room);
-      pushBack();
+      stepBack();
       return spendEscape(event);
     }
     const around = line.current!.querySelector(hasList ? '.nk-nn--list' : '.nk-nl__signs')!;
@@ -318,6 +333,7 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
       hasAll,
       hasSecond,
       liesAbove,
+      raised: hasRows && !isAll ? raised : undefined,
       isMirrored: size!.isMirrored,
       /** So far from the side somebody can click on the line itself: as far as the page begins, when it has room beside the line. */
       pageAt: room.strip + (isOut && !isAll ? room.outBase - room.base : 0),

@@ -220,7 +220,7 @@ internal fun Parts(
     end: Dp = 0.dp,
     part: @Composable (IntRange) -> Unit,
 ) = Layout(
-    modifier = modifier.saysItsLines { EvenLines(count, height) },
+    modifier = modifier.saysItsLines(with(LocalDensity.current) { height.toDp() }) { EvenLines(count, height) },
     content = {
         for (index in near) key(index) { part(index * PART..<minOf(count, (index + 1) * PART)) }
     },

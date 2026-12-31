@@ -376,7 +376,7 @@ internal fun CodeTitle(
     Text(
         text = name,
         modifier =
-            modifier.saysItsLines { layout?.let(::TextLines) }.then(
+            modifier.saysItsLines(style.lineInDp()) { layout?.let(::TextLines) }.then(
                 if (head.isError) Modifier.saying("${name.said()}, error") else Modifier.sayingLabels(name),
             ),
         style = style,
