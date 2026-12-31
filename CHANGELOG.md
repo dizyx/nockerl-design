@@ -2,6 +2,14 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.15.0
+
+### Android
+
+- **The path above a `NockerlDiff` can be copied,** with a sign right behind its last letter, as on the web. The sign at the end copies the new text, as before.
+- **A second line of a `NockerlToolCard` that is too long for the row can be copied in the open card,** also an address. It copies the `url`, or the words, and with the new `copyText` something else.
+- **The round button of a `NockerlChatInput` can say that something takes a moment,** with `busy` on a `NockerlChatAction`. A ring turns in the place of its sign, and nobody can press it. That is for the words of a recording that are on their way.
+
 ## 2.14.0
 
 A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check. And the message box on Android is whole again with several lines of text.

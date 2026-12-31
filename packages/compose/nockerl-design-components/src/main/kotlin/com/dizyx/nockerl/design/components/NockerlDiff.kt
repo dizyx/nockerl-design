@@ -271,10 +271,18 @@ private fun DiffPath(
                 append(name)
             }.withLabels()
         }
-    val text = remember(words) { words + buildAnnotatedString { appendInlineContent(COPY, STAYS_THERE) } }
+    val text =
+        remember(words) {
+            words +
+                buildAnnotatedString {
+                    append(STAYS_THERE)
+                    appendInlineContent(COPY, STAYS_THERE)
+                }
+        }
     Text(
         text = text,
-        modifier = modifier.semantics { this.text = AnnotatedString(words.said()) },
+        // A screen reader stops at the path, and then at the button in it.
+        modifier = modifier.semantics(mergeDescendants = true) { this.text = AnnotatedString(words.said()) },
         style = style,
         color = colors.onCard,
         inlineContent = labelsIn(words) + (COPY to copyPath(path, isSlim, gray)),
@@ -300,7 +308,7 @@ private fun copyPath(
 
 private const val COPY = "copy"
 
-/** What stands for the sign in the text. No line breaks in front of it, so it is never alone in a line. */
+/** Stands between the last letter and the sign. No line breaks there, so the sign takes the last word with it. */
 private const val STAYS_THERE = "\u2060"
 
 private val LETTERS = 12.sp
