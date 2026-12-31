@@ -31,10 +31,10 @@ export const PARTS = 24;
 export const ENOUGH = 5;
 /** The highest peak. */
 export const HIGH = 40;
-/** So far the middle of the outermost peak is away from the end of the line. */
-const ENDS = 14;
 /** A peak is so wide at each side of its foot, for each pixel that it is high. */
 const SLOPE = 0.45;
+/** So far the middle of the outermost peak is away from the end of the line. The highest one begins right where the line begins, and none of them sticks out. */
+const ENDS = HIGH * SLOPE;
 
 /** What has come in one part of the time. */
 export interface DayPart {
