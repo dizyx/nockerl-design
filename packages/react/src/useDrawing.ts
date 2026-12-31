@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { WITH_WORDS } from './peakLine.js';
 import { useAtOnce } from './useAtOnce.js';
+import { watchSizes } from './watchSizes.js';
 import { ENDS } from './widgetSize.js';
 
 /** What stands above and below a drawing in a card: a little room, the lower half of the line, and one line of names. */
@@ -49,11 +50,7 @@ export function useDrawing<T extends HTMLElement>(height: number | 'fill', { mos
       // Without any room, the one above its words is all that is left. That is none, too, or the words would come and go forever.
       setRoom(around.clientHeight <= parseFloat(getComputedStyle(around).paddingTop) ? 0 : around.clientHeight);
     };
-    look();
-    if (typeof ResizeObserver !== 'function') return;
-    const sizes = new ResizeObserver(look);
-    for (const each of [one, around]) sizes.observe(each);
-    return () => sizes.disconnect();
+    return watchSizes(look, one, around);
     // Words that come or go change what is left for the drawing, and nobody may see it in between.
   }, [hasWords, setWide, setForWords, setHigh, setRoom]);
 

@@ -20,6 +20,9 @@ A whole page can have its filter as one pill at its lower edge. A card of a page
 - **An app can open the list with all projects of a `NockerlNavLine` by itself,** with `isAdding`, for example with a key. The keyboard is in its search at once, and with Escape it goes back to where it was.
 - **A file of a `NockerlTree` can open out of its row.** `onSelect` says the row as a second value, and a `NockerlFileViewer` takes it as `from`. The same for a `NockerlFileExplorer`.
 - **No line stands beside the open session of a `NockerlSessionChipsBar` any more.** At a zoom of 1.5, as on an open Fold, Chrome drew one there, a pixel wide.
+- **Whoever hides an app for a moment gets every part back as it was,** and not only the line and the pane. A `NockerlSystemLine` had an arrow afterwards that it did not need, and an open message of a `NockerlInbox` a "Show all". The edge of a `NockerlSegmentedControl` and the line of `NockerlTabs` came in from the side again, a `NockerlDiff` with both sides was one column for a moment, and the lists in the cards of a page were too long at first.
+- **The edge of a `NockerlSegmentedControl` and the line of `NockerlTabs` are at their place at once** in a dialog, or in the window of a file. They came in from the side each time it opened.
+- **A command in the second line of a `NockerlToolCard` copies its `copyText`,** when it has one. It copied the command.
 
 ### Android
 

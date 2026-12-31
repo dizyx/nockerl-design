@@ -45,7 +45,8 @@ export function useCardRoom<T extends HTMLElement>(many: number, { isOn: isInCar
   useLayoutEffect(() => {
     look.current = () => {
       const one = list.current;
-      if (!one || !isOn) return;
+      // An app can hide its page for a moment. Then the list has no size at all, and it comes back as it was.
+      if (!one || !isOn || one.getClientRects().length === 0) return;
       one.dataset['measured'] = '';
       const { height, width } = one.getBoundingClientRect();
       const rows = [...one.querySelectorAll('[data-row]')].map(highOf);

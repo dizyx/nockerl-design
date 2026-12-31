@@ -18,6 +18,7 @@ import { SIGNS } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
 import { linesHigh, useUnfolds } from '../unfolds.js';
 import { unseen, unseenSaid } from '../unseen.js';
+import { watchSizes } from '../watchSizes.js';
 
 /** Something that still runs, or that comes later. */
 export interface NockerlRunningJob {
@@ -77,10 +78,7 @@ export function RunningJob({ line, icon, time, repeats = false, onStop, stopping
   const { box: words } = useUnfolds<HTMLSpanElement>(all, { can: cut, closed: (text) => linesHigh(text, 1) });
   useLayoutEffect(() => {
     const look = (): void => setCut(cutOff(words.current!));
-    look();
-    const sizes = new ResizeObserver(look);
-    sizes.observe(words.current!);
-    return () => sizes.disconnect();
+    return watchSizes(look, words.current);
   }, [line, words]);
   const said = unseenSaid([line, time && spokenTime(time), repeats && 'repeats'].filter(Boolean).join(', '));
 

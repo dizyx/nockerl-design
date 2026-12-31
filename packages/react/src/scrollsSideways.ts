@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'react';
 import type { RefObject } from 'react';
+import { watchSizes } from './watchSizes.js';
 
 /**
  * Whether something is wider than its box, so that it scrolls sideways. Only then the keyboard has to reach
@@ -9,10 +10,7 @@ export function useScrollsSideways(box: RefObject<HTMLElement | null>): boolean 
   const [scrolls, setScrolls] = useState(false);
   useLayoutEffect(() => {
     const outer = box.current!;
-    const sizes = new ResizeObserver(() => setScrolls(outer.scrollWidth > outer.clientWidth));
-    sizes.observe(outer);
-    sizes.observe(outer.firstElementChild!);
-    return () => sizes.disconnect();
+    return watchSizes(() => setScrolls(outer.scrollWidth > outer.clientWidth), outer, outer.firstElementChild);
   }, [box]);
   return scrolls;
 }

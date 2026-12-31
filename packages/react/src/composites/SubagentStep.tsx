@@ -19,6 +19,7 @@ import { smallProse } from '../smallProse.js';
 import { linesHigh, useUnfolds } from '../unfolds.js';
 import { CYAN, ERROR, MUTED } from './toolStatus.js';
 import { unseen, unseenSaid } from '../unseen.js';
+import { watchSizes } from '../watchSizes.js';
 
 /** `task` is what it was asked to do, `tool` a tool it used, `thought` what it thinks, `said` what it says, and `state` what it is doing right now. */
 export type NockerlSubagentStepKind = 'task' | 'tool' | 'thought' | 'said' | 'state';
@@ -111,10 +112,7 @@ const Task = forwardRef<HTMLDivElement, Omit<NockerlSubagentStepProps, 'kind' | 
     if (there) return;
     const box = words.current!;
     const look = (): void => setCut(box.scrollHeight > box.clientHeight + 1 || cutOff(box));
-    look();
-    const sizes = new ResizeObserver(look);
-    sizes.observe(box);
-    return () => sizes.disconnect();
+    return watchSizes(look, box);
   }, [there, text, words]);
   const opens = there || cut;
   return (
@@ -152,10 +150,7 @@ const Line = forwardRef<HTMLDivElement, NockerlSubagentStepProps>(function Line(
       setCut(more || cutOff(box));
       setNameCut(cutsTheFirst(box, box.querySelector('.nk-step__name')));
     };
-    look();
-    const sizes = new ResizeObserver(look);
-    sizes.observe(words.current!);
-    return () => sizes.disconnect();
+    return watchSizes(look, words.current);
   }, [all, more, name, line, text, words]);
   const opens = !inFull && (there || cut);
 

@@ -43,6 +43,7 @@ import { NockerlIcon } from './Icon.js';
 import type { HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { watchSizes } from '../watchSizes.js';
 
 export type SegmentSize = 'sm' | 'md';
 
@@ -162,7 +163,6 @@ export const NOCKERL_SEGMENTED_CONTROL_STYLES = `
   background: none;
   border: var(--border-width-selection) solid color-mix(in srgb, var(--color-accent-primary) calc(var(--border-opacity-selection) * 100%), transparent);
   transition: transform .26s var(--motion-easing-standard), width .26s var(--motion-easing-standard), height .26s var(--motion-easing-standard); pointer-events: none; z-index: 0; }
-.nk-sg__pill--hidden { opacity: 0; }   /* before first measure / no selection */
 /* VERTICAL orientation stacks segments (column); the indicator spans the track WIDTH
    (left/right inset) and slides on Y (translateY + height) instead of X. The hairline track,
    the cyan edge, and the pre-measure fallback are all axis-agnostic and unchanged. */
@@ -247,13 +247,9 @@ export const NockerlSegmentedControl = forwardRef<HTMLDivElement, NockerlSegment
   // Measure the active segment so the pill aligns EXACTLY over it (equal insets),
   // and re-measure on resize / size / value / segment changes.
   useLayoutEffect(() => {
-    const measure = () => {
-      const track = trackRef.current;
-      const el = segRefs.current[selIdx >= 0 ? selIdx : -1];
-      if (!track || !el) {
-        setPill(null);
-        return;
-      }
+    const el = segRefs.current[selIdx];
+    if (!el) return setPill(null);
+    return watchSizes(() => {
       // offsetLeft/offsetTop is already relative to the track's padding box, so the
       // pill's base (left:0 horizontal, top:0 vertical) + this offset lands it on the
       // segment with a uniform inset matching the fixed cross-axis edges.
@@ -265,11 +261,7 @@ export const NockerlSegmentedControl = forwardRef<HTMLDivElement, NockerlSegment
       // The real position now exists: retire the pre-measure CSS fallback and let
       // the measured pill take over. Runs before paint, so the swap is seamless.
       setMeasured(true);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (trackRef.current) ro.observe(trackRef.current);
-    return () => ro.disconnect();
+    }, trackRef.current);
   }, [selIdx, size, fullWidth, segments, vertical]);
 
   const move = (from: number, dir: 1 | -1) => {
@@ -330,17 +322,14 @@ export const NockerlSegmentedControl = forwardRef<HTMLDivElement, NockerlSegment
         .filter(Boolean)
         .join(' ')}
     >
-      <span
-        aria-hidden="true"
-        className={`nk-sg__pill${pill ? '' : ' nk-sg__pill--hidden'}`}
-        style={
-          pill
-            ? vertical
-              ? { transform: `translateY(${pill.pos}px)`, height: `${pill.size}px` }
-              : { transform: `translateX(${pill.pos}px)`, width: `${pill.size}px` }
-            : undefined
-        }
-      />
+      {/* It is there as soon as it has a place. One that waited for it somewhere else would come in from the side. */}
+      {pill && (
+        <span
+          aria-hidden="true"
+          className="nk-sg__pill"
+          style={vertical ? { transform: `translateY(${pill.pos}px)`, height: `${pill.size}px` } : { transform: `translateX(${pill.pos}px)`, width: `${pill.size}px` }}
+        />
+      )}
       {segments.map((s, i) => {
         const checked = s.value === value;
         const inert = disabled || s.disabled;

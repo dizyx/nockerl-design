@@ -13,6 +13,7 @@ import { useBackIntoView } from '../backIntoView.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { MoreButton } from '../primitives/MoreButton.js';
 import { endOfLine, linesHigh, useUnfolds } from '../unfolds.js';
+import { watchSizes } from '../watchSizes.js';
 import { comesAlong } from './CopyCorner.js';
 
 export interface CutTextProps {
@@ -80,10 +81,7 @@ export function CutText({ lines, more = 'Show all', less = 'Show less', about, q
       const high = Math.ceil((text.scrollHeight - 1) / parseFloat(getComputedStyle(text).lineHeight));
       setCount(high > lines && !hasMore(text, lines, there) ? lines : high);
     };
-    look();
-    const sizes = new ResizeObserver(look);
-    sizes.observe(text);
-    return () => sizes.disconnect();
+    return watchSizes(look, text);
   }, [children, box, lines, there]);
   // The button at the text and the one below it take turns, and the keyboard goes along.
   const button = useRef<HTMLButtonElement>(null);

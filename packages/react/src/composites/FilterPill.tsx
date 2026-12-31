@@ -230,7 +230,8 @@ export const NockerlFilterPill = forwardRef<HTMLDivElement, NockerlFilterPillPro
   useLayoutEffect(() => {
     show.current = () => {
       const [its, pill] = [card.current, sum.current];
-      if (!its || !pill || !room) return;
+      // An app can hide its page for a moment. Then nothing here has a size, and it comes back as it was.
+      if (!its || !pill || !room || pill.getClientRects().length === 0) return;
       const rows = its.querySelector<HTMLElement>('[data-part="rows"]')!;
       const end = rows.lastElementChild as HTMLElement;
       its.toggleAttribute('data-scrolls', end.offsetTop + end.offsetHeight > rows.clientHeight + 1);
