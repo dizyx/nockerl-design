@@ -106,6 +106,19 @@ class NavLineShapeTest {
     }
 
     @Test
+    fun `two peaks that come close to each other stay one line, also when somebody pulls one of them`() {
+        for (pulled in listOf(0.0, 60.0, 300.0)) {
+            val feet = SIDE.feetAt(pulled)
+            val first = NavLinePeak(300.0, deep = NAV_PEAK_DEEP + pulled, before = feet)
+            for (half in 0..1600) {
+                val second = NavLinePeak(half / 2.0).secondBeside(first, 1.0)
+                val along = lineWithPeaks(800.0, emptyList(), listOfNotNull(first, second)).single().map { it.along }
+                assertEquals("pulled by $pulled, the second one at ${half / 2.0}", along.sorted(), along)
+            }
+        }
+    }
+
+    @Test
     fun `when the feet are far away, nothing of the straight line is left`() {
         val all = straightPieces(800.0, listOf(NavLinePiece(-1600.0, 1800.0), NavLinePiece(19.0, 49.0)))
         assertEquals(emptyList<NavLinePiece>(), all)

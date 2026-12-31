@@ -50,9 +50,9 @@ export interface NockerlJobRowProps {
   unread?: boolean | undefined;
   /** How many messages it stands for. Only a row that is `unread` shows it. */
   count?: number | undefined;
-  /** What else stands at the end, like a small label. Nothing that somebody can click, because the whole row is one button. */
+  /** What else stands at the end, like a small label, or a button of its own. A click on that button does not press the row. */
   trailing?: ReactNode;
-  /** Called when somebody clicks the row. */
+  /** Called when somebody clicks the row. Without it, the row only shows something. */
   onSelect?: (() => void) | undefined;
   /** Dims the row, and nobody can click it. */
   disabled?: boolean | undefined;

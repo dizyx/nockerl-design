@@ -12,10 +12,10 @@ import type { HTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { useFollows } from '../follows.js';
-import { FEW, haveRoom, highOf, namePlaces, peakPaths, THICK, WITH_WORDS, within } from '../peakLine.js';
+import { FEW, haveRoom, highOf, namePlaces, peakPaths, THICK, within } from '../peakLine.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
+import { useDrawing } from '../useDrawing.js';
 import { useSeen } from '../useSeen.js';
-import { useWide } from '../useWide.js';
 import { useWordWidths } from '../useWordWidths.js';
 import { Mountains, MOUNTAINS_STYLES } from './Mountains.js';
 import { PEAKS } from './TaskSign.js';
@@ -27,15 +27,20 @@ export interface NockerlPeak {
   /** Its name. */
   label: string;
   value: number;
+  /** What stands there in place of the number, such as "8 GB". */
+  said?: string | undefined;
   /** `runs` is cyan, for the one that runs right now, or for today. Every other one is gray, and so are all of them when there are more than ten. */
   tone?: 'runs' | undefined;
 }
 
 export interface NockerlPeakChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** The values, from left to right: `{ id, label, value, tone }`. Up to ten are peaks in one line, and more are mountains in front of each other. */
+  /** The values, from left to right: `{ id, label, value, said, tone }`. Up to ten are peaks in one line, and more are mountains in front of each other. */
   peaks: readonly NockerlPeak[];
-  /** How high the drawing is down to its line, in pixels. The names stand below that. With less than 48 there are no names and no numbers, so it fits into a row. */
-  height?: number | undefined;
+  /**
+   * How high the drawing is down to its line, in pixels. The names stand below that. With less than 48 there are no names and no numbers, so it fits into a row.
+   * `fill` takes what its card has left, and the line stands at the lower edge.
+   */
+  height?: number | 'fill' | undefined;
   /** The value of a peak that is as high as it can be. Without it, that is the largest one. */
   max?: number | undefined;
   /** Makes the words out of a number. Without it, 2967 is "2,967". */
@@ -52,9 +57,14 @@ export const NOCKERL_PEAK_CHART_STYLES = `
   font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
 .nk-pkc--words { padding-top: calc(var(--space-2) + var(--space-0-5)); }
 .nk-pkc__line { position: relative; pointer-events: none; }
+/* In a card, everything is a little closer. The drawing gives way when there is little room, and the names never do. */
+.nk-pkc--fill { display: flex; flex-direction: column; justify-content: flex-end; flex: 1 1 0%; height: 100%; min-height: 0; }
+.nk-pkc--fill.nk-pkc--words { padding-top: calc(var(--space-1) + var(--space-0-5)); }
+.nk-pkc--fill > .nk-pkc__line { flex: 0 1 auto; min-height: 0; }
+.nk-pkc--fill > .nk-pkc__names { flex: none; margin-top: calc(var(--space-1) + var(--space-0-5)); }
 .nk-pkc__line svg { position: absolute; top: 0; left: 0; display: block; overflow: visible; fill: none; stroke: var(--color-on-card-muted); stroke-width: ${THICK}; stroke-miterlimit: 100; }
 .nk-pkc__line svg .nk-pkc__runs { stroke: var(--color-accent-primary); }
-.nk-pkc__value { position: absolute; white-space: nowrap; }
+.nk-pkc__value { position: absolute; white-space: nowrap; font-size: var(--nk-widget-words, inherit); }
 .nk-pkc__value[data-tight] { visibility: hidden; }
 .nk-pkc__names { position: relative; display: grid; margin-top: var(--space-2); color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); font-weight: var(--font-weight-label); text-align: center; overflow-wrap: anywhere; pointer-events: none; }
 /* Each name stands below its peak. In little room they stand in one line and give way a little, or every other one stands lower. A long word breaks. */
@@ -76,19 +86,23 @@ ${MOUNTAINS_STYLES}`;
 
 const inWords = (value: number): string => value.toLocaleString('en');
 
-interface PeaksProps extends NockerlPeakChartProps {
-  height: number;
-  said: (one: { label: string; value: number }) => string;
-  valueFormat: (value: number) => string;
+interface PeaksProps extends Omit<NockerlPeakChartProps, 'valueFormat'> {
+  height: number | 'fill';
+  /** The words of its number. */
+  written: (one: NockerlPeak) => string;
+  /** The same with its name. */
+  said: (one: NockerlPeak) => string;
 }
 
+/** So high is a drawing at most, however much room its card has. */
+const MOST = 132;
+
 /** Up to ten values: a line with a peak for each of them. */
-const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, height, max, valueFormat, onOpen, ariaLabel, said, className, ...rest }, ref) {
-  const [box, wide] = useWide<HTMLDivElement>();
+const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, height: asked, max, written, onOpen, ariaLabel, said, className, ...rest }, ref) {
+  const { box, wide, high: height, hasWords, style } = useDrawing<HTMLDivElement>(asked, { most: MOST });
   const isSeen = useSeen(box);
-  const hasWords = height >= WITH_WORDS;
   const top = max ?? Math.max(...peaks.map(({ value }) => value), 0);
-  const highs = peaks.map(({ value }) => highOf(value, top, height));
+  const highs = peaks.map(({ value }) => highOf(value, top, height, hasWords));
   const now = useFollows(Object.fromEntries(peaks.map(({ id }, i) => [id, { at: isSeen ? highs[i]! : 0 }])), PEAKS, { unless: height });
   const best = highs.indexOf(Math.max(...highs));
 
@@ -98,8 +112,8 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
 
   // How wide the numbers are says whether all of them have room, or only the highest one is there. And the names stand in one line, or in two.
   const [numbers, names] = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
-  const written = peaks.map(({ value }) => valueFormat(value));
-  const numbersWide = useWordWidths(numbers, [...written, wide].join('\n'));
+  const words = peaks.map(written);
+  const numbersWide = useWordWidths(numbers, [...words, wide].join('\n'));
   const namesWide = useWordWidths(names, [...peaks.map(({ label }) => label), wide].join('\n'));
   const room = wide / peaks.length;
   const isTight = wide > 0 && numbersWide.length === peaks.length && !haveRoom(numbersWide, highs, room);
@@ -110,7 +124,7 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
     <div
       {...rest}
       ref={ref}
-      className={['nk-pkc', hasWords && 'nk-pkc--words', className].filter(Boolean).join(' ')}
+      className={['nk-pkc', hasWords && 'nk-pkc--words', asked === 'fill' && 'nk-pkc--fill', className].filter(Boolean).join(' ')}
       {...(!onOpen && { role: 'img', 'aria-label': [ariaLabel, peaks.map(said).join(', ')].filter(Boolean).join('. ') })}
     >
       {onOpen && (
@@ -122,7 +136,7 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
           ))}
         </ul>
       )}
-      <div ref={box} className="nk-pkc__line" aria-hidden="true" style={{ height: hasWords ? height + 2 : height }}>
+      <div ref={box} className="nk-pkc__line" aria-hidden="true" style={style}>
         {wide > 0 && (
           <svg width={wide} height={hasWords ? height + 2 : height}>
             <path d={gray} />
@@ -132,10 +146,10 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
         {hasWords && (
           <div ref={numbers}>
             {peaks.map(({ id }, i) => (
-            <span key={id} className="nk-pkc__value" data-tight={isTight && i !== best ? '' : undefined} style={{ left: `${((i + 0.5) / peaks.length) * 100}%`, bottom: (now[id] ?? 0) + 7, translate: within((i + 0.5) * room, wide) }}>
-              {written[i]}
-            </span>
-          ))}
+              <span key={id} className="nk-pkc__value" data-tight={isTight && i !== best ? '' : undefined} style={{ left: `${((i + 0.5) / peaks.length) * 100}%`, bottom: (now[id] ?? 0) + (asked === 'fill' ? 5 : 7), translate: within((i + 0.5) * room, wide) }}>
+                {words[i]}
+              </span>
+            ))}
           </div>
         )}
       </div>
@@ -159,11 +173,12 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
  * <NockerlPeakChart ariaLabel="Their priority" peaks={[{ id: 'high', label: 'High', value: 41 }, { id: 'medium', label: 'Medium', value: 93 }]} />
  * <NockerlPeakChart ariaLabel="Messages of the last 30 days" peaks={days} />
  */
-export const NockerlPeakChart = forwardRef<HTMLDivElement, NockerlPeakChartProps>(function NockerlPeakChart({ height = 132, valueFormat = inWords, ...props }, ref) {
+export const NockerlPeakChart = forwardRef<HTMLDivElement, NockerlPeakChartProps>(function NockerlPeakChart({ height = MOST, valueFormat = inWords, ...props }, ref) {
   const Drawing = props.peaks.length > FEW ? Mountains : Peaks;
+  const written = ({ value, said }: NockerlPeak): string => said ?? valueFormat(value);
   return (
     <>
-      <Drawing {...props} ref={ref} height={height} valueFormat={valueFormat} said={({ label, value }) => `${label}: ${valueFormat(value)}`} />
+      <Drawing {...props} ref={ref} height={height} written={written} said={(one) => `${one.label}: ${written(one)}`} />
       <ComponentStyles name="peak-chart" css={NOCKERL_PEAK_CHART_STYLES} />
     </>
   );

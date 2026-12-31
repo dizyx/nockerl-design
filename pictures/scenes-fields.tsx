@@ -5,7 +5,9 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import {
   NockerlBadge,
   NockerlCheckbox,
+  NockerlCopyButton,
   NockerlIcon,
+  NockerlIconButton,
   NockerlListItem,
   NockerlRadioGroup,
   NockerlSelect,
@@ -176,23 +178,23 @@ const listItem: Scene = {
   show: () => (
     <div className="grid">
       <Card>
-        <NockerlListItem primary="nockerl-cli" secondary="All tests pass" status="success" value="2m" />
-        <NockerlListItem primary="nockerl-ai" secondary="Waits for an answer" status="warning" value="5m" />
-        <NockerlListItem primary="laurin" secondary="The build has failed" status="error" value="1h" />
-        <NockerlListItem primary="dueydo" secondary="Is being written" status="info" trailing={<NockerlBadge label="new" tone="accent" />} />
-        <NockerlListItem primary="nockerl-voice" secondary="Nothing to do" status="idle" chevron />
+        <NockerlListItem onSelect={nothing} primary="nockerl-cli" secondary="All tests pass" status="success" value="2m" />
+        <NockerlListItem onSelect={nothing} primary="nockerl-ai" secondary="Waits for an answer" status="warning" value="5m" />
+        <NockerlListItem onSelect={nothing} primary="laurin" secondary="The build has failed" status="error" value="1h" />
+        <NockerlListItem onSelect={nothing} primary="dueydo" secondary="Is being written" status="info" trailing={<NockerlBadge label="new" tone="accent" />} />
+        <NockerlListItem onSelect={nothing} primary="nockerl-voice" secondary="Nothing to do" status="idle" chevron />
       </Card>
       <Card>
-        <NockerlListItem primary="Rename" leadingIcon={pencil} />
-        <NockerlListItem primary="Delete" leadingIcon={pencil} danger />
-        <NockerlListItem primary="Move" leadingIcon={pencil} disabled />
-        <NockerlListItem primary="A name that is much too long for the one row that it has here" value="12" chevron />
+        <NockerlListItem onSelect={nothing} primary="Rename" leadingIcon={pencil} />
+        <NockerlListItem onSelect={nothing} primary="Delete" leadingIcon={pencil} danger />
+        <NockerlListItem onSelect={nothing} primary="Move" leadingIcon={pencil} disabled />
+        <NockerlListItem onSelect={nothing} primary="A name that is much too long for the one row that it has here" value="12" chevron />
       </Card>
       <Card>
-        <NockerlListItem primary="Today" selected={false} />
-        <NockerlListItem primary="Yesterday" selected />
-        <NockerlListItem primary="Last week" secondary="Two rows that touch" selected />
-        <NockerlListItem primary="Older" selected={false} />
+        <NockerlListItem onSelect={nothing} primary="Today" selected={false} />
+        <NockerlListItem onSelect={nothing} primary="Yesterday" selected />
+        <NockerlListItem onSelect={nothing} primary="Last week" secondary="Two rows that touch" selected />
+        <NockerlListItem onSelect={nothing} primary="Older" selected={false} />
       </Card>
       <Card>
         <NockerlListItem primary="Closed" secondary="A click opens it" expandable details="Nobody sees this" />
@@ -202,4 +204,43 @@ const listItem: Scene = {
   ),
 };
 
-export const FIELDS: Scene[] = [textField, choices, select, selectAbove, listItem];
+const X = <NockerlIcon name="x" />;
+const sprout = <NockerlIcon path="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8ZM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2Z" />;
+const away = (name: string): ReactNode => <NockerlIconButton icon={X} label={`Take away ${name}`} />;
+/** A usual row, and three that do something else: one only shows something, one has a button of its own, and one is a link. All of them are as high and have the same room. */
+const Kinds = ({ value }: { value?: string }) => (
+  <Card>
+    <NockerlListItem primary="Tomatoes" secondary="A click opens them" leadingIcon={sprout} value={value} chevron onSelect={nothing} />
+    <NockerlListItem primary="Rain" secondary="Only shows something" leadingIcon={sprout} value={value} />
+    <NockerlListItem primary="Roses" secondary="Has a button of its own" leadingIcon={sprout} value={value} trailing={away('Roses')} onSelect={nothing} />
+    <NockerlListItem primary="Pond" secondary="Leads to a page" leadingIcon={sprout} value={value} chevron href="#pond" />
+  </Card>
+);
+const kinds: Scene = {
+  name: 'list-item-kinds',
+  widths: [850],
+  show: () => (
+    <div className="grid">
+      <Kinds />
+      <Kinds value="2m" />
+      <Card>
+        <NockerlListItem primary="Beans" chevron onSelect={nothing} />
+        <NockerlListItem primary="Peas" trailing={away('Peas')} onSelect={nothing} />
+        <NockerlListItem primary="Beets" trailing={<><NockerlBadge label="new" tone="accent" />{away('Beets')}</>} onSelect={nothing} />
+        <NockerlListItem primary="Leeks" secondary="The row is off, its button is not" trailing={away('Leeks')} onSelect={nothing} disabled />
+        <NockerlListItem primary="Kale" secondary="Is chosen" selected trailing={away('Kale')} onSelect={nothing} />
+      </Card>
+      <Card>
+        <NockerlListItem primary="A name that is much too long for the one row that it has here" secondary="Nothing to press, and a second line that is just as long as the first" />
+        <NockerlListItem primary="A name that is much too long for the one row that it has here" trailing={away('it')} onSelect={nothing} />
+        <NockerlListItem primary="Lamps" secondary="Come on at dusk" trailing={<NockerlSwitch checked size="sm" ariaLabel="Lamps" />} />
+        <NockerlListItem primary="Address" secondary="10.0.4.12" status="success" trailing={<NockerlCopyButton size={32} label="Copy the address" onCopy={nothing} />} />
+      </Card>
+    </div>
+  ),
+};
+/** Under the mouse, only what a click there does lights up: the whole row, or the button at its end. */
+const onRow: Scene = { ...kinds, name: 'list-item-mouse-row', mouse: '.nk-li:nth-child(3) .nk-li__main', show: () => <Kinds /> };
+const onButton: Scene = { ...onRow, name: 'list-item-mouse-button', mouse: '.nk-li .nk-ico' };
+
+export const FIELDS: Scene[] = [textField, choices, select, selectAbove, listItem, kinds, onRow, onButton];
