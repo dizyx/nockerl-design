@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useContext, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { roomFor, type CardRoom } from './cardRoom.js';
+import { IsLarge } from './widgetSize.js';
 
 /** So many rows are drawn at first. Of two hundred, only a few have room, and nobody has to wait for the others. */
 const AT_FIRST = 24;
@@ -13,10 +14,12 @@ export interface CardList<T> extends CardRoom {
   drawn: number;
   /** Until then nobody knows how many have room, so nothing should be loaded for them. */
   isMeasured: boolean;
+  /** It is in a card that somebody has made larger. There, all rows are in the page, and the card scrolls. */
+  isLarge: boolean;
 }
 
 interface Asked {
-  /** Without it, all of the rows are simply there. */
+  /** Without it, all of the rows are simply there, and nothing says how high the list is. */
   isOn?: boolean | undefined;
   /** There are more than these, and the line that says so is always there. */
   hasMore?: boolean | undefined;
@@ -31,7 +34,9 @@ const highOf = (one: Element | null): number => one?.getBoundingClientRect().hei
  * While the rows are measured, the list has `data-measured`. Then all of them are there, and each is as high as it is by itself. Where nobody has given a card its
  * height, it is as high as all of them.
  */
-export function useCardRoom<T extends HTMLElement>(many: number, { isOn = true, hasMore = false }: Asked = {}): CardList<T> {
+export function useCardRoom<T extends HTMLElement>(many: number, { isOn: isInCard = true, hasMore = false }: Asked = {}): CardList<T> {
+  const isLarge = (useContext(IsLarge) ?? false) && isInCard;
+  const isOn = isInCard && !isLarge;
   const list = useRef<T>(null);
   const [drawn, setDrawn] = useState(AT_FIRST);
   const [room, setRoom] = useState<CardRoom>();
@@ -69,8 +74,8 @@ export function useCardRoom<T extends HTMLElement>(many: number, { isOn = true, 
     };
   }, [isOn]);
 
-  const inPage = isOn ? Math.min(many, drawn) : many;
-  return { list, drawn: inPage, shown: Math.min(inPage, room?.shown ?? inPage), isFew: room?.isFew ?? false, isMeasured: room !== undefined };
+  const [inPage, its] = isOn ? [Math.min(many, drawn), room] : [many, undefined];
+  return { list, drawn: inPage, shown: Math.min(inPage, its?.shown ?? inPage), isFew: its?.isFew ?? false, isMeasured: !isOn || its !== undefined, isLarge };
 }
 
 /**
@@ -87,3 +92,18 @@ ${list}[data-measured] > li { flex-grow: 0; }
 ${list}[data-few]:not([data-measured])::before { flex: 0 0 var(--space-1); }
 ${list}[data-few]:not([data-measured]) > li { flex-grow: 0; }
 ${list}[data-few]:not([data-measured]) > li > ${row} { padding-block: calc(var(--space-3) - var(--space-px)); }`;
+
+/**
+ * How high a list is in a card that is large: as high as its rows, and where there is more room, up to 3.8 lines for each of them. It ends with its last row, so what is
+ * still free then is below everything else in the card, too. `--nk-rows` says how many rows it has, and `besides` is what stands above them.
+ */
+export const highInLarge = (part: string, besides = '0px'): string =>
+  `${part} { box-sizing: content-box; flex: 1 0 auto; height: auto; min-height: min-content; max-height: calc(var(--nk-rows) * 3.8lh + ${besides}); }`;
+
+/** The rows of `sharesHeight` in such a card. Each of them gets the same of what is free. */
+export const inLarge = (part: string, list: string, row: string): string => `
+${highInLarge(part)}
+${part} > ${list} { flex: 1 0 auto; }
+${part} > ${list}::before, ${part} > ${list}::after { content: none; }
+${part} > ${list} > li { flex: 1 0 auto; }
+${part} > ${list} > li > ${row} { padding-block: calc(var(--space-1) + var(--space-0-5)); }`;

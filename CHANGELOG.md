@@ -4,11 +4,17 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.16.0
 
-A whole page can have its filter as one pill at its lower edge. Above a change stands only one sign that copies, and a tap on the name opens its file. The end of a chat stays in view while the message box is open over it, and a few quiet words can stand in its empty field.
+A whole page can have its filter as one pill at its lower edge. A card of a page with widgets grows with a tap. Above a change stands only one sign that copies, and a tap on the name opens its file. The end of a chat stays in view while the message box is open over it, and a few quiet words can stand in its empty field.
 
 ### React
 
 - **New: `NockerlFilterPill`,** the filter of a whole page. A pill in the middle of its lower edge says how many things there are and what is chosen. A tap opens it: a mountain comes out of it and becomes a card with all projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays. An app puts it at the end of the page and counts no pixels.
+- **A card of a `NockerlWidgetGrid` grows with a tap,** when one of its `widgets` says with `grows` how large: `tall`, `wide` or `large`. A tap on its title makes it small again. It stays in its row, whoever is in its way goes behind it, and the page scrolls along. What is there both times glides to its new place, a graph gets more room, and only what is new fades in. With the keyboard, that is Enter on the title and Escape. `large` and `onLarge` let an app keep who is large.
+- **A large card says more,** with the new `largeBody` of a `NockerlWidget`: up to four bodies below each other, each with a `title` when it needs one. It can come later than the tap. A list in it scrolls and fades at its lower edge, and a row of a table has a second line there, `says`.
+- **A graph in a card has more of its words.** Below the mountains they may stand a little closer to each other there, so a wide card has five of them.
+- **A card that a filter takes away again at once is gone.** When it had not even begun to come yet, it stayed in the page, where nobody saw it.
+- **A graph that has no room at all takes no card down.** In a very low card, it said "Could not load." Now there is only no graph.
+- **A graph has all of its words when its card only gets higher.** Those in the middle stayed away when it had been too low for any words before.
 - **The name above a `NockerlDiff` opens its file,** with `onOpen`. It has the color of a link then, and a `NockerlFileViewer` can grow out of it.
 - **One sign above a `NockerlDiff` copies, and that is the new text.** The second one, behind the path, is gone. Whoever holds the name of the file copies the whole path. With a mouse the right button does that, and with a keyboard the menu key. A check behind the name says that it has worked.
 - **A `NockerlChatInput` can say a few words as long as it is empty,** with `aside`: a sign and two or three quiet words at the end of its field, like "No ZDR". The placeholder ends in front of them, and they go with the first letter.

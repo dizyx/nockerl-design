@@ -11,11 +11,11 @@ export let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
 
 /** For the tests of one file: opens the page before them, and closes it afterwards. */
-export function useGrid(): void {
+export function useGrid(file = 'widget-grid.tsx'): void {
   // Some of them hold a card several times, and a busy computer needs more than five seconds for that.
   setDefaultTimeout(30_000);
   beforeAll(async () => {
-    ({ page, close } = await open('widget-grid.tsx', [], { hasTouch: true }));
+    ({ page, close } = await open(file, [], { hasTouch: true }));
     page.setDefaultTimeout(6000);
     await page.evaluate(() => (globalThis as unknown as { fonts: Promise<unknown> }).fonts);
   });
@@ -38,7 +38,7 @@ export function expected(ids: string, wide: number, { hasPlus = true, high = 140
   const row = Math.max(side, high);
   const all = [...ids, ...(hasPlus ? '+' : '')].map((id) => ({ id, shape: shapes?.[id] ?? shapeOf(id) }));
   return Object.fromEntries(
-    placesIn(all.map(({ shape }) => shape), many).map(({ across, down }, i): [string, Box] => {
+    placesIn(all, many).map(({ across, down }, i): [string, Box] => {
       const span = spanOf(all[i]!.shape, many);
       const [x, its] = [across * (side + gap), span.across * (side + gap) - gap];
       return [all[i]!.id, [isMirrored ? wide - x - its : x, down * (row + gap), its, span.down * (row + gap) - gap]];
@@ -71,13 +71,13 @@ export const focused = (): Promise<string> =>
     return `${at.closest('.nk-wg__cell')?.querySelector('.nk-wdg__title')?.textContent ?? '-'} ${at.getAttribute('aria-label') ?? at.textContent}`;
   });
 
-/** Until nothing moves any more: no card, and nothing that comes or goes. */
+/** Until nothing moves any more: no card, nothing in one, and nothing that comes or goes. */
 export const rests = (): Promise<unknown> =>
   page.evaluate(async () => {
     const comes = (): boolean => document.getAnimations().some(({ effect, playState }) => playState === 'running' && effect?.getComputedTiming().endTime !== Infinity);
     for (let still = 0; still < 4; ) {
       await new Promise((done) => requestAnimationFrame(done));
-      still = document.querySelector('[data-moves], .nk-wg__cell[inert]') || comes() ? 0 : still + 1;
+      still = document.querySelector('[data-moves], [data-glides], .nk-wg__cell[inert]') || comes() ? 0 : still + 1;
     }
   });
 
@@ -88,7 +88,12 @@ export const change = (next: Other): Promise<void> =>
     const all = globalThis as unknown as OnPage;
     all.put({ ...all.given(), ...more } as GridGiven);
     // While a film runs, what the browser moves by itself waits for the clock of the film.
-    if (all.began) for (const one of document.getAnimations()) one.pause();
+    if (!all.began) return;
+    for (const one of document.getAnimations()) {
+      const its = one.currentTime;
+      one.pause();
+      one.currentTime = its;
+    }
   }, next);
 /** A page of its own, from the beginning and at rest. */
 export async function show(next: GridGiven): Promise<void> {
@@ -118,7 +123,11 @@ const look = (at: number): Promise<Picture> =>
       if (!began.has(one)) began.set(one, time);
       const its = time - began.get(one)!;
       if (its >= Number(one.effect?.getComputedTiming().endTime)) one.finish();
-      else Object.assign(one, { currentTime: its }).pause();
+      else {
+        // The time comes last: with it, it stops at once, and otherwise not until the browser draws.
+        one.pause();
+        one.currentTime = its;
+      }
     }
     const cards = [...document.querySelectorAll<HTMLElement>('.nk-wg__cell')].map((cell) => {
       const [{ left, top, width, height }, { opacity, scale }] = [cell.getBoundingClientRect(), getComputedStyle(cell)];
@@ -127,17 +136,19 @@ const look = (at: number): Promise<Picture> =>
     return { at: time, scrolled, cards: Object.fromEntries(cards) };
   }, at);
 let hasClock = false;
-/** One picture for each sixtieth of a second, on a clock that only runs from one to the next: so a busy computer makes the same film. The first one is from before `act`. */
-export async function film(act: () => Promise<unknown>, forMs = 900): Promise<Picture[]> {
+/** One picture for each sixtieth of a second, on a clock that only runs from one to the next: so a busy computer makes the same film. The first one is from before `act`. `also` is called for each of them. */
+export async function film(act: () => Promise<unknown>, forMs = 900, also: () => Promise<unknown> = async () => {}): Promise<Picture[]> {
   if (!hasClock) await page.clock.install();
   hasClock = true;
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 5000);
   const pictures = [await look(-1)];
+  await also();
   await act();
   // The browser says the size of the grid when it has drawn once.
   await page.evaluate(() => new Promise<void>((done) => new ResizeObserver(() => done()).observe(document.body)));
   for (let at = 0; at <= forMs; at += 16) {
     pictures.push(await look(at));
+    await also();
     await page.clock.runFor(16);
   }
   await page.evaluate(() => ((globalThis as unknown as OnPage).began = undefined));

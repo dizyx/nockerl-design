@@ -95,6 +95,20 @@ test('the old ones go first and the new ones come after that, so nobody reads tw
   expect([seen[0]! > 0.4 && seen[0]! < 0.8, seen[2]! > seen[0]!, seen.every((one, i) => i === 0 || one >= seen[i - 1]!), seen.at(-1)]).toEqual([true, true, true, 1]);
 });
 
+test('one that goes again before anybody has seen it does not stay in the page', async () => {
+  await show({ wide: 852, widgets: 'abcdk', shown: 'abc' });
+  const left = await page.evaluate(async () => {
+    const all = globalThis as unknown as { put: (next: object) => void; given: () => object };
+    for (const shown of ['abcdk', 'abck']) {
+      all.put({ ...all.given(), shown });
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    }
+    await new Promise((done) => setTimeout(done, 600));
+    return [...document.querySelectorAll('.nk-wg__cell')].map((cell) => (cell.hasAttribute('inert') ? 'gone' : (cell.querySelector('.nk-wdg__title')?.textContent ?? '+')));
+  });
+  expect(left).toEqual(['a', 'b', 'c', 'k', '+']);
+});
+
 test('the filter back and forth as quickly as it goes: at the end nobody is at the wrong place, and nobody is there twice', async () => {
   await show({ wide: 852, high: 1200, widgets: 'aBcdEfgHijk' });
   for (const [shown, wait] of [['adg', 40], [undefined, 10], ['BcE', 90], ['k', 60], [undefined, 170], ['aBc', 0], ['Hijk', 30], ['aBcdEfgHijk', 50], ['', 20], ['ck', 100], ['cdk', 0]] as const) {
