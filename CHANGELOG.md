@@ -4,10 +4,11 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.14.0
 
-What is wrong has the same red x in every form, and what is fine the same gray check.
+A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check.
 
 ### React
 
+- **A project of a `NockerlNavLine` can be moved while all names stand at the side,** with `onMove`. Whoever stays on its row for a moment has the whole row in his hand, on a card with its name and what goes on there. It goes up and down, and the others make room for it. Until now, only the keyboard did that.
 - **One sign for one thing, in the last places, too.** What is fine has a gray check, also a `NockerlListItem` with `success`, which was green. What has failed has the red x: in front of the words below a `NockerlSelect`, a `NockerlCheckbox` and a `NockerlRadioGroup`, and on a notice of the message box. The empty box of a checkbox that somebody has to check stays empty, and only its edge is red. A check, a triangle and an x are drawn wherever they were a letter, in a field and in a `NockerlChip`, so every system shows the same.
 
 ## 2.13.0

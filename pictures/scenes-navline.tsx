@@ -101,8 +101,11 @@ const CLICKS = {
   all: ['.nk-nl--top .nk-nl__strip', '.nk-nl--side [data-sign="nockerl:plus"] button, .nk-nn__list > :last-child > button'],
 };
 
-/** Somebody holds this project, at the place of that one, and so far away from the line. With `pulls`, he has gone there at once, and pulls the line. */
-type Holds = { id: string; at: string; away: number; pulls?: boolean };
+/**
+ * Somebody holds this project, at the place of that one, and so far away from the line. With `pulls`, he has gone there at once, and pulls the line. With
+ * `row`, all names are there, and he has the whole row in his hand, so far above that place.
+ */
+type Holds = { id: string; at: string; away: number; pulls?: boolean; row?: boolean };
 
 /** The whole window. */
 function Window({ shows, holds, height = 800, children }: { shows?: keyof typeof CLICKS; holds?: Holds; height?: number; children: ReactNode }) {
@@ -110,6 +113,27 @@ function Window({ shows, holds, height = 800, children }: { shows?: keyof typeof
   useEffect(() => {
     if (!holds) return;
     const signOf = (id: string): Element => own.current!.querySelector(`[data-sign="${id}"] .nk-ns`)!;
+    if (holds.row) {
+      // He takes the row where it is, and goes to that place with it. The picture waits until he is there.
+      const send = (name: string, at: string, above: number): boolean => {
+        const { x, y, height: high } = signOf(at).getBoundingClientRect();
+        return signOf(holds.id).dispatchEvent(new PointerEvent(name, { bubbles: true, isPrimary: true, clientX: x + 160, clientY: y + high / 2 - above }));
+      };
+      let waits = 0;
+      const as = (soon: string, then: () => void): void => void (waits = requestAnimationFrame(() => (own.current!.querySelector(soon) ? then() : as(soon, then))));
+      as('.nk-nl__strip', () => {
+        // In a window in which the names lie above the page, they only come with a click.
+        if (!own.current!.querySelector('.nk-nl--out')) own.current!.querySelector<HTMLElement>('.nk-nl__strip')!.click();
+        as('.nk-nl--out', () => {
+          send('pointerdown', holds.id, 0);
+          as('[data-held]', () => {
+            send('pointermove', holds.at, holds.away);
+            own.current!.dataset['isThere'] = '';
+          });
+        });
+      });
+      return () => cancelAnimationFrame(waits);
+    }
     const frame = requestAnimationFrame(() => {
       const { x, y, width, height: high } = signOf(holds.at).getBoundingClientRect();
       const isSide = !!own.current!.querySelector('.nk-nl--side');
@@ -143,6 +167,7 @@ function Window({ shows, holds, height = 800, children }: { shows?: keyof typeof
 const ALONG: Holds = { id: 'weather', at: 'watering', away: 48 };
 const FAR_AWAY: Holds = { id: 'voice', at: 'voice', away: 120 };
 const PULLS: Holds = { id: 'greenhouse', at: 'pond', away: 150, pulls: true };
+const A_ROW: Holds = { id: 'pond', at: 'voice', away: 8, row: true };
 
 export const NAV_LINE_SCENES: Scene[] = [
   { name: 'nav-line', widths: [411, 850, 1280, 1680], show: () => <Window><Greenhouse /></Window> },
@@ -150,6 +175,7 @@ export const NAV_LINE_SCENES: Scene[] = [
   { name: 'nav-line-closes', widths: [411, 850], waitFor: '.nk-nl--out', show: () => <Window shows="names"><Greenhouse onAdd={nothing} onClose={nothing} /></Window> },
   { name: 'nav-line-two', widths: [1280, 1680], waitFor: '.nk-np__card', show: () => <Window><Greenhouse beside="inbox" /></Window> },
   { name: 'nav-line-moves', widths: [411, 850], waitFor: '[data-held]', show: () => <Window holds={ALONG}><Greenhouse onMove={nothing} onClose={nothing} /></Window> },
+  { name: 'nav-line-moves-row', widths: [850, 1280], waitFor: '[data-is-there] .nk-nn__up', show: () => <Window holds={A_ROW}><Greenhouse onMove={nothing} defaultOut /></Window> },
   { name: 'nav-line-pulled', widths: [411, 850], waitFor: '.nk-nl--pulled', show: () => <Window holds={PULLS}><Greenhouse onAdd={nothing} onMove={nothing} onClose={nothing} /></Window> },
   { name: 'nav-line-lets-go', widths: [411, 850], waitFor: '[data-held]', show: () => <Window holds={FAR_AWAY}><Greenhouse onMove={nothing} onClose={nothing} /></Window> },
   { name: 'nav-line-all', widths: [411, 850, 1280], waitFor: '.nk-nl__all:not([inert])', show: () => <Window shows="all"><Greenhouse onAdd={nothing} onClose={nothing} /></Window> },
