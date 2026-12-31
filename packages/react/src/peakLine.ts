@@ -89,20 +89,31 @@ function inOneLine(widths: readonly number[], middles: readonly number[], wide: 
   return fromLeft.every((left) => left >= 0) && lefts.every((left, i) => Math.abs(left + widths[i]! / 2 - middles[i]!) <= most) ? lefts : undefined;
 }
 
+/** With less room than this for each name, a word that breaks would fall apart into its letters. */
+const LETTERS = 24;
+
 /**
  * Where the names of all peaks stand. In one line, exactly below their peaks, also with very little between them. With more between them, they may give way to each
- * other. Otherwise every other one stands a line lower, so each has twice as much room. Nothing, when that is not enough either.
+ * other. Otherwise every other one stands a line lower, so each has twice as much room. When that is not enough either, only every second, third or fourth is there,
+ * and always the first and the last. Nothing, when there are only a few: then each has room for a long word that breaks.
  */
-export function namePlaces(widths: readonly number[], wide: number): readonly { left: number; line: number }[] | undefined {
-  const room = wide / widths.length;
-  for (const [lines, gap, most] of [[1, 2, 2], [1, 6, room / 3], [2, 6, room / 3]] as const) {
-    const places = widths.map((_, i) => ({ i, line: i % lines, left: NaN }));
-    for (let line = 0; line < lines; line++) {
-      const some = places.filter((one) => one.line === line);
-      const lefts = inOneLine(some.map(({ i }) => widths[i]!), some.map(({ i }) => (i + 0.5) * room), wide, gap, most);
-      for (const [at, one] of some.entries()) one.left = lefts?.[at] ?? NaN;
+export function namePlaces(widths: readonly number[], wide: number): readonly ({ left: number; line: number } | undefined)[] | undefined {
+  const [last, room] = [widths.length - 1, wide / widths.length];
+  const every = (step: number, from = 0): number[] => widths.map((_, i) => i).filter((i) => i % step === from);
+  const placed = (lines: readonly (readonly number[])[], gap: number, most: number): ({ left: number; line: number } | undefined)[] | undefined => {
+    const places: ({ left: number; line: number } | undefined)[] = widths.map(() => undefined);
+    for (const [line, some] of lines.entries()) {
+      const lefts = inOneLine(some.map((i) => widths[i]!), some.map((i) => (i + 0.5) * room), wide, gap, most);
+      if (!lefts) return undefined;
+      for (const [at, i] of some.entries()) places[i] = { left: lefts[at]!, line };
     }
-    if (places.every(({ left }) => left >= 0)) return places;
+    return places;
+  };
+  const all = placed([every(1)], 2, 2) ?? placed([every(1)], 6, room / 3) ?? placed([every(2), every(2, 1)], 6, room / 3);
+  if (all || room >= LETTERS) return all;
+  for (let step = 2; step <= last; step++) {
+    const some = last % step === 0 ? placed([every(step)], 6, Infinity) : undefined;
+    if (some) return some;
   }
   return undefined;
 }

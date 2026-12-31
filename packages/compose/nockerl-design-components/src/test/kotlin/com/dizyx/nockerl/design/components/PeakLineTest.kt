@@ -86,13 +86,13 @@ class PeakLineTest {
     private fun names(
         wide: Int,
         vararg widths: Int,
-    ) = PeakLine.namePlaces(widths.map(Int::toFloat), wide.toFloat())?.mapIndexed { i, name ->
-        Triple(name.left, name.left + widths[i], name.line)
+    ) = PeakLine.namePlaces(widths.map(Int::toFloat), wide.toFloat(), letters = 24f)?.mapIndexed { i, name ->
+        name?.let { Triple(it.left, it.left + widths[i], it.line) }
     }
 
     @Test
     fun `names stand right below their peaks as long as something is between them`() {
-        val places = names(224, 38, 25, 45, 24, 28)!!
+        val places = names(224, 38, 25, 45, 24, 28)!!.map { it!! }
         assertEquals(listOf(0, 0, 0, 0, 0), places.map { it.third })
         for ((i, name) in places.withIndex()) assertEquals((i + 0.5f) * 224 / 5, (name.first + name.second) / 2, 2f)
         for ((one, next) in places.zipWithNext()) assertTrue("$places", next.first - one.second >= 2)
@@ -100,7 +100,7 @@ class PeakLineTest {
 
     @Test
     fun `in little room every other name stands a line lower, and none goes beyond an end of the line`() {
-        val places = names(168, 38, 25, 45, 24, 28)!!
+        val places = names(168, 38, 25, 45, 24, 28)!!.map { it!! }
         assertEquals(listOf(0, 1, 0, 1, 0), places.map { it.third })
         assertTrue("$places", places.all { it.first >= 0 && it.second <= 168 })
         for (line in places.groupBy { it.third }.values) {
@@ -113,6 +113,21 @@ class PeakLineTest {
         assertNull(names(168, 120, 25, 45, 24, 28))
         assertNull(names(40, 60))
         assertEquals(1, names(100, 60)!!.size)
+    }
+
+    @Test
+    fun `of many without room some are left out, and the first and the last never`() {
+        val hours = intArrayOf(28, 22, 24, 24, 24, 24, 24, 24, 24, 23)
+        val there = mapOf((155 to 10) to listOf(0, 3, 6, 9), (130 to 9) to listOf(0, 4, 8), (100 to 8) to listOf(0, 7))
+        for ((page, expected) in there) {
+            val (wide, count) = page
+            val all = names(wide, *hours.copyOf(count))!!
+            assertEquals("$page", expected, all.indices.filter { all[it] != null })
+            val seen = all.filterNotNull()
+            assertTrue("$seen", seen.all { it.third == 0 } && seen.first().first >= 0 && seen.last().second <= wide)
+            for ((one, next) in seen.zipWithNext()) assertTrue("$seen", next.first - one.second >= 6)
+        }
+        assertNull("not even two of them have room", names(50, *hours))
     }
 
     @Test
