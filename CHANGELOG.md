@@ -16,6 +16,8 @@ A project on the line keeps its letters when a new one comes, and inside a subag
 ### Android
 
 - **`NockerlInbox` is there,** as on the web: what waits for an answer, what is new, and what has been read, one row for each message. One at a time opens in its place, and the row under the finger stays there while others open, close, come and go. A row can stand for several messages, with a line above them that shows when they came. The head has a search and a menu, and what has no callback has no button.
+- **What is in the pill of a `NockerlRecordingHud` stands in its middle.** Behind "Cancel" was more room than in front of the logo. Both are the same now.
+- **TalkBack says "button" for everything that is one:** a `NockerlButton`, a `NockerlIconButton`, a `NockerlChip`, a `NockerlSettingsRow`, a `NockerlJobRow`, a `NockerlFab` and its menu, the head of a `NockerlAccordion`, and the cross of a picture in a `NockerlAttachmentPopover`. Until now, it only said what a double tap does. A `NockerlSelect` is a drop-down list for it, and the ground behind an open drawer is a button called "Close".
 - **An entry of a `NockerlMenu` can say how many there are,** with `count`: "Only new" with a 4 at its end.
 - **A session that leaves a `NockerlSessionChipsBar` is gone at the end.** It was there once more, as a whole, for the last picture.
 

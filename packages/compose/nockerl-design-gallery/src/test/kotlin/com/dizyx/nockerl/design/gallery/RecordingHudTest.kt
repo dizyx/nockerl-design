@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.IntSize
@@ -44,6 +45,26 @@ class RecordingHudTest {
                     animate = false,
                 )
             }) { assertEquals("$phase", 40, size().height) }
+        }
+    }
+
+    @Test
+    fun `what is in the pill stands in its middle, with Cancel, too`() {
+        for (error in listOf("No connection", LONG)) {
+            showInChat(content = {
+                NockerlRecordingHud(
+                    Modifier.testTag(IT),
+                    phase = ERROR,
+                    errorMessage = error,
+                    animate = false,
+                    showCancel = true,
+                )
+            }) {
+                val pill = onNodeWithTag(IT).fetchSemanticsNode().place
+                val logo = onNode(hasContentDescription("Nockerl")).fetchSemanticsNode().place
+                val cancel = onNode(hasText("Cancel"), useUnmergedTree = true).fetchSemanticsNode().place
+                assertEquals(error, logo.left - pill.left, pill.right - cancel.right)
+            }
         }
     }
 

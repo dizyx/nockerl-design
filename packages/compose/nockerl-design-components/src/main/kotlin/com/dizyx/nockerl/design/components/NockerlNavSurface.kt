@@ -16,6 +16,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -83,7 +86,9 @@ fun NockerlNavSurface(
                         .background(colors.scrim)
                         .then(
                             if (onScrimClick != null) {
-                                Modifier.clickable(onClick = onScrimClick)
+                                Modifier
+                                    .clickable(role = Role.Button, onClick = onScrimClick)
+                                    .semantics { contentDescription = "Close" }
                             } else {
                                 Modifier.pointerInput(Unit) {}
                             },
