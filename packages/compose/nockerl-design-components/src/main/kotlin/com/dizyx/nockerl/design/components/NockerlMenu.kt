@@ -47,6 +47,7 @@ enum class NockerlMenuItemKind {
  * @property submenu more entries, in a list that this one opens below itself.
  * @property sectionAbove a heading above it.
  * @property dividerAbove a line above it.
+ * @property count how many there are, in cyan at its end: "Only new" with a 4.
  */
 @Immutable
 data class NockerlMenuItem(
@@ -60,6 +61,7 @@ data class NockerlMenuItem(
     val submenu: List<NockerlMenuItem> = emptyList(),
     val sectionAbove: String? = null,
     val dividerAbove: Boolean = false,
+    val count: Int? = null,
 )
 
 /**

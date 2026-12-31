@@ -27,6 +27,8 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
@@ -197,8 +199,7 @@ internal fun <T> HeldList(
                 .semantics {
                     isTraversalGroup = true
                     verticalScrollAxisRange = state.range
-                    collectionInfo =
-                        CollectionInfo(rowCount = rows.size, columnCount = 1)
+                    collectionInfo = CollectionInfo(rowCount = rows.size, columnCount = 1)
                     scrollBy { _, y ->
                         scope.launch { state.scrolls.animateScrollBy(y) }
                         true
@@ -238,6 +239,22 @@ private class HeldLayout(
             last.placeRelative(0, places.whole - last.height - top)
         }
     }
+
+    /** Whoever only asks how high it will be changes nothing in it. */
+    private fun highOf(
+        parts: List<List<IntrinsicMeasurable>>,
+        width: Int,
+    ): Int = parts.flatten().sumOf { it.maxIntrinsicHeight(width) } + guess * (ids.size - parts[1].size)
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurables: List<List<IntrinsicMeasurable>>,
+        width: Int,
+    ): Int = highOf(measurables, width)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+        measurables: List<List<IntrinsicMeasurable>>,
+        width: Int,
+    ): Int = highOf(measurables, width)
 }
 
 private val SLIDES = spring<Float>(dampingRatio = 0.9f, stiffness = 380f)

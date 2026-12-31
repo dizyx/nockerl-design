@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -67,6 +68,7 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /** What all entries of a menu have in common. */
@@ -190,6 +192,16 @@ private fun MenuEntry(
                 text = it,
                 style = MaterialTheme.typography.bodySmall.nockerlMono(),
                 color = colors.onCardMuted,
+                maxLines = 1,
+            )
+        }
+        item.count?.let {
+            Text(
+                text = "%,d".format(Locale.US, it),
+                modifier = Modifier.padding(end = Space.space1),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Light,
+                color = if (item.enabled) colors.accentPrimary else ink,
                 maxLines = 1,
             )
         }

@@ -1,11 +1,17 @@
 package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
+import com.dizyx.nockerl.design.components.NockerlFacetedBackground
 import com.dizyx.nockerl.design.components.NockerlInbox
 import com.dizyx.nockerl.design.components.NockerlInboxAction
 import com.dizyx.nockerl.design.components.NockerlInboxEntry
@@ -58,13 +64,13 @@ internal object HutInbox {
             "Lake hut",
             "14 hours",
             "Today, 12:20 AM",
-            "From the second bend on, there is no path any more. Whoever walks there sinks in up to the knee, and the " +
-                "marks on the stones are below the snow.",
+            "From the second bend on, there is no path any more. Whoever walks there sinks in up to the knee, and " +
+                "the marks on the stones are below the snow.",
             "Both guests from yesterday are back, and they have had soup.",
-            "The plough comes on Friday. Until then there is a pole with a red ribbon every twenty steps, and a rope at " +
-                "the steep place behind the bridge.",
-            "Whoever has to go takes the long way through the forest. It needs forty minutes more, and there is a lamp " +
-                "in the box beside the door.",
+            "The plough comes on Friday. Until then there is a pole with a red ribbon every twenty steps, and a " +
+                "rope at the steep place behind the bridge.",
+            "Whoever has to go takes the long way through the forest. It needs forty minutes more, and there is a " +
+                "lamp in the box beside the door.",
         ).copy(action = NockerlInboxAction("Open the chat") {})
     private val map =
         entry(
@@ -194,19 +200,34 @@ private fun HutInboxWith(
     firstOpen = firstOpen,
 )
 
-@ShowkaseComposable(name = "What waits, what is new, and what has been read", group = "Inbox")
+/** An inbox where it stands in the app: right on the triangles. */
 @Composable
-fun GalleryInbox() = GalleryOnTriangles { HutInboxWith(HutInbox.messages) }
+private fun InboxPage(content: @Composable () -> Unit) =
+    NockerlFacetedBackground(modifier = Modifier.fillMaxWidth(), animate = false) {
+        Box(modifier = Modifier.padding(horizontal = 8.dp, vertical = 16.dp)) { content() }
+    }
 
-@ShowkaseComposable(name = "One is open", group = "Inbox")
+/** What waits, what is new, and what has been read. */
+@ShowkaseComposable(name = "Inbox", group = GROUP)
+@Preview
 @Composable
-fun GalleryInboxOpen() = GalleryOnTriangles { HutInboxWith(HutInbox.messages.take(5), firstOpen = "snow") }
+fun GalleryInbox() = InboxPage { HutInboxWith(HutInbox.messages) }
 
-@ShowkaseComposable(name = "A row for several messages", group = "Inbox")
+/** One is open, and all of it can be read there. */
+@ShowkaseComposable(name = "Inbox · One is open", group = GROUP)
+@Preview
+@Composable
+fun GalleryInboxOpen() = InboxPage { HutInboxWith(HutInbox.messages.take(5), firstOpen = "snow") }
+
+/** A row that stands for several messages: the last day as a line, and below it each of them. */
+@ShowkaseComposable(name = "Inbox · A row for several messages", group = GROUP)
+@Preview
 @Composable
 fun GalleryInboxEach() =
-    GalleryOnTriangles { HutInboxWith(listOf(HutInbox.failed) + HutInbox.messages.slice(3..4), firstOpen = "reports") }
+    InboxPage { HutInboxWith(listOf(HutInbox.failed) + HutInbox.messages.slice(3..4), firstOpen = "reports") }
 
-@ShowkaseComposable(name = "Nothing is there", group = "Inbox")
+/** Nothing is there. */
+@ShowkaseComposable(name = "Inbox · Empty", group = GROUP)
+@Preview
 @Composable
-fun GalleryInboxNothing() = GalleryOnTriangles { HutInboxWith(emptyList()) }
+fun GalleryInboxNothing() = InboxPage { HutInboxWith(emptyList()) }

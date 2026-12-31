@@ -55,10 +55,13 @@ internal class RowEntry<T>(
 /**
  * The entries of a row that can come and go. What comes grows into its place, and what goes gives its place back. So nothing
  * jumps. The entries of the beginning are simply there.
+ *
+ * @param most when more than these come and go at once, they are simply there or gone.
  */
 @Stable
 internal class ComesAndGoes<T>(
     wanted: List<T>,
+    private val most: Int = Int.MAX_VALUE,
     private val idOf: (T) -> String,
 ) {
     private var wanted by mutableStateOf(wanted)
@@ -73,9 +76,11 @@ internal class ComesAndGoes<T>(
         if (items == wanted) return
         wanted = items
         val known = seen.associateBy { it.id }
-        val now = items.map { known[idOf(it)] ?: RowEntry(idOf(it), it, part = 0f) }
+        val ids = items.mapTo(mutableSetOf(), idOf)
+        val areMany = ids.count { it !in known } + seen.count { it.isWanted && it.id !in ids } > most
+        val now = items.map { known[idOf(it)] ?: RowEntry(idOf(it), it, part = if (areMany) 1f else 0f) }
         now.zip(items) { entry, item -> entry.item = item }
-        seen = keepsGone(seen, now) { it.id }.onEach { it.isWanted = it in now }
+        seen = (if (areMany) now else keepsGone(seen, now) { it.id }).onEach { it.isWanted = it.id in ids }
     }
 
     /** It has given back all of its room. */
@@ -106,8 +111,9 @@ internal fun <T> keepsGone(
 @Composable
 internal fun <T> rememberComesAndGoes(
     wanted: List<T>,
+    most: Int = Int.MAX_VALUE,
     idOf: (T) -> String,
-): ComesAndGoes<T> = remember { ComesAndGoes(wanted, idOf) }.also { it.want(wanted) }
+): ComesAndGoes<T> = remember { ComesAndGoes(wanted, most, idOf) }.also { it.want(wanted) }
 
 /** Lets one of them come or go. Each one needs it, below its key. */
 @Composable

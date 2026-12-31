@@ -40,9 +40,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -53,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.Space
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /** What the head of an inbox asks the app for. Whatever the app does not know has no button either. */
@@ -92,7 +95,7 @@ internal fun InboxHead(
     val line =
         animateFloatAsState(if (isOver()) 1f else 0f, tween(NockerlMotionDuration.fastMs), label = "nockerlInboxLine")
     if (LocalOnBackPressedDispatcherOwner.current != null) BackHandler(isSearching) { calls.onSearch?.invoke(null) }
-    val items = itemsOf(calls.onShow, calls, canRead, canArchive)
+    val items = itemsOf(calls, count, canRead, canArchive)
     Column(
         modifier =
             Modifier
@@ -105,16 +108,9 @@ internal fun InboxHead(
         Box(modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp), contentAlignment = Alignment.CenterStart) {
             if (isName) Names(count, show, Modifier.graphicsLayer { alpha = 1f - at.value.rises(0f, 0.5f) })
             if (isSearching || isField) {
-                Field(
-                    search.orEmpty(),
-                    isSearching,
-                    onSearch = { calls.onSearch?.invoke(it) },
-                    modifier =
-                        Modifier.padding(start = 45.dp, end = SIGN).graphicsLayer {
-                            alpha =
-                                at.value.rises(0.3f, 1f)
-                        },
-                )
+                val beside = Modifier.padding(start = 45.dp, end = SIGN)
+                val fades = Modifier.graphicsLayer { alpha = at.value.rises(0.3f, 1f) }
+                Field(search.orEmpty(), isSearching, { calls.onSearch?.invoke(it) }, beside.then(fades))
             }
             if (calls.onSearch != null) {
                 val beside = SIGN * listOf(true, items.isNotEmpty(), calls.onClose != null).count { it }
@@ -140,17 +136,9 @@ internal fun InboxHead(
                 )
             }
             if (calls.onClose != null || isSearching || isField) {
-                val fades =
-                    Modifier.graphicsLayer {
-                        alpha =
-                            if (calls.onClose ==
-                                null
-                            ) {
-                                at.value.rises(0.3f, 1f)
-                            } else {
-                                1f
-                            }
-                    }
+                // The x of the inbox itself is always there. Without it, the one of the search comes and goes.
+                val isAlways = calls.onClose != null
+                val fades = Modifier.graphicsLayer { alpha = if (isAlways) 1f else at.value.rises(0.3f, 1f) }
                 HeadButton(
                     sign = ThinCrossSign,
                     label = if (isSearching) "Close the search" else "Close the inbox",
@@ -183,10 +171,15 @@ private fun Names(
         maxLines = 1,
     )
     // When it is another list than usual, that is what stands there.
-    val says = if (show != NockerlInboxShow.OPEN) show.label else "%,d new".format(count).takeIf { count > 0 }
-    if (says != null) {
-        Text(says, Modifier.padding(top = Space.space2), style = inboxSmall(), color = colors.onCardMuted, maxLines = 1)
-    }
+    val new = if (count > 0) "%,d new".format(Locale.US, count) else ""
+    Text(
+        text = if (show != NockerlInboxShow.OPEN) show.label else new,
+        // Without a number it stays there, too: a screen reader only tells what changes in something that was there before.
+        modifier = Modifier.padding(top = Space.space2).semantics { liveRegion = LiveRegionMode.Polite },
+        style = inboxSmall(),
+        color = colors.onCardMuted,
+        maxLines = 1,
+    )
 }
 
 @Composable
@@ -221,15 +214,18 @@ private const val READ_ALL = "read all"
 private const val ARCHIVE_READ = "archive read"
 
 private fun itemsOf(
-    show: ((NockerlInboxShow) -> Unit)?,
     calls: InboxHeadCalls,
+    count: Int,
     canRead: Boolean,
     canArchive: Boolean,
 ): List<NockerlMenuItem> {
     val lists =
         NockerlInboxShow.entries
-            .filter { show != null }
-            .map { NockerlMenuItem(it.name, it.label, kind = NockerlMenuItemKind.RADIO) }
+            .filter { calls.onShow != null }
+            .map {
+                val many = count.takeIf { many -> it == NockerlInboxShow.NEW && many > 0 }
+                NockerlMenuItem(it.name, it.label, kind = NockerlMenuItemKind.RADIO, count = many)
+            }
     val read = NockerlMenuItem(READ_ALL, "Mark all as read", TwoChecksSign, enabled = canRead)
     val archive = NockerlMenuItem(ARCHIVE_READ, "Archive all that is read", ArchiveSign, enabled = canArchive)
     val all = listOfNotNull(read.takeIf { calls.onReadAll != null }, archive.takeIf { calls.onArchiveRead != null })

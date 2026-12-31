@@ -24,6 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -167,20 +172,28 @@ fun NockerlInbox(
         )
     val shown = view.shown
     val isGray = isLong(isEmptyYet)
-    NockerlSurface(modifier = modifier, gradient = nockerlSurfaceGradient()) {
+    val closesSearch =
+        Modifier.onKeyEvent {
+            val closes = search != null && it.key == Key.Escape
+            if (closes && it.type == KeyEventType.KeyDown) onSearch?.invoke(null)
+            closes
+        }
+    NockerlSurface(
+        modifier = modifier.then(closesSearch),
+        gradient = nockerlSurfaceGradient(),
+        border = LocalNockerlColors.current.cardHairline,
+    ) {
         Column {
-            Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                InboxHead(
-                    count = count,
-                    show = show,
-                    search = search,
-                    filters = filters,
-                    canRead = shown.any { it.state == NockerlInboxState.NEW } || count > shown.count { !it.isQuiet },
-                    canArchive = shown.any { it.state == NockerlInboxState.READ } || more || show.hidesRead,
-                    isOver = { list.isScrolled },
-                    calls = head,
-                )
-            }
+            InboxHead(
+                count = count,
+                show = show,
+                search = search,
+                filters = filters,
+                canRead = shown.any { it.state == NockerlInboxState.NEW } || count > shown.count { !it.isQuiet },
+                canArchive = shown.any { it.state == NockerlInboxState.READ } || more || show.hidesRead,
+                isOver = { list.isScrolled },
+                calls = head,
+            )
             when {
                 isGray -> GrayRows()
                 view.entries != null ->
@@ -201,14 +214,8 @@ fun NockerlInbox(
     }
     val isNearEnd by remember(list) { derivedStateOf { list.below() < NEAR } }
     val asksForMore by rememberUpdatedState(onMore)
-    LaunchedEffect(more, isLoading, view.entries, isNearEnd) {
-        if (more &&
-            !isLoading &&
-            isNearEnd
-        ) {
-            asksForMore?.invoke()
-        }
-    }
+    val wantsMore = more && !isLoading && isNearEnd
+    LaunchedEffect(wantsMore, view.entries) { if (wantsMore) asksForMore?.invoke() }
 }
 
 private class Asks(
@@ -247,7 +254,9 @@ private fun Rows(
     canRetry: Boolean,
     nothing: String,
 ) {
-    val rows = rememberComesAndGoes(view.shown) { it.id }
+    val rows = rememberComesAndGoes(view.shown, most = 10) { it.id }
+    // Also the ones that are too far away to exist in the list.
+    for (row in rows.seen) if (row.isMoving || !row.isWanted) key(row.id) { rows.Moves(row) }
     HeldList(
         state = list,
         rows = rows.seen,
@@ -262,7 +271,6 @@ private fun Rows(
             }
         },
     ) { row, isFirst ->
-        rows.Moves(row)
         InboxRow(
             entry = row.item,
             words = words,
