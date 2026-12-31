@@ -52,7 +52,7 @@ ${flatTile('nk-of__field')}
 .nk-of__field[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
 
 .nk-of__below { grid-column: 1 / -1; min-width: 0; }
-.nk-of__in { display: flow-root; padding-top: calc(var(--space-3) + var(--space-0-5)); }
+.nk-of__in { box-sizing: border-box; display: flow-root; padding-top: calc(var(--space-3) + var(--space-0-5)); }
 @media (prefers-reduced-motion: reduce) { .nk-of__field > svg:last-child { transition: none; } }
 `;
 

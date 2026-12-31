@@ -85,7 +85,7 @@ fun NockerlOpeningFields(
 ) {
     if (fields.isEmpty()) return
     val now = open?.takeIf { fields.any { field -> field.id == it } }
-    val rooms = remember { Rooms(now) }.also { it.turn(now) }
+    val rooms = remember { RoomsBelow(now) }.also { it.turn(now) }
     val row =
         @Composable {
             for (field in fields) {
@@ -113,7 +113,7 @@ fun NockerlOpeningFields(
 private fun OpeningField(
     field: NockerlOpeningField,
     isOpen: Boolean,
-    room: Room,
+    room: RoomBelow,
     onClick: () -> Unit,
 ) {
     val colors = LocalNockerlColors.current
@@ -152,7 +152,7 @@ private fun OpeningField(
 /** What stands below a field. It is only there while one can see something of it. */
 @Composable
 private fun Below(
-    room: Room,
+    room: RoomBelow,
     isOpen: Boolean,
     content: @Composable () -> Unit,
 ) {
@@ -179,7 +179,7 @@ private fun Below(
 
 /** The room below one field. */
 @Stable
-private class Room(
+private class RoomBelow(
     isOpen: Boolean,
 ) {
     private val move = Animatable(if (isOpen) 1f else 0f)
@@ -206,12 +206,12 @@ private class Room(
 
 /** The rooms of all fields. */
 @Stable
-private class Rooms(
+private class RoomsBelow(
     private var open: String?,
 ) {
-    private val all = mutableMapOf<String, Room>()
+    private val all = mutableMapOf<String, RoomBelow>()
 
-    fun of(id: String): Room = all.getOrPut(id) { Room(isOpen = id == open) }
+    fun of(id: String): RoomBelow = all.getOrPut(id) { RoomBelow(isOpen = id == open) }
 
     /** When one takes the place of another, the old one is gone before the new one appears. */
     fun turn(to: String?) {
@@ -229,7 +229,7 @@ private class Rooms(
  */
 private class FieldsLayout(
     private val least: Dp,
-    private val rooms: List<Room>,
+    private val rooms: List<RoomBelow>,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
