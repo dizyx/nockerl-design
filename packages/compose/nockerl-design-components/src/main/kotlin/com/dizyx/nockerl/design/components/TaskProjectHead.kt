@@ -34,15 +34,17 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.Space
 import kotlin.math.roundToInt
 
-/** A project as it stands in the card: with its letters, how many of its tasks are open, and how many of those wait. */
+/** A project as it stands in the card. */
 @Immutable
 internal data class OpenProject(
     val project: NockerlTaskProject,
     val letters: String,
-    val open: Int,
-    val waiting: Int,
 ) {
     val id: String get() = project.id
+
+    /** How many of its tasks are open, and how many of those wait. */
+    val open: Int = countOf(project.tasks, project.more).open
+    val waiting: Int = project.tasks.count { it.isWaiting }
 }
 
 /**
@@ -113,7 +115,6 @@ internal fun TaskProjectHead(
     room: ProjectRoom,
     onClick: () -> Unit,
 ) {
-    val colors = LocalNockerlColors.current
     val (project, words) = of.project to projectWords()
     val touches = remember { MutableInteractionSource() }
     Layout(
@@ -123,7 +124,7 @@ internal fun TaskProjectHead(
                 // Which one of the two there is depends on how wide the card is.
                 { ProjectName(project.name, words.copy(fontSize = 18.sp)) },
                 { ProjectName(project.name, words) },
-                { Text(chartNumber(of.open), style = words, color = colors.onCardMuted, maxLines = 1, softWrap = false) },
+                { GrayWords(chartNumber(of.open)) },
                 { ProjectArrow(isOpen) },
                 { NockerlTaskRange(project.tasks, more = project.more) },
             ),
@@ -148,15 +149,23 @@ private fun ProjectSign(of: OpenProject) {
         // Whatever size it has, it gets this one.
         picture != null -> Box(Modifier.size(PICTURE.grownWith(16.sp)), propagateMinConstraints = true) { picture() }
         icon != null -> Icon(icon, contentDescription = null, Modifier.size(ICON.grownWith(16.sp)), tint = ink)
-        else -> Text(of.letters, style = projectWords(), color = ink, maxLines = 1, softWrap = false)
+        else -> GrayWords(of.letters)
     }
+}
+
+@Composable
+private fun GrayWords(words: String) {
+    Text(words, style = projectWords(), color = LocalNockerlColors.current.onCardMuted, maxLines = 1, softWrap = false)
 }
 
 @Composable
 private fun ProjectName(
     name: String,
     style: TextStyle,
-) = Text(name, style = style, color = LocalNockerlColors.current.onCard, overflow = TextOverflow.Ellipsis, maxLines = 2)
+) {
+    val ink = LocalNockerlColors.current.onCard
+    Text(name, style = style, color = ink, overflow = TextOverflow.Ellipsis, maxLines = 2)
+}
 
 @Composable
 private fun ProjectArrow(isOpen: Boolean) {

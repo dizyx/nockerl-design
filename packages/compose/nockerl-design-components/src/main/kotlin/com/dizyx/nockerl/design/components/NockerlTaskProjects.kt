@@ -1,6 +1,5 @@
 package com.dizyx.nockerl.design.components
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -82,7 +81,8 @@ fun NockerlTaskProjects(
     onAll: ((project: String) -> Unit)? = null,
     firstOpen: String? = null,
 ) {
-    val shown = rememberOpenProjects(projects)
+    val onLine = LocalNavFrame.current?.letters.orEmpty()
+    val shown = remember(projects, onLine) { openOf(projects, onLine) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var hasBegun by rememberSaveable { mutableStateOf(false) }
     // The app may still be asking its server. So the beginning is when the first projects are there.
@@ -130,17 +130,13 @@ fun NockerlTaskProjects(
     }
 }
 
-/** Only the ones in which something is open, with the letters that they have in the whole app. */
-@Composable
-private fun rememberOpenProjects(projects: List<NockerlTaskProject>): List<OpenProject> {
-    val onLine = LocalNavFrame.current?.letters
-    return remember(projects, onLine) {
-        val letters = lettersOf(projects.map { it.name }, own = projects.map { it.letters ?: onLine?.get(it.id) })
-        projects
-            .zip(letters) { project, its ->
-                OpenProject(project, its, countOf(project.tasks, project.more).open, project.tasks.count { it.isWaiting })
-            }.filter { it.open > 0 }
-    }
+/** Only the ones in which something is open. Each one has its own letters, or the ones [onLine], or some out of its name. */
+internal fun openOf(
+    projects: List<NockerlTaskProject>,
+    onLine: Map<String, String> = emptyMap(),
+): List<OpenProject> {
+    val letters = lettersOf(projects.map { it.name }, own = projects.map { it.letters ?: onLine[it.id] })
+    return projects.zip(letters, ::OpenProject).filter { it.open > 0 }
 }
 
 /** What the app wants to hear of. */

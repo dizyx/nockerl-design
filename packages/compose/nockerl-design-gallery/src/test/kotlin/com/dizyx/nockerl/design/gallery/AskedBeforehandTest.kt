@@ -95,6 +95,7 @@ import com.dizyx.nockerl.design.components.NockerlSubagentTool
 import com.dizyx.nockerl.design.components.NockerlSwitch
 import com.dizyx.nockerl.design.components.NockerlSystemLine
 import com.dizyx.nockerl.design.components.NockerlTaskList
+import com.dizyx.nockerl.design.components.NockerlTaskProjects
 import com.dizyx.nockerl.design.components.NockerlTaskRange
 import com.dizyx.nockerl.design.components.NockerlTaskRow
 import com.dizyx.nockerl.design.components.NockerlTaskSign
@@ -197,6 +198,7 @@ class AskedBeforehandTest {
             "a task with a long name" to { NockerlTaskRow(HutTasks.all[2].copy(waits = true, note = REASON)) },
             "the line of a project" to { NockerlTaskRange(HutTasks.all) },
             "the sign of a task" to { NockerlTaskSign(NockerlTaskState.DONE) },
+            "the tasks of all projects" to { NockerlTaskProjects("Tasks", GardenTasks.all, onOpen = { _, _ -> }) },
             "a table with much to say" to {
                 val rows = listOf(listOf("backoff.ts", REASON), listOf(REASON, "12"))
                 NockerlProseTable(listOf("File", "What it does"), rows)
