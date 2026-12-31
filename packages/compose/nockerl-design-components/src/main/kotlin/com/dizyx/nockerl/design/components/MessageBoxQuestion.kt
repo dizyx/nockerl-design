@@ -226,7 +226,7 @@ internal fun Modifier.cutThrough(lines: LinesInside): Modifier =
     }
 
 /** The keys that press a button. */
-private val Presses = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar, Key.DirectionCenter)
+internal val Presses = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar, Key.DirectionCenter)
 
 /** So many milliseconds after a question has come, a tap or a key still belongs to what was before. */
 private const val TOO_SOON = 700L
