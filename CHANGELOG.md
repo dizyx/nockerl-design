@@ -2,6 +2,16 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.18.0
+
+In Swift, too, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles.
+
+### Swift
+
+- **New: `NockerlPeakChart`,** many values as mountains on a line, for the days of a month or the hours of a day, as on the web and on Android. Only the highest one has its number. Under the mouse the line rises around one mountain, and its name and its number stand above it. It is as wide and as high as its place, and fits into a row, too. VoiceOver reads each value, and can play all of them as a sound.
+- **A field and a button with an edge are solid right on the triangles,** as on the web and on Android. An app says once for a page that it stands on them, with `.environment(\.nockerlOnTriangles, true)`. Then a field is darker than the triangles, and a `NockerlButton` or a `NockerlIconButton` with an edge has the ground of a card and a small shadow. In a `NockerlCard`, and in everything else that is solid, both look as before. Without that line, nothing changes.
+- **The words of a red button can be read in the dark theme.** `NockerlButton` with `.destructive` has the lighter red of the web and of Android for them, `onCardError`, which is new in `NockerlPalette`. Its edge is as red as before.
+
 ## 2.17.0
 
 Released 2026-12-31. A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat. The filter of a whole page is one pill at its lower edge. And on both platforms, a message can be taken back as long as nobody has read it.
