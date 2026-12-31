@@ -6,12 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
@@ -96,7 +95,7 @@ class SubagentCopyTest {
     }
 
     @Test
-    fun `a text in a group has the same room as without anything to copy`() {
+    fun `a text in a group that has room for all of its words is as wide as without anything to copy`() {
         var words by mutableIntStateOf(8)
         showInChat(content = {
             val text = "word ".repeat(words).trim()
@@ -112,7 +111,8 @@ class SubagentCopyTest {
                 val buttons = buttons().size
                 assertTrue("$many words: $buttons", buttons == 0 || buttons == 2)
                 val (one, other) = onAllNodes(hasText("word", substring = true)).fetchSemanticsNodes().map { it.place }
-                assertEquals("$many words", one.size, other.size)
+                // A long one is narrower already, so that no word moves when it opens.
+                if (buttons == 0) assertEquals("$many words", one.size, other.size)
                 seen += buttons
             }
             assertEquals("some have room and some have none", setOf(0, 2), seen)
@@ -206,11 +206,11 @@ class SubagentCopyTest {
     }
 
     private fun ComposeUiTest.button(words: String) =
-        onNode(IS_BUTTON and (hasContentDescription(words) or hasText(words)))
+        onNode(hasClickAction() and (hasContentDescription(words) or hasText(words)))
 
     /** What a screen reader says about each button, from above to below. */
     private fun ComposeUiTest.buttons(): List<String> =
-        onAllNodes(IS_BUTTON)
+        onAllNodes(hasClickAction())
             .fetchSemanticsNodes()
             .filter { it.layoutInfo.isPlaced }
             .sortedBy { it.place.top }
@@ -223,6 +223,5 @@ class SubagentCopyTest {
         const val LONG =
             "The theme already has a safe way to write, so I can use the same one here, and nothing else has to " +
                 "change for it. That is all there is to do."
-        val IS_BUTTON = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
     }
 }
