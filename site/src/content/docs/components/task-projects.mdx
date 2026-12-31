@@ -23,7 +23,7 @@ the same signs.
 - **One opens at a time.** Its tasks stand below its name, and the project that was open folds up. The row below the finger stays where it is
   meanwhile.
 - **What is done goes.** The row of the task folds up, and the project has one mountain more. A project without an open task is not there.
-- **A task can hold others, on the web.** An arrow at the end of its row shows and hides them, as in the
+- **A task can hold others.** An arrow at the end of its row shows and hides them, as in the
   [list of one project](/components/task-list/#tasks-below-another-one).
 - **In a narrow card, the mountains stand below the name.**
 </DocCallout>
@@ -37,7 +37,7 @@ the same signs.
   right there.
 - **Which project is open** when somebody comes back to the page. `onOpenChange` says it, and `firstOpen` takes it. A new task can go into that project,
   too.
-- **Which tasks show the ones below them,** on the web: `onUnfoldedChange` says it, and `firstUnfolded` takes it.
+- **Which tasks show the ones below them.** `onUnfoldedChange` says it, and `firstUnfolded` takes it.
 - **What stands above the card:** the title of the page and its buttons.
 
 As long as the app has no projects yet, or no open task at all, nothing is there. An [empty state](/components/empty-state/) can stand in its place.
@@ -169,6 +169,8 @@ NockerlTaskProjects(
     { name: 'onAll', type: '((project: String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a project on "22 more" below its first seven tasks. The app shows all of them then. Without it, the rest of its tasks opens right there.' },
     { name: 'firstOpen', type: 'String?', default: 'null', description: 'The <code>id</code> of the project that is open at the beginning. Without it, that is the first one in which something waits for whoever reads it, and otherwise none.' },
     { name: 'onOpenChange', type: '((project: String?) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of the project that is open, or with <code>null</code> when none is: at the beginning, and whenever that changes.' },
+    { name: 'firstUnfolded', type: 'List<String>', default: 'emptyList()', description: 'The <code>id</code>s of the tasks that show the ones below them at the beginning. Without it, none do.' },
+    { name: 'onUnfoldedChange', type: '((ids: List<String>) -> Unit)?', default: 'null', description: 'Called with the <code>id</code>s of all tasks that show the ones below them, whenever that changes. An app that keeps them gives them back as <code>firstUnfolded</code>.' },
   ]}
 />
 
@@ -178,7 +180,7 @@ NockerlTaskProjects(
   rows={[
     { name: 'id', type: 'String', required: true, description: '<code>onOpen</code>, <code>onHold</code> and <code>onAll</code> are called with it.' },
     { name: 'name', type: 'String', required: true, description: 'What it is called: "Greenhouse".' },
-    { name: 'tasks', type: 'List<NockerlTask>', required: true, description: 'Its tasks, in the order in which they stand. One that is done or cancelled has no row, only its place among the mountains.' },
+    { name: 'tasks', type: 'List<NockerlTask>', required: true, description: 'Its tasks, in the order in which they stand. One that is done or cancelled has no row, only its place among the mountains. Whatever is still open below it stands there on its own.' },
     { name: 'more', type: 'NockerlTaskCounts', default: 'NockerlTaskCounts()', description: 'How many more there are that <code>tasks</code> does not have. The mountains and the number count them, too.' },
     { name: 'letters', type: 'String?', default: 'null', description: 'The letters before its name. Without them they are the ones on the line, or when there is no line, letters made from the <code>name</code>.' },
     { name: 'icon', type: 'ImageVector?', default: 'null', description: 'A sign in place of letters.' },

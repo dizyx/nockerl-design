@@ -25,7 +25,7 @@ For the tasks of a project, in a pane beside the chat, on a page of their own, o
   the project, too.
 - **Nothing jumps.** A row that gets another place slides there, a new one unfolds, and one that is gone folds up. Whoever has scrolled
   down reads on, whatever happens above.
-- **A task can hold others, on the web.** An arrow at the end of its row shows and hides them, and they stand one step further in, on a thin line that
+- **A task can hold others.** An arrow at the end of its row shows and hides them, and they stand one step further in, on a thin line that
   comes down from its sign. As long as nobody sees them and one of them waits, the hand stands in the row above.
 - **A tap opens a task.** A long press, the right button of the mouse and the menu key ask for what one can do with it.
 - **The list has no ground of its own.** It stands on a card, on the page or in a sheet.
@@ -53,8 +53,11 @@ done or cancelled, it waits for nobody.
 
 ## Tasks below another one
 
-An epic is a task with `tasks`, on the web. It is a row like every other one, and a tap on it opens it like every other one. Only the arrow behind it
-unfolds what is below.
+An epic is a task with `tasks`. It is a row like every other one, and a tap on it opens it like every other one. Only the arrow behind it unfolds what
+is below.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 ```tsx
 import { NockerlTaskList, type NockerlTask } from '@dizyx/nockerl-react';
@@ -86,6 +89,42 @@ export function Tasks() {
   );
 }
 ```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlTask
+import com.dizyx.nockerl.design.components.NockerlTaskCounts
+import com.dizyx.nockerl.design.components.NockerlTaskList
+import com.dizyx.nockerl.design.components.NockerlTaskState
+
+val tasks = listOf(
+    NockerlTask(
+        id = "50",
+        name = "A new roof",
+        state = NockerlTaskState.IN_PROGRESS,
+        tasks = listOf(
+            NockerlTask("51", "Order the shingles", NockerlTaskState.IN_REVIEW),
+            NockerlTask("52", "Which color?", NockerlTaskState.TODO, waits = true),
+        ),
+        // Three more below it are done. Its row says "3 of 5".
+        more = NockerlTaskCounts(done = 3),
+    ),
+)
+
+NockerlTaskList(
+    label = "Tasks of the mountain hut",
+    tasks = tasks,
+    // The three count for the whole project as well.
+    more = NockerlTaskCounts(done = 12),
+    firstUnfolded = viewModel.unfolded,
+    onUnfoldedChange = viewModel::keepUnfolded,
+)
+```
+
+</Fragment>
+</DocTabs>
 
 - **All of them are closed at first.** `onUnfoldedChange` says which ones are open, and an app that keeps that gives it back as `firstUnfolded`.
 - **"3 of 5" counts the tasks right below it,** the ones in `tasks` and in `more`, and the peak of the epic rises with them. With `steps`, those
@@ -234,6 +273,8 @@ NockerlTaskList(
     { name: 'onOpen', type: '((id: String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a task on a tap.' },
     { name: 'onHold', type: '((id: String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a task on a long press, on the right button of a mouse, and on the menu key.' },
     { name: 'contentPadding', type: 'PaddingValues', default: 'PaddingValues()', description: 'So much is free around what scrolls, and scrolls along, like the room for a bar of the system.' },
+    { name: 'firstUnfolded', type: 'List<String>', default: 'emptyList()', description: 'The <code>id</code>s of the tasks that show the ones below them at the beginning. Without it, none do.' },
+    { name: 'onUnfoldedChange', type: '((ids: List<String>) -> Unit)?', default: 'null', description: 'Called with the <code>id</code>s of all tasks that show the ones below them, whenever that changes. An app that keeps them gives them back as <code>firstUnfolded</code>.' },
   ]}
 />
 
@@ -244,11 +285,13 @@ NockerlTaskList(
     { name: 'id', type: 'String', required: true, description: '<code>onOpen</code> and <code>onHold</code> are called with it.' },
     { name: 'name', type: 'String', required: true, description: 'What there is to do. It has two lines at most in the list.' },
     { name: 'state', type: 'NockerlTaskState', required: true, description: 'Where it stands. The sign before the name shows it.' },
-    { name: 'steps', type: 'NockerlTaskSteps?', default: 'null', description: 'How many of its steps are done, and how many there are. The more are done, the higher its peak is.' },
+    { name: 'steps', type: 'NockerlTaskSteps?', default: 'null', description: 'How many of its steps are done, and how many there are. The more are done, the higher its peak is. Without it, the tasks below it are counted.' },
     { name: 'waits', type: 'Boolean', default: 'false', description: 'It waits for whoever reads the list. Its line is yellow, and a yellow hand stands at the end of its row. One that is done or cancelled waits for nobody.' },
     { name: 'flag', type: 'NockerlTaskFlag?', default: 'null', description: 'For a task that matters more than others. <code>URGENT</code> is red, and <code>HIGH</code> is orange.' },
     { name: 'number', type: 'String?', default: 'null', description: 'Its number, as the app writes it, like "#12".' },
     { name: 'note', type: 'String?', default: 'null', description: 'One more short text at the end, like a day, or who works on it.' },
+    { name: 'tasks', type: 'List<NockerlTask>', default: 'emptyList()', description: 'The tasks below it, in the order in which they stand. In a list, an arrow at the end of its row shows and hides them.' },
+    { name: 'more', type: 'NockerlTaskCounts', default: 'NockerlTaskCounts()', description: 'How many more there are below it that <code>tasks</code> does not have, like <code>NockerlTaskCounts(done = 5)</code>. The <code>more</code> of the list has them, too.' },
   ]}
 />
 
@@ -281,7 +324,7 @@ NockerlTaskList(
   of="NockerlTaskRange"
   nameLabel="Parameter"
   rows={[
-    { name: 'tasks', type: 'List<NockerlTask>', required: true, description: 'The tasks. Cancelled ones are not on the line.' },
+    { name: 'tasks', type: 'List<NockerlTask>', required: true, description: 'The tasks, and the ones below them. Cancelled ones are not on the line.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'more', type: 'NockerlTaskCounts', default: 'NockerlTaskCounts()', description: 'How many more there are that <code>tasks</code> does not have, like <code>NockerlTaskCounts(done = 240)</code>.' },
   ]}

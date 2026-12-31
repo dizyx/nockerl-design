@@ -19,6 +19,8 @@ A list of tasks has smaller letters, and an epic in it shows and hides its tasks
 
 ### Android
 
+- **The letters in a list of tasks are smaller,** as large as the ones of a chat: 16 for the name instead of 18. That is so in a `NockerlTaskList`, a `NockerlTaskRow` and `NockerlTaskProjects`, where the name of a project has 16 in every card.
+- **A task can hold others, like an epic,** as on the web. With `tasks`, it has an arrow at the end of its row that shows and hides them, one step further in and on a thin line. "3 of 6" counts them, and `more` says how many the app does not give. As long as they are hidden and one of them waits, the epic has the yellow hand. All are closed at first: `onUnfoldedChange` says which ones are open, and `firstUnfolded` takes that.
 - **New: `NockerlWidgetRows`, `NockerlWidgetTable` and `NockerlMarkLine`,** what stands in the small cards of an overview, as on the web: a short list, a small table, and the line of a day with a red peak at each time when something was wrong. The rows share the height of their card. When there are more than have room, the last line says how many, so none is ever cut off.
 - **A `NockerlBarList` and a `NockerlPeakChart` take the height of their card** with `fillsHeight = true`. The rows share it, and a chart stands at the lower edge with everything a little closer. `more` counts the bars that are not in the list.
 - **`NockerlRadioGroup` has a third form, `NockerlRadioVariant.TILE`,** as on the web: small tiles that say something about their option. `optionTile` gives each one its `NockerlRadioTile`, with a line for how much is gone, a second line, a sign, or the reason why nobody can choose it. With `showLabel = false` only a screen reader hears the name of the group.
