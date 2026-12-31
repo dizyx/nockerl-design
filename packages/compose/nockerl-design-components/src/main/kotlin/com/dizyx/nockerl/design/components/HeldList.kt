@@ -24,8 +24,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
@@ -54,7 +56,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.verticalScrollAxisRange
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -134,14 +139,47 @@ internal class HeldListState {
         return places.near(rows, guess, further)
     }
 
-    /** How far each row still has to slide to its place, in pixels. */
-    val slides = mutableMapOf<String, Animatable<Float, AnimationVector1D>>()
-    private var stood = mapOf<String, Float>()
+    /** The rows that are on their way to another place. */
+    val slides = mutableMapOf<String, RowSlide>()
 
-    /** The rows stand in another order from now on, and slide from where they are on the screen. */
-    fun willSlide(rows: List<String>) {
+    /** The ones that somebody saw when they got it. They exist until they have left, also when that is far away. */
+    var leaving by mutableStateOf(emptySet<String>())
+        private set
+
+    /** Where a row was on the screen when it got another place, and the way that it was on. */
+    private class Stood(
+        val at: Float,
+        val slide: RowSlide?,
+        val speed: Float,
+    )
+
+    private var stood = mapOf<String, Stood>()
+
+    /**
+     * The rows stand in another order from now on, and slide from where they are on the screen.
+     *
+     * @param passes whether somebody sees a row until it has left.
+     */
+    fun willSlide(
+        rows: List<String>,
+        passes: Boolean,
+    ) {
+        val ways = rows.associateWith { slides[it] }
         stood =
-            rows.mapNotNull { id -> places.onScreen(id)?.let { id to it + (slides[id]?.value ?: 0f) } }.toMap()
+            buildMap {
+                for ((id, slide) in ways) {
+                    val at = places.onScreen(id) ?: continue
+                    put(id, Stood(at + (slide?.way?.value ?: 0f), slide, slide?.way?.velocity ?: 0f))
+                }
+            }
+        leaving =
+            if (passes) rows.filterTo(mutableSetOf()) { places.isSeen(it, ways[it]?.way?.value ?: 0f) } else emptySet()
+    }
+
+    /** All of them are where they belong. */
+    fun haveArrived() {
+        slides.clear()
+        leaving = emptySet()
     }
 
     fun change(
@@ -157,8 +195,13 @@ internal class HeldListState {
         if (places.change(rows, heights, guess, above, below, room, touched = line?.toFloat())) turn++
         if (scrolled != places.scrolled) scrolled = places.scrolled
         for ((id, before) in stood) {
-            val now = places.onScreen(id) ?: continue
-            if (id in heights && before != now) slides[id] = Animatable(before - now) else slides -= id
+            val from = before.at - (places.onScreen(id) ?: continue)
+            val high = heights[id]
+            if (high == null || from == 0f) {
+                slides -= id
+            } else {
+                slides[id] = RowSlide(from, high, before.speed, before.slide)
+            }
         }
         stood = emptyMap()
         return places
@@ -177,6 +220,43 @@ internal class HeldListState {
                 restore = { (id, at) -> HeldListState().apply { places.startsAt(id as String to at as Float) } },
             )
     }
+}
+
+/**
+ * The way of a row to its new place.
+ *
+ * @param from so far away from it the row begins, in pixels.
+ * @param high how high the row is.
+ * @param speed how fast it was already.
+ * @param before the way that it was on.
+ */
+@Stable
+internal class RowSlide(
+    from: Float,
+    high: Int,
+    private val speed: Float,
+    before: RowSlide?,
+) {
+    val way = Animatable(from)
+
+    /** One that passes others steps back while it does, or nobody could read any of them. */
+    val ink: Animatable<Float, AnimationVector1D> = Animatable(before?.ink?.value ?: 1f)
+
+    /** As long as it is further away than that, it passes others. One that only makes room for others never does. */
+    private val passes = if (abs(from) > 1.5f * high) high / 2f else Float.POSITIVE_INFINITY
+
+    suspend fun goesThere(stepsBack: Boolean) =
+        coroutineScope {
+            launch { way.animateTo(0f, SLIDES, initialVelocity = speed) }
+            if (!stepsBack || coroutineContext[MotionDurationScale]?.scaleFactor == 0f) return@coroutineScope
+            launch {
+                if (abs(way.value) > passes) {
+                    launch { ink.animateTo(PASSING, STEPS_BACK) }
+                    snapshotFlow { abs(way.value) }.first { it <= passes }
+                }
+                ink.animateTo(1f, STEPS_BACK)
+            }
+        }
 }
 
 /** Something inside of a row of a [HeldList] that can be held, too. The [modifier] says where it is. */
@@ -200,6 +280,8 @@ internal class HeldLine {
  *
  * @param rows also the ones that come or go right now.
  * @param guess so high is a row that nobody has seen yet.
+ * @param passes whether a row that goes to another place passes the others on its way, however far that is. While it does, it steps
+ *   back. Without it, a row that goes too far away is simply gone.
  * @param above stands in it before the first row, and [below] behind the last one.
  */
 @Composable
@@ -209,6 +291,7 @@ internal fun <T> HeldList(
     idOf: (T) -> String,
     guess: Dp,
     modifier: Modifier = Modifier,
+    passes: Boolean = false,
     above: @Composable () -> Unit = {},
     below: @Composable () -> Unit = {},
     row: @Composable (item: T, isFirst: Boolean) -> Unit,
@@ -220,12 +303,15 @@ internal fun <T> HeldList(
         val were = before[0].filter { it in ids }
         // Somebody who only comes or goes makes room for himself. Whoever changes his place slides there.
         if (were != ids.filter { it in were }) {
-            state.willSlide(were)
+            state.willSlide(were, passes)
             moves[0]++
         }
         before[0] = ids
     }
-    LaunchedEffect(moves[0]) { for (slide in state.slides.values) launch { slide.animateTo(0f, SLIDES) } }
+    LaunchedEffect(moves[0]) {
+        coroutineScope { for (slide in state.slides.values) launch { slide.goesThere(stepsBack = passes) } }
+        state.haveArrived()
+    }
 
     val screen = LocalWindowInfo.current.containerSize.height
     val high = with(LocalDensity.current) { guess.roundToPx() }
@@ -240,7 +326,7 @@ internal fun <T> HeldList(
                 {
                     for ((at, item) in rows.withIndex()) {
                         val id = ids[at]
-                        if (at !in near && id != state.focused) continue
+                        if (at !in near && id != state.focused && id !in state.leaving) continue
                         key(id) {
                             val focus = Modifier.onFocusChanged { state.hasFocus(id, it.hasFocus) }
                             Box(focus.layoutId(id)) { kept.SaveableStateProvider(id) { row(item, at == 0) } }
@@ -292,7 +378,11 @@ private class HeldLayout(
             first.placeRelative(0, -top)
             for ((id, row) in real) {
                 val y = places.onScreen(id)?.roundToInt() ?: continue
-                row.placeRelativeWithLayer(0, y) { translationY = state.slides[id]?.value ?: 0f }
+                row.placeRelativeWithLayer(0, y) {
+                    val slide = state.slides[id] ?: return@placeRelativeWithLayer
+                    translationY = slide.way.value
+                    alpha = slide.ink.value.coerceIn(0f, 1f)
+                }
             }
             last.placeRelative(0, places.whole - last.height - top)
         }
@@ -330,4 +420,9 @@ private class HeldLayout(
     ): Int = highOf(measurables, width)
 }
 
-private val SLIDES = spring<Float>(dampingRatio = 0.9f, stiffness = 380f)
+/** Whatever goes to another place goes a very little too far and comes back. */
+internal val SLIDES = spring<Float>(dampingRatio = 0.9f, stiffness = 380f)
+
+/** So much of its ink a row has while it passes others, and so soon it has. */
+private const val PASSING = 0.25f
+private val STEPS_BACK = spring<Float>(dampingRatio = 1f, stiffness = 900f)

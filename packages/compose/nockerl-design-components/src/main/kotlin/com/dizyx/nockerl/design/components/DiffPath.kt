@@ -5,9 +5,6 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -25,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,27 +29,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.AwaitPointerEventScope
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
@@ -152,7 +133,8 @@ internal fun DiffPath(
                         // It reaches lower than the rest of the head, and is still the first in it.
                         traversalIndex = -1f
                         copying.news?.let { stateDescription = it }
-                    }.opensAndCopies(touches, open) { copying.take(path) }
+                    }.then(if (open == null) Modifier else Modifier.pointerHoverIcon(PointerIcon.Hand))
+                    .opensAndHolds(touches, open, opens = "Open the file", { copying.take(path) }, holds = COPY)
                     // A window grows out of the name, and not out of what a finger can hit.
                     .layout { measurable, zone ->
                         // The least is all of it. When somebody only asks how large it would be, there is no most.
@@ -222,88 +204,6 @@ private fun Copied(
             tint = LocalNockerlColors.current.accentPrimary,
         )
     }
-}
-
-/** What a finger, a mouse, a keyboard and a screen reader can do with the name. */
-@Composable
-private fun Modifier.opensAndCopies(
-    touches: MutableInteractionSource,
-    onOpen: (() -> Unit)?,
-    onCopy: () -> Unit,
-): Modifier {
-    val copy by rememberUpdatedState(onCopy)
-    val copies = onSecondButton { copy() }
-    if (onOpen == null) {
-        val haptics = LocalHapticFeedback.current
-        return copies
-            .semantics {
-                onLongClick(COPY) {
-                    copy()
-                    true
-                }
-            }.onHold {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                copy()
-            }
-    }
-    return copies
-        .onKeyEvent {
-            val isMenu = it.key == Key.Menu
-            if (isMenu && it.type == KeyEventType.KeyDown && it.nativeKeyEvent.repeatCount == 0) copy()
-            isMenu
-        }.pointerHoverIcon(PointerIcon.Hand)
-        .combinedClickable(
-            interactionSource = touches,
-            indication = null,
-            onClickLabel = "Open the file",
-            role = Role.Button,
-            onLongClickLabel = COPY,
-            onLongClick = { copy() },
-            onClick = onOpen,
-        )
-}
-
-/** The right button of a mouse asks for the same as holding. */
-private fun Modifier.onSecondButton(act: () -> Unit): Modifier =
-    pointerInput(Unit) {
-        awaitPointerEventScope {
-            while (true) {
-                // Before the name itself hears it, for which every button is a tap.
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
-                    event.changes.forEach { it.consume() }
-                    act()
-                }
-            }
-        }
-    }
-
-/** Only hears that somebody holds it. A tap still reaches the card that all of this is in. */
-private fun Modifier.onHold(act: () -> Unit): Modifier =
-    pointerInput(Unit) {
-        awaitEachGesture {
-            val finger = awaitFirstDown(requireUnconsumed = false)
-            val goesOn =
-                withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-                    awaitEnd(finger)
-                    true
-                }
-            if (goesOn != null) return@awaitEachGesture
-            act()
-            // Whoever has held something and lets go has not tapped it.
-            do {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                event.changes.forEach { it.consume() }
-            } while (event.changes.any { it.pressed })
-        }
-    }
-
-/** Until the [finger] lets go, or goes away to scroll. */
-private suspend fun AwaitPointerEventScope.awaitEnd(finger: PointerInputChange) {
-    do {
-        val now = awaitPointerEvent().changes.firstOrNull { it.id == finger.id }
-        val isStill = now != null && (now.position - finger.position).getDistance() < viewConfiguration.touchSlop
-    } while (now?.pressed == true && isStill)
 }
 
 private const val COPY = "Copy the path"

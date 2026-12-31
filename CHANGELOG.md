@@ -4,16 +4,20 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.17.0
 
-A file opens in the app on Android, too: with a tap on its name in a text, or above a change. And a project has its whole page there, with its tasks and its files beside the chat.
+A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and all of them together are one line above it. And a project has its whole page there, with its tasks and its files beside the chat.
 
 ### Android
 
 - **New: `NockerlFileViewer`,** the window for a file, as on the web. It shows a page to read, its code, a picture, or in a few words why there is nothing to read. It grows out of what somebody has touched, and goes back into it. On a phone it takes the whole screen, and the way back of the system or a finger that pulls it down at its head leads to the chat again. From 600 dp on, it is a window over the app.
+- **A Markdown file opens as a page to read in it,** and "Preview" and "Code" at its head lead from one to the other. The app gives the page together with the text, `NockerlFileContent.Text(text) { }`. The name of a file in the page opens that one in the same window.
 - **The name of a file in a `NockerlProseText` opens it,** with `appendNockerlFileLink`. It is small code in the color of a link, with the sign of its language. `nockerlFileName` says which words can be the name of a file, and finds the lines behind it: `Peak.kt:42` opens at line 42.
 - **The window takes the place that a `NockerlDiff` says with `onOpen`,** and any other one that has a `Modifier.nockerlPlace`, like a row in a list.
-- **A Markdown file opens as a page to read in it,** and "Preview" and "Code" at its head lead from one to the other. The app gives the page together with the text, `NockerlFileContent.Text(text) { }`. The name of a file in the page opens that one in the same window.
 - **Text from a parser has a third size, `NockerlProseDensity.PAGE`,** for a whole file to read, as on the web: larger letters, large and thin headings, and more room between them.
 - **New: `NockerlProseBlock.TITLE`,** for the space around the largest heading of a page. `CHAPTER` is the one below it now. In a chat both have the same space, so nothing changes for an app that says `CHAPTER` for both.
+- **New: `NockerlTaskList`,** the tasks of a project, as on the web. Each one has the line as its sign: flat to begin with, a peak that rises with every step that is done, and a gray mountain at the end. One that waits for somebody has a yellow line and a yellow hand at the end of its row. Above the rows, all tasks together are one line. A row that gets another place slides there, and nothing jumps for whoever has scrolled down.
+- **Only the rows near the window exist in it,** so 400 tasks cost no more than those. `contentPadding` keeps some room free around what scrolls, like the one for a bar of the system.
+- **New: `NockerlTaskRow`, `NockerlTaskSign` and `NockerlTaskRange`,** its three parts alone: one task among the results of a search, the sign in three sizes for beside a name, and the line of a project.
+- **A `NockerlInbox` stays where it is when its first message in sight goes to another place.** It scrolled along with that message. Now the others stay, and only this one slides away.
 - **New: `NockerlProjectPage`,** the page of one project, as on the web: the chat with the open session, all sessions in a pill above it, and a pane with what belongs to the whole project. In a window from 1240 dp on, the pane stands beside the chat, which makes room for it. In a smaller one, a tap in the pill brings the same from below. On a phone, the pill goes away while somebody reads on, and comes back on the way up. What an app puts `below` the pill, like how the chat is doing, goes up into its place meanwhile. An early version, like the line that it stands in.
 - **New: `NockerlPane`,** that pane alone, for a page of another kind. A word at its top leads to each of its pages, and with `back` one word leads back in place of all others.
 - **The tools at the end of a `NockerlSessionChipsBar` come and go,** when an app gives it some or takes them away. The pill grows for them and does not jump.
