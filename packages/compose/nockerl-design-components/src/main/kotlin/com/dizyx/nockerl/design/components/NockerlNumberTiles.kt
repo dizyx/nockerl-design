@@ -59,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -326,8 +327,18 @@ private fun NumberWords(
     Text(text = name, color = ink, style = nameStyle())
 }
 
+/** Letters of this size reach further than their line. Without the last two, Compose would make the line higher for them. */
 @Composable
-private fun numberStyle(): TextStyle = lightStyle(22.sp, 26.sp).copy(fontWeight = FontWeight.ExtraLight).withFullLines()
+private fun numberStyle(): TextStyle =
+    lightStyle(22.sp, 26.sp).copy(
+        fontWeight = FontWeight.ExtraLight,
+        lineHeightStyle =
+            LineHeightStyle(
+                alignment = LineHeightStyle.Alignment.Center,
+                trim = LineHeightStyle.Trim.Both,
+                mode = LineHeightStyle.Mode.Tight,
+            ),
+    )
 
 @Composable
 private fun nameStyle(): TextStyle = lightStyle(12.sp, 16.sp).withFullLines()
