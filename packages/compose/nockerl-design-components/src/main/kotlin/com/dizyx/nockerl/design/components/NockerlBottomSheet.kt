@@ -179,7 +179,7 @@ fun NockerlBottomSheet(
                         .background(brush = sheetGradient),
             ) {
                 NockerlSheetGrip()
-                content()
+                OnSolid { content() }
             }
         }
     }
@@ -414,12 +414,14 @@ fun NockerlSheetFooter(
                         }
                     },
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
+        OnSolid {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+                content = content,
+            )
+        }
     }
 }
 

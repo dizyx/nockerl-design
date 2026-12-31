@@ -88,7 +88,8 @@ export interface NockerlMessageProps extends Omit<HTMLAttributes<HTMLElement>, '
 const tone = (color: string): string => `--nk-msg-tone: ${color}; --nk-msg-word: ${softInk(color, 'var(--color-on-canvas)')};`;
 
 export const NOCKERL_MESSAGE_STYLES = `
-.nk-msg { box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; padding-top: var(--space-4);
+/* All of the width belongs to it, also where other things are only as wide as their words. Its side says who has written it. */
+.nk-msg { box-sizing: border-box; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; padding-top: var(--space-4);
   font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
 .nk-msg--middle, .nk-msg--last { padding-top: var(--space-2); }
 .nk-msg--user { align-items: flex-end; }

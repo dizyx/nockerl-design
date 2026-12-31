@@ -95,7 +95,7 @@ class CodeHeadTest {
                     ) { NockerlCodeBlock(code, filename = "Main.kt", size = size, tone = ERROR) }
                 }) { colors ->
                     val words = text("Main.kt, error")
-                    val red = colors.statusError.copy(alpha = 0.78f).compositeOver(colors.onCard)
+                    val red = colors.onCardError.copy(alpha = 0.78f).compositeOver(colors.onCard)
                     val picture = screenshot()
                     assertEquals("$mode, slim: $isSlim", red, picture.groundAndInk(words).second)
                     val sign = Rect(words.left - 2 * 21, words.top, words.left - 2 * 7, words.bottom)

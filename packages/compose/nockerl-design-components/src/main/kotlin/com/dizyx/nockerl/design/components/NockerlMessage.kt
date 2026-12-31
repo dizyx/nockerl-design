@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.LocalNockerlOnTriangles
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlSize
 import com.dizyx.nockerl.design.tokens.Space
@@ -260,6 +261,7 @@ fun NockerlMessage(
                     LocalContentColor provides from.ink(colors),
                     LocalTextStyle provides words,
                     LocalInMessage provides true,
+                    LocalNockerlOnTriangles provides false,
                 ) {
                     Column(
                         // The smallest one is as high as one with a single line of text.

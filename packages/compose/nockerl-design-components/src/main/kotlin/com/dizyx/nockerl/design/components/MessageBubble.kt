@@ -183,7 +183,9 @@ internal fun Modifier.palerWhile(
     val roomAbove = if (above == 0.dp) above else above + Space.space1
     return layout { measurable, constraints ->
         val bubble = measurable.measure(constraints)
-        layout(bubble.width, bubble.height - (roomAbove.roundToPx() + SHADOW_ROOM.roundToPx())) {
+        val around = roomAbove.roundToPx() + SHADOW_ROOM.roundToPx()
+        // At the end of a page that is full, it has no height at all.
+        layout(bubble.width, maxOf(0, bubble.height - around)) {
             bubble.placeWithLayer(0, -roomAbove.roundToPx()) {
                 alpha = 1f - (1f - SENDING_ALPHA) * pale
                 colorFilter = if (pale > 0f) darker(1f - (1f - SENDING_BRIGHTNESS) * pale) else null

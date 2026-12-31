@@ -197,14 +197,15 @@ private fun RadioLabel(
         Text(text = label, style = style, fontWeight = NockerlLabelWeight, color = colors.onCard)
         if (isInvalid) {
             val star = Modifier.padding(start = Space.space1).clearAndSetSemantics {}
-            Text(text = "*", modifier = star, style = style, color = colors.statusError)
+            Text(text = "*", modifier = star, style = style, color = colors.onCardError)
         }
     }
 }
 
 @Composable
 private fun RadioError() {
-    val red = LocalNockerlColors.current.statusError
+    val colors = LocalNockerlColors.current
+    val red = colors.statusError
     Row(
         modifier =
             Modifier.semantics(mergeDescendants = true) {
@@ -219,7 +220,7 @@ private fun RadioError() {
             val mark = MaterialTheme.typography.labelSmall.let { it.copy(lineHeight = it.fontSize) }
             Text(text = "!", modifier = Modifier.clearAndSetSemantics {}, style = mark, color = red)
         }
-        Text(text = ERROR, style = style, color = red)
+        Text(text = ERROR, style = style, color = colors.onCardError)
     }
 }
 

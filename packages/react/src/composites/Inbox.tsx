@@ -15,12 +15,11 @@ import { INBOX_ROW_STYLES, InboxRow, type InboxCalls } from '../behaviors/InboxR
 import { Unfolds } from '../behaviors/Unfolds.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { endsAWord } from '../composing.js';
 import { dropShadow } from '../dropShadow.js';
 import { isQuiet, nothingOf, wordsOf, type NockerlInboxEntry, type NockerlInboxFilter, type NockerlInboxShow } from '../inbox.js';
 import { useInboxPlace } from '../inboxPlace.js';
 import { arrives, isOther, listOf, marks, NOTHING_YET, opens, released, type InboxView } from '../inboxView.js';
-import { spend } from '../layers.js';
+import { isEscape, spendEscape } from '../layers.js';
 import { IS_SOLID } from '../onTriangles.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIcon } from '../primitives/Icon.js';
@@ -271,8 +270,8 @@ export const NockerlInbox = forwardRef<HTMLDivElement, NockerlInboxProps>(functi
   };
   const isKey = (event: KeyboardEvent<HTMLDivElement>): void => {
     onKeyDown?.(event);
-    if (event.key !== 'Escape' || search === undefined || event.defaultPrevented || endsAWord(event.nativeEvent)) return;
-    spend(event);
+    if (search === undefined || !isEscape(event.nativeEvent)) return;
+    spendEscape(event);
     onSearch?.(undefined);
   };
   return (

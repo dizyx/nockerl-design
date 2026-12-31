@@ -1,5 +1,7 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -21,6 +23,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.LocalNockerlOnTriangles
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -257,6 +260,25 @@ fun NockerlFacetedBackground(
                     }
                 },
     )
+}
+
+/**
+ * The same with something on it. It tells every part of the [content] that it stands right on the triangles
+ * ([LocalNockerlOnTriangles]). There a field is sunken, and a button with an edge and a soft label are solid.
+ *
+ * @param modifier how large it is. Without one, it is as large as its content.
+ */
+@Composable
+fun NockerlFacetedBackground(
+    modifier: Modifier = Modifier,
+    animate: Boolean = true,
+    paused: Boolean = false,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(modifier) {
+        NockerlFacetedBackground(Modifier.matchParentSize(), animate, paused)
+        OnTriangles { content() }
+    }
 }
 
 /**

@@ -49,15 +49,11 @@ import kotlin.math.roundToInt
 
 /**
  * What runs, one row for each. It hangs on the lower shoulder and comes out behind the message row. When there are more
- * rows than room, it scrolls.
- *
- * @param isLive whether somebody can use it. While it closes there is nothing to find and nothing to press.
+ * rows than room, it scrolls. While it closes, there is nothing to find and nothing to press.
  */
 @Composable
-internal fun JobRows(
-    state: MessageBoxState,
-    isLive: Boolean,
-) {
+internal fun JobRows(state: MessageBoxState) {
+    val isLive = state.isOpenFor(BoxContent.JOBS)
     val quiet = if (isLive) Modifier else Modifier.clearAndSetSemantics {}
     Box(modifier = Modifier.clipToBounds().then(quiet)) {
         Column(

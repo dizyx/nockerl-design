@@ -117,63 +117,65 @@ fun NockerlRecordingHud(
     // The border rides the accent edge everywhere except error (statusWarning).
     val borderColor = if (phase == NockerlRecordingHudPhase.ERROR) colors.statusWarning else colors.accentPrimary
 
-    Surface(
-        color = colors.chromeSurface,
-        shape = NockerlPillShape,
-        border = BorderStroke(NockerlFloatingBorderWidth, borderColor),
-        // Height is constant (the content Box below) unless an error breaks, so this
-        // animates only the WIDTH: a smooth grow/shrink as the phase content changes.
-        modifier =
-            modifier.animateContentSize().nockerlShadow(
-                elevation = NockerlElevation.Level3,
-                shape = NockerlPillShape,
-            ),
-    ) {
-        // An error can be a whole sentence. It breaks, and "Cancel" keeps its room beside it. For that, the row knows
-        // beforehand how wide it wants to be.
-        val isError = phase == NockerlRecordingHudPhase.ERROR
-        val row = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-        Row(
-            modifier = if (isError) row.width(IntrinsicSize.Max) else row,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    OnSolid {
+        Surface(
+            color = colors.chromeSurface,
+            shape = NockerlPillShape,
+            border = BorderStroke(NockerlFloatingBorderWidth, borderColor),
+            // Height is constant (the content Box below) unless an error breaks, so this
+            // animates only the WIDTH: a smooth grow/shrink as the phase content changes.
+            modifier =
+                modifier.animateContentSize().nockerlShadow(
+                    elevation = NockerlElevation.Level3,
+                    shape = NockerlPillShape,
+                ),
         ) {
-            if (showBrand) {
-                // The brand mark LEADS, in the colors of the theme.
-                NockerlLogo(size = 16.dp, contentDescription = "Nockerl")
-                // The slight gray vertical divider (the web nk-hud__rule): 1×24.
-                Box(
-                    modifier =
-                        Modifier
-                            .width(1.dp)
-                            .height(24.dp)
-                            .background(colors.divider),
-                )
-            }
-            // A CONSTANT content band (24.dp = the divider height) so EVERY
-            // phase renders at the same pill height; only WIDTH varies.
-            val band = if (isError) Modifier.weight(1f, fill = false) else Modifier
-            Box(modifier = band.heightIn(min = 24.dp), contentAlignment = Alignment.CenterStart) {
-                HudContent(
-                    phase = phase,
-                    elapsedLabel = elapsedLabel,
-                    amplitudes = amplitudes,
-                    errorMessage = errorMessage,
-                    transcribingLabel = transcribingLabel,
-                    pausedLabel = pausedLabel,
-                    pasted = pasted,
-                    resultPastedLabel = resultPastedLabel,
-                    resultCopiedLabel = resultCopiedLabel,
-                    animate = animate,
-                    animateBars = animateBars,
-                )
-            }
-            if (showCancel) {
-                NockerlButton(
-                    text = cancelLabel,
-                    onClick = onCancel,
-                    variant = NockerlButtonVariant.GHOST,
-                )
+            // An error can be a whole sentence. It breaks, and "Cancel" keeps its room beside it. For that, the row knows
+            // beforehand how wide it wants to be.
+            val isError = phase == NockerlRecordingHudPhase.ERROR
+            val row = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            Row(
+                modifier = if (isError) row.width(IntrinsicSize.Max) else row,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (showBrand) {
+                    // The brand mark LEADS, in the colors of the theme.
+                    NockerlLogo(size = 16.dp, contentDescription = "Nockerl")
+                    // The slight gray vertical divider (the web nk-hud__rule): 1×24.
+                    Box(
+                        modifier =
+                            Modifier
+                                .width(1.dp)
+                                .height(24.dp)
+                                .background(colors.divider),
+                    )
+                }
+                // A CONSTANT content band (24.dp = the divider height) so EVERY
+                // phase renders at the same pill height; only WIDTH varies.
+                val band = if (isError) Modifier.weight(1f, fill = false) else Modifier
+                Box(modifier = band.heightIn(min = 24.dp), contentAlignment = Alignment.CenterStart) {
+                    HudContent(
+                        phase = phase,
+                        elapsedLabel = elapsedLabel,
+                        amplitudes = amplitudes,
+                        errorMessage = errorMessage,
+                        transcribingLabel = transcribingLabel,
+                        pausedLabel = pausedLabel,
+                        pasted = pasted,
+                        resultPastedLabel = resultPastedLabel,
+                        resultCopiedLabel = resultCopiedLabel,
+                        animate = animate,
+                        animateBars = animateBars,
+                    )
+                }
+                if (showCancel) {
+                    NockerlButton(
+                        text = cancelLabel,
+                        onClick = onCancel,
+                        variant = NockerlButtonVariant.GHOST,
+                    )
+                }
             }
         }
     }
