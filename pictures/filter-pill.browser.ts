@@ -1,5 +1,6 @@
 // The filter of a page: where it stands, how it moves, and what a finger, a mouse and the keyboard do there. `bun run pictures:browser`.
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test';
+import { PNG } from 'pngjs';
 import type { Shown } from './filter-pill';
 import { open } from './serve';
 
@@ -13,8 +14,8 @@ afterAll(() => close());
 type OnPage = { show: (what: object) => Promise<void>; count: (to: number) => void; heard: () => string[] };
 const heard = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OnPage).heard());
 /** Nothing moves any more: neither the filter nor the page. */
-const rests = (): Promise<unknown> =>
-  page.evaluate(async () => {
+const rests = (on = page): Promise<unknown> =>
+  on.evaluate(async () => {
     const isMoving = (): boolean => document.getAnimations().some(({ effect, playState }) => playState === 'running' && effect?.getComputedTiming().endTime !== Infinity);
     const look = (): string => (isMoving() ? `${performance.now()}` : '') + document.querySelector('main')!.scrollTop + [...document.querySelectorAll<HTMLElement>('.nk-fp__box, .nk-fp__edge, .nk-fc [data-row], .nk-fc__ring')].map((one) => one.getAttribute('d') ?? one.style.cssText).join();
     for (let still = 0, before = ''; still < 8; ) {
@@ -233,6 +234,43 @@ test('while it opens, closes and changes, nothing leaves the mountain and nothin
     })).toEqual([]);
     expect(await isOpen()).toBe(true);
   }
+});
+
+test('neither its light nor a line of the card is ever seen beside the mountain', async () => {
+  // A clock of its own, so that a busy computer looks at the same moments.
+  const other = await open('filter-pill.tsx', [], { viewport: { width: 443, height: 860 } });
+  await other.page.evaluate((one) => (globalThis as unknown as OnPage).show(one), { says: 'widgets' });
+  await rests(other.page);
+  await other.page.clock.install();
+  await other.page.clock.pauseAt((await other.page.evaluate(() => Date.now())) + 5000);
+  // What the browser moves by itself, like the ring of a project that works, has another clock.
+  const picture = async (): Promise<PNG> => PNG.sync.read(await other.page.screenshot({ animations: 'disabled' }));
+  const beside: string[] = [];
+  for (const [turn, step] of [['opens', 32], ['closes', 16]] as const) {
+    await other.page.evaluate((one) => document.querySelector<HTMLElement>(one)!.click(), PILL);
+    for (let at = step; at <= 20 * step; at += step) {
+      await other.page.clock.runFor(step);
+      const all = await picture();
+      const hides = await other.page.addStyleTag({ content: '.nk-fp__lit, .nk-fp__shaded, .nk-fc, .nk-fc * { visibility: hidden !important }' });
+      const without = await picture();
+      await hides.evaluate((one) => (one as HTMLElement).remove());
+      // A browser rounds where one thing shines through another.
+      const differs = Array.from({ length: all.width * all.height }, (_, i) => i).filter((i) => [0, 1, 2].some((color) => Math.abs(all.data[i * 4 + color]! - without.data[i * 4 + color]!) > 1));
+      // At the edge itself, a browser mixes the colors of both sides.
+      const far = await other.page.evaluate(
+        ([pixels, wide]) => {
+          const shape = document.querySelector<SVGPathElement>('.nk-fp__ground')!;
+          const to = shape.getScreenCTM()!.inverse();
+          const isIn = (x: number, y: number): boolean => shape.isPointInFill(new DOMPoint(x + 0.5, y + 0.5).matrixTransform(to));
+          return pixels.map((i) => [i % wide, Math.floor(i / wide)] as const).filter(([x, y]) => ![[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([right, down]) => isIn(x + right!, y + down!))).length;
+        },
+        [differs, all.width] as const,
+      );
+      if (far > 0) beside.push(`${turn} ${at}: ${far} of ${differs.length}`);
+    }
+  }
+  await other.close();
+  expect(beside).toEqual([]);
 });
 
 test('the number rolls in its place, also when it gets longer, shorter or nothing', async () => {

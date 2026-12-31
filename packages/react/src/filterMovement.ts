@@ -6,7 +6,7 @@
  * What moves is found by its name: `data-part` for what belongs to the filter itself, `data-row` for each row in the card, and `data-pick` for everything
  * that somebody can choose there. Whatever stands in a `data-own` brings its outline itself, because it can be pushed to the side there.
  */
-import { cornersOf, FILTER_TRIANGLES, outlineOf, PILL_HIGH, seenIn, trianglesOf, type FilterBox, type FilterForm } from './filterShape.js';
+import { cornersOf, FILTER_TRIANGLES, movedBy, outlineOf, PILL_HIGH, seenIn, trianglesOf, type FilterBox, type FilterCorners, type FilterForm } from './filterShape.js';
 import { still } from './navPulled.js';
 import { isStill, play, pull, wantsLessMotion, type Moving, type Spring } from './spring.js';
 
@@ -265,7 +265,7 @@ export function filterMovement(box: HTMLElement): FilterMovement {
   }
 
   /** The outline, and the light on its triangles while it moves. */
-  function drawShape(): ReturnType<typeof cornersOf> {
+  function drawShape(): { corners: FilterCorners; radius: number } {
     const [by, least] = [pulled.one.at, PILL_HIGH * 0.6];
     const corners = cornersOf({
       bottom: form.bottom.one.at,
@@ -286,14 +286,17 @@ export function filterMovement(box: HTMLElement): FilterMovement {
       const one = triangles[i];
       if (one) write(one, 'opacity', lit > 0.004 ? (Math.abs(light) * lit * (light > 0 ? 0.13 : 0.5)).toFixed(3) : '0');
     });
-    return corners;
+    return { corners, radius };
   }
 
   /** How much one sees of each thing in the card, and where the outlines of what is chosen are. */
-  function drawCard(corners: ReturnType<typeof cornersOf>, isOpen: boolean): void {
+  function drawCard({ corners, radius }: ReturnType<typeof drawShape>, { isOpen, card: size }: FilterWanted): void {
     // In the first moment one sees nothing of it, but the focus can go there already.
     write(card, 'visibility', isOpen || inner.one.at >= 0.01 ? 'visible' : 'hidden');
     if (inner.one.at < 0.01 && !isOpen) return;
+    // Each thing comes as soon as the mountain has gone over it. The lines between the rows and the magnifier are no such things, so they end at its edge.
+    const isFull = isOpen && pulled.one.at === 0 && FORM.every((name) => form[name].one.at === form[name].to);
+    write(card, 'clip-path', isFull ? 'none' : `path("${outlineOf(movedBy(corners, size.wide / 2, size.high), radius)}")`);
     // On a low page, the rows scroll in the card. What is above and below it is cut off there, so in the end one sees all of the rest.
     const scrolls = card.dataset['scrolls'] !== undefined;
     const up = scrolls ? (rings.kind.offsetParent?.scrollTop ?? 0) : 0;
@@ -336,7 +339,7 @@ export function filterMovement(box: HTMLElement): FilterMovement {
   /** One picture. */
   function draw(): void {
     if (!wanted) return;
-    drawCard(drawShape(), wanted.isOpen);
+    drawCard(drawShape(), wanted);
     const [down, small] = [fallen.one.at, 1 - PRESSED * pressed.one.at];
     write(box, 'transform', down === 0 && small === 1 ? 'none' : `translateY(${down.toFixed(2)}px) scale(${small.toFixed(4)})`);
   }
