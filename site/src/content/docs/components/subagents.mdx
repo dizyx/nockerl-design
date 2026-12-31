@@ -135,6 +135,7 @@ function ModelCalls() {
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
+import com.dizyx.nockerl.design.components.NockerlDiff
 import com.dizyx.nockerl.design.components.NockerlKeyValue
 import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlKeyValueSize
@@ -191,6 +192,15 @@ fun AllSteps() {
         icon = Icons.Outlined.Search,
         input = """{ "pattern": "localStorage" }""",
         result = "src/lib/theme.ts:12",
+        status = NockerlToolStatus.DONE,
+    )
+    NockerlSubagentStep(NockerlSubagentStepKind.SAID, text = "One file. I change it now.")
+    NockerlSubagentTool(
+        name = "edit",
+        icon = Icons.Outlined.Edit,
+        inputContent = {
+            NockerlDiff(before, after, path = path, size = NockerlCodeBlockSize.SLIM)
+        },
         status = NockerlToolStatus.DONE,
     )
 }
@@ -268,6 +278,7 @@ fun ModelCalls() {
     { name: 'onStop', type: '(() -> Unit)?', default: 'null', description: 'Shows "Stop", which asks back first. Called after a "Yes".' },
     { name: 'stopping', type: 'Boolean', default: 'false', description: 'It is stopping already. Then there is nothing to tap.' },
     { name: 'stopError', type: 'String?', default: 'null', description: 'Why it goes on although somebody has stopped it. It stands in red below the title and is read out, and "Stop" is there for another try.' },
+    { name: 'onCopy', type: '((NockerlSubagentText) -> Unit)?', default: 'null', description: 'Shows a button that copies, at the end of the rows "Prompt", "Result" and "Error". It is called with the one that somebody has tapped: <code>PROMPT</code>, <code>RESULT</code> or <code>ERROR</code>. In a group, the button stands in the corner of a long result or error, and only while that is open.' },
   ]}
 />
 
@@ -287,13 +298,14 @@ fun ModelCalls() {
   of="NockerlSubagentStep"
   nameLabel="Parameter"
   rows={[
-    { name: 'kind', type: 'NockerlSubagentStepKind', required: true, description: 'What kind of step it is: <code>TASK</code>, <code>TOOL</code>, <code>THOUGHT</code> or <code>STATE</code>. It decides the sign.' },
+    { name: 'kind', type: 'NockerlSubagentStepKind', required: true, description: 'What kind of step it is: <code>TASK</code>, <code>TOOL</code>, <code>THOUGHT</code>, <code>SAID</code> or <code>STATE</code>. It decides the sign.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'name', type: 'String?', default: 'null', description: 'In the letters for code: the name of the tool, or "running web_fetch · 4 tools". For a task, another word than "Task".' },
     { name: 'line', type: 'String?', default: 'null', description: 'Behind the name of a tool: its command, or its file.' },
-    { name: 'text', type: 'CharSequence?', default: 'null', description: 'What it was asked to do, what it thought, or a sentence beside what it does. An <code>AnnotatedString</code> brings its styles along.' },
+    { name: 'text', type: 'CharSequence?', default: 'null', description: 'What it was asked to do, what it thought or said, or a sentence beside what it does. An <code>AnnotatedString</code> brings its styles along.' },
     { name: 'status', type: 'NockerlSubagentStepStatus', default: 'NockerlSubagentStepStatus.DONE', description: 'How the tool is doing: <code>DONE</code>, <code>FAILED</code>, <code>RUNNING</code> or <code>WRITING</code>.' },
     { name: 'icon', type: 'ImageVector?', default: 'null', description: 'Another sign, in gray, for a line that only tells something: that the output was cut off, for example.' },
+    { name: 'onCopy', type: '(() -> Unit)?', default: 'null', description: 'Shows a button that copies, at the end of a step that is open, and in a row of the card that somebody has opened.' },
   ]}
 />
 
@@ -304,10 +316,12 @@ fun ModelCalls() {
     { name: 'name', type: 'String', required: true, description: 'The name of the tool: "grep".' },
     { name: 'icon', type: 'ImageVector', required: true, description: 'Its sign.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
-    { name: 'input', type: 'String?', default: 'null', description: 'What it was given.' },
+    { name: 'input', type: 'String?', default: 'null', description: 'What it was given. It stands in a box of its own.' },
     { name: 'result', type: 'String?', default: 'null', description: 'What came back.' },
     { name: 'status', type: 'NockerlToolStatus', default: 'NockerlToolStatus.UNKNOWN', description: 'How the call is doing. One that failed has a thin red edge.' },
     { name: 'note', type: 'String?', default: 'null', description: 'Instead of a status, when there is none: "no result recorded".' },
+    { name: 'inputContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'What it was given, as the app shows it: a slim <code>NockerlDiff</code> for a change with its colors, or a slim <code>NockerlCodeBlock</code> with a language. It stands there instead of <code>input</code>.' },
+    { name: 'resultContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'The same for the <code>result</code>.' },
   ]}
 />
 
@@ -369,6 +383,9 @@ Before the first card is there, the group says "Waiting for the first sign of li
 With `onCopy`, a small sign copies the prompt, the result or the error. The app writes it to the clipboard, because only the app has the whole
 text as it came.
 
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
 ```tsx
 import { NockerlSubagentCard } from '@dizyx/nockerl-react';
 
@@ -380,6 +397,26 @@ import { NockerlSubagentCard } from '@dizyx/nockerl-react';
   onCopy={(what) => navigator.clipboard.writeText(texts[what])}
 />
 ```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlSubagentCard
+import com.dizyx.nockerl.design.components.NockerlSubagentStatus
+import com.dizyx.nockerl.design.components.NockerlSubagentText
+
+NockerlSubagentCard(
+    title = "Find all uses of the storage",
+    status = NockerlSubagentStatus.DONE,
+    prompt = texts[NockerlSubagentText.PROMPT],
+    result = texts[NockerlSubagentText.RESULT],
+    onCopy = { what -> copy(texts.getValue(what)) },
+)
+```
+
+</Fragment>
+</DocTabs>
 
 - **Alone,** the sign stands at the end of the row "Prompt", "Result" or "Error", so no line of the text gets shorter.
 - **In a group** there can be many cards, so it comes with the click that opens a long result or error, in the corner of that text. A short
@@ -414,8 +451,8 @@ the row is open.
 - **Web and Kotlin:** ship the same five parts. On Kotlin, a row that opens is 48 high, for a finger.
 - **Any other content:** on the web, `prompt`, `result` and `error` can be anything. A text keeps its line breaks there, and
   between paragraphs, lists and headings a line break is only a space. On Kotlin, there is `resultContent` beside `result`, and the
-  same for the other two. The first lines are always the text.
-- **Something to copy, a change with its colors, and `kind="said"`:** only on the web.
+  same for the other two. The first lines are always the text. What a `NockerlSubagentTool` was given and what came back is `inputContent`
+  and `resultContent` there.
 - **When a model call was:** `when` on the web, and `at` on Kotlin, where `when` is a word of the language.
 - **Swift:** has no card for subagents, because Nockerl Voice has no chat.
 - **Two old cards,** `NockerlSpawnBlockCard` and `NockerlSpawnChildCard`, are still there on Kotlin and in Swift. They go

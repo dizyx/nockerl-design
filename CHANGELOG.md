@@ -15,6 +15,9 @@ A project on the line keeps its letters when a new one comes, and inside a subag
 
 ### Android
 
+- **What a subagent was asked and what it found can be copied,** as on the web, with `onCopy` on a `NockerlSubagentCard`. It hears which text it is, as a `NockerlSubagentText`. The sign stands at the end of the rows "Prompt", "Result" and "Error", so no line of a text gets shorter. In a group it comes with the tap that opens a long text. A `NockerlSubagentStep` can have it, too, and shows it while it is open.
+- **A tool of a subagent shows a change with its colors.** A `NockerlSubagentTool` has an `inputContent` and a `resultContent` now, for a slim `NockerlDiff`, or a slim `NockerlCodeBlock` with its language. A text looks as before.
+- **What a subagent says has a sign of its own:** a gray speech bubble, with `NockerlSubagentStepKind.SAID`. Its words have the color of a reply, and TalkBack says "Says:" before them.
 - **`NockerlInbox` is there,** as on the web: what waits for an answer, what is new, and what has been read, one row for each message. One at a time opens in its place, and the row under the finger stays there while others open, close, come and go. A row can stand for several messages, with a line above them that shows when they came. The head has a search and a menu, and what has no callback has no button.
 - **What is in the pill of a `NockerlRecordingHud` stands in its middle.** Behind "Cancel" was more room than in front of the logo. Both are the same now.
 - **TalkBack says "button" for everything that is one:** a `NockerlButton`, a `NockerlIconButton`, a `NockerlChip`, a `NockerlSettingsRow`, a `NockerlJobRow`, a `NockerlFab` and its menu, the head of a `NockerlAccordion`, and the cross of a picture in a `NockerlAttachmentPopover`. Until now, it only said what a double tap does. A `NockerlSelect` is a drop-down list for it, and the ground behind an open drawer is a button called "Close".
