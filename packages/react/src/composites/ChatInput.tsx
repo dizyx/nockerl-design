@@ -34,6 +34,7 @@
  */
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import { ChatAside, ChatHint, type NockerlChatAside } from '../behaviors/ChatAside.js';
 import type { NockerlNotice } from '../behaviors/LineNotice.js';
 import type { NockerlQuestion } from '../behaviors/LineQuestion.js';
 import { MessageLine, type NockerlRunning } from '../behaviors/MessageLine.js';
@@ -70,6 +71,8 @@ export interface NockerlChatInputProps {
   action?: NockerlChatAction | undefined;
   /** Shown while the field is empty. */
   placeholder?: string | undefined;
+  /** A sign and a few quiet words at the end of the field, as long as that is empty, like "No ZDR". The placeholder ends in front of them, in one line. */
+  aside?: NockerlChatAside | undefined;
   /** What a screen reader calls the field. */
   ariaLabel?: string | undefined;
   /** Dims the pill and stops it from responding. */
@@ -150,10 +153,13 @@ export const NOCKERL_CHAT_INPUT_STYLES = `
 .nk-ci__attach.nk-ico--plain { border-radius: var(--radius-pill); }
 
 /* THE FIELD: transparent, part of the pill (never a recessed well-in-a-pill). Ink on
-   the chrome on-tokens; caret is the accent; grows 1 -> 5 lines then scrolls. */
+   the chrome on-tokens; caret is the accent; grows 1 -> 5 lines then scrolls. Its room
+   can hold a second drawing of the words of the empty field, in the same place. */
+.nk-ci__room { flex: 1 1 auto; min-width: 0; display: grid; }
+.nk-ci__room > * { grid-area: 1 / 1; }
 .nk-ci__field {
   box-sizing: border-box;
-  flex: 1 1 auto; min-width: 0; resize: none; border: 0; outline: 0; background: transparent;
+  width: 100%; min-width: 0; resize: none; border: 0; outline: 0; background: transparent;
   font: inherit; font-family: var(--font-family-sans); font-size: var(--font-size-14);
   line-height: var(--font-line-height-20); color: var(--color-on-chrome);
   caret-color: var(--color-accent-primary);
@@ -249,6 +255,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     onMic,
     action,
     placeholder = 'Message Nockerl…',
+    aside,
     ariaLabel = 'Message',
     disabled = false,
     onAttach,
@@ -370,7 +377,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   // Everything around it always stands in the same place, so that the field stays the same one while somebody writes.
   const pill = (
     <div
-      className={disabled ? 'nk-ci nk-ci--disabled' : 'nk-ci'}
+      className={['nk-ci', disabled && 'nk-ci--disabled', aside && 'nk-ci--aside'].filter(Boolean).join(' ')}
       style={maxLines !== 5 ? ({ ['--nk-ci-max-lines' as string]: String(maxLines) } as React.CSSProperties) : undefined}
     >
       {leadingAccessory ??
@@ -386,17 +393,22 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
             className="nk-ci__attach"
           />
         ))}
-      <textarea
-        ref={setFieldRef}
-        className="nk-ci__field"
-        rows={1}
-        value={value}
-        placeholder={placeholder}
-        aria-label={ariaLabel}
-        disabled={disabled}
-        onChange={(e) => onValueChange(e.target.value)}
-        onKeyDown={onKeyDown}
-      />
+      <span className="nk-ci__room">
+        <textarea
+          ref={setFieldRef}
+          className="nk-ci__field"
+          rows={1}
+          value={value}
+          placeholder={placeholder}
+          aria-label={ariaLabel}
+          aria-description={aside && (aside.label ?? aside.words)}
+          disabled={disabled}
+          onChange={(e) => onValueChange(e.target.value)}
+          onKeyDown={onKeyDown}
+        />
+        {aside && value === '' && <ChatHint words={placeholder} />}
+      </span>
+      {aside && <ChatAside aside={aside} isGone={value !== ''} field={fieldRef} />}
       <button
         type="button"
         className="nk-ci__action"

@@ -33,6 +33,7 @@ export { NOCKERL_BANNER_STYLES, NockerlBanner, type NockerlBannerIntent, type No
 export { NOCKERL_BOTTOM_SHEET_STYLES, NockerlBottomSheet, type NockerlBottomSheetProps, type SheetDetent } from './composites/BottomSheet.js';
 export { NOCKERL_CALLOUT_STYLES, NockerlCallout, type NockerlCalloutProps, type NockerlCalloutTone } from './composites/Callout.js';
 export { NOCKERL_CHAT_INPUT_STYLES, NockerlChatInput, type NockerlChatAction, type NockerlChatInputProps } from './composites/ChatInput.js';
+export type { NockerlChatAside } from './behaviors/ChatAside.js';
 export type { NockerlQuestion } from './behaviors/LineQuestion.js';
 export type { NockerlNotice } from './behaviors/LineNotice.js';
 export type { NockerlRunning } from './behaviors/MessageLine.js';

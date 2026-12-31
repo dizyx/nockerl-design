@@ -17,7 +17,8 @@ import DocCallout from '../../../components/DocCallout.astro';
 - **The words that changed are marked,** and not only their lines. An old line finds the new one that took its place, also when
   others came before it.
 - **Unchanged lines fold up.** Three stay beside each change, and a click or a tap brings back the others.
-- **The path can be copied, too.** On the web, the sign behind it does that, and the one at the end copies the new text.
+- **One sign copies, and that is the new text.** On the web, whoever holds the name of the file copies its path, and
+  [a tap on it](#the-file-itself) can open the file.
 - **Every changed line has a sign,** so nobody needs the colors. A screen reader says which lines are new and which are old.
 - **Below a width of 640 there is one column,** whatever `view` says. That depends on the width of the diff and not of the
   window.
@@ -188,6 +189,41 @@ its two numbers, and the others go on counting. Where a place begins, a cyan row
 
 **5,000 lines are compared and on the screen in 25 ms** in a browser, because only what is near it is drawn. Longer texts are
 not compared. Then the new text stands there, with a row that says why.
+
+## The file itself
+
+On the web, a tap on the name opens the file, as soon as there is an `onOpen`. The name is a link then, and its folder stays gray. The app
+hears which element it was, so a [`NockerlFileViewer`](/components/file-viewer/) can grow out of it.
+
+**Whoever holds the name copies the whole path,** also without an `onOpen`. With a mouse, the right button does that, and with a keyboard the
+menu key. A check behind the name says that it has worked. The sign at the end copies the new text.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlDiff, NockerlFileViewer } from '@dizyx/nockerl-react';
+
+const path = 'src/net/backoff.ts';
+
+export function Change() {
+  const [from, setFrom] = useState<HTMLElement>();
+  return (
+    <>
+      <NockerlDiff path={path} before={before} after={after} onOpen={setFrom} />
+      <NockerlFileViewer
+        file={from && { path, content: { kind: 'text', text: after } }}
+        from={from}
+        onDismiss={() => setFrom(undefined)}
+      />
+    </>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
 
 ## In a card
 

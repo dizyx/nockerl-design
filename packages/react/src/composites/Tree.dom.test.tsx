@@ -29,6 +29,7 @@ async function show(props: Partial<NockerlTreeProps> = {}) {
   const host = document.body.appendChild(document.createElement('div'));
   root = createRoot(host);
   const taken: string[] = [];
+  const from: string[] = [];
   const checked: string[][] = [];
   function Files() {
     const [open, setOpen] = useState(props.expandedIds ?? new Set<string>());
@@ -42,7 +43,7 @@ async function show(props: Partial<NockerlTreeProps> = {}) {
         expandedIds={open}
         onToggleExpand={setOpen}
         selectedId={selected}
-        onSelect={(id) => (taken.push(id), setSelected(id))}
+        onSelect={(id, row) => (taken.push(id), from.push(`${row.role} ${row.textContent}${row === document.activeElement ? ', with the focus' : ''}`), setSelected(id))}
         checkedIds={on}
         onCheckedChange={(next) => (checked.push([...next].sort()), setOn(next))}
       />
@@ -55,7 +56,7 @@ async function show(props: Partial<NockerlTreeProps> = {}) {
   const press = async (...keys: string[]): Promise<void> => {
     for (const key of keys) await act(() => void document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
   };
-  return { host, rows, row, names, press, taken, checked, click: (element: HTMLElement): Promise<void> => act(() => element.click()), at: () => document.activeElement!.querySelector('.nk-tree__label')?.textContent };
+  return { host, rows, row, names, press, taken, from, checked, click: (element: HTMLElement): Promise<void> => act(() => element.click()), at: () => document.activeElement!.querySelector('.nk-tree__label')?.textContent };
 }
 
 test('a click opens and closes a folder, and takes a file', async () => {
@@ -67,6 +68,13 @@ test('a click opens and closes a folder, and takes a file', async () => {
   expect([taken, row('a.ts').getAttribute('aria-selected'), row('README').getAttribute('aria-selected')]).toEqual([['a'], 'true', 'false']);
   await click(row('src'));
   expect(names()).toEqual(['src', 'README', 'lock']);
+});
+
+test('the app gets the row of a file, too, and by then it has the focus', async () => {
+  const { row, click, press, from } = await show({ expandedIds: new Set(['src']) });
+  await click(row('a.ts'));
+  await press('End', 'ArrowUp', 'Enter');
+  expect(from).toEqual(['treeitem a.ts, with the focus', 'treeitem README, with the focus']);
 });
 
 test('Tab stops once, and the arrows go through what can be seen', async () => {
