@@ -70,6 +70,7 @@ fun NockerlWidgetRows(
     onOpen: ((id: String) -> Unit)? = null,
     contentDescription: String? = null,
 ) {
+    val its = rows.map { if (it.sign is NockerlWidgetSign.Word) it.copy(sign = it.sign.known()) else it }
     val hasValues = rows.any { it.values != null }
     // With a second line below a name, or with mountains, everything is a little further apart.
     val isWide = hasValues || rows.any { it.says != null }
@@ -78,10 +79,10 @@ fun NockerlWidgetRows(
         modifier = modifier.listOf(contentDescription),
         more = more,
         above = if (hasValues) ABOVE_VALUES else ABOVE,
-        look = if (hasValues) RowsLook.Grows(rows.map { it.most() }, beyond = VALUES_AROUND) else RowsLook.Words,
+        look = if (hasValues) RowsLook.Grows(its.map { it.most() }, beyond = VALUES_AROUND) else RowsLook.Words,
     ) { i, place ->
         WidgetRow(
-            row = rows[i],
+            row = its[i],
             lines = lines,
             hasValues = hasValues,
             isWide = isWide,

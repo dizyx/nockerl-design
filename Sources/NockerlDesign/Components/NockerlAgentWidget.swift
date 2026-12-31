@@ -63,6 +63,7 @@ public struct NockerlAgentWidget: View {
         }
         .padding(NockerlSpace.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .nockerlOnSolid()
         .background(palette.cardSurface1)
         .overlay(alignment: .top) {
             Rectangle().fill(palette.surfaceHighlight).frame(height: NockerlSpace.spacePx)

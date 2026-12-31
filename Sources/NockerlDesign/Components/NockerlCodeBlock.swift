@@ -96,6 +96,7 @@ public struct NockerlCodeBlock: View {
                 }
                 content(palette: palette)
             }
+            .nockerlOnSolid()
             .background(palette.canvasAlt)
             .clipShape(shape)
             .overlay(shape.strokeBorder(palette.cardHairline, lineWidth: NockerlSpace.spacePx))

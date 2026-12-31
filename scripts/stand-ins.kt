@@ -446,3 +446,8 @@ fun nameOfTheDay(firstMoment: Long) = "Saturday"
 // == widgets
 val cpu = Icons.Filled.Menu
 val traffic = Icons.Filled.Menu
+val signs = mapOf("rocket" to Icons.Filled.Menu)
+@Composable fun Photo(address: String) {}
+class Answer(val title: String, val value: String?, val says: String?, val body: String)
+class AskedWidget(val answer: Answer?, val isLoading: Boolean, val hasFailed: Boolean, val at: String?) { fun ask() {} }
+@Composable fun rememberWidget(id: String) = AskedWidget(null, true, false, null)

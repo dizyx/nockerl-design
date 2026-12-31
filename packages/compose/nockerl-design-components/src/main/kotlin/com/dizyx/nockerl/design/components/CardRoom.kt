@@ -74,6 +74,15 @@ internal object RowPlaces {
         return edges(from = between / 2, highs.map { it + between })
     }
 
+    /** The first one begins at the top, the last one ends at the lower edge, and between two of them it is always the same. */
+    fun apart(
+        highs: List<Float>,
+        room: Float,
+    ): List<Float> {
+        val between = if (highs.size < 2) 0f else maxOf(0f, room - highs.sum()) / (highs.size - 1)
+        return edges(from = 0f, highs.map { it + between })
+    }
+
     /** Only a few begin at the top, all of them with [between] above and below them, and [above] over the first one. */
     fun fromTheTop(
         highs: List<Float>,
