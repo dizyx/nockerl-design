@@ -2,9 +2,7 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
-## 2.17.0
-
-Released 2026-12-31. A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat. The filter of a whole page is one pill at its lower edge. And on both platforms, a message can be taken back as long as nobody has read it.
+## 2.18.0
 
 ### React
 
@@ -12,6 +10,13 @@ Released 2026-12-31. A file opens in the app on Android, too: with a tap on its 
 - **A `NockerlBottomSheet` can be pulled down,** at its small bar or at its title, and that calls `onDismiss`. When the app leaves it open, it goes back to its place. Until now nobody could pull it on the web.
 - **Ctrl and Enter says yes in a field with several lines** of a `NockerlDialog`, or Command and Enter. Enter alone breaks the line there, as before.
 - **Tab goes round in a dialog, a sheet and a drawer, also when the app hides a button in it with CSS.** It left them there.
+
+## 2.17.0
+
+Released 2026-12-31. A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat. The filter of a whole page is one pill at its lower edge. And on both platforms, a message can be taken back as long as nobody has read it.
+
+### React
+
 - **A notification that leads to one of the last messages of a `NockerlInbox` shows all of it.** When the inbox was there already, only the name of the message stood at the lower edge, and its text unfolded below that.
 - **`NockerlTaskProjects` says which project is open,** with `onOpenChange`. Given back as `firstOpen`, the list is as it was when somebody returns to it. With `null`, none is open at the beginning.
 - **The list of a `NockerlSelect` is as wide as its longest name needs it,** up to 360 pixels. It was only as wide as its field, and cut the names off. A name that still has no room, like on a phone, goes on in a second line.
