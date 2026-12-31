@@ -51,10 +51,10 @@ async function openWindow(browser: Browser, address: string): Promise<Page> {
 }
 
 async function take(page: Page, { scene, width, theme }: Shot): Promise<Buffer> {
-  await page.setViewportSize({ width, height: WINDOW });
+  await page.setViewportSize({ width, height: scene.high ?? WINDOW });
   await page.evaluate(([name, tone]) => (globalThis as unknown as { show: (name: string, theme: string) => Promise<void> }).show(name, tone), [scene.name, theme] as const);
   if (scene.waitFor) await page.waitForSelector(scene.waitFor);
-  await seeAll(page, width);
+  if (!scene.high) await seeAll(page, width);
   if (scene.mouse) await page.hover(scene.mouse);
   // What moves for ever is stopped at its beginning, and what moves once is at its end.
   const picture = await page.locator('#picture').screenshot({ animations: 'disabled' });

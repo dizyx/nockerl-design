@@ -4,9 +4,21 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.15.0
 
+A project on the line keeps its letters when a new one comes, and inside a subagent all signs that copy stand in one column. A page on a phone stands in its place from the first moment on, and an app that was hidden for a moment comes back as it was.
+
+### React
+
+- **A project of a `NockerlNavLine` can say how old it is,** with `since`: a date, or any number that is higher for a younger one. The oldest one gets the letters that say most, whatever organization it belongs to. Until now that was whoever stood first, so a new project of the first organization could take the letters of an older one. Without `since`, nothing changes.
+- **Among all steps of a subagent, every sign that copies stands in one column.** The ones of a thought and of what it says stood 20 further to the right than the ones in the boxes of its tools.
+- **A page has its place in a `NockerlNavLine` from the first moment on.** Until now it stood beside the line at first, also on a phone, where it belongs below it, and in a wide window, where it belongs beside the names. So a page from a server jumped, and whatever looks how wide it may be was drawn twice, like the mountains of a `NockerlTaskProjects`. The page beside it (`beside`) and the pane of a `NockerlProjectPage` are as wide as they will be at once, too.
+- **Whoever hides an app for a moment gets the same line and the same pane back,** as while something else has the whole window. The names that were open still are, and what somebody has written in the pane is still there. Until now, a `NockerlNavLine` and the pane of a `NockerlProjectPage` began anew.
+
 ### Android
 
 - **New: `NockerlJumpToLatest`,** the round button that floats above a chat and leads back to the newest message, as on the web. It has the thick cyan edge of everything that floats, and at its corner how many messages are new. With `visible = false` it goes back down into the chat, and a finger reaches what is behind it.
+- **`NockerlInbox` is there,** as on the web: what waits for an answer, what is new, and what has been read, one row for each message. One at a time opens in its place, and the row under the finger stays there while others open, close, come and go. A row can stand for several messages, with a line above them that shows when they came. The head has a search and a menu, and what has no callback has no button.
+- **An entry of a `NockerlMenu` can say how many there are,** with `count`: "Only new" with a 4 at its end.
+- **A session that leaves a `NockerlSessionChipsBar` is gone at the end.** It was there once more, as a whole, for the last picture.
 
 ## 2.14.0
 

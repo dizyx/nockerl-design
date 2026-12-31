@@ -191,6 +191,14 @@ fun stop() {}
 fun copyMessage() {}
 var bold by mutableStateOf(false)
 
+// == inbox
+object viewModel {
+    fun markAsRead(id: String) {}
+    fun archive(id: String) {}
+}
+fun openChat(id: String) {}
+fun openReport(id: String) {}
+
 // == installation
 fun setContent(content: @Composable () -> Unit) {}
 fun save() {}

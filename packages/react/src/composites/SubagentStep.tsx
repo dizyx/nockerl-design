@@ -65,6 +65,8 @@ export const NOCKERL_SUBAGENT_STEP_STYLES = `
 .nk-step__name + .nk-step__text { margin-left: var(--space-2); }
 .nk-step__word { flex: 0 0 auto; margin-left: auto; }
 .nk-step__word + .nk-ico.nk-copies { margin-left: 0; }
+/* Among all steps, its sign stands in one column with the signs in the boxes of the tools (SubagentTool.tsx), and most of them are there. */
+.nk-step--listed > .nk-ico.nk-copies { margin-right: calc(var(--space-3) + var(--space-0-5) + var(--space-px)); }
 .nk-step__all { all: unset; position: absolute; inset: 0 calc(-1 * var(--space-1)); cursor: pointer; border-radius: var(--space-1); transition: background-color var(--motion-duration-fast); }
 .nk-step__all:hover { background: color-mix(in srgb, var(--color-on-card) 5%, transparent); }
 .nk-step__all:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-px)); }
@@ -165,7 +167,7 @@ const Line = forwardRef<HTMLDivElement, NockerlSubagentStepProps>(function Line(
   const before = BEFORE[kind];
   const said = own && before ? `${before}: ` : unseenSaid([before && spoken ? `${before}: ${spoken}` : undefined, name, line, before ? undefined : spoken, tool?.said].filter(Boolean).join(', '));
   return (
-    <div {...rest} ref={ref} className={['nk-step', kind === 'said' && 'nk-step--said', className].filter(Boolean).join(' ')}>
+    <div {...rest} ref={ref} className={['nk-step', kind === 'said' && 'nk-step--said', inFull && 'nk-step--listed', className].filter(Boolean).join(' ')}>
       {opens ? <button type="button" className="nk-step__all" aria-expanded={open} aria-label={said} onClick={() => setOpen(!open)} /> : (!own || before) && <span className="nk-step__said">{said}</span>}
       <span className="nk-step__sign" aria-hidden="true" style={{ '--nk-step-tone': tone } as React.CSSProperties}>
         {sign}
