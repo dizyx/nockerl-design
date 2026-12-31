@@ -76,5 +76,13 @@ data class NockerlChatAction(
     val icon: ImageVector,
     /** What a screen reader calls it. */
     val contentDescription: String,
+    /**
+     * Something takes a moment, like the words of a recording that are on their way. A ring turns in the place of the sign,
+     * and nobody can press the button.
+     */
+    val busy: Boolean = false,
     val onClick: () -> Unit,
-)
+) {
+    constructor(icon: ImageVector, contentDescription: String, onClick: () -> Unit) :
+        this(icon, contentDescription, busy = false, onClick)
+}

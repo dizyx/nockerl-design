@@ -24,6 +24,9 @@ A project on the line keeps its letters when a new one comes, and inside a subag
 - **An entry of a `NockerlMenu` can say how many there are,** with `count`: "Only new" with a 4 at its end.
 - **New: `NockerlBarList` and `NockerlPeakChart`,** the two small graphs of the web, for a few numbers in a small card. One is a bar below each name, and the other one a line with a peak for each value. More than ten values are the mountains of the logo on a cyan line, for the days of a month or the hours of a day. A finger that slides over them, a mouse or the arrow keys raise the line around one of them, and its name and its number stand above it. With `onOpen`, every row and every peak is a button. With a `height` below 48 a line has no words, so it fits into a row. One value can have its own words in place of its number, with `said`, and a bar can be yellow, for what is nearly full or empty.
 - **A session that leaves a `NockerlSessionChipsBar` is gone at the end.** It was there once more, as a whole, for the last picture.
+- **The path above a `NockerlDiff` can be copied,** with a sign right behind its last letter, as on the web. The sign at the end copies the new text, as before.
+- **A second line of a `NockerlToolCard` that is too long for the row can be copied in the open card,** also an address. It copies the `url`, or the words, and with the new `copyText` something else.
+- **The round button of a `NockerlChatInput` can say that something takes a moment,** with `busy` on a `NockerlChatAction`. A ring turns in the place of its sign, and nobody can press it. That is for the words of a recording that are on their way.
 
 ## 2.14.0
 

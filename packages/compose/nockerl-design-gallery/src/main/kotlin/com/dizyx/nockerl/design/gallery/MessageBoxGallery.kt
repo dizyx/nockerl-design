@@ -153,6 +153,7 @@ private fun BoxesWithNotices() {
     ChatStage {
         Box(above = 16, chip = "0:12", action = finish, stops = true)
         Box(notice = NoText, action = again)
+        Box(action = NockerlChatAction(PencilIcon, "Writing down the words", busy = true) {})
         Box(notice = NockerlNotice("No connection", icon = OfflineIcon), running = Running)
         Box(notice = NockerlNotice("The new version is there"), stops = true)
         Box(notice = NoText, question = closed, stops = true)
