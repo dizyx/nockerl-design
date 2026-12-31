@@ -9,6 +9,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import type { DragEvent, MouseEvent, PointerEvent, RefObject } from 'react';
 import { hasSeveral, isKind, isProject, type NockerlFilterValue } from '../filter.js';
 import type { FilterMovement } from '../filterMovement.js';
+import { closesIt, handAt, moveHand, type Hand } from '../pulledDown.js';
 
 export interface FilterHandsOptions {
   card: RefObject<HTMLElement | null>;
@@ -36,21 +37,13 @@ interface Press {
   /** He has held it, and it is taken. */
   isDone: boolean;
   timer: ReturnType<typeof setTimeout> | undefined;
-  /** Where he was a moment ago, and how fast he is, in pixels for each thousandth of a second. */
-  y: number;
-  when: number;
-  speed: number;
+  hand: Hand;
 }
 
 /** So far a finger moves before it means something. */
 const MOVES = 8;
 /** Holding a project for so long adds it. */
 const HOLDS = 400;
-/** The card closes after so many pixels down, or when somebody pulls that fast. */
-const FAR = 80;
-const FAST = 0.5;
-/** Whoever has stopped before he lets go has not thrown it. */
-const RESTS = 80;
 /** Between two things, the last one still counts for so many pixels. */
 const NEAR = 20;
 /** What a finger feels, in thousandths of a second, on a device that can do that: it is on something, it has taken it, and it has held it. */
@@ -105,8 +98,7 @@ export function useFilterHands({ card, movement, isOpen, value, onRest, onChoose
     }
     if (now.pick === undefined) {
       if (!isOpen) return;
-      if (timeStamp > now.when) now.speed = (y - now.y) / (timeStamp - now.when);
-      [now.y, now.when] = [y, timeStamp];
+      moveHand(now.hand, y, timeStamp);
       return movement.current?.pullTo(down);
     }
     const at = under(now, x, y);
@@ -125,8 +117,7 @@ export function useFilterHands({ card, movement, isOpen, value, onRest, onChoose
     if (!isPull || now.hasMoved) spent.current.until = event.timeStamp + 700;
     if (isPull) {
       if (!now.hasMoved || !isOpen) return;
-      const isThrown = now.speed > FAST && event.timeStamp - now.when < RESTS;
-      if (event.clientY - now.from.y > FAR || isThrown) onToggle();
+      if (closesIt(now.hand, event.clientY - now.from.y, event.timeStamp)) onToggle();
       else movement.current?.pullTo(undefined);
       return;
     }
@@ -156,7 +147,7 @@ export function useFilterHands({ card, movement, isOpen, value, onRest, onChoose
     spent.current.until = 0;
     const { pointerId: pointer, clientX: x, clientY: y, timeStamp: when } = event;
     const isOnTop = !!(event.target as Element).closest('.nk-fc__top, .nk-fc__head');
-    const now: Press = { pointer, isMouse: event.pointerType === 'mouse', pick, at: pick, isOnTop, from: { x, y }, hasMoved: false, isDone: false, timer: undefined, y, when, speed: 0 };
+    const now: Press = { pointer, isMouse: event.pointerType === 'mouse', pick, at: pick, isOnTop, from: { x, y }, hasMoved: false, isDone: false, timer: undefined, hand: handAt(y, when) };
     press.current = now;
     if (pick !== undefined) {
       feel(now, TICKS.on);

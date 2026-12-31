@@ -287,6 +287,7 @@ public struct NockerlRecordingHUD: View {
         }
         .padding(.vertical, NockerlSpace.space2)
         .padding(.horizontal, NockerlSpace.space4)
+        .nockerlOnSolid()
         .background(palette.chromeSurface)
         .clipShape(Capsule(style: .continuous))
         .overlay {

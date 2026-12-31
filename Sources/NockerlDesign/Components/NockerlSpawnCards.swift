@@ -103,6 +103,7 @@ public struct NockerlSpawnBlockCard<Children: View>: View {
         }
         .padding(NockerlSpace.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .nockerlOnSolid()
         .background(palette.cardSurface1)
         .overlay(alignment: .top) {
             Rectangle().fill(palette.surfaceHighlight).frame(height: NockerlSpace.spacePx)
@@ -190,6 +191,7 @@ public struct NockerlSpawnChildCard: View {
         .padding(.horizontal, NockerlSpace.space2 + 2)
         .padding(.vertical, NockerlSpace.space2)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .nockerlOnSolid()
         .background(palette.cardSurface2)
         .clipShape(shape)
         .overlay { shape.strokeBorder(palette.cardHairline, lineWidth: NockerlSpace.spacePx) }
