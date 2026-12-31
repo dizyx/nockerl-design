@@ -17,6 +17,7 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **New: `NockerlProjectPage`,** the page of one project, as on the web: the chat with the open session, all sessions in a pill above it, and a pane with what belongs to the whole project. In a window from 1240 dp on, the pane stands beside the chat, which makes room for it. In a smaller one, a tap in the pill brings the same from below. On a phone, the pill goes away while somebody reads on, and comes back on the way up. An early version, like the line that it stands in.
 - **New: `NockerlPane`,** that pane alone, for a page of another kind. A word at its top leads to each of its pages, and with `back` one word leads back in place of all others.
 - **The tools at the end of a `NockerlSessionChipsBar` come and go,** when an app gives it some or takes them away. The pill grows for them and does not jump.
+- **One sign for one thing, in the last places, as on the web.** What has failed has the red x: in front of the words below a `NockerlRadioGroup`, and on a notice of the message box. Both had an exclamation mark until now. What somebody should be careful with has the thin yellow triangle, and what is fine the same gray check, also in a `NockerlJobRow`, a `NockerlTodoWidget` and a `NockerlStepper`.
 
 ## 2.16.0
 

@@ -92,9 +92,9 @@ test.each([
 
 test('nobody has typed a sign, because every system draws a letter in its own way, and some of them in color', async () => {
   const found: string[] = [];
-  for (const folder of ['packages/react/src', 'site/src/components']) {
-    for (const path of new Glob('**/*.tsx').scanSync(join(ROOT, folder))) {
-      if (path.includes('.test.')) continue;
+  for (const folder of ['packages/react/src', 'packages/compose', 'site/src/components']) {
+    for (const path of new Glob('**/*.{tsx,kt}').scanSync(join(ROOT, folder))) {
+      if (/\.test\.|\/src\/test\//.test(path)) continue;
       const code = (await Bun.file(join(ROOT, folder, path)).text()).replaceAll(/\/\*.*?\*\/|(?<=^|\s)\/\/[^\n]*/gs, '');
       // A table that a program has printed may have one.
       const lines = code.split('\n').filter((line) => /[✓✔✕✖✗✘⚠❌❗✅]|>\s*!\s*<|(['"`])!\1/u.test(line) && !line.includes('│'));

@@ -587,7 +587,7 @@ class MessageBoxQuestionTest {
                 val seen = (listOf(800) + narrow).map { widthOf(notice, it) }
                 assertEquals("$letters: $seen", seen.sortedDescending(), seen.distinct())
                 // 11 on both sides, the sign, and 19 for the cross.
-                assertEquals("$letters", 22 + 12 * letters + 19, seen.last(), 1f)
+                assertEquals("$letters", 22 + 14 * letters + 19, seen.last(), 1f)
                 box.notice = null
                 box.question = box.asks("one").copy(expanded = false)
                 val asks = listOf(800, if (letters == 1f) 300 else 387).map { widthOf(QuestionTag, it) }

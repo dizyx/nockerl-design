@@ -12,28 +12,22 @@ import androidx.compose.ui.unit.dp
  * The small signs that stand beside a word, as thin lines, the same ones as on the web. Material's
  * own set has only some of them, and those are solid.
  *
- * Lucide: check, triangle-alert, circle-alert, circle-x, square, clock, x, hand, ban, brain, chevron-down.
+ * Lucide: check, triangle-alert, circle-x, square, clock, x, hand, ban, brain, chevron-down.
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
  * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
  * Lucide: arrow-left, file, file-text, file-exclamation-point, file-question-mark, file-x.
  * Feather: message-square.
  */
 
-/** Done, or arrived. */
+/** Done, arrived, or fine. */
 internal val CheckSign: ImageVector = sign("Check", "M20 6 9 17l-5-5")
 
-/** Not certain. */
+/** Not certain, or something to be careful with. */
 internal val TriangleSign: ImageVector =
     sign(
         "Triangle",
         "m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01",
     )
-
-/** Something to read, because it did not go as somebody wanted. */
-internal val AlertSign: ImageVector = sign("Alert", "M12 8v4M12 16h.01M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0Z")
-
-/** The same for a coin that is round and red already. So there is no circle around it. */
-internal val MarkSign: ImageVector = sign("Mark", "M12 5v8M12 18.5h.01", thick = 2.6f)
 
 /** Somebody has stopped it. The square is empty. */
 internal val SquareSign: ImageVector =
@@ -67,8 +61,8 @@ internal val CrossSign: ImageVector = sign("Cross", CROSS_PATH)
 /** The same with a thinner line, where it is alone before a name. */
 internal val ThinCrossSign: ImageVector = sign("ThinCross", CROSS_PATH, thick = 1.75f)
 
-/** The thinnest one closes something with a large word in its head. */
-internal val FineCrossSign: ImageVector = sign("FineCross", CROSS_PATH, thick = 1.5f)
+/** In a red coin the line is thicker, or nobody would see it. */
+internal val ThickCrossSign: ImageVector = sign("ThickCross", CROSS_PATH, thick = 2.6f)
 
 /** The error of a code box, in front of its name. */
 internal val CrossInCircleSign: ImageVector =
@@ -242,7 +236,7 @@ internal val TraySign: ImageVector =
         thick = 1.5f,
     )
 
-/** Closes what lies above the app. */
+/** The thinnest one closes something with a large word in its head, or what lies above the app. */
 internal val CloseSign: ImageVector = sign("Close", CROSS_PATH, thick = 1.5f)
 
 /** A file whose language has no sign of its own. */

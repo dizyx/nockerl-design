@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -205,7 +206,6 @@ private fun RadioLabel(
 @Composable
 private fun RadioError() {
     val colors = LocalNockerlColors.current
-    val red = colors.statusError
     Row(
         modifier =
             Modifier.semantics(mergeDescendants = true) {
@@ -216,10 +216,8 @@ private fun RadioError() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val style = MaterialTheme.typography.bodySmall
-        Box(modifier = Modifier.size(16.dp).border(EDGE, red, CircleShape), contentAlignment = Alignment.Center) {
-            val mark = MaterialTheme.typography.labelSmall.let { it.copy(lineHeight = it.fontSize) }
-            Text(text = "!", modifier = Modifier.clearAndSetSemantics {}, style = mark, color = red)
-        }
+        val size = 12.dp.grownWith(style.fontSize)
+        Icon(CrossSign, contentDescription = null, Modifier.size(size), tint = colors.statusError)
         Text(text = ERROR, style = style, color = colors.onCardError)
     }
 }
