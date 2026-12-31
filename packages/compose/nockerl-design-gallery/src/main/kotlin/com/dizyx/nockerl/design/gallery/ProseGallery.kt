@@ -30,6 +30,7 @@ import com.dizyx.nockerl.design.components.NockerlProseBlock.CHAPTER
 import com.dizyx.nockerl.design.components.NockerlProseBlock.HEADING
 import com.dizyx.nockerl.design.components.NockerlProseBlock.LIST
 import com.dizyx.nockerl.design.components.NockerlProseBlock.TEXT
+import com.dizyx.nockerl.design.components.NockerlProseBlock.TITLE
 import com.dizyx.nockerl.design.components.NockerlProseDensity
 import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
@@ -104,7 +105,7 @@ fun GalleryProseHeadings() {
             Blocks(
                 prose,
                 words("The login works again."),
-                CHAPTER to { Heading("The whole report", 1, prose) },
+                TITLE to { Heading("The whole report", 1, prose) },
                 CHAPTER to { Heading("What was wrong", 2, prose) },
                 words("The app asked for a new token too early."),
                 HEADING to { Heading("In the app", 3, prose) },
@@ -129,6 +130,18 @@ fun GalleryProseHeadings() {
 @Preview
 @Composable
 fun GalleryProsePage() = GalleryGroupFullWidth { Everything(NockerlProseDensity.COMFORTABLE) }
+
+/** A whole page that somebody sits down to read. */
+@ShowkaseComposable(name = "Prose · A page to read", group = GROUP, heightDp = 1700)
+@Preview
+@Composable
+fun GalleryProseToRead() = GalleryGroupFullWidth { Everything(NockerlProseDensity.PAGE) }
+
+/** With more room, its tables have larger letters, too. */
+@ShowkaseComposable(name = "Prose · A page to read 760dp", group = GROUP, widthDp = 760, heightDp = 1500)
+@Preview(widthDp = 760)
+@Composable
+fun GalleryProseToReadWide() = GalleryGroupFullWidth { Everything(NockerlProseDensity.PAGE) }
 
 /** A message of the user, boxes inside of a list and of a quote, and a table that is too wide for a phone. */
 @ShowkaseComposable(name = "Prose · Boxes and other kinds", group = GROUP, heightDp = TALL)
@@ -172,7 +185,7 @@ fun GalleryProseLargeFont() {
                 val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
                 Blocks(
                     prose,
-                    CHAPTER to { Heading("What is left", 1, prose) },
+                    TITLE to { Heading("What is left", 1, prose) },
                     LIST to {
                         Points(prose, TEXT, TEXT) {
                             NockerlProsePoint("9.", style = prose) { Text("The ninth") }
@@ -193,7 +206,7 @@ private fun Everything(density: NockerlProseDensity) {
     val prose = nockerlProseStyle(density)
     Blocks(
         prose,
-        CHAPTER to { Heading("The title", 1, prose) },
+        TITLE to { Heading("The title", 1, prose) },
         TEXT to { NockerlProseText(prose.paragraph(), style = prose.text) },
         CHAPTER to { Heading("A second heading", 2, prose) },
         HEADING to { Heading("and a third one right below it", 3, prose) },
@@ -217,7 +230,7 @@ private fun Everything(density: NockerlProseDensity) {
 }
 
 @Composable
-private fun Heading(
+internal fun Heading(
     words: String,
     level: Int,
     prose: NockerlProseStyle,
@@ -341,7 +354,7 @@ private fun Install() = NockerlCodeBlock("bun install --frozen-lockfile", langua
 
 /** Puts the blocks of a text below each other, with the space that our style gives for each. */
 @Composable
-private fun Blocks(
+internal fun Blocks(
     prose: NockerlProseStyle,
     vararg blocks: Pair<NockerlProseBlock, @Composable () -> Unit>,
 ) {
@@ -355,7 +368,7 @@ private fun Blocks(
 
 /** A list. [endings] says what each point but the last one ends with. */
 @Composable
-private fun Points(
+internal fun Points(
     prose: NockerlProseStyle,
     vararg endings: NockerlProseBlock,
     content: @Composable () -> Unit,

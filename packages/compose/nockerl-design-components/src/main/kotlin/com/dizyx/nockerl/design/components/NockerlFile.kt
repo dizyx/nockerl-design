@@ -17,10 +17,16 @@ data class NockerlFile(
 /** What is in a file, or why it can't be shown. */
 @Immutable
 sealed interface NockerlFileContent {
-    /** A text. It is shown as code, in the colors of its language. */
+    /** A text. It is shown as code, in the colors of its language, or as a page to read. */
     @Immutable
     data class Text(
         val text: String,
+        /**
+         * The page that an app has made out of the text, like the one of a Markdown file. It takes its styles from
+         * [nockerlProseStyle] with [NockerlProseDensity.PAGE]. Its room and its scrolling come from the window, and
+         * somebody can still switch to the code.
+         */
+        val page: (@Composable () -> Unit)? = null,
     ) : NockerlFileContent
 
     /** A picture. How large it is stands in the place of its folder, as far as somebody knows it. */

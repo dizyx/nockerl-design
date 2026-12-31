@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -11,6 +12,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -20,7 +22,15 @@ import com.dizyx.nockerl.design.components.NockerlFileName
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageFrom.AGENT
 import com.dizyx.nockerl.design.components.NockerlPlace
+import com.dizyx.nockerl.design.components.NockerlProseBlock.BOX
+import com.dizyx.nockerl.design.components.NockerlProseBlock.CHAPTER
+import com.dizyx.nockerl.design.components.NockerlProseBlock.HEADING
+import com.dizyx.nockerl.design.components.NockerlProseBlock.LIST
+import com.dizyx.nockerl.design.components.NockerlProseBlock.TEXT
+import com.dizyx.nockerl.design.components.NockerlProseBlock.TITLE
 import com.dizyx.nockerl.design.components.NockerlProseDensity
+import com.dizyx.nockerl.design.components.NockerlProsePoint
+import com.dizyx.nockerl.design.components.NockerlProseTable
 import com.dizyx.nockerl.design.components.NockerlProseText
 import com.dizyx.nockerl.design.components.NockerlToolCard
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
@@ -74,13 +84,64 @@ internal fun NamesOfFiles(onOpen: (NockerlFileName, NockerlPlace) -> Unit) {
     }
 }
 
-/** What the window shows for the name of a picture, and for all others. */
-internal fun contentOf(name: NockerlFileName): NockerlFileContent =
-    if (name.path.endsWith(".png")) {
-        NockerlFileContent.Picture(width = 1600, height = 1000, bytes = 214_000) { TheWall() }
-    } else {
-        NockerlFileContent.Text(BED_WATCHER)
+/** What the window shows for the name of a picture, of a page, and for all others. */
+internal fun contentOf(
+    name: NockerlFileName,
+    onOpen: (NockerlFileName, NockerlPlace) -> Unit = { _, _ -> },
+): NockerlFileContent =
+    when (name.path.substringAfterLast('.')) {
+        "png" -> NockerlFileContent.Picture(width = 1600, height = 1000, bytes = 214_000) { TheWall() }
+        "md" -> NockerlFileContent.Text(THE_PUMP) { ThePump(onOpen) }
+        else -> NockerlFileContent.Text(BED_WATCHER)
     }
+
+/** The page that a parser makes out of [THE_PUMP]. */
+@Composable
+private fun ThePump(onOpen: (NockerlFileName, NockerlPlace) -> Unit) {
+    val prose = nockerlProseStyle(NockerlProseDensity.PAGE)
+    val about =
+        buildAnnotatedString {
+            append("It has run for six years, and ")
+            withStyle(prose.strong) { append("nobody has cleaned it") }
+            append(". Here is how that is done, and what it needs. The parts stand in ")
+            val parts = NockerlFileName("notes/parts.md")
+            appendNockerlFileLink(parts) { from -> onOpen(parts, from) }
+            append(".")
+        }
+    val lid =
+        buildAnnotatedString {
+            append("Take the lid off. One of its screws is short, so it is best to put them down ")
+            withStyle(prose.emphasis) { append("in the order in which they came out") }
+            append(".")
+        }
+    Blocks(
+        prose,
+        TITLE to { Heading("The pump in the garden", 1, prose) },
+        TEXT to { NockerlProseText(about, style = prose.text) },
+        CHAPTER to { Heading("What it needs", 2, prose) },
+        BOX to {
+            NockerlProseTable(
+                head = listOf("Part", "How many", "From"),
+                rows =
+                    listOf(
+                        listOf("Seal", "1", "the shop in the village"),
+                        listOf("Screw", "4", "the box below the bench"),
+                    ),
+                align = listOf(TextAlign.Start, TextAlign.End),
+                style = prose,
+            )
+        },
+        CHAPTER to { Heading("How it is done", 2, prose) },
+        LIST to {
+            Points(prose, TEXT) {
+                NockerlProsePoint("1.", style = prose) { Text("Close the tap, and wait until nothing comes any more.") }
+                NockerlProsePoint("2.", style = prose) { NockerlProseText(lid, style = prose.text) }
+            }
+        },
+        HEADING to { Heading("If it does not turn after that", 3, prose) },
+        TEXT to { Text(RING, style = prose.text) },
+    )
+}
 
 /** The picture of a bed: three plants below a window. */
 @Composable
@@ -92,6 +153,31 @@ private fun TheWall() =
         drawRect(Color(0xFF4A3B2C), Offset(0f, 8 * part), Size(size.width, 2 * part))
         for (at in listOf(3, 8, 13)) drawCircle(Color(0xFF5E7D4A), radius = part, Offset(at * part, 7.4f * part))
     }
+
+private const val RING = "Then the wheel sits too low. There is a ring below it, and it comes in two thicknesses."
+
+private val THE_PUMP =
+    """
+    # The pump in the garden
+
+    It has run for six years, and **nobody has cleaned it**. Here is how that is done, and what it needs. The parts stand in `notes/parts.md`.
+
+    ## What it needs
+
+    | Part  | How many | From                    |
+    | ----- | -------: | ----------------------- |
+    | Seal  |        1 | the shop in the village |
+    | Screw |        4 | the box below the bench |
+
+    ## How it is done
+
+    1. Close the tap, and wait until nothing comes any more.
+    2. Take the lid off. One of its screws is short, so it is best to put them down *in the order in which they came out*.
+
+    ### If it does not turn after that
+
+    $RING
+    """.trimIndent()
 
 private val BED_WATCHER =
     """
