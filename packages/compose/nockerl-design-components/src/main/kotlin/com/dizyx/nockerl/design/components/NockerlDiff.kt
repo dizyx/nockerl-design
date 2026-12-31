@@ -19,14 +19,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Space
@@ -93,6 +88,8 @@ enum class NockerlDiffView {
  * @param onExpandedChange called when somebody taps "Show all" or "Show less".
  * @param isNew says "new file" in the bar.
  * @param copyText something else to copy than the new text.
+ * @param onOpen called with a tap on the name of the file, which is a link then. A window can grow out of the place of
+ *   the name. Holding the name copies the whole [path], also without this.
  */
 @Composable
 fun NockerlDiff(
@@ -111,6 +108,7 @@ fun NockerlDiff(
     onExpandedChange: ((Boolean) -> Unit)? = null,
     isNew: Boolean = false,
     copyText: String? = null,
+    onOpen: ((from: NockerlPlace) -> Unit)? = null,
 ) = DiffBox(
     text = remember(before, after) { DiffText.of(before, after) },
     head = remember(path, language, size) { CodeHead(path, language, size, hasFacts = true) },
@@ -123,6 +121,7 @@ fun NockerlDiff(
     onExpandedChange = onExpandedChange,
     isNew = isNew,
     copyText = copyText,
+    onOpen = onOpen,
     modifier = modifier,
 )
 
@@ -148,6 +147,7 @@ fun NockerlDiff(
     onExpandedChange: ((Boolean) -> Unit)? = null,
     isNew: Boolean = false,
     copyText: String? = null,
+    onOpen: ((from: NockerlPlace) -> Unit)? = null,
 ) = DiffBox(
     text = remember(lines) { DiffText.of(lines) },
     head = remember(path, language, size) { CodeHead(path, language, size, hasFacts = true) },
@@ -160,6 +160,7 @@ fun NockerlDiff(
     onExpandedChange = onExpandedChange,
     isNew = isNew,
     copyText = copyText,
+    onOpen = onOpen,
     modifier = modifier,
 )
 
@@ -176,6 +177,7 @@ private fun DiffBox(
     onExpandedChange: ((Boolean) -> Unit)?,
     isNew: Boolean,
     copyText: String?,
+    onOpen: ((from: NockerlPlace) -> Unit)?,
     modifier: Modifier,
 ) {
     var isOpenHere by rememberSaveable { mutableStateOf(false) }
@@ -195,7 +197,7 @@ private fun DiffBox(
         modifier = modifier,
         name = { here, style ->
             when {
-                path != null -> DiffPath(path, here, style)
+                path != null -> DiffPath(path, head, here, style, onOpen)
                 hasTitle -> CodeTitle(head, here, style)
                 else -> Box(here.height(style.lineInDp()), contentAlignment = Alignment.CenterStart) { Counts(text) }
             }
@@ -237,35 +239,6 @@ private fun DiffBox(
             }
         }
     }
-}
-
-private fun String.nameOfFile(): String = substring(lastIndexOfAny(charArrayOf('/', '\\')) + 1)
-
-/** The folder is gray, and the name of the file is not. */
-@Composable
-private fun DiffPath(
-    path: String,
-    modifier: Modifier,
-    style: TextStyle,
-) {
-    val colors = LocalNockerlColors.current
-    val text =
-        remember(path, colors) {
-            val name = path.nameOfFile()
-            buildAnnotatedString {
-                // On the bar, the plain gray would be hard to read in the dark theme.
-                val gray = colors.onCard.copy(alpha = 0.25f).compositeOver(colors.onCardMuted)
-                withStyle(SpanStyle(color = gray)) { append(path.removeSuffix(name)) }
-                append(name)
-            }.withLabels()
-        }
-    Text(
-        text = text,
-        modifier = modifier.sayingLabels(text),
-        style = style,
-        color = colors.onCard,
-        inlineContent = labelsIn(text),
-    )
 }
 
 /** How many lines are new, and how many are gone. */

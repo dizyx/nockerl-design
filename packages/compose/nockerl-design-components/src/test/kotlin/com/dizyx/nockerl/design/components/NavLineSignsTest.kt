@@ -26,6 +26,34 @@ class NavLineSignsTest {
     }
 
     @Test
+    fun `the oldest project gets the letters that say most, whatever organization it belongs to`() {
+        fun letters(vararg all: Pair<String, Long?>): List<String> {
+            val stops = all.map { (name, since) -> NockerlNavStop(name.lowercase(), name, since = since) }
+            val groups = listOf(NockerlNavGroup("Garden", stops.take(1)), NockerlNavGroup("House", stops.drop(1)))
+            return NavSigns(stops, groups = groups).on.projects.map { it.letters }
+        }
+        assertEquals(listOf("Wa", "Wl", "Wt"), letters("Wall" to null, "Walk" to null, "Water" to null))
+        assertEquals(listOf("Wl", "Wk", "Wa"), letters("Wall" to 2, "Walk" to 3, "Water" to 1))
+        assertEquals(
+            "whoever has none comes last, in the order of the app",
+            listOf("Wl", "Wk", "Wa"),
+            letters("Wall" to null, "Walk" to null, "Water" to 0),
+        )
+    }
+
+    @Test
+    fun `an app gets the same letters as the line, also for a project that is not on it`() {
+        val garden = stops("Wall", "Garden Shop") + NockerlNavStop("cli", "CLI", letters = ">_")
+        val groups = listOf(NockerlNavGroup("Garden", garden))
+        val line = listOf(NockerlNavStop("water", "Water", since = 1)) + stops("Wall")
+        val letters = nockerlLetters(line, groups)
+        assertEquals(mapOf("wall" to "Wl", "garden shop" to "Sh", "cli" to ">_", "water" to "Wa"), letters)
+        for (sign in NavSigns(line, groups = groups).on.projects) assertEquals(sign.letters, letters[sign.id])
+        assertEquals(mapOf("pond" to "Po"), nockerlLetters(stops("Pond")))
+        assertEquals(emptyMap<String, String>(), nockerlLetters())
+    }
+
+    @Test
     fun `each project knows its organization, and on the line it says what goes on there`() {
         val groups =
             listOf(NockerlNavGroup("Garden", stops("Pond", "Greenhouse")), NockerlNavGroup("House", stops("Roof")))

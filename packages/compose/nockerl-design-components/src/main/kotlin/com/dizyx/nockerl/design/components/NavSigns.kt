@@ -54,6 +54,7 @@ internal val NAV_PLUS = NavSign(NavSignKind.PLUS, NockerlNavStop("nockerl:plus",
  *
  * @param canAdd whether somebody can put a project on the line.
  * @param canClose whether somebody can take one off.
+ * @param canMove whether somebody can change their order.
  */
 @Immutable
 internal class NavSigns(
@@ -62,6 +63,7 @@ internal class NavSigns(
     groups: List<NockerlNavGroup> = emptyList(),
     canAdd: Boolean = false,
     canClose: Boolean = false,
+    val canMove: Boolean = false,
 ) {
     /** What stands on the line. */
     val on: OnNavLine<NavSign>
@@ -96,8 +98,11 @@ internal class NavSigns(
         kind: NavSignKind,
         whose: Map<String, String>,
     ): List<NavSign> {
-        val letters = lettersOf(map { it.name }, groups = map { whose[it.id] }, own = map { it.letters })
-        return zip(letters) { stop, own -> NavSign(kind, stop, own, whose[stop.id]) }
+        val byAge = sortedBy { it.since ?: Long.MAX_VALUE }
+        val letters =
+            lettersOf(byAge.map { it.name }, groups = byAge.map { whose[it.id] }, own = byAge.map { it.letters })
+        val its = byAge.map { it.id }.zip(letters).toMap()
+        return map { NavSign(kind, it, its.getValue(it.id), whose[it.id]) }
     }
 }
 

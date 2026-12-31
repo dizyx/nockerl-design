@@ -44,6 +44,9 @@ internal data class NavLineRoom(
 
     /** The sign that the list of all projects stands behind. */
     val leadsToAll: String get() = if (NAV_PLUS.id in at) NAV_PLUS.id else NAV_DOTS.id
+
+    /** How far the signs stand away from the line, toward the page. Across the top they stand above it. */
+    val besideLine: Double get() = if (shape == NavLineShape.SIDE) 0.0 else -NAV_HEAD * screen.grown / 2
 }
 
 /** A wide screen has the line at its side, and a small one across its top. The [open] pages never leave it. */
@@ -142,16 +145,26 @@ internal data class NavLineNow(
     /** Where the sign of a second page is, along the line, and how much of its peak is there. */
     val second: Double = 0.0,
     val secondPart: Double = 0.0,
+    /** How deep the peak is when nobody pulls it. It is deeper behind its sign in somebody's hand. */
+    val deep: Double = NAV_PEAK_DEEP,
+    /** The same for the line behind another sign that somebody holds, and where that is. */
+    val bend: Double = 0.0,
+    val bendsAt: Double = 0.0,
 ) {
+    /** All peaks. One that is flat is none, so the sign there has its gap. */
     val peaks: List<NavLinePeak>
-        get() = first.let { listOfNotNull(it, NavLinePeak(second).secondBeside(it, secondPart)) }
+        get() {
+            val bent = NavLinePeak(bendsAt, bend)
+            val beside = NavLinePeak(second).secondBeside(first, secondPart)?.secondBeside(bent, part = 1.0)
+            return listOfNotNull(first, beside, bent).filter { it.deep > FLAT }
+        }
 
     /** The peak at the open page, or at the finger. */
     val first: NavLinePeak
         get() =
             when (shape) {
-                NavLineShape.SIDE -> NavLinePeak(along, NAV_PEAK_DEEP + pulled, feet)
-                NavLineShape.TOP -> peakAcross(along, pulled, feet, wide)
+                NavLineShape.SIDE -> NavLinePeak(along, deep + pulled, feet)
+                NavLineShape.TOP -> peakAcross(along, pulled, feet, wide).copy(deep = deep + pulled)
             }
 
     /** How much larger the name is that the finger is at, from 0 to 1. */
@@ -184,6 +197,9 @@ internal data class NavLineNow(
 
         /** So far the line has to be pulled that one sees nothing any more through the ground of the names. */
         const val SOLID_AT = 130.0
+
+        /** With less than that, nobody sees a peak. */
+        const val FLAT = 0.5
     }
 }
 

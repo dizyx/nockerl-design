@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -247,7 +248,12 @@ fun NockerlToolCard(
 private fun SecondInFull(line: NockerlToolSecondLine) {
     val words = remember(line.text) { AnnotatedString(line.text).withLabels() }
     Row(horizontalArrangement = Arrangement.spacedBy(Space.space2)) {
-        SecondWords(words, line, Modifier.weight(1f))
+        Box(Modifier.weight(1f)) {
+            // Whoever lets go of an address opens it.
+            CompositionLocalProvider(LocalCanBeMarked provides (line.url == null)) {
+                WordsToMark { SecondWords(words, line) }
+            }
+        }
         CompositionLocalProvider(LocalOthersAreNear provides true) {
             CopySign(
                 text = { line.copyText ?: line.url ?: line.text },
@@ -288,12 +294,14 @@ private fun InFull(
     isCode: Boolean = false,
 ) {
     val text = remember(words) { AnnotatedString(words).withLabels() }
-    Text(
-        text = text,
-        modifier = Modifier.sayingLabels(text),
-        style = if (isCode) MaterialTheme.typography.bodySmall.nockerlMono() else LocalTextStyle.current,
-        inlineContent = labelsIn(text),
-    )
+    WordsToMark {
+        Text(
+            text = text,
+            modifier = Modifier.sayingLabels(text),
+            style = if (isCode) MaterialTheme.typography.bodySmall.nockerlMono() else LocalTextStyle.current,
+            inlineContent = labelsIn(text),
+        )
+    }
 }
 
 /** A short time as somebody says it: "2m 5s" is "2 minutes 5 seconds". A screen reader would spell the letters. */

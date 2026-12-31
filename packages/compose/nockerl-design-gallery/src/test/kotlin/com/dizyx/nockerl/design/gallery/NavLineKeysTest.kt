@@ -16,7 +16,6 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.MouseInjectionScope
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
@@ -208,8 +207,4 @@ class NavLineKeysTest {
         return node.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
             ?: node[SemanticsProperties.TestTag]
     }
-
-    /** The name of the app only stands there with all the others. */
-    private fun ComposeUiTest.areNamesThere(): Boolean =
-        onAllNodes(hasText("Nockerl")).fetchSemanticsNodes().isNotEmpty()
 }

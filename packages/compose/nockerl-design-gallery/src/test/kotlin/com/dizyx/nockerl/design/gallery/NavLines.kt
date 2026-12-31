@@ -23,6 +23,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -66,6 +67,16 @@ internal class Garden(
         open = id
     }
 
+    /** Whether somebody can change their order, every order that the app has heard of, and whether it takes that. */
+    var moves = false
+    val orders = mutableListOf<String>()
+    var takesOrder = true
+
+    private fun move(ids: List<String>) {
+        orders += ids.joinToString(" ")
+        if (takesOrder) projects = ids.map { id -> projects.first { it.id == id } }
+    }
+
     /** Whoever stands at its place then opens. */
     private fun close(id: String) {
         closed += id
@@ -98,6 +109,7 @@ internal class Garden(
             groups = groups,
             onAdd = ::add.takeIf { changes },
             onClose = ::close.takeIf { changes },
+            onMove = ::move.takeIf { moves },
             beside = beside,
             defaultOut = defaultOut,
             onOutChange = { heard += it },
@@ -153,6 +165,57 @@ internal fun ComposeUiTest.names(): List<String> =
 
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.page(): Rect = onNodeWithTag(Garden.PAGE).fetchSemanticsNode().place
+
+/** The name of the app only stands there with all the others. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.areNamesThere(): Boolean = onAllNodes(hasText("Nockerl")).fetchSemanticsNodes().isNotEmpty()
+
+/** All projects as they stand on the line, one after the other. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.projects(garden: Garden): String {
+    val all = garden.projects.associate { it.name to it.id }
+    val along = signs().entries.sortedBy { (_, at) -> if (garden.size.first >= 600) at.y else at.x }
+    return along.mapNotNull { all[it.key.substringBefore(',')] }.joinToString(" ")
+}
+
+/** Everything is where it belongs, also after what the app has done with that. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.rests() =
+    repeat(3) {
+        waitForIdle()
+        mainClock.advanceTimeBy(700)
+        waitForIdle()
+    }
+
+/** A finger comes down there and stays, until it has something in its hand. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.hold(
+    x: Number,
+    y: Number,
+) {
+    onRoot().performTouchInput { down(Offset(x.toFloat(), y.toFloat())) }
+    rests()
+}
+
+/** The finger goes there, in a few steps. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.goTo(
+    x: Number,
+    y: Number,
+) {
+    onRoot().performTouchInput {
+        val from = currentPosition() ?: return@performTouchInput
+        for (i in 1..4) moveTo(from + (Offset(x.toFloat(), y.toFloat()) - from) * (i / 4f))
+    }
+    rests()
+}
+
+/** It lets go. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.letGo() {
+    onRoot().performTouchInput { up() }
+    rests()
+}
 
 /** A finger that comes down there, and lets go at once. */
 @OptIn(ExperimentalTestApi::class)

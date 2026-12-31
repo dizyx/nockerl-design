@@ -62,12 +62,17 @@ internal fun CutText(
     corner: (@Composable () -> Unit)? = null,
 ) {
     val most = lines.coerceAtLeast(1)
-    val all: @Composable (Modifier) -> Unit = {
-        if (whole == null) Words(text, Int.MAX_VALUE, style, color, it) else Column(it) { whole() }
+    val reach = moreButtonReach()
+    val all: @Composable (Modifier, onTapBelow: () -> Unit) -> Unit = { here, press ->
+        if (whole == null) {
+            WordsToMark(reach, press) { Words(text, Int.MAX_VALUE, style, color, here) }
+        } else {
+            Column(here) { whole() }
+        }
     }
     val hasFewLetters = text.length / SHORT < most
     if (hasFewLetters && (moreOf == null || text.count { it == '\n' } < most)) {
-        Box(modifier) { if (corner == null || isQuiet) all(Modifier) else WordsAround(text, style, color, corner) }
+        Box(modifier) { if (corner == null || isQuiet) all(Modifier) {} else WordsAround(text, style, color, corner) }
         return
     }
     var isOpen by rememberSaveable { mutableStateOf(false) }
@@ -96,10 +101,16 @@ internal fun CutText(
             listOf(
                 // Only one of the two is shown. The other one is there to say how high it would be. For a closed text
                 // that is one line more, because this tells whether there is anything else.
-                { if (isThere) Unseen { Words(start, most, style, color, it) } else Words(start, most, style, color) },
+                {
+                    if (isThere) {
+                        Unseen { Words(start, most, style, color, it) }
+                    } else {
+                        WordsToMark(reach, toggle) { Words(start, most, style, color) }
+                    }
+                },
                 {
                     val unseen = if (isCounted) Int.MAX_VALUE else most + 1
-                    if (isThere) all(unfolding.clip()) else Unseen { Words(start, unseen, style, color, it) }
+                    if (isThere) all(unfolding.clip(), toggle) else Unseen { Words(start, unseen, style, color, it) }
                 },
                 {
                     val here = Modifier.focusRequester(keyboard.here)
@@ -119,7 +130,7 @@ internal fun CutText(
                         if (corner != null && !isQuiet) {
                             WordsAround(text, style, color)
                         } else if (whole != null) {
-                            all(Modifier)
+                            all(Modifier) {}
                         }
                     }
                 },

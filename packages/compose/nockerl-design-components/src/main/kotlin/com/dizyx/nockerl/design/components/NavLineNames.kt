@@ -115,18 +115,32 @@ internal fun DrawScope.drawNavNames(
     val seen = now.besideSeen.toFloat()
     if (seen == 0f) return
     for (state in model.signs) {
-        if (!state.isSeen || state.sign.kind == NavSignKind.LOGO) continue
+        // The name of a row in somebody's hand stands on a card of its own.
+        if (!state.isSeen || state.hasCard || state.sign.kind == NavSignKind.LOGO) continue
         val fromFinger = (state.along.at - now.along) / room.screen.grown
         val part = if (state.sign.canBeChosen) largeAt(fromFinger) * now.large else 0.0
-        val ink =
-            when {
-                state.sign.id == model.lit || now.out > 0 && model.isOpen(state.sign.id) -> colors.accentPrimary
-                state.sign.isQuiet -> colors.onChromeMuted
-                else -> colors.onChrome
-            }
-        val there = state.part.at.toFloat() * seen
-        drawNameBesideSign(names.of(state.sign), state.along.at, part, now.namesStay, there, ink, colors)
+        drawNameOf(state, part, seen, model, names, now, colors)
     }
+}
+
+/** The name beside a sign, in its color. */
+internal fun DrawScope.drawNameOf(
+    state: NavSignState,
+    part: Double,
+    seen: Float,
+    model: NavLineModel,
+    names: NavLineNames,
+    now: NavLineNow,
+    colors: NockerlColors,
+) {
+    val ink =
+        when {
+            state.sign.id == model.lit || now.out > 0 && model.isOpen(state.sign.id) -> colors.accentPrimary
+            state.sign.isQuiet -> colors.onChromeMuted
+            else -> colors.onChrome
+        }
+    val there = state.part.at.toFloat() * seen
+    drawNameBesideSign(names.of(state.sign), state.along.at, part, now.namesStay, there, ink, colors)
 }
 
 /**
