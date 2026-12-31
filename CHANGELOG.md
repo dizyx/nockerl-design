@@ -11,6 +11,11 @@ A project can be moved on the line while all names stand there. What is wrong ha
 - **A project of a `NockerlNavLine` can be moved while all names stand at the side,** with `onMove`. Whoever stays on its row for a moment has the whole row in his hand, on a card with its name and what goes on there. It goes up and down, and the others make room for it. Until now, only the keyboard did that.
 - **One sign for one thing, in the last places, too.** What is fine has a gray check, also a `NockerlListItem` with `success`, which was green. What has failed has the red x: in front of the words below a `NockerlSelect`, a `NockerlCheckbox` and a `NockerlRadioGroup`, and on a notice of the message box. The empty box of a checkbox that somebody has to check stays empty, and only its edge is red. A check, a triangle and an x are drawn wherever they were a letter, in a field and in a `NockerlChip`, so every system shows the same.
 
+### Android
+
+- **What is in the pill of a `NockerlRecordingHud` stands in its middle.** Behind "Cancel" was more room than in front of the logo. Both are the same now.
+- **TalkBack says "button" for everything that is one:** a `NockerlButton`, a `NockerlIconButton`, a `NockerlChip`, a `NockerlSettingsRow`, a `NockerlJobRow`, a `NockerlFab` and its menu, the head of a `NockerlAccordion`, and the cross of a picture in a `NockerlAttachmentPopover`. Until now, it only said what a double tap does. A `NockerlSelect` is a drop-down list for it, and the ground behind an open drawer is a button called "Close".
+
 ## 2.13.0
 
 Released 2026-12-31. The tasks of all projects have a card of their own on the web, and there are two small graphs for a few numbers. The line with all projects can be pulled in a browser, too, with a finger or with a mouse. What a subagent was asked and what it found can be copied. What stands right on the triangles is as solid as a card, and more languages have colors in a code block. Nothing has to change in an app that updates, only an Android app that makes its own `NockerlColors` gives it three more colors.

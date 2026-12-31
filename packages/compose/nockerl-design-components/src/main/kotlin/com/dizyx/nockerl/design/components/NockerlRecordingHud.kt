@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -133,7 +134,9 @@ fun NockerlRecordingHud(
             // An error can be a whole sentence. It breaks, and "Cancel" keeps its room beside it. For that, the row knows
             // beforehand how wide it wants to be.
             val isError = phase == NockerlRecordingHudPhase.ERROR
-            val row = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            // What is in it stands in its middle: "Cancel" brings the room at its side along, so its word ends as far from
+            // the edge as the logo begins on the other side.
+            val row = Modifier.padding(start = SIDE, top = 8.dp, end = if (showCancel) 0.dp else SIDE, bottom = 8.dp)
             Row(
                 modifier = if (isError) row.width(IntrinsicSize.Max) else row,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -174,6 +177,7 @@ fun NockerlRecordingHud(
                         text = cancelLabel,
                         onClick = onCancel,
                         variant = NockerlButtonVariant.GHOST,
+                        contentPadding = PaddingValues(horizontal = SIDE, vertical = 8.dp),
                     )
                 }
             }
@@ -373,3 +377,6 @@ private fun RecordingEqualizer(
         }
     }
 }
+
+/** So much room is at both sides of what is in the pill. */
+private val SIDE = 16.dp
