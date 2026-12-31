@@ -14,6 +14,11 @@ import { SIGNS } from '../primitives/SignChip.js';
 const WIDE = 560;
 /** Narrower than this, the words of a tile have no room, and the tiles stand below each other. */
 const LEAST = 100;
+/** How wide it wants to be, in a place that asks for it. */
+const WANTED = 180;
+/** The sign before the name, and the one before the note. */
+const SIGN = 18;
+const SMALL_SIGN = 13;
 
 /** Whoever counts 1 minus 0.15 can get a hair less than 0.85. */
 const HAIR = 0.0005;
@@ -23,12 +28,12 @@ const inkOfUsed = (part: number): string =>
 
 const RADIO_TILE_STYLES = `
 /* The group measures itself, and not the window. In a place that asks it how wide it wants to be, it says a width for each tile. */
-.nk-rts { container: nk-rts / inline-size; contain-intrinsic-inline-size: calc(var(--nk-rts-count) * 180px); }
+.nk-rts { container: nk-rts / inline-size; contain-intrinsic-inline-size: calc(var(--nk-rts-count) * ${WANTED}px); }
 /* Beside each other as long as each one has room. Otherwise all of them stand below each other, and never two and one: then each wants far more than there is. */
 .nk-rts__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .nk-rt { flex: 1 1 calc((var(--nk-rts-count) * (${LEAST}px + var(--space-2)) - var(--space-2) - 100%) * 999); min-width: 0; }
 
-.nk-rt { ${IS_SOLID} position: relative; box-sizing: border-box; padding: 11px var(--space-3) 10px; border: var(--space-px) solid var(--color-chrome-hairline); border-radius: var(--radius-control);
+.nk-rt { ${IS_SOLID} --nk-rt-9: calc(var(--space-2) + var(--space-px)); position: relative; box-sizing: border-box; padding: calc(var(--space-3) - var(--space-px)) var(--space-3) calc(var(--space-2) + var(--space-0-5)); border: var(--space-px) solid var(--color-chrome-hairline); border-radius: var(--radius-control);
   background: var(--color-canvas-alt); color: var(--color-on-chrome); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); text-align: start; overflow-wrap: break-word;
   cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .16s, filter .12s, transform .12s var(--motion-easing-standard); }
 .nk-rt:hover { filter: brightness(1.04); }
@@ -36,31 +41,31 @@ const RADIO_TILE_STYLES = `
 .nk-rt:has(:focus-visible) { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 .nk-rt__input { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 
-.nk-rt__head { display: flex; align-items: center; gap: 9px; font-size: var(--font-size-16); }
-.nk-rt__head > svg { flex: 0 0 auto; width: 18px; height: 18px; color: var(--color-on-chrome-muted); }
+.nk-rt__head { display: flex; align-items: center; gap: var(--nk-rt-9); font-size: var(--font-size-16); }
+.nk-rt__head > svg { flex: 0 0 auto; width: ${SIGN}px; height: ${SIGN}px; color: var(--color-on-chrome-muted); }
 .nk-rt__head > span { min-width: 0; }
 
-.nk-rt__line { display: block; height: var(--space-1); margin: 9px 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-divider); overflow: hidden; }
+.nk-rt__line { display: block; height: var(--space-1); margin: var(--nk-rt-9) 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-divider); overflow: hidden; }
 .nk-rt__line > span { display: block; height: 100%; border-radius: inherit; }
 
 /* The description and the note: below each other, or at both ends of one line. */
-.nk-rt__words { display: grid; margin-top: 9px; }
-.nk-rt__line + .nk-rt__words { margin-top: 0; }
+.nk-rt__words { display: grid; padding-top: var(--nk-rt-9); }
+.nk-rt__line + .nk-rt__words { padding-top: 0; }
 .nk-rt__line + .nk-rt__words, .nk-rt__note, .nk-rt__why { font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
-.nk-rt__says, .nk-rt__note { display: flex; min-width: 0; gap: 7px; }
-.nk-rt__note { gap: 6px; }
+.nk-rt__says, .nk-rt__note { display: flex; min-width: 0; gap: calc(var(--space-2) - var(--space-px)); }
+.nk-rt__note { gap: calc(var(--space-1) + var(--space-0-5)); }
 .nk-rt__note, .nk-rt__why { color: var(--color-on-chrome-muted); }
 /* A sign stands in the middle of the first line. */
 .nk-rt__sign { flex: 0 0 auto; display: inline-flex; align-items: center; height: 1lh; }
-.nk-rt__sign svg { display: block; width: 14px; height: 14px; }
+.nk-rt__sign svg { display: block; width: var(--icon-sm); height: var(--icon-sm); }
 .nk-rt__sign--warning { color: var(--color-status-warning); }
-.nk-rt__sign--warning svg { width: 16px; height: 16px; }
-.nk-rt__note svg { width: 13px; height: 13px; }
+.nk-rt__sign--warning svg { width: var(--icon-md); height: var(--icon-md); }
+.nk-rt__note svg { width: ${SMALL_SIGN}px; height: ${SMALL_SIGN}px; }
 .nk-rt__text { align-self: baseline; min-width: 0; }
 
 /* Why nobody can choose it. The words go on below their sign. */
-.nk-rt__why { display: block; margin-top: 7px; }
-.nk-rt__why svg { display: inline-block; width: 14px; height: 14px; margin: 0 6px 0 0; vertical-align: -2.5px; color: var(--color-status-warning); }
+.nk-rt__why { display: block; margin-top: calc(var(--space-2) - var(--space-px)); }
+.nk-rt__why svg { display: inline-block; width: var(--icon-sm); height: var(--icon-sm); margin: 0 calc(var(--space-1) + var(--space-0-5)) 0 0; vertical-align: -.2em; color: var(--color-status-warning); }
 
 /* Chosen: an outline of 1.5 and a cyan name, and no other ground. Nothing moves by it. */
 .nk-rt--on { border-color: var(--color-accent-primary); box-shadow: inset 0 0 0 calc(var(--border-width-floating) - var(--space-px)) var(--color-accent-primary); }
