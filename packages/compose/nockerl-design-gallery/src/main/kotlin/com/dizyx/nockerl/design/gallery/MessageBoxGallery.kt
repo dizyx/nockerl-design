@@ -66,7 +66,7 @@ private fun BoxesThatAreOpen() {
         listOf(
             Jobs[0].copy(line = "Run all tests of the app and of the website, and write down which of them are slow"),
             Jobs[1].copy(stopping = true, onOpen = {}),
-            Jobs[2].copy(line = "Look at the numbers", time = "3:30 PM", repeats = true),
+            Jobs[2].copy(line = "Look at the numbers", time = "15:30", repeats = true),
         )
     val nine = List(9) { Jobs[it % 2].copy(id = "$it", line = "Job number ${it + 1}") }
     ChatStage {
@@ -253,10 +253,10 @@ private val Jobs =
             time = "1m 5s",
             onStop = {},
         ),
-        NockerlRunningJob(id = "timer", line = "Goes on at 3:30 PM", icon = ClockIcon, time = "in 10 min"),
+        NockerlRunningJob(id = "timer", line = "Goes on at 15:30", icon = ClockIcon, time = "in 10 min"),
     )
 
-private val Running = NockerlRunning(Jobs, line = "2 running", time = "3:30 PM")
+private val Running = NockerlRunning(Jobs, line = "2 running", time = "15:30")
 
 private val Command =
     NockerlQuestion(

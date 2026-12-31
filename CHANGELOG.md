@@ -12,6 +12,15 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **`NockerlTaskProjects` says which project is open,** with `onOpenChange`. Given back as `firstOpen`, the list is as it was when somebody returns to it. With `null`, none is open at the beginning.
 - **The list of a `NockerlSelect` is as wide as its longest name needs it,** up to 360 pixels. It was only as wide as its field, and cut the names off. A name that still has no room, like on a phone, goes on in a second line.
 - **Before something is deleted, the keyboard begins on "Cancel".** In a `NockerlDialog` with `tone="destructive"` it began on the red button, and one Enter too many deleted it.
+- **What the open session runs on always stands in the lower edge of a `NockerlSessionChipsBar`,** also in a window below 600. It was only there when the budget ran low, and without it the sessions did not stand in the middle of the pill. The pill and its signs in both edges are 17 pixels higher there now, and a `NockerlProjectPage` knows that by itself.
+- **With nothing but timers, the tag of a `NockerlChatInput` has an alarm clock in front of the time.** A time alone did not say what it is.
+- **The upper edge of a list in a large `NockerlWidget` fades, too,** as soon as somebody has scrolled there. It cut the first row off. And that row keeps away from the number above it.
+- **The last card of a `NockerlWidgetGrid` is in view when it has grown.** On a page that ends right below it, the page stopped halfway, and a third of the card stayed below the window.
+- **A message can be taken back as long as nobody has read it.** With `onTakeBack`, a `NockerlMessage` that waits has "Take back" behind the other ways. The app takes it out of the chat then, and puts its words into the message box again.
+- **A `NockerlMessage` can wait for something else than a reply,** such as an account that is empty. With `waitsUntil` it says "Waits until Sunday, 11 PM", and the only other way is "Now", which tries it right away.
+- **A choice in a `NockerlFilterPill` keeps its page, whatever the browser answers.** In the newest Chrome, for somebody who wants less motion, the second choice took the whole app away.
+- **On its way through a `NockerlFilterPill`, the keyboard moves the page nowhere.** On a page with `scroll-padding-bottom` for the pill, it scrolled as soon as the pill had the focus.
+- **The hours of a day below a `NockerlPeakChart` stay whole in a narrow card.** "12 AM" fell apart into three lines there. Now every third one is there, and always the first and the last.
 
 ### Android
 
@@ -39,6 +48,12 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **A `NockerlSelect` says more than names.** An option can have a sign and a second line, with `optionIcon` and `optionSecondary`. For one like "As the project", `optionWhenChosen` says what stands in the closed field: "Large 2.1", and "from the project" in gray behind it.
 - **It says how the loading goes:** with `isLoading`, a ring stands in the place of the arrow. `errorText` says below the field what went wrong, and `onRetry` puts a button beside it that tries it again. `helperText` is a line that helps with choosing.
 - **Its open list has the look of the package,** and no longer the one of Android. It is as wide as its names need and at least as wide as the field, and a name that is longer still goes on in a second line. The chosen one has an outline and a check, and a long list begins where that one is.
+- **What the open session runs on always stands in the lower edge of a `NockerlSessionChipsBar`,** also on a phone, as on the web. It was only there when the budget ran low, and without it the sessions did not stand in the middle of the pill.
+- **With nothing but timers, the tag of a `NockerlChatInput` has an alarm clock in front of the time,** as on the web.
+- **A message can be taken back as long as nobody has read it,** with `onTakeBack` of a `NockerlMessage`, as on the web.
+- **A `NockerlMessage` can wait for something else than a reply,** with `waitsUntil`, as on the web: "Waits until Sunday, 11 PM".
+- **The hours of a day below a `NockerlPeakChart` stay whole in a narrow card,** as on the web.
+- **Going back from the edge of the screen does nothing else on its way.** It could lead to another photo in a `NockerlPhotoViewer` for a moment. The same for everything else that takes a finger away, also in the window of a file.
 
 ## 2.16.0
 

@@ -90,7 +90,7 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
   let base: ReadonlyMap<string, GridBox> | undefined;
   /** The height goes along, or the page would scroll away at once when there are fewer rows. */
   const height = { rows: 0, to: 0, off: still(0) };
-  /** The page scrolls along: how much of the way is left, how far it goes, and where it ends. `at` is where the last picture has put it. */
+  /** The page scrolls along: how much of the way is left, how far it goes, and where it ends. `at` is where the page was after the last picture. */
   let scrolls: { page: Element; left: Moving; by: number; to: number; at: number } | undefined;
   let moves: Moving[] = [];
   let held: { id: string; corner: GridCorner | undefined } | undefined;
@@ -190,11 +190,12 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
   function scroll(): void {
     if (!scrolls) return;
     const { page, left, by, to, at } = scrolls;
-    // At its end, a page can't go farther, and a moment later it can: the grid is still getting higher.
+    // A page that gets lower goes back to its end by itself.
     const isHis = Math.abs(page.scrollTop - at) > 1.5 && page.scrollTop + page.clientHeight < page.scrollHeight - 1.5;
     if (isHis) return void (scrolls = undefined);
-    scrolls.at = Math.max(0, to - by * left.at);
-    page.scrollTo({ top: scrolls.at, behavior: 'instant' });
+    page.scrollTo({ top: to - by * left.at, behavior: 'instant' });
+    // At its end a page can't go farther, and in the next picture it can, because the grid is still getting higher. So what counts is where it really is.
+    scrolls.at = page.scrollTop;
     if (left.at === 0) scrolls = undefined;
   }
 

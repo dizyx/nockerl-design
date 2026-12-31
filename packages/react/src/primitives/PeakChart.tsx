@@ -65,11 +65,12 @@ export const NOCKERL_PEAK_CHART_STYLES = `
 .nk-pkc__line svg { position: absolute; top: 0; left: 0; display: block; overflow: visible; fill: none; stroke: var(--color-on-card-muted); stroke-width: ${THICK}; stroke-miterlimit: 100; }
 .nk-pkc__line svg .nk-pkc__runs { stroke: var(--color-accent-primary); }
 /* A word that has no room any more is simply gone. In a card that grows or shrinks, it fades. */
-.nk-pkc__value, .nk-pkc__between { transition: opacity var(--nk-pkc-fades, 0s), visibility var(--nk-pkc-fades, 0s); }
+.nk-pkc__value, .nk-pkc__names > span { transition: opacity var(--nk-pkc-fades, 0s), visibility var(--nk-pkc-fades, 0s); }
 .nk-pkc__value { position: absolute; white-space: nowrap; font-size: var(--nk-widget-words, inherit); }
-:is(.nk-pkc__value, .nk-pkc__between)[data-tight] { visibility: hidden; opacity: 0; }
+:is(.nk-pkc__value, .nk-pkc__names > span)[data-tight] { visibility: hidden; opacity: 0; }
 .nk-pkc__names { position: relative; display: grid; margin-top: var(--space-2); color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); font-weight: var(--font-weight-label); text-align: center; overflow-wrap: anywhere; pointer-events: none; }
-/* Each name stands below its peak. In little room they stand in one line and give way a little, or every other one stands lower. A long word breaks. */
+/* Each name stands below its peak. In little room they stand in one line and give way a little, or every other one stands lower. Of many, some are left out then, and of
+   a few, a long word breaks. */
 .nk-pkc__names[data-lines] { display: block; height: var(--font-line-height-16); }
 .nk-pkc__names[data-lines='2'] { height: calc(2 * var(--font-line-height-16)); }
 .nk-pkc__names[data-lines] > span { position: absolute; top: 0; }
@@ -112,7 +113,7 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
   const low = hasWords ? height : height - THICK / 2;
   const { gray, cyan } = peakPaths(peaks.map(({ id, tone }) => ({ high: now[id] ?? 0, isCyan: tone === 'runs' })), wide, low);
 
-  // How wide the numbers are says whether all of them have room, or only the highest one is there. And the names stand in one line, or in two.
+  // How wide the numbers are says whether all of them have room, or only the highest one is there. And the names stand in one line or in two, or some are left out.
   const [numbers, names] = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
   const words = peaks.map(written);
   const numbersWide = useWordWidths(numbers, [...words, wide, hasWords].join('\n'));
@@ -156,9 +157,9 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
         )}
       </div>
       {hasWords && peaks.length > 0 && (
-        <div ref={names} className="nk-pkc__names" data-lines={places && Math.max(...places.map(({ line }) => line)) + 1} aria-hidden="true" style={columns}>
+        <div ref={names} className="nk-pkc__names" data-lines={places && Math.max(...places.map((one) => one?.line ?? 0)) + 1} aria-hidden="true" style={columns}>
           {peaks.map(({ id, label, tone }, i) => (
-            <span key={id} className={tone === 'runs' ? 'nk-pkc__name--runs' : undefined} data-line={places?.[i]!.line} style={places && { left: places[i]!.left }}>
+            <span key={id} className={tone === 'runs' ? 'nk-pkc__name--runs' : undefined} data-line={places?.[i]?.line} data-tight={places && !places[i] ? '' : undefined} style={places?.[i] && { left: places[i].left }}>
               {label}
             </span>
           ))}

@@ -159,22 +159,30 @@ internal object PeakLine {
     /**
      * Where the names of all peaks stand. In one line, exactly below their peaks, also with very little between them. With
      * more between them, they may give way to each other. Otherwise every other one stands a line lower, so each has twice
-     * as much room. Nothing, when that is not enough either.
+     * as much room. When that is not enough either, only every second, third or fourth is there, and always the first and
+     * the last. Nothing, when there are only a few: then each has room for a long word that breaks.
+     *
+     * @param letters with less room than this for each name, a word that breaks would fall apart into its letters.
      */
     fun namePlaces(
         widths: List<Float>,
         wide: Float,
-    ): List<NamePlace>? {
+        letters: Float,
+    ): List<NamePlace?>? {
         val room = wide / widths.size
 
+        fun every(
+            step: Int,
+            from: Int = 0,
+        ) = widths.indices.filter { it % step == from }
+
         fun places(
-            lines: Int,
+            lines: List<List<Int>>,
             gap: Float,
             most: Float,
-        ): List<NamePlace>? {
+        ): List<NamePlace?>? {
             val places = arrayOfNulls<NamePlace>(widths.size)
-            for (line in 0 until lines) {
-                val some = widths.indices.filter { it % lines == line }
+            for ((line, some) in lines.withIndex()) {
                 val lefts = inOneLine(some.map { widths[it] }, some.map { (it + 0.5f) * room }, wide, gap)
                 for ((at, i) in some.withIndex()) {
                     val left = lefts.getOrNull(at) ?: return null
@@ -182,10 +190,16 @@ internal object PeakLine {
                     places[i] = NamePlace(left, line)
                 }
             }
-            return places.filterNotNull()
+            return places.toList()
         }
-        return places(1, gap = NAMES_APART, most = NAMES_APART) ?: places(1, gap = 6f, most = room / 3)
-            ?: places(2, gap = 6f, most = room / 3)
+        val all =
+            places(listOf(every(1)), gap = NAMES_APART, most = NAMES_APART)
+                ?: places(listOf(every(1)), gap = 6f, most = room / 3)
+                ?: places(listOf(every(2), every(2, from = 1)), gap = 6f, most = room / 3)
+        if (all != null || room >= letters) return all
+        return (2..widths.lastIndex).asSequence().filter { widths.lastIndex % it == 0 }.firstNotNullOfOrNull {
+            places(listOf(every(it)), gap = 6f, most = Float.POSITIVE_INFINITY)
+        }
     }
 }
 

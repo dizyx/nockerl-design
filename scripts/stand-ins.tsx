@@ -179,7 +179,8 @@ declare function MoreIcon(): ReactNode;
 // == message
 declare const reply: string;
 declare const textSoFar: string;
-declare const sent: { id: string; text: string; waits?: import('@dizyx/nockerl-react').NockerlMessageWaits; reason?: string };
+declare const sent: { id: string; text: string; waits?: import('@dizyx/nockerl-react').NockerlMessageWaits; reason?: string; until?: string };
+declare function takeBack(id: string): void;
 declare function readAt(id: string, when: import('@dizyx/nockerl-react').NockerlMessageWaits): void;
 declare function retry(): void;
 declare function discard(): void;
