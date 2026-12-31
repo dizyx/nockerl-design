@@ -31,3 +31,9 @@ test('a box with a height of its own keeps it, and a list on it scrolls', async 
 test('without its edge it fills the box around it, however high that is', async () => {
   expect((await measure('bare')).high).toBe(40);
 });
+
+test('a message right on it stands where it would stand in a chat, and breaks no earlier', async () => {
+  const { onIt, inABox } = await page.evaluate(() => (globalThis as unknown as { messages: () => { onIt: number[][]; inABox: number[][] } }).messages());
+  expect(inABox).toHaveLength(5);
+  expect(onIt).toEqual(inABox);
+});

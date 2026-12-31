@@ -17,6 +17,7 @@ The line with all projects can be pulled in a browser, too, with a finger or wit
 - **What stands right on the triangles is solid,** without anything from the app. A `NockerlButton` with an edge has the ground of a card there, and a soft `NockerlBadge` one plain gray. A field is sunken in the light theme, too, where it looked raised. A card that an app has drawn by itself gets the class `nk-on-card`, so that a button in it looks as on every other card.
 - **Red words are easier to read in the dark theme,** with a contrast of 5.5 in place of 3.8: on a `destructive` button, in the title of a red `NockerlToast` and `NockerlBanner`, below a field, and in "Delete" and "Urgent". So are the cyan words of a `secondary` button, in both themes. The signs beside them have the same color as before.
 - **The row under the mouse can be seen in the light theme:** in a `NockerlTable`, a `NockerlTree` and a list of `NockerlListItem`.
+- **A `NockerlMessage`, a `NockerlSystemLine` and a `NockerlEmptyState` right on a `NockerlFacetedBackground` have the whole width there,** as in a chat. A short message broke into two lines, one from the user stood at the left, and so did what belongs into the middle.
 
 ### Android
 
