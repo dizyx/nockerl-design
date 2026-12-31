@@ -1,6 +1,6 @@
 // A card of a page with widgets for whoever has only a keyboard: its menu, "Move", and the focus. `bun run pictures:browser`.
 import { expect, test } from 'bun:test';
-import { calls, change, focused, hasMenu, lifted, menu, noMenu, on, order, page, places, rests, show, useGrid } from './grid';
+import { calls, change, focus, focused, hasMenu, lifted, menu, noMenu, on, order, page, places, rests, show, useGrid } from './grid';
 
 useGrid();
 const tabTo = async (what: string): Promise<void> => {
@@ -33,6 +33,23 @@ test('with the keyboard, "Move" in its menu lifts a card, the arrows move it, an
   await page.keyboard.press('Enter');
   await rests();
   expect([await calls(), await order(), await lifted(), await focused()]).toEqual([['order acbdefg'], 'acbdefg+', undefined, 'b b: move or take away']);
+});
+
+test('beside a wide one, the arrows go from place to place, and whoever counts does that as he sees them', async () => {
+  // Two beside each other: the wide one stands below the first one, and the third one has gone up beside that.
+  await show({ wide: 419, widgets: 'a1bc' });
+  expect(await order()).toBe('ab1c+');
+  await page.evaluate(() => document.getElementById('nockerl-announcements')?.replaceChildren());
+  await tabTo('b b: move or take away');
+  await page.keyboard.press('Enter');
+  await hasMenu();
+  await page.keyboard.press('Enter');
+  await noMenu();
+  for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) await page.keyboard.press(key);
+  expect(await said()).toEqual(['4 of 4', '2 of 4', '1 of 4', '4 of 4']);
+  await page.keyboard.press('Enter');
+  await rests();
+  expect([await calls(), await order(), await focused()]).toEqual([['order a1cb'], 'ac1b+', 'b b: move or take away']);
 });
 
 test('Escape puts it back, and the focus is where it was', async () => {
@@ -91,7 +108,7 @@ test('a card that goes out of the window with the keyboard brings the page along
 test('the focus stays on the card that had it, also when the app puts all of them somewhere else', async () => {
   await show({ wide: 852, widgets: 'abcdefg' });
   for (const id of 'adg') {
-    await page.evaluate((name) => [...document.querySelectorAll<HTMLElement>('.nk-wdg__open')].find((one) => one.textContent === name)!.focus(), id);
+    await focus(id);
     for (const widgets of ['gfedcba', 'cabgfde', 'abcdefg']) {
       await change({ widgets });
       expect(await focused()).toBe(`${id} ${id}`);

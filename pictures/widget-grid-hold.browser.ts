@@ -1,6 +1,6 @@
 // A card of a page with widgets that somebody holds, or pulls with the mouse: another place, its menu, and back. `bun run pictures:browser`.
 import { afterEach, expect, test } from 'bun:test';
-import { calls, change, film, focused, hasMenu, leap, lifted, menu, noMenu, on, order, page, places, rests, show, useGrid } from './grid';
+import { calls, change, film, focused, hasMenu, leap, lifted, menu, noMenu, on, order, page, places, rests, show, steps, useGrid } from './grid';
 
 useGrid();
 // Whatever has failed, the next one begins without a pressed button.
@@ -73,9 +73,30 @@ test('nobody jumps: not when a card lifts, not when the others make room, and no
   const makesRoom = await film(() => page.mouse.move(toX + 30, toY + 40));
   expect([leap(makesRoom, 'a') < 0.15, makesRoom.at(-1)!.cards['B']!.x < 60]).toEqual([true, true]);
   const sinks = await film(() => page.mouse.up());
-  expect(leap(sinks)).toBeLessThan(0.15);
+  expect([leap(sinks) < 0.15, steps(sinks) < 0.006, sinks[0]!.cards['a']!.size]).toEqual([true, true, 1.03]);
   await rests();
   expect(await order()).toBe('Bcdaefg+');
+});
+
+test('a small one goes to a place beside a wide one, and a wide one that somebody pulls keeps its whole width in the page', async () => {
+  await show({ wide: 419, widgets: 'a1bc' });
+  const [[x, y], [toX, toY]] = [await on('c'), await on('b')];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(toX, toY, { steps: 6 });
+  await page.mouse.up();
+  await rests();
+  expect([await calls(), await order()]).toEqual([['order a1cb'], 'ac1b+']);
+  const [wideX, wideY] = await on('1');
+  await page.mouse.move(wideX, wideY);
+  await page.mouse.down();
+  await page.mouse.move(wideX + 150, wideY - 215, { steps: 6 });
+  await rests();
+  const [left, top, wide] = (await places())['1']!;
+  expect([left < 1, top < 0, wide > 420]).toEqual([true, true, true]);
+  await page.mouse.up();
+  await rests();
+  expect([await calls(), await order(), (await places())['1']]).toEqual([['order 1acb'], '1acb+', [0, 0, 419, 203.5]]);
 });
 
 test('an app that takes the order a moment later, or not at all, sees no jump either', async () => {
@@ -144,6 +165,13 @@ test('whoever holds one and lets go without moving it gets its menu, and "Take a
   await page.getByRole('menuitem', { name: 'Take away' }).click();
   await rests();
   expect([await calls(), await order(), await focused()]).toEqual([['remove b'], 'acd+', 'c c']);
+  // The next one is the one that somebody sees there, and not the one that follows in the list.
+  await show({ wide: 419, widgets: 'a1bc' });
+  await page.mouse.click(...(await on('b')), { button: 'right' });
+  await hasMenu();
+  await page.getByRole('menuitem', { name: 'Take away' }).click();
+  await rests();
+  expect([await calls(), await order(), await focused()]).toEqual([['remove b'], 'ac1+', 'c c']);
 });
 
 test('the right button opens the same menu, also on a link in a card, and a field in it keeps the one of the browser', async () => {

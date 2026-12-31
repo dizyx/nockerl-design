@@ -1,0 +1,107 @@
+---
+title: A page with widgets
+description: "A whole page of small cards, in four shapes, as many beside each other as have room. Each one can be moved with a finger, the mouse or the keyboard, and a filter shows only a part of them. Only on the web."
+---
+
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import WidgetGridDemo from '../../../components/demos/WidgetGridDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+An overview that somebody arranges for himself: `NockerlWidgetGrid` puts [widgets](/components/widgets/) beside and below each other, and takes them to another place.
+What stands in each one says the app.
+
+<Example caption="Live · web">
+  <WidgetGridDemo client:visible />
+</Example>
+
+## Where each one stands
+
+- **As many beside each other as have room for 200.** On a phone there are always two, with a little less between them. The own width of the grid counts, and not the
+  one of the window.
+- **Each one has the first place where it fits,** in the order of the list. So a small one that comes later goes up into what a wide one has left free, and
+  only at the end of the page a place can stay empty.
+- **With large letters, a row gets higher,** and all of them stay equally high.
+
+| `shape` | Beside each other | Below each other | Where only one has room |
+| --- | --- | --- | --- |
+| `square` | 1 | 1 | The same |
+| `tall` | 1 | 2 | The same |
+| `wide` | 2 | 1 | As a square |
+| `large` | 2 | 2 | As a tall one |
+
+A shape can change while the card is there. The card keeps its upper corner when it still fits there, and the others make room for it.
+
+## Moving a card
+
+- **With a finger:** hold it for a moment. It rises, and the others make room for it. At the upper and the lower edge, the page scrolls along.
+- **With a mouse:** pull it.
+- **With the keyboard:** each card has a button for its menu, which only appears when the keyboard comes to it. "Move" is the first entry there. The arrows take the card
+  from place to place, Enter keeps it, and Escape puts it back.
+- **Holding it without moving it opens its menu,** and so does the right button. "Take away" stands there.
+
+## What the app does
+
+- **It takes the new order at once,** and saves it afterwards. `onOrder` gets the `id`s of all widgets, also of those that a filter hides. When the list stays as it was, the
+  card goes back to where it came from.
+- **It says how to undo "Take away".** The grid asks nothing first. A [toast](/components/toast/) with "Undo" is enough.
+- **It filters with `shown`.** What is no longer in it fades, the others glide to their new places, and what comes appears after that. Nothing jumps, also when somebody
+  changes the filter quickly.
+- **It adds one with `onAdd`.** Then the last place has a dashed edge and a plus.
+- **It says what lies above the page,** such as a bar at its edge, with `scroll-padding`. So a card that somebody holds never hides behind it.
+
+<DocCallout tone="tip" title="What a screen reader hears">
+The page is a list, and the order in it is the one that one sees, also where a small card has gone up. While somebody moves a card with the keyboard, it hears each place as
+"3 of 9". The focus stays on the card, and after "Take away" it goes to the next one.
+
+A widget that falls over takes no other one with it: in its place stands "Could not load.", with a button to try again.
+</DocCallout>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlWidget, NockerlWidgetGrid, nockerlToast, type NockerlWidgetGridItem } from '@dizyx/nockerl-react';
+
+export function Overview({ saved }: { saved: NockerlWidgetGridItem[] }) {
+  const [widgets, setWidgets] = useState(saved);
+  const change = (next: NockerlWidgetGridItem[]) => {
+    setWidgets(next);
+    void save(next);
+  };
+
+  return (
+    <NockerlWidgetGrid
+      widgets={widgets}
+      shown={onlyErrors ? ['errors', 'log'] : undefined}
+      onOrder={(ids) => change(ids.map((id) => widgets.find((one) => one.id === id)!))}
+      onRemove={(id) => {
+        change(widgets.filter((one) => one.id !== id));
+        nockerlToast({ message: 'It is no longer on the page.', actionLabel: 'Undo', onAction: () => change(widgets) });
+      }}
+      onAdd={openCatalog}
+    >
+      {(id) => <NockerlWidget {...dataOf(id)} />}
+    </NockerlWidgetGrid>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlWidgetGrid" of="NockerlWidgetGrid" />
+
+<PropsTable nameLabel="Field" component="NockerlWidgetGridItem" of="NockerlWidgetGridItem" />
+
+</Fragment>
+</DocTabs>

@@ -1,46 +1,35 @@
 // What only a browser can tell about the grid of a page with widgets: that each card stands where the calculation says, and that nothing jumps when a filter takes some away.
 // `bun run pictures:browser`.
 import { expect, test } from 'bun:test';
-import { gridRoom, placesIn, type NockerlWidgetShape } from '../packages/react/src/widgetGrid';
-import { change, film, leap, order, page, places, rests, show, useGrid, type Box } from './grid';
+import { change, expected, farthest, film, focus, focused, leap, order, page, places, rests, show, useGrid } from './grid';
 
 useGrid();
-const shapeOf = (id: string): NockerlWidgetShape => (id === id.toUpperCase() && id !== '+' ? 'tall' : 'square');
-/** Where the calculation puts them, with the last place. A row is never lower than seven lines. */
-function expected(ids: string, wide: number, high = 140, isMirrored = false): Record<string, Box> {
-  const { many, gap, side } = gridRoom(wide);
-  const row = Math.max(side, high);
-  const all = [...ids, '+'];
-  return Object.fromEntries(
-    placesIn(all.map(shapeOf), many).map(({ across, down }, i): [string, Box] => {
-      const x = across * (side + gap);
-      return [all[i]!, [isMirrored ? wide - x - side : x, down * (row + gap), side, shapeOf(all[i]!) === 'tall' ? 2 * row + gap : row]];
-    }),
-  );
-}
-/** How far the one that is farthest away from its place is. */
-function farthest(is: Record<string, Box>, should: Record<string, Box>): number {
-  expect(Object.keys(is)).toEqual(Object.keys(should));
-  return Math.max(...Object.entries(is).flatMap(([id, box]) => box.map((one, i) => Math.abs(one - should[id]![i]!))));
-}
 
-const PAGES = ['', 'a', 'A', 'ab', 'abC', 'aBcdEfgHijkLm', 'ABCDEFG', 'abcdefghijKLMNOPqrstuvwxyzQRSTUVWXYZ1234'];
+const PAGES = ['', 'a', 'A', 'ab', 'abC', 'aBcdEfgHijkLm', 'ABCDEFG', 'abcdefghijKLMNOPqrstuvwxyzQRSTUVWXYZ'];
 test.each(PAGES)('each card stands where the calculation says: %s', async (widgets) => {
   for (const wide of [180, 251, 252, 387, 419, 559, 560, 631, 632, 768, 1064, 1376, 2600]) {
     await show({ wide, widgets });
-    expect([wide, farthest(await places(), expected(widgets, wide)) < 0.3, await order()]).toEqual([wide, true, `${widgets}+`]);
+    expect([wide, farthest(await places(), expected(widgets, wide)), await order()]).toEqual([wide, 0, `${widgets}+`]);
+  }
+});
+test.each(['1', '6', 'a1b', 'ab1c6dEf2gH7ij', '1234567', 'A1B2C3d'])('a wide and a large one, too, and in the page all of them stand as one sees them: %s', async (widgets) => {
+  for (const wide of [180, 251, 252, 419, 560, 632, 852, 1064, 1376]) {
+    await show({ wide, widgets });
+    const should = expected(widgets, wide);
+    const seen = Object.entries(should).sort(([, [x, y]], [, [otherX, otherY]]) => y - otherY || x - otherX).map(([id]) => id).join('');
+    expect([wide, farthest(await places(), should), await order()]).toEqual([wide, 0, seen]);
   }
 });
 test('from right to left, all of it is mirrored', async () => {
   for (const wide of [419, 852]) {
-    await show({ wide, widgets: 'aBcdEfg', isMirrored: true });
-    expect(farthest(await places(), expected('aBcdEfg', wide, 140, true))).toBeLessThan(0.3);
+    await show({ wide, widgets: 'aBc1dE6fg', isMirrored: true });
+    expect(farthest(await places(), expected('aBc1dE6fg', wide, { isMirrored: true }))).toBe(0);
   }
 });
 test('with letters twice as large, each row is as high as they need, and a tall card is still as high as two of them', async () => {
   for (const [wide, high] of [[419, 280], [852, 280], [560, 280]] as const) {
-    await show({ wide, widgets: 'aBcdEfg', letters: 200 });
-    expect(farthest(await places(), expected('aBcdEfg', wide, high))).toBeLessThan(0.3);
+    await show({ wide, widgets: 'aBcd6Efg', letters: 200 });
+    expect(farthest(await places(), expected('aBcd6Efg', wide, { high }))).toBe(0);
   }
 });
 test('also in the smallest squares, a table shows a short name and three numbers in full', async () => {
@@ -50,13 +39,16 @@ test('also in the smallest squares, a table shows a short name and three numbers
     expect([wide, cut]).toEqual([wide, []]);
   }
 });
-test('at rest nothing is written on any card', async () => {
-  await show({ wide: 852, widgets: 'aBcdEfg' });
-  await change({ shown: 'abc' });
-  await rests();
-  await change({ shown: undefined });
-  await rests();
-  expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.nk-wg__list, .nk-wg__cell')].map((one) => one.getAttribute('style') ?? '').join(''))).toBe('');
+test('at rest nothing is written on any card but its number in the list, and that only when a small one has gone up', async () => {
+  const written = (): Promise<string[]> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.nk-wg__list, .nk-wg__cell')].map((one) => (one.getAttribute('style') ?? '').replace(/[\s;]/g, '')).filter(Boolean));
+  for (const [widgets, numbers] of [['aBcdEfg', []], ['abc1d', ['order:0', 'order:1', 'order:2', 'order:4', 'order:3', 'order:5']]] as const) {
+    await show({ wide: 852, widgets });
+    await change({ shown: 'abc' });
+    await rests();
+    await change({ shown: undefined });
+    await rests();
+    expect(await written()).toEqual([...numbers]);
+  }
 });
 
 test('a filter takes some away: they fade where they are, the others glide, and nothing jumps', async () => {
@@ -71,15 +63,32 @@ test('a filter takes some away: they fade where they are, the others glide, and 
   // Whoever goes stays where he was, and is gone when nobody sees him any more.
   expect(Math.abs(half.x - before.cards['B']!.x)).toBeLessThan(0.2);
   const lastOne = pictures.filter(({ cards }) => 'B' in cards).at(-1)!;
-  expect([lastOne.at > 150 && lastOne.at < 200, lastOne.cards['B']!.seen < 0.05]).toEqual([true, true]);
+  expect([lastOne.at > 90 && lastOne.at < 130, lastOne.cards['B']!.seen < 0.15]).toEqual([true, true]);
   await rests();
-  expect(farthest(await places(), expected('adg', 852))).toBeLessThan(0.3);
+  expect(farthest(await places(), expected('adg', 852))).toBe(0);
   // And back: whoever comes grows into his place.
   const back = await film(() => change({ shown: undefined }));
   expect([back[1]!.cards['B']!.seen, Math.round(back[1]!.cards['B']!.size * 100)]).toEqual([0, 94]);
   expect(leap(back)).toBeLessThan(0.15);
   await rests();
-  expect(farthest(await places(), expected('aBcdEfg', 852))).toBeLessThan(0.3);
+  expect(farthest(await places(), expected('aBcdEfg', 852))).toBe(0);
+});
+test('the old ones go first and the new ones come after that, so nobody reads two at once', async () => {
+  await show({ wide: 852, widgets: 'aBcdEfg', shown: 'ac' });
+  const pictures = await film(() => change({ shown: 'ad' }));
+  const both = pictures.map(({ cards }) => Math.min(cards['c']?.seen ?? 0, cards['d']?.seen ?? 0));
+  expect([Math.max(...both) < 0.1, pictures.find(({ cards }) => cards['d']?.seen === 1)!.at < 300]).toEqual([true, true]);
+  // Whoever is wanted again while he goes comes back at once, from where he is.
+  await rests();
+  await change({ shown: 'ac' });
+  await rests();
+  const again = await film(async () => {
+    await change({ shown: 'a' });
+    await page.clock.runFor(48);
+    await change({ shown: 'ac' });
+  });
+  const seen = again.slice(1).map(({ cards }) => cards['c']!.seen);
+  expect([seen[0]! > 0.4 && seen[0]! < 0.8, seen.every((one, i) => i === 0 || one >= seen[i - 1]!), seen.at(-1)]).toEqual([true, true, 1]);
 });
 
 test('the filter back and forth as quickly as it goes: at the end nobody is at the wrong place, and nobody is there twice', async () => {
@@ -89,8 +98,43 @@ test('the filter back and forth as quickly as it goes: at the end nobody is at t
     await page.waitForTimeout(wait);
   }
   await rests();
-  expect(farthest(await places(), expected('cdk', 852))).toBeLessThan(0.3);
+  expect(farthest(await places(), expected('cdk', 852))).toBe(0);
   expect(await page.evaluate(() => [...document.querySelectorAll('.nk-wg__cell')].map((cell) => [getComputedStyle(cell).opacity, getComputedStyle(cell).scale]).flat())).toEqual(['1', 'none', '1', 'none', '1', 'none', '1', 'none']);
+});
+
+test.each([
+  ['b', 'large', 'abcdefg+'],
+  // It has no room any more where it was, so it goes to the next row, and a small one goes up into its place.
+  ['d', 'large', 'abcedfg+'],
+  ['d', 'wide', 'abcedfg+'],
+  ['c', 'tall', 'abcdefg+'],
+] as const)('%s becomes %s and a square again: it keeps its corner when it can, the others glide, nothing jumps, and the focus stays', async (id, shape, seen) => {
+  await show({ wide: 852, high: 1200, widgets: 'abcdefg' });
+  await focus(id);
+  const [before, shapes] = [await places(), { [id]: shape }];
+  for (const [next, should] of [[shapes, expected('abcdefg', 852, { shapes })], [undefined, before]] as const) {
+    const pictures = await film(() => change({ shapes: next }));
+    expect([leap(pictures) < 0.15, await focused()]).toEqual([true, `${id} ${id}`]);
+    await rests();
+    expect([farthest(await places(), should), await order()]).toEqual([0, next ? seen : 'abcdefg+']);
+  }
+});
+test('one that has just become large lies above those that make room for it', async () => {
+  await show({ wide: 852, widgets: 'abcdefg' });
+  const above = (): Promise<string> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.nk-wg__cell')].filter((one) => getComputedStyle(one).zIndex === '1').map((one) => one.querySelector('.nk-wdg__title')!.textContent).join(''));
+  await change({ shapes: { a: 'large' } });
+  expect(await above()).toBe('a');
+  await rests();
+  expect(await above()).toBe('');
+});
+test('shapes and filters in quick turns: at the end everybody is at his place, and nobody is there twice', async () => {
+  await show({ wide: 852, high: 1200, widgets: 'a1cD6fg' });
+  for (const [next, wait] of [[{ shapes: { a: 'large' } }, 60], [{ shown: 'ac6' }, 40], [{ shapes: { 6: 'square' } }, 10], [{ shown: undefined }, 90], [{ shapes: { a: 'wide', D: 'large' } }, 30], [{ shown: 'cDfg', shapes: undefined }, 100], [{ shown: undefined, shapes: { c: 'large' } }, 0]] as const) {
+    await change(next);
+    await page.waitForTimeout(wait);
+  }
+  await rests();
+  expect([farthest(await places(), expected('a1cD6fg', 852, { shapes: { c: 'large' } })), (await order()).length]).toEqual([0, 8]);
 });
 
 test.each([[false], [true]])('far down on the page, a filter that leaves two scrolls it back without a jump. Nothing is below the grid: %p', async (isLast) => {
@@ -107,19 +151,19 @@ test('when the page gets narrower, the squares follow at once, and they glide wh
   await show({ wide: 900, widgets: 'aBcdEfg' });
   await change({ wide: 880 });
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-  expect([farthest(await places(), expected('aBcdEfg', 880)) < 0.3, await page.locator('[data-moves]').count()]).toEqual([true, 0]);
+  expect([farthest(await places(), expected('aBcdEfg', 880)), await page.locator('[data-moves]').count()]).toEqual([0, 0]);
   expect(leap(await film(() => change({ wide: 840 })))).toBeLessThan(0.15);
   await rests();
-  expect(farthest(await places(), expected('aBcdEfg', 840))).toBeLessThan(0.3);
+  expect(farthest(await places(), expected('aBcdEfg', 840))).toBe(0);
 });
 
 test('without motion, everything is simply there', async () => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await show({ wide: 852, widgets: 'aBcdEfg' });
   await change({ shown: 'adg' });
-  expect(farthest(await places(), expected('adg', 852))).toBeLessThan(0.3);
-  await change({ shown: undefined });
-  expect(farthest(await places(), expected('aBcdEfg', 852))).toBeLessThan(0.3);
+  expect(farthest(await places(), expected('adg', 852))).toBe(0);
+  await change({ shown: undefined, shapes: { c: 'large' } });
+  expect(farthest(await places(), expected('aBcdEfg', 852, { shapes: { c: 'large' } }))).toBe(0);
   await page.emulateMedia({ reducedMotion: null });
 });
 
@@ -131,13 +175,13 @@ test('the last place goes and comes like a card', async () => {
   expect(Object.keys(await places())).toEqual(['a', 'b']);
   await change({ can: 'ora' });
   await rests();
-  expect(farthest(await places(), expected('ab', 852))).toBeLessThan(0.3);
+  expect(farthest(await places(), expected('ab', 852))).toBe(0);
 });
 
 test('one that falls over says so in its place, and all others stay', async () => {
   await show({ wide: 852, widgets: 'aBcd', fails: 'B' });
   const wrong = page.locator('.nk-wg__cell', { hasText: 'Could not load.' });
-  expect([await wrong.count(), await order(), farthest(await places(), expected('aBcd', 852)) < 0.3]).toEqual([1, 'aBcd+', true]);
+  expect([await wrong.count(), await order(), farthest(await places(), expected('aBcd', 852))]).toEqual([1, 'aBcd+', 0]);
   await wrong.getByRole('button', { name: 'Try again' }).click();
   expect(await wrong.count()).toBe(1);
   await change({ fails: undefined });
@@ -147,5 +191,5 @@ test('one that falls over says so in its place, and all others stay', async () =
 
 test('a list with the same widget twice shows it once', async () => {
   await show({ wide: 852, widgets: 'abaca' });
-  expect(farthest(await places(), expected('abc', 852))).toBeLessThan(0.3);
+  expect(farthest(await places(), expected('abc', 852))).toBe(0);
 });

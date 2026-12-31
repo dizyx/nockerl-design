@@ -4,12 +4,15 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.15.0
 
-A page with many small cards has its card, and a server can say what stands in it. A page on a phone stands in its place from the first moment on, and an app that was hidden for a moment comes back as it was.
+A page with many small cards is whole: the card, what a server can say in it, and the page where somebody puts them in his own order. A page on a phone stands in its place from the first moment on, and an app that was hidden for a moment comes back as it was.
 
 ### React
 
 - **New: `NockerlWidget`,** a small card for a page with many: a title, the number that counts, and what stands in it. The whole card is one button or link, and a row in it can lead to a place of its own. There are quiet lines while it loads for the first time. When something could not load, the old number stays, with the time that it is from.
 - **A server can say everything that stands in a `NockerlWidget`,** with `body`, as plain data: a graph, marks, bars, rows, a table, a log, a sentence or pictures. A sign is a word, and the app makes a picture out of it. Whatever is wrong in the data is left out, and a card that falls over all the same takes no other one with it.
+- **New: `NockerlWidgetGrid`,** the page for them: as many beside each other as have room, as squares, tall ones, wide ones and large ones. Each one can be moved with a finger, the mouse or the keyboard, and the others make room for it. A filter (`shown`) lets only a part of them through, and nothing jumps. The app hears the new order, and what somebody wants to take away or to add.
+- **A `NockerlWidgetTable` has room for its values in a narrower card.** Its name gives way a little earlier, and `--nk-widget-between` is the room between its columns.
+- **A `NockerlMenu` that opens at a point has a name for a screen reader,** "Menu". It said "__point__ menu".
 - **A page has its place in a `NockerlNavLine` from the first moment on.** Until now it stood beside the line at first, also on a phone, where it belongs below it, and in a wide window, where it belongs beside the names. So a page from a server jumped, and whatever looks how wide it may be was drawn twice, like the mountains of a `NockerlTaskProjects`. The page beside it (`beside`) and the pane of a `NockerlProjectPage` are as wide as they will be at once, too.
 - **Whoever hides an app for a moment gets the same line and the same pane back,** as while something else has the whole window. The names that were open still are, and what somebody has written in the pane is still there. Until now, a `NockerlNavLine` and the pane of a `NockerlProjectPage` began anew.
 

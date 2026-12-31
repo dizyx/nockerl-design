@@ -1,6 +1,6 @@
-/** scenes-widget-cards.tsx: the card of a page with widgets, with everything that a server can say in it, and what it looks like while it loads and when it has failed. */
+/** scenes-widget-cards.tsx: the card of a page with widgets, with everything that a server can say in it, what it looks like while it loads and when it has failed, and a whole page of them. */
 import type { ReactNode } from 'react';
-import { NockerlIcon, NockerlProductMark, NockerlWidget, type NockerlWidgetBody, type NockerlWidgetProps } from '../packages/react/src/index';
+import { NockerlIcon, NockerlProductMark, NockerlWidget, NockerlWidgetGrid, type NockerlWidgetBody, type NockerlWidgetProps, type NockerlWidgetShape } from '../packages/react/src/index';
 import type { Scene } from './scene';
 
 const nothing = (): void => {};
@@ -94,4 +94,27 @@ const quiet: Scene = {
   ),
 };
 
-export const WIDGET_CARDS: readonly Scene[] = [cards, quiet];
+const rowsOf = (...names: string[]) => names.map((name, i) => ({ id: name, name, state: i === 1 ? 'runs' : 'done', end: `${i + 2} hours` }));
+/** Each shape at least once. The last ones go up into the places that the large and the wide one have left free. */
+const PAGE: (Pick<OneProps, 'title' | 'value' | 'says' | 'state' | 'body'> & { shape: NockerlWidgetShape })[] = [
+  { title: 'Errors', shape: 'square', value: '3', says: 'today', state: 'failed', body: { kind: 'marks', from: '12 AM', to: 'Now', marks } },
+  { title: 'Services', shape: 'tall', body: { kind: 'rows', rows: rowsOf('Shop', 'Mail', 'Website', 'Photos', 'Search', 'Backup') } },
+  { title: 'Log', shape: 'large', body: { kind: 'log', lines: log, more: 40 } },
+  { title: 'Traffic', shape: 'wide', value: '12 GB', says: 'in two weeks', body: { kind: 'peaks', peaks: days } },
+  { title: 'Servers', shape: 'square', body: { kind: 'table', columns: [{ sign: 'cpu', label: 'Load' }, { sign: 'nobody knows it', label: 'Mail' }], rows: [{ id: 'a', name: 'website', values: ['41 %', '118'] }, { id: 'b', name: 'shop', values: ['100 %', '7'] }] } },
+  { title: 'Finished tasks', shape: 'square', value: '142', says: 'this week', body: { kind: 'peaks', peaks: week } },
+];
+const page: Scene = {
+  name: 'widget-grid',
+  widths: [443, 1000],
+  show: () => (
+    <NockerlWidgetGrid widgets={PAGE.map(({ title, shape }) => ({ id: title, name: title, shape }))} onOrder={nothing} onRemove={nothing} onAdd={nothing}>
+      {(id) => {
+        const { shape: _, body, ...rest } = PAGE.find(({ title }) => title === id)!;
+        return <NockerlWidget sign={sign} body={body as NockerlWidgetBody} {...rest} />;
+      }}
+    </NockerlWidgetGrid>
+  ),
+};
+
+export const WIDGET_CARDS: readonly Scene[] = [cards, quiet, page];

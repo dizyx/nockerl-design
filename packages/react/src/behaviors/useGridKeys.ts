@@ -6,9 +6,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent, MouseEvent } from 'react';
 import { useAnnounce } from '../announce.js';
 import { comeIntoView } from '../edgeScroll.js';
-import { onPage, putDown, type GridNow } from '../gridHold.js';
+import { onPage, placesOf, putDown, type GridNow } from '../gridHold.js';
 import { isEscape, spend, spendEscape } from '../layers.js';
-import { gridRoom, placesIn, stepAmong, type GridStep } from '../widgetGrid.js';
+import { closestAmong, gridRoom, placesIn, seenOrder, spanOf, stepAmong, type GridStep } from '../widgetGrid.js';
 
 const STEPS: Record<string, GridStep> = { ArrowLeft: 'back', ArrowRight: 'on', ArrowUp: 'up', ArrowDown: 'down', Home: 'first', End: 'last' };
 const MIRRORED: Record<string, GridStep> = { ArrowLeft: 'on', ArrowRight: 'back' };
@@ -27,19 +27,28 @@ export function useGridKeys(now: () => GridNow, listOf: () => HTMLElement | null
   /** The `id` of the one that has the keyboard. */
   const [taken, setTaken] = useState<string>();
 
+  const manyNow = (): number => gridRoom(now().size?.wide ?? 0).many;
+  /** All of them when this one is at place `to`: in which order, with which shapes. */
+  const whenAt = (id: string, to: number) => {
+    const { shown } = now();
+    const order = onPage(shown, id, to);
+    return { order, shapes: order.map((one) => shown.find((its) => its.id === one)!.shape) };
+  };
+  /** Where somebody finds it who counts them as he sees them, such as "3 of 7". */
+  const says = (id: string, to: number): string => `${seenOrder(whenAt(id, to).shapes, manyNow()).indexOf(to) + 1} of ${now().shown.length}`;
+
   const goTo = (to: number): void => {
-    const [{ shown, size, movement }, one, list] = [now(), moves.current, listOf()];
+    const [{ size, movement }, one, list] = [now(), moves.current, listOf()];
     if (!one || one.to === to) return;
     one.to = to;
-    const order = onPage(shown, one.id, to);
+    const { order, shapes } = whenAt(one.id, to);
     movement?.hold(one.id, order, undefined);
-    announce(`${to + 1} of ${shown.length}`);
+    announce(says(one.id, to));
     if (!size || !list) return;
     // Where it goes, and not where it is right now.
-    const shapes = order.map((id) => shown.find((its) => its.id === id)!.shape);
     const { many, gap } = gridRoom(size.wide);
     const top = list.getBoundingClientRect().top + placesIn(shapes, many)[to]!.down * (size.high + gap);
-    comeIntoView(list, top, top + (shapes[to] === 'tall' ? 2 * size.high + gap : size.high));
+    comeIntoView(list, top, top + spanOf(shapes[to]!, many).down * (size.high + gap) - gap);
   };
   /** It stays there, or it goes back. With `givesBack`, the focus is where it was before. */
   const end = (isKept: boolean, givesBack = true): void => {
@@ -48,7 +57,7 @@ export function useGridKeys(now: () => GridNow, listOf: () => HTMLElement | null
     moves.current = undefined;
     setTaken(undefined);
     if (givesBack) one.back?.focus({ preventScroll: true });
-    if (!isKept && one.to !== one.from) announce(`Back to ${one.from + 1} of ${now().shown.length}`);
+    if (!isKept && one.to !== one.from) announce(`Back to ${says(one.id, one.from)}`);
     putDown(now(), one.id, isKept ? one.to : one.from);
   };
   // A page that goes away takes nothing along.
@@ -91,8 +100,7 @@ export function useGridKeys(now: () => GridNow, listOf: () => HTMLElement | null
         if (!step && event.key !== 'Enter' && event.key !== ' ') return;
         spend(event);
         if (!step) return end(true);
-        const others = shown.flatMap(({ id, shape }) => (id === one.id ? [] : [shape]));
-        goTo(stepAmong(others, size ? gridRoom(size.wide).many : 1, one.to, step));
+        goTo(stepAmong(placesOf(shown, one.id, manyNow()), one.to, step));
       },
       /** Somebody has gone on to something else. In another window, it only waits. */
       onBlur(_: FocusEvent<HTMLElement>): void {
@@ -108,8 +116,8 @@ export function useGridKeys(now: () => GridNow, listOf: () => HTMLElement | null
       const [{ idOf, shown }, one] = [now(), moves.current];
       if (!one) return false;
       spend(event);
-      const to = onPage(shown, one.id, one.to).indexOf(idOf(event.target as Element) ?? one.id);
-      if (to >= 0) goTo(to);
+      const [id, many, { order, shapes }] = [idOf(event.target as Element), manyNow(), whenAt(one.id, one.to)];
+      if (id !== undefined) goTo(closestAmong(placesOf(shown, one.id, many), placesIn(shapes, many)[order.indexOf(id)]!, one.to));
       end(true);
       return true;
     },

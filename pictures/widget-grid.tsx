@@ -1,9 +1,10 @@
-/** widget-grid.tsx: the page for widget-grid.browser.ts: a page with widgets that scrolls, like the one of an app. A small letter is a square, and a large one is tall. */
+/** widget-grid.tsx: the page for widget-grid.browser.ts: a page with widgets that scrolls, like the one of an app. Each letter is a card, and shape-of.ts says which shape it has. */
 import { fonts } from './look';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { NockerlWidget, NockerlWidgetGrid, type NockerlWidgetGridItem } from '../packages/react/src/index';
+import { NockerlWidget, NockerlWidgetGrid, type NockerlWidgetGridItem, type NockerlWidgetShape } from '../packages/react/src/index';
+import { shapeOf } from './shape-of';
 
 export interface GridGiven {
   /** Its own width, and how high the window of the page is. */
@@ -11,6 +12,8 @@ export interface GridGiven {
   high?: number;
   widgets: string;
   shown?: string;
+  /** These have another shape than the one of their name. */
+  shapes?: Record<string, NockerlWidgetShape>;
   /** What the app can do: change the order (o), take one away (r) and show what there still is (a). */
   can?: string;
   /** The app hears of a new order, and does nothing. */
@@ -34,7 +37,7 @@ const calls: string[] = [];
 let put: (next: GridGiven) => void;
 let given: GridGiven = { wide: 0, widgets: '' };
 
-const itemOf = (id: string): NockerlWidgetGridItem => ({ id, name: id, shape: id === id.toUpperCase() ? 'tall' : 'square' });
+const itemOf = (id: string): NockerlWidgetGridItem => ({ id, name: id, shape: given.shapes?.[id] ?? shapeOf(id) });
 const ROWS = Array.from({ length: 6 }, (_, i) => ({ id: `${i}`, name: `Node ${i + 1}`, values: ['72 %', i === 3 ? '100 %' : '80 %', '66°'] }));
 function One({ id, isStill }: { id: string; isStill: boolean | undefined }) {
   const [many, setMany] = useState(0);

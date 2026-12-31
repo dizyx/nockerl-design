@@ -312,6 +312,12 @@ declare function GlobeIcon(): ReactNode;
 declare function copyLink(): void;
 declare function favorite(): void;
 
+// == widget-grid
+declare const onlyErrors: boolean;
+declare function save(widgets: import('@dizyx/nockerl-react').NockerlWidgetGridItem[]): Promise<void>;
+declare function dataOf(id: string): import('@dizyx/nockerl-react').NockerlWidgetProps;
+declare function openCatalog(): void;
+
 // == widgets
 declare const changes: { id: string; sign: string; name: string }[];
 declare const signs: Record<string, ReactNode>;

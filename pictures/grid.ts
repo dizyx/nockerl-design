@@ -1,6 +1,8 @@
 /** grid.ts: the page with widgets that the tests of the grid share, and what they ask it. */
 import { afterAll, beforeAll, setDefaultTimeout } from 'bun:test';
+import { gridRoom, placesIn, spanOf, type NockerlWidgetShape } from '../packages/react/src/widgetGrid';
 import { open } from './serve';
+import { shapeOf } from './shape-of';
 import type { Box, GridGiven } from './widget-grid';
 
 export type { Box };
@@ -23,6 +25,26 @@ export function useGrid(): void {
 type OnPage = { put: (next: GridGiven) => void; places: () => Record<string, Box>; order: () => string; calls: () => string[]; given: () => GridGiven; began?: WeakMap<Animation, number> | undefined };
 /** Where each card is, from the corner of the grid. One that fades is "a gone", and the last place is "+". */
 export const places = (): Promise<Record<string, Box>> => page.evaluate(() => (globalThis as unknown as OnPage).places());
+/** Where the calculation puts them, with the last place. A row is never lower than seven lines. */
+export function expected(ids: string, wide: number, { high = 140, isMirrored, shapes }: { high?: number; isMirrored?: boolean; shapes?: Record<string, NockerlWidgetShape> } = {}): Record<string, Box> {
+  const { many, gap, side } = gridRoom(wide);
+  const row = Math.max(side, high);
+  const all = [...ids, '+'].map((id) => ({ id, shape: shapes?.[id] ?? shapeOf(id) }));
+  return Object.fromEntries(
+    placesIn(all.map(({ shape }) => shape), many).map(({ across, down }, i): [string, Box] => {
+      const span = spanOf(all[i]!.shape, many);
+      const [x, its] = [across * (side + gap), span.across * (side + gap) - gap];
+      return [all[i]!.id, [isMirrored ? wide - x - its : x, down * (row + gap), its, span.down * (row + gap) - gap]];
+    }),
+  );
+}
+/** How far the one that is farthest away from its place is, or whoever is not there. A third of a pixel counts as nothing, because each browser rounds in its own way. */
+export function farthest(is: Record<string, Box>, should: Record<string, Box>): number | string {
+  const others = [...Object.keys(is).filter((id) => !(id in should)), ...Object.keys(should).filter((id) => !(id in is))];
+  if (others.length > 0) return `not on both: ${others.join(', ')}`;
+  const far = Math.max(...Object.entries(is).flatMap(([id, box]) => box.map((one, i) => Math.abs(one - should[id]![i]!))));
+  return far < 0.34 ? 0 : far;
+}
 /** All cards in the order of the page. */
 export const order = (): Promise<string> => page.evaluate(() => (globalThis as unknown as OnPage).order());
 /** What the app has heard since the last time. */
@@ -33,6 +55,8 @@ export const lifted = (): Promise<string | undefined> => page.evaluate(() => doc
 export const menu = (): Promise<string[]> => page.evaluate(() => [...document.querySelectorAll('.nk-mn-menu[data-shown="true"] .nk-mn-item')].map((one) => one.textContent!.trim()));
 export const hasMenu = (): Promise<unknown> => page.waitForSelector('.nk-mn-menu[data-shown="true"]');
 export const noMenu = (): Promise<unknown> => page.waitForFunction(() => !document.querySelector('.nk-mn-menu'));
+/** Gives the focus to what opens a card. */
+export const focus = (id: string): Promise<void> => page.evaluate((name) => [...document.querySelectorAll<HTMLElement>('.nk-wdg__open')].find((one) => one.textContent === name)!.focus(), id);
 /** Whose card has the focus, and on what. */
 export const focused = (): Promise<string> =>
   page.evaluate(() => {
@@ -46,7 +70,7 @@ export const rests = (): Promise<unknown> =>
     const comes = (): boolean => document.getAnimations().some(({ effect, playState }) => playState === 'running' && effect?.getComputedTiming().endTime !== Infinity);
     for (let still = 0; still < 4; ) {
       await new Promise((done) => requestAnimationFrame(done));
-      still = document.querySelector('[data-moves], [data-new], .nk-wg__cell[inert]') || comes() ? 0 : still + 1;
+      still = document.querySelector('[data-moves], .nk-wg__cell[inert]') || comes() ? 0 : still + 1;
     }
   });
 
@@ -67,7 +91,7 @@ export async function show(next: GridGiven): Promise<void> {
     (document.activeElement as HTMLElement | null)?.blur();
     document.getElementById('page')!.scrollTop = 0;
   });
-  await change({ shown: undefined, can: undefined, isDeaf: undefined, isMirrored: undefined, letters: undefined, isStill: undefined, isLast: undefined, hasTables: undefined, fails: undefined, isGone: undefined, ...next });
+  await change({ shown: undefined, shapes: undefined, can: undefined, isDeaf: undefined, isMirrored: undefined, letters: undefined, isStill: undefined, isLast: undefined, hasTables: undefined, fails: undefined, isGone: undefined, ...next });
   await rests();
   await calls();
 }
@@ -125,6 +149,10 @@ export function leap(pictures: readonly Picture[], except?: string): number {
     }),
   );
 }
+
+/** The largest step in size of any card, from one picture to the next. */
+export const steps = (pictures: readonly Picture[]): number =>
+  Math.max(...pictures.slice(1).flatMap(({ cards }, i) => Object.entries(cards).map(([id, { size }]) => Math.abs(size - (pictures[i]!.cards[id]?.size ?? size)))));
 
 /** The middle of something in the window. */
 export async function middleOf(selector: string): Promise<[number, number]> {

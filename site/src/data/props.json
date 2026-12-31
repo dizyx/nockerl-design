@@ -7255,6 +7255,62 @@
         }
       ]
     },
+    "NockerlWidgetGrid": {
+      "file": "packages/react/src/composites/WidgetGrid.tsx",
+      "propsType": "NockerlWidgetGridProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "widgets",
+          "type": "readonly NockerlWidgetGridItem[]",
+          "optional": false,
+          "default": null,
+          "description": "All widgets in their order, also those that a filter hides. Their <code>shape</code> is <code>square</code>, <code>tall</code> for one as high as two squares, <code>wide</code> for one as wide as two, or <code>large</code> for both. It can change while a card is there."
+        },
+        {
+          "name": "shown",
+          "type": "readonly string[]",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code>s of those that a filter lets through. Without it, all of them are there."
+        },
+        {
+          "name": "onOrder",
+          "type": "(ids: string[]) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code>s of all widgets in their new order, also with those that a filter hides. Without it, nobody can move one."
+        },
+        {
+          "name": "onRemove",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Take away\" in the menu of a card. It asks nothing first, so the app says with a toast how to undo that. Without it, nobody can take one away."
+        },
+        {
+          "name": "onAdd",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows the last place, with a plus. It's called with a click there."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Widgets'",
+          "description": "What all of them are, for a screen reader."
+        },
+        {
+          "name": "children",
+          "type": "(id: string) => ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "Draws one: called with its <code>id</code>, it returns a <code>NockerlWidget</code>."
+        }
+      ]
+    },
     "NockerlWidgetRows": {
       "file": "packages/react/src/behaviors/WidgetRows.tsx",
       "propsType": "NockerlWidgetRowsProps",
@@ -9324,6 +9380,40 @@
           "optional": false,
           "default": null,
           "description": "What it means. A screen reader hears it."
+        }
+      ]
+    },
+    "NockerlWidgetGridItem": {
+      "file": "packages/react/src/widgetGrid.ts",
+      "propsType": "NockerlWidgetGridItem",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called, for a screen reader and for the menu."
+        },
+        {
+          "name": "shape",
+          "type": "NockerlWidgetShape",
+          "optional": false,
+          "default": null,
+          "description": "",
+          "words": [
+            "square",
+            "tall",
+            "wide",
+            "large"
+          ]
         }
       ]
     },

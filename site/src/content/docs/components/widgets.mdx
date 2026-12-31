@@ -9,8 +9,8 @@ import WidgetsDemo from '../../../components/demos/WidgetsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-For a page with many small cards that somebody only looks at in passing: how the servers are doing, what waits, what is new. For one list that fills a
-page take [rows](/components/list-item/), and for one table a [table](/components/table/).
+For a page with many small cards that somebody only looks at in passing: how the servers are doing, what waits, what is new. The [page with
+widgets](/components/widget-grid/) puts them beside each other, and lets somebody move them. For one list that fills a page take [rows](/components/list-item/), and for one table a [table](/components/table/).
 
 <Example caption="Live · web">
   <WidgetsDemo client:visible />
@@ -73,8 +73,8 @@ title and its number. When something in a card falls over all the same, only thi
 - **Fewer than five rows in a high card begin at its top.** Three rows with a hand's width between them would look like three lists.
 - **A long name ends with three dots,** and never lies on what stands beside it. With `lines={2}` it may take a second line. The large number is never cut: without its
   last digits, it would be another one.
-- **A little less around it on a phone,** where two cards stand beside each other: `--nk-widget-room` is the padding of a card, and `--nk-widget-words` the size of the
-  small words in it.
+- **A little less around it on a phone,** where two cards stand beside each other. The page with widgets does that by itself. Elsewhere, `--nk-widget-room` is the padding of a
+  card, `--nk-widget-words` the size of the small words in it, and `--nk-widget-between` the room between the columns of a table.
 
 ## How something is doing
 

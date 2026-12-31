@@ -7,7 +7,7 @@ import { edgeScroll, type EdgeScroll } from './edgeScroll.js';
 import type { GridCorner, GridMovement, GridSize } from './gridMovement.js';
 import { isEscape, spendEscape } from './layers.js';
 import type { NockerlHoldPlace } from './useHold.js';
-import { closestAmong, gridRoom, orderAfter, placesIn, type NockerlWidgetGridItem } from './widgetGrid.js';
+import { closestAmong, gridRoom, orderAfter, placesAmong, rowsFor, spanOf, type GridPlace, type NockerlWidgetGridItem } from './widgetGrid.js';
 
 /** So long somebody stays on a card until it lifts, in milliseconds. */
 const HOLDS_AFTER = 400;
@@ -35,6 +35,12 @@ export interface GridNow {
   onMenu: ((id: string, at: Omit<NockerlHoldPlace, 'element'>) => void) | undefined;
   /** Whether that menu has something in it, for a finger and for a key. */
   hasMenu: (byKey: boolean) => boolean;
+}
+
+/** All places that this one can have among the others on the page. */
+export function placesOf(shown: GridNow['shown'], id: string, many: number): GridPlace[] {
+  const others = shown.flatMap((one) => (one.id === id ? [] : [one.shape]));
+  return placesAmong(others, shown.find((one) => one.id === id)?.shape ?? 'square', many);
 }
 
 /** Those on the page, with this one at place `to`. */
@@ -100,17 +106,17 @@ export function gridHold(now: () => GridNow, listOf: () => HTMLElement | null): 
   /** The card goes to the finger, but no farther than to the first and to the last place. Beyond them, the page would get wider and higher. */
   function follow(): void {
     const { shown, size, movement } = now();
-    if (!press?.grab || !size || !movement) return;
+    const its = shown.find((one) => one.id === press?.id);
+    if (!press?.grab || !its || !size || !movement) return;
     const { id, grab } = press;
     const { many, gap, side } = gridRoom(size.wide);
-    const [wide, high] = [side + gap, size.high + gap];
-    const others = shown.filter((one) => one.id !== id);
-    const shapes = others.map(({ shape }) => shape);
-    const lowest = Math.max(...placesIn([...shapes, 'square'], many).map(({ down }) => down));
+    const [wide, high, span, places] = [side + gap, size.high + gap, spanOf(its.shape, many), placesOf(shown, id, many)];
+    const rows = rowsFor([...shown.filter((one) => one !== its), its].map(({ shape }) => shape), many);
+    const lowest = Math.max(rows - span.down, ...places.map(({ down }) => down));
     const within = (at: number, most: number): number => Math.max(-gap / 2, Math.min(most + gap / 2, at));
     const at = pointAt(press, size);
-    const corner = { x: within(at.x - grab.x, (many - 1) * wide), y: within(at.y - grab.y, lowest * high) };
-    press.to = closestAmong(shapes, many, { across: corner.x / wide, down: corner.y / high });
+    const corner = { x: within(at.x - grab.x, (many - span.across) * wide), y: within(at.y - grab.y, lowest * high) };
+    press.to = closestAmong(places, { across: corner.x / wide, down: corner.y / high }, press.to);
     movement.hold(id, onPage(shown, id, press.to), corner);
   }
 
@@ -133,7 +139,7 @@ export function gridHold(now: () => GridNow, listOf: () => HTMLElement | null): 
   }
 
   function lift(isMoved: boolean): void {
-    const { size, movement, onOrder, onMenu, hasMenu } = now();
+    const { shown, size, movement, onOrder, onMenu, hasMenu } = now();
     if (!press) return;
     clearTimeout(press.timer);
     isClick = false;
@@ -152,7 +158,8 @@ export function gridHold(now: () => GridNow, listOf: () => HTMLElement | null): 
     }
     // He has it where he has pressed on it, also when he is somewhere else by now.
     const [at, corner] = [pointAt(press.from, size), movement.cornerOf(press.id)];
-    Object.assign(press, { grab: { x: at.x - corner.x, y: at.y - corner.y }, from: { x: press.x, y: press.y }, isMoved });
+    const to = shown.findIndex(({ id }) => id === press!.id);
+    Object.assign(press, { grab: { x: at.x - corner.x, y: at.y - corner.y }, from: { x: press.x, y: press.y }, isMoved, to });
     if (!press.isMouse) navigator.vibrate?.(LIFTS);
     scroll = edgeScroll(list, follow);
     window.addEventListener('keydown', onKey, true);
