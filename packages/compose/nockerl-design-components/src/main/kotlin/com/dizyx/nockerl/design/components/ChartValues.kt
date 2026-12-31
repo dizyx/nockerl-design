@@ -3,8 +3,6 @@ package com.dizyx.nockerl.design.components
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -16,12 +14,10 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -37,8 +33,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import java.text.NumberFormat
 import java.util.Locale
@@ -58,16 +52,15 @@ internal fun topOf(
  *
  * @property written the number of each of the [peaks] in words.
  * @property top the value of a peak that is as high as it can be.
- * @property height how high the drawing is down to its line, in dp.
+ * @property height how high the drawing is down to its line, in dp. In a card it is so high at most.
  */
 internal data class ChartValues(
     val peaks: List<NockerlPeak>,
     val written: List<String>,
     val top: Double,
     val height: Float,
+    val fits: ChartFits = ChartFits.AS_SAID,
 ) {
-    val hasWords get() = height >= PeakLine.WITH_WORDS
-
     /** "Medium: 93" */
     fun said(i: Int): String = "${peaks[i].label}: ${written[i]}"
 
@@ -89,8 +82,8 @@ internal class ChartWords(
     val numberHigh by lazy { number("0").high }
     val nameHigh by lazy { name("0").high }
 
-    /** Free above the drawing, for the number of the highest one. It grows with the letters. */
-    val above by lazy { ABOVE + maxOf(0f, numberHigh - number.lineHeight.value) }
+    /** So much more room the number of the highest one needs with large letters. */
+    val more by lazy { maxOf(0f, numberHigh - number.lineHeight.value) }
 
     fun number(words: String): ChartWord = ChartWord(measurer.measure(words, number, maxLines = 1, softWrap = false))
 
@@ -107,6 +100,19 @@ internal class ChartWords(
         words: String,
         wide: Float,
     ): ChartWord = measured(words, name, wide, isWhole = false)
+
+    /** The names of both ends of a line. When they don't fit beside each other, both end sooner. */
+    fun bothEnds(
+        first: String,
+        last: String,
+        wide: Float,
+    ): Pair<ChartWord, ChartWord> {
+        val (one, other) = name(first) to name(last)
+        val both = one.wide + other.wide
+        if (both + BETWEEN_ENDS <= wide) return one to other
+        val part = maxOf(0f, wide - BETWEEN_ENDS) / both
+        return cutName(first, one.wide * part) to cutName(last, other.wide * part)
+    }
 
     private fun measured(
         words: String,
@@ -149,83 +155,20 @@ internal class ChartWords(
     }
 }
 
+/** The words of this chart. In a card they are as large as all others there. */
 @Composable
-internal fun rememberChartWords(): ChartWords {
+internal fun rememberWordsOf(chart: ChartValues): ChartWords =
+    rememberChartWords(
+        if (chart.fits == ChartFits.AS_SAID) MaterialTheme.typography.bodyMedium.withFullLines() else cardWords(),
+    )
+
+/** @param number the letters of a number. */
+@Composable
+internal fun rememberChartWords(number: TextStyle): ChartWords {
     val measurer = rememberTextMeasurer(cacheSize = 0)
-    val number = MaterialTheme.typography.bodyMedium.withFullLines()
-    val name =
-        MaterialTheme.typography.bodySmall
-            .copy(lineHeight = 16.sp, fontWeight = NockerlLabelWeight)
-            .withFullLines()
+    val name = cardSmall().copy(fontWeight = NockerlLabelWeight)
     val density = LocalDensity.current
     return remember(measurer, number, name, density) { ChartWords(measurer, number, name, density) }
-}
-
-/** What a chart knows before it is drawn. It is asked for one width again and again, so it keeps the last answer. */
-internal abstract class ChartPlan<A : Any> {
-    private var wide = Float.NaN
-    private var last: A? = null
-
-    /** How wide it would like to be, in dp. */
-    abstract val wanted: Float
-
-    /** How high all of it is in so much room, in dp. */
-    abstract fun highIn(wide: Float): Float
-
-    /** From where to where the room of a value goes, in dp. */
-    abstract fun roomOf(
-        i: Int,
-        wide: Float,
-    ): Pair<Float, Float>
-
-    protected abstract fun arrange(wide: Float): A
-
-    fun at(wide: Float): A = last?.takeIf { this.wide == wide } ?: arrange(wide).also { keep(wide, it) }
-
-    private fun keep(
-        wide: Float,
-        now: A,
-    ) {
-        this.wide = wide
-        last = now
-    }
-}
-
-/**
- * The drawing, as wide as its place. The [rooms] of its values lie below it, so whatever shows there that somebody touches
- * one is below the line, too.
- */
-@Composable
-internal fun ChartFrame(
-    plan: ChartPlan<*>,
-    seen: Seen,
-    modifier: Modifier,
-    rooms: @Composable () -> Unit,
-    draw: DrawScope.() -> Unit,
-) = Layout(
-    contents = listOf(rooms, { Spacer(modifier = seen.modifier.drawBehind(draw)) }),
-    modifier = modifier.fillMaxWidth(),
-    measurePolicy = remember(plan) { ChartLayout(plan) },
-)
-
-private class ChartLayout(
-    private val plan: ChartPlan<*>,
-) : ArrangedLayout() {
-    override fun Density.arrange(
-        parts: List<List<Part>>,
-        width: Int,
-    ): IntSize {
-        val wide = if (width == Constraints.Infinity) (plan.wanted * density).roundToInt() else width
-        val all = IntSize(wide, (plan.highIn(wide / density) * density).roundToInt())
-        val (rooms, drawing) = parts
-        for ((i, room) in rooms.withIndex()) {
-            val (from, to) = plan.roomOf(i, wide / density)
-            val left = (from * density).roundToInt()
-            room.fill(IntSize((to * density).roundToInt() - left, all.height)).at(left, 0)
-        }
-        drawing.single().fill(all).at(0, 0)
-        return all
-    }
 }
 
 /**
@@ -291,5 +234,5 @@ private const val STIFFNESS = 420f
 /** How everything in a chart moves. */
 internal val RISES: FiniteAnimationSpec<Float> = spring(DAMPING, STIFFNESS, visibilityThreshold = 0.05f)
 
-/** Free above the drawing, when the letters are as large as usual. */
-private const val ABOVE = 10f
+/** At least so much is free between the first name and the last one. */
+private const val BETWEEN_ENDS = 12f

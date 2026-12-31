@@ -21,6 +21,9 @@ internal object PeakLine {
     /** So many peaks have a name and a number each. */
     const val FEW = 10
 
+    /** So high is a drawing at most, however much room its card has. */
+    const val MOST = 132f
+
     /** So far a peak goes to each side for each dp of its height. */
     private const val SLOPE = 0.4f
 
@@ -30,20 +33,27 @@ internal object PeakLine {
     /** What the number above the highest one needs of the height. */
     private const val NUMBER = 18f
 
+    /** At least so far are two names from each other that stand beside each other. */
+    const val NAMES_APART = 2f
+
     /** So far the tip stands above the place where the middle of both sides meets, at that slope. */
     private val TIP = THICK / 2 * hypot(1f, 1 / SLOPE)
+
+    /** How high the lowest and the highest peak are, without their tips. */
+    fun heights(
+        height: Float,
+        hasWords: Boolean = height >= WITH_WORDS,
+    ): Heights {
+        val most = if (hasWords) height - NUMBER else height - THICK / 2 - TIP
+        return Heights(min(LEAST, most), most)
+    }
 
     /** How high the peak of a value is, without its tip. With a zero, the line stays flat. */
     fun highOf(
         value: Double,
         top: Double,
         height: Float,
-    ): Float {
-        if (!(value > 0 && top > 0)) return 0f
-        val most = if (height < WITH_WORDS) height - THICK / 2 - TIP else height - NUMBER
-        val least = min(LEAST, most)
-        return least + (most - least) * min(1.0, value / top).toFloat()
-    }
+    ): Float = heights(height).of(value, top)
 
     /** Half of its width at its foot. It stays in its room, so between two of them there is always a piece of the line. */
     private fun footOf(
@@ -183,7 +193,7 @@ internal object PeakLine {
             return places.toList()
         }
         val all =
-            places(listOf(every(1)), gap = 2f, most = 2f)
+            places(listOf(every(1)), gap = NAMES_APART, most = NAMES_APART)
                 ?: places(listOf(every(1)), gap = 6f, most = room / 3)
                 ?: places(listOf(every(2), every(2, from = 1)), gap = 6f, most = room / 3)
         if (all != null || room >= letters) return all

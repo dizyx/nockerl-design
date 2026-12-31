@@ -57,6 +57,12 @@ Object.assign(globalThis, {
         <NockerlSelect label="Model" options={[{ value: 'a', label: 'DeepSeek: DeepSeek V4.1 Flash 1017' }]} value="a" onChange={nothing} />
       </div>,
     ),
+  showTiles: (howMany: number, width: number | 'fit-content') =>
+    show(
+      <div style={{ width }}>
+        <NockerlRadioGroup label="Account" showLabel={false} variant="tile" value="0" options={Array.from({ length: howMany }, (_, i) => ({ value: `${i}`, label: 'Studio', used: 0.6, description: '40% left', note: 'until Sun' }))} />
+      </div>,
+    ),
   showCards: (howMany: number, width: number) =>
     show(
       <div style={{ width }}>
