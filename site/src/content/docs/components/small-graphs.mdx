@@ -1,0 +1,111 @@
+---
+title: Small graphs
+description: Two graphs for a small card. A bar below each name, and one line with a peak for each value, or with mountains for many. Only on the web.
+---
+
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import SmallGraphsDemo from '../../../components/demos/SmallGraphsDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+For a few numbers that somebody compares in passing, for example on a start page. The card, its title and its sum belong to the app. For numbers
+that change over a long time take a [chart](/components/chart/), and for a single one a [stat card](/components/stat-card/).
+
+<Example caption="Live · web">
+  <SmallGraphsDemo client:visible />
+</Example>
+
+## Which one is for what
+
+| What an app shows | The part |
+| --- | --- |
+| The parts of a whole, such as all open tasks | `NockerlBarList`. The names stand below each other, so they can be long, and each can have a sign |
+| A few things beside each other, or the days of a week | `NockerlPeakChart`. The line of Nockerl, and the higher a peak, the more there is |
+| The days of a month, or the hours of a day | `NockerlPeakChart`, too. More than ten values are the mountains of the logo |
+| A trend in the row of a table, or beside a number | `NockerlPeakChart` with a `height` below 48. It has no words then |
+
+## How they are read
+
+- **Nearly everything is gray.** With `tone="runs"`, a bar or a peak is cyan, for what runs right now or for today. Only a bar can be red, with
+  `tone="urgent"`.
+- **What is over has no bar.** 2,967 done tasks would make all others tiny. So they are one quiet line below the bars, with `over`.
+- **The largest value has the longest bar and the highest peak.** With `max`, two cards beside each other can have the same measure. The smallest
+  one can still be seen, and a zero is an empty bar or a flat line.
+- **Up to ten peaks have their name and their number.** In a narrow card every other name stands a line lower, and a long one breaks. When the numbers
+  have no room, only the highest one is there.
+- **More than ten are mountains on a cyan line,** in front of each other. Names stand there as often as they have room, always the first and the last one,
+  and only the highest mountain has its number. Under the mouse, a finger or the arrow keys the line rises around one of them, and its name and its number
+  stand above it.
+- **The peaks rise out of the line** as soon as somebody sees them, and a value that changes moves. For somebody who wants less motion they simply stand
+  there.
+
+<DocCallout tone="tip" title="What a screen reader hears">
+The bars are a list, and every row says its name and its number. The line is one picture that says all names and all numbers, also the ones that have no
+room. With `onOpen`, every row and every peak is a button. Mountains are one stop for the keyboard. It begins at the last one, and the arrow keys, Home and
+End go to the others.
+</DocCallout>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlBarList, NockerlPeakChart } from '@dizyx/nockerl-react';
+
+export function Tasks({ onShow }: { onShow: (state: string) => void }) {
+  return (
+    <>
+      <NockerlBarList
+        ariaLabel="Open tasks"
+        bars={[
+          { id: 'todo', label: 'To do', value: 113 },
+          { id: 'inProgress', label: 'In progress', value: 32, tone: 'runs' },
+        ]}
+        over="2,967 done, 588 cancelled"
+        onOpen={onShow}                      // or without it, and nothing is a button
+      />
+
+      <NockerlPeakChart
+        ariaLabel="Their priority"
+        peaks={[
+          { id: 'high', label: 'High', value: 41 },
+          { id: 'medium', label: 'Medium', value: 93 },
+          { id: 'low', label: 'Low', value: 32 },
+        ]}
+      />
+
+      {/* In a row, without words. */}
+      <NockerlPeakChart
+        ariaLabel="Done in this week"
+        height={24}
+        peaks={[
+          { id: 'fri', label: 'Friday', value: 4 },
+          { id: 'sat', label: 'Saturday', value: 0 },
+          { id: 'sun', label: 'Sunday', value: 7, tone: 'runs' },
+        ]}
+      />
+    </>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlBarList" of="NockerlBarList" />
+
+<PropsTable nameLabel="Field" component="NockerlBarRow" of="NockerlBarRow" />
+
+<PropsTable nameLabel="Prop" component="NockerlPeakChart" of="NockerlPeakChart" />
+
+<PropsTable nameLabel="Field" component="NockerlPeak" of="NockerlPeak" />
+
+</Fragment>
+</DocTabs>
