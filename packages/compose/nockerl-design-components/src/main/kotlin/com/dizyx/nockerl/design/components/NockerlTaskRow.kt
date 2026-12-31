@@ -110,18 +110,29 @@ internal fun Modifier.feelsFinger(
     beside: DrawScope.() -> Float = { TASK_LIGHT.toPx() },
 ): Modifier {
     val isPressed by touches.collectIsPressedAsState()
-    val isUnderMouse by touches.collectIsHoveredAsState()
-    val isReached by touches.collectIsFocusedAsState()
     val touch = animateFloatAsState(if (isPressed) 1f else 0f, ROW_FEELS, label = "nockerlTaskTouch")
-    val isLit = isPressed || isUnderMouse || isReached
-    val light = animateFloatAsState(if (isLit) 1f else 0f, ROW_FEELS, label = "nockerlTaskLight")
-    val colors = LocalNockerlColors.current
     return graphicsLayer {
         scaleX = 1f - ROW_SHRINKS * touch.value
         scaleY = scaleX
-    }.drawBehind {
+    }.lightsUp(touches, beside)
+}
+
+/** Under a finger, under a mouse, and for the keyboard it lights up, and the keyboard has a ring, too. */
+@Composable
+internal fun Modifier.lightsUp(
+    touches: InteractionSource,
+    beside: DrawScope.() -> Float = { TASK_LIGHT.toPx() },
+    round: Dp = Radius.control,
+): Modifier {
+    val isPressed by touches.collectIsPressedAsState()
+    val isUnderMouse by touches.collectIsHoveredAsState()
+    val isReached by touches.collectIsFocusedAsState()
+    val isLit = isPressed || isUnderMouse || isReached
+    val light = animateFloatAsState(if (isLit) 1f else 0f, ROW_FEELS, label = "nockerlTaskLight")
+    val colors = LocalNockerlColors.current
+    return drawBehind {
         val more = beside()
-        val (wide, corner) = size.width + 2 * more to Radius.control.toPx()
+        val (wide, corner) = size.width + 2 * more to round.toPx()
         if (light.value > 0f) {
             drawRoundRect(
                 color = colors.onCard,

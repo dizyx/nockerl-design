@@ -242,17 +242,22 @@ internal val ChipStyle: TextStyle
 private fun ContextLine(part: Float?) {
     val colors = LocalNockerlColors.current
     val ground = if (part == null) colors.canvasEdge.copy(alpha = NOBODY_KNOWS) else colors.canvasEdge
-    Spacer(
-        Modifier.fillMaxWidth().height(Space.space1).drawBehind {
-            val round = CornerRadius(size.height / 2)
-            drawRoundRect(ground, cornerRadius = round)
-            val full = part?.coerceIn(0f, 1f) ?: return@drawBehind
-            val wide = size.width * full
-            val from = if (layoutDirection == LayoutDirection.Rtl) size.width - wide else 0f
-            drawRoundRect(colors.ofContext(full), Offset(from, 0f), Size(wide, size.height), round)
-        },
-    )
+    Spacer(Modifier.fillMaxWidth().height(Space.space1).fullUpTo(part, ground, colors.ofContext(part ?: 0f)))
 }
+
+/** A line that is full up to [part], from 0 to 1. Without a number, only its [ground] is there. */
+internal fun Modifier.fullUpTo(
+    part: Float?,
+    ground: Color,
+    ink: Color,
+): Modifier =
+    drawBehind {
+        val round = CornerRadius(size.height / 2)
+        drawRoundRect(ground, cornerRadius = round)
+        val wide = size.width * (part ?: return@drawBehind).coerceIn(0f, 1f)
+        val from = if (layoutDirection == LayoutDirection.Rtl) size.width - wide else 0f
+        drawRoundRect(ink, Offset(from, 0f), Size(wide, size.height), round)
+    }
 
 /** Cyan, then yellow, and red when there is hardly any room left. */
 internal fun NockerlColors.ofContext(part: Float): Color =

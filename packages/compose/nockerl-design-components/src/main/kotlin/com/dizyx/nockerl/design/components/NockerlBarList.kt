@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -36,9 +37,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -106,6 +106,9 @@ data class NockerlBarRow(
  * @param valueFormat makes the words out of a number. Without it, 2967 is "2,967".
  * @param onOpen makes every row a button, and is called with the [id][NockerlBarRow.id] of the one that somebody has tapped.
  * @param contentDescription what a screen reader calls the list, such as "Open tasks".
+ * @param more how many there are besides these. One line below them says it.
+ * @param fillsHeight takes all of the height that its card has left, and the rows share it. When there are more than have room,
+ *   the last line says how many.
  */
 @Composable
 fun NockerlBarList(
@@ -116,27 +119,56 @@ fun NockerlBarList(
     valueFormat: (Number) -> String = ::chartNumber,
     onOpen: ((String) -> Unit)? = null,
     contentDescription: String? = null,
+    more: Int = 0,
+    fillsHeight: Boolean = false,
 ) {
     val top = topOf(bars.map { it.value }, max)
-    val said =
-        Modifier.semantics {
-            isTraversalGroup = true
-            contentDescription?.let { this.contentDescription = it }
+    val list = modifier.fillMaxWidth().listOf(contentDescription)
+    if (fillsHeight) {
+        CardRows(
+            ids = bars.map { it.id },
+            modifier = list.fillMaxHeight(),
+            more = more,
+            above = Space.space1,
+            below = over?.let { { OverLine(it, Modifier.padding(top = Space.space1)) } },
+        ) { i, place ->
+            val bar = bars[i]
+            val number = bar.said ?: valueFormat(bar.value)
+            Box(
+                modifier =
+                    place
+                        .opensWhole(
+                            bar.id,
+                            onOpen,
+                            said = "${bar.label}, $number",
+                        ).padding(vertical = ROW_AROUND),
+                contentAlignment = Alignment.Center,
+            ) {
+                NumberAndBar(bar, bar.part(top), number, inkOfNumber = LocalNockerlColors.current.onCardMuted)
+            }
         }
-    Column(modifier = modifier.fillMaxWidth().then(said), verticalArrangement = Arrangement.spacedBy(Space.space3)) {
+        return
+    }
+    Column(modifier = list, verticalArrangement = Arrangement.spacedBy(Space.space3)) {
         for (bar in bars) {
             key(bar.id) { Bar(bar, bar.part(top), bar.said ?: valueFormat(bar.value), onOpen?.let { { it(bar.id) } }) }
         }
-        over?.let {
-            Text(
-                text = it,
-                modifier = Modifier.padding(top = Space.space05),
-                style = MaterialTheme.typography.bodyMedium,
-                color = LocalNockerlColors.current.onCardMuted,
-            )
-        }
+        if (more > 0) MoreWords(more)
+        over?.let { OverLine(it, Modifier.padding(top = Space.space05)) }
     }
 }
+
+/** What is over and would make all others tiny. */
+@Composable
+private fun OverLine(
+    words: String,
+    modifier: Modifier,
+) = Text(
+    text = words,
+    modifier = modifier,
+    style = MaterialTheme.typography.bodyMedium,
+    color = LocalNockerlColors.current.onCardMuted,
+)
 
 /** How much of the largest one it is, from 0 to 1. */
 private fun NockerlBarRow.part(top: Double): Float =
@@ -159,17 +191,29 @@ private fun Bar(
         }
     Box(modifier = button) {
         if (onOpen != null) BarGround(touches, Modifier.matchParentSize())
-        Column(verticalArrangement = Arrangement.spacedBy(BETWEEN)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.space2)) {
-                bar.icon?.let { BarSign(it) }
-                val style = MaterialTheme.typography.bodyMedium.withFullLines()
-                val ink = LocalNockerlColors.current.onCard
-                Text(text = bar.label, modifier = Modifier.weight(1f), style = style, color = ink)
-                Text(text = number, style = style, color = ink, softWrap = false)
-            }
-            BarLine(bar.tone, part)
-        }
+        NumberAndBar(bar, part, number, inkOfNumber = LocalNockerlColors.current.onCard)
     }
+}
+
+@Composable
+private fun NumberAndBar(
+    bar: NockerlBarRow,
+    part: Float,
+    number: String,
+    inkOfNumber: Color,
+) = Column(verticalArrangement = Arrangement.spacedBy(BETWEEN)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.space2)) {
+        bar.icon?.let { BarSign(it) }
+        val style = MaterialTheme.typography.bodyMedium.withFullLines()
+        Text(
+            text = bar.label,
+            modifier = Modifier.weight(1f),
+            style = style,
+            color = LocalNockerlColors.current.onCard,
+        )
+        Text(text = number, style = style, color = inkOfNumber, softWrap = false)
+    }
+    BarLine(bar.tone, part)
 }
 
 /** As a button, a row has a ground. It goes as far as the middle between two rows, and that takes no room. */
