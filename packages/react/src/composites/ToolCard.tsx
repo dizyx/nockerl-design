@@ -154,7 +154,7 @@ export const NockerlToolCard = forwardRef<HTMLElement, NockerlToolCardProps>(fun
                 {unseen(label)}
               </p>
             ))}
-            {cut.secondLine && second && (second.mono ? <NockerlCodeBlock filename="Command" code={second.text} wrap /> : (
+            {cut.secondLine && second && (second.mono ? <NockerlCodeBlock filename="Command" code={second.text} copyText={second.copyText} wrap /> : (
               <div className="nk-tool__second">
                 <p className="nk-tool__full">
                   <SecondWords {...second} />

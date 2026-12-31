@@ -10,6 +10,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { MoreButton } from '../primitives/MoreButton.js';
 import { NockerlSkeleton, NockerlSkeletonGroup } from '../primitives/Skeleton.js';
 import { endOfLine, useUnfolds } from '../unfolds.js';
+import { watchSizes } from '../watchSizes.js';
 import { Unfolds } from './Unfolds.js';
 
 export const INBOX_WORDS_STYLES = `
@@ -39,10 +40,7 @@ function Cut({ about, children }: { about: string; children: ReactNode }) {
   useLayoutEffect(() => {
     const text = box.current!.firstElementChild as HTMLElement;
     const look = (): void => setEnd(endOfLine(text, LINES));
-    look();
-    const sizes = new ResizeObserver(look);
-    sizes.observe(text);
-    return () => sizes.disconnect();
+    return watchSizes(look, text);
   }, [children, box]);
   const isCut = isLong && !there;
   // Whoever goes to a link below the twelfth line with a key sees it.

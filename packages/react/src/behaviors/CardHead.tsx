@@ -21,6 +21,7 @@ import { ONLY_SAID } from '../onlySaid.js';
 import { CardLabel } from '../primitives/CardLabel.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { unseen, unseenSaid } from '../unseen.js';
+import { watchSizes } from '../watchSizes.js';
 
 /** The second line: words, a command, or a link. */
 export interface CardSecondLine {
@@ -168,11 +169,8 @@ export function CardHead({ icon, name, line, letters = 'code', labels = [], seco
       if (next !== known.current) onCut?.(cut);
       known.current = next;
     };
-    look();
     // Other words, and other widths: the window changes them, and so does what stands at the right.
-    const sizes = new ResizeObserver(look);
-    for (const one of [head, name, ...labels, second]) if (one) sizes.observe(one);
-    return () => sizes.disconnect();
+    return watchSizes(look, head, name, ...labels, second);
   }, [texts, lineGoesOn, secondGoesOn, onCut]);
 
   const arrow = <span className="nk-head__arrow">{onToggle && <NockerlIcon name="chevronDown" />}</span>;

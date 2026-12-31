@@ -75,7 +75,10 @@ export function useFilterPage({ root, stage, button, movement, isOpen, value, tr
 
   const place = useCallback((): void => {
     const [own, its] = [root.current!, stage.current!];
-    const view = viewOf((page.current ??= pageAround(own)));
+    page.current ??= pageAround(own);
+    // An app can hide its page for a moment. Then it has no size, and the filter comes back as it was.
+    if (own.getClientRects().length === 0) return;
+    const view = viewOf(page.current);
     own.style.marginBottom = `${-below(own, page.current)}px`;
     const { left, bottom } = own.getBoundingClientRect();
     const lift = isOpenNow.current ? keyboardOver(view.bottom) : 0;

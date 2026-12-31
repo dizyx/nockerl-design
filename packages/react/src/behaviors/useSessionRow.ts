@@ -102,7 +102,8 @@ export function useSessionRow(box: RefObject<HTMLDivElement | null>, sessions: r
     };
     inner.addEventListener('focusin', onFocus);
     outer.addEventListener('scroll', look, { passive: true });
-    const sizes = new ResizeObserver(measure);
+    // Hidden with everything around it, nobody in it has a place, and it comes back as it was.
+    const sizes = new ResizeObserver(() => outer.clientWidth > 0 && measure());
     sizes.observe(outer);
     sizes.observe(inner);
     return () => {
