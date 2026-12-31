@@ -1,18 +1,12 @@
 package com.dizyx.nockerl.design.components
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.FontSize
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Space
 
 /**
@@ -45,37 +39,11 @@ fun NockerlPageHead(
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val isAcross = LocalNavFrame.current?.isAcross ?: isWindowNarrow()
+    val colors = LocalNockerlColors.current
+    val ink = WordsInk(title = colors.onCanvas, open = colors.accentPrimary, others = colors.onCanvasMuted)
     val look = if (isAcross) ACROSS else SIDE
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(top = look.above, bottom = look.below)
-                .height(WORDS_LINE.inDp()),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (back == null) {
-            PageWords(pages, open, look.words, onOpen, Modifier.weight(1f))
-        } else {
-            WayBack(back, look.words, onBack, Modifier.weight(1f))
-        }
-        if (actions != null) {
-            // A button is higher than the line of the words, and lies around its middle.
-            Row(
-                modifier = Modifier.wrapContentHeight(unbounded = true).padding(end = look.words.end - IN_BUTTON),
-                verticalAlignment = Alignment.CenterVertically,
-                content = actions,
-            )
-        }
-    }
+    HeadOfPages(pages, open, look, ink, onOpen, back, onBack, modifier, actions = actions)
 }
-
-/** Where the words of a head stand, and what they look like. */
-private class HeadLook(
-    val above: Dp,
-    val below: Dp,
-    val words: WordsLook,
-)
 
 /**
  * Beside the line, the page begins 32 from it, so that the peak has its room. The words stand 12 further in than a card
@@ -111,6 +79,3 @@ private val ACROSS =
                 between = Space.space2,
             ),
     )
-
-/** A finger hits a button on 48, and it is drawn for 44. */
-private val IN_BUTTON = 2.dp

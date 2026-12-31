@@ -8,13 +8,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -31,14 +28,12 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
@@ -48,8 +43,6 @@ import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
-import com.dizyx.nockerl.design.tokens.NockerlBorder
-import com.dizyx.nockerl.design.tokens.NockerlBorderOpacity
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlFloatingBorderWidth
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
@@ -121,7 +114,7 @@ fun NockerlSessionChipsBar(
                     modifier =
                         Modifier.below(name.above).padding(
                             start = INSIDE - AROUND_CHIPS,
-                            end = if (tools.isEmpty()) INSIDE - AROUND_CHIPS else INSIDE,
+                            end = INSIDE - AROUND_CHIPS,
                             bottom = (if (runsOn == null) INSIDE else AT_LABEL) - AROUND_CHIPS,
                         ),
                     verticalAlignment = Alignment.CenterVertically,
@@ -138,7 +131,7 @@ fun NockerlSessionChipsBar(
                             modifier = Modifier.weight(1f, fill = isNarrow),
                         )
                     }
-                    if (tools.isNotEmpty()) Tools(tools, tool, onTool, isNarrow)
+                    SessionTools(tools, tool, onTool, isNarrow)
                 }
             }
             if (title != null) {
@@ -277,67 +270,20 @@ private fun RunsOnInEdge(
     }
 }
 
+/**
+ * How much room the whole thing takes from its upper end to its lower one, with the name in its edge. Whatever begins below
+ * it has to know that before it is there. While the name stands somewhere else, the pill is a little less high, and nothing
+ * below it moves because of that.
+ */
 @Composable
-private fun RowScope.Tools(
-    tools: List<NockerlTool>,
-    open: String?,
-    onTool: (String) -> Unit,
-    isNarrow: Boolean,
-) {
-    val colors = LocalNockerlColors.current
-    Spacer(
-        Modifier
-            .padding(start = if (isNarrow) 3.dp else Space.space2, end = if (isNarrow) 3.dp else Space.space2)
-            .size(1.dp, Space.space6)
-            .background(colors.divider),
-    )
-    for (tool in tools) {
-        val isOpen = tool.id == open
-        val ink = if (isOpen) colors.accentPrimary else colors.onChrome
-        if (isNarrow) {
-            NockerlIconButton(
-                tool.icon,
-                tool.said,
-                { onTool(tool.id) },
-                Modifier.size(38.dp, Space.space10),
-                tint = ink,
-            )
-        } else {
-            WideTool(tool, isOpen) { onTool(tool.id) }
-        }
+internal fun sessionBarHeight(runsOn: NockerlRunsOn?): Dp =
+    with(LocalDensity.current) {
+        // The words of both are 12 high, and with larger letters their lines grow as much as those do.
+        val letters = 12.sp.toDp()
+        val (tag, chip) = letters * 1.5f + 4.dp to letters * 4 / 3 + 24.dp
+        val hasLabel = runsOn != null && (!isWindowNarrow() || runsOn.isLow)
+        tag / 2 + AT_LABEL + chip + if (hasLabel) AT_LABEL + tag / 2 else INSIDE
     }
-}
-
-/** Its sign, its name and its number. The open one has an outline, as whatever is chosen. */
-@Composable
-private fun WideTool(
-    tool: NockerlTool,
-    isOpen: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = LocalNockerlColors.current
-    val ink = if (isOpen) colors.accentPrimary else colors.onChrome
-    val edge = if (isOpen) colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection) else colors.chromeSurface
-    val words = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Light)
-    Row(
-        modifier =
-            Modifier
-                .heightIn(min = Space.space10)
-                .clip(NockerlPillShape)
-                .border(NockerlBorder.widthSelection, edge, NockerlPillShape)
-                .selectable(isOpen, role = Role.Button, onClick = onClick)
-                .semantics(mergeDescendants = true) { contentDescription = tool.said }
-                .padding(horizontal = Space.space3),
-        horizontalArrangement = Arrangement.spacedBy(Space.space2),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(tool.icon, null, Modifier.size(Space.space5.grownWith(14.sp)), tint = ink)
-        Text(tool.label, color = ink, style = words, maxLines = 1)
-        if (tool.count > 0) {
-            Text("${tool.count}", color = if (isOpen) ink else colors.onChromeMuted, style = words, maxLines = 1)
-        }
-    }
-}
 
 /** The pill never gets wider, so that one sees all of it at once. */
 private val WIDEST = 680.dp

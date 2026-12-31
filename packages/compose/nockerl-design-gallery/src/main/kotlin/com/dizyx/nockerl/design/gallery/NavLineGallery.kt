@@ -105,9 +105,19 @@ private fun Inbox() =
         for ((title, text) in Letters) NockerlBanner(text, title = title)
     }
 
-/** The chat with a session of the open project, scrolled to its end. The other sessions stand above it, in their pill. */
+/** The chat with a session of the open project. The other sessions stand above it, in their pill. */
 @Composable
 private fun Project(isWide: Boolean) =
+    Box(Modifier.fillMaxSize().clipToBounds()) {
+        GreenhouseChat()
+        // On a phone, the peak of the line comes down to it.
+        val pill = if (isWide) Modifier.padding(16.dp).widthIn(max = 680.dp) else Modifier.padding(12.dp, 27.dp)
+        Bar(GreenhouseSessions, Modifier.align(Alignment.TopCenter).then(pill))
+    }
+
+/** What somebody says there, scrolled to its end, and the box for the next message. */
+@Composable
+internal fun GreenhouseChat() =
     Box(Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.BottomCenter) {
         Column(
             modifier =
@@ -127,9 +137,6 @@ private fun Project(isWide: Boolean) =
             onAttach = {},
             onStop = {},
         )
-        // On a phone, the peak of the line comes down to it.
-        val pill = if (isWide) Modifier.padding(16.dp).widthIn(max = 680.dp) else Modifier.padding(12.dp, 27.dp)
-        Bar(GreenhouseSessions, Modifier.align(Alignment.TopCenter).then(pill))
     }
 
 @Composable
