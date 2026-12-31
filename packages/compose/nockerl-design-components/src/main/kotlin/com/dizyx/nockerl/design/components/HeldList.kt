@@ -114,6 +114,12 @@ internal class HeldListState {
         places.hold(id, if (isThere) list.localPositionOf(one, Offset.Zero).y - top else 0f)
     }
 
+    /** Nobody has touched this row, and it has to be in view all the same. [HeldPlaces.leadTo] says more. */
+    fun leadTo(
+        id: String,
+        part: Float,
+    ) = places.leadTo(id, part)
+
     /** From now on, new rows at the beginning can push the others down again. */
     fun letGo() {
         touched = null

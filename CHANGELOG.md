@@ -6,6 +6,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat.
 
+### React
+
+- **A notification that leads to one of the last messages of a `NockerlInbox` shows all of it.** When the inbox was there already, only the name of the message stood at the lower edge, and its text unfolded below that.
+
 ### Android
 
 - **New: `NockerlFileViewer`,** the window for a file, as on the web. It shows a page to read, its code, a picture, or in a few words why there is nothing to read. It grows out of what somebody has touched, and goes back into it. On a phone it takes the whole screen, and the way back of the system or a finger that pulls it down at its head leads to the chat again. From 600 dp on, it is a window over the app.
@@ -22,6 +26,7 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **New: `NockerlProjectPage`,** the page of one project, as on the web: the chat with the open session, all sessions in a pill above it, and a pane with what belongs to the whole project. In a window from 1240 dp on, the pane stands beside the chat, which makes room for it. In a smaller one, a tap in the pill brings the same from below. On a phone, the pill goes away while somebody reads on, and comes back on the way up. What an app puts `below` the pill, like how the chat is doing, goes up into its place meanwhile. An early version, like the line that it stands in.
 - **New: `NockerlPane`,** that pane alone, for a page of another kind. A word at its top leads to each of its pages, and with `back` one word leads back in place of all others.
 - **The tools at the end of a `NockerlSessionChipsBar` come and go,** when an app gives it some or takes them away. The pill grows for them and does not jump.
+- **The open message of a `NockerlInbox` is in view.** The one that a notification has led to comes to the upper edge of the list, as on the web, also when it has been read and stands far below. And whoever unfolds his phone finds the one that he reads between the same rows, and in view. Until now, it could be open somewhere below. A message that somebody opens himself stays where it is.
 
 ## 2.16.0
 

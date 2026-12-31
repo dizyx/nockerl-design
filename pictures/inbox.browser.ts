@@ -18,7 +18,7 @@ interface More {
 interface OnPage {
   app: (order: number[]) => void;
   show: (order: number[], changes?: Changes, more?: More) => void;
-  change: (order: number[], changes?: Changes) => Promise<{ before: Places; at: Places; after: Places }>;
+  change: (order: number[], changes?: Changes, more?: More) => Promise<{ before: Places; at: Places; after: Places }>;
   places: () => Places;
   rest: () => Promise<void>;
   film: <What>(look: () => What) => Promise<What[]>;
@@ -257,6 +257,25 @@ test('the message that a notification has led to is in view, and open', async ()
     const [head, card] = await page.evaluate(() => ['.nk-ibr__head[aria-expanded="true"]', '.nk-ib__scrolls'].map((one) => document.querySelector(one)!.getBoundingClientRect().top));
     expect([Math.round(head! - card!) <= (isBelow ? 1 : 2 * 95), head! >= card!]).toEqual([true, true]);
   }
+});
+
+test('also the last one, whose text unfolds at the end of an inbox that is there already, and nobody holds him there', async () => {
+  const order = upTo(116);
+  const topWith = async (scrolls: number): Promise<number> => {
+    await show(order);
+    await page.evaluate(() => void (document.querySelector<HTMLElement>('#pane')!.style.height = '400px'));
+    return page.evaluate(async ([to, by]) => {
+      const list = document.querySelector('.nk-ib__scrolls')!;
+      const comes = (globalThis as unknown as OnPage).change(to, {}, { firstOpen: '115' });
+      for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame);
+      if (by) list.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
+      list.scrollTop -= by;
+      await comes;
+      return Math.round(document.querySelector('.nk-ibr__head[aria-expanded="true"]')!.getBoundingClientRect().top - list.getBoundingClientRect().top);
+    }, [order, scrolls] as const);
+  };
+  expect(await topWith(0)).toBeLessThanOrEqual(1);
+  expect(await topWith(90)).toBeGreaterThanOrEqual(90);
 });
 
 test('Escape closes one thing after the other: the choices of a filter, then the search, and then nothing more', async () => {

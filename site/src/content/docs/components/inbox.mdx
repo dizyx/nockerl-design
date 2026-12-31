@@ -48,7 +48,7 @@ The app says which messages there are, in which order they stand, and what a but
 their places, and moves what changes.
 
 - **It opens the first one that waits by itself.** That does not count as read, and `onOpen` is not called for it. With `firstOpen` it opens that
-  one, like after a tap on a notification.
+  one, like after a tap on a notification, and brings it into view, wherever it stands.
 - **Many messages about the same thing are one row,** like "Checks have failed 15 times". The app puts them together. When one more comes, it
   moves the row up again and says so in `fresh`. [What stands in such a row](#a-row-for-many) has a part of its own below.
 - **A search is up to the app.** The words are cyan in the names by themselves. For a word that is only in the text, `found` is the piece
