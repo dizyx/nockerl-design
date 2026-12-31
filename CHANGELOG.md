@@ -18,6 +18,8 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **The last card of a `NockerlWidgetGrid` is in view when it has grown.** On a page that ends right below it, the page stopped halfway, and a third of the card stayed below the window.
 - **A message can be taken back as long as nobody has read it.** With `onTakeBack`, a `NockerlMessage` that waits has "Take back" behind the other ways. The app takes it out of the chat then, and puts its words into the message box again.
 - **A `NockerlMessage` can wait for something else than a reply,** such as an account that is empty. With `waitsUntil` it says "Waits until Sunday, 11 PM", and the only other way is "Now", which tries it right away.
+- **A choice in a `NockerlFilterPill` keeps its page, whatever the browser answers.** In the newest Chrome, for somebody who wants less motion, the second choice took the whole app away.
+- **On its way through a `NockerlFilterPill`, the keyboard moves the page nowhere.** On a page with `scroll-padding-bottom` for the pill, it scrolled as soon as the pill had the focus.
 
 ### Android
 
