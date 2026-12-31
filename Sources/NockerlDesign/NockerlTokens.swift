@@ -409,6 +409,7 @@ public enum NockerlFontSize {
     public static let size16: CGFloat = 16
     public static let size18: CGFloat = 18
     public static let size20: CGFloat = 20
+    public static let size22: CGFloat = 22
     public static let size24: CGFloat = 24
     public static let size28: CGFloat = 28
     public static let size32: CGFloat = 32
@@ -440,6 +441,8 @@ public enum NockerlSize {
     public static let panelMin: CGFloat = 132
     public static let selectMaxHeight: CGFloat = 400
     public static let sheetMax: CGFloat = 640
+    public static let windowMd: CGFloat = 512
+    public static let windowLg: CGFloat = 768
     public static let containerXs: CGFloat = 216
     public static let containerSm: CGFloat = 220
     public static let containerMd: CGFloat = 264

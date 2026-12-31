@@ -416,6 +416,7 @@ object FontSize {
     val size16 = 16.sp
     val size18 = 18.sp
     val size20 = 20.sp
+    val size22 = 22.sp
     val size24 = 24.sp
     val size28 = 28.sp
     val size32 = 32.sp
@@ -447,6 +448,8 @@ object NockerlSize {
     val panelMin = 132.dp
     val selectMaxHeight = 400.dp
     val sheetMax = 640.dp
+    val windowMd = 512.dp
+    val windowLg = 768.dp
     val containerXs = 216.dp
     val containerSm = 220.dp
     val containerMd = 264.dp

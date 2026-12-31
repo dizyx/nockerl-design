@@ -113,6 +113,8 @@ A dialog with a lot in it is never higher than the window: its middle scrolls, a
 **The keyboard begins** in the first field, and without a field on the main button. With `tone="destructive"` it begins on "Cancel"
 instead, so one Enter too many deletes nothing.
 
+**Enter says yes** in a field. In one with several lines it breaks the line, and there Ctrl and Enter says yes, or Command and Enter.
+
 **When the answer takes a second,** like for something that has to be saved, `loading` lets the main button work, and Enter does
 nothing meanwhile. When nothing has come of it, the button has the focus again, for another try. "Cancel", the X and Escape still call
 `onDismiss`, and the app decides what that means.
@@ -182,10 +184,10 @@ choice that cannot be undone, and `.alert` for a message or a short question. Gi
 </Fragment>
 </DocTabs>
 
-<DocCallout tone="note" title="Dialog vs. bottom sheet">
+<DocCallout tone="note" title="Dialog, window or sheet">
 A **dialog** is for one short question that has to be answered now: yes or no, or one field to fill in. It stands in the middle.
-A [sheet](/components/bottom-sheet/) is for a longer list of things to do or to set, above all on a phone, where a thumb
-reaches it. It comes from below, and it scrolls.
+A [window](/components/window/) is for something longer, like a whole form or a task to look at. A [sheet](/components/bottom-sheet/) is for
+a list of things to do or to set, above all on a phone, where a thumb reaches it. It comes from below, and it scrolls.
 </DocCallout>
 
 <DocCallout tone="note" title="Where the platforms differ">
