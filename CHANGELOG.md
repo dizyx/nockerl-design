@@ -6,6 +6,10 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 A file opens in the app on Android, too: with a tap on its name in a text, or above a change.
 
+### React
+
+- **A notification that leads to one of the last messages of a `NockerlInbox` shows all of it.** When the inbox was there already, only the name of the message stood at the lower edge, and its text unfolded below that.
+
 ### Android
 
 - **New: `NockerlFileViewer`,** the window for a file, as on the web. It shows a page to read, its code, a picture, or in a few words why there is nothing to read. It grows out of what somebody has touched, and goes back into it. On a phone it takes the whole screen, and the way back of the system or a finger that pulls it down at its head leads to the chat again. From 600 dp on, it is a window over the app.
@@ -14,6 +18,7 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **The window takes the place that a `NockerlDiff` says with `onOpen`,** and any other one that has a `Modifier.nockerlPlace`, like a row in a list.
 - **Text from a parser has a third size, `NockerlProseDensity.PAGE`,** for a whole file to read, as on the web: larger letters, large and thin headings, and more room between them.
 - **New: `NockerlProseBlock.TITLE`,** for the space around the largest heading of a page. `CHAPTER` is the one below it now. In a chat both have the same space, so nothing changes for an app that says `CHAPTER` for both.
+- **The open message of a `NockerlInbox` is in view.** The one that a notification has led to comes to the upper edge of the list, as on the web, also when it has been read and stands far below. And whoever unfolds his phone finds the one that he reads between the same rows, and in view. Until now, it could be open somewhere below. A message that somebody opens himself stays where it is.
 
 ## 2.16.0
 

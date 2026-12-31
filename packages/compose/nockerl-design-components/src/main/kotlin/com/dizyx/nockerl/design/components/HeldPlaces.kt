@@ -38,12 +38,29 @@ internal class HeldPlaces {
         wanted = row
     }
 
+    /** A row that has to be in view although nobody has touched it, and in which upper part of the window it can begin. */
+    private var led: Pair<String, Float>? = null
+    private var isLedUp = false
+
+    /**
+     * Brings a row into view as soon as it is there. One that begins in the upper [part] of what somebody sees stays where
+     * it is. Every other one begins at the upper edge, also while it still unfolds, until somebody scrolls or touches a row.
+     */
+    fun leadTo(
+        id: String,
+        part: Float,
+    ) {
+        led = id to part
+        isLedUp = false
+    }
+
     fun hold(
         id: String?,
         inside: Float = 0f,
     ) {
         held = id
         this.inside = inside
+        led = null
     }
 
     /** How far it is scrolled. */
@@ -64,6 +81,7 @@ internal class HeldPlaces {
 
     /** Somebody scrolls so much further. This says how much of that it could do. */
     fun scrollBy(more: Float): Float {
+        led = null
         val before = scrolled
         val wanted = scrolled + more
         scrolled = wanted.coerceIn(0f, most.toFloat())
@@ -109,7 +127,21 @@ internal class HeldPlaces {
         val start = wanted?.let { (id, at) -> places[id]?.let { it.top - at } }
         if (rows.isNotEmpty()) wanted = null
         scrolled = (start ?: (scrolled + moved)).coerceIn(0f, most.toFloat())
+        goesUp()
         return were != Triple(places, whole, window)
+    }
+
+    /** The row that has to be in view begins at the upper edge, when it is not to be seen well where it is. */
+    private fun goesUp() {
+        val (id, part) = led ?: return
+        val top = places[id]?.top ?: return
+        if (!isLedUp && top - scrolled in 0f..window * part) {
+            // As long as it does not exist, nobody knows how high the rows above it are.
+            if (id in known) led = null
+            return
+        }
+        isLedUp = true
+        scrolled = top.coerceAtMost(most).toFloat()
     }
 
     /** Where a row begins, or in the one that somebody holds, what he has touched. */

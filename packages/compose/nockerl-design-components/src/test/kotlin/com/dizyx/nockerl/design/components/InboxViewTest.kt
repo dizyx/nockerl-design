@@ -6,6 +6,7 @@ import com.dizyx.nockerl.design.components.NockerlInboxState.NEW
 import com.dizyx.nockerl.design.components.NockerlInboxState.READ
 import com.dizyx.nockerl.design.components.NockerlInboxState.WAITS
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -204,11 +205,29 @@ class InboxViewTest {
         assertEquals("The roof is dry, Allowed, Hut, 3 hours, 1 new", saidOf(asked, isOpen = false))
     }
 
-    /** As when somebody opens his Fold: only what can be saved is left, and the app says the same once more. */
-    private fun InboxView.madeAnew(first: String? = this.first): String {
+    /** As when somebody opens his Fold: only what can be saved is left, and the app says once more what there is. */
+    private fun InboxView.madeAnew(says: String = "?w *a *b"): String {
         val saved = with(InboxView.Saved) { SaverScope { true }.save(this@madeAnew) }
         val anew = checkNotNull(InboxView.Saved.restore(checkNotNull(saved)))
-        return anew.comes("?w *a *b", first = first).seen()
+        return anew.comes(says, first = first).seen()
+    }
+
+    @Test
+    fun `made anew, the open one stands between the same rows, also when the app has it below the new ones by now`() {
+        val view = begin("?w *a *b *c -r").opens("a")
+        assertEquals("?w -[a] *b *c -r", view.madeAnew("?w *b *c -a -r"))
+        assertEquals("the nearest one that is left counts", "?w -[c] *n -r", view.opens("c").madeAnew("?w *n -c -r"))
+        assertEquals("closed, the app says where it is", "?w *b *c -a -r", view.opens(null).madeAnew("?w *b *c -a -r"))
+        assertEquals("it is gone", "?w *b", view.madeAnew("?w *b"))
+    }
+
+    @Test
+    fun `whatever is open without a touch has to come into view`() {
+        val view = begin("?w *a *b", first = "b")
+        assertEquals("b", view.led?.id)
+        assertEquals("a", view.arrives(checkNotNull(view.entries), OPEN, "a").led?.id)
+        assertNull("he sees what he touches", begin("?w *a *b").opens("a").led)
+        assertNull("another list begins at its beginning", view.comes("*b", NEW_ONES).led)
     }
 
     @Test

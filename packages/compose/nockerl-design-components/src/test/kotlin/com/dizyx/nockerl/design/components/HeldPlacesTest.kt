@@ -86,6 +86,43 @@ class HeldPlacesTest {
     }
 
     @Test
+    fun `a row that has to be in view begins at the upper edge, or stays when somebody sees it well`() {
+        list.leadTo("f", part = 0.5f)
+        rows("a b c d e f g h i j")
+        assertEquals(listOf(0), onScreen("f"))
+        rows("new a b c d e f g h i j")
+        assertEquals("nothing pushes it away", listOf(0), onScreen("f"))
+        list.leadTo("g", part = 0.5f)
+        rows("new a b c d e f g h i j")
+        assertEquals("100 is in the upper half of 300", listOf(100), onScreen("g"))
+        list.leadTo("b", part = 0.5f)
+        rows("new a b c d e f g h i j")
+        assertEquals("one above the edge comes back", listOf(0), onScreen("b"))
+    }
+
+    @Test
+    fun `the last row goes up while it unfolds, until somebody scrolls`() {
+        list.leadTo("d", part = 0.5f)
+        for ((high, at) in listOf(100 to 200, 250 to 50, 900 to 0)) {
+            rows("a b c d", "d" to high)
+            assertEquals("$high", listOf(at), onScreen("d"))
+        }
+        list.scrollBy(-20f)
+        rows("a b c d", "d" to 950)
+        assertEquals(listOf(20), onScreen("d"))
+    }
+
+    @Test
+    fun `a row that stands well only as far as anybody has guessed goes up, too`() {
+        val ids = listOf("a", "b", "c", "d", "e")
+        list.leadTo("b", part = 0.5f)
+        for ((heights, at) in listOf(emptyMap<String, Int>() to 100, mapOf("a" to 400, "b" to 100) to 0)) {
+            list.change(ids, heights, guess = 100, above = 0, below = 0, room = 300)
+            assertEquals("$heights", listOf(at), onScreen("b"))
+        }
+    }
+
+    @Test
     fun `when the one that he holds is gone, the first one that he sees counts`() {
         rows("a b c d e f g h")
         list.scrollBy(150f)

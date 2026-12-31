@@ -45,7 +45,10 @@ export function useInboxPlace(scroller: RefObject<HTMLElement | null>, { list, s
   // The one that a notification has led to is in view, wherever it stands.
   useLayoutEffect(() => {
     const row = first.id === undefined || first.waits ? undefined : rowOf(open);
-    if (row && (topOf(row) < 0 || topOf(row) > scroller.current!.clientHeight / 2)) goTo(row, 0);
+    if (!row || (topOf(row) >= 0 && topOf(row) <= scroller.current!.clientHeight / 2)) return;
+    goTo(row, 0);
+    // The last ones have to unfold before they can go up that far.
+    held.lead(row);
   }, [first]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {

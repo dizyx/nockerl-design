@@ -67,9 +67,9 @@ Object.assign(globalThis, {
   app: (order: number[]) => flushSync(() => set({ order, app: true, turn: ++turn })),
   show: (order: number[], changes?: Changes, more?: Shown['more']) => flushSync(() => set({ order, changes, more, turn: ++turn })),
   /** The rows after a change: where each one is in the same moment, and where it is when everything has come to rest. */
-  async change(order: number[], changes?: Changes): Promise<{ before: Places; at: Places; after: Places }> {
+  async change(order: number[], changes?: Changes, more?: Shown['more']): Promise<{ before: Places; at: Places; after: Places }> {
     const before = places();
-    flushSync(() => set({ order, changes, turn }));
+    flushSync(() => set({ order, changes, more, turn }));
     const at = places();
     await film(() => 0);
     return { before, at, after: places() };
