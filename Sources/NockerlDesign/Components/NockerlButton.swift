@@ -37,7 +37,7 @@ public enum NockerlButtonVariant: Equatable {
     case ghost
 
     /// The red branch: irreversible / dangerous actions ("Delete", "Reject"). Kept OUTLINED
-    /// (clear fill, `statusError` label + border); the solid-red fill is reserved for a final
+    /// (clear fill, `onCardError` label, `statusError` border); the solid-red fill is reserved for a final
     /// confirm step, not the default, so a destructive action is deliberate.
     case destructive
 
@@ -134,6 +134,7 @@ public struct NockerlButtonStyle: ButtonStyle {
 
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.nockerlOnTriangles) private var onTriangles
 
         var body: some View {
             let palette = NockerlPalette.resolve(colorScheme)
@@ -141,6 +142,9 @@ public struct NockerlButtonStyle: ButtonStyle {
             // Ratified: the solid primary wears the shared top catch-light
             // (enabled only: a dimmed disabled fill stays flat).
             let lit = variant == .primary && isEnabled
+            // On the triangles, a button with an edge is solid like a card and lies on them. A full one is solid anyway,
+            // and one without an edge is only words.
+            let isSolid = onTriangles && variant != .primary && variant != .ghost
 
             configuration.label
                 .font(.nockerl(size: size.fontSize, weight: .light))
@@ -149,6 +153,7 @@ public struct NockerlButtonStyle: ButtonStyle {
                 .padding(.vertical, size.vPad)
                 .frame(minHeight: size.height)
                 .background(spec.fill)
+                .nockerlSolidGround(palette, if: isSolid, isRaised: isEnabled)
                 .overlay(alignment: .top) {
                     if lit {
                         // RULING: one identical catch-light everywhere, the SAME
@@ -163,6 +168,7 @@ public struct NockerlButtonStyle: ButtonStyle {
                         .strokeBorder(spec.border ?? Color.clear, lineWidth: NockerlSpace.spacePx)
                 )
                 .clipShape(RoundedRectangle(cornerRadius: NockerlRadius.control, style: .continuous))
+                .nockerlSolidShadow(palette, radius: NockerlRadius.control, if: isSolid && isEnabled)
                 .nockerlPressFeedback(isPressed: configuration.isPressed)
                 // Touch floor: the visual box may be 32pt (.sm); the interactive
                 // area keeps the ~44pt platform floor (law §14 / size.minTouch).
@@ -224,7 +230,8 @@ private struct ButtonVariantSpec {
         case .destructive:
             // Outlined red. The solid-red fill is reserved for a final confirm, not here.
             self.fill = AnyShapeStyle(Color.clear)
-            self.label = palette.statusError
+            // The words are mixed with the ink of the card, because pure red is hard to read in the dark theme.
+            self.label = palette.onCardError
             self.border = palette.statusError
 
         case .neutralOutline:

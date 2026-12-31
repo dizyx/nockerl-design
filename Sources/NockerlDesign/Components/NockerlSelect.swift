@@ -67,6 +67,7 @@ public struct NockerlSelect: View {
     private let grouped: Bool
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.nockerlOnTriangles) private var onTriangles
     @State private var open = false
     @State private var active = 0
     @State private var typeBuffer = ""
@@ -100,7 +101,7 @@ public struct NockerlSelect: View {
         let palette = NockerlPalette.resolve(colorScheme)
         VStack(alignment: .leading, spacing: NockerlSpace.space1) {
             trigger(palette)
-                .popover(isPresented: $open) { listbox(palette) }
+                .popover(isPresented: $open) { listbox(palette).nockerlOnSolid() }
             if let errorText {
                 HStack(spacing: NockerlSpace.space1) {
                     Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11))
@@ -134,7 +135,7 @@ public struct NockerlSelect: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(palette.canvasAlt)
+            .background(palette.fieldGround(onTriangles: onTriangles))
             // "Fields sink": the recessed-well inner top-shade (most visible in light mode).
             .overlay(alignment: .top) {
                 LinearGradient(colors: [palette.shadowTint.opacity(0.45), .clear], startPoint: .top, endPoint: .bottom)

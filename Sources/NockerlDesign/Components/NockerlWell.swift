@@ -54,6 +54,7 @@ public extension View {
 private struct NockerlWellModifier: ViewModifier {
     let scale: NockerlWellScale
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.nockerlOnTriangles) private var onTriangles
 
     func body(content: Content) -> some View {
         let palette = NockerlPalette.resolve(colorScheme)
@@ -68,11 +69,13 @@ private struct NockerlWellModifier: ViewModifier {
         // FIELD = RECESSED input plane (fields sink): the opaque `canvasAlt` material.
         // CONTAINER = FLAT GROUND (§3): a translucent `canvas@0.3` facet. A scroll
         // container HOLDS cards that lift OFF it, so it reads as ground, not a field.
-        let fill: Color = isContainer ? palette.canvas.opacity(0.3) : palette.canvasAlt
+        let fill: Color = isContainer ? palette.canvas.opacity(0.3) : palette.fieldGround(onTriangles: onTriangles)
 
         content
             .padding(.horizontal, hPad)
             .padding(.vertical, vPad)
+            // The container lets the triangles through, so what stands in it still stands on them.
+            .environment(\.nockerlOnTriangles, onTriangles && isContainer)
             .background(fill)
             // The recessed INNER top shade: FIELD ONLY (fields sink). The CONTAINER is
             // GROUND (§3): FLAT, cards lift off it. A sink shade would mistype it as input.
