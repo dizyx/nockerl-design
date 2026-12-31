@@ -229,7 +229,7 @@ NockerlTaskList(
     { name: 'steps', type: 'NockerlTaskSteps?', default: 'null', description: 'How much of it is done. The more it is, the higher the peak stands. Only a task in progress shows it.' },
     { name: 'waits', type: 'Boolean', default: 'false', description: 'The task waits for whoever sees the sign, so it is yellow. One that is done or cancelled waits for nobody.' },
     { name: 'size', type: 'NockerlTaskSignSize', default: 'NockerlTaskSignSize.MD', description: 'How large it is: <code>SM</code> is 24 wide, for beside a word, <code>MD</code> is 36, as in the list, and <code>LG</code> is 72, to explain it.' },
-    { name: 'contentDescription', type: 'String?', default: 'the state in words', description: 'What a screen reader says. By default the state, like "In progress, 3 of 5 done". <code>null</code> hides the sign, for one that stands beside these words.' },
+    { name: 'contentDescription', type: 'String?', default: 'signSaid(state, steps, waits)', description: 'What a screen reader says. By default the state in words, like "In progress, 3 of 5 done". <code>null</code> hides the sign, for one that stands beside these words.' },
   ]}
 />
 
