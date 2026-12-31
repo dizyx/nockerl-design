@@ -110,8 +110,9 @@ Each entry is a `NockerlSelectOption`:
 
 <PropsTable nameLabel="Field" component="NockerlSelectOption" />
 
-- **The list stands below its field,** or above it when there is no room. It is as wide as the field, and scrolls when it
-  gets too long.
+- **The list stands below its field,** or above it when there is no room. It is as wide as its longest name needs it, up to
+  360 pixels, and never narrower than the field. A name that still has no room goes on in a second line, and a long list
+  scrolls.
 - **The page holds still while it is open,** and a click beside it only closes it.
 - **The keyboard:** Enter, Space and the arrow keys open the list. In it, the arrow keys, Home, End and the first letters
   of an entry go there, Enter takes it, and Escape closes the list. While the list is closed, the first letters take an entry

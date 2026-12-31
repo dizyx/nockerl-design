@@ -1604,7 +1604,7 @@
           "type": "'primary' | 'destructive'",
           "optional": true,
           "default": "'primary'",
-          "description": "<code>destructive</code> makes the main button red, for something that can't be taken back."
+          "description": "<code>destructive</code> makes the main button red, for something that can't be taken back. The keyboard begins on the other button then, so one Enter too many does nothing."
         },
         {
           "name": "icon",

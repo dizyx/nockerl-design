@@ -50,6 +50,32 @@ test('it takes the focus by itself when its main button is off and there is no f
   expect(document.activeElement!.getAttribute('role')).toBe('dialog');
 });
 
+test('before something is gone for good, the keyboard begins on the other button, and one Enter too many does nothing', async () => {
+  const props = { tone: 'destructive' as const, title: 'Delete the session?', confirmLabel: 'Delete', children: 'Its chat goes with it.' };
+  await show({ ...props, open: false });
+  await show(props);
+  expect(document.activeElement!.textContent).toBe('Cancel');
+  // Somebody has clicked on the words, so the dialog itself has the focus.
+  const dialog = document.querySelector<HTMLElement>('[role=dialog]')!;
+  dialog.focus();
+  const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+  await act(() => void dialog.dispatchEvent(enter));
+  expect(heard).toEqual([]);
+});
+
+test('without the other button, it begins at the dialog itself, and with a field in that field', async () => {
+  const props = { tone: 'destructive' as const, cancelLabel: null, children: 'Its chat goes with it.' };
+  await show({ ...props, open: false });
+  await show(props);
+  expect(document.activeElement!.getAttribute('role')).toBe('dialog');
+  await show({ tone: 'destructive', open: false });
+  await act(() => new Promise((gone) => setTimeout(gone, 300)));
+  await show({ tone: 'destructive' });
+  expect(document.activeElement!.tagName).toBe('INPUT');
+  await press('Enter');
+  expect(heard).toEqual(['yes']);
+});
+
 test('somebody can still leave it meanwhile, and the app decides what that means', async () => {
   await show({ loading: true });
   await press('Escape');

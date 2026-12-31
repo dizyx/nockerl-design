@@ -2,8 +2,9 @@
  * NockerlSelect chooses one thing from a list: a model, a provider, a theme. The field shows what is chosen, and a click
  * on it opens the list.
  *
- * The list lies above the whole page (`Above.tsx`), so no column and no dialog cuts it off. It is as wide as its field
- * and stands right below it, or above it when there is no room below. The label and the line of help can still be read.
+ * The list lies above the whole page (`Above.tsx`), so no column and no dialog cuts it off. It stands right below its field, or
+ * above it when there is no room below. It is as wide as its longest name needs it, and never narrower than its field. A name
+ * that still has no room goes on in a second line. The label and the line of help can still be read.
  *
  * For two to five short things there is `NockerlSegmentedControl`, for a few that need an explanation
  * `NockerlRadioGroup`, and for actions `NockerlMenu`.
@@ -32,7 +33,7 @@ import { NockerlListboxOption } from '../behaviors/ListboxOption.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { useOpening } from '../opening.js';
-import { dropdown, follow } from '../place.js';
+import { alongside, dropdown, follow } from '../place.js';
 import { isLetter, Typed } from '../typing.js';
 
 export type NockerlSelectStatus = 'success' | 'warning' | 'error' | 'info' | 'idle';
@@ -65,6 +66,11 @@ const STATUS_COLOR: Record<NockerlSelectStatus, string> = {
 
 /** How high the list gets, in pixels. A longer one scrolls. */
 const HIGH = 248;
+/** How wide its names make it, at most. A field that is wider has a list of the same width. */
+const WIDE = 360;
+/** What stays free between it and its field, and at each edge of the window. */
+const GAP = 4;
+const EDGE = 8;
 
 // The trigger WELL sinks; the popover CARD lifts. Fills are static: only brightness /
 // transform / opacity animate. All values are tokens; the dark stage resolves cyan to #0cc0df.
@@ -117,7 +123,7 @@ export const NOCKERL_SELECT_STYLES = `
 /* The LIFTED popover CARD: depth lives here (neutral drop shadow + top catch-light, never a glow).
    all of it comes from <NockerlSurface variant="panel" level={3}>; this rule adds only the motion. It comes out of
    its field and goes back into it, so above it, it comes from below. */
-.nk-sel__pop { position: absolute; overflow: hidden; transform-origin: top center; transform: translateY(-4px) scale(.985); opacity: 0; }
+.nk-sel__pop { position: absolute; width: max-content; overflow: hidden; transform-origin: top center; transform: translateY(-4px) scale(.985); opacity: 0; }
 .nk-sel__pop[data-side="top"] { transform-origin: bottom center; transform: translateY(4px) scale(.985); }
 .nk-sel__pop.nk-sel__pop[data-shown="true"] { transform: none; opacity: 1; }
 /* On which side it stands is known a moment after it is there. That is no movement, so only its way in and its way out are one. */
@@ -125,6 +131,7 @@ export const NOCKERL_SELECT_STYLES = `
   .nk-sel__pop[data-shown="true"], [inert] > .nk-sel__pop { transition: transform .14s var(--motion-easing-standard), opacity .14s var(--motion-easing-standard); }
 }
 .nk-sel__list { box-sizing: border-box; list-style: none; margin: 0; padding: var(--space-1); max-height: ${HIGH}px; overflow-y: auto; }
+.nk-sel__list .nk-opt__primary, .nk-sel__list .nk-opt__secondary { white-space: normal; overflow-wrap: anywhere; }
 /* group header: a quiet caption above its bucket of options (aligns over the option text column) */
 .nk-sel__group { box-sizing: border-box; font-size: var(--font-size-10); line-height: 1.75; letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); padding: var(--space-2) var(--space-2) var(--space-1); }
 .nk-sel__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
@@ -270,19 +277,23 @@ export function NockerlSelect({
     }
   };
 
-  // As wide as the field and right below it, or right above it when there is no room, and lower when there is none
-  // anywhere. The label and the line of help belong to the field, so the list never covers them.
+  // Right below the field, or right above it when there is no room, and lower when there is none anywhere. The label and the
+  // line of help belong to the field, so the list never covers them. A list that is wider than its field begins in line with
+  // it, or ends in line with it when it would leave the window.
   useLayoutEffect(() => {
     const [root, layer, pop, list] = [rootRef.current, layerRef.current, popRef.current, listRef.current];
     if (!isThere || !root || !layer || !pop || !list) return;
     const put = (): void => {
       const field = root.getBoundingClientRect();
       const room = layer.getBoundingClientRect();
+      // Its width comes first, because a name in two lines is higher.
+      pop.style.minWidth = `${field.width}px`;
+      pop.style.maxWidth = `${Math.max(field.width, Math.min(WIDE, room.width - 2 * EDGE))}px`;
       const edges = pop.offsetHeight - list.offsetHeight;
-      const { side, from, high } = dropdown(field, Math.min(list.scrollHeight, HIGH) + edges, room.height, { gap: 4, edge: 8 });
-      const [left, right] = [field.left, room.width - field.right];
+      const { side, from, high } = dropdown(field, Math.min(list.scrollHeight, HIGH) + edges, room.height, { gap: GAP, edge: EDGE });
+      const left = pop.offsetWidth > Math.ceil(field.width) ? alongside(field, pop.offsetWidth, room.width, EDGE, false) : field.left;
       pop.dataset['side'] = side;
-      pop.style.inset = side === 'bottom' ? `${from}px ${right}px auto ${left}px` : `auto ${right}px ${room.height - from}px ${left}px`;
+      pop.style.inset = side === 'bottom' ? `${from}px auto auto ${left}px` : `auto auto ${room.height - from}px ${left}px`;
       list.style.maxHeight = `${Math.min(HIGH, high - edges)}px`;
     };
     put();
