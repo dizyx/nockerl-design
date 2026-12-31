@@ -388,6 +388,37 @@ test('with the keyboard it comes back, and the page does not scroll for that', a
   expect([await fallen(), await scrolled()]).toEqual([0, before]);
 });
 
+test('on its way through the pill, the keyboard moves the page nowhere, also when the app keeps that strip free', async () => {
+  for (const kept of [0, 72]) {
+    await show({ kept });
+    await page.keyboard.press('Tab');
+    const before = await scrolled();
+    for (const key of ['Tab', 'Enter', 'ArrowRight', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Escape']) {
+      await page.keyboard.press(key);
+      await rests();
+      expect([kept, key, await scrolled()]).toEqual([kept, key, before]);
+    }
+  }
+});
+
+test('where the card itself scrolls, whatever gets the focus comes into view', async () => {
+  for (const kept of [0, 72]) {
+    await show({ hasGroups: false, kept }, 860, 360);
+    await page.keyboard.press('Tab');
+    const before = await scrolled();
+    for (const key of ['Tab', 'Enter', 'End', 'Home', 'End', 'Tab', 'Tab']) {
+      await page.keyboard.press(key);
+      await rests();
+      const isInView = await page.evaluate(() => {
+        const [one, rows] = [document.activeElement!, document.querySelector('.nk-fc__rows')!];
+        const [its, all] = [one.getBoundingClientRect(), rows.getBoundingClientRect()];
+        return !rows.contains(one) || (its.top >= all.top - 1 && its.bottom <= all.bottom + 1);
+      });
+      expect([kept, key, isInView, await scrolled()]).toEqual([kept, key, true, before]);
+    }
+  }
+});
+
 test('without motion it is there at once and gone at once', async () => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await show();

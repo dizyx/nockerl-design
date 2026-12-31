@@ -1,6 +1,6 @@
 /**
  * MessageWaits is the choice below a message that has not been read yet, because a reply is still being written: "Now" and "When done", or
- * "Now" and "Next step". It is an inner part of NockerlMessage, and it is not published.
+ * "Now" and "Next step", and "Take back". It is an inner part of NockerlMessage, and it is not published.
  *
  * The words and the signs come from here, so they are the same in every app.
  */
@@ -20,6 +20,8 @@ export const WAITS: Record<NockerlMessageWaits, { word: string; sign: ReactNode;
   nextStep: { word: 'Next step', sign: SIGNS.turn, does: 'reads it and goes on', news: 'Reads it at the next step' },
   whenDone: { word: 'When done', sign: SIGNS.clock, does: 'finishes the reply first', news: 'Reads it when done' },
 };
+/** Without a reply that is written, there is only one way to choose, and nobody knows whether that works. */
+const TRIES = 'tries it right away';
 /** What else there is to choose. With "Now", that is over. */
 const OTHERS: Record<NockerlMessageWaits, NockerlMessageWaits[]> = { nextStep: ['now', 'whenDone'], whenDone: ['now', 'nextStep'], now: [] };
 
@@ -32,31 +34,39 @@ export const MESSAGE_WAITS_STYLES = `
 .nk-waits__said { ${ONLY_SAID} }
 `;
 
-/** The word, and behind it the reason of the app. Without one, a screen reader hears what the word means. */
-export const Waits = ({ when, reason }: { when: NockerlMessageWaits; reason?: string | undefined }) => (
+/** A word, and what it means for a screen reader. */
+const Word = ({ word, does }: { word: string; does: string }) => (
   <span>
-    {WAITS[when].word}
-    {reason ? `: ${reason}` : <span className="nk-waits__said">: {WAITS[when].does}</span>}
+    {word}
+    <span className="nk-waits__said">: {does}</span>
     <ComponentStyles name="message-waits" css={MESSAGE_WAITS_STYLES} />
   </span>
 );
+/** When it will be read, and behind that the reason of the app. */
+export function Waits({ when, until, reason }: { when: NockerlMessageWaits; until?: string | undefined; reason?: string | undefined }) {
+  if (!until && !reason) return <Word {...WAITS[when]} />;
+  return <span>{[until ? `Waits until ${until}` : WAITS[when].word, reason].filter(Boolean).join(': ')}</span>;
+}
 
 export interface MessageWaitsProps {
   waits: NockerlMessageWaits;
-  onChange: (when: NockerlMessageWaits) => void;
+  /** It waits for this moment, and not for a reply. */
+  until?: string | undefined;
+  onChange?: ((when: NockerlMessageWaits) => void) | undefined;
+  onTakeBack?: (() => void) | undefined;
   /** Becomes true when the buttons go while the focus is on one of them. */
   focusLostRef: RefObject<boolean>;
 }
 
-export function MessageWaits({ waits, onChange, focusLostRef }: MessageWaitsProps) {
+export function MessageWaits({ waits, until, onChange, onTakeBack, focusLostRef }: MessageWaitsProps) {
   const since = useRef(0);
-  useLayoutEffect(() => void (since.current = performance.now()), [waits]);
-  const choose = (when: NockerlMessageWaits): void => {
+  useLayoutEffect(() => void (since.current = performance.now()), [waits, until]);
+  const choose = (does: () => void): void => {
     if (performance.now() - since.current < NOT_TWICE) return;
     since.current = performance.now();
     // The second press of a double click hits whatever stands there by then, and may not take the focus from the field either.
     document.addEventListener('mousedown', (next) => next.detail > 1 && next.preventDefault(), { capture: true, once: true });
-    onChange(when);
+    does();
   };
 
   const box = useRef<HTMLSpanElement | null>(null);
@@ -66,10 +76,13 @@ export function MessageWaits({ waits, onChange, focusLostRef }: MessageWaitsProp
     box.current = next;
   }, [focusLostRef]);
 
-  if (OTHERS[waits].length === 0) return null;
+  const ways = OTHERS[waits].filter((when) => onChange && (!until || when === 'now'));
+  const choices = ways.map((when) => ({ ...WAITS[when], ...(until && { does: TRIES }), press: () => onChange?.(when) }));
+  if (onTakeBack && waits !== 'now') choices.push({ word: 'Take back', sign: SIGNS.back, does: 'nobody reads it', news: '', press: onTakeBack });
+  if (choices.length === 0) return null;
   return (
     <span ref={hold} className="nk-waits">
-      {OTHERS[waits].map((when, i) => (
+      {choices.map(({ word, sign, does, press }, i) => (
         // By its place, so that the focus stays there. A second Enter takes the choice back then, and does not stop the reply.
         <button
           key={i}
@@ -79,10 +92,10 @@ export function MessageWaits({ waits, onChange, focusLostRef }: MessageWaitsProp
           onMouseDown={(event: MouseEvent) => event.preventDefault()}
           // A key that is held down presses again and again.
           onKeyDown={(event: KeyboardEvent) => event.repeat && event.preventDefault()}
-          onClick={() => choose(when)}
+          onClick={() => choose(press)}
         >
-          {WAITS[when].sign}
-          <Waits when={when} />
+          {sign}
+          <Word word={word} does={does} />
         </button>
       ))}
     </span>

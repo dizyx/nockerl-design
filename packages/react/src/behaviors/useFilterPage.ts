@@ -80,6 +80,8 @@ export function useFilterPage({ root, stage, button, movement, isOpen, value, tr
     if (own.getClientRects().length === 0) return;
     const view = viewOf(page.current);
     own.style.marginBottom = `${-below(own, page.current)}px`;
+    // What the app keeps free there for the pill is not meant for the pill itself.
+    own.style.setProperty('--nk-fp-kept', `${parseFloat(getComputedStyle(page.current).scrollPaddingBottom) || 0}px`);
     const { left, bottom } = own.getBoundingClientRect();
     const lift = isOpenNow.current ? keyboardOver(view.bottom) : 0;
     // On a page that is not full, it stands at its lower edge all the same.
@@ -171,10 +173,15 @@ export function useFilterPage({ root, stage, button, movement, isOpen, value, tr
   useLayoutEffect(() => {
     const [its, to] = [page.current!, goesTo(value, tried, last.current)];
     if (to === undefined) return;
-    const go = (top: number): void => its.scrollTo({ top, behavior: 'instant' });
+    const go = (top: number): void => {
+      its.scrollTo({ top, behavior: 'instant' });
+    };
     stopGliding.current?.();
     stopGliding.current = undefined;
-    if (wantsLessMotion()) return go(to);
+    if (wantsLessMotion()) {
+      go(to);
+      return;
+    }
     const one = still(its.scrollTop);
     if (isStill(one, to, 1)) return;
     stopGliding.current = play(

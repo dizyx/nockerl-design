@@ -3412,6 +3412,13 @@
           ]
         },
         {
+          "name": "waitsUntil",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "For one that waits for something else than a reply, together with <code>waits</code>: until when, ready to read, such as \"Sunday, 11 PM\". The words are \"Waits until Sunday, 11 PM\" then, and the only other way is \"Now\"."
+        },
+        {
           "name": "waitsReason",
           "type": "string",
           "optional": true,
@@ -3424,6 +3431,13 @@
           "optional": true,
           "default": null,
           "description": "Shows the other two as small buttons, and is called with the one that somebody has clicked on."
+        },
+        {
+          "name": "onTakeBack",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows \"Take back\" behind them, as long as nobody has read it. The app takes the message out of the chat then, and puts its words into the message box again."
         },
         {
           "name": "meta",

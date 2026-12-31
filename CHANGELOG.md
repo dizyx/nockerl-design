@@ -16,6 +16,10 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **With nothing but timers, the tag of a `NockerlChatInput` has an alarm clock in front of the time.** A time alone did not say what it is.
 - **The upper edge of a list in a large `NockerlWidget` fades, too,** as soon as somebody has scrolled there. It cut the first row off. And that row keeps away from the number above it.
 - **The last card of a `NockerlWidgetGrid` is in view when it has grown.** On a page that ends right below it, the page stopped halfway, and a third of the card stayed below the window.
+- **A message can be taken back as long as nobody has read it.** With `onTakeBack`, a `NockerlMessage` that waits has "Take back" behind the other ways. The app takes it out of the chat then, and puts its words into the message box again.
+- **A `NockerlMessage` can wait for something else than a reply,** such as an account that is empty. With `waitsUntil` it says "Waits until Sunday, 11 PM", and the only other way is "Now", which tries it right away.
+- **A choice in a `NockerlFilterPill` keeps its page, whatever the browser answers.** In the newest Chrome, for somebody who wants less motion, the second choice took the whole app away.
+- **On its way through a `NockerlFilterPill`, the keyboard moves the page nowhere.** On a page with `scroll-padding-bottom` for the pill, it scrolled as soon as the pill had the focus.
 
 ### Android
 
@@ -40,6 +44,8 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **New: `NockerlFilterPill`,** the filter of a whole page, as on the web. It lies around the page: a pill in the middle of its lower edge says how many things there are and what is chosen, and a tap opens it. A mountain comes out of it and becomes a card with the projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays, and so it does with a screen reader.
 - **One finger can do all of it in one go:** hold the pill, slide onto something, and let go there. Whoever rests on something sees the page with it already, when the app has an `onTry`. The finger feels each thing that it comes to.
 - **"Back" closes the card,** and shows that already on its way. The keyboard of the phone lifts it, and its rows get as high as large letters need.
+- **A message can be taken back as long as nobody has read it,** with `onTakeBack` of a `NockerlMessage`, as on the web.
+- **A `NockerlMessage` can wait for something else than a reply,** with `waitsUntil`, as on the web: "Waits until Sunday, 11 PM".
 - **Going back from the edge of the screen does nothing else on its way.** It could lead to another photo in a `NockerlPhotoViewer` for a moment. The same for everything else that takes a finger away, also in the window of a file.
 - **A `NockerlSelect` says more than names.** An option can have a sign and a second line, with `optionIcon` and `optionSecondary`. For one like "As the project", `optionWhenChosen` says what stands in the closed field: "Large 2.1", and "from the project" in gray behind it.
 - **It says how the loading goes:** with `isLoading`, a ring stands in the place of the arrow. `errorText` says below the field what went wrong, and `onRetry` puts a button beside it that tries it again. `helperText` is a line that helps with choosing.

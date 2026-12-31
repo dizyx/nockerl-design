@@ -5,12 +5,12 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { NockerlMessage, NockerlTextField, type NockerlMessageWaits } from '../packages/react/src/index';
 
-interface State { waits: NockerlMessageWaits | undefined; waitsReason?: string }
+interface State { waits: NockerlMessageWaits | undefined; waitsReason?: string; waitsUntil?: string; canGoBack?: boolean }
 const chosen: string[] = [];
 let put: (next: State) => void;
 
 function Page() {
-  const [state, setState] = useState<State>({ waits: 'nextStep' });
+  const [{ canGoBack, ...state }, setState] = useState<State>({ waits: 'nextStep' });
   const [draft, setDraft] = useState('');
   put = setState;
   return (
@@ -26,6 +26,10 @@ function Page() {
           chosen.push(waits);
           setState({ waits });
         }}
+        onTakeBack={canGoBack ? () => {
+          chosen.push('back');
+          setState({ waits: undefined });
+        } : undefined}
         actions={[{ label: 'Discard', onClick: () => chosen.push('discard') }]}
       >
         <p>Leave the login alone</p>

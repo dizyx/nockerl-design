@@ -629,7 +629,7 @@ const messageFirstWord: Scene = {
   ),
 };
 
-/** Sent while a reply is written: at the next step, when that is done, and right now. And what an app can say and add. */
+/** Sent while a reply is written: at the next step, when that is done, and right now. And what an app can say and add, and one that waits for something else. */
 const messageWaits: Scene = {
   name: 'message-waits',
   widths: [411],
@@ -652,6 +652,12 @@ const messageWaits: Scene = {
       </NockerlMessage>
       <NockerlMessage from="user" waits="nextStep" waitsReason="subagents still work" onWaitsChange={() => {}} meta={['3:20 PM']}>
         It could not be read right now
+      </NockerlMessage>
+      <NockerlMessage from="user" waits="nextStep" onWaitsChange={() => {}} onTakeBack={() => {}} meta={['3:20 PM']}>
+        One that can be taken back
+      </NockerlMessage>
+      <NockerlMessage from="user" waits="nextStep" waitsUntil="Sunday, 11 PM" onWaitsChange={() => {}} onTakeBack={() => {}} meta={['3:20 PM']}>
+        One that waits for a moment
       </NockerlMessage>
       <div style={{ width: 210, marginLeft: 'auto' }}>
         <NockerlMessage from="user" waits="nextStep" onWaitsChange={() => {}} meta={['3:20 PM']}>
