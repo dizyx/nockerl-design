@@ -1,0 +1,136 @@
+// What only a browser can tell about a field for a prompt: that it keeps its height while somebody speaks, that the pill stands in its middle, that nothing
+// lies on anything else, also with little room, and that it grows with the words and shows the last ones. `bun run pictures:browser`.
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'bun:test';
+import type { Given } from './prompt';
+import { open } from './serve';
+
+let page: Awaited<ReturnType<typeof open>>['page'];
+let close: () => Promise<void>;
+beforeAll(async () => {
+  ({ page, close } = await open('prompt.tsx', [], { viewport: { width: 900, height: 900 } }));
+  await page.evaluate(() => (globalThis as unknown as { ready: Promise<unknown> }).ready);
+  await page.clock.install();
+});
+afterAll(() => close());
+beforeEach(async () => {
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+});
+afterEach(async () => {
+  await page.evaluate(() => void (document.documentElement.dir = 'ltr'));
+  await page.clock.resume();
+});
+
+type OnPage = { show: (given: Given, width?: number, isNew?: boolean) => void };
+const show = (given: Given, width = 380, isNew = false): Promise<void> =>
+  page.evaluate(([what, wide, anew]) => (globalThis as unknown as OnPage).show(what, wide, anew), [given, width, isNew] as const);
+/** By then, every movement is over. */
+const OVER = 700;
+const begin = async (given: Given, width = 380): Promise<void> => {
+  await show(given, width, true);
+  await page.clock.runFor(OVER);
+  // What the style sheets move has a clock of its own.
+  await page.evaluate(() => document.getAnimations().forEach((one) => (one.effect?.getTiming().iterations === Infinity ? undefined : one.finish())));
+};
+
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+const look = () =>
+  page.evaluate(() => {
+    const boxOf = (what: string): Box | undefined => {
+      const one = document.querySelector(what)?.getBoundingClientRect();
+      return one && { left: one.left, right: one.right, top: one.top, bottom: one.bottom };
+    };
+    const field = document.querySelector('textarea')!;
+    const pill = document.querySelector('.nk-hud');
+    return {
+      well: boxOf('.nk-area__well')!,
+      field: boxOf('textarea')!,
+      cancel: boxOf('.nk-area__row > .nk-btn:first-child'),
+      again: boxOf('.nk-area__row > .nk-btn:last-child'),
+      pill: boxOf('.nk-hud'),
+      end: boxOf('.nk-area__end'),
+      /** How much of its words is above and below what one sees of them. */
+      above: field.scrollTop,
+      below: field.scrollHeight - field.scrollTop - field.clientHeight,
+      /** Something in the pill has no room. */
+      isCut: pill ? pill.scrollWidth > pill.clientWidth + 1 : false,
+    };
+  });
+const highOf = ({ top, bottom }: Box): number => bottom - top;
+const middle = ({ left, right, top, bottom }: Box): [number, number] => [(left + right) / 2, (top + bottom) / 2];
+const apart = (one: Box, other: Box): boolean => one.right <= other.left || other.right <= one.left || one.bottom <= other.top || other.bottom <= one.top;
+
+const PHASES = ['recording', 'paused', 'transcribing', 'error'] as const;
+const LINES = (many: number): string => Array.from({ length: many }, (_, i) => `Line ${i + 1}`).join('\n');
+
+test('it keeps its height while somebody speaks, and the pill stands in the middle of the field. Only a long error makes it higher', async () => {
+  for (const [text, high] of [['', 88], ['Water it', 88], [LINES(5), 176]] as const) {
+    await begin({ text });
+    expect([text, highOf((await look()).well)]).toEqual([text, high]);
+    for (const phase of PHASES) {
+      await begin({ text, phase, error: 'No sound' });
+      const { well, field, pill, end } = await look();
+      expect([text, phase, highOf(well)]).toEqual([text, phase, high]);
+      expect(Math.abs(middle(pill!)[0] - middle(well)[0])).toBeLessThan(phase === 'error' ? 9 : 1);
+      if (text) expect(pill!.top).toBeGreaterThanOrEqual(field.bottom);
+      else expect(Math.abs(middle(pill!)[1] - middle(well)[1])).toBeLessThan(1);
+      // The check stands on the line of the pill, and has the place of the microphone.
+      if (end) expect(Math.abs(middle(end)[1] - middle(pill!)[1])).toBeLessThan(1.01);
+      expect(end !== undefined).toBe(phase === 'recording' || phase === 'paused');
+    }
+  }
+});
+
+test('nothing lies on anything else and nothing is cut off, also with little room and from right to left', async () => {
+  for (const dir of ['ltr', 'rtl'])
+    for (const width of [230, 300, 341, 380, 860])
+      for (const text of ['', LINES(2)])
+        for (const phase of PHASES) {
+          await page.evaluate((to) => void (document.documentElement.dir = to), dir);
+          await begin({ text, phase, error: 'The microphone belongs to another app right now' }, width);
+          const { well, field, cancel, again, pill, end, isCut } = await look();
+          const name = [dir, width, text && 'words', phase].join(' ');
+          const all = [cancel, again, pill, end, text ? field : undefined].filter((one) => one !== undefined);
+          const lies = all.flatMap((one, i) => all.slice(i + 1).filter((other) => !apart(one, other)));
+          const out = all.filter((one) => one.left < well.left || one.right > well.right || one.top < well.top || one.bottom > well.bottom);
+          expect([name, lies, out, isCut]).toEqual([name, [], [], false]);
+        }
+});
+
+test('with 40 lines it ends at the eighth and shows the last one, as soon as they are there', async () => {
+  await begin({ text: 'Water it', phase: 'transcribing' });
+  await show({ text: LINES(40) });
+  await page.clock.runFor(OVER);
+  const { well, field, above, below } = await look();
+  expect([highOf(field), highOf(well), below]).toEqual([176, 242, 0]);
+  expect(above).toBe(32 * 22);
+});
+
+test('it grows little by little with the words, and at once with what somebody types', async () => {
+  await begin({ text: '', phase: 'transcribing' });
+  await show({ text: LINES(6) });
+  const highs: number[] = [];
+  for (let i = 0; i < 45; i++) {
+    highs.push(highOf((await look()).well));
+    await page.clock.runFor(16);
+  }
+  const steps = highs.slice(1).map((one, i) => one - highs[i]!);
+  expect([highs[0], highs.at(-1)]).toEqual([88, 88 + 5 * 22]);
+  // The spring goes a hair too far. No step is larger than a third of the way.
+  expect([Math.min(...steps) > -2, Math.max(...steps) < 37, steps.filter((one) => one > 0.5).length > 6]).toEqual([true, true, true]);
+});
+
+test('a finger hits the microphone on 48, and it becomes the check', async () => {
+  await begin({ hasAccount: false });
+  const { end } = await look();
+  const isIt = (x: number, y: number): Promise<boolean> => page.evaluate(([at, down]) => document.elementFromPoint(at, down)?.closest('.nk-area__end') != null, [x, y] as const);
+  const [x, y] = middle(end!);
+  expect([await isIt(x - 23, y), await isIt(x, y - 23), await isIt(x - 26, y)]).toEqual([true, true, false]);
+  await page.evaluate(() => void ((globalThis as unknown as { was: Element | null }).was = document.querySelector('.nk-area__end')));
+  await show({ phase: 'recording', hasAccount: false });
+  expect(await page.evaluate(() => (globalThis as unknown as { was: Element | null }).was === document.querySelector('.nk-area__end[aria-label=Done]'))).toBe(true);
+});

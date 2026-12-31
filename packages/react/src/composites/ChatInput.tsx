@@ -42,9 +42,11 @@ import { endsAWord } from '../composing.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlAttachmentPopover, type NockerlAttachment } from './AttachmentPopover.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
+import { SIGNS } from '../primitives/SignChip.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { useGrowsWithText } from '../growsWithText.js';
 import { IS_SOLID } from '../onTriangles.js';
 import { focusIsLost } from '../opening.js';
 
@@ -230,13 +232,6 @@ const IconSend = (
     <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z" />
   </svg>
 );
-// the standard mic, which mirrors the native NockerlMicIcon path grammar. Lucide: mic.
-const IconMic = (
-  <NockerlIcon>
-    <rect x="9" y="2" width="6" height="12" rx="3" />
-    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-  </NockerlIcon>
-);
 
 const LONG_PRESS_MS = 500;
 const NO_PICTURES: NockerlAttachment[] = [];
@@ -297,32 +292,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     [ref],
   );
 
-  // Auto-grow: 1 line at rest, up to the CSS max-height (5 lines), then scrolls.
-  const grownAt = useRef(0);
-  const grow = useCallback(() => {
-    const el = fieldRef.current;
-    if (!el) return;
-    grownAt.current = el.clientWidth;
-    if (el.getClientRects().length === 0) return;
-    el.style.height = 'auto';
-    el.style.height = String(el.scrollHeight) + 'px';
-  }, []);
-  useEffect(grow, [grow, value]);
-  // In another width the lines break anew. As long as nobody sees the field it has no width at all, and keeps its height.
-  useEffect(() => {
-    const el = fieldRef.current!;
-    let frame = 0;
-    const sizes = new ResizeObserver(() => {
-      if (el.clientWidth === 0 || el.clientWidth === grownAt.current) return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(grow);
-    });
-    sizes.observe(el);
-    return () => {
-      sizes.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [grow]);
+  useGrowsWithText(fieldRef, value);
 
   const fireSend = useCallback(() => {
     setOverride(null);
@@ -426,7 +396,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
       >
         <span className="nk-ci__glyphs" aria-hidden="true">
           <span className={'nk-ci__glyph' + (!action && sendMode ? ' nk-ci__glyph--on' : '')}>{IconSend}</span>
-          <span className={'nk-ci__glyph' + (action || sendMode ? '' : ' nk-ci__glyph--on')}>{IconMic}</span>
+          <span className={'nk-ci__glyph' + (action || sendMode ? '' : ' nk-ci__glyph--on')}>{SIGNS.mic}</span>
           {lastAction && <span className={'nk-ci__glyph' + (action ? ' nk-ci__glyph--on' : '')}>{lastAction.icon}</span>}
         </span>
       </button>
