@@ -65,6 +65,25 @@ test('it is equally high in every phase, with and without its sign, and also wit
   expect(Object.fromEntries(Object.entries(highs).map(([name, all]) => [name, [...new Set(all)]]))).toEqual({ 'with its sign': [42], without: [42], 'with a button': [50] });
 });
 
+test('what is in it stands in its middle, also with a button at its end', async () => {
+  for (const direction of ['ltr', 'rtl'])
+    for (const cancels of [false, true])
+      for (const one of ALL) {
+        await page.evaluate((dir) => void (document.documentElement.dir = dir), direction);
+        await begin({ ...one, cancels });
+        const [left, right] = await page.evaluate(() => {
+          const pill = document.querySelector('.nk-hud')!.getBoundingClientRect();
+          const all = document.createRange();
+          all.selectNodeContents(document.querySelector('.nk-hud__cancel') ?? document.querySelector('.nk-hud__content')!);
+          const [first, last] = [document.querySelector('.nk-hud__mark svg')!.getBoundingClientRect(), all.getBoundingClientRect()];
+          return [Math.min(first.left, last.left) - pill.left, pill.right - Math.max(first.right, last.right)] as const;
+        });
+        // The button has an edge of 1 that nobody sees.
+        expect(Math.abs(left - right), `${direction} ${one.phase} ${cancels}: ${left}, ${right}`).toBeLessThan(1.5);
+      }
+  await page.evaluate(() => void (document.documentElement.dir = 'ltr'));
+});
+
 /** Goes on from one picture of the screen to the next until it is over, and looks at each of them. None is more than `most` wider or narrower than the one before. */
 async function moves(start: Look, end: Look, most: number): Promise<number[]> {
   const widths = [start.wide];
