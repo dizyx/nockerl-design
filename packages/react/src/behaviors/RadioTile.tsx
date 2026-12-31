@@ -50,7 +50,7 @@ const RADIO_TILE_STYLES = `
 .nk-rt__line > span { display: block; height: 100%; border-radius: inherit; }
 
 /* The description and the note: below each other, or at both ends of one line. */
-.nk-rt__words { display: grid; padding-top: var(--nk-rt-9); }
+.nk-rt__words { box-sizing: border-box; display: grid; padding-top: var(--nk-rt-9); }
 .nk-rt__line + .nk-rt__words { padding-top: 0; }
 .nk-rt__line + .nk-rt__words, .nk-rt__note, .nk-rt__why { font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
 .nk-rt__says, .nk-rt__note { display: flex; min-width: 0; gap: calc(var(--space-2) - var(--space-px)); }
