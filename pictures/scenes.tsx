@@ -7,6 +7,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Scene } from './scene';
 import { ABOVE } from './scenes-above';
+import { ALL_TASKS } from './scenes-all-tasks';
 import { BOX } from './scenes-box';
 import { CHAT } from './scenes-chat';
 import { CONSOLE } from './scenes-console';
@@ -245,4 +246,4 @@ const tabs: Scene = {
   ),
 };
 
-export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...INBOX, ...TASKS, ...NOTHING, ...GRAPHS, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...NAV_LINE_SCENES, ...PROJECT_SCENES, ...CHAT, ...PHOTOS, ...FILE_SCENES, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN, ...TRIANGLES];
+export const SCENES: Scene[] = [button, label, pagination, chip, card, logo, tabs, ...FIELDS, ...SIGNS, ...LISTS, ...INBOX, ...TASKS, ...ALL_TASKS, ...NOTHING, ...GRAPHS, ...ABOVE, ...CONSOLE, ...SESSION_SCENES, ...NAV_LINE_SCENES, ...PROJECT_SCENES, ...CHAT, ...PHOTOS, ...FILE_SCENES, ...BOX, ...TOOLS, ...DIFFS, ...SUBAGENTS, ...UNSEEN, ...TRIANGLES];

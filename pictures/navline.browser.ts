@@ -489,6 +489,24 @@ test('for somebody who wants less motion, everything is there at once', async ()
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 });
 
+test('whoever hides it for a moment gets the same line back', async () => {
+  await show({ open: 'watering' });
+  const drawn = () =>
+    page.evaluate(() => {
+      const edge = document.querySelector('.nk-nl__edge')!;
+      return { thick: getComputedStyle(edge).strokeWidth, line: edge.getAttribute('d'), signs: [...document.querySelectorAll<HTMLElement>('.nk-nl__signs > li')].map((one) => one.style.transform) };
+    });
+  /** An app does that while something else has the whole window. */
+  const hide = (isHidden: boolean): Promise<void> => page.evaluate((none) => void (document.querySelector<HTMLElement>('.nk-nl')!.parentElement!.style.display = none ? 'none' : ''), isHidden);
+  const before = await drawn();
+  await hide(true);
+  await page.waitForFunction(() => !document.querySelector('.nk-nl__edge'));
+  await hide(false);
+  await page.waitForSelector('.nk-nl__edge');
+  await rests();
+  expect(await drawn()).toEqual(before);
+});
+
 test('at rest nothing is drawn', async () => {
   await show();
   await sign('Watering').click();

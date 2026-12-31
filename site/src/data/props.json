@@ -6231,6 +6231,55 @@
         }
       ]
     },
+    "NockerlTaskProjects": {
+      "file": "packages/react/src/composites/TaskProjects.tsx",
+      "propsType": "NockerlTaskProjectsProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What a screen reader calls the list, like \"The tasks of all projects\"."
+        },
+        {
+          "name": "projects",
+          "type": "readonly NockerlTaskProject[]",
+          "optional": false,
+          "default": null,
+          "description": "The projects, in the order in which they stand."
+        },
+        {
+          "name": "onOpen",
+          "type": "(task: string, project: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called on a tap on a task, with its <code>id</code> and the one of its project."
+        },
+        {
+          "name": "onHold",
+          "type": "(task: string, project: string, at: NockerlHoldPlace) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called on a long press on a task, on the right button of the mouse, and on the menu key. The last value says where a menu belongs, for <code>openAt</code> of <code>NockerlMenu</code>. Without it, the browser shows its own menu."
+        },
+        {
+          "name": "onAll",
+          "type": "(project: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a project on \"22 more\" below its first seven tasks. The app shows all of them then. Without it, the rest of <code>tasks</code> opens right there."
+        },
+        {
+          "name": "firstOpen",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the project that is open at the beginning. Without it, that is the first one in which something waits for whoever reads it, and otherwise none."
+        }
+      ]
+    },
     "NockerlTaskRange": {
       "file": "packages/react/src/primitives/TaskRange.tsx",
       "propsType": "NockerlTaskRangeProps",
@@ -8637,6 +8686,62 @@
           "optional": true,
           "default": null,
           "description": "Its address. With it the row is a real link, which also opens in a new tab."
+        }
+      ]
+    },
+    "NockerlTaskProject": {
+      "file": "packages/react/src/composites/TaskProjects.tsx",
+      "propsType": "NockerlTaskProject",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "<code>onOpen</code>, <code>onHold</code> and <code>onAll</code> are called with it."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called: \"Greenhouse\"."
+        },
+        {
+          "name": "letters",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The letters before its name. Without them they are the ones on the line, or when there is no line, letters made from the <code>name</code>."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign in place of letters."
+        },
+        {
+          "name": "picture",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A picture in place of letters: a photo, and that is cut round, or the sign of a product. It gets 26 large, whatever size it has."
+        },
+        {
+          "name": "tasks",
+          "type": "readonly NockerlTask[]",
+          "optional": false,
+          "default": null,
+          "description": "Its tasks, in the order in which they stand. One that is done or cancelled has no row, only its place among the mountains."
+        },
+        {
+          "name": "more",
+          "type": "NockerlTaskCounts",
+          "optional": true,
+          "default": null,
+          "description": "How many more there are that <code>tasks</code> does not have, like <code>{ done: 240, todo: 14 }</code>. The mountains and the number count them, too."
         }
       ]
     },

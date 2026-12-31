@@ -206,11 +206,13 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   const [frameWidth, isAcross, hasNames] = [room?.width, !!room && !room.isSide, isOut && !!room?.isBeside];
   /** How wide the second page is, when it is there. The first one has less room then. */
   const wide = room && isTwo ? secondWidth(room.width, room.strip + (isOut ? room.outBase - room.base : 0)) : 0;
+  const itsLetters = JSON.stringify([...on.groups.flatMap((group) => group.projects), ...on.projects].flatMap(({ id, letters }) => (letters ? [[id, letters]] : [])));
+  const letters = useMemo(() => new Map(JSON.parse(itsLetters) as [string, string][]), [itsLetters]);
   const frames = useMemo<{ first: NavFrame; second: NavFrame } | undefined>(() => {
     if (frameWidth === undefined) return undefined;
-    const all = { isAcross, hasNames, toggleNames: () => toggles.current() };
+    const all = { isAcross, hasNames, letters, toggleNames: () => toggles.current() };
     return { first: { ...all, width: frameWidth - (wide && wide + 2 * AROUND_SECOND) }, second: { ...all, width: wide } };
-  }, [frameWidth, isAcross, hasNames, wide]);
+  }, [frameWidth, isAcross, hasNames, letters, wide]);
   useLayoutEffect(() => (liesAbove ? lift({ element: line.current!, close: () => back.current(), isDialog: false }) : undefined), [liesAbove]);
 
   // ── The keyboard. Tab comes to the line once, to the sign with the peak, and the next one leads into the page. From there the arrows go along the line ──

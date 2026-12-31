@@ -44,8 +44,11 @@ export const STATE_SAID: Record<NockerlTaskState, string> = {
   cancelled: 'cancelled',
 };
 
+/** Whether there is still something to do about it. */
+export const isOpen = ({ state }: Pick<NockerlTask, 'state'>): boolean => state !== 'done' && state !== 'cancelled';
+
 /** Whether anybody still has to do something about it. */
-export const isWaiting = ({ state, waits }: Pick<NockerlTask, 'state' | 'waits'>): boolean => Boolean(waits) && state !== 'done' && state !== 'cancelled';
+export const isWaiting = (task: Pick<NockerlTask, 'state' | 'waits'>): boolean => Boolean(task.waits) && isOpen(task);
 
 /** Which part of the steps is done, from 0 to 1. Without any steps nobody knows. */
 export const shareOf = (steps: NockerlTaskSteps | undefined): number | undefined => (steps && steps.of > 0 ? Math.min(1, Math.max(0, steps.done / steps.of)) : undefined);
@@ -74,9 +77,21 @@ export function countOf(tasks: readonly Pick<NockerlTask, 'state'>[], more: Nock
   return all;
 }
 
+/** How many are open, in the list and besides. */
+export function countOpen(tasks: readonly Pick<NockerlTask, 'state'>[], more?: NockerlTaskCounts): number {
+  const { backlog, todo, inProgress, inReview } = countOf(tasks, more);
+  return backlog + todo + inProgress + inReview;
+}
+
+/** "2 wait for you", or nothing. */
+const waitingSaid = (waiting: number): string[] => (waiting ? [`${waiting} ${waiting === 1 ? 'waits' : 'wait'} for you`] : []);
+
 /** All of them in one sentence, like "4 done, 2 in progress, 7 to do, 1 waits for you". */
 export const countsSaid = (counts: Record<NockerlTaskState, number>, waiting = 0): string =>
-  [...IN_ORDER.filter((state) => counts[state]).map((state) => `${counts[state]} ${STATE_SAID[state]}`), ...(waiting ? [`${waiting} ${waiting === 1 ? 'waits' : 'wait'} for you`] : [])].join(', ');
+  [...IN_ORDER.filter((state) => counts[state]).map((state) => `${counts[state]} ${STATE_SAID[state]}`), ...waitingSaid(waiting)].join(', ');
+
+/** A project in one sentence, like "Greenhouse, 5 open, 1 waits for you". */
+export const projectSaid = (name: string, open: number, waiting: number): string => [name, `${open} open`, ...waitingSaid(waiting)].join(', ');
 
 /** Whether a row would look the same with both. An app that asks its server gets every task anew, and most of them say what they said before. */
 export const sameTask = (one: NockerlTask, other: NockerlTask): boolean =>
