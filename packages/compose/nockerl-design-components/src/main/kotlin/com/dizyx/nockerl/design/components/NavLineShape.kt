@@ -110,12 +110,12 @@ internal fun lineWithPeaks(
     gaps: List<NavLinePiece>,
     peaks: List<NavLinePeak>,
 ): List<List<NavLinePoint>> {
+    val spans = peaks.sharedSpans()
     val straight =
-        straightPieces(length, gaps + peaks.map { it.span })
-            .map { listOf(NavLinePoint(it.from, 0.0), NavLinePoint(it.to, 0.0)) }
+        straightPieces(length, gaps + spans).map { listOf(NavLinePoint(it.from, 0.0), NavLinePoint(it.to, 0.0)) }
     val pointed =
-        peaks.map {
-            listOf(NavLinePoint(it.span.from, 0.0), NavLinePoint(it.at, it.deep), NavLinePoint(it.span.to, 0.0))
+        peaks.zip(spans) { peak, (from, to) ->
+            listOf(NavLinePoint(from, 0.0), NavLinePoint(peak.at, peak.deep), NavLinePoint(to, 0.0))
         }
     val pieces = mutableListOf<List<NavLinePoint>>()
     for (next in (straight + pointed).sortedBy { it.first().along }) {
@@ -123,6 +123,18 @@ internal fun lineWithPeaks(
         if (last?.last() == next.first()) pieces[pieces.lastIndex] = last + next.drop(1) else pieces += next
     }
     return pieces
+}
+
+/** What each peak takes of the line. Two that come close share a foot, or the line would go back along itself there. */
+private fun List<NavLinePeak>.sharedSpans(): List<NavLinePiece> {
+    val spans = map { it.span }.toTypedArray()
+    for ((last, next) in indices.sortedBy { this[it].at }.zipWithNext()) {
+        val foot = (spans[next].from + spans[last].to) / 2
+        if (spans[next].from >= foot) continue
+        spans[last] = spans[last].copy(to = foot)
+        spans[next] = spans[next].copy(from = foot)
+    }
+    return spans.asList()
 }
 
 /**
