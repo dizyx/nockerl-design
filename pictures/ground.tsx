@@ -2,7 +2,7 @@
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import type { CSSProperties, ReactNode } from 'react';
-import { NockerlFacetedBackground } from '../packages/react/src/index';
+import { NockerlEmptyState, NockerlFacetedBackground, NockerlMessage, NockerlSystemLine } from '../packages/react/src/index';
 import './look';
 
 const Block = ({ high }: { high: number }) => <div className="on-it" style={{ height: high, width: '100%', flex: 'none' }} />;
@@ -25,4 +25,31 @@ const measure = (name: string): { high: number; on: [number, number][] } => {
   const from = (element: Element): [number, number] => { const r = element.getBoundingClientRect(); return [Math.round(r.top - top), Math.round(r.bottom - top)]; };
   return { high: from(box)[1], on: [...document.querySelectorAll('.nk-fb-overlay > .on-it')].map(from) };
 };
-Object.assign(globalThis, { measure });
+
+const CHAT = (
+  <>
+    <NockerlMessage from="agent">The tests pass now.</NockerlMessage>
+    <NockerlMessage from="user">Thanks</NockerlMessage>
+    <NockerlMessage from="other">The new version is out.</NockerlMessage>
+    <NockerlSystemLine text="Today" />
+    <NockerlEmptyState title="Nothing here" />
+  </>
+);
+/** A short chat, right on the triangles and below them in a box of the same width: where each of its parts begins, where it ends, and how high it is. */
+const messages = (): { onIt: number[][]; inABox: number[][] } => {
+  flushSync(() =>
+    root.render(
+      <div key="messages" style={{ width: 700 }}>
+        <NockerlFacetedBackground reduced>{CHAT}</NockerlFacetedBackground>
+        <div style={{ padding: '0 21px' }}>{CHAT}</div>
+      </div>,
+    ),
+  );
+  const all = [...document.querySelectorAll('.nk-msg__bubble, .nk-sys, .nk-es')].map((one) => {
+    const { left, right, height } = one.getBoundingClientRect();
+    // Where nothing is, the words stand in the middle of all the room that is left, so only its width is the same.
+    return (one.matches('.nk-es') ? [left, right] : [left, right, height]).map(Math.round);
+  });
+  return { onIt: all.slice(0, 5), inABox: all.slice(5) };
+};
+Object.assign(globalThis, { measure, messages });

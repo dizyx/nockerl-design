@@ -56,7 +56,8 @@ const LINES = 12;
 const PAINT = 'color-mix(in srgb, currentColor 35%, transparent)';
 
 export const NOCKERL_SYSTEM_LINE_STYLES = `
-.nk-sys { box-sizing: border-box; padding-top: var(--space-4); color: var(--color-on-canvas-muted);
+/* As wide as a message, also where other things are only as wide as their words: its middle is the middle of the chat. */
+.nk-sys { box-sizing: border-box; align-self: stretch; padding-top: var(--space-4); color: var(--color-on-canvas-muted);
   font: var(--type-body-small-font-weight) var(--type-body-small-font-size)/var(--type-body-small-line-height) var(--type-body-small-font-family); }
 .nk-sys--middle { display: flex; align-items: center; gap: var(--space-3); }
 .nk-sys--middle::before, .nk-sys--middle::after { content: ""; flex: 1 0 var(--space-4); height: var(--space-px); background: ${PAINT}; }

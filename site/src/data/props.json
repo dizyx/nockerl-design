@@ -991,6 +991,13 @@
           "description": "Called with how much higher the pill gets when something opens on its line, and with 0 when that closes. So the chat can end above a question. It is called once at the beginning of the movement, with the height at its end, and again when another question or a narrower window changes that."
         },
         {
+          "name": "closesOnEscape",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether Escape closes what is open on the line. With <code>false</code>, that key goes to the app, which closes it with <code>expanded</code> when it is its turn: first a photo above the page, for example, and then the question."
+        },
+        {
           "name": "maxLines",
           "type": "number",
           "optional": true,
