@@ -158,6 +158,78 @@ test('while it loads, that is said once', async () => {
   expect([...document.querySelectorAll('.nk-fv [role=status]')].map((place) => place.textContent)).toEqual(['Loading pump.ts']);
 });
 
+const BEFORE = 'one\ntwo\nthree\n';
+const AFTER = 'one\n2\nthree\nfour\n';
+/** What is chosen, what else there is, and what stands behind the folder. */
+const choice = (): (string | undefined)[] => [
+  [...document.querySelectorAll('.nk-fv [role=radio]')].map((view) => (view.getAttribute('aria-checked') === 'true' ? `[${view.textContent}]` : view.textContent)).join(' '),
+  one('.nk-fv__below .nk-lc')?.textContent ?? one('.nk-fv__below .nk-badge')?.textContent,
+];
+/** What one sees of it: the lines of a change, or of the file. */
+const shown = (): string[] => [...document.querySelectorAll('.nk-fv__pane[data-shown] .nk-fv__pane[data-shown] .nk-code__row')].map((row) => `${row.className.match(/added|removed/)?.[0] ?? 'line'} ${row.textContent!.trim()}`);
+const choose = (name: string): Promise<void> => act(() => [...document.querySelectorAll<HTMLElement>('.nk-fv [role=radio]')].find((view) => view.textContent === name)!.click());
+
+test('one that has changed opens with that, and "Copy" takes its new text from both views', async () => {
+  await show({ path: 'src/pump.ts', change: { before: BEFORE, after: AFTER } });
+  expect([choice(), shown()]).toEqual([['[Change] Code', '+2−12 new lines, 1 old line'], ['line one', 'removed two', 'added 2', 'line three', 'added four']]);
+  await press('Copy');
+  await choose('Code');
+  expect([choice()[0], shown()]).toEqual(['Change [Code]', ['line one', 'line 2', 'line three', 'line four']]);
+  await press('Copy');
+  expect(heard).toEqual([`copied ${AFTER}`, `copied ${AFTER}`]);
+  // The next one opens the same way, until the window closes.
+  await show({ path: 'src/lid.ts', change: { before: 'a\n', after: 'b\n' } });
+  expect(choice()[0]).toBe('Change [Code]');
+  await show(undefined);
+  await show({ path: 'src/lid.ts', change: { before: 'a\n', after: 'b\n' } });
+  expect(choice()[0]).toBe('[Change] Code');
+  // A line behind its name opens the code there.
+  await show(undefined);
+  await show({ path: 'src/pump.ts', line: 2, change: { before: BEFORE, after: AFTER } });
+  expect([choice()[0], one('.nk-code__row--marked')!.dataset['line']]).toEqual(['Change [Code]', '2']);
+});
+
+test('a page that has changed has all three', async () => {
+  await show({ path: 'notes/pump.md', content: TEXT, change: { before: '# The lid\n', after: '# The pump\n' } });
+  expect(choice()).toEqual(['[Change] Preview Code', '+1−11 new line, 1 old line']);
+  await choose('Preview');
+  expect([choice()[0], one('.nk-fv__pane[data-shown] .nk-fv__pane[data-shown] h1')!.textContent]).toEqual(['Change [Preview] Code', 'The pump']);
+});
+
+test('a new one opens as always and says so, and one that is gone has only its change', async () => {
+  await show({ path: 'src/pump.ts', change: { after: AFTER } });
+  expect([choice(), shown()[1]]).toEqual([['', 'new file'], 'line 2']);
+  await show({ path: 'notes/pump.md', content: TEXT, change: { after: '# The pump\n' } });
+  expect(choice()).toEqual(['[Preview] Code', 'new file']);
+  await show(undefined);
+  await show({ path: 'src/lid.ts', change: { before: BEFORE } });
+  expect([choice(), shown(), buttons()]).toEqual([['', '−33 old lines'], ['removed one', 'removed two', 'removed three'], ['Copy', 'Close', 'Copy code']]);
+  // There is no new text, so one can still have the old one.
+  await press('Copy');
+  expect(heard).toEqual([`copied ${BEFORE}`]);
+});
+
+test('while its change loads, nobody sees the code first', async () => {
+  const seen = (): (string | undefined)[] => [one('.nk-fv__pane[data-shown] .nk-fv__pane[data-shown] [role=status]')?.textContent, shown()[0], ...choice()];
+  await show({ path: 'src/pump.ts', content: { kind: 'text', text: AFTER }, change: {} });
+  expect(seen()).toEqual(['Loading pump.ts', undefined, '', undefined]);
+  await show({ path: 'src/pump.ts', content: { kind: 'text', text: AFTER }, change: { before: BEFORE, after: AFTER } });
+  expect(seen()).toEqual([undefined, 'line one', '[Change] Code', '+2−12 new lines, 1 old line']);
+  // Nor the picture, when there is one: what has changed in a drawing comes first, too.
+  await show({ path: 'pictures/pump.svg', content: { kind: 'picture', src: 'pump.svg' }, change: {} });
+  expect([one('.nk-fv__pane[data-shown] .nk-fv__pane[data-shown] .nk-spin')?.getAttribute('aria-label'), document.querySelectorAll('.nk-fv img').length]).toEqual(['Loading pump.svg', 0]);
+});
+
+test('when nobody can show the change, the window says why', async () => {
+  await show({ path: 'data/all.json', change: { why: 'This file is larger than 1 MB.' } });
+  expect([one('.nk-es')!.textContent, choice(), buttons()]).toEqual(['Nothing to compareThis file is larger than 1 MB.Copy its path', ['', undefined], ['Close', 'Copy its path']]);
+  // Somebody else has compared the lines.
+  await show({ path: 'src/pump.ts', change: { lines: [{ kind: 'same', text: 'one' }, { kind: 'added', text: 'two' }] } });
+  expect([choice(), shown()]).toEqual([['', '+11 new line'], ['line one', 'added two']]);
+  await press('Copy');
+  expect(heard).toEqual(['copied one\ntwo']);
+});
+
 test('a server can draw the page around it', () => {
   expect(renderToStaticMarkup(<NockerlFileViewer file={undefined} onDismiss={() => {}} />)).toBe('');
   expect(renderToStaticMarkup(<NockerlFileViewer file={{ path: 'notes/pump.md', content: TEXT }} onDismiss={() => {}} />)).toContain('aria-label="pump.md, notes"');

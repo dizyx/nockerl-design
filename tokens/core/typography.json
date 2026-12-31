@@ -34,7 +34,8 @@
       "24": { "$type": "dimension", "$value": "24px" },
       "28": { "$type": "dimension", "$value": "28px" },
       "32": { "$type": "dimension", "$value": "32px" },
-      "36": { "$type": "dimension", "$value": "36px" }
+      "36": { "$type": "dimension", "$value": "36px" },
+      "40": { "$type": "dimension", "$value": "40px" }
     },
     "lineHeight": {
       "14": { "$type": "dimension", "$value": "14px" },

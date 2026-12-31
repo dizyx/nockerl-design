@@ -1,6 +1,6 @@
 ---
 title: File
-description: The window in which a file opens, right out of its name in a reply or out of its row in a list. It shows a page to read, code, or a picture.
+description: The window in which a file opens, right out of its name in a reply or out of its row in a list. It shows what has changed in it, a page to read, code, or a picture.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -172,6 +172,33 @@ On both platforms:
 - **When the text changes meanwhile,** nobody loses the place where he reads.
 - **"Copy" takes the text of the file,** also while its page is shown. Where nothing can be shown, "Copy its path" stands in its place.
 - **A long name** is cut in front of its ending, and its folder at its beginning.
+
+## A file that has changed
+
+With a `change`, the window begins with what is different, in a [diff](/components/diff/). "Change" and "Code" stand in its head to choose from. Only the web
+has that so far.
+
+```tsx
+<NockerlFileViewer
+  file={{ path: 'src/pump.ts', change: { before, after } }}
+  from={row}
+  onDismiss={close}
+/>
+```
+
+| `change` | What somebody sees |
+| --- | --- |
+| `{ before, after }` | What is different between the two texts. With a `page` in its `content`, "Preview" stands between "Change" and "Code" |
+| `{ lines }` | The same, when something else has compared them already |
+| `{ after }` | A new file. It opens like any other, with "new file" behind its folder, because everything in it would be green |
+| `{ before }` | A file that is gone. There is only its change, and nothing to choose from |
+| `{ why }` | "Nothing to compare", and the reason. When `content` is a picture, there is the picture |
+| `{}` | Gray lines, because it still loads. Nobody sees the code first |
+
+- **Behind the folder stands how much is different,** like "+10 −4".
+- **"Copy" takes the new text,** also while the change is shown. A file that is gone gives its old one.
+- **With a line behind its name** it opens as code, because that is where the line stands.
+- **What somebody has chosen** stays for the next file, until the window closes.
 
 ## How much room it takes
 

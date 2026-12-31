@@ -29,11 +29,13 @@ export function mountainOf(value: number, top: number, height: number, hasWords 
 
 /**
  * The middles of all mountains, at the same distance from each other. The first one begins where the line begins, and the last one ends where it ends. No other
- * one goes beyond the line either: a high one beside a low first one moves all of them a little.
+ * one goes beyond the line either: a high one beside a low first one moves all of them a little. With `least`, the first and the last middle are at least so far
+ * from the ends.
  */
-export function middlesOf(highs: readonly number[], wide: number, slope: number): readonly number[] {
+export function middlesOf(highs: readonly number[], wide: number, slope: number, least = 0): readonly number[] {
   const last = highs.length - 1;
-  let [left, right] = [0, 0];
+  if (last === 0) return [wide / 2];
+  let [left, right] = [least, least];
   // Both ends depend on each other, but only a little. So after a few times nothing changes any more.
   for (let again = 0; again < 6; again++) {
     for (const [i, high] of highs.entries()) {

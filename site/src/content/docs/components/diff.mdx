@@ -265,6 +265,9 @@ A new file has everything in green. `isNew` says so in words as well.
 `size="slim"` has no bar at the top, smaller rows and no numbers, and long lines break there by themselves. Without a `path`,
 the two counts stand at its place.
 
+`size="page"` fills the place in which it stands, without a bar and without an edge, and scrolls by itself. The window for a file has it that way, for
+[a file that has changed](/components/file-viewer/#a-file-that-has-changed).
+
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** ship the same `NockerlDiff`, and find the same changes. On Kotlin, `size` is the one of the code block.
 - **`maxLines`** counts lines on the web. On Kotlin it counts rows, as in the [code block](/components/code-block/): a line

@@ -118,6 +118,22 @@ NockerlTree(nodes: roots, selected: selected, label: "Project files") { node in
 
 There is no tree on Kotlin yet.
 
+## Below something else
+
+With `quiet`, every name and every sign is gray, and there is no card. So a tree with all files can stand below the few that
+[have changed](/components/changes/), and one still sees which ones those are. It works like any other tree. Its rows are 32 high, and 44
+for a finger.
+
+```tsx
+<NockerlTree
+  quiet
+  ariaLabel="All files"
+  nodes={files}
+  expandedIds={open}
+  onToggleExpand={setOpen}
+/>
+```
+
 ## Parameters
 
 <DocTabs surface={false}>

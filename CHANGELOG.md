@@ -13,6 +13,10 @@ A choice between two or three things can be a row of small tiles, and each one s
 - **Ctrl and Enter says yes in a field with several lines** of a `NockerlDialog`, or Command and Enter. Enter alone breaks the line there, as before.
 - **Tab goes round in a dialog, a sheet and a drawer, also when the app hides a button in it with CSS.** It left them there.
 - **`NockerlRadioGroup` has a third form, `variant="tile"`:** two or three small tiles beside each other, and each one says something about its option. With `used`, a line shows how much of it is gone, cyan, yellow or red. `note` is a second short line, `state` puts a ring or a yellow triangle before the description, and `disabledBecause` says in words why nobody can choose it. With `showLabel={false}` only a screen reader hears the name of the group.
+- **New: `NockerlChanges`,** the files that have changed in a project, the newest first. Above them stand how many files and lines that are, and a mountain for each file: the higher it is, the more has changed. The one that is being written right now is a cyan peak, and sinks into its mountain when it is done. A click on a row opens the file. Its large number has a new token, on every platform: `--font-size-40`.
+- **A `NockerlFileViewer` can begin with what has changed in a file.** `change` has the text from before and the one from now, or says why there is nothing to compare. "Change" and "Code" stand in the head of the window then, and how many lines are new and gone. A new file says so behind its folder, and one that is gone has only its change.
+- **`NockerlTree` and `NockerlFileExplorer` have `quiet`:** gray, and without a card. For all files, below the few that have changed.
+- **`NockerlDiff` has `size="page"`.** It fills the place in which it stands, without a head and without an edge.
 
 ### Android
 

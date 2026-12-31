@@ -113,6 +113,10 @@
         "slug": "components/list-item"
       },
       {
+        "label": "Changes",
+        "slug": "components/changes"
+      },
+      {
         "label": "Tree",
         "slug": "components/tree"
       },
