@@ -8,6 +8,10 @@ A choice between two or three things can be a row of small tiles, and each one s
 
 ### React
 
+- **New: `NockerlWindow`,** for something longer than a question: a form, a task to look at, a list to choose from. On a wide screen it stands in the middle, and on a phone it comes from below and can be pulled down. Its head and its buttons stay while the middle scrolls, and it stands right above a keyboard on the screen. Whoever unfolds his phone meanwhile keeps every word. Its numbers are new tokens, on every platform: `--size-window-md`, `--size-window-lg` and `--font-size-22`.
+- **A `NockerlBottomSheet` can be pulled down,** at its small bar or at its title, and that calls `onDismiss`. When the app leaves it open, it goes back to its place. Until now nobody could pull it on the web.
+- **Ctrl and Enter says yes in a field with several lines** of a `NockerlDialog`, or Command and Enter. Enter alone breaks the line there, as before.
+- **Tab goes round in a dialog, a sheet and a drawer, also when the app hides a button in it with CSS.** It left them there.
 - **`NockerlRadioGroup` has a third form, `variant="tile"`:** two or three small tiles beside each other, and each one says something about its option. With `used`, a line shows how much of it is gone, cyan, yellow or red. `note` is a second short line, `state` puts a ring or a yellow triangle before the description, and `disabledBecause` says in words why nobody can choose it. With `showLabel={false}` only a screen reader hears the name of the group.
 
 ### Android

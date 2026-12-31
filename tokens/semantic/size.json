@@ -31,6 +31,19 @@
       "$value": "640px",
       "$description": "Max width of a sheet from the bottom. In a wider window it stands in the middle."
     },
+    "window": {
+      "$description": "How wide a window for a form or a task gets, in the middle of a wide screen.",
+      "md": {
+        "$type": "dimension",
+        "$value": "512px",
+        "$description": "A form."
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "768px",
+        "$description": "Something to look at, like a task or a diagram."
+      }
+    },
     "container": {
       "$description": "Comfortable container widths for self-clamped overlays / narrow layout columns: the menu / tooltip / popover / stepper footprints. Off the 4px grid on purpose (ergonomic reading widths, not spacing).",
       "xs": {

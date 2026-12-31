@@ -35,15 +35,15 @@
  * it presses that button; focus is trapped (Tab cycles) and restored to the opener. TOKEN-REACTIVE:
  * every color/font/radius/spacing is a var(--token); literals remain only for pure geometry.
  */
-import { useCallback, useId, useLayoutEffect, useRef } from 'react';
+import { useId, useRef } from 'react';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlStatusDisc } from '../primitives/StatusDisc.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
+import { useMainButton } from '../behaviors/useMainButton.js';
 import { ComponentStyles } from '../ComponentStyles.js';
-import { endsAWord } from '../composing.js';
 import { betweenFields } from '../fields.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { awake } from '../layers.js';
@@ -53,7 +53,7 @@ export interface NockerlDialogProps {
   open: boolean;
   /** Called when somebody says no: with "Cancel", the X, Escape, or a click beside it. */
   onDismiss: () => void;
-  /** Called when somebody says yes: with the main button, or with Enter in a field. */
+  /** Called when somebody says yes: with the main button, with Enter in a field, or with Ctrl and Enter in one with several lines. */
   onConfirm: () => void;
   /** What it asks. A screen reader says it when the dialog opens. */
   title: string;
@@ -136,9 +136,6 @@ const IconForkKnockout = (
   </svg>
 );
 
-/** The fields in which Enter has no meaning of its own. */
-const ENTER_CONFIRMS = 'input:not([type="button"], [type="submit"], [type="reset"], [type="image"], [type="file"], [type="color"])';
-
 /**
  * A single Nockerl centered modal dialog: a lifted card in the middle of the window, over
  * a flat scrim, with a left-aligned title (+ optional NockerlStatusDisc coin), body text and/or a
@@ -160,33 +157,8 @@ export function NockerlDialog({
   const cancelRef = useRef<HTMLButtonElement>(null);
   const isDestructive = tone === 'destructive';
 
-  // A button that is off has no focus. So the focus waits at the dialog while the main button works, and when nothing has come
-  // of it, the button gets it back, and Enter tries once more.
-  const waits = useRef(false);
-  useLayoutEffect(() => {
-    const button = confirmRef.current;
-    const card = button?.closest<HTMLElement>('.nk-dlg-card');
-    if (loading && document.activeElement === button) {
-      waits.current = true;
-      card?.focus({ preventScroll: true });
-    } else if (!loading && waits.current) {
-      waits.current = false;
-      if (document.activeElement === card) button?.focus({ preventScroll: true });
-    }
-  }, [loading]);
-
-  // Enter confirms from a field, and when nothing in the dialog has the focus, unless something would be gone then. On anything
-  // else it does what it always does: Cancel cancels, and a list opens. NockerlOverlay owns Esc and the focus trap.
-  const onEnter = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.shiftKey || e.defaultPrevented || endsAWord(e.nativeEvent) || confirmDisabled || loading) return;
-      const at = e.target as HTMLElement;
-      if (at === e.currentTarget ? isDestructive : !at.matches(ENTER_CONFIRMS)) return;
-      e.preventDefault();
-      awake(onConfirm);
-    },
-    [onConfirm, confirmDisabled, loading, isDestructive],
-  );
+  // When nothing in the dialog has the focus, Enter says yes, too, unless something would be gone then.
+  const onEnter = useMainButton({ button: confirmRef, onConfirm, isOff: confirmDisabled || loading, loading, takesEnterAlone: !isDestructive });
 
   return (
     <NockerlOverlay

@@ -91,6 +91,7 @@ export { nockerlToast } from './composites/toasts.js';
 export { NOCKERL_WIDGET_STYLES, NockerlWidget, type NockerlWidgetProps } from './composites/Widget.js';
 export { NOCKERL_WIDGET_GRID_STYLES, NockerlWidgetGrid, type NockerlWidgetGridProps } from './composites/WidgetGrid.js';
 export type { NockerlWidgetGridItem, NockerlWidgetShape } from './widgetGrid.js';
+export { NOCKERL_WINDOW_STYLES, NockerlWindow, type NockerlWindowProps, type NockerlWindowSize } from './composites/Window.js';
 export { NOCKERL_TODO_WIDGET_STYLES, NockerlTodoWidget, type NockerlTodoItem, type NockerlTodoState, type NockerlTodoWidgetProps } from './composites/TodoWidget.js';
 export { NOCKERL_SUBAGENT_CALL_STYLES, NockerlSubagentCall, type NockerlSubagentCallProps } from './composites/SubagentCall.js';
 export { NOCKERL_SUBAGENT_CARD_STYLES, NockerlSubagentCard, type NockerlSubagentCardProps, type NockerlSubagentStatus } from './composites/SubagentCard.js';
