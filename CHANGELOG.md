@@ -2,6 +2,14 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.14.0
+
+A project can be moved on the line while all names stand there.
+
+### React
+
+- **A project of a `NockerlNavLine` can be moved while all names stand at the side,** with `onMove`. Whoever stays on its row for a moment has the whole row in his hand, on a card with its name and what goes on there. It goes up and down, and the others make room for it. Until now, only the keyboard did that.
+
 ## 2.13.0
 
 Released 2026-12-31. The tasks of all projects have a card of their own on the web, and there are two small graphs for a few numbers. The line with all projects can be pulled in a browser, too, with a finger or with a mouse. What a subagent was asked and what it found can be copied. What stands right on the triangles is as solid as a card, and more languages have colors in a code block. Nothing has to change in an app that updates, only an Android app that makes its own `NockerlColors` gives it three more colors.

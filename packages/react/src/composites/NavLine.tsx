@@ -12,7 +12,7 @@ import { useCallback, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { NavAll } from '../behaviors/NavAll.js';
 import { NavClose } from '../behaviors/NavClose.js';
-import { NavInPeak, NavList, NavNames } from '../behaviors/NavNames.js';
+import { NavInPeak, NavList, NavNames, NavRowUp } from '../behaviors/NavNames.js';
 import { NavPages } from '../behaviors/NavPages.js';
 import { NavSign } from '../behaviors/NavSign.js';
 import { NavStop } from '../behaviors/NavStop.js';
@@ -75,8 +75,8 @@ export const NOCKERL_NAV_LINE_STYLES = `
 .nk-nl__signs > [data-lit] .nk-ns { color: var(--color-accent-primary); }
 .nk-nl__signs > [data-lit] .nk-ns__picture { opacity: 1; }
 .nk-nl__signs > [style*="--nk-nl-up"] .nk-ns { isolation: isolate; }
-.nk-nl--held [data-held] .nk-ns { color: var(--color-on-chrome); }
-.nk-nl--held [data-held] .nk-ns__picture { opacity: 1; }
+.nk-nl--held [data-held="sign"] .nk-ns { color: var(--color-on-chrome); }
+.nk-nl--held [data-held="sign"] .nk-ns__picture { opacity: 1; }
 .nk-nl__signs .nk-ns::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: var(--radius-pill); outline: var(--border-width-floating) solid var(--color-accent-primary); background: var(--color-chrome-surface); opacity: var(--nk-nl-up, 0); }
 .nk-nl__lets-go { position: absolute; z-index: 1; inset-block-start: 0; inset-inline-start: 0; box-sizing: border-box; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--color-on-canvas); color: var(--color-canvas); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); white-space: nowrap; opacity: 0; transition: opacity var(--motion-duration-fast) var(--motion-easing-standard); }
 .nk-nl__said { ${ONLY_SAID} }
@@ -111,8 +111,8 @@ export interface NockerlNavLineProps {
    */
   onClose?: ((id: string) => void) | undefined;
   /**
-   * Somebody has put a project at another place: he has held its sign, or pressed Alt with up or down. It hears the `id` of every project in the new order,
-   * and the app keeps that. Without this, nobody can.
+   * Somebody has put a project at another place: he has held its sign, or its row while the names stand beside it, or pressed Alt with up or down. It hears
+   * the `id` of every project in the new order, and the app keeps that. Without this, nobody can.
    */
   onMove?: ((ids: string[]) => void) | undefined;
   /**
@@ -149,7 +149,9 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
   const isOpen = (id: string): boolean => id === open || id === second;
   const hasPeak = (id: string): boolean => id === lit || id === second;
   const hasCross = ({ kind }: Sign): boolean => !!now?.on.hasCrosses && hasNames && kind === 'project';
-  const isCrossed = (sign: Sign): boolean => hasCross(sign) && (isOpen(sign.id) || sign.id === pointed);
+  const wantsCross = (sign: Sign): boolean => hasCross(sign) && (isOpen(sign.id) || sign.id === pointed);
+  /** A row in somebody's hand says what goes on there. */
+  const isCrossed = (sign: Sign): boolean => wantsCross(sign) && sign.id !== now?.raised;
   /** Each page knows how much room it has beside the line. */
   const pageOf = useCallback((id: string) => <NavFrameContext value={id === second ? frames?.second : frames?.first}>{children(id)}</NavFrameContext>, [children, second, frames]);
   return (
@@ -164,7 +166,7 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
               <path className="nk-nl__sheet" data-part="sheet" />
             </svg>
             {now.room.isSide ? (
-              <NavNames signs={now.seen} isOpen={isOpen} room={now.room} isCrossed={isCrossed} />
+              <NavNames signs={now.seen} isOpen={isOpen} room={now.room} isCrossed={isCrossed} raised={now.raised} />
             ) : (
               <NavList {...now.on} open={open} room={now.room} isOut={hasNames} onGo={go} onClose={now.on.hasCrosses ? close : undefined} />
             )}
@@ -184,7 +186,8 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
                 const { id, kind, stop } = item;
                 const leadsToList = kind === 'plus' || (kind === 'dots' && now.room.isSide);
                 return (
-                  <li key={id} data-sign={id} data-held={id === heldId || undefined} inert={gone} onPointerEnter={({ pointerType }) => pointerType === 'mouse' && setPointed(id)} onPointerLeave={() => setPointed(undefined)}>
+                  <li key={id} data-sign={id} data-held={id === heldId ? (hasNames ? 'row' : 'sign') : undefined} inert={gone} onPointerEnter={({ pointerType }) => pointerType === 'mouse' && setPointed(id)} onPointerLeave={() => setPointed(undefined)}>
+                    {id === now.raised && <NavRowUp sign={item} isOpen={isOpen(id)} room={now.room} isCrossed={wantsCross(item)} />}
                     <NockerlTooltip text={liesAbove || isOut || isPulled || heldId !== undefined ? undefined : kind === 'logo' ? 'All names' : stop.name} place={now.room.isSide ? besideSign : 'bottom'}>
                       <NavStop
                         sign={item}

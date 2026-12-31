@@ -8,6 +8,7 @@ import { useRef } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { useComesAndGoes } from '../comesAndGoes.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { dropShadow } from '../dropShadow.js';
 import type { Kept } from '../kept.js';
 import { countText, PLUS, type NavSign as Sign, type NockerlNavMark, type NockerlNavStop } from '../navLine.js';
 import { PEAK_LINE } from '../navPull.js';
@@ -17,6 +18,10 @@ import { SIGNS } from '../primitives/SignChip.js';
 import { NavSign } from './NavSign.js';
 import { NavClose } from './NavClose.js';
 import { NavStop } from './NavStop.js';
+
+/** The card of a row that somebody holds: so far from both edges, and so much higher and lower than its place. */
+const UP_ASIDE = 11;
+const UP_BEYOND = 3;
 
 export const NAV_NAMES_STYLES = `
 /* Until the line has gone out, nobody sees them, and nobody finds them. */
@@ -43,6 +48,13 @@ export const NAV_NAMES_STYLES = `
 .nk-nn__ends > span { min-width: 22px; transition: opacity var(--motion-duration-base) var(--motion-easing-standard); }
 .nk-nn__ends > .nk-nn__subagents { min-width: 34px; }
 .nk-nn__ends > .nk-nn__new { min-width: 30px; }
+/* Somebody holds a row. It lies on a card of its own above all others, and so its name and what goes on there stand on that. */
+.nk-nn__row--up { visibility: hidden; }
+.nk-nn__up { position: absolute; z-index: -1; inset-block: -${UP_BEYOND}px; color: var(--color-on-chrome); }
+.nk-nn__up::before { content: ""; position: absolute; box-sizing: border-box; inset: 0; border: var(--border-width-selection) solid var(--color-accent-primary); border-radius: calc(var(--radius-card) + var(--border-width-selection)); background: var(--color-chrome-surface); box-shadow: ${dropShadow('level3')}; opacity: var(--nk-nl-raised, 0); }
+.nk-nn__up > .nk-nn__row { top: ${UP_BEYOND}px; inset-inline-start: ${NAMES - UP_ASIDE}px; }
+/* An x was there until now, and comes back. */
+.nk-nn__up > .nk-nn__row--crossed .nk-nn__ends > span { opacity: var(--nk-nl-raised, 0); transition: none; }
 /* The x takes its place. */
 .nk-nn__row--crossed .nk-nn__ends > span, .nk-nn__list > .nk-nn__crossed .nk-nn__ends > span { opacity: 0; }
 @media (hover: hover) { .nk-nn__list > :hover:has(> .nk-nx) .nk-nn__ends > span { opacity: 0; } }
@@ -114,31 +126,53 @@ const Who = ({ sign: { stop, group } }: { sign: Sign }) => (
   </span>
 );
 
+interface Row {
+  sign: Sign;
+  isOpen: boolean;
+  room: NavRoom;
+  /** An x stands at the end of this row, in the place of what goes on there. */
+  isCrossed: boolean;
+}
+const rowOf = ({ sign: { kind }, isOpen, room, isCrossed }: Row, isUp = false) => ({
+  className: ['nk-nn__row', isOpen && 'nk-nn__row--open', kind === 'plus' && 'nk-nn__row--quiet', kind === 'logo' && 'nk-nn__row--logo', isCrossed && 'nk-nn__row--crossed', isUp && 'nk-nn__row--up'].filter(Boolean).join(' '),
+  style: { width: room.outBase - NAMES - BEFORE_LINE },
+});
+
 export interface NavNamesProps {
   signs: readonly Kept<Sign>[];
   isOpen: (id: string) => boolean;
   room: NavRoom;
   /** Whether an x stands at the end of this row, in the place of what goes on there. */
   isCrossed: (sign: Sign) => boolean;
+  /** Somebody holds this row, so its name stands on a card of its own. */
+  raised: string | undefined;
 }
 
 /** All names beside their signs. The sign is what somebody clicks and what a screen reader hears, so nobody finds these. */
-export function NavNames({ signs, isOpen, room, isCrossed }: NavNamesProps) {
+export function NavNames({ signs, isOpen, room, isCrossed, raised }: NavNamesProps) {
   return (
     <div className="nk-nn" data-part="names" aria-hidden="true">
       {signs.map(({ item }) => (
-        <div
-          key={item.id}
-          data-row={item.id}
-          className={['nk-nn__row', isOpen(item.id) && 'nk-nn__row--open', item.kind === 'plus' && 'nk-nn__row--quiet', item.kind === 'logo' && 'nk-nn__row--logo', isCrossed(item) && 'nk-nn__row--crossed'].filter(Boolean).join(' ')}
-          style={{ width: room.outBase - NAMES - BEFORE_LINE }}
-        >
+        <div key={item.id} data-row={item.id} {...rowOf({ sign: item, isOpen: isOpen(item.id), room, isCrossed: isCrossed(item) }, item.id === raised)}>
           <Who sign={item} />
           <GoesOn stop={item.stop} />
         </div>
       ))}
       <ComponentStyles name="nav-names" css={NAV_NAMES_STYLES} />
     </div>
+  );
+}
+
+/** The card of the row that somebody holds. It belongs to its sign, and lies behind that. */
+export function NavRowUp(row: Row) {
+  const { base, outBase } = row.room;
+  return (
+    <span className="nk-nn__up" style={{ insetInlineStart: UP_ASIDE - (base - NAV_PITCH / 2), width: outBase - 2 * UP_ASIDE }} aria-hidden="true">
+      <span {...rowOf(row)}>
+        <Who sign={row.sign} />
+        <GoesOn stop={row.sign.stop} />
+      </span>
+    </span>
   );
 }
 
