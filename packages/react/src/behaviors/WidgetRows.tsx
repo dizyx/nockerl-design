@@ -96,7 +96,7 @@ ${stateWords('.nk-wr__tint.nk-wr__tint')}
 .nk-wr__below .nk-state { --nk-state: var(--icon-sm); }
 /* In a large card there is more room, also for what stands at the end. */
 ${inLarge('.nk-wr--large', '.nk-wr__rows', '.nk-wr__row')}
-.nk-wr--large > .nk-wr__rows > li + li { border-top: var(--space-px) solid var(--color-card-hairline); }
+.nk-wr--large > .nk-wr__rows > li + li { box-sizing: border-box; border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-wr--large .nk-wr__end { font-size: inherit; line-height: inherit; font-weight: inherit; }
 .nk-wr--large.nk-wr--values > .nk-wr__rows > li { min-height: calc(var(--space-12) + var(--space-0-5)); }
 .nk-wr--large.nk-wr--values { --nk-wr-most: calc(var(--space-16) + var(--space-3) + var(--space-px)); max-height: calc(var(--nk-rows) * var(--nk-wr-most) - var(--space-3)); }

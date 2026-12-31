@@ -262,8 +262,8 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
         else if (gone && !was?.gone) Object.assign(one, { to: { ...one.to, ...cornerOf(id) }, x: still(0), y: still(0), wide: still(one.wide.at), high: still(one.high.at) });
         else if (!gone && was?.gone) one.waits = 0;
         else if (!gone && was && was.shape !== shape && !held) above.add(id);
-        // Nobody sees the page, so nobody waits until it is gone.
-        if (gone && !size) onGone(id);
+        // Nobody sees the page, or this one has not begun to come yet. So nobody waits until it is gone.
+        if (gone && (!size || stands.get(id)!.seen === 0)) onGone(id);
       }
       const ids = new Set(next.map(({ id }) => id));
       for (const id of stands.keys()) if (!ids.has(id)) stands.delete(id);

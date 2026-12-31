@@ -12,6 +12,7 @@ A whole page can have its filter as one pill at its lower edge. A card of a page
 - **A card of a `NockerlWidgetGrid` grows with a tap,** when one of its `widgets` says with `grows` how large: `tall`, `wide` or `large`. A tap on its title makes it small again. It stays in its row, whoever is in its way goes behind it, and the page scrolls along. What is there both times glides to its new place, a graph gets more room, and only what is new fades in. With the keyboard, that is Enter on the title and Escape. `large` and `onLarge` let an app keep who is large.
 - **A large card says more,** with the new `largeBody` of a `NockerlWidget`: up to four bodies below each other, each with a `title` when it needs one. It can come later than the tap. A list in it scrolls and fades at its lower edge, and a row of a table has a second line there, `says`.
 - **A graph in a card has more of its words.** Below the mountains they may stand a little closer to each other there, so a wide card has five of them.
+- **A card that a filter takes away again at once is gone.** When it had not even begun to come yet, it stayed in the page, where nobody saw it.
 - **A graph that has no room at all takes no card down.** In a very low card, it said "Could not load." Now there is only no graph.
 - **A graph has all of its words when its card only gets higher.** Those in the middle stayed away when it had been too low for any words before.
 - **The name above a `NockerlDiff` opens its file,** with `onOpen`. It has the color of a link then, and a `NockerlFileViewer` can grow out of it.

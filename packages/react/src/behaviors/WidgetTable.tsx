@@ -87,7 +87,7 @@ ${highInLarge('.nk-wt--large')}
 ${highInLarge('.nk-wt--large:has(> .nk-wt__table > thead)', 'var(--space-6) + var(--space-1)')}
 .nk-wt--large > .nk-wt__table { flex: 1 0 auto; grid-auto-rows: minmax(min-content, 1fr); }
 .nk-wt--large > .nk-wt__table:has(> thead) { grid-template-rows: calc(var(--space-6) + var(--space-1)); }
-.nk-wt--large [data-row], .nk-wt--large [data-more] { min-height: calc(var(--space-8) + var(--space-1)); padding-block: calc(var(--space-1) + var(--space-0-5)); }
+.nk-wt--large .nk-wt__row:not([data-head]) { min-height: calc(var(--space-8) + var(--space-1)); padding-block: calc(var(--space-1) + var(--space-0-5)); }
 /* The name is the button, and it has all of its row: above the values for a click, and below them for the ground. */
 :is(a, button).nk-wt__name { cursor: pointer; }
 :is(a, button).nk-wt__name::before, :is(a, button).nk-wt__name::after { content: ""; position: absolute; inset: 0 calc(-1 * var(--space-2)); border-radius: var(--radius-small); }
