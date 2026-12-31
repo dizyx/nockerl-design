@@ -158,6 +158,10 @@
         "slug": "components/chart"
       },
       {
+        "label": "Small graphs",
+        "slug": "components/small-graphs"
+      },
+      {
         "label": "Cluster",
         "slug": "components/cluster-grid"
       },
