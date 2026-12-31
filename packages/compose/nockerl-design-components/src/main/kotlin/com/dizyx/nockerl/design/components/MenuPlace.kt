@@ -41,7 +41,8 @@ internal data class MenuGaps(
  *
  * @param menu how large it would like to be.
  * @param isMirrored the text runs from right to left. Then it is the other way around.
- * @param stays the side on which it is already. It keeps that one, also when it gets higher.
+ * @param stays the side on which it is already. It keeps that one, also when it gets higher. It only changes over when its
+ *   button has moved so far that it would lie on it otherwise.
  */
 internal fun menuPlace(
     button: IntRect,
@@ -56,9 +57,11 @@ internal fun menuPlace(
     val below = (button.bottom + gaps.gap).coerceIn(first, last)
     val above = (button.top - gaps.gap).coerceIn(first, last)
     val (under, over) = last - below to above - first
-    val isAbove = stays ?: (menu.height > under && over > under)
+    val enough = minOf(menu.height, gaps.least)
+    val keeps = stays?.takeIf { (if (it) over else under) >= enough || maxOf(under, over) < enough }
+    val isAbove = keeps ?: (menu.height > under && over > under)
     val beside = if (isAbove) over else under
-    val isOverButton = beside < minOf(menu.height, gaps.least)
+    val isOverButton = beside < enough
     val high = if (isOverButton) last - first else beside
     val shown = minOf(menu.height, high)
 
