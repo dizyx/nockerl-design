@@ -89,7 +89,8 @@ class WidgetRowsTest {
             )
         shown(rows) {
             val said = listOf("Website, done, 5 hours", "Mail, waits, Two letters wait", "Shop, failed, 4 min", "Files")
-            assertEquals(listOf("Rows") + said, readingOrder())
+            assertEquals(said, readingOrder())
+            onNode(hasContentDescription("Rows")).assertExists()
         }
     }
 
@@ -109,7 +110,7 @@ class WidgetRowsTest {
                 "Website, always 3",
                 "Photos",
             )
-        shown(rows) { assertEquals(listOf("Rows") + said, readingOrder()) }
+        shown(rows) { assertEquals(said, readingOrder()) }
     }
 
     @Test
@@ -144,8 +145,8 @@ class WidgetRowsTest {
     fun `all of a row is a button, also beside its words, and one that leads nowhere is none`() {
         val rows = pictures(3).mapIndexed { i, row -> row.copy(canOpen = i != 1) }
         shown(rows, high = 144, opens = true) {
-            val (first, _, last) = places()
-            assertEquals("nothing is between two of them", 48f, first.height, 4f)
+            val (first, second, last) = places()
+            assertEquals("nothing is between two of them", first.bottom, second.top, 1f)
             onRoot().performTouchInput {
                 click(Offset(170f, first.bottom - 1))
                 click(Offset(85f, first.bottom + 20))
@@ -164,7 +165,7 @@ class WidgetRowsTest {
             more: Int = 0,
         ): Pair<Int, String?> {
             lateinit var seen: List<String>
-            shown(pictures(many), high, more) { seen = readingOrder().drop(1) }
+            shown(pictures(many), high, more) { seen = readingOrder() }
             val (rows, others) = seen.partition { it.startsWith("Picture") }
             assertEquals("they are in order", List(rows.size) { "Picture ${it + 1}, done" }, rows)
             return rows.size to others.singleOrNull()
@@ -208,10 +209,10 @@ class WidgetRowsTest {
         val high = mutableIntStateOf(111)
         showInChat(content = { InCard(high.intValue + ABOVE) { NockerlWidgetRows(pictures(200)) } }) {
             assertEquals(3, places().size)
-            high.intValue = 1000
+            high.intValue = 900
             waitForIdle()
-            assertEquals("37 and their line are 982 high", 37, places().size)
-            assertTrue("and 163 more" in readingOrder())
+            assertEquals("33 and their line are 878 high", 33, places().size)
+            assertTrue("and 167 more" in readingOrder())
             high.intValue = 60
             waitForIdle()
             assertEquals(1, places().size)

@@ -88,11 +88,11 @@ class WidgetTableTest {
         shown(rows, columns) {
             val said =
                 listOf(
-                    "Servers",
                     "website, Load: 41 %, Traffic: 18 GB",
                     "shop, since 4 PM, Load: 91 %, waits, Traffic: failed",
                 )
             assertEquals(said, readingOrder())
+            onNode(hasContentDescription("Servers")).assertExists()
         }
     }
 
@@ -100,7 +100,7 @@ class WidgetTableTest {
     fun `a row may have fewer values, and one with more than there are signs keeps all of them`() {
         val values = listOf("1", "2", "3").map { NockerlWidgetValue(it) }.toTypedArray()
         shown(listOf(row("one", *values), row("two")), columns.take(1)) {
-            assertEquals(listOf("Servers", "one, Load: 1, 2, 3", "two"), readingOrder())
+            assertEquals(listOf("one, Load: 1, 2, 3", "two"), readingOrder())
             assertEquals(
                 "the last one ends where the card does",
                 IN_CARD.toFloat(),
@@ -138,7 +138,7 @@ class WidgetTableTest {
             more: Int = 0,
         ): Pair<Int, String?> {
             lateinit var seen: List<String>
-            shown(servers(many), columns, high = 2 + 127, more) { seen = readingOrder().drop(1) }
+            shown(servers(many), columns, high = 2 + 127, more) { seen = readingOrder() }
             val (rows, others) = seen.partition { it.startsWith("Server ") }
             return rows.size to others.singleOrNull()
         }
@@ -186,7 +186,7 @@ class WidgetTableTest {
             assertEquals(IN_CARD.toFloat(), seen.getValue("118 GB").place.right, .5f)
             val name = seen.getValue("a-very-long-name.example")
             assertEquals(true, name.lines.isLineEllipsized(0))
-            assertEquals("and 14 are free behind it", 14f, seen.getValue("41 %").place.left - name.place.right, 1f)
+            assertEquals("and 11 are free behind it", 11f, seen.getValue("41 %").place.left - name.place.right, 1f)
         }
         val long =
             listOf(

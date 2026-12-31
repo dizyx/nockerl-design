@@ -130,8 +130,8 @@ private class PeaksPlan(
     override val line = PeakLine.THICK
     override val wanted: Float
         get() {
-            val widest = if (canHaveWords) (numbers + names).maxOfOrNull { it.wide } ?: 0f else chart.height * NARROW
-            return chart.peaks.size * widest
+            val widest = (numbers + names).maxOfOrNull { it.wide } ?: 0f
+            return chart.peaks.size * if (canHaveWords) widest + PeakLine.NAMES_APART else chart.height * NARROW
         }
 
     override fun namesHigh(wide: Float): Float = namesIn(wide).high

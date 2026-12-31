@@ -63,8 +63,8 @@ internal class Pointed {
     /** How high the peak is, in dp. */
     val high: Float get() = highOfPeak.value
 
+    /** @param i which one. Between two that are far from each other there is none. */
     fun pointsAt(i: Int?) {
-        if (i == null) return
         over = i
         isLeft = false
         place = null

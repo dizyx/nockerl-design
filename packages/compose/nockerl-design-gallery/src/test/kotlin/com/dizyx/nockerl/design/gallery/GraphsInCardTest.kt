@@ -25,6 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /** Graphs that take the height of their card. */
 @OptIn(ExperimentalTestApi::class)
@@ -40,6 +41,10 @@ class GraphsInCardTest {
 
     private val month = List(30) { NockerlPeak("$it", "Dec ${it + 1}", it + 1) }
 
+    /** The edge of a line can lie in the middle of a pixel, and then that is a little darker. */
+    private fun Int.isNear(ink: Int): Boolean =
+        listOf(16, 8, 0).all { abs((this shr it and 0xFF) - (ink shr it and 0xFF)) < 70 }
+
     /** Where the cyan line of a chart is, in a card that is so high, and how high the chart is. */
     private fun lineIn(high: Int?): Pair<Int, Int> {
         var its = 0 to 0
@@ -49,7 +54,8 @@ class GraphsInCardTest {
             val seen = screenshot()
             val ink = colors.accentPrimary.toArgb()
             val size = onNodeWithTag("chart").fetchSemanticsNode().size.height
-            its = (0 until size).last { y -> ink in seen.colors(Rect(0f, y.toFloat(), 171f, y + 1f)) } to size
+            fun hasLine(y: Int) = seen.colors(Rect(0f, y.toFloat(), 171f, y + 1f)).any { it.isNear(ink) }
+            its = (0 until size).last(::hasLine) to size
         }
         return its
     }
@@ -123,7 +129,7 @@ class GraphsInCardTest {
                 )
             }
         }) {
-            assertEquals(listOf("Countries", "Austria, 44", "Germany, 37", "Finland, 30"), readingOrder())
+            assertEquals(listOf("Austria, 44", "Germany, 37", "Finland, 30"), readingOrder())
             onRoot().performTouchInput {
                 click(Offset(170f, 54f))
                 click(Offset(1f, 58f))

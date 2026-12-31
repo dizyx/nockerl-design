@@ -33,6 +33,9 @@ internal object PeakLine {
     /** What the number above the highest one needs of the height. */
     private const val NUMBER = 18f
 
+    /** At least so far are two names from each other that stand beside each other. */
+    const val NAMES_APART = 2f
+
     /** So far the tip stands above the place where the middle of both sides meets, at that slope. */
     private val TIP = THICK / 2 * hypot(1f, 1 / SLOPE)
 
@@ -181,7 +184,7 @@ internal object PeakLine {
             }
             return places.filterNotNull()
         }
-        return places(1, gap = 2f, most = 2f) ?: places(1, gap = 6f, most = room / 3)
+        return places(1, gap = NAMES_APART, most = NAMES_APART) ?: places(1, gap = 6f, most = room / 3)
             ?: places(2, gap = 6f, most = room / 3)
     }
 }
