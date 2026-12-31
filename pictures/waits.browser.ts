@@ -3,7 +3,9 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
 import { open } from './serve';
 
-interface OfThePage { chosen: () => string[]; put: (next: { waits: string | undefined; waitsReason?: string }) => void }
+/** What the app says besides `waits`. */
+interface More { waitsReason?: string; waitsUntil?: string; canGoBack?: boolean }
+interface OfThePage { chosen: () => string[]; put: (next: { waits: string | undefined } & More) => void }
 /** After a change, a click counts again from this moment on. */
 const COUNTS_AGAIN = 600;
 
@@ -13,8 +15,8 @@ beforeAll(async () => void ({ page, close } = await open('waits.tsx')));
 afterAll(() => close());
 
 const chosen = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OfThePage).chosen());
-const put = (waits: string | undefined, waitsReason?: string): Promise<void> =>
-  page.evaluate(([when, why]) => (globalThis as unknown as OfThePage).put({ waits: when, ...(why && { waitsReason: why }) }), [waits, waitsReason] as const);
+const put = (waits: string | undefined, more: More = {}): Promise<void> =>
+  page.evaluate(([when, all]) => (globalThis as unknown as OfThePage).put({ waits: when, ...all }), [waits, more] as const);
 const button = (name: string) => page.getByRole('button', { name });
 /** Which button has the focus, or what else. */
 const focused = (): Promise<string> => page.evaluate(() => (document.activeElement?.tagName === 'BUTTON' ? document.activeElement.textContent!.split(':')[0]! : document.activeElement!.tagName));
@@ -61,7 +63,7 @@ test('after "Now", the focus is on the message, with a ring around its bubble, a
   await page.keyboard.press('Enter');
   expect([await focused(), await ring(), (await page.evaluate(() => scrollY)) - before]).toEqual(['ARTICLE', ['none', 'solid'], 0]);
   // It could not be done. The next Tab leads to the first button again.
-  await put('nextStep', 'subagents still work');
+  await put('nextStep', { waitsReason: 'subagents still work' });
   await page.keyboard.press('Tab');
   expect(await focused()).toBe('Now');
 });
@@ -79,6 +81,13 @@ test('a double click chooses once, and whoever writes goes on writing', async ()
   expect(await chosen()).toEqual(['now']);
   await page.keyboard.type('stop.');
   expect([await page.getByRole('textbox').inputValue(), await selected()]).toEqual(['And then stop.', '']);
+});
+
+test('a double click on "Take back" takes it back once, and selects nothing', async () => {
+  await put('nextStep', { canGoBack: true });
+  await page.waitForTimeout(COUNTS_AGAIN);
+  await button('Take back').dblclick();
+  expect([await chosen(), await selected(), await button('Take back').count()]).toEqual([['back'], '', 0]);
 });
 
 test('every click after that is a click like any other', async () => {
@@ -104,8 +113,9 @@ test('the dot pulses only until it is read', async () => {
 // 160 is a narrow phone where everything is twice as large.
 test.each([160, 320, 411, 850])('every word has its room in a window of %i', async (width) => {
   await page.setViewportSize({ width, height: 900 });
-  for (const [when, reason] of [['nextStep'], ['whenDone'], ['now'], ['nextStep', 'subagents still work']] as const) {
-    await put(when, reason);
+  const later = { waitsUntil: 'Sunday, 11 PM', canGoBack: true };
+  for (const [when, more] of [['nextStep'], ['whenDone'], ['now'], ['nextStep', { waitsReason: 'subagents still work' }], ['whenDone', { canGoBack: true }], ['nextStep', later]] as const) {
+    await put(when, more);
     const { rows, cut, over, broken, ends } = await page.evaluate(() => {
       const box = document.querySelector('.nk-msg')!.getBoundingClientRect();
       // What a finger hits is larger than what one sees, so the words are what counts here, without those that only a screen reader finds.
@@ -128,7 +138,7 @@ test.each([160, 320, 411, 850])('every word has its room in a window of %i', asy
       return { rows: ends.size, cut: words.filter((one) => one.left < box.left || one.right > box.right).length, over, broken, ends: [...new Set(ends.values())] };
     });
     expect([width, when, cut, over, broken]).toEqual([width, when, 0, 0, 0]);
-    if (reason) continue;
+    if (more) continue;
     // Every row ends at the right, below the corner of the bubble.
     expect([width, when, ...ends]).toEqual([width, when, 8]);
     if (width >= 411) expect([width, when, rows]).toEqual([width, when, 1]);
