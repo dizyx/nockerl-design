@@ -20,7 +20,7 @@
  *   - an EXPANDABLE row is an accordion: the trailing chevron points DOWN at rest and
  *     ROTATES to UP when expanded (never the right-pointing nav chevron), revealing a
  *     sibling body region below via an interpolated height (grid-rows) + opacity.
- *   - leading STATUS marks use status colors (success / warning / error / info),
+ *   - leading STATUS marks use status colors (warning / error / info, and gray for success),
  *     never the brand cyan. Cyan is reserved for selection.
  *   - the whole row is ONE tap target with ONE accessible name; a trailing
  *     control (e.g. a toggle) is a SEPARATE focusable target.
@@ -72,9 +72,9 @@ export interface NockerlListItemProps
   onSelect?: (() => void) | undefined;
 }
 
-// The leading status mark uses STATUS tokens only; cyan is reserved for selection.
+// A color is for what has to catch the eye, so what is fine is gray. Cyan is reserved for selection.
 const STATUS_COLOR: Record<NockerlListItemStatus, string> = {
-  success: 'var(--color-status-success)',
+  success: 'var(--color-on-card-muted)',
   warning: 'var(--color-status-warning)',
   error: 'var(--color-status-error)',
   info: 'var(--color-status-info)',

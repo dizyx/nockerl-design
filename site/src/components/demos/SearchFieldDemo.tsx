@@ -285,7 +285,7 @@ export default function SearchFieldDemo() {
       <style>{STYLES}</style>
 
       <div className="nk-search-demo__group">
-        <p className="nk-search-demo__lbl">Try it. Enter searches, ✕ or Esc empties it</p>
+        <p className="nk-search-demo__lbl">Try it. Enter searches, the x or Esc empties it</p>
         <SearchField
           label="Search sessions"
           value={query}

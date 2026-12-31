@@ -1,6 +1,6 @@
 /**
- * navHold.ts: a sign on the line of an app that somebody holds: when it comes up, how far the line bends after it, when it is off the line, and in which
- * order the projects are when he lets go. Only numbers.
+ * navHold.ts: a sign on the line of an app that somebody holds, or its whole row with all names at the side: when it comes up, how far the line bends
+ * after it, when it is off the line, and in which order the projects are when he lets go. Only numbers.
  */
 
 /** So long somebody stays on a sign until it comes up, in milliseconds. Whoever goes farther than the other one before that wants something else. */
@@ -28,6 +28,8 @@ export interface NavHeld {
   order: readonly string[];
   /** Letting go here takes it off the line. */
   isOff: boolean;
+  /** The whole row is up, with its name. It only goes along the line. */
+  isRow: boolean;
 }
 
 export const isOffAt = (away: number): boolean => away > OFF;
@@ -53,6 +55,12 @@ export function orderAt(ids: readonly string[], at: Places, id: string, along: n
   const seen = seenOf(ids, at);
   const far = seen.map((one) => Math.abs(at.get(one)! - along));
   return placedAt(ids, seen, id, isOff ? seen.length - 1 : far.indexOf(Math.min(...far)));
+}
+
+/** A row goes no farther than to the first place, or to the last one. */
+export function rowAt(ids: readonly string[], at: Places, along: number): number {
+  const spots = seenOf(ids, at).map((id) => at.get(id)!);
+  return Math.max(Math.min(...spots), Math.min(Math.max(...spots), along));
 }
 
 /** Where everybody stands in another order. The places on the line stay the same. */

@@ -16,6 +16,7 @@ import { keepGone } from '../kept.js';
 import { hasLayers, isEscape, spendEscape } from '../layers.js';
 import { IS_SOLID } from '../onTriangles.js';
 import { hasRing } from '../opening.js';
+import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
 import { unseenSaid } from '../unseen.js';
@@ -91,6 +92,9 @@ export const MESSAGE_LINE_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-ci-line__edge { transition: none; } }
 `;
 
+/** Something went wrong. In a box as large as the one of the other signs, an x would look smaller than they do. */
+const FAILED = <NockerlIcon name="x" className="nk-ci-tag__failed" />;
+
 /** The tags that open something. */
 type Opener = 'question' | 'notice' | 'running';
 type Tag = Omit<LineTagProps, 'gone' | 'open' | 'controls'> & { opens?: Opener | undefined; onRight?: boolean | undefined };
@@ -102,7 +106,7 @@ const saysMore = (notice: NockerlNotice | undefined): boolean => !!notice?.fullT
 function tagsOf({ running, question, notice, onStop, stopping }: Omit<MessageLineProps, 'children' | 'closesOnEscape' | 'onOpenHeight'>, toggle: (id: Opener) => void): Tag[] {
   const tags: Tag[] = [];
   if (question) tags.push({ id: 'question', opens: 'question', tone: 'question', sign: SIGNS.hand, words: question.line, said: `${question.line}: ${question.title}`, onClick: () => toggle('question') });
-  if (notice) tags.push({ id: 'notice', tone: notice.isError ? 'error' : undefined, sign: notice.icon ?? (notice.isError ? SIGNS.alert : undefined), words: notice.line, said: notice.line, isNotice: true, onDismiss: notice.onDismiss, ...(saysMore(notice) && { opens: 'notice', onClick: () => toggle('notice') }) });
+  if (notice) tags.push({ id: 'notice', tone: notice.isError ? 'error' : undefined, sign: notice.icon ?? (notice.isError ? FAILED : undefined), words: notice.line, said: notice.line, isNotice: true, onDismiss: notice.onDismiss, ...(saysMore(notice) && { opens: 'notice', onClick: () => toggle('notice') }) });
   else if (running && running.jobs.length > 0) {
     const { line, time, jobs } = running;
     const said = [line, time && `${line ? 'next' : 'Next'} at ${spokenTime(time)}`].filter(Boolean).join(', ') || `${jobs.length} running`;

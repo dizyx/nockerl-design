@@ -142,8 +142,8 @@ const STYLES = `
   border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card);
   box-shadow: var(--nk-shadow-3), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 
-/* A saved-confirmation line (status-success + a check, never color alone). */
-.nk-form-demo__saved { font-size: var(--font-size-12); color: var(--color-status-success);
+/* A saved-confirmation line. What went well is gray, with a check. */
+.nk-form-demo__saved { font-size: var(--font-size-12); color: var(--color-on-canvas-muted);
   display: inline-flex; align-items: center; gap: var(--space-1); }
 
 @media (max-width: 560px) {
@@ -416,7 +416,7 @@ export default function FormLayoutDemo() {
         <div className={`nk-factions${sticky ? ' nk-factions--sticky' : ''}`}>
           {saved && !saving && (
             <span className="nk-form-demo__saved" role="status">
-              <span aria-hidden="true">✓</span> Changes saved
+              <NockerlIcon name="check" size="xs" /> Changes saved
             </span>
           )}
           <NockerlButton
