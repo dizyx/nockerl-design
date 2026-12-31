@@ -47,12 +47,16 @@ test('a sign stands before the number only when it waits or has failed, and neve
 
 test('the title is the button, and a click on a graph is one click on it', () => {
   const opened: unknown[][] = [];
-  let clicks = 0;
-  const host = card({ value: '3', body: MARKS, onOpen: (...ids) => void opened.push(ids), onClick: () => clicks++ });
+  const clicks = { card: 0, page: 0 };
+  const host = mount(
+    <div onClick={() => clicks.page++}>
+      <NockerlWidget title="Errors" value="3" body={MARKS as NockerlWidgetBody} onOpen={(...ids) => void opened.push(ids)} onClick={() => clicks.card++} />
+    </div>,
+  );
   expect(words(host, 'button')).toEqual(['Errors']);
   click(host.querySelector('button'));
   click(host.querySelector('[role="img"]'));
-  expect([opened, clicks]).toEqual([[[], []], 2]);
+  expect([opened, clicks]).toEqual([[[], []], { card: 2, page: 2 }]);
 });
 
 test('with an address the title is a link. A plain click is for the app, and any other one for the browser', () => {
@@ -178,4 +182,25 @@ test('when something in a card falls over, only this card says so, and it can tr
   click(host.querySelector('.nk-wdg__wrong button'));
   said.mockRestore();
   expect([tries, words(host, 'i'), host.querySelectorAll('.nk-wdg__wrong').length]).toEqual([1, ['fine'], 0]);
+});
+
+test('new data gives a card that has fallen over another chance, and the same data does not', () => {
+  const said = spyOn(console, 'error').mockImplementation(() => {});
+  let calls = 0;
+  const sign = (word: string): string => {
+    calls++;
+    if (word === 'bad') throw new Error('no');
+    return word;
+  };
+  const bodyWith = (word: string): NockerlWidgetBody => ({ kind: 'rows', rows: [{ id: 'a', sign: word, name: 'Shop' }] });
+  const [bad, good] = [bodyWith('bad'), bodyWith('S')];
+  const host = mount(<NockerlWidget title="Shop" sign={sign} body={bad} />);
+  const show = (body: NockerlWidgetBody): void => act(() => root!.render(<NockerlWidget title="Shop" sign={sign} body={body} />));
+  expect(words(host, '.nk-wdg__wrong p')).toEqual(['Could not load.']);
+  calls = 0;
+  show(bad);
+  expect(calls).toBe(0);
+  show(good);
+  said.mockRestore();
+  expect([words(host, 'li'), host.querySelectorAll('.nk-wdg__wrong').length]).toEqual([['SShop'], 0]);
 });
