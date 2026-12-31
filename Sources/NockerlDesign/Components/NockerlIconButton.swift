@@ -226,6 +226,7 @@ private struct IconButtonStyle: ButtonStyle {
 
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.nockerlOnTriangles) private var onTriangles
 
         var body: some View {
             let palette = NockerlPalette.resolve(colorScheme)
@@ -237,6 +238,8 @@ private struct IconButtonStyle: ButtonStyle {
             let glyph = look.glyph
             let radius = look.radius
             let border = look.border
+            // On the triangles, one with an edge is solid like a card and lies on them.
+            let isSolid = onTriangles && border != nil
 
             // The visual box per tier: comfortable = 40pt (the shared control
             // height); compact = 32pt ({space.8}, the ratified compact row
@@ -255,6 +258,7 @@ private struct IconButtonStyle: ButtonStyle {
                 .foregroundColor(glyph)
                 .frame(width: visual, height: visual)
                 .background(fill)
+                .nockerlSolidGround(palette, if: isSolid, isRaised: isEnabled)
                 .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
                 // Reduce-fills: `.outline` draws a neutral GRAY border (no fill); nil elsewhere.
                 .overlay {
@@ -263,6 +267,7 @@ private struct IconButtonStyle: ButtonStyle {
                             .strokeBorder(border, lineWidth: NockerlSpace.spacePx)
                     }
                 }
+                .nockerlSolidShadow(palette, radius: radius, if: isSolid && isEnabled)
                 .opacity(isEnabled ? 1 : IconButtonStyle.disabledAlpha)
                 .nockerlPressFeedback(isPressed: configuration.isPressed)
 

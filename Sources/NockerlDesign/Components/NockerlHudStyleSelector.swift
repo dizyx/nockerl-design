@@ -177,6 +177,7 @@ struct NockerlHudStyleDrawer: View {
         }
         .padding(NockerlSpace.space1)
         // §5: SOLID chrome (same material as the pill; not frosted).
+        .nockerlOnSolid()
         .background(palette.chromeSurface)
         .clipShape(shape)
         // §2: the 1.5pt cyan floating edge on the panel container.

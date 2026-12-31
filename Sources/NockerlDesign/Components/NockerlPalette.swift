@@ -59,8 +59,12 @@ public struct NockerlPalette {
     public let cardHairline: Color
     /// Status red: the destructive outline (label + border).
     public let statusError: Color
+    /// Red words on a card, like the ones of a button that deletes something. They can be read in both themes.
+    public let onCardError: Color
     /// Alternate canvas step (reserved neutral surface slot).
     public let canvasAlt: Color
+    /// The ground of a field that stands right on the triangles. It is darker than they are.
+    public let surfaceFacetField: Color
     /// The chat-feed ground, the faceted field's base tone.
     public let chatBg: Color
     /// The canvas edge line, the faceted field's hairline hue.
@@ -173,7 +177,9 @@ public struct NockerlPalette {
                 onCanvasMuted: NockerlDarkColors.onCanvasMuted,
                 cardHairline: NockerlDarkColors.cardHairline,
                 statusError: NockerlDarkColors.statusError,
+                onCardError: NockerlDarkColors.onCardError,
                 canvasAlt: NockerlDarkColors.canvasAlt,
+                surfaceFacetField: NockerlDarkColors.surfaceFacetField,
                 chatBg: NockerlDarkColors.chatBg,
                 canvasEdge: NockerlDarkColors.canvasEdge,
                 cardSurface1: NockerlDarkColors.cardSurface1,
@@ -232,7 +238,9 @@ public struct NockerlPalette {
         onCanvasMuted: NockerlLightColors.onCanvasMuted,
         cardHairline: NockerlLightColors.cardHairline,
         statusError: NockerlLightColors.statusError,
+        onCardError: NockerlLightColors.onCardError,
         canvasAlt: NockerlLightColors.canvasAlt,
+        surfaceFacetField: NockerlLightColors.surfaceFacetField,
         chatBg: NockerlLightColors.chatBg,
         canvasEdge: NockerlLightColors.canvasEdge,
         cardSurface1: NockerlLightColors.cardSurface1,

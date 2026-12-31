@@ -82,6 +82,8 @@ export interface NockerlOverlayProps {
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+/** What the styles have hidden takes no focus. A test without a real browser may not know that question. */
+const isSeen = (one: HTMLElement): boolean => one.checkVisibility?.({ visibilityProperty: true }) ?? true;
 
 // NockerlOverlay owns the scrim + the centering/edge WRAP; the panel + its enter transform live
 // in the consumer's CSS (keyed off data-shown). The scrim is a flat dim, opacity only.
@@ -198,7 +200,7 @@ export function NockerlOverlay({
         return;
       }
       if (e.key !== 'Tab' || !panelRef.current) return;
-      const nodes = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+      const nodes = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(isSeen);
       if (nodes.length === 0) return;
       const first = nodes[0]!;
       const last = nodes[nodes.length - 1]!;

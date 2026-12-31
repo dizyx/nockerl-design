@@ -165,6 +165,7 @@ public struct NockerlCallout: View {
             }
             .padding(.horizontal, NockerlSpace.space5)
             .padding(.vertical, NockerlSpace.space4)
+            .nockerlOnSolid()
             .background(framed ? palette.cardSurface1 : palette.canvasAlt)
             // The recessed well's INNER top shade (framed panels stay solid).
             .overlay(alignment: .top) {
