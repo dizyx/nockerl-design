@@ -109,7 +109,7 @@ internal class HeldPlaces {
         known.keys.retainAll(rows.toSet())
         this.above = above
         val now = placesOf(rows, guess)
-        val start = scrolledFor(now, touched ?: inside)
+        val start = scrolledFor(rows, now, touched ?: inside)
         if (held != null && touched != null) inside = touched
         if (rows.isNotEmpty()) wanted = null
         order = rows
@@ -134,24 +134,31 @@ internal class HeldPlaces {
      * @param touched so far below the upper edge of the [held] row is by then what somebody has touched in it.
      */
     private fun scrolledFor(
+        rows: List<String>,
         now: Map<String, Place>,
         touched: Float = inside,
     ): Float {
         wanted?.let { (id, at) -> now[id]?.let { return it.top - at } }
-        val anchor = anchorIn(now) ?: return scrolled
+        val anchor = anchorIn(rows, now) ?: return scrolled
         val moved = now.getValue(anchor).top - places.getValue(anchor).top
         return scrolled + moved + if (anchor == held) touched - inside else 0f
     }
 
     /** The row that has to stay where it is. */
-    private fun anchorIn(now: Map<String, Place>): String? {
+    private fun anchorIn(
+        rows: List<String>,
+        now: Map<String, Place>,
+    ): String? {
         val touched = held?.takeIf { it in now && isTouchSeen(it) }
         if (touched != null) return touched
         if (scrolled == 0f) return null
         val there = places.entries.asSequence().filter { (id, one) -> id in now && one.top + one.high > scrolled }
-        val seen = there.takeWhile { it.value.top < scrolled + window }.map { it.key }.toList()
-        // One that goes to another place must not take all of the list along.
-        return if (seen.isEmpty()) there.firstOrNull()?.key else seen[firstThatStays(seen.map { now.getValue(it).top })]
+        val first = there.firstOrNull()?.key
+        if (rows == order || order.filter { it in now } == rows.filter { it in places }) return first
+        // One that goes to another place must not take the list along, so most of the ones that he sees stay where they are.
+        val seen = there.takeWhile { it.value.top < scrolled + window }
+        val together = seen.groupBy({ (id, one) -> now.getValue(id).top - one.top }) { it.key }
+        return together.values.maxByOrNull { it.size }?.first() ?: first
     }
 
     /** Whether he still sees what he has touched in the row that he holds. */
@@ -168,7 +175,7 @@ internal class HeldPlaces {
     ): IntRange {
         // In another order they get other places, and then it is scrolled to another one, too.
         val now = if (rows == order) places else placesOf(rows, guess)
-        val from = if (rows == order) scrolled else scrolledFor(now)
+        val from = if (rows == order) scrolled else scrolledFor(rows, now)
         var (first, last) = rows.size to -1
         for ((at, id) in rows.withIndex()) {
             val (top, high) = now.getValue(id)
@@ -180,19 +187,4 @@ internal class HeldPlaces {
         }
         return first..last
     }
-}
-
-/**
- * Of several things in an order, the first one of those that keep it. That is the largest number of them that still stand one
- * after the other.
- *
- * @param now where each of them stands now.
- */
-internal fun firstThatStays(now: List<Int>): Int {
-    val stay = IntArray(now.size)
-    for (at in now.indices.reversed()) {
-        val behind = (at + 1 until now.size).filter { now[it] >= now[at] }
-        stay[at] = 1 + (behind.maxOfOrNull { stay[it] } ?: 0)
-    }
-    return stay.indices.maxBy { stay[it] }
 }

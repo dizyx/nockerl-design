@@ -94,6 +94,11 @@ import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TOOL
 import com.dizyx.nockerl.design.components.NockerlSubagentTool
 import com.dizyx.nockerl.design.components.NockerlSwitch
 import com.dizyx.nockerl.design.components.NockerlSystemLine
+import com.dizyx.nockerl.design.components.NockerlTaskList
+import com.dizyx.nockerl.design.components.NockerlTaskRange
+import com.dizyx.nockerl.design.components.NockerlTaskRow
+import com.dizyx.nockerl.design.components.NockerlTaskSign
+import com.dizyx.nockerl.design.components.NockerlTaskState
 import com.dizyx.nockerl.design.components.NockerlThinking
 import com.dizyx.nockerl.design.components.NockerlToolCard
 import com.dizyx.nockerl.design.components.NockerlToolSecondLine
@@ -187,6 +192,10 @@ class AskedBeforehandTest {
             "an inbox with a row for several messages" to
                 { NockerlInbox(listOf(HutInbox.failed), onRead = {}, firstOpen = "reports") },
             "an inbox that found nothing" to { NockerlInbox(emptyList(), search = "snow", onSearch = {}) },
+            "the tasks of a project" to { NockerlTaskList("Tasks", HutTasks.all, more = HutTasks.more, onOpen = {}) },
+            "a task with a long name" to { NockerlTaskRow(HutTasks.all[2].copy(waits = true, note = REASON)) },
+            "the line of a project" to { NockerlTaskRange(HutTasks.all) },
+            "the sign of a task" to { NockerlTaskSign(NockerlTaskState.DONE) },
             "a table with much to say" to {
                 val rows = listOf(listOf("backoff.ts", REASON), listOf(REASON, "12"))
                 NockerlProseTable(listOf("File", "What it does"), rows)

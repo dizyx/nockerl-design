@@ -172,7 +172,8 @@ internal class HeldListState {
                     put(id, Stood(at + (slide?.way?.value ?: 0f), slide, slide?.way?.velocity ?: 0f))
                 }
             }
-        leaving = if (passes) rows.filterTo(mutableSetOf()) { places.isSeen(it, ways[it]?.way?.value ?: 0f) } else emptySet()
+        leaving =
+            if (passes) rows.filterTo(mutableSetOf()) { places.isSeen(it, ways[it]?.way?.value ?: 0f) } else emptySet()
     }
 
     /** All of them are where they belong. */
@@ -196,7 +197,11 @@ internal class HeldListState {
         for ((id, before) in stood) {
             val from = before.at - (places.onScreen(id) ?: continue)
             val high = heights[id]
-            if (high == null || from == 0f) slides -= id else slides[id] = RowSlide(from, high, before.speed, before.slide)
+            if (high == null || from == 0f) {
+                slides -= id
+            } else {
+                slides[id] = RowSlide(from, high, before.speed, before.slide)
+            }
         }
         stood = emptyMap()
         return places

@@ -114,12 +114,16 @@ private class LineOfTasks(
 
         fun numbers(vararg all: Double) = all.map { it.toFloat() }
         val ahead = if (all.backlog > 0) line.todo else wide.toDouble()
-        return mapOf<RangePart, List<Float>>(RangePart.Line to numbers(line.small, line.worked, ahead, 0.0)) +
-            line.mountains.withIndex().associate { (at, it) -> RangePart.Mountain(at) to numbers(it.x, it.high, 0.0, 0.0) } +
-            line.peaks.associate {
-                val (dot, yellow) = listOf(it.isReview, it.waits).map { is100 -> if (is100) 100.0 else 0.0 }
-                RangePart.Peak(it.id) to numbers(it.x, it.high, dot, yellow)
+        return buildMap {
+            put(RangePart.Line, numbers(line.small, line.worked, ahead, 0.0))
+            for ((at, one) in line.mountains.withIndex()) {
+                put(RangePart.Mountain(at), numbers(one.x, one.high, 0.0, 0.0))
             }
+            for (one in line.peaks) {
+                val (dot, yellow) = listOf(one.isReview, one.waits).map { if (it) 100.0 else 0.0 }
+                put(RangePart.Peak(one.id), numbers(one.x, one.high, dot, yellow))
+            }
+        }
     }
 
     /** One peak right now. */
@@ -145,6 +149,7 @@ private class LineOfTasks(
         val (small, worked, todo) = now[RangePart.Line] ?: return
         val faces = colors.mountainFaces()
         for ((x, high) in now.filterKeys { it is RangePart.Mountain }.values.sortedBy { it.first() }) {
+            if (high <= 0) continue
             drawMountain(path, faces, Offset(x, TasksOnLine.BASE), high, TasksOnLine.MOUNTAIN.toFloat() * high)
         }
         val peaks =

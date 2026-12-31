@@ -109,7 +109,13 @@ fun GalleryTaskRange() =
         val few: List<NockerlTask> = HutTasks.counted(running = 1, reviews = 0)
         NockerlTaskRange(few, more = NockerlTaskCounts(todo = 2))
         NockerlTaskRange(HutTasks.all, more = HutTasks.more)
-        NockerlTaskRange(HutTasks.counted(5, 3, waiting = 1), more = NockerlTaskCounts(todo = 9, backlog = 11, done = 22))
-        NockerlTaskRange(HutTasks.counted(9, 6, waiting = 2), more = NockerlTaskCounts(todo = 80, backlog = 65, done = 240))
+        NockerlTaskRange(
+            HutTasks.counted(5, 3, waiting = 1),
+            more = NockerlTaskCounts(todo = 9, backlog = 11, done = 22),
+        )
+        NockerlTaskRange(
+            HutTasks.counted(9, 6, waiting = 2),
+            more = NockerlTaskCounts(todo = 80, backlog = 65, done = 240),
+        )
         NockerlTaskRange(emptyList(), Modifier.width(200.dp), more = NockerlTaskCounts(done = 12))
     }

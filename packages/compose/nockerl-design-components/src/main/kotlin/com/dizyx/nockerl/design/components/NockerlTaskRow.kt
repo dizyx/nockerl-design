@@ -143,7 +143,12 @@ private fun TaskName(
 ) {
     val colors = LocalNockerlColors.current
     val hasTurn = task.state.isOpen && task.state != NockerlTaskState.BACKLOG
-    val goal = if (isOpen) colors.accentPrimary else if (hasTurn) colors.onCard else colors.onCardMuted
+    val goal =
+        when {
+            isOpen -> colors.accentPrimary
+            hasTurn -> colors.onCard
+            else -> colors.onCardMuted
+        }
     val ink = animateColorAsState(goal, TURNS, label = "nockerlTaskName")
     BasicText(
         text = task.name,

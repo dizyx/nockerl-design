@@ -118,7 +118,8 @@ private fun NockerlTaskState.ink(
 /** When it becomes another one, each of its numbers moves there. */
 @Composable
 private fun SignShape.moving(): State<SignShape> {
-    val all = listOf(rise, dot, gaps, cross, filled).map { animateFloatAsState(it, SIGN_MOVES, label = "nockerlTaskSign") }
+    val goals = listOf(rise, dot, gaps, cross, filled)
+    val all = goals.map { animateFloatAsState(it, SIGN_MOVES, label = "nockerlTaskSign") }
     return remember {
         derivedStateOf {
             val (rise, dot, gaps, cross, filled) = all.map { it.value }

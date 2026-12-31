@@ -28,9 +28,10 @@ class TasksOnLineTest {
 
     /** How many there are, where the first one stands and how high it is, and the same of the last one. */
     private fun ends(all: List<Pair<Double, Double>>): List<Double> =
-        listOf(all.size.toDouble()) + listOfNotNull(all.firstOrNull(), all.lastOrNull()).flatMap { (x, high) ->
-            listOf(short(x), short(high))
-        }
+        listOf(all.size.toDouble()) +
+            listOfNotNull(all.firstOrNull(), all.lastOrNull()).flatMap { (x, high) ->
+                listOf(short(x), short(high))
+            }
 
     private fun inShort(line: TasksOnLine) =
         listOf(

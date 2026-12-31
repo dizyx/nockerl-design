@@ -115,7 +115,9 @@ internal fun InboxRow(
                         Modifier.drawBehind {
                             val shown = maxOf(touch.value, light.value)
                             val round = CornerRadius(Radius.control.toPx())
-                            if (shown > 0f) drawRoundRect(colors.onCard, cornerRadius = round, alpha = ROW_LIGHT * shown)
+                            if (shown > 0f) {
+                                drawRoundRect(colors.onCard, cornerRadius = round, alpha = ROW_LIGHT * shown)
+                            }
                         },
                     )
                 },
