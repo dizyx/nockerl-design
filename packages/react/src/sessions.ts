@@ -20,8 +20,7 @@ export interface NockerlSession {
   /** How many subagents run for it. */
   subagents?: number | undefined;
   /**
-   * Which model answers there, and whose budget that uses. For the open session it stands in the lower edge of the pill, in a window below 600 only when
-   * the budget runs low.
+   * Which model answers there, and whose budget that uses. For the open session it stands in the lower edge of the pill.
    */
   runsOn?: NockerlRunsOn | undefined;
   /** The address of its page. With it, the session is a link, so the middle button of the mouse opens it in a new tab. */

@@ -12,6 +12,9 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **`NockerlTaskProjects` says which project is open,** with `onOpenChange`. Given back as `firstOpen`, the list is as it was when somebody returns to it. With `null`, none is open at the beginning.
 - **The list of a `NockerlSelect` is as wide as its longest name needs it,** up to 360 pixels. It was only as wide as its field, and cut the names off. A name that still has no room, like on a phone, goes on in a second line.
 - **Before something is deleted, the keyboard begins on "Cancel".** In a `NockerlDialog` with `tone="destructive"` it began on the red button, and one Enter too many deleted it.
+- **What the open session runs on always stands in the lower edge of a `NockerlSessionChipsBar`,** also in a window below 600. It was only there when the budget ran low, and without it the sessions did not stand in the middle of the pill. The pill and its signs in both edges are 17 pixels higher there now, and a `NockerlProjectPage` knows that by itself.
+- **With nothing but timers, the tag of a `NockerlChatInput` has an alarm clock in front of the time.** A time alone did not say what it is.
+- **The upper edge of a list in a large `NockerlWidget` fades, too,** as soon as somebody has scrolled there. It cut the first row off. And that row keeps away from the number above it.
 
 ### Android
 
@@ -31,6 +34,8 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **New: `NockerlTaskProjects`,** the tasks of all projects on one card, as on the web. Each project is a row with its sign, its name, all of its tasks as mountains, and how many are open. One at a time opens in its place, and the row below the finger stays where it is meanwhile. On a page of a `NockerlNavLine`, a project has the same letters as on the line.
 - **A `NockerlInbox` stays where it is when its first message in sight goes to another place.** It scrolled along with that message. Now the others stay, and only this one slides away.
 - **The open message of a `NockerlInbox` is in view.** The one that a notification has led to comes to the upper edge of the list, as on the web, also when it has been read and stands far below. And whoever unfolds his phone finds the one that he reads between the same rows, and in view. Until now, it could be open somewhere below. A message that somebody opens himself stays where it is.
+- **What the open session runs on always stands in the lower edge of a `NockerlSessionChipsBar`,** also on a phone, as on the web. It was only there when the budget ran low, and without it the sessions did not stand in the middle of the pill.
+- **With nothing but timers, the tag of a `NockerlChatInput` has an alarm clock in front of the time,** as on the web.
 
 ## 2.16.0
 

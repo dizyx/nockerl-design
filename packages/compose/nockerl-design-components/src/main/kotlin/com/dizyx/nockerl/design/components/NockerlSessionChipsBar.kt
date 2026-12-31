@@ -65,7 +65,7 @@ import com.dizyx.nockerl.design.tokens.Space
  * brings him to the middle.
  *
  * In the lower edge stands what the open session runs on, see [NockerlSession.runsOn]. It is gray, yellow when 15 percent
- * of the budget are left, and red when that is empty. On a narrow screen it is only there when it is yellow or red.
+ * of the budget are left, and red when that is empty.
  *
  * @param sessions all of them, in the order in which they stand there. Each `id` only once.
  * @param open the `id` of the open one.
@@ -97,7 +97,7 @@ fun NockerlSessionChipsBar(
     val colors = LocalNockerlColors.current
     // The window decides, and not the room that is left. So nothing changes when something opens beside the chat.
     val isNarrow = isWindowNarrow()
-    val runsOn = sessions.firstOrNull { it.id == open }?.runsOn?.takeIf { !isNarrow || it.isLow }
+    val runsOn = sessions.firstOrNull { it.id == open }?.runsOn
     val frame = LocalNavFrame.current
     val hasNames = frame?.hasNames == true
     val name = rememberNameInEdge(title, isAway = hasNames)
@@ -281,8 +281,7 @@ internal fun sessionBarHeight(runsOn: NockerlRunsOn?): Dp =
         // The words of both are 12 high, and with larger letters their lines grow as much as those do.
         val letters = 12.sp.toDp()
         val (tag, chip) = letters * 1.5f + 4.dp to letters * 4 / 3 + 24.dp
-        val hasLabel = runsOn != null && (!isWindowNarrow() || runsOn.isLow)
-        tag / 2 + AT_LABEL + chip + if (hasLabel) AT_LABEL + tag / 2 else INSIDE
+        tag / 2 + AT_LABEL + chip + if (runsOn != null) AT_LABEL + tag / 2 else INSIDE
     }
 
 /** The pill never gets wider, so that one sees all of it at once. */

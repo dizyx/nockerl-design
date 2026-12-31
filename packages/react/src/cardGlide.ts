@@ -161,7 +161,8 @@ export function cardGlide(all: HTMLElement): CardGlide {
     const large = corner.width / parseFloat(width) || 1;
     // What lies at the edge of a list that scrolls is only half there, and stays in the copy.
     const scrolls = list?.getBoundingClientRect();
-    const lowest = scrolls && scrolls.bottom - Number(list!.style.getPropertyValue('--nk-ws-more')) * FADES * large;
+    const fades = (edge: string): number => Number(list!.style.getPropertyValue(edge)) * FADES * large;
+    const [highest, lowest] = scrolls ? [scrolls.top + fades('--nk-ws-gone'), scrolls.bottom - fades('--nk-ws-more')] : [0, 0];
     // What glides is seen wherever it is, also when its row or its list is not there yet.
     const isGliding = (one: Element): boolean => glides.some(({ element }) => one.contains(element));
     const isInCard = ({ top, bottom }: DOMRect): boolean => top < card.bottom && bottom > card.top;
@@ -173,7 +174,7 @@ export function cardGlide(all: HTMLElement): CardGlide {
       const box = element.getBoundingClientRect();
       const style = getComputedStyle(part);
       if (box.width <= 1 || box.height <= 1 || !isInCard(box) || !isInView(element, box) || style.visibility !== 'visible') return [];
-      if (scrolls && list!.contains(part) && !isGliding(element) && (box.top < scrolls.top - 1 || box.bottom > lowest! + 1)) return [];
+      if (scrolls && list!.contains(part) && !isGliding(element) && (box.top < highest - 1 || box.bottom > lowest + 1)) return [];
       const thing = (key: string, x: number, y: number, size: number, more?: Pick<Thing, 'drawn' | 'cut'>): Thing[] => [
         {
           ...{ element, twin: twins?.[numbers.get(element)!], key, size, ...more },

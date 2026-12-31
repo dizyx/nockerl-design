@@ -1,5 +1,5 @@
 /**
- * WidgetScroll is what a NockerlWidget has around its lists. In a card that is large it scrolls, and its lower edge fades for as long as there is more below that. The
+ * WidgetScroll is what a NockerlWidget has around its lists. In a card that is large it scrolls, and each of its two edges fades for as long as there is more behind it. The
  * keyboard finds it with Tab, and the arrows scroll it. In any other card it does nothing at all. It is an inner part, and it is not published.
  */
 import { useContext, useLayoutEffect, useRef, useState } from 'react';
@@ -10,8 +10,8 @@ import { FADES, IsLarge } from '../widgetSize.js';
 export const WIDGET_SCROLL_STYLES = `
 .nk-ws { box-sizing: border-box; display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; min-height: 0; }
 /* It goes down to the edge of its card and as wide as that, so what scrolls out of it is gone only there. */
-.nk-ws--large { flex: 1 1 auto; margin: var(--nk-ws-above, 0) calc(-1 * var(--nk-wdg-side)) calc(-1 * var(--nk-wdg-low)); padding: 0 var(--nk-wdg-side); border-end-start-radius: var(--radius-card); border-end-end-radius: var(--radius-card); overflow-y: auto; scrollbar-width: none; scroll-padding-block: var(--space-2) ${FADES}px;
-  --nk-ws-fades: calc(var(--nk-ws-more, 0) * ${FADES}px); -webkit-mask: linear-gradient(black calc(100% - var(--nk-ws-fades)), transparent); mask: linear-gradient(black calc(100% - var(--nk-ws-fades)), transparent); }
+.nk-ws--large { flex: 1 1 auto; margin: var(--nk-ws-above, 0) calc(-1 * var(--nk-wdg-side)) calc(-1 * var(--nk-wdg-low)); padding: 0 var(--nk-wdg-side); border-end-start-radius: var(--radius-card); border-end-end-radius: var(--radius-card); overflow-y: auto; scrollbar-width: none; scroll-padding-block: ${FADES}px;
+  --nk-ws-mask: linear-gradient(transparent, black calc(var(--nk-ws-gone, 0) * ${FADES}px), black calc(100% - var(--nk-ws-more, 0) * ${FADES}px), transparent); -webkit-mask: var(--nk-ws-mask); mask: var(--nk-ws-mask); }
 .nk-ws--large::-webkit-scrollbar { display: none; }
 /* Some browsers forget the room below the last thing that scrolls. */
 .nk-ws--large::after { content: ""; flex: none; height: var(--nk-wdg-low); }
@@ -30,13 +30,16 @@ export function WidgetScroll({ ariaLabel, children }: { ariaLabel: string; child
     look.current = () => {
       const one = box.current;
       if (!one) return;
+      const { style, scrollTop } = one;
       if (!isLarge) {
-        one.style.removeProperty('--nk-ws-more');
+        for (const edge of ['--nk-ws-gone', '--nk-ws-more']) style.removeProperty(edge);
         return setScrolls(false);
       }
       const more = one.scrollHeight - one.clientHeight;
       setScrolls(more > 1);
-      one.style.setProperty('--nk-ws-more', Math.min(1, Math.max(0, (more - one.scrollTop) / FADES)).toFixed(3));
+      const fades = (behind: number): string => Math.min(1, Math.max(0, behind / FADES)).toFixed(3);
+      style.setProperty('--nk-ws-gone', fades(scrollTop));
+      style.setProperty('--nk-ws-more', fades(more - scrollTop));
     };
     look.current();
   });
