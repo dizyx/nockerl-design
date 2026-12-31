@@ -4,11 +4,14 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.17.0
 
-A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat.
+A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat. The filter of a whole page is one pill at its lower edge.
 
 ### React
 
 - **A notification that leads to one of the last messages of a `NockerlInbox` shows all of it.** When the inbox was there already, only the name of the message stood at the lower edge, and its text unfolded below that.
+- **`NockerlTaskProjects` says which project is open,** with `onOpenChange`. Given back as `firstOpen`, the list is as it was when somebody returns to it. With `null`, none is open at the beginning.
+- **The list of a `NockerlSelect` is as wide as its longest name needs it,** up to 360 pixels. It was only as wide as its field, and cut the names off. A name that still has no room, like on a phone, goes on in a second line.
+- **Before something is deleted, the keyboard begins on "Cancel".** In a `NockerlDialog` with `tone="destructive"` it began on the red button, and one Enter too many deleted it.
 
 ### Android
 
@@ -30,6 +33,9 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **A `NockerlBarList` and a `NockerlPeakChart` take the height of their card** with `fillsHeight = true`. The rows share it, and a chart stands at the lower edge with everything a little closer. `more` counts the bars that are not in the list.
 - **A `NockerlInbox` stays where it is when its first message in sight goes to another place.** It scrolled along with that message. Now the others stay, and only this one slides away.
 - **The open message of a `NockerlInbox` is in view.** The one that a notification has led to comes to the upper edge of the list, as on the web, also when it has been read and stands far below. And whoever unfolds his phone finds the one that he reads between the same rows, and in view. Until now, it could be open somewhere below. A message that somebody opens himself stays where it is.
+- **New: `NockerlFilterPill`,** the filter of a whole page, as on the web. It lies around the page: a pill in the middle of its lower edge says how many things there are and what is chosen, and a tap opens it. A mountain comes out of it and becomes a card with the projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays, and so it does with a screen reader.
+- **One finger can do all of it in one go:** hold the pill, slide onto something, and let go there. Whoever rests on something sees the page with it already, when the app has an `onTry`. The finger feels each thing that it comes to.
+- **"Back" closes the card,** and shows that already on its way. The keyboard of the phone lifts it, and its rows get as high as large letters need.
 
 ## 2.16.0
 

@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
  * Lucide: check, triangle-alert, circle-x, square, clock, x, hand, ban, brain, chevron-down.
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
  * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
- * Lucide: arrow-left, file, file-text, file-exclamation-point, file-question-mark, file-x.
+ * Lucide: arrow-left, file, file-text, file-exclamation-point, file-question-mark, file-x, layout-grid, layers.
  * Feather: message-square.
  */
 
@@ -245,6 +245,24 @@ internal val TraySign: ImageVector =
 /** The thinnest one closes something with a large word in its head, or what lies above the app. */
 internal val CloseSign: ImageVector = sign("Close", CROSS_PATH, thick = 1.5f)
 
+/** Everything: four squares. */
+internal val AllSign: ImageVector =
+    sign(
+        "All",
+        "M3 3${SQUARE}M14 3${SQUARE}M14 14${SQUARE}M3 14$SQUARE",
+        thick = 1.5f,
+    )
+
+/** All projects of a group: three layers. */
+internal val LayersSign: ImageVector =
+    sign(
+        "Layers",
+        "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" +
+            "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" +
+            "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
+        thick = 1.5f,
+    )
+
 /** A file whose language has no sign of its own. */
 internal val SheetSign: ImageVector = sign("Sheet", "$SHEET$SHEET_FOLD M10 9H8M16 13H8M16 17H8", thick = 1.5f)
 
@@ -259,6 +277,7 @@ private const val SHEET =
     "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
 private const val SHEET_FOLD = "M14 2v5a1 1 0 0 0 1 1h5"
 
+private const val SQUARE = "m1 0h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"
 private const val FLAG_PATH =
     "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8" +
         "A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"

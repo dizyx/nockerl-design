@@ -100,6 +100,26 @@ test('the beginning is when the first projects are there, and after that nothing
   expect(open()).toEqual([]);
 });
 
+test('the app hears which one is open, and gives it back later', () => {
+  const heard: (string | null)[] = [];
+  const onOpenChange = (project: string | null): void => void heard.push(project);
+  const { press, render } = mount({ projects: [], onOpenChange });
+  expect(heard).toEqual([]);
+  // The one that waits has opened by itself.
+  render({ projects: [GREENHOUSE, POND, KITCHEN] });
+  expect(heard).toEqual(['pond']);
+  press(0);
+  press(0);
+  press(1);
+  expect(heard).toEqual(['pond', 'greenhouse', null, 'pond']);
+  // Its last task is done, so it is not there any more.
+  render({ projects: [GREENHOUSE, { ...POND, tasks: [] }, KITCHEN] });
+  expect(heard.slice(4)).toEqual([null]);
+  act(() => root!.unmount());
+  expect(mount({ firstOpen: null, onOpenChange }).open()).toEqual([]);
+  expect(heard.slice(5)).toEqual([null]);
+});
+
 test('seven tasks stand below a project, and then how many more there are, which leads to all of them', () => {
   const called: string[] = [];
   const { rows, press, words, all, render } = mount({ projects: [GREENHOUSE, POND], onAll: (project) => void called.push(project) });

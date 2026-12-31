@@ -182,6 +182,13 @@ class Word(val text: String, val isCode: Boolean)
 fun isInTheProject(path: String): Boolean = path.isNotEmpty()
 @Composable fun contentOf(path: String): com.dizyx.nockerl.design.components.NockerlFileContent? = null
 
+// == filter-pill
+val webIcon = Icons.Filled.Search
+val machinesIcon = Icons.Filled.Settings
+class Shown(val name: String)
+fun widgetsFor(value: com.dizyx.nockerl.design.components.NockerlFilterValue): List<Shown> = listOf()
+@Composable fun Widget(it: Shown) {}
+
 // == form-layout
 var name by mutableStateOf("")
 var email by mutableStateOf("")

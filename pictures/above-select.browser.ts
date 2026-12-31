@@ -82,6 +82,35 @@ test('without room below, it opens above its field, and without room anywhere, i
   await page.waitForFunction(() => document.querySelector('.nk-sel__pop')!.getBoundingClientRect().height === 250);
 });
 
+test('it is as wide as its longest name needs it, and a name that still has no room goes on in a second line', async () => {
+  const names = (): Promise<{ lines: number; isCut: boolean }[]> => page.evaluate(() => [...document.querySelectorAll('.nk-above:not([inert]) :is(.nk-opt__primary, .nk-opt__secondary)')].map((one) => {
+    const { height } = one.getBoundingClientRect();
+    return { lines: Math.round(height / Number.parseFloat(getComputedStyle(one).lineHeight)), isCut: one.scrollWidth > one.clientWidth };
+  }));
+  const whole = { lines: 1, isCut: false };
+  await field('Long names').click();
+  const { list, field: its } = await where();
+  expect([list.left, list.right > its.right + 100, list.right - list.left < 360]).toEqual([its.left, true, true]);
+  expect(await names()).toEqual([whole, whole]);
+  await page.keyboard.press('Escape');
+  // It would leave the window, so it goes to the other side.
+  await field('Near the edge').click();
+  const edge = await where();
+  expect([edge.list.right - edge.field.right, edge.list.left - edge.field.right + list.right - list.left].map(Math.round)).toEqual([0, 0]);
+  await page.keyboard.press('Escape');
+
+  await field('In two lines').click();
+  const most = await where();
+  expect([most.list.left, most.list.right - most.list.left]).toEqual([most.field.left, 360]);
+  expect(await names()).toEqual([whole, whole, { lines: 2, isCut: false }, { lines: 2, isCut: false }]);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await field('In two lines').click();
+  const phone = await where();
+  expect([phone.list.left, phone.list.right]).toEqual([8, 312]);
+  expect((await names()).some(({ isCut }) => isCut)).toBe(false);
+});
+
 test('a click beside it only closes it, and so does the other button of the mouse', async () => {
   const { x, y } = (await page.locator('#opener').boundingBox())!;
   for (const button of ['left', 'right'] as const) {
