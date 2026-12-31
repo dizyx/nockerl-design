@@ -5,7 +5,6 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, UIEvent } from 'react';
-import { useAnnounce } from '../announce.js';
 import type { FileView } from '../behaviors/FileHead.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -16,14 +15,13 @@ import { SHEET } from '../primitives/FileSign.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSkeleton, NockerlSkeletonGroup } from '../primitives/Skeleton.js';
 import { NockerlSpinner } from '../primitives/Spinner.js';
+import { useCopied } from '../useCopied.js';
 import { NockerlCodeBlock } from './CodeBlock.js';
 import { NockerlEmptyState } from './EmptyState.js';
 import { NockerlProse } from './Prose.js';
 
 /** What went needs so long to be gone, and what comes a little longer. */
 const GOES = 170;
-/** So long "Copied" stands on the button. */
-const SAID_FOR = 2000;
 
 export const FILE_PAGE_STYLES = `
 .nk-fv__pane { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity ${GOES}ms var(--motion-easing-standard), visibility 0s ${GOES}ms; }
@@ -79,22 +77,8 @@ export function Pane({ isShown, stays = false, children }: PaneProps) {
 
 /** The button that copies the path of a file. */
 function useCopyPath(path: string): ReactNode {
-  const [isCopied, setCopied] = useState(false);
-  const announce = useAnnounce();
-  const timer = useRef(0);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(path);
-    } catch {
-      return announce('Not copied');
-    }
-    setCopied(true);
-    announce('Copied');
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopied(false), SAID_FOR);
-  };
-  return <NockerlButton variant="secondary" size="sm" text={isCopied ? 'Copied' : 'Copy its path'} onClick={() => void copy()} />;
+  const { copied, copy } = useCopied(() => navigator.clipboard.writeText(path));
+  return <NockerlButton variant="secondary" size="sm" text={copied ? 'Copied' : 'Copy its path'} onClick={() => void copy()} />;
 }
 
 const FOLD = 'M14 2v5a1 1 0 0 0 1 1h5';

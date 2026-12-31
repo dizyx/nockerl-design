@@ -1,7 +1,7 @@
 /**
  * navline.tsx: a page with the frame of an app. navline.browser.ts says who stands on its line, and asks what somebody did there.
  */
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { NockerlNavLine, type NockerlNavLineProps, type NockerlNavStop } from '../packages/react/src/index';
@@ -38,6 +38,8 @@ export interface Shown extends Pick<NockerlNavLineProps, 'defaultOut'> {
   deaf?: boolean;
   adds?: boolean;
   closes?: boolean;
+  /** The page has a field to write in, and Alt+T opens the list with all projects, from anywhere. With `at once` it is there from the beginning. */
+  asks?: boolean | 'at once';
   /** Somebody can change the order, and whether the app takes it. */
   moves?: boolean | 'deaf';
   /** A place opens beside what is open, and goes with a second click. This one is there from the beginning. */
@@ -47,12 +49,21 @@ export interface Shown extends Pick<NockerlNavLineProps, 'defaultOut'> {
 
 const ALL = GROUPS.flatMap(({ projects }) => projects);
 
-function App({ open: first = 'greenhouse', only, others = {}, links = false, deaf = false, adds = false, closes = false, moves = false, beside: other, opensBeside = false, ...props }: Shown) {
+function App({ open: first = 'greenhouse', only, others = {}, links = false, deaf = false, adds = false, closes = false, moves = false, asks = false, beside: other, opensBeside = false, ...props }: Shown) {
   const [open, setOpen] = useState(first);
   const [beside, setBeside] = useState(other);
   const [added, setAdded] = useState<string[]>([]);
   const [closed, setClosed] = useState<string[]>([]);
   const [order, setOrder] = useState<string[]>([]);
+  const [isAdding, setIsAdding] = useState(asks === 'at once');
+  useEffect(() => {
+    if (!asks) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.altKey && event.code === 'KeyT') setIsAdding((is) => !is);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [asks]);
   const linked = ({ id }: NockerlNavStop) => ({ ...others[id], ...(links && { href: `#${id}` }) });
   const opens = (id: string): void => {
     heard.push(`opens ${id}`);
@@ -101,6 +112,13 @@ function App({ open: first = 'greenhouse', only, others = {}, links = false, dea
       }
       onOutChange={(isOut) => void heard.push(isOut ? 'out' : 'in')}
       animateBackground={false}
+      {...(asks && {
+        isAdding,
+        onAddingChange: (is) => {
+          heard.push(is ? 'adding' : 'not adding');
+          setIsAdding(is);
+        },
+      })}
       {...props}
     >
       {(id) => (
@@ -108,6 +126,7 @@ function App({ open: first = 'greenhouse', only, others = {}, links = false, dea
           <button type="button" style={{ height: '100%' }} onClick={() => void heard.push(`clicks on ${id}`)}>
             Page of {id}
           </button>
+          {asks && <textarea aria-label="Message" style={{ position: 'absolute', right: 0, bottom: 0 }} />}
           <Looks of={id} />
         </>
       )}

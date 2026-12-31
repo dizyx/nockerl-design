@@ -28,6 +28,8 @@ export interface NavLineOptions {
   onMove: ((ids: string[]) => void) | undefined;
   defaultOut: boolean | undefined;
   onOutChange: ((isOut: boolean) => void) | undefined;
+  isAdding: boolean | undefined;
+  onAddingChange: ((isAdding: boolean) => void) | undefined;
 }
 
 interface Size {
@@ -41,7 +43,7 @@ function whoStands({ projects, places }: { projects: readonly NavSign[]; places:
   return [LOGO, ...projects, dotsFor(room.hidden, !room.isSide), PLUS, ...places].filter(({ id }) => room.at.has(id));
 }
 
-export function useNavLine({ projects, places, groups, open: main, beside: other, onOpen, onAdd, onClose, onMove, defaultOut, onOutChange }: NavLineOptions) {
+export function useNavLine({ projects, places, groups, open: main, beside: other, onOpen, onAdd, onClose, onMove, defaultOut, onOutChange, isAdding, onAddingChange }: NavLineOptions) {
   const box = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -54,6 +56,18 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   const [isAbove, setIsAbove] = useState(false);
   /** The list with all projects is there. It always lies above the page, and goes back to where it came from. */
   const [isAll, setIsAll] = useState(false);
+  /** What the app has said about that list last. It opens and closes it, too, and the plus of the line still does the same. */
+  const [asked, setAsked] = useState<boolean>();
+  if (asked !== isAdding) {
+    setAsked(isAdding);
+    if (isAdding !== undefined && onAdd) setIsAll(isAdding);
+  }
+  const told = useRef(false);
+  useEffect(() => {
+    if (told.current === isAll) return;
+    told.current = isAll;
+    if (isAll !== isAdding) onAddingChange?.(isAll);
+  }, [isAll, isAdding, onAddingChange]);
   useLayoutEffect(() => {
     const one = box.current!;
     const look = (): void => {
@@ -74,8 +88,10 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   const [wasWide, setWasWide] = useState(width);
   if (wasWide !== width) {
     setWasWide(width);
-    setIsAbove(false);
-    setIsAll(false);
+    if (wasWide !== undefined) {
+      setIsAbove(false);
+      setIsAll(false);
+    }
   }
 
   const [canAdd, canClose] = [!!onAdd, !!onClose];
@@ -126,8 +142,9 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
 
   /** One step back: from all projects to where they came from, and from the names to the page. */
   const pushBack = (): void => (isAll ? setIsAll(false) : goOut(false));
-  /** Nothing lies above the page any more. It has done its work. */
+  /** Nothing lies above the page any more. It has done its work, and nobody wants to go back to where he was. */
   const clear = (): void => {
+    cameFrom.current = undefined;
     setIsAll(false);
     if (!room?.isBeside) goOut(false);
   };
@@ -234,12 +251,19 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   /** Whether Tab comes to this sign. When the one where the keyboard was has gone, it comes to the open one again. */
   const isReached = (id: string): boolean => id === (reached !== undefined && room?.at.has(reached) ? reached : first);
 
-  // The keyboard comes back from the list with all projects to the sign that leads there, or to the open one when somebody has chosen a project.
+  // The keyboard comes back from the list with all projects: to where it was on the page when the app has opened it, to the sign that leads there, or to the
+  // open one when somebody has chosen a project.
+  const cameFrom = useRef<HTMLElement>(undefined);
   const comesBackTo = useRef<string>(undefined);
+  useLayoutEffect(() => {
+    const at = document.activeElement;
+    if (isAll && at instanceof HTMLElement && at !== document.body && !line.current!.contains(at)) cameFrom.current = at;
+  }, [isAll]);
   useEffect(() => {
     if (isAll) return;
-    const id = comesBackTo.current;
-    comesBackTo.current = undefined;
+    const [from, id] = [cameFrom.current, comesBackTo.current];
+    cameFrom.current = comesBackTo.current = undefined;
+    if (from && focusIsLost()) from.focus({ preventScroll: true });
     const to = id === undefined ? undefined : `[data-sign="${id}"] .nk-nl-stop`;
     if (focusIsLost()) line.current?.querySelector<HTMLElement>(`.nk-nl__signs ${to ?? '[tabindex="0"]'}`)?.focus({ preventScroll: true });
   }, [isAll]);

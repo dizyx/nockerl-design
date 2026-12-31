@@ -46,16 +46,16 @@ export default app;
 const STREAM_AFTER = STREAM.replace('{ data:', '{ event: ev.type, data:');
 const LOG = Array.from({ length: 40 }, (_, i) => `line ${i + 1}`);
 
-/** As it comes in a reply: a whole file, and what a tool has changed in another one. */
+/** As it comes in a reply: a whole file, and what a tool has changed in another one. A tap on the name opens the file. */
 const diff: Scene = {
   name: 'diff',
   widths: SCREENS,
   on: 'chat',
   show: () => (
     <NockerlMessage from="agent">
-      <NockerlDiff path={PATH} language="kotlin" before={BEFORE} after={AFTER} />
+      <NockerlDiff path={PATH} onOpen={() => {}} language="kotlin" before={BEFORE} after={AFTER} />
       <NockerlToolCard icon={<NockerlIcon path="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4a.5.5 0 0 0 .6.6L7 20.7a2 2 0 0 0 .8-.5zM15 5l4 4" />} name="Edit" line="stream.ts" status="done" time="0.1s" defaultExpanded>
-        <NockerlDiff path="src/gateway/stream.ts" showLineNumbers={false} wrap before="      await sse.writeSSE({ data: JSON.stringify(ev) });" after="      await sse.writeSSE({ event: ev.type, data: JSON.stringify(ev) });" />
+        <NockerlDiff path="src/gateway/stream.ts" onOpen={() => {}} showLineNumbers={false} wrap before="      await sse.writeSSE({ data: JSON.stringify(ev) });" after="      await sse.writeSSE({ event: ev.type, data: JSON.stringify(ev) });" />
       </NockerlToolCard>
     </NockerlMessage>
   ),
@@ -91,7 +91,7 @@ const diffKinds: Scene = {
         <NockerlDiff path="notes.md" isNew after={'# Notes\n\nCap the wait.\n'} />
         <NockerlDiff path="old.md" before={'# Old\n'} />
         <NockerlDiff path="src/net/reconnect.ts" lines={PATCH} />
-        <NockerlDiff size="slim" path="src/net/reconnect.ts" language="TypeScript" lines={PATCH} />
+        <NockerlDiff size="slim" path="src/net/reconnect.ts" onOpen={() => {}} language="TypeScript" lines={PATCH} />
       </div>
       <div className="column">
         <NockerlDiff path="run.log" before={LOG.join('\n')} after={LOG.map((line, i) => (i === 10 || i === 25 ? `${line}, late` : line)).join('\n')} />

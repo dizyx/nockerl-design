@@ -54,8 +54,8 @@ export interface CodeFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
 
 export const CODE_FRAME_STYLES = `
 /* gutter: the room for what stands in front of the lines. start: where a line begins. bar: the small space in the bars at the top
-   and at the bottom. hit: how far the copy button reaches beyond its sign. */
-.nk-code { ${IS_SOLID} --nk-code-side: var(--space-3); --nk-code-line: var(--font-line-height-20); --nk-code-ground: var(--color-canvas-alt);
+   and at the bottom. hit: how far the copy button reaches beyond its sign. top: the ground of the head. */
+.nk-code { ${IS_SOLID} --nk-code-side: var(--space-3); --nk-code-line: var(--font-line-height-20); --nk-code-ground: var(--color-canvas-alt); --nk-code-top: var(--color-card-surface3);
   --nk-code-gutter: var(--space-0); --nk-code-start: var(--nk-code-side); --nk-code-bar: 6px; --nk-code-hit: 6px;
   position: relative; box-sizing: border-box; width: 100%; min-width: 0; overflow: clip; scroll-margin: var(--space-4);
   border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-panel);
@@ -70,7 +70,7 @@ export const CODE_FRAME_STYLES = `
 .nk-code--error { border-color: color-mix(in srgb, var(--color-status-error) 45%, var(--color-card-hairline)); }
 
 .nk-code__head { box-sizing: border-box; display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--nk-code-bar) var(--nk-code-side); line-height: var(--font-line-height-20);
-  background: var(--color-card-surface3); border-bottom: var(--space-px) solid var(--color-card-hairline); }
+  background: var(--nk-code-top); border-bottom: var(--space-px) solid var(--color-card-hairline); }
 .nk-code__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 /* A sign before the name: the one of the language in gray, or that something went wrong. It stays beside the first line when the name breaks. */
 .nk-code__name--signed { display: flex; gap: calc(var(--space-2) - var(--space-px)); }
@@ -122,7 +122,7 @@ export const CODE_FRAME_STYLES = `
 .nk-code__more svg { flex: 0 0 auto; width: var(--icon-sm); height: var(--icon-sm); color: var(--color-on-card-muted); transition: transform var(--motion-duration-fast); }
 .nk-code__more[aria-expanded="true"] svg { transform: rotate(180deg); }
 
-.nk-code--slim { --nk-code-side: calc(var(--space-2) + var(--space-0-5)); --nk-code-line: var(--font-line-height-16); --nk-code-hit: 5px; border-radius: var(--radius-small); }
+.nk-code--slim { --nk-code-side: calc(var(--space-2) + var(--space-0-5)); --nk-code-line: var(--font-line-height-16); --nk-code-hit: 5px; --nk-code-top: var(--nk-code-ground); border-radius: var(--radius-small); }
 .nk-code--slim .nk-code__head { padding: var(--space-1) var(--nk-code-side) 0; border-bottom: 0; background: none; color: var(--color-on-card-muted); }
 .nk-code--slim .nk-code__name { font-family: var(--font-family-sans); font-weight: var(--font-weight-light); }
 .nk-code.nk-code--slim .nk-code__head + .nk-code__scroll { padding-top: var(--space-0-5); }

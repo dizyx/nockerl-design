@@ -69,10 +69,12 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb__scroll::-webkit-scrollbar { display: none; }
 .nk-scb__row { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); width: max-content; padding: 0 var(--space-2); }
 .nk-scb--tools .nk-scb__row { padding-inline-end: var(--space-1); }
-/* The open one stays in view. Whoever goes by behind it is not seen at its round ends, and neither is the shadow. */
+/* The open one stays in view. Whoever goes by behind it is not seen at its round ends, and neither is the shadow. Its ground has corners, because Chrome draws
+   whatever is sticky as a layer of its own. Where that is full up to every corner, a pixel at its side that it covers only by half gets the color of the
+   session, and at a zoom of 1.5 that was a line beside it. */
 .nk-scb__row > .nk-cchip--on { position: sticky; z-index: 1; inset-inline: var(--space-2); }
 .nk-scb--tools .nk-scb__row > .nk-cchip--on { inset-inline-end: var(--space-1); }
-.nk-scb__row > .nk-cchip--on::before { content: ""; position: absolute; z-index: -1; inset-block: calc(-1 * var(--space-1)); inset-inline: ${outTo('start')} ${outTo('end')}; background: var(--color-chrome-surface); }
+.nk-scb__row > .nk-cchip--on::before { content: ""; position: absolute; z-index: -1; inset-block: calc(-1 * var(--space-1)); inset-inline: ${outTo('start')} ${outTo('end')}; border-radius: var(--space-px); background: var(--color-chrome-surface); }
 /* Somebody waits further on. */
 .nk-scb__waits { all: unset; position: absolute; z-index: 1; top: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; width: var(--space-10); padding: 0 calc(var(--space-1) + var(--space-0-5)); border-radius: var(--radius-pill); color: var(--color-status-warning); cursor: pointer; }
 .nk-scb__waits--start { inset-inline-start: var(--nk-scb-held-start, 0px); }

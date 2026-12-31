@@ -136,6 +136,13 @@ export interface NockerlNavLineProps {
   defaultOut?: boolean | undefined;
   /** Somebody lets the names stand there, or pushes them back, so that the app can remember it. */
   onOutChange?: ((isOut: boolean) => void) | undefined;
+  /**
+   * Opens the list with all projects, as the plus does, for example with a key of the app. The focus goes into its search, and with Escape it comes back to
+   * where it was. Without `onAdd`, it does nothing.
+   */
+  isAdding?: boolean | undefined;
+  /** That list has come or gone in another way: with the plus, with Escape, or because somebody has chosen a project. The app then changes `isAdding`. */
+  onAddingChange?: ((isAdding: boolean) => void) | undefined;
   /** `false` holds the ground still. */
   animateBackground?: boolean | undefined;
   /** What the line is, for a screen reader. */
@@ -148,8 +155,8 @@ export interface NockerlNavLineProps {
   style?: CSSProperties | undefined;
 }
 
-export function NockerlNavLine({ projects, open: main, beside, onOpen, places = NOBODY, groups = NO_GROUPS, onAdd, onClose, onMove, defaultOut, onOutChange, animateBackground = true, ariaLabel = 'Projects', children, className, style }: NockerlNavLineProps) {
-  const { refs, now, go, choose, close, toggle, pushBack, open, second, frames, isReached, heldId, isPulled, said, hears } = useNavLine({ projects, places, groups, open: main, beside, onOpen, onAdd, onClose, onMove, defaultOut, onOutChange });
+export function NockerlNavLine({ projects, open: main, beside, onOpen, places = NOBODY, groups = NO_GROUPS, onAdd, onClose, onMove, defaultOut, onOutChange, isAdding, onAddingChange, animateBackground = true, ariaLabel = 'Projects', children, className, style }: NockerlNavLineProps) {
+  const { refs, now, go, choose, close, toggle, pushBack, open, second, frames, isReached, heldId, isPulled, said, hears } = useNavLine({ projects, places, groups, open: main, beside, onOpen, onAdd, onClose, onMove, defaultOut, onOutChange, isAdding, onAddingChange });
   /** The row with the mouse on it. */
   const [pointed, setPointed] = useState<string>();
   const { room, isOut = false, isAll = false, liesAbove = false } = now ?? {};

@@ -1,6 +1,7 @@
 // The sessions of a project in one pill: what stays in view, what a mouse, a finger and the keyboard do, and what a narrow window changes. The tests of the
 // Android package say the same about the one there. `bun run pictures:browser`.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { PNG } from 'pngjs';
 import type { Shown } from './pill';
 import { open } from './serve';
 
@@ -53,6 +54,21 @@ test('the open one never leaves, and a click still hits it at the edge', async (
   await heard();
   await page.mouse.click(now.x + now.width / 2, now.y + now.height / 2);
   expect(await heard()).toEqual(['opens main']);
+});
+
+test('nothing but the pill is beside the open one, also where a pixel is covered only by half', async () => {
+  const zoomed = await page.context().browser()!.newPage({ deviceScaleFactor: 1.5, viewport: { width: 852, height: 300 } });
+  await zoomed.goto(page.url());
+  const beside: string[] = [];
+  for (const open of ['pm', 'b1', 'b2', 'review', 'night']) {
+    await zoomed.evaluate((one) => (globalThis as unknown as OnPage).show(one, true), { open });
+    const { x, y, width } = (await zoomed.locator('.nk-cchip--on').boundingBox())!;
+    // A strip above it, from its one side to the other, where every pixel is the same.
+    const { data } = PNG.sync.read(await zoomed.screenshot({ clip: { x: x - 6, y: y - 3, width: width + 12, height: 2 } }));
+    if (data.some((one, i) => one !== data[i % 4])) beside.push(open);
+  }
+  expect(beside).toEqual([]);
+  await zoomed.close();
 });
 
 test('tools and names stay where they are while the sessions go by', async () => {
