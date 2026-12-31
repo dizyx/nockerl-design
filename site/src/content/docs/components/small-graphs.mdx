@@ -24,11 +24,13 @@ that change over a long time take a [chart](/components/chart/), and for a singl
 | A few things beside each other, or the days of a week | `NockerlPeakChart`. The line of Nockerl, and the higher a peak, the more there is |
 | The days of a month, or the hours of a day | `NockerlPeakChart`, too. More than ten values are the mountains of the logo |
 | A trend in the row of a table, or beside a number | `NockerlPeakChart` with a `height` below 48. It has no words then |
+| Numbers in one of many small cards, all equally high | Both of them with `height="fill"`, see [widgets](/components/widgets/) |
 
 ## How they are read
 
-- **Nearly everything is gray.** With `tone="runs"`, a bar or a peak is cyan, for what runs right now or for today. Only a bar can be red, with
-  `tone="urgent"`.
+- **Nearly everything is gray.** With `tone="runs"`, a bar or a peak is cyan, for what runs right now or for today. Only a bar can be yellow, with
+  `tone="waits"` for what is nearly full or empty, or red, with `tone="urgent"`.
+- **A number is written as the app wants it.** `valueFormat` is for all of them, and `said` for one, so "85 MB" and "8 GB" can stand beside each other.
 - **What is over has no bar.** 2,967 done tasks would make all others tiny. So they are one quiet line below the bars, with `over`.
 - **The largest value has the longest bar and the highest peak.** With `max`, two cards beside each other can have the same measure. The smallest
   one can still be seen, and a zero is an empty bar or a flat line.

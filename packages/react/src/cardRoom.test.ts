@@ -10,7 +10,7 @@ const [SQUARE, TALL] = [{ high: 111, wide: 171 }, { high: 328, wide: 171 }];
 interface Room {
   high: number;
   wide: number;
-  hasMore?: boolean;
+  hasMore?: boolean | undefined;
 }
 
 const CASES: readonly [what: string, rows: number[], room: Room, CardRoom][] = [

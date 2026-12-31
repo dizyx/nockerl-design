@@ -2,6 +2,18 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.14.0
+
+A page with many small cards has its first parts: rows, a table and a line with marks.
+
+### React
+
+- **New: `NockerlWidgetRows`,** a short list in a small card: a sign, a name, and what stands at its end. With `values`, a row has small mountains. The rows share the height of the card, and when there are more than have room, the last line says how many.
+- **New: `NockerlWidgetTable`,** a name and a few values in each row, for servers, domains and versions. Its head has only signs, and a screen reader hears what they mean.
+- **New: `NockerlMarkLine`,** the line of a day or a month with a red peak at each time when something was wrong. Under the mouse, a finger or the arrow keys stands what it was. Without a mark it is only a line.
+- **Both small graphs can be as high as their card has room,** with `height="fill"`. A `NockerlPeakChart` then stands at the lower edge, and a `NockerlBarList` shows as many bars as have room.
+- **A peak can have its own words in place of its number,** with `said`, as "85 MB" beside "8 GB". A bar can, too. And a bar can be yellow, with `tone="waits"`, for what is nearly full or empty.
+
 ## 2.13.0
 
 Released 2026-12-31. The tasks of all projects have a card of their own on the web, and there are two small graphs for a few numbers. The line with all projects can be pulled in a browser, too, with a finger or with a mouse. What a subagent was asked and what it found can be copied. What stands right on the triangles is as solid as a card, and more languages have colors in a code block. Nothing has to change in an app that updates, only an Android app that makes its own `NockerlColors` gives it three more colors.

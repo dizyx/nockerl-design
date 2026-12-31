@@ -193,11 +193,11 @@ test('in a card, peaks and mountains take what it has left, and without room the
     const seen = (peaks: NockerlPeakChartProps['peaks']) => {
       const host = mount(<NockerlPeakChart height="fill" peaks={peaks} />);
       const line = host.querySelector<HTMLElement>('.nk-pkc__line')!;
-      return [host.querySelectorAll('.nk-pkc--fill').length, line.style.flexBasis, line.style.height, line.querySelector('svg')!.getAttribute('height'), words(host, '.nk-pkc__names > span').length > 0];
+      return [host.querySelectorAll('.nk-pkc--fill').length, parseFloat(line.style.flexBasis), line.style.height, line.querySelector('svg')!.getAttribute('height'), words(host, '.nk-pkc__names > span').length > 0];
     };
-    expect([seen(PEAKS), seen(MANY)]).toEqual([[1, '134px', '', '132', true], [1, '152px', '', '132', true]]);
+    expect([seen(PEAKS), seen(MANY)]).toEqual([[1, 134, '', '132', true], [1, 152, '', '132', true]]);
     room = 70;
-    expect([seen(PEAKS), seen(MANY)]).toEqual([[1, '47px', '', '42', false], [1, '47px', '', '42', false]]);
+    expect([seen(PEAKS), seen(MANY)]).toEqual([[1, 47, '', '42', false], [1, 47, '', '42', false]]);
   } finally {
     if (tall) Object.defineProperty(HTMLElement.prototype, 'clientHeight', tall);
     else Reflect.deleteProperty(HTMLElement.prototype, 'clientHeight');
