@@ -42,7 +42,8 @@ const RADIO_TILE_STYLES = `
 .nk-rt__input { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 
 .nk-rt__head { display: flex; align-items: center; gap: var(--nk-rt-9); font-size: var(--font-size-16); }
-.nk-rt__head > svg { flex: 0 0 auto; width: ${SIGN}px; height: ${SIGN}px; color: var(--color-on-chrome-muted); }
+/* A thinner line than elsewhere, because the words beside it are thin and larger. */
+.nk-rt__head > svg { flex: 0 0 auto; width: ${SIGN}px; height: ${SIGN}px; stroke-width: 1.6; color: var(--color-on-chrome-muted); }
 .nk-rt__head > span { min-width: 0; }
 
 .nk-rt__line { display: block; height: var(--space-1); margin: var(--nk-rt-9) 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-divider); overflow: hidden; }
