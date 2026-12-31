@@ -26,6 +26,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
@@ -98,9 +99,16 @@ fun NockerlTaskRow(
     }
 }
 
-/** Under a finger the row gets a very little smaller, and lights up. Under a mouse, and for the keyboard, it only lights up. */
+/**
+ * Under a finger a row gets a very little smaller, and lights up. Under a mouse, and for the keyboard, it only lights up.
+ *
+ * @param beside what lights up is so much wider than the row, at both sides.
+ */
 @Composable
-private fun Modifier.feelsFinger(touches: InteractionSource): Modifier {
+internal fun Modifier.feelsFinger(
+    touches: InteractionSource,
+    beside: DrawScope.() -> Float = { TASK_LIGHT.toPx() },
+): Modifier {
     val isPressed by touches.collectIsPressedAsState()
     val isUnderMouse by touches.collectIsHoveredAsState()
     val isReached by touches.collectIsFocusedAsState()
@@ -112,12 +120,12 @@ private fun Modifier.feelsFinger(touches: InteractionSource): Modifier {
         scaleX = 1f - ROW_SHRINKS * touch.value
         scaleY = scaleX
     }.drawBehind {
-        val beside = TASK_LIGHT.toPx()
-        val (wide, corner) = size.width + 2 * beside to Radius.control.toPx()
+        val more = beside()
+        val (wide, corner) = size.width + 2 * more to Radius.control.toPx()
         if (light.value > 0f) {
             drawRoundRect(
                 color = colors.onCard,
-                topLeft = Offset(-beside, 0f),
+                topLeft = Offset(-more, 0f),
                 size = Size(wide, size.height),
                 cornerRadius = CornerRadius(corner),
                 alpha = ROW_LIGHT * light.value,
@@ -127,7 +135,7 @@ private fun Modifier.feelsFinger(touches: InteractionSource): Modifier {
             val half = RING.toPx() / 2
             drawRoundRect(
                 color = colors.accentPrimary,
-                topLeft = Offset(half - beside, half),
+                topLeft = Offset(half - more, half),
                 size = Size(wide - 2 * half, size.height - 2 * half),
                 cornerRadius = CornerRadius(corner - half),
                 style = Stroke(2 * half),
@@ -253,13 +261,17 @@ private class TaskRowLayout(
 }
 
 @Composable
-private fun taskName(): TextStyle =
+internal fun taskName(): TextStyle =
     MaterialTheme.typography.bodyLarge
         .copy(fontSize = LETTERS, lineHeight = 24.sp, fontWeight = FontWeight.Light)
         .withFullLines()
 
 @Composable
 private fun taskSmall(): TextStyle = inboxSmall()
+
+/** The words of a task begin so far behind the beginning of its row. */
+@Composable
+internal fun besideTaskSign(): Dp = COLUMN.grownWith(LETTERS) + Space.space4
 
 private val LETTERS = 18.sp
 private const val SIGN_THICK = 1.8f

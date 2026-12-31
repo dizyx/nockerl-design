@@ -39,6 +39,7 @@ internal class NavLineModel(
     private var all by mutableStateOf(all)
     val on: OnNavLine<NavSign> get() = all.on
     val groups: List<NavGroup> get() = all.groups
+    val letters: Map<String, String> get() = all.letters
     val hasPlus: Boolean get() = all.hasPlus
     val canMove: Boolean get() = all.canMove
     var open by mutableStateOf(open)

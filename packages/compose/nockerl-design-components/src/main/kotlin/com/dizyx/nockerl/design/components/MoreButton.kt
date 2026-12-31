@@ -47,6 +47,7 @@ import com.dizyx.nockerl.design.tokens.Space
  * on something else, like a link in the line above. None of it takes any room, apart from [AROUND] above them.
  *
  * @param said what a screen reader says instead of the [words].
+ * @param isOpen `null` for words that lead somewhere else. They have no arrow.
  * @param button for what feels the touch, for example to bring the keyboard there.
  * @param ink a color of its own, for the words and the arrow. The words are a little stronger then.
  * @param isLarge for one below a text of 16: its words are 14, and as gray as its arrow.
@@ -55,7 +56,7 @@ import com.dizyx.nockerl.design.tokens.Space
 internal fun MoreButton(
     words: String,
     said: String,
-    isOpen: Boolean,
+    isOpen: Boolean?,
     button: Modifier = Modifier,
     ink: Color = Color.Unspecified,
     isLarge: Boolean = false,
@@ -73,7 +74,7 @@ internal fun MoreButton(
     val arrow = if (isLarge) Modifier.size(16.dp.grownWith(14.sp)) else Modifier.size(14.dp.grownWith(12.sp))
     val touches = remember { MutableInteractionSource() }
     val turn by animateFloatAsState(
-        targetValue = if (isOpen) 180f else 0f,
+        targetValue = if (isOpen == true) 180f else 0f,
         animationSpec = tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard),
         label = "nockerlMoreArrow",
     )
@@ -89,12 +90,14 @@ internal fun MoreButton(
                 fontWeight = if (ink.isSpecified) FontWeight.Normal else null,
                 color = ink.takeOrElse { if (isLarge) colors.onCardMuted else colors.onCard },
             )
-            Icon(
-                imageVector = if (isLarge) ThinChevronSign else ChevronSign,
-                contentDescription = null,
-                modifier = arrow.rotate(turn),
-                tint = ink.takeOrElse { colors.onCardMuted },
-            )
+            if (isOpen != null) {
+                Icon(
+                    imageVector = if (isLarge) ThinChevronSign else ChevronSign,
+                    contentDescription = null,
+                    modifier = arrow.rotate(turn),
+                    tint = ink.takeOrElse { colors.onCardMuted },
+                )
+            }
         }
         Box(
             modifier =
@@ -110,7 +113,7 @@ internal fun MoreButton(
                     .matchParentSize()
                     .semantics {
                         contentDescription = said
-                        stateDescription = if (isOpen) "Expanded" else "Collapsed"
+                        if (isOpen != null) stateDescription = if (isOpen) "Expanded" else "Collapsed"
                     }.clickable(interactionSource = touches, indication = null, role = Role.Button, onClick = onClick),
         )
     }

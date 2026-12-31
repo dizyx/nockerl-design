@@ -2,10 +2,7 @@ package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.Composer
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.CompositionTracer
-import androidx.compose.runtime.InternalComposeTracingApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -32,7 +29,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** What moves in a list of tasks, and what stands still, picture by picture. One dp is one pixel, and a row is 58 high. */
-@OptIn(ExperimentalTestApi::class, InternalComposeTracingApi::class)
+@OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w443dp-h970dp-mdpi")
@@ -217,26 +214,10 @@ class TaskListMovesTest {
 
     @Test
     fun `of four hundred only the ones near the window exist, and only what has changed is drawn again`() {
-        val drawn = mutableListOf<String>()
         val app = TaskApp(many(to = 400))
         app.shown {
             assertTrue("${tasksSaid().size}", tasksSaid().size in 12..40)
-            Composer.setTracer(
-                object : CompositionTracer {
-                    override fun isTraceInProgress() = true
-
-                    override fun traceEventStart(
-                        key: Int,
-                        dirty1: Int,
-                        dirty2: Int,
-                        info: String,
-                    ) {
-                        drawn += info.substringBefore(" (").substringAfterLast('.')
-                    }
-
-                    override fun traceEventEnd() = Unit
-                },
-            )
+            val drawn = whatIsDrawn()
 
             fun rowsDrawn() = drawn.count { it == "NockerlTaskRow" }.also { drawn.clear() }
             // The app has asked its server, and has all of them anew.

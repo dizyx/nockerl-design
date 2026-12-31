@@ -71,6 +71,9 @@ internal class NavSigns(
     /** What the list of all projects shows. When nobody can put one on the line, only the ones that are there already. */
     val groups: List<NavGroup>
 
+    /** The letters of every project, by its id, also of the ones that nobody can put on the line. */
+    val letters: Map<String, String>
+
     /** Whether there is a plus. */
     val hasPlus: Boolean = canAdd && groups.isNotEmpty()
 
@@ -82,6 +85,7 @@ internal class NavSigns(
         val whose = groups.flatMap { group -> group.projects.map { it.id to group.name } }.toMap()
         val all = (groups.flatMap { it.projects } + projects).distinctBy { it.id }
         val signs = all.asSigns(NavSignKind.PROJECT, whose).associateBy { it.id }
+        letters = signs.mapValues { it.value.letters }
 
         // What the app says about it on the line counts there.
         fun NockerlNavStop.asProject() = signs.getValue(id).copy(stop = this)

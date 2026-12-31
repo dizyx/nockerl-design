@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Composer
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.CompositionTracer
+import androidx.compose.runtime.InternalComposeTracingApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -97,18 +100,30 @@ internal class TaskApp(
         fontScale: Float = 1f,
         system: AnimationScale = AnimationScale(1f),
         then: ComposeUiTest.() -> Unit,
-    ) = runComposeUiTest(effectContext = system) {
-        setContent {
-            NockerlTheme {
-                CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
-                    val ground = LocalNockerlColors.current.cardSurface1
-                    Box(Modifier.size(wide.dp, high.dp).background(ground).padding(20.dp)) { Tasks() }
-                }
+    ) = onGround(wide, high, density, fontScale, system, then) { Tasks() }
+}
+
+/** Something on the color of a card, and 20 are free at each side. */
+@OptIn(ExperimentalTestApi::class)
+internal fun onGround(
+    wide: Int,
+    high: Int,
+    density: Float,
+    fontScale: Float,
+    system: AnimationScale,
+    then: ComposeUiTest.() -> Unit,
+    content: @Composable () -> Unit,
+) = runComposeUiTest(effectContext = system) {
+    setContent {
+        NockerlTheme {
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
+                val ground = LocalNockerlColors.current.cardSurface1
+                Box(Modifier.size(wide.dp, high.dp).background(ground).padding(20.dp)) { content() }
             }
         }
-        waitForIdle()
-        then()
     }
+    waitForIdle()
+    then()
 }
 
 /** The row of a task. */
@@ -160,3 +175,26 @@ internal fun <T> ComposeUiTest.picturesOf(
 
 /** How far something goes at most from one picture to the next. */
 internal fun List<Float>.largestStep(): Float = zipWithNext { one, next -> kotlin.math.abs(next - one) }.max()
+
+/** The names of all parts that are drawn from now on, one after the other. */
+@OptIn(InternalComposeTracingApi::class)
+internal fun whatIsDrawn(): MutableList<String> {
+    val drawn = mutableListOf<String>()
+    Composer.setTracer(
+        object : CompositionTracer {
+            override fun isTraceInProgress() = true
+
+            override fun traceEventStart(
+                key: Int,
+                dirty1: Int,
+                dirty2: Int,
+                info: String,
+            ) {
+                drawn += info.substringBefore(" (").substringAfterLast('.')
+            }
+
+            override fun traceEventEnd() = Unit
+        },
+    )
+    return drawn
+}

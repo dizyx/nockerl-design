@@ -379,6 +379,11 @@ object viewModel {
     fun showMenu(id: String) {}
 }
 
+// == task-projects
+fun openTask(project: String, task: String) {}
+fun openTasks(project: String) {}
+fun showMenu(project: String, task: String) {}
+
 // == text-area
 var prompt by mutableStateOf("")
 val limit = 10
