@@ -80,8 +80,8 @@ internal class FilterHands(
         while (true) {
             val event = awaitNext(press) ?: continue
             val change = event.changes.firstOrNull { it.id == press.id }
-            // Something else needs the finger, like scrolling.
-            if (change == null || change.isConsumed && change.pressed) return cancel()
+            // Something else needs the finger, like scrolling, or the phone has taken it away.
+            if (change == null || change.isConsumed) return cancel(press)
             if (!change.pressed) return ends(press, change, event)
             if (!press.isDone) moves(press, change)
         }
@@ -167,7 +167,8 @@ internal class FilterHands(
         state.choose(now, adds = keys.isShiftPressed || keys.isMetaPressed || keys.isCtrlPressed)
     }
 
-    private fun cancel() {
+    private fun cancel(press: Press) {
+        press.isLost = true
         state.rests = null
         motion.letGo()
     }
@@ -190,7 +191,10 @@ internal class FilterHands(
 
         /** He has held it, and it is taken. */
         var isDone = false
-        val isTap: Boolean get() = pick == null && !hasMoved
+
+        /** Nobody has let go: the finger was taken away from here. */
+        var isLost = false
+        val isTap: Boolean get() = pick == null && !hasMoved && !isLost
 
         /** Where he was a moment ago, and how fast he is, in pixels for each thousandth of a second. */
         private var y = from.y

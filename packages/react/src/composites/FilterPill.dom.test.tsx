@@ -116,3 +116,18 @@ test('without kinds, groups and projects it is still a number', async () => {
   await key('a');
   expect([heard, document.querySelectorAll('[data-pick]').length]).toEqual([['opens'], 0]);
 });
+
+test('for somebody who wants less motion the page is there at once, and a second choice changes it again', async () => {
+  const asks = window.matchMedia;
+  window.matchMedia = (query) => ({ ...asks.call(window, query), matches: query.includes('prefers-reduced-motion: reduce') }) as MediaQueryList;
+  try {
+    await draw({ defaultExpanded: true });
+    await click(pick('kind:code'));
+    await click(pick('group:garden'));
+    await click(pick('project:shop'));
+    expect(heard).toEqual([{ kind: 'code' }, { kind: 'code', group: 'garden' }, { kind: 'code', projects: ['shop'] }]);
+    expect(said(pill(), 'aria-label')).toEqual(['Filter, 3 widgets, Code, Shop']);
+  } finally {
+    window.matchMedia = asks;
+  }
+});

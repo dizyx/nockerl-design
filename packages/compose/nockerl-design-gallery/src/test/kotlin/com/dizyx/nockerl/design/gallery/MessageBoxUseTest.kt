@@ -428,7 +428,7 @@ class MessageBoxUseTest {
             assertEquals("the tags, the jobs, and then the message", expected, readingOrder().take(6))
         }
         // Without the words, the tag says when it goes on. Without both, how many there are.
-        for ((time, said) in listOf("3:30 PM" to "Next at 3:30 PM", null to "2 running")) {
+        for ((time, said) in listOf("15:30" to "Goes on at 15:30", null to "2 running")) {
             box.running = NockerlRunning(listOf(box.timer, box.tests), time = time)
             showBox { assertEquals("$said, Collapsed", runningTag().heard()) }
         }

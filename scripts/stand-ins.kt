@@ -63,8 +63,9 @@ fun copy(text: String) {}
 fun openMenu() {}
 fun retry() {}
 fun discard() {}
-data class Sent(val id: String, val text: String, val waits: com.dizyx.nockerl.design.components.NockerlWaits?, val reason: String?)
-val sent = Sent("", "", null, null)
+data class Sent(val id: String, val text: String, val waits: com.dizyx.nockerl.design.components.NockerlWaits?, val reason: String?, val until: String?)
+val sent = Sent("", "", null, null, null)
+fun takeBack(id: String) {}
 fun readAt(id: String, way: com.dizyx.nockerl.design.components.NockerlWaits) {}
 data class Note(val text: androidx.compose.ui.text.AnnotatedString, val sender: String)
 val note = Note(androidx.compose.ui.text.AnnotatedString(""), "")
@@ -317,6 +318,15 @@ enum class TaskView(val display: String) { LIST("List"), GRID("Grid") }
 // == select
 data class Provider(val name: String)
 val providers = listOf(Provider("a"))
+
+data class Model(val name: String, val about: String, val icon: ImageVector?, val isProject: Boolean)
+data class ProjectModels(val model: String)
+val project = ProjectModels("a")
+val models = listOf(Model("a", "b", null, true))
+var model: Model? = null
+val isLoading = false
+val error: String? = null
+fun load() {}
 
 // == sessions
 @Composable fun Chat(session: String) {}

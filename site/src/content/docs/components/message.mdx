@@ -7,6 +7,7 @@ import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import MessageDemo from '../../../components/demos/MessageDemo.tsx';
 import MessageOthersDemo from '../../../components/demos/MessageOthersDemo.tsx';
+import MessageLaterDemo from '../../../components/demos/MessageLaterDemo.tsx';
 import MessageWaitsDemo from '../../../components/demos/MessageWaitsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
@@ -166,6 +167,8 @@ NockerlMessage(from = NockerlMessageFrom.AGENT, position = NockerlMessagePositio
     { name: 'onWaitsChange', type: '((NockerlWaits) -> Unit)?', default: 'null', description: 'Shows the other two ways as buttons, and is called with the one that somebody taps on.' },
     { name: 'sender', type: 'NockerlMessageSender?', default: 'null', description: 'Only for <code>OTHER</code>: who has written it, with a <code>name</code>, the project that it belongs to as <code>of</code>, an <code>icon</code> and <code>onOpen</code>. It stands in the upper edge of the first message of a run, and a tap opens the chat of whoever it was.' },
     { name: 'waitsReason', type: 'String?', default: 'null', description: 'Why it takes longer, in a few words that begin small, such as "subagents still work". They stand behind the word of <code>waits</code>: "Next step: subagents still work". With <code>NOW</code> there are none.' },
+    { name: 'waitsUntil', type: 'String?', default: 'null', description: 'For one that waits for something else than a reply, together with <code>waits</code>: until when, ready to read, such as "Sunday, 11 PM". The words are "Waits until Sunday, 11 PM" then, and the only other way is <code>NOW</code>.' },
+    { name: 'onTakeBack', type: '(() -> Unit)?', default: 'null', description: 'Shows "Take back" behind the other ways, as long as nobody has read it. The app takes the message out of the chat then, and puts its words into the message box again.' },
     { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'The message itself. Its parts stand below each other. Text without a style or a color of its own gets the right ones. As long as there is nothing, a reply has no box.' },
   ]}
 />
@@ -279,7 +282,7 @@ Good news and progress are not.
 ## While a reply is written
 
 Somebody can send a message while a reply is still being written. It stands in the chat at once, and `waits` says below it when it
-will be read. Two small buttons change that, as long as it has not been read.
+will be read. Small buttons change that or take it back, as long as it has not been read.
 
 <Example caption="Live · web">
   <MessageWaitsDemo client:visible />
@@ -300,8 +303,18 @@ will be read. Two small buttons change that, as long as it has not been read.
   right now, it sets `waits` back, and the buttons are there again.
 - **Why it takes longer** stands behind the word: "Next step: subagents still work". That is `waitsReason`, a few words that begin small, and
   a screen reader hears every new one.
+- **"Take back"** is `onTakeBack`. The app takes the message out of the chat then, and puts its words into the message box again, below
+  what stands there already. When it has been read in that very moment, it stays where it is, as every other one.
 - **A double click counts once.** In the place of the button stands another one by then, and that would take the choice back.
 - **A screen reader** hears what each button does: "Now: stops the reply and reads it". A change is read out once.
+
+A message can also wait for something else than a reply, such as an account that is empty. `waitsUntil` says until when, and the only other
+way is "Now" then, which tries it right away. **Why it waits stands once,** in the message box as a
+[notice](/components/chat-input/#a-notice-and-another-action), and not below each message.
+
+<Example caption="Live · web">
+  <MessageLaterDemo client:visible />
+</Example>
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
@@ -314,7 +327,9 @@ import { NockerlMessage } from '@dizyx/nockerl-react';
   status="sent"
   waits={sent.waits}                              // 'nextStep' at first, and undefined as soon as it has been read
   waitsReason={sent.reason}                       // "subagents still work", for example
+  waitsUntil={sent.until}                         // "Sunday, 11 PM", when it does not wait for a reply
   onWaitsChange={(when) => readAt(sent.id, when)}
+  onTakeBack={() => takeBack(sent.id)}
 >
   {sent.text}
 </NockerlMessage>
@@ -333,7 +348,9 @@ NockerlMessage(
     status = NockerlMessageStatus.SENT,
     waits = sent.waits,                                 // null as soon as it has been read
     waitsReason = sent.reason,                          // "subagents still work", for example
+    waitsUntil = sent.until,                            // "Sunday, 11 PM", when it does not wait for a reply
     onWaitsChange = { way -> readAt(sent.id, way) },    // NockerlWaits.NOW, for example
+    onTakeBack = { takeBack(sent.id) },
 ) {
     Text(sent.text)
 }

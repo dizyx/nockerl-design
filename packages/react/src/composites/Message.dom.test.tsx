@@ -138,10 +138,10 @@ test('a message that waits says when it will be read, and has the other two as b
 });
 
 test('without the function one only sees what will happen, the actions of the app come behind it, and a reply never waits', () => {
-  const { host, render, line } = mount(<NockerlMessage from="user" waits="whenDone" actions={[{ label: 'Take it back', onClick: () => {} }]} />);
-  expect([line()!.textContent, host.querySelectorAll('button').length]).toEqual([`${DONE}Take it back`, 1]);
-  render(<NockerlMessage from="user" waits="nextStep" onWaitsChange={() => {}} actions={[{ label: 'Take it back', onClick: () => {} }]} />);
-  expect([...host.querySelectorAll('button')].map((one) => one.textContent)).toEqual([NOW, DONE, 'Take it back']);
+  const { host, render, line } = mount(<NockerlMessage from="user" waits="whenDone" actions={[{ label: 'Edit', onClick: () => {} }]} />);
+  expect([line()!.textContent, host.querySelectorAll('button').length]).toEqual([`${DONE}Edit`, 1]);
+  render(<NockerlMessage from="user" waits="nextStep" onWaitsChange={() => {}} actions={[{ label: 'Edit', onClick: () => {} }]} />);
+  expect([...host.querySelectorAll('button')].map((one) => one.textContent)).toEqual([NOW, DONE, 'Edit']);
   render(<NockerlMessage from="agent" status="working" waits="nextStep" onWaitsChange={() => {}} />);
   expect([line()!.textContent, host.querySelectorAll('button').length]).toEqual(['Working', 0]);
   // One from somewhere else does.
@@ -263,6 +263,54 @@ test('an app can say something else altogether, and that is read out once', () =
   expect(says()).toBe('Goes on at 4:00 PM');
   put('nextStep');
   expect([says(), heard()]).toEqual([NEXT, ['Goes on at 3:30 PM', 'Goes on at 4:00 PM']]);
+});
+
+const [BACK, TRY] = ['Take back: nobody reads it', 'Now: tries it right away'];
+
+test('a message that waits for a moment says until when, and the only other way is to try it now', () => {
+  const later = { waitsUntil: 'Sunday, 11 PM' };
+  const { line, names, chosen, press } = waiting('nextStep', later);
+  expect([line()!.querySelector('.nk-msg__about')!.textContent, names()]).toEqual(['Waits until Sunday, 11 PM', [TRY]]);
+  press('Now');
+  expect([chosen, line()!.querySelector('.nk-msg__about')!.textContent, names()]).toEqual([['now'], NOW, []]);
+
+  // It is read out as soon as it is known, and once more with another moment. The end of it is no news.
+  const { says, choices, put } = because('nextStep');
+  put('nextStep', later);
+  put('nextStep', later);
+  put('nextStep', { waitsUntil: 'Monday, 4 AM', waitsReason: 'Research is empty' });
+  expect([says(), choices()]).toEqual(['Waits until Monday, 4 AM: Research is empty', 1]);
+  put('nextStep');
+  expect([says(), choices()]).toEqual([NEXT, 2]);
+  expect(heard()).toEqual(['Reads it now', 'Waits until Sunday, 11 PM', 'Waits until Monday, 4 AM: Research is empty']);
+});
+
+test('"Take back" stands behind the others or alone, as long as nobody has read it', () => {
+  let taken = 0;
+  const onTakeBack = (): void => void (taken += 1);
+  const { names, press, set } = waiting('nextStep', { onTakeBack });
+  expect(names()).toEqual([NOW, DONE, BACK]);
+  press('Take back');
+  expect(taken).toBe(1);
+  set('now');
+  expect(names()).toEqual([]);
+  set(undefined);
+  expect(names()).toEqual([]);
+  expect(waiting('whenDone', { onTakeBack, waitsUntil: '11 PM' }).names()).toEqual([TRY, BACK]);
+  expect(waiting('whenDone', { onTakeBack, onWaitsChange: undefined }).names()).toEqual([BACK]);
+});
+
+test('a double click on another word takes nothing back', () => {
+  let taken = 0;
+  const { press } = waiting('nextStep', { onTakeBack: () => void (taken += 1) });
+  press('When done');
+  wait(300);
+  press('Take back');
+  expect(taken).toBe(0);
+  wait(300);
+  press('Take back');
+  press('Take back');
+  expect(taken).toBe(1);
 });
 
 const Nothing = (): null => null;

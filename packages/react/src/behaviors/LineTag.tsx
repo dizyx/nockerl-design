@@ -16,13 +16,13 @@ export interface LineTagProps {
   id: string;
   /** In front of the words: a dot for something that runs, or a sign. */
   sign?: 'dot' | ReactNode;
-  words?: string | undefined;
-  /** Behind the words, or alone. */
+  words: string;
+  /** Behind the words. */
   time?: string | undefined;
   /** What a screen reader hears. */
   said: string;
-  /** A question has yellow, and an error red. */
-  tone?: 'question' | 'error' | undefined;
+  /** A question has yellow, an error red, and what comes later a gray sign. */
+  tone?: 'question' | 'error' | 'later' | undefined;
   /** Whether the box is open for it. Leave it out for a tag that opens nothing. */
   open?: boolean | undefined;
   /** The id of what it opens. */
@@ -59,7 +59,7 @@ export const LINE_TAG_STYLES = `
 .nk-ci-tag--notice { cursor: default; }
 /* A notice that opens is no button, because the cross in it is one. This one lies over its words. */
 .nk-ci-tag__all { all: unset; position: absolute; inset: 0; border-radius: inherit; cursor: pointer; }
-.nk-ci-tag--notice .nk-ci-tag__sign { color: var(--color-on-chrome-muted); }
+:is(.nk-ci-tag--notice, .nk-ci-tag--later) .nk-ci-tag__sign { color: var(--color-on-chrome-muted); }
 .nk-ci-tag--error { --nk-ci-tone: ${RED}; }
 .nk-ci-tag--error, .nk-ci-tag--error .nk-ci-tag__sign { color: ${softInk(RED, 'var(--color-on-chrome)')}; }
 .nk-ci-tag__words { box-sizing: border-box; display: flex; align-items: center; min-width: 0; max-width: var(--nk-ci-most, none); }
@@ -96,18 +96,16 @@ export const LINE_TAG_STYLES = `
 
 export function LineTag({ id, sign, words, time, said, tone, open, controls, off = false, gone, isNotice = false, onClick, onDismiss }: LineTagProps) {
   // Only what says how many there are may be shorter than its words.
-  const number = sign === 'dot' && words ? /\d+/.exec(words)?.[0] : undefined;
+  const number = sign === 'dot' ? /\d+/.exec(words)?.[0] : undefined;
   const className = ['nk-ci-tag', tone && `nk-ci-tag--${tone}`, number && 'nk-ci-tag--counts', isNotice && 'nk-ci-tag--notice', open && 'nk-ci-tag--open'].filter(Boolean).join(' ');
   // Whoever writes goes on writing: a click takes no focus away from the field, and the keyboard of a phone stays.
   const keepsFocus = { onMouseDown: (event: React.MouseEvent) => event.preventDefault() };
   const inside = (
     <>
-      {words && (
-        <span className="nk-ci-tag__words" data-number={number} aria-hidden={(isNotice && !!onClick) || undefined}>
-          {sign === 'dot' ? <span className="nk-ci-tag__dot" /> : sign && <span className="nk-ci-tag__sign">{sign}</span>}
-          <span className="nk-ci-tag__text">{unseen(words)}</span>
-        </span>
-      )}
+      <span className="nk-ci-tag__words" data-number={number} aria-hidden={(isNotice && !!onClick) || undefined}>
+        {sign === 'dot' ? <span className="nk-ci-tag__dot" /> : sign && <span className="nk-ci-tag__sign">{sign}</span>}
+        <span className="nk-ci-tag__text">{unseen(words)}</span>
+      </span>
       {time && <span className="nk-ci-tag__time">{time}</span>}
       {open !== undefined && (
         <span className="nk-ci-tag__arrow">

@@ -80,6 +80,8 @@ internal class MenuUse(
     val choose: (NockerlMenuItem) -> Unit,
     /** While the menu goes away, nobody can choose anything any more. */
     val isThere: Boolean,
+    /** The `id` of the entry that the keyboard begins on. Without one, it is the first that somebody can choose. */
+    val first: String? = null,
 )
 
 /**

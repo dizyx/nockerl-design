@@ -46,7 +46,8 @@ internal class PhotoHand(
 
     /**
      * To the side it leads to the next photo, down it closes, and two fingers go closer. Once somebody is closer, one
-     * finger moves the photo. A double tap goes closer, too, and back.
+     * finger moves the photo. A double tap goes closer, too, and back. When the phone takes the finger away, for a way back
+     * of its own for example, the photo goes back to its place.
      */
     suspend fun PointerInputScope.feels() {
         var lastTap: PointerInputChange? = null
@@ -57,6 +58,7 @@ internal class PhotoHand(
             var fingers = listOf(first)
             var grip = Grip(fingers, if (look.now.scale > 1) Wants.CLOSE_ONE else Wants.NOTHING)
             var isClear = false
+            var isLost = false
             var last = first.uptimeMillis
             val speed = VelocityTracker().apply { addPosition(first.uptimeMillis, first.position) }
             while (true) {
@@ -64,6 +66,7 @@ internal class PhotoHand(
                 val now = event.changes.first().uptimeMillis
                 val pressed = event.changes.filter { it.pressed }
                 if (pressed.isEmpty()) {
+                    isLost = event.changes.any { it.isConsumed }
                     // A finger that has not moved for a moment is not quick any more.
                     if (now - last > RESTS) speed.resetTracking()
                     break
@@ -95,6 +98,10 @@ internal class PhotoHand(
                 }
                 follow(grip, fingers)
                 event.changes.forEach { it.consume() }
+            }
+            if (isLost) {
+                lastTap = null
+                return@awaitEachGesture letGo(grip.wants, Offset.Zero, Velocity.Zero)
             }
             if (isClear) {
                 val most = QUICKEST.toPx()

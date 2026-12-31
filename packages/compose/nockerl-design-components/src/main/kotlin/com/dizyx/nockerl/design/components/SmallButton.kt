@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -55,7 +56,7 @@ internal fun SmallButton(
                 .border(EDGE, colors.cardHairline, shape)
                 .semantics { contentDescription = said }
                 .clickable(enabled = isEnabled, role = Role.Button, onClick = onClick)
-                .heightIn(min = 32.dp)
+                .heightIn(min = SMALL_BUTTON)
                 .padding(horizontal = EDGE + Space.space2, vertical = Space.space1),
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -70,6 +71,12 @@ internal fun SmallButton(
         )
     }
 }
+
+/** How high the button is with its word on one line. */
+@Composable
+internal fun smallButtonHigh(): Dp = maxOf(SMALL_BUTTON, SmallStyle.lineInDp() + Space.space1 * 2)
+
+private val SMALL_BUTTON = 32.dp
 
 /** The letters of the button, and of the words beside it. */
 internal val SmallStyle: TextStyle
