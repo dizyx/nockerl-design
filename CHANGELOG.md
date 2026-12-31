@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.18.0
 
-On Android, too, there is a page with widgets: many small cards beside each other, and everything that stands in them. On Android, too, there are the small cards of an overview, with everything that stands in them. In Swift, too, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles. A choice between two or three things can be a row of small tiles, and each one says how it is doing. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day.
+On Android, too, there is a page with widgets: many small cards beside each other, and everything that stands in them. In Swift, too, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles. A choice between two or three things can be a row of small tiles, and each one says how it is doing. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day.
 
 ### React
 
