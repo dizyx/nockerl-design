@@ -105,7 +105,7 @@ internal fun InboxRow(
     val touches = remember { MutableInteractionSource() }
     val isPressed by touches.collectIsPressedAsState()
     val isTouched = isPressed && !isOpen
-    val touch = animateFloatAsState(if (isTouched) 1f else 0f, QUICK, label = "nockerlInboxTouch")
+    val touch = animateFloatAsState(if (isTouched) 1f else 0f, ROW_FEELS, label = "nockerlInboxTouch")
     val light = rememberNews(news)
     Layout(
         contents =
@@ -115,7 +115,7 @@ internal fun InboxRow(
                         Modifier.drawBehind {
                             val shown = maxOf(touch.value, light.value)
                             val round = CornerRadius(Radius.control.toPx())
-                            if (shown > 0f) drawRoundRect(colors.onCard, cornerRadius = round, alpha = LIGHT * shown)
+                            if (shown > 0f) drawRoundRect(colors.onCard, cornerRadius = round, alpha = ROW_LIGHT * shown)
                         },
                     )
                 },
@@ -142,7 +142,7 @@ internal fun InboxRow(
         modifier =
             modifier
                 .graphicsLayer {
-                    scaleX = 1f - LITTLE * touch.value
+                    scaleX = 1f - ROW_SHRINKS * touch.value
                     scaleY = scaleX
                 }.drawWithContent {
                     if (!isFirst) drawRect(colors.cardHairline, size = Size(size.width, 1.dp.toPx()))
@@ -283,10 +283,12 @@ private val QuietRow = RowsLayout(gap = Space.space5, betweenRows = 0.dp)
 internal val INBOX_WORDS = 24.dp + Space.space3 * 2
 
 /** Under a finger, a row gets a very little smaller. */
-private const val LITTLE = 0.008f
+internal const val ROW_SHRINKS = 0.008f
 
 /** So much of the color of the words is in the light behind a row. */
-private const val LIGHT = 0.06f
+internal const val ROW_LIGHT = 0.06f
 private const val NEWS = 2000
 private const val STAYS = 600
-private val QUICK = tween<Float>(120, easing = NockerlMotionEasing.standard)
+
+/** So soon a row feels a finger. */
+internal val ROW_FEELS = tween<Float>(120, easing = NockerlMotionEasing.standard)
