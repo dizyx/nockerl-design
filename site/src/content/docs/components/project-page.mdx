@@ -234,8 +234,9 @@ What a `NockerlSession` and a `NockerlTool` have is on the page [Sessions](/comp
     { name: 'onBack', type: '(() -> Unit)?', default: 'null', description: 'A tap on that word, and "Back" of the system.' },
     { name: 'actions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'More buttons in the head of the pane, like a plus for a new task.' },
     { name: 'messages', type: 'ScrollableState?', default: 'null', description: 'The list in the chat, like its <code>LazyListState</code>. Only that one makes the pill go away then, and not a box in a message that scrolls, too.' },
+    { name: 'below', type: '@Composable (session: String) -> Unit', default: '{}', description: 'What stands below the pill, for the <code>id</code> of a session, like how its chat is doing. It lies above the messages, with the same room at its sides as the pill. When the pill goes away, it goes up into its place.' },
     { name: 'insets', type: 'WindowInsets', default: 'WindowInsets.systemBars.union(WindowInsets.displayCutout)', description: 'What the system needs at the edges. The pill and the pane keep that free.' },
-    { name: 'chat', type: '@Composable (session: String, top: Dp) -> Unit', required: true, description: 'The chat with a session, for its <code>id</code>. <code>top</code> is how much room the clock and the pill take. When another session opens, the old chat goes first, so for a moment this is called with the <code>id</code> of that one.' },
+    { name: 'chat', type: '@Composable (session: String, top: Dp) -> Unit', required: true, description: 'The chat with a session, for its <code>id</code>. <code>top</code> is how much room the clock, the pill and what stands below it take, and stays the same while the pill is away. When another session opens, the old chat goes first, so for a moment this is called with the <code>id</code> of that one.' },
   ]}
 />
 
@@ -276,6 +277,8 @@ What a `NockerlSession` and a `NockerlTool` have is on the page [Sessions](/comp
   that somebody sees.
 - **The edges of the screen:** on Kotlin the page also lies behind the bars of the system. The pill and the pane keep free what
   those need, and `top` has the clock in it.
+- **Something below the pill,** like how the chat is doing: on Kotlin an app gives it as `below`. On a phone it goes up into the
+  place of the pill while somebody reads on, in one movement with it, and no message jumps.
 - **A phone that somebody unfolds, or a tablet that he turns:** on Kotlin the page finds out by itself where the tasks and the files
   have room then. What came from below is still open on the unfolded phone.
 - **Swift:** has none.
