@@ -1,7 +1,7 @@
 /**
  * project.tsx: an app with two projects, and the page of each. project.browser.ts says what it has, and asks what somebody did there.
  */
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { NockerlNavLine, NockerlProjectPage, type NockerlProjectPageProps, type NockerlSession } from '../packages/react/src/index';
@@ -14,6 +14,14 @@ const place = document.getElementById('picture')!;
 place.style.cssText = 'padding: 0; height: 100vh';
 const root = createRoot(place);
 let heard: string[] = [];
+
+/** Something in the pane that looks how wide it may be, as soon as it is there. */
+function Looks({ of }: { of: string }) {
+  const own = useRef<HTMLInputElement>(null);
+  const [first, setFirst] = useState<number>();
+  useLayoutEffect(() => setFirst((before) => before ?? own.current!.offsetWidth), []);
+  return <input ref={own} aria-label={`Words in ${of}`} data-first={first} style={{ boxSizing: 'border-box', width: '100%' }} />;
+}
 
 /** What a test can change: whether there is a line around it, what is open in the beginning, how long the chat is, and what a session does now. */
 export interface Shown extends Pick<NockerlProjectPageProps, 'back'> {
@@ -46,6 +54,7 @@ function Page({ id, tool: first, long = 0, state, back }: Shown & { id: string }
       toolPage={(one) => (
         <div style={{ height: one === 'tasks' ? 300 : 120 }}>
           <button type="button">In {one}</button>
+          <Looks of={one} />
         </div>
       )}
       back={back}

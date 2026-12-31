@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.14.0
 
-A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check.
+A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check. A page on a phone stands in its place from the first moment on.
 
 ### React
 
@@ -20,6 +20,8 @@ A page with many small cards has its first parts: rows, a table and a line with 
 - **A `NockerlListItem` that nobody can press only shows something.** Without `onSelect`, `href` and `expandable` it is no button any more: nothing lights up under the mouse, the keyboard goes past it, its words can be selected, and its `leadingIcon` is gray. Until now, it was a button that did nothing.
 - **A long name in a `NockerlListItem` can be read in full.** The browser shows it under the mouse as soon as it is cut off, and an own `title` below it.
 - **`onClick` of a `NockerlListItem` is called,** which it never was, so a row can open a `NockerlMenu`. Its button stands in a `div` now: `className` and `style` belong to the row, and the ref and everything else to that button.
+- **A page has its place in a `NockerlNavLine` from the first moment on.** Until now it stood beside the line at first, also on a phone, where it belongs below it, and in a wide window, where it belongs beside the names. So a page from a server jumped, and whatever looks how wide it may be was drawn twice, like the mountains of a `NockerlTaskProjects`. The page beside it (`beside`) and the pane of a `NockerlProjectPage` are as wide as they will be at once, too.
+- **Whoever hides an app for a moment gets the same line and the same pane back,** as while something else has the whole window. The names that were open still are, and what somebody has written in the pane is still there. Until now, a `NockerlNavLine` and the pane of a `NockerlProjectPage` began anew.
 
 ## 2.13.0
 

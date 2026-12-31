@@ -21,7 +21,7 @@ import { seeAll, WINDOW } from './whole';
 const PARTS = join(import.meta.dir, '../packages/react/src');
 const OUT = join(import.meta.dir, 'out/apps');
 
-type Shown = Pick<Scene, 'name' | 'widths' | 'waitFor' | 'mouse'>;
+type Shown = Pick<Scene, 'name' | 'widths' | 'high' | 'waitFor' | 'mouse'>;
 type OnPage = {
   scenes: Shown[];
   show: (name: string, theme: string) => Promise<void>;
@@ -69,8 +69,8 @@ afterAll(async () => {
 /** Puts the first of our sheets last, and the last one first. */
 const turn = (page: Page): Promise<void> => page.evaluate(() => document.querySelectorAll('style[data-href]').forEach((sheet) => document.head.prepend(sheet)));
 
-async function take(page: Page, { name, waitFor, mouse }: Shown, width: number): Promise<Buffer> {
-  await page.setViewportSize({ width, height: WINDOW });
+async function take(page: Page, { name, high, waitFor, mouse }: Shown, width: number): Promise<Buffer> {
+  await page.setViewportSize({ width, height: high ?? WINDOW });
   await page.evaluate((scene) => (globalThis as unknown as OnPage).show(scene, 'dark'), name);
   if (page === backwards) {
     await turn(page);
@@ -78,7 +78,7 @@ async function take(page: Page, { name, waitFor, mouse }: Shown, width: number):
     await page.evaluate(() => (globalThis as unknown as OnPage).rest());
   }
   if (waitFor) await page.waitForSelector(waitFor);
-  await seeAll(page, width);
+  if (!high) await seeAll(page, width);
   if (mouse) await page.hover(mouse);
   const picture = await page.locator('#picture').screenshot({ animations: 'disabled' });
   if (mouse) await page.mouse.move(0, 0);

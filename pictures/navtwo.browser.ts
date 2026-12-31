@@ -1,6 +1,6 @@
 // Two pages beside each other, on the line at the side of an app. `bun run pictures:browser`.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import type { Shown } from './navline';
+import type { Room, Shown } from './navline';
 import { open } from './serve';
 
 let page: Awaited<ReturnType<typeof open>>['page'];
@@ -8,7 +8,7 @@ let close: () => Promise<void>;
 beforeAll(async () => void ({ page, close } = await open('navline.tsx')));
 afterAll(() => close());
 
-type OnPage = { show: (what: object, isNew: boolean) => Promise<void>; heard: () => string[] };
+type OnPage = { show: (what: object, isNew: boolean) => Promise<void>; heard: () => string[]; rooms: () => Room[] };
 const heard = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OnPage).heard());
 async function show(what: Shown = { opensBeside: true }, width = 1280, height = 800, dir = 'ltr'): Promise<void> {
   await page.mouse.move(width - 1, height - 1);
@@ -68,6 +68,32 @@ test('a second page comes from the edge of the window, and the first one makes r
   expect(await heard()).toEqual(['clicks on inbox', 'clicks on greenhouse', 'opens inbox']);
   expect([await pages(), await peaks()]).toEqual([[['greenhouse', 76, 1280]], { 84: 27 }]);
 });
+
+test('both have their room from the first moment on, before the line is there', async () => {
+  /** What each page saw as soon as it was there, and what it has now. */
+  const rooms = () =>
+    page.evaluate(() => {
+      const all = (globalThis as unknown as OnPage).rooms();
+      return [...document.querySelectorAll<HTMLElement>('.looks')].map((one) => {
+        const [id, { left, top, width, height }] = [one.dataset['of']!, one.getBoundingClientRect()];
+        return { first: all.find(([own]) => own === id)!, now: [id, left, top, width, height] as Room };
+      });
+    });
+  const windows: [width: number, more?: Shown, dir?: string][] = [[1000], [1280], [1439], [1440], [1920], [1152, { defaultOut: true }], [1680, { defaultOut: false }], [1280, {}, 'rtl']];
+  for (const [width, more, dir] of windows) {
+    await rooms();
+    await show({ beside: 'watering', ...more }, width, 800, dir);
+    const [one, second] = await rooms();
+    expect([width, more, one!.first]).toEqual([width, more, one!.now]);
+    // The second one comes in from the side, but it is as large as it will be.
+    expect([width, more, second!.first.slice(3)]).toEqual([width, more, second!.now.slice(3)]);
+  }
+  await show();
+  await page.locator(sign('inbox')).click();
+  await rests();
+  const opened = (await rooms())[1]!;
+  expect(opened.first.slice(3)).toEqual(opened.now.slice(3));
+}, 15_000);
 
 test('nothing jumps and nothing fades: the end of the first page and the card go together', async () => {
   await show();
