@@ -84,6 +84,7 @@ import com.dizyx.nockerl.design.components.NockerlSubagentCard
 import com.dizyx.nockerl.design.components.NockerlSubagentGroup
 import com.dizyx.nockerl.design.components.NockerlSubagentStatus
 import com.dizyx.nockerl.design.components.NockerlSubagentStep
+import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.SAID
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TASK
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.THOUGHT
 import com.dizyx.nockerl.design.components.NockerlSubagentStepKind.TOOL
@@ -219,6 +220,10 @@ class AskedBeforehandTest {
             "a step" to { NockerlSubagentStep(THOUGHT, text = SCRIPT) },
             "what a subagent should do" to { NockerlSubagentStep(TASK, text = SCRIPT) },
             "a tool of a subagent" to { NockerlSubagentTool("grep", SearchIcon, input = SCRIPT, result = "a") },
+            "a tool that shows a change" to {
+                NockerlSubagentTool("Edit", SearchIcon, inputContent = { NockerlDiff(SCRIPT, CHANGED, size = SLIM) })
+            },
+            "what a subagent says" to { NockerlSubagentStep(SAID, text = SCRIPT, onCopy = {}) },
             "a model call" to {
                 NockerlSubagentCall("coder-small", line = REASON, facts = REASON, defaultExpanded = true) { Text("a") }
             },
@@ -336,12 +341,17 @@ class AskedBeforehandTest {
         opened(show) { NockerlKeyValue(FACTS, size = COMPACT) }
         opened(hasContentDescription("Show all: PM")) { FromPm { NockerlProseText(AnnotatedString(LINES)) } }
         opened(hasText("Expand", substring = true)) { NockerlDiff(LINES, "$LINES\n$SCRIPT", size = SLIM) }
-        opened(hasContentDescription("Task") and CLOSED) { NockerlSubagentStep(TASK, text = SCRIPT) }
+        opened(hasContentDescription("Task") and CLOSED) { NockerlSubagentStep(TASK, text = SCRIPT, onCopy = {}) }
+        opened(hasContentDescription("Says", substring = true) and CLOSED) {
+            NockerlSubagentStep(SAID, text = SCRIPT, onCopy = {})
+        }
         opened(hasContentDescription("Record: coder-small") and CLOSED) {
             NockerlSubagentCall("coder-small", defaultExpanded = true, record = { Text(SCRIPT) })
         }
         opened(hasContentDescription(REASON, substring = true) and CLOSED) {
-            NockerlSubagentGroup("Group") { NockerlSubagentCard("Write the tests", result = REASON.repeat(9)) }
+            NockerlSubagentGroup("Group") {
+                NockerlSubagentCard("Write the tests", result = REASON.repeat(9), onCopy = {})
+            }
         }
         val actions = List(4) { NockerlMessageAction("Load some more") {} }
         opened(hasText("Steps") and CLOSED) {
@@ -402,6 +412,7 @@ class AskedBeforehandTest {
             latest = { NockerlSubagentStep(TOOL, name = "bash", line = SCRIPT) },
             steps = {},
             calls = {},
+            onCopy = {},
         )
 
     @Composable

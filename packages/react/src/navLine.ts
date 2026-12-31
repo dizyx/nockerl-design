@@ -15,9 +15,14 @@ export interface NockerlNavStop {
   name: string;
   /**
    * The letters on the line. Without them, the line makes some from the `name`, so that no two are the same. Whoever stands first gets the ones that say
-   * most.
+   * most, or whoever is the oldest, with `since`.
    */
   letters?: string | undefined;
+  /**
+   * When the project began, as a date or as any number that is higher for a younger one. The oldest of all organizations gets the letters that say most, so
+   * a new project never takes them from another one. Whoever has none comes after all of those.
+   */
+  since?: Date | number | undefined;
   /** A sign in place of letters, for a place. */
   icon?: ReactNode;
   /** A picture in place of letters: a photo, and that is cut round, or the sign of a product, which looks best 22 large. Nothing gets larger than 30. */
@@ -87,10 +92,14 @@ export interface NavLineCan {
   close?: boolean | undefined;
 }
 
+/** Whoever is not a number, like a date that does not exist, is as young as whoever has none. Those stay in the order of the app. */
+const ageOf = ({ since }: NockerlNavStop): number => (Number(since) <= Number.MAX_VALUE ? Number(since) : Number.MAX_VALUE);
+
 /** All that the app has given, with letters for whoever has none. */
 export function signsOf(projects: readonly NockerlNavStop[], places: readonly NockerlNavStop[] = [], groups: readonly NockerlNavGroup[] = [], can: NavLineCan = {}): OnNavLine {
   const whose = new Map(groups.flatMap(({ name, projects: its }) => its.map(({ id }): [string, string] => [id, name])));
-  const lettersFor = (stops: readonly NockerlNavStop[]): Map<string, string> => {
+  const lettersFor = (all: readonly NockerlNavStop[]): Map<string, string> => {
+    const stops = [...all].sort((one, other) => ageOf(one) - ageOf(other));
     const letters = lettersOf(stops.map(({ name }) => name), stops.map(({ id }) => whose.get(id)), stops.map((stop) => stop.letters));
     return new Map(stops.map(({ id }, i) => [id, letters[i]!]));
   };

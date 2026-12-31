@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -77,7 +78,7 @@ fun NockerlFab(
                 .clip(CircleShape)
                 .background(fill)
                 .nockerlLitSurface(shape = CircleShape)
-                .clickable(enabled = enabled, onClick = onClick),
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -127,7 +128,7 @@ fun NockerlExtendedFab(
                 .clip(NockerlControlShape)
                 .background(fill)
                 .nockerlLitSurface(shape = NockerlControlShape)
-                .clickable(enabled = enabled, onClick = onClick),
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Row(
@@ -220,7 +221,7 @@ private fun NockerlFabMenuRow(action: NockerlFabAction) {
                 .clip(NockerlControlShape)
                 .background(colors.cardSurface1)
                 .nockerlLitSurface(shape = NockerlControlShape)
-                .clickable(onClick = action.onClick)
+                .clickable(role = Role.Button, onClick = action.onClick)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,18 +27,18 @@ import kotlin.math.roundToInt
  *
  * @param place the one of the button and what it opens, together.
  * @param closed stands in its place while it is closed, like the first line of a text.
+ * @param opening how much of it is open. For something beside it that comes and goes with it.
  */
 @Composable
 internal fun OpensBelow(
     isOpen: Boolean,
     place: KeepsItsPlace,
     closed: (@Composable () -> Unit)? = null,
+    opening: Opening = rememberOpening(isOpen),
     content: @Composable () -> Unit,
 ) {
-    val opening = remember { Opening(if (isOpen) ALL else 0) }
     LaunchedEffect(isOpen) { if (isOpen) opening.open(place) else opening.close(place) }
-    val isClosed by remember { derivedStateOf { opening.shown == 0 } }
-    if (!isOpen && isClosed) {
+    if (!isOpen && !opening.isSeen) {
         if (closed != null) Box(modifier = Modifier.onSizeChanged { opening.least = it.height }) { closed() }
         return
     }
@@ -55,13 +56,29 @@ internal fun OpensBelow(
     ) { content() }
 }
 
+@Composable
+internal fun rememberOpening(isOpen: Boolean): Opening = remember { Opening(if (isOpen) ALL else 0) }
+
 /** How much of something is open, in pixels. */
-private class Opening(
+@Stable
+internal class Opening(
     shown: Int,
 ) {
     /** So high it is, or [ALL], so that it can also get higher. */
     var shown by mutableIntStateOf(shown)
         private set
+
+    /** Whether anything more can be seen than while it is closed. */
+    val isSeen by derivedStateOf { this.shown > 0 }
+
+    /** How much of it is there: 0 is closed, and 1 is open. */
+    val part: Float
+        get() =
+            when {
+                shown == ALL -> 1f
+                shown <= least || whole <= least -> 0f
+                else -> minOf(1f, (shown - least) / (whole - least).toFloat())
+            }
 
     /** How high all of it is. */
     var whole = 0

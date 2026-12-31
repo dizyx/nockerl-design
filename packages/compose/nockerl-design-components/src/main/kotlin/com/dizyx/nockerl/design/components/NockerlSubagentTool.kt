@@ -35,10 +35,13 @@ import com.dizyx.nockerl.design.tokens.nockerlMono
  * @param name the name of the tool: "grep".
  * @param icon its sign.
  * @param modifier outer modifier.
- * @param input what it was given.
+ * @param input what it was given. It stands in a box of its own.
  * @param result what came back.
  * @param status how the call is doing. One that failed has a thin red edge.
  * @param note stands there instead of a status, when there is none: "no result recorded".
+ * @param inputContent what it was given, as you show it: a slim [NockerlDiff] for a change with its colors, or a slim
+ *   [NockerlCodeBlock] with a language. It stands there instead of [input].
+ * @param resultContent the same for the [result].
  */
 @Composable
 fun NockerlSubagentTool(
@@ -49,6 +52,8 @@ fun NockerlSubagentTool(
     result: String? = null,
     status: NockerlToolStatus = NockerlToolStatus.UNKNOWN,
     note: String? = null,
+    inputContent: (@Composable () -> Unit)? = null,
+    resultContent: (@Composable () -> Unit)? = null,
 ) {
     val colors = LocalNockerlColors.current
     val hasFailed = status == NockerlToolStatus.FAILED
@@ -62,8 +67,8 @@ fun NockerlSubagentTool(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             ToolRow(name, icon, status, note)
-            if (input != null) StepCode(input, "Input")
-            if (result != null) StepCode(result, "Result")
+            inputContent?.invoke() ?: input?.let { StepCode(it, "Input") }
+            resultContent?.invoke() ?: result?.let { StepCode(it, "Result") }
         }
     }
 }

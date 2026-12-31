@@ -138,6 +138,7 @@ const LONG: NockerlQuestion = { ...COMMAND, id: 'long', title: 'Run this script?
 const messageBoxQuestion: Scene = {
   name: 'message-box-question',
   widths: [411, 850],
+  high: 800,
   on: 'chat',
   show: () => (
     <div className="column" style={{ gap: 24 }}>

@@ -58,6 +58,32 @@ test('in a wide window the tasks stand beside the chat, and nothing of that move
   expect([await sides('.nk-pane'), await sides('.nk-pp__first')]).toEqual([[984, 1424], [400, 968]]);
 });
 
+test('what stands in the pane has its width from the first moment on', async () => {
+  for (const [alone, width] of [[false, 1240], [false, 1440], [false, 1680], [true, 1240], [true, 1680]] as const) {
+    await show({ tool: 'tasks', alone }, width);
+    const [first, now] = await page.getByLabel('Words in tasks').evaluate((one: HTMLElement) => [one.dataset['first'], `${one.offsetWidth}`]);
+    expect([alone, width, first]).toEqual([alone, width, now!]);
+  }
+});
+
+test('whoever hides the page for a moment gets the same pane back, with what he has written there', async () => {
+  for (const alone of [false, true]) {
+    await show({ tool: 'tasks', alone });
+    await page.getByLabel('Words in tasks').fill('Water the beans');
+    const [before, after] = await page.evaluate(async () => {
+      const whole = document.getElementById('picture')!;
+      const look = () => JSON.stringify([...document.querySelectorAll('.nk-pane, .nk-pp__first, .nk-scb')].map((one) => one.getBoundingClientRect()));
+      const before = look();
+      whole.style.display = 'none';
+      for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done));
+      whole.style.display = '';
+      return [before, look()];
+    });
+    expect(after).toEqual(before!);
+    expect(await page.getByLabel('Words in tasks').inputValue()).toBe('Water the beans');
+  }
+});
+
 test('the x puts the pane away, and what stood there is in the pill again', async () => {
   await show({ tool: 'tasks' });
   await page.locator('.nk-pane').getByRole('button', { name: 'Close' }).focus();

@@ -78,6 +78,21 @@ enum class NockerlSubagentStatus(
         }
 }
 
+/** What somebody can copy in a [NockerlSubagentCard]. */
+enum class NockerlSubagentText(
+    /** The word above it. */
+    val label: String,
+) {
+    /** What it was asked to do. */
+    PROMPT("Prompt"),
+
+    /** What it found. */
+    RESULT("Result"),
+
+    /** Why it did not end well. */
+    ERROR("Error"),
+}
+
 /**
  * **One subagent:** what it does, on which model and where, its last steps, and how it ended.
  *
@@ -124,6 +139,9 @@ enum class NockerlSubagentStatus(
  * @param stopping whether it is stopping already. Then there is nothing to tap.
  * @param stopError why it goes on although somebody has stopped it: "Could not be stopped. The gateway did not answer."
  *   It stands in one red line below the title, and "Stop" is there for another try.
+ * @param onCopy shows a button that copies, at the end of the rows "Prompt", "Result" and "Error". It is called with the
+ *   one that somebody has tapped, and writes to the clipboard. In a group, the button stands in the corner of a long
+ *   result or error, and only while that is open.
  */
 @Composable
 fun NockerlSubagentCard(
@@ -155,6 +173,7 @@ fun NockerlSubagentCard(
     onStop: (() -> Unit)? = null,
     stopping: Boolean = false,
     stopError: String? = null,
+    onCopy: ((NockerlSubagentText) -> Unit)? = null,
 ) {
     val isSmall = LocalInSubagentGroup.current
     val subagent =
@@ -181,6 +200,7 @@ fun NockerlSubagentCard(
             prompt = told(prompt, promptContent).takeUnless { isSmall },
             result = told(result, resultContent),
             error = told(error, errorContent),
+            onCopy = onCopy,
         )
     val more = SubagentRows(latest, steps, stepsLabel, stepsFact, stepsActions, calls, callsActions)
     if (isSmall) {

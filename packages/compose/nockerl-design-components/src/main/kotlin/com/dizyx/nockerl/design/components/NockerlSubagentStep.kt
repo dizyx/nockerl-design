@@ -3,9 +3,11 @@ package com.dizyx.nockerl.design.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -45,8 +48,21 @@ enum class NockerlSubagentStepKind {
     /** What it thought. */
     THOUGHT,
 
+    /** What it says to somebody, in the color of a reply. */
+    SAID,
+
     /** What it does right now. */
     STATE,
+    ;
+
+    /** What a screen reader hears before the words. For the eye, the sign says it. */
+    internal val before: String?
+        get() =
+            when (this) {
+                THOUGHT -> "Thought"
+                SAID -> "Says"
+                TASK, TOOL, STATE -> null
+            }
 }
 
 /** How a tool in a [NockerlSubagentStep] is doing. */
@@ -72,7 +88,7 @@ enum class NockerlSubagentStepStatus(
 }
 
 /**
- * **One thing that a subagent did, in one line:** a tool it used, what it thought, or what it does right now.
+ * **One thing that a subagent did, in one line:** a tool it used, what it thought, what it said, or what it does right now.
  *
  * What has no room in the line opens in full with a tap. In a row of the card that somebody has opened there is room
  * for all of it, so there every step stands in full from the beginning. Only the task stays closed there, because it is
@@ -83,10 +99,12 @@ enum class NockerlSubagentStepStatus(
  * @param name in the letters for code: the name of the tool, or "running web_fetch · 4 tools". For a task, another word
  *   than "Task".
  * @param line stands behind the name of a tool: its command, or its file.
- * @param text what it was asked to do, what it thought, or a sentence beside what it does. An `AnnotatedString` brings
- *   its styles along.
+ * @param text what it was asked to do, what it thought or said, or a sentence beside what it does. An `AnnotatedString`
+ *   brings its styles along.
  * @param status how the tool is doing.
  * @param icon another sign, in gray, for a line that only tells something: that the output was cut off, for example.
+ * @param onCopy shows a button that copies, at the end of a step that is open, and in a row of the card that somebody has
+ *   opened. Write to the clipboard here.
  */
 @Composable
 fun NockerlSubagentStep(
@@ -97,13 +115,22 @@ fun NockerlSubagentStep(
     text: CharSequence? = null,
     status: NockerlSubagentStepStatus = NockerlSubagentStepStatus.DONE,
     icon: ImageVector? = null,
+    onCopy: (() -> Unit)? = null,
 ) {
     if (kind == NockerlSubagentStepKind.TASK) {
-        SubagentTask(name ?: "Task", text ?: "", modifier)
+        SubagentTask(name ?: "Task", text ?: "", modifier, onCopy)
     } else {
-        StepLine(kind, remember(name, line, text) { StepWords(name, line, text) }, status, icon, modifier)
+        val about = name ?: if (kind == NockerlSubagentStepKind.SAID) "What it says" else kind.before ?: "Step"
+        val copies = onCopy?.let { StepCopy(about, it) }
+        StepLine(kind, remember(name, line, text) { StepWords(name, line, text) }, status, icon, copies, modifier)
     }
 }
+
+/** What copies a step, and what a screen reader calls that step. */
+private class StepCopy(
+    val about: String,
+    val onCopy: () -> Unit,
+)
 
 @Composable
 private fun StepLine(
@@ -111,15 +138,20 @@ private fun StepLine(
     step: StepWords,
     status: NockerlSubagentStepStatus,
     icon: ImageVector?,
+    copies: StepCopy?,
     modifier: Modifier,
 ) {
     val isInFull = LocalInOpened.current
     var isOpen by rememberSaveable { mutableStateOf(false) }
     var isCutOff by rememberSaveable { mutableStateOf(false) }
     val tool = status.takeIf { kind == NockerlSubagentStepKind.TOOL }
-    val said = remember(step, kind, tool) { step.said(isThought = kind == NockerlSubagentStepKind.THOUGHT, tool) }
+    val said = remember(step, kind, tool) { step.said(kind.before, tool) }
     val place = rememberKeepsItsPlace()
+    val opening = rememberOpening(isOpen)
     val canOpen = !isInFull && (isOpen || isCutOff || step.goesOn)
+    val ink = LocalNockerlColors.current.run { if (kind == NockerlSubagentStepKind.SAID) onCard else onCardMuted }
+    // It comes with the rest of the words, and goes with it.
+    val copy = copies?.takeIf { isInFull || isOpen || opening.isSeen }
     Box(modifier = modifier.fillMaxWidth().then(place.modifier)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = Space.space05).clearAndSetSemantics {},
@@ -128,13 +160,14 @@ private fun StepLine(
             StepSign(kind, tool, icon)
             Box(modifier = Modifier.weight(1f)) {
                 if (isInFull) {
-                    WordsOfStep(step, isWhole = true)
+                    WordsOfStep(step, ink, isWhole = true)
                 } else {
                     OpensBelow(
                         isOpen = isOpen,
                         place = place,
-                        closed = { WordsOfStep(step, isWhole = false) { isCutOff = it } },
-                    ) { WordsOfStep(step, isWhole = true) }
+                        closed = { WordsOfStep(step, ink, isWhole = false) { isCutOff = it } },
+                        opening = opening,
+                    ) { WordsOfStep(step, ink, isWhole = true) }
                 }
             }
             if (tool?.word != null) {
@@ -144,10 +177,23 @@ private fun StepLine(
                     color = LocalNockerlColors.current.onCardMuted,
                 )
             }
+            if (copy != null) Spacer(Modifier.width(copySign()))
         }
         StepButton(said, isOpen, canOpen, Modifier.matchParentSize()) {
             place.willChange()
             isOpen = !isOpen
+        }
+        if (copy != null) {
+            CopyInRow(
+                about = copy.about,
+                line = MaterialTheme.typography.bodySmall.lineInDp(),
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = Space.space05)
+                        .graphicsLayer { alpha = if (isInFull) 1f else opening.part },
+                onCopy = copy.onCopy,
+            )
         }
     }
 }
@@ -196,6 +242,8 @@ private fun signOf(
     when (kind) {
         NockerlSubagentStepKind.THOUGHT -> BrainSign
 
+        NockerlSubagentStepKind.SAID -> SpeechSign
+
         NockerlSubagentStepKind.STATE -> CogSign
 
         NockerlSubagentStepKind.TASK -> null
@@ -214,7 +262,7 @@ private fun toneOf(
     colors: NockerlColors,
 ): Color =
     when {
-        kind == NockerlSubagentStepKind.THOUGHT || tool == NockerlSubagentStepStatus.DONE -> colors.onCardMuted
+        kind.before != null || tool == NockerlSubagentStepStatus.DONE -> colors.onCardMuted
         tool == NockerlSubagentStepStatus.FAILED -> colors.statusError
         else -> colors.accentPrimary
     }
@@ -236,15 +284,14 @@ internal class StepWords(
     /** Whether there is more than what can stand in one line. */
     val goesOn: Boolean = this.line?.first?.goesOn == true || this.text?.first?.goesOn == true
 
+    /** @param before what a screen reader hears before the text: "Thought". */
     fun said(
-        isThought: Boolean,
+        before: String?,
         tool: NockerlSubagentStepStatus?,
     ): String {
         val said = text?.whole?.said()
-        val words = if (isThought && said != null) listOf("Thought: $said", name?.said()) else listOf(name?.said())
-        return (words + line?.whole?.said() + said.takeUnless { isThought } + tool?.label)
-            .filterNot { it.isNullOrBlank() }
-            .joinToString()
+        val words = listOf(said?.let { "$before: $it" }.takeIf { before != null }, name?.said(), line?.whole?.said())
+        return (words + said.takeIf { before == null } + tool?.label).filterNot { it.isNullOrBlank() }.joinToString()
     }
 
     /** @param words the letters for everything that is no code. */
@@ -275,6 +322,7 @@ internal class StepWords(
 @Composable
 private fun WordsOfStep(
     step: StepWords,
+    ink: Color,
     isWhole: Boolean,
     onCutOff: (Boolean) -> Unit = {},
 ) {
@@ -285,7 +333,7 @@ private fun WordsOfStep(
         text = text,
         modifier = Modifier,
         style = if (step.hasCode) small.nockerlMono() else small.withFullLines(),
-        color = colors.onCardMuted,
+        color = ink,
         inlineContent = labelsIn(text),
         maxLines = if (isWhole) Int.MAX_VALUE else 1,
         softWrap = isWhole,
