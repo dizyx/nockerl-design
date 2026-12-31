@@ -19,6 +19,7 @@ The line with all projects can be pulled in a browser, too, with a finger or wit
 - **A chat can end above a question,** with `onOpenHeight` of a `NockerlChatInput`. It says how much higher the box gets while something is open on its line, at the beginning of the movement and whenever that changes. The page of the component shows how whoever stands at the end of a chat stays there.
 - **A message can say why it has to wait,** with `waitsReason` of a `NockerlMessage`: "Next step: subagents still work". A screen reader hears every new reason.
 - **More room for a finger at the message box.** "Cancel" of a `NockerlRecordingHud` is as high as its pill, and the cross of a picture in a `NockerlAttachmentPopover` takes 48 in place of 18. A finger on the lower edge of what stands above the box doesn't reach a tag on its line any more, such as "Stop".
+- **The peaks above the messages of a row in a `NockerlInbox` stay within their line.** With many messages at its beginning or right now, the first or the last one stuck out by 4, with a small hook below it.
 - **The row under the mouse can be seen in the light theme:** in a `NockerlTable`, a `NockerlTree` and a list of `NockerlListItem`.
 
 ### Android
