@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.13.0
 
-The line with all projects can be pulled in a browser, too, with a finger or with a mouse. What stands right on the triangles is as solid as a card. And more languages have colors in a code block, on the web and on Android.
+Released 2026-12-31. The tasks of all projects have a card of their own on the web, and there are two small graphs for a few numbers. The line with all projects can be pulled in a browser, too, with a finger or with a mouse. What a subagent was asked and what it found can be copied. What stands right on the triangles is as solid as a card, and more languages have colors in a code block. Nothing has to change in an app that updates, only an Android app that makes its own `NockerlColors` gives it three more colors.
 
 ### Every platform
 
