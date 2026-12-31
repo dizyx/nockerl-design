@@ -23,6 +23,8 @@ the same signs.
 - **One opens at a time.** Its tasks stand below its name, and the project that was open folds up. The row below the finger stays where it is
   meanwhile.
 - **What is done goes.** The row of the task folds up, and the project has one mountain more. A project without an open task is not there.
+- **A task can hold others, on the web.** An arrow at the end of its row shows and hides them, as in the
+  [list of one project](/components/task-list/#tasks-below-another-one).
 - **In a narrow card, the mountains stand below the name.**
 </DocCallout>
 
@@ -35,6 +37,7 @@ the same signs.
   right there.
 - **Which project is open** when somebody comes back to the page. `onOpenChange` says it, and `firstOpen` takes it. A new task can go into that project,
   too.
+- **Which tasks show the ones below them,** on the web: `onUnfoldedChange` says it, and `firstUnfolded` takes it.
 - **What stands above the card:** the title of the page and its buttons.
 
 As long as the app has no projects yet, or no open task at all, nothing is there. An [empty state](/components/empty-state/) can stand in its place.

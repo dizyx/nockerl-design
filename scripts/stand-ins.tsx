@@ -294,6 +294,8 @@ declare function setOpenFile(path: string): void;
 declare function closeFile(path: string): void;
 
 // == task-list
+declare const kept: string[];
+declare function keep(ids: string[]): void;
 declare function showMenu(id: string, x: number, y: number): void;
 
 // == task-projects

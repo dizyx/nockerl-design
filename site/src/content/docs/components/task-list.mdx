@@ -25,6 +25,8 @@ For the tasks of a project, in a pane beside the chat, on a page of their own, o
   the project, too.
 - **Nothing jumps.** A row that gets another place slides there, a new one unfolds, and one that is gone folds up. Whoever has scrolled
   down reads on, whatever happens above.
+- **A task can hold others, on the web.** An arrow at the end of its row shows and hides them, and they stand one step further in, on a thin line that
+  comes down from its sign. As long as nobody sees them and one of them waits, the hand stands in the row above.
 - **A tap opens a task.** A long press, the right button of the mouse and the menu key ask for what one can do with it.
 - **The list has no ground of its own.** It stands on a card, on the page or in a sheet.
 </DocCallout>
@@ -49,12 +51,54 @@ In Kotlin the names are written in capitals, like `NockerlTaskState.IN_PROGRESS`
 A task with `waits` needs an answer, or a decision, from whoever reads the list. Every open one can have it, whatever its `state`. As soon as it is
 done or cancelled, it waits for nobody.
 
+## Tasks below another one
+
+An epic is a task with `tasks`, on the web. It is a row like every other one, and a tap on it opens it like every other one. Only the arrow behind it
+unfolds what is below.
+
+```tsx
+import { NockerlTaskList, type NockerlTask } from '@dizyx/nockerl-react';
+
+const TASKS: NockerlTask[] = [
+  {
+    id: '50',
+    name: 'A new roof',
+    state: 'inProgress',
+    tasks: [
+      { id: '51', name: 'Order the shingles', state: 'inReview' },
+      { id: '52', name: 'Which color?', state: 'todo', waits: true },
+    ],
+    // Three more below it are done. Its row says "3 of 5".
+    more: { done: 3 },
+  },
+];
+
+export function Tasks() {
+  return (
+    <NockerlTaskList
+      label="Tasks of the mountain hut"
+      tasks={TASKS}
+      // The three count for the whole project as well.
+      more={{ done: 12 }}
+      firstUnfolded={kept}
+      onUnfoldedChange={keep}
+    />
+  );
+}
+```
+
+- **All of them are closed at first.** `onUnfoldedChange` says which ones are open, and an app that keeps that gives it back as `firstUnfolded`.
+- **"3 of 5" counts the tasks right below it,** the ones in `tasks` and in `more`, and the peak of the epic rises with them. With `steps`, those
+  count.
+- **The line of the project counts every task,** the epic and each one below it.
+- **When an epic is done and something below it is still open,** the app gives that task on its own.
+
 ## The four parts
 
 | Part | What it is |
 | --- | --- |
 | `NockerlTaskList` | The line of the project and all rows. Only it knows where a row stood before, so only in it does a row slide |
-| `NockerlTaskRow` | One task alone, for example among the results of a search |
+| `NockerlTaskRow` | One task alone, for example among the results of a search. It has no arrow, also when there are others below it |
 | `NockerlTaskSign` | The sign of one task, for beside its name. In three sizes |
 | `NockerlTaskRange` | The line of a project alone |
 
