@@ -10,6 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
@@ -17,6 +19,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -31,8 +34,11 @@ enum class NockerlProseDensity {
     /** For a message in a chat. Inside of a card, the letters are smaller still. */
     COMPACT,
 
-    /** For a page. */
+    /** For a text among other things. */
     COMFORTABLE,
+
+    /** For a whole page that somebody sits down to read, with the largest letters and thin headings. */
+    PAGE,
 }
 
 /** What a formatted text is made of, as far as the space between its parts is concerned. */
@@ -40,7 +46,10 @@ enum class NockerlProseBlock {
     /** A paragraph, a picture, a line. */
     TEXT,
 
-    /** One of the two largest headings, `h1` and `h2`. In a chat, it has more space above it than the others. */
+    /** The largest heading, `h1`. On a page it has more space below it than a [CHAPTER]. */
+    TITLE,
+
+    /** The second largest one, `h2`. In a chat and on a page, these two have more space above them than the others. */
     CHAPTER,
 
     /** Every other heading. */
@@ -105,6 +114,10 @@ data class NockerlProseStyle(
     val aboveHeading: Dp,
     /** Between a heading and what belongs to it. */
     val belowHeading: Dp,
+    /** The same below the largest one. */
+    val belowTitle: Dp = belowHeading,
+    /** The same below the second largest one. */
+    val belowChapter: Dp = belowHeading,
     /** Between two points of a list. */
     val betweenItems: Dp,
     /** Between two blocks inside of a point or of a quote. */
@@ -122,11 +135,16 @@ data class NockerlProseStyle(
         block: NockerlProseBlock,
         after: NockerlProseBlock,
     ): Dp =
-        when {
-            block == NockerlProseBlock.CHAPTER -> aboveChapter
-            block == NockerlProseBlock.HEADING -> aboveHeading
-            after == NockerlProseBlock.CHAPTER || after == NockerlProseBlock.HEADING -> belowHeading
-            else -> betweenBlocks
+        when (block) {
+            NockerlProseBlock.TITLE, NockerlProseBlock.CHAPTER -> aboveChapter
+            NockerlProseBlock.HEADING -> aboveHeading
+            else ->
+                when (after) {
+                    NockerlProseBlock.TITLE -> belowTitle
+                    NockerlProseBlock.CHAPTER -> belowChapter
+                    NockerlProseBlock.HEADING -> belowHeading
+                    else -> betweenBlocks
+                }
         }
 
     /**
@@ -146,7 +164,8 @@ data class NockerlProseStyle(
 /**
  * The values for a text of this [density], on the surface that it is on.
  *
- * @param density [NockerlProseDensity.COMPACT] in a chat, [NockerlProseDensity.COMFORTABLE] on a page.
+ * @param density [NockerlProseDensity.COMPACT] in a chat, [NockerlProseDensity.COMFORTABLE] among other things, and
+ *   [NockerlProseDensity.PAGE] for a page to read.
  * @param ink the color of the text. Inside of a [NockerlMessage] or of a card, it is the right one by itself.
  */
 @Composable
@@ -158,8 +177,14 @@ fun nockerlProseStyle(
     val type = MaterialTheme.typography
     val inCard = LocalInCard.current && density == NockerlProseDensity.COMPACT
     val indent = (if (inCard) Space.space4 else LIST_INDENT).grownWith(type.bodyMedium.fontSize)
-    return remember(density, ink, colors, type, indent, inCard) {
-        proseStyle(density, ink, colors, type, indent, inCard)
+    val wide =
+        with(LocalDensity.current) {
+            LocalWindowInfo.current.containerSize.width
+                .toDp()
+        }
+    val isNarrow = wide < NARROW
+    return remember(density, ink, colors, type, indent, inCard, isNarrow) {
+        proseStyle(density, ink, colors, type, indent, inCard, isNarrow)
     }
 }
 
@@ -170,16 +195,20 @@ internal fun proseStyle(
     type: Typography,
     listIndent: Dp = LIST_INDENT,
     inCard: Boolean = false,
+    isNarrow: Boolean = false,
 ): NockerlProseStyle {
     val inChat = density == NockerlProseDensity.COMPACT
+    val isPage = density == NockerlProseDensity.PAGE
 
     fun <T> pick(
         card: T,
         chat: T,
-        page: T,
+        other: T,
+        page: T = other,
     ): T =
         when {
-            !inChat -> page
+            isPage -> page
+            !inChat -> other
             inCard -> card
             else -> chat
         }
@@ -188,30 +217,70 @@ internal fun proseStyle(
         pick(
             card = type.bodySmall.copy(lineHeight = 18.sp),
             chat = type.bodyMedium,
-            page = type.bodyLarge.copy(lineHeight = 26.sp),
+            other = type.bodyLarge.copy(lineHeight = 26.sp),
+            page = type.titleLarge.copy(fontWeight = FontWeight.Light, lineHeight = 28.sp),
         )
     val text = words.withFullLines()
-    val small = (if (inChat) type.bodySmall else type.bodyMedium).withFullLines()
-    val table = small.copy(lineHeight = if (inChat) 20.sp else 24.sp)
+    val small = pick(type.bodySmall, type.bodySmall, type.bodyMedium, type.bodyLarge).withFullLines()
+    // On a phone, a table needs the room more than its letters do.
+    val inTable = if (isPage && isNarrow) type.bodyMedium.withFullLines() else small
+    val table =
+        inTable.copy(
+            lineHeight =
+                if (inChat) {
+                    20.sp
+                } else if (isPage && !isNarrow) {
+                    28.sp
+                } else {
+                    24.sp
+                },
+        )
+    // On a page, even the smallest headings and the links are only one step thicker than the text.
+    val thick = if (isPage) FontWeight.Normal else FontWeight.Medium
 
-    fun TextStyle.asHeading() = withFullLines().copy(fontWeight = FontWeight.Medium, letterSpacing = CLOSER)
+    fun TextStyle.asHeading(weight: FontWeight = thick) =
+        withFullLines().copy(fontWeight = weight, letterSpacing = CLOSER)
 
-    // In a chat, the size says what is a chapter, and not the weight. So the larger a heading is, the thinner it is.
+    // In a chat and on a page, the size says what is a chapter, and not the weight. So the larger a heading is, the
+    // thinner it is.
     fun TextStyle.asThin(weight: FontWeight) = withFullLines().copy(fontWeight = weight)
     val (thin, light) = FontWeight.ExtraLight to FontWeight.Light
     return NockerlProseStyle(
         ink = ink,
         text = text,
-        h1 = pick(type.titleSmall.asHeading(), type.headlineMedium.asThin(thin), type.headlineMedium.asHeading()),
-        h2 = pick(words.asHeading(), type.headlineSmall.asThin(thin), type.headlineSmall.asHeading()),
-        h3 = pick(words.asHeading(), type.bodyLarge.asThin(light), type.titleLarge.asHeading()),
-        h4 = if (inChat) words.asHeading().copy(color = muted) else type.titleMedium.asHeading(),
+        h1 =
+            pick(
+                card = type.titleSmall.asHeading(),
+                chat = type.headlineMedium.asThin(thin),
+                other = type.headlineMedium.asHeading(),
+                page = type.displayLarge.asHeading(thin),
+            ),
+        h2 =
+            pick(
+                card = words.asHeading(),
+                chat = type.headlineSmall.asThin(thin),
+                other = type.headlineSmall.asHeading(),
+                page = type.headlineLarge.asHeading(thin),
+            ),
+        h3 =
+            pick(
+                card = words.asHeading(),
+                chat = type.bodyLarge.asThin(light),
+                other = type.titleLarge.asHeading(),
+                page = type.headlineSmall.asHeading(light),
+            ),
+        h4 =
+            when {
+                inChat -> words.asHeading().copy(color = muted)
+                isPage -> words.asHeading()
+                else -> type.titleMedium.asHeading()
+            },
         h5 = small.asHeading().copy(color = muted),
         h6 = small.asHeading().copy(color = muted),
         quote = text.copy(color = muted),
         table = table,
         tableHead = table.copy(fontWeight = NockerlLabelWeight),
-        listMark = text.copy(color = pick(card = colors.accentPrimary, chat = muted, page = muted)),
+        listMark = text.copy(color = pick(card = colors.accentPrimary, chat = muted, other = muted)),
         code =
             SpanStyle(
                 background = ink.copy(alpha = CODE_WASH),
@@ -219,18 +288,20 @@ internal fun proseStyle(
                 fontWeight = FontWeight.Normal,
                 // Space Mono looks larger than Outfit. So it is a bit smaller than the text around it, but not when
                 // that is small already.
-                fontSize = pick(card = 1.em, chat = 0.86.em, page = 0.86.em),
+                fontSize = pick(card = 1.em, chat = 0.86.em, other = 0.86.em),
             ),
         strong = SpanStyle(fontWeight = FontWeight.Medium),
         emphasis = SpanStyle(fontStyle = FontStyle.Italic),
         deleted = SpanStyle(color = muted, textDecoration = TextDecoration.LineThrough),
-        link = if (inChat && inCard) linkInCard(colors) else linkStyles(ink, colors),
+        link = if (inChat && inCard) linkInCard(colors) else linkStyles(ink, colors, thick),
         line = colors.divider,
         pictureShape = NockerlControlShape,
-        betweenBlocks = pick(Space.space2, Space.space3, Space.space4),
-        aboveChapter = pick(Space.space3, Space.space6 + Space.space1, Space.space6),
-        aboveHeading = pick(Space.space3, Space.space4 + Space.space05, Space.space6),
+        betweenBlocks = pick(Space.space2, Space.space3, Space.space4, Space.space5),
+        aboveChapter = pick(Space.space3, Space.space6 + Space.space1, Space.space6, Space.space10),
+        aboveHeading = pick(Space.space3, Space.space4 + Space.space05, Space.space6, Space.space6 + Space.space1),
         belowHeading = Space.space2,
+        belowTitle = if (isPage) Space.space4 else Space.space2,
+        belowChapter = if (isPage) Space.space3 else Space.space2,
         betweenItems = pick(Space.space0, Space.space1, Space.space2),
         insideItem = Space.space2,
         listIndent = listIndent,
@@ -241,7 +312,8 @@ internal fun proseStyle(
 private fun linkStyles(
     ink: Color,
     colors: NockerlColors,
-): TextLinkStyles = linkStyles(SpanStyle(colors.linkOn(ink), fontWeight = FontWeight.Medium), colors)
+    weight: FontWeight,
+): TextLinkStyles = linkStyles(SpanStyle(colors.linkOn(ink), fontWeight = weight), colors)
 
 /**
  * The color of a link among words with this [ink]. A little of it is in the cyan: the pure one is hard to read in some
@@ -276,8 +348,14 @@ private fun linkStyles(
 internal val BESIDE_MARK = Space.space1
 private val LIST_INDENT = Space.space6 + BESIDE_MARK
 
-/** The letters of a bold heading are a little closer to each other, so that large ones don't look loose. Thin ones need all of their space. */
+/**
+ * The letters of a heading are a little closer to each other, so that large ones don't look loose. The thin ones of a
+ * chat need all of their space.
+ */
 private val CLOSER = (-0.02).em
+
+/** Below this width, a table on a page has smaller letters. */
+private val NARROW = 600.dp
 
 private const val CODE_WASH = 0.1f
 private const val LINK_TONE = 0.85f

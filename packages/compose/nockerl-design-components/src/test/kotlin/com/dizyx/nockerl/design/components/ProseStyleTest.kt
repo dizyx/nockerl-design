@@ -11,6 +11,7 @@ import com.dizyx.nockerl.design.components.NockerlProseBlock.CHAPTER
 import com.dizyx.nockerl.design.components.NockerlProseBlock.HEADING
 import com.dizyx.nockerl.design.components.NockerlProseBlock.LIST
 import com.dizyx.nockerl.design.components.NockerlProseBlock.TEXT
+import com.dizyx.nockerl.design.components.NockerlProseBlock.TITLE
 import com.dizyx.nockerl.design.tokens.DarkColors
 import com.dizyx.nockerl.design.tokens.NockerlTypography
 import org.junit.Assert.assertEquals
@@ -21,23 +22,24 @@ import kotlin.random.Random
 /** The values of a formatted text, and how a table shares its width. Nothing is drawn here. */
 class ProseStyleTest {
     private val chat = style(NockerlProseDensity.COMPACT)
-    private val page = style(NockerlProseDensity.COMFORTABLE)
+    private val other = style(NockerlProseDensity.COMFORTABLE)
+    private val page = style(NockerlProseDensity.PAGE)
 
     @Test
     fun `each element has its size, its line and its weight`() {
         val table =
             """
-            text      | 14/20 300       | 16/26 300
-            h1        | 24/32 200       | 24/32 500
-            h2        | 20/28 200       | 20/28 500
-            h3        | 16/24 300       | 18/26 500
-            h4        | 14/20 500 muted | 16/24 500
-            h5        | 12/16 500 muted | 14/20 500 muted
-            h6        | 12/16 500 muted | 14/20 500 muted
-            quote     | 14/20 300 muted | 16/26 300 muted
-            listMark  | 14/20 300 muted | 16/26 300 muted
-            table     | 12/20 300       | 14/24 300
-            tableHead | 12/20 400       | 14/24 400
+            text      | 14/20 300       | 16/26 300       | 18/28 300
+            h1        | 24/32 200       | 24/32 500       | 36/44 200
+            h2        | 20/28 200       | 20/28 500       | 28/36 200
+            h3        | 16/24 300       | 18/26 500       | 20/28 300
+            h4        | 14/20 500 muted | 16/24 500       | 18/28 400
+            h5        | 12/16 500 muted | 14/20 500 muted | 16/24 400 muted
+            h6        | 12/16 500 muted | 14/20 500 muted | 16/24 400 muted
+            quote     | 14/20 300 muted | 16/26 300 muted | 18/28 300 muted
+            listMark  | 14/20 300 muted | 16/26 300 muted | 18/28 300 muted
+            table     | 12/20 300       | 14/24 300       | 16/28 300
+            tableHead | 12/20 400       | 14/24 400       | 16/28 400
             """.trimIndent()
         val elements =
             listOf(
@@ -55,18 +57,28 @@ class ProseStyleTest {
             )
         val actual =
             elements.joinToString("\n") { (name, element) ->
-                val (inChat, onPage) = listOf(chat, page).map { element(it).inWords() }
-                "${name.padEnd(9)} | ${inChat.padEnd(15)} | $onPage"
+                val styles = listOf(chat, other, page).map { element(it).inWords().padEnd(15) }
+                (listOf(name.padEnd(9)) + styles).joinToString(" | ").trimEnd()
             }
         assertEquals(table, actual)
     }
 
     @Test
-    fun `only the letters of a bold heading are closer to each other`() {
+    fun `on a phone, only the tables of a page have smaller letters`() {
+        val narrow = proseStyle(NockerlProseDensity.PAGE, INK, DarkColors, NockerlTypography, isNarrow = true)
+        assertEquals(listOf("14/24 300", "14/24 400"), listOf(narrow.table, narrow.tableHead).map { it.inWords() })
+        assertEquals(page.copy(table = narrow.table, tableHead = narrow.tableHead), narrow)
+        for (density in listOf(NockerlProseDensity.COMPACT, NockerlProseDensity.COMFORTABLE)) {
+            assertEquals(style(density), proseStyle(density, INK, DarkColors, NockerlTypography, isNarrow = true))
+        }
+    }
+
+    @Test
+    fun `the letters of a heading are closer to each other, but not those of a thin one in a chat`() {
         val inCard = proseStyle(NockerlProseDensity.COMPACT, INK, DarkColors, NockerlTypography, inCard = true)
-        for ((style, bold) in listOf(chat to 3, page to 6, inCard to 6)) {
+        for ((style, close) in listOf(chat to 3, other to 6, page to 6, inCard to 6)) {
             val headings = style.run { listOf(h1, h2, h3, h4, h5, h6) }
-            assertEquals(List(6) { it >= 6 - bold }, headings.map { it.letterSpacing == (-0.02).em })
+            assertEquals(List(6) { it >= 6 - close }, headings.map { it.letterSpacing == (-0.02).em })
             val others = style.run { listOf(text, quote, table, tableHead, listMark) }
             assertTrue(others.none { it.letterSpacing.isEm })
         }
@@ -82,15 +94,16 @@ class ProseStyleTest {
 
     @Test
     fun `the space above a block depends on what comes before it`() {
-        for ((style, block, headings) in listOf(
-            Triple(chat, 12.dp, 28.dp to 18.dp),
-            Triple(page, 16.dp, 24.dp to 24.dp),
+        val headings = listOf(TITLE, CHAPTER, HEADING)
+        for ((style, block, above, below) in listOf(
+            Spaces(chat, 12.dp, listOf(28.dp, 28.dp, 18.dp), listOf(8.dp, 8.dp, 8.dp)),
+            Spaces(other, 16.dp, listOf(24.dp, 24.dp, 24.dp), listOf(8.dp, 8.dp, 8.dp)),
+            Spaces(page, 20.dp, listOf(40.dp, 40.dp, 28.dp), listOf(16.dp, 12.dp, 8.dp)),
         )) {
             for (after in NockerlProseBlock.entries) {
-                val above = style.spaceAbove(CHAPTER, after) to style.spaceAbove(HEADING, after)
-                assertEquals("a heading after $after", headings, above)
+                assertEquals("a heading after $after", above, headings.map { style.spaceAbove(it, after) })
                 for (next in listOf(TEXT, LIST, BOX)) {
-                    val space = if (after == CHAPTER || after == HEADING) 8.dp else block
+                    val space = below.getOrElse(headings.indexOf(after)) { block }
                     assertEquals("$next after $after", space, style.spaceAbove(next, after))
                 }
             }
@@ -99,7 +112,7 @@ class ProseStyleTest {
 
     @Test
     fun `inside of a point there are 8, and only a list is closer to the words above it`() {
-        for ((style, item) in listOf(chat to 4.dp, page to 8.dp)) {
+        for ((style, item) in listOf(chat to 4.dp, other to 8.dp, page to 8.dp)) {
             for (after in NockerlProseBlock.entries) {
                 for (next in listOf(TEXT, BOX)) assertEquals(8.dp, style.spaceAboveInside(next, after))
                 assertEquals("after $after", if (after == BOX) 8.dp else item, style.spaceAboveInside(LIST, after))
@@ -109,8 +122,8 @@ class ProseStyleTest {
     }
 
     @Test
-    fun `the cells of a table and the words of a list have the same room in a chat and on a page`() {
-        for (style in listOf(chat, page)) {
+    fun `the cells of a table and the words of a list have the same room everywhere`() {
+        for (style in listOf(chat, other, page)) {
             assertEquals(listOf(12.dp, 8.dp, 12.dp, 8.dp), style.roomInCell())
             assertEquals(28.dp, style.listIndent)
         }
@@ -149,6 +162,14 @@ class ProseStyleTest {
             assertTrue("too narrow to read, $what", !narrow)
         }
     }
+
+    /** Between two blocks, above the headings of each kind, and below them. */
+    private data class Spaces(
+        val style: NockerlProseStyle,
+        val between: Dp,
+        val above: List<Dp>,
+        val below: List<Dp>,
+    )
 
     private fun style(density: NockerlProseDensity) = proseStyle(density, INK, DarkColors, NockerlTypography)
 

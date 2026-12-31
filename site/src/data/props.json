@@ -7380,6 +7380,13 @@
           "description": "What stands in it, as plain data from a server. It can be wrong in any way: what is not known is left out."
         },
         {
+          "name": "largeBody",
+          "type": "readonly NockerlWidgetLargeBody[]",
+          "optional": true,
+          "default": null,
+          "description": "What stands in it in a <code>NockerlWidgetGrid</code> after somebody has made it larger: up to four bodies below each other, and one with a <code>title</code> has that above it. As long as it is missing, the <code>body</code> stays there."
+        },
+        {
           "name": "sign",
           "type": "(word: string) => ReactNode",
           "optional": true,
@@ -7426,14 +7433,14 @@
           "type": "(id?: string) => void",
           "optional": true,
           "default": null,
-          "description": "Makes the whole card a button. With a <code>body</code>, it also gets the <code>id</code> of a row, of a line or of a picture that somebody has clicked on."
+          "description": "Makes the whole card a button, unless it grows. With a <code>body</code>, it also gets the <code>id</code> of a row, of a line or of a picture that somebody has clicked on."
         },
         {
           "name": "href",
           "type": "string",
           "optional": true,
           "default": null,
-          "description": "Makes the whole card a link. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser."
+          "description": "Makes the whole card a link, unless it grows. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser."
         },
         {
           "name": "hrefOf",
@@ -7461,7 +7468,7 @@
           "type": "readonly NockerlWidgetGridItem[]",
           "optional": false,
           "default": null,
-          "description": "All widgets in their order, also those that a filter hides. Their <code>shape</code> is <code>square</code>, <code>tall</code> for one as high as two squares, <code>wide</code> for one as wide as two, or <code>large</code> for both. It can change while a card is there."
+          "description": "All widgets in their order, also those that a filter hides. Their <code>shape</code> is <code>square</code>, <code>tall</code> for one as high as two squares, <code>wide</code> for one as wide as two, or <code>large</code> for both. With <code>grows</code>, a tap makes it as large as that. Both can change while a card is there."
         },
         {
           "name": "shown",
@@ -7469,6 +7476,20 @@
           "optional": true,
           "default": null,
           "description": "The <code>id</code>s of those that a filter lets through. Without it, all of them are there."
+        },
+        {
+          "name": "large",
+          "type": "readonly string[]",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code>s of those that somebody has made larger. Without it, the grid keeps that by itself, until the page loads again."
+        },
+        {
+          "name": "onLarge",
+          "type": "(ids: string[]) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code>s of all that are large, after somebody has made one larger or small again. An app that keeps them has the same page the next time."
         },
         {
           "name": "onOrder",
@@ -7500,10 +7521,10 @@
         },
         {
           "name": "children",
-          "type": "(id: string) => ReactNode",
+          "type": "(id: string, isLarge: boolean) => ReactNode",
           "optional": false,
           "default": null,
-          "description": "Draws one: called with its <code>id</code>, it returns a <code>NockerlWidget</code>."
+          "description": "Draws one: called with its <code>id</code>, and with whether it is large now, it returns a <code>NockerlWidget</code>."
         }
       ]
     },
@@ -7566,7 +7587,7 @@
           "type": "readonly NockerlWidgetTableRow[]",
           "optional": false,
           "default": null,
-          "description": "The rows, from the top to the bottom: <code>{ id, name, values, href }</code>."
+          "description": "The rows, from the top to the bottom: <code>{ id, name, says, values, href }</code>."
         },
         {
           "name": "more",
@@ -9827,6 +9848,13 @@
             "wide",
             "large"
           ]
+        },
+        {
+          "name": "grows",
+          "type": "'tall' | 'wide' | 'large'",
+          "optional": true,
+          "default": null,
+          "description": "What it becomes with a tap: as high as two squares, as wide as two, or both. Without it, the widget has no more to say than what stands in it already."
         }
       ]
     },
@@ -9911,6 +9939,13 @@
           "optional": false,
           "default": null,
           "description": "What it is called. A long name ends with three dots."
+        },
+        {
+          "name": "says",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A second line below the name, small and gray. Only a card that is large has room for it."
         },
         {
           "name": "values",

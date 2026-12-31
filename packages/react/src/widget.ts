@@ -34,9 +34,12 @@ export type NockerlWidgetBody =
   | {
       kind: 'table';
       columns?: readonly { sign: string; label: string }[] | undefined;
-      rows: readonly { id: string; name: string; values: readonly (string | { text?: string | undefined; state: NockerlWidgetState })[] }[];
+      rows: readonly { id: string; name: string; says?: string | undefined; values: readonly (string | { text?: string | undefined; state: NockerlWidgetState })[] }[];
       more?: number | undefined;
     }
   | { kind: 'log'; lines: readonly { id: string; of: string; at: string; text: string; state?: NockerlWidgetState | undefined }[]; more?: number | undefined }
   | { kind: 'words'; text: string; by?: string | undefined; state?: NockerlWidgetState | undefined }
   | { kind: 'pictures'; pictures: readonly { id: string; src: string; of: string; at: string }[]; more?: number | undefined };
+
+/** One of the things that stand below each other in a widget that is large. With a `title`, that stands above it. */
+export type NockerlWidgetLargeBody = NockerlWidgetBody & { title?: string | undefined };

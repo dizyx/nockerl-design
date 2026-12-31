@@ -10,7 +10,7 @@ import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 For a page with many small cards that somebody only looks at in passing: how the servers are doing, what waits, what is new. The [page with
-widgets](/components/widget-grid/) puts them beside each other, and lets somebody move them. For one list that fills a page take [rows](/components/list-item/), and for one table a [table](/components/table/).
+widgets](/components/widget-grid/) puts them beside each other, and lets somebody move them and make them larger. For one list that fills a page take [rows](/components/list-item/), and for one table a [table](/components/table/).
 
 <Example caption="Live · web">
   <WidgetsDemo client:visible />
@@ -47,7 +47,7 @@ can be sent as JSON: no functions, no HTML, and no addresses.
 | `marks` | A line, with a red peak at each mark | `marks`: `id`, `label`, `at` from 0 to 1. And `from`, `to` |
 | `bars` | A list with bars | `bars`: `id`, `label`, `value`, `said`, `tone`. And `max`, `more` |
 | `rows` | A short list | `rows`: `id`, `sign`, `name`, `says`, `end`, `state`, `values`. And `lines`, `more` |
-| `table` | A small table | `columns`: `sign`, `label`. `rows`: `id`, `name`, `values`. And `more` |
+| `table` | A small table | `columns`: `sign`, `label`. `rows`: `id`, `name`, `says`, `values`. And `more` |
 | `log` | What happened, the newest first | `lines`: `id`, `of`, `at`, `text`, `state`. And `more` |
 | `words` | One sentence, and who said it | `text`, `by`, `state` |
 | `pictures` | The newest pictures | `pictures`: `id`, `src`, `of`, `at`. And `more` |
@@ -59,6 +59,8 @@ can be sent as JSON: no functions, no HTML, and no addresses.
 - **Where something leads knows only the app.** `onOpen` and `hrefOf` get the `id` of a row, of a line or of a picture, and nothing for the whole card. With `hrefOf`,
   whatever gets no address leads nowhere.
 - **A picture is loaded by the app,** with `picture`, when its address needs a login.
+- **A card that somebody makes larger says more,** with `largeBody`: a list of up to four of them, one below the other. One with a `title` has that above it, such as "Backups"
+  below the servers. The second line of a row in a table, `says`, stands only there.
 
 <DocCallout tone="tip" title="What a server sends can be wrong">
 A list can be missing, a number can be a text, and a newer server can send a `kind` that an older app has never heard of. Then the card shows what is left, and at least its

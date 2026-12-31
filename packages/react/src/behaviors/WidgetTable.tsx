@@ -3,17 +3,17 @@
  * words and for sorting there is NockerlTable.
  *
  * Its head has only signs, and a screen reader hears what they mean. The rows share the height of the card. Are there more than have room, the last line says how many.
- * No value has a color, unless something waits or has failed.
+ * In a card that somebody has made larger, all of them are there, and the card scrolls. No value has a color, unless something waits or has failed.
  */
 import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { moreWords } from '../moreRows.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { StateSign, stateWords } from '../primitives/StateSign.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
-import { useCardRoom } from '../useCardRoom.js';
+import { highInLarge, useCardRoom } from '../useCardRoom.js';
 import type { NockerlWidgetState } from '../widget.js';
 import { Opens } from './Opens.js';
 
@@ -34,6 +34,8 @@ export interface NockerlWidgetTableRow {
   id: string;
   /** What it is called. A long name ends with three dots. */
   name: string;
+  /** A second line below the name, small and gray. Only a card that is large has room for it. */
+  says?: string | undefined;
   /** What stands behind the name, from left to right: `'41 %'`, or `{ text: '9 days', state: 'waits' }` with the sign of its state. */
   values: readonly NockerlWidgetValue[];
   /** Makes the row a link. With `onOpen`, a plain click calls that, and any other one is for the browser. With `null` it leads nowhere, also when all others are buttons. */
@@ -43,7 +45,7 @@ export interface NockerlWidgetTableRow {
 export interface NockerlWidgetTableProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** The head: one sign above each column of values. Without it, there is none. */
   columns?: readonly NockerlWidgetColumn[] | undefined;
-  /** The rows, from the top to the bottom: `{ id, name, values, href }`. */
+  /** The rows, from the top to the bottom: `{ id, name, says, values, href }`. */
   rows: readonly NockerlWidgetTableRow[];
   /** How many there are besides these. The last line counts them with the ones that have no room. */
   more?: number | undefined;
@@ -68,6 +70,7 @@ export const NOCKERL_WIDGET_TABLE_STYLES = `
 .nk-wt__table[data-measured] .nk-wt__row { min-height: var(--space-6); }
 .nk-wt__table[data-few]:not([data-measured]) { grid-auto-rows: var(--space-12); align-content: start; }
 .nk-wt__name { all: unset; box-sizing: border-box; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nk-wt__says { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); white-space: nowrap; }
 .nk-wt__row > .nk-wt__column, .nk-wt__row > .nk-wt__value { display: flex; align-items: center; justify-self: end; max-width: 100%; gap: calc(var(--space-1) + var(--space-0-5)); color: var(--color-on-card-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .nk-wt__column svg { display: block; width: var(--icon-md); height: var(--icon-md); stroke-width: 1.5; }
 .nk-wt__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -78,6 +81,13 @@ export const NOCKERL_WIDGET_TABLE_STYLES = `
 ${stateWords('.nk-wt__row > .nk-wt__value')}
 .nk-wt__said { ${ONLY_SAID} }
 .nk-wt__row > .nk-wt__more { grid-column: 1 / -1; color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); font-weight: var(--font-weight-label); }
+/* In a large card, each row has 3.8 lines where there is the room, and otherwise less, down to its words. The table ends with its last row, so what is still free then is
+   below everything else in the card, too. */
+${highInLarge('.nk-wt--large')}
+${highInLarge('.nk-wt--large:has(> .nk-wt__table > thead)', 'var(--space-6) + var(--space-1)')}
+.nk-wt--large > .nk-wt__table { flex: 1 0 auto; grid-auto-rows: minmax(min-content, 1fr); }
+.nk-wt--large > .nk-wt__table:has(> thead) { grid-template-rows: calc(var(--space-6) + var(--space-1)); }
+.nk-wt--large .nk-wt__row:not([data-head]) { min-height: calc(var(--space-8) + var(--space-1)); padding-block: calc(var(--space-1) + var(--space-0-5)); }
 /* The name is the button, and it has all of its row: above the values for a click, and below them for the ground. */
 :is(a, button).nk-wt__name { cursor: pointer; }
 :is(a, button).nk-wt__name::before, :is(a, button).nk-wt__name::after { content: ""; position: absolute; inset: 0 calc(-1 * var(--space-2)); border-radius: var(--radius-small); }
@@ -108,15 +118,20 @@ function Value({ value }: { value: NockerlWidgetValue | undefined }) {
  * <NockerlWidgetTable ariaLabel="Servers" columns={[{ sign: cpu, label: 'Load' }]} rows={[{ id: 'web', name: 'Website', values: ['41 %'] }]} />
  * <NockerlWidgetTable ariaLabel="Domains" rows={[{ id: 'hut', name: 'hut.example', values: [{ text: '9 days', state: 'waits' }] }]} />
  */
-export const NockerlWidgetTable = forwardRef<HTMLDivElement, NockerlWidgetTableProps>(function NockerlWidgetTable({ columns = [], rows, more: besides = 0, onOpen, ariaLabel, className, ...rest }, ref) {
-  const { list, drawn, shown, isFew } = useCardRoom<HTMLTableElement>(rows.length, { hasMore: besides > 0 });
+export const NockerlWidgetTable = forwardRef<HTMLDivElement, NockerlWidgetTableProps>(function NockerlWidgetTable({ columns = [], rows, more: besides = 0, onOpen, ariaLabel, className, style, ...rest }, ref) {
+  const { list, drawn, shown, isFew, isLarge } = useCardRoom<HTMLTableElement>(rows.length, { hasMore: besides > 0 });
   const values = Math.max(1, columns.length, ...rows.slice(0, drawn).map((row) => row.values.length));
   const every = Array.from({ length: values }, (_, i) => i);
   const more = rows.length - shown + besides;
   return (
-    <div {...rest} ref={ref} className={['nk-wt', className].filter(Boolean).join(' ')}>
+    <div
+      {...rest}
+      ref={ref}
+      className={['nk-wt', isLarge && 'nk-wt--large', className].filter(Boolean).join(' ')}
+      style={{ ...(isLarge && { '--nk-rows': rows.length + (more > 0 ? 1 : 0) }), ...style } as CSSProperties}
+    >
       {/* The browser forgets what a table is when it is laid out as something else, so every part says it. */}
-      <table ref={list} role="table" className="nk-wt__table" aria-label={ariaLabel} data-few={isFew ? '' : undefined} style={{ '--nk-wt-values': values } as React.CSSProperties}>
+      <table ref={list} role="table" className="nk-wt__table" aria-label={ariaLabel} data-few={isFew ? '' : undefined} style={{ '--nk-wt-values': values } as CSSProperties}>
         {columns.length > 0 && (
           <thead role="rowgroup">
             <tr role="row" className="nk-wt__row" data-head="" data-first="">
@@ -132,11 +147,17 @@ export const NockerlWidgetTable = forwardRef<HTMLDivElement, NockerlWidgetTableP
         )}
         <tbody role="rowgroup">
           {rows.slice(0, drawn).map((row, i) => (
-            <tr key={row.id} role="row" className="nk-wt__row" data-first={i === 0 && columns.length === 0 ? '' : undefined} data-row="" data-away={i < shown ? undefined : ''}>
+            <tr key={row.id} role="row" className="nk-wt__row" data-first={i === 0 && columns.length === 0 ? '' : undefined} data-row={row.name} data-away={i < shown ? undefined : ''}>
               <th role="rowheader" scope="row">
                 <Opens id={row.id} href={row.href} onOpen={onOpen} className="nk-wt__name">
                   {row.name}
                 </Opens>
+                {row.says && (
+                  <span className="nk-wt__says">
+                    <Said>, </Said>
+                    {row.says}
+                  </span>
+                )}
               </th>
               {every.map((at) => (
                 <Value key={at} value={row.values[at]} />

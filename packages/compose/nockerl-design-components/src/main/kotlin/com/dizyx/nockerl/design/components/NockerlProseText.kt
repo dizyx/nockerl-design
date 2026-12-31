@@ -15,8 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -100,23 +99,26 @@ internal fun TextWithCode(
     val links = remember(text, look) { if (look.isInCard) text.underlined() else emptyList() }
     val strong = LocalStrongInk.current
     val isStruckOut = LocalStruckOut.current
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val files = rememberFilesInText(text, look) { layout }
     val words =
         remember(text, around, colors, look, strong, isStruckOut) {
             var words = if (links.isEmpty()) text else text.withLinksOfCard(colors)
             if (strong.isSpecified) words = words.withInkForStrong(strong)
             if (isStruckOut) words = words.withLinksStruckOut()
-            if (boxes.isEmpty()) words else words.withRoomFor(boxes, look, around, colors.onCard)
+            if (boxes.isNotEmpty()) words = words.withRoomFor(boxes, look, around, colors.onCard)
+            files.written(words, colors)
         }
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     // At the start of a text, the box stands at its edge, and not in front of it.
     val startsWithBox = boxes.any { it.start == 0 } && '\n' !in text
     Text(
         text = words,
         modifier =
-            modifier.saysItsLines(style.lineInDp()) { layout?.let(::TextLines) }.drawBehind {
+            modifier.saysItsLines(style.lineInDp()) { layout?.let(::TextLines) }.then(files.modifier).drawBehind {
                 val shown = layout ?: return@drawBehind
-                for (box in boxes) drawBox(shown, box, look, style.fontSize.takeOrElse { 14.sp }.toPx())
+                for (box in boxes) drawBox(shown, box, look)
                 for (link in links) drawLineBelow(shown, link.start, link.end, colors.accentPrimary)
+                with(files) { draw(colors) }
             },
         color = color,
         maxLines = maxLines,
@@ -135,8 +137,8 @@ internal fun TextWithCode(
     )
 }
 
-/** How code stands in a text. */
-private enum class CodeLook(
+/** How code stands in a text, and the name of a file. */
+internal enum class CodeLook(
     /** Inside of a box, at both sides of the code, for letters of 1. */
     val room: Float,
     /** In a card, a box is so much higher than its letters, above and below. */
@@ -156,6 +158,9 @@ private enum class CodeLook(
     ;
 
     val isInCard: Boolean get() = this != IN_TEXT
+
+    /** How large the letters of code are beside letters of 1. */
+    val code: Float get() = if (isInCard) 1f else 0.86f
 }
 
 /** The links with a line below them. */
@@ -267,25 +272,42 @@ private fun DrawScope.drawBox(
     layout: TextLayoutResult,
     code: AnnotatedString.Range<SpanStyle>,
     look: CodeLook,
-    letters: Float,
 ) {
-    val room = letters * look.room
-    for (line in layout.getLineForOffset(code.start)..layout.getLineForOffset(code.end - 1)) {
-        val first = maxOf(code.start, layout.getLineStart(line))
-        val last = minOf(code.end, layout.getLineEnd(line, visibleEnd = true)) - 1
-        if (last < first) continue
-        val (one, other) = layout.getBoundingBox(first) to layout.getBoundingBox(last)
-        val left = minOf(one.left, other.left) - room + letters * layout.missingBefore(first, line, look)
-        val right = maxOf(one.right, other.right) + room
-        val (top, bottom) = layout.boxIn(line, look, letters)
-        drawRoundRect(
-            color = code.item.background,
-            topLeft = Offset(left, top),
-            size = Size(right - left, bottom - top),
-            cornerRadius = CornerRadius(Radius.track.toPx()),
-        )
+    for (box in layout.boxes(code.start, code.end, look)) {
+        drawRoundRect(code.item.background, box.topLeft, box.size, CornerRadius(Radius.track.toPx()))
     }
 }
+
+/**
+ * The box around a few words, on each of their lines.
+ *
+ * @param hasRoom whether the words begin and end with the room for that. Then only the places where they break need some.
+ */
+internal fun TextLayoutResult.boxes(
+    start: Int,
+    end: Int,
+    look: CodeLook,
+    hasRoom: Boolean = false,
+): List<Rect> =
+    (getLineForOffset(start)..getLineForOffset(end - 1)).mapNotNull { line ->
+        val first = maxOf(start, getLineStart(line))
+        val last = minOf(end, getLineEnd(line, visibleEnd = true)) - 1
+        if (last < first) return@mapNotNull null
+        val (one, other) = getBoundingBox(first) to getBoundingBox(last)
+        val before = if (hasRoom && first == start) 0f else look.room - missingBefore(first, line, look)
+        val behind = if (hasRoom && last == end - 1) 0f else look.room
+        val (top, bottom) = boxIn(line, look, letters)
+        Rect(
+            left = minOf(one.left, other.left) - letters * before,
+            top = top,
+            right = maxOf(one.right, other.right) + letters * behind,
+            bottom = bottom,
+        )
+    }
+
+/** How large its letters are, in pixels. */
+internal val TextLayoutResult.letters: Float
+    get() = layoutInput.run { with(density) { style.fontSize.takeOrElse { 14.sp }.toPx() } }
 
 /** Where a box begins and ends in a [line], from the top to the bottom. */
 private fun TextLayoutResult.boxIn(

@@ -6,8 +6,8 @@ import { WITH_WORDS } from './peakLine.js';
 
 /** How thick the line below them is, with words and without. */
 export const [LINE, SMALL_LINE] = [1.8, 1.2];
-/** The free room between two names is at least this wide. */
-const BETWEEN = 64;
+/** The free room between two names is at least this wide, and in a card a little less. */
+export const [BETWEEN, BETWEEN_IN_A_CARD] = [64, 44];
 /** The light face goes this far beyond the middle, as a part of half of its foot. */
 const LIT = 0.26;
 
@@ -60,20 +60,23 @@ export function lineAround(x: number, high: number, low: number, slope: number, 
   return `M${at(0)}${high > 0 ? `L${at(x - half)}L${at(x, high)}L${at(x + half)}` : ''}L${at(wide)}`;
 }
 
+/** The names at the ends of so many equal parts. */
+export const namesOf = (many: number, parts: number): readonly number[] => Array.from({ length: parts + 1 }, (_, at) => Math.round((at * (many - 1)) / parts));
+
 /** The names that may have room: the first and the last one, the one in the middle, the ones in the middle between those, and so on. */
-export function namesThere(many: number, wide: number): readonly number[] {
+export function namesThere(many: number, wide: number, between = BETWEEN): readonly number[] {
   let parts = 1;
-  while (parts * 2 < many && parts * 2 * BETWEEN < wide) parts *= 2;
-  return Array.from({ length: parts + 1 }, (_, at) => Math.round((at * (many - 1)) / parts));
+  while (parts * 2 < many && parts * 2 * between < wide) parts *= 2;
+  return namesOf(many, parts);
 }
 
 /** Which of them really have it. The first and the last one always. `widths` belong to the names of `there`. */
-export function namesWithRoom(there: readonly number[], widths: readonly number[], middles: readonly number[], wide: number): readonly number[] {
+export function namesWithRoom(there: readonly number[], widths: readonly number[], middles: readonly number[], wide: number, between = BETWEEN): readonly number[] {
   const last = there.length - 1;
   const from = (at: number): number => (at === 0 ? 0 : at === last ? wide - widths[at]! : middles[there[at]!]! - widths[at]! / 2);
   for (let every = 1; every < last; every *= 2) {
     const some = there.map((_, at) => at).filter((at) => at % every === 0);
-    if (some.slice(1).every((at) => from(at) - from(at - every) - widths[at - every]! >= BETWEEN)) return some.map((at) => there[at]!);
+    if (some.slice(1).every((at) => from(at) - from(at - every) - widths[at - every]! >= between)) return some.map((at) => there[at]!);
   }
   return [there[0]!, there[last]!];
 }

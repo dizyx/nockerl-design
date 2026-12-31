@@ -25,6 +25,9 @@ test.each([
   ['filter-pill', 443],
   ['filter-pill-open', 443],
   ['widget-cards', 900],
+  ['widget-grid', 443],
+  ['widget-grown', 443],
+  ['widget-grown', 1000],
 ])('%s at %d is as before', async (name, width) => {
   await page.setViewportSize({ width, height: 900 });
   const others = await page.evaluate(async (scene) => {

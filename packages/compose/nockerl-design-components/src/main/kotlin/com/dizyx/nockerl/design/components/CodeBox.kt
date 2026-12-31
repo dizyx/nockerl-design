@@ -79,6 +79,8 @@ internal class CodeHead(
     hasFacts: Boolean = false,
     /** For a slim box that stands close to another one: a little more room between its lines. */
     private val isAiry: Boolean = false,
+    /** For a whole file: what stands above it has its name already, and its letters are larger. */
+    private val isPage: Boolean = false,
 ) {
     /** A command is no language. Only its colors go by it, and nothing here says it. */
     private val language: String? = language?.let(::nockerlLanguageLabel)?.takeIf { it != "command" }
@@ -89,7 +91,7 @@ internal class CodeHead(
     /** The language in a small label at the end, beside a name. */
     val badge: String? = this.language.takeIf { !filename.isNullOrEmpty() }
     val isSlim: Boolean get() = size == NockerlCodeBlockSize.SLIM
-    val isEmpty: Boolean = !hasFacts && title == null
+    val isEmpty: Boolean = isPage || !hasFacts && title == null
     val hasBar: Boolean get() = !isEmpty && !isSlim
     val isError: Boolean get() = tone == NockerlCodeBlockTone.ERROR
 
@@ -130,10 +132,15 @@ internal class CodeHead(
     val line: TextUnit
         get() =
             when {
+                isPage -> 22.sp
                 !isSlim -> 20.sp
                 isAiry -> 17.sp
                 else -> 16.sp
             }
+
+    /** The letters of the code. */
+    val letters: TextStyle
+        @Composable get() = MaterialTheme.typography.run { if (isPage) bodyMedium else bodySmall }
 
     /** Free at the end of a line: room for the copy button, when that stands in the corner. */
     val end: Dp get() = if (isEmpty) Space.space10 else side
@@ -395,7 +402,7 @@ internal fun CodeTitle(
 
 /** Without a bar, the copy button stands beside the first line and hides what runs below it. */
 @Composable
-private fun Corner(
+internal fun Corner(
     head: CodeHead,
     copyText: () -> String,
     modifier: Modifier,

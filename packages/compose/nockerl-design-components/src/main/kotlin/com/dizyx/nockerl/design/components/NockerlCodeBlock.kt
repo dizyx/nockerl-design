@@ -90,15 +90,9 @@ fun NockerlCodeBlock(
     tone: NockerlCodeBlockTone = NockerlCodeBlockTone.NEUTRAL,
     colors: Boolean = true,
 ) {
-    val hasOwn = code is AnnotatedString && code.spanStyles.isNotEmpty()
-    val rules = remember(language, filename) { codeRulesFor(language, filename) }
-    val text = remember(code) { code.toString() }
-    val inColor = rememberCodeInColor(text, rules.takeIf { colors && !hasOwn })
-    val palette = LocalNockerlColors.current.code
-    val lines = remember(code, inColor, palette) { codeLines(code, inColor, palette::styleOf) }
     CodeBox(
         head = CodeHead(filename, language, size, tone),
-        code = lines,
+        code = rememberCodeLines(code, filename, language, colors),
         firstNumber = if (showLineNumbers) firstLine else null,
         marked = remember(highlightLines, firstLine) { highlightLines.map { it - firstLine }.toSet() },
         wrap = wrap,
@@ -146,6 +140,22 @@ fun NockerlCodeBlock(
         copyText = { copyText ?: code.joinToString("\n") { line -> line.joinToString("") { it.text } } },
         modifier = modifier,
     )
+}
+
+/** The lines of a [code], with the colors that it has, or with the ones that the rules of its language find. */
+@Composable
+internal fun rememberCodeLines(
+    code: CharSequence,
+    filename: String?,
+    language: String? = null,
+    colors: Boolean = true,
+): CodeLines {
+    val hasOwn = code is AnnotatedString && code.spanStyles.isNotEmpty()
+    val rules = remember(language, filename) { codeRulesFor(language, filename) }
+    val text = remember(code) { code.toString() }
+    val inColor = rememberCodeInColor(text, rules.takeIf { colors && !hasOwn })
+    val palette = LocalNockerlColors.current.code
+    return remember(code, inColor, palette) { codeLines(code, inColor, palette::styleOf) }
 }
 
 internal fun codeLines(

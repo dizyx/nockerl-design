@@ -39,11 +39,13 @@ fun NockerlDot(color: Color) {}
 fun NockerlDot(status: Status) {}
 private fun NockerlHelper(x: Int) {}
 internal object NockerlSecret { val A = 1 }
-fun Modifier.nockerlShadow(depth: Dp = 1.dp): Modifier = this`);
+fun Modifier.nockerlShadow(depth: Dp = 1.dp): Modifier = this
+fun AnnotatedString.Builder.appendNockerlName(name: String) {}`);
   expect(api.get('NockerlDot')!.signatures.map((s) => s[0]!.name)).toEqual(['color', 'status']);
   expect(api.has('NockerlHelper')).toBe(false);
   expect(api.has('NockerlSecret')).toBe(false);
   expect(api.get('nockerlShadow')!.signatures[0]![0]!.default).toBe('1.dp');
+  expect(api.get('appendNockerlName')!.signatures[0]![0]!.type).toBe('String');
 });
 
 test('kotlin: enum entries and object members are members', () => {
