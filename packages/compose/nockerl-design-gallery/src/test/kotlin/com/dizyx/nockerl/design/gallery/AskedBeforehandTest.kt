@@ -41,6 +41,7 @@ import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
 import com.dizyx.nockerl.design.components.NockerlDiff
 import com.dizyx.nockerl.design.components.NockerlInbox
+import com.dizyx.nockerl.design.components.NockerlJumpToLatest
 import com.dizyx.nockerl.design.components.NockerlKeyValue
 import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.ALIGNED
@@ -286,6 +287,7 @@ class AskedBeforehandTest {
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
             "an error of a recording" to
                 { NockerlRecordingHud(phase = ERROR, errorMessage = SCRIPT, animate = false, showCancel = true) },
+            "the way back to the newest message" to { NockerlJumpToLatest({}, count = 3) },
             "a banner" to { NockerlBanner(SCRIPT, title = REASON, actionLabel = "Try again", onAction = {}) },
             "steps below each other" to {
                 NockerlStepper(List(2) { NockerlStep(REASON, SCRIPT) }, 1, orientation = VERTICAL)

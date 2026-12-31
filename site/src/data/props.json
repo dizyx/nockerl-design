@@ -2088,6 +2088,104 @@
         }
       ]
     },
+    "NockerlFilterPill": {
+      "file": "packages/react/src/composites/FilterPill.tsx",
+      "propsType": "NockerlFilterPillProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'children'>",
+      "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": "How many things are on the page now, also while somebody only tries something."
+        },
+        {
+          "name": "says",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What these are, for a screen reader: \"widgets\"."
+        },
+        {
+          "name": "kinds",
+          "type": "readonly NockerlFilterKind[]",
+          "optional": true,
+          "default": "NO_KINDS",
+          "description": "The kinds of things there are, in the order of the app. \"All\" comes first by itself."
+        },
+        {
+          "name": "groups",
+          "type": "readonly NockerlFilterGroup[]",
+          "optional": true,
+          "default": "NO_GROUPS",
+          "description": "What the projects belong to, like organizations. Whoever takes one takes all of its projects."
+        },
+        {
+          "name": "projects",
+          "type": "readonly NockerlFilterProject[]",
+          "optional": true,
+          "default": "NO_PROJECTS",
+          "description": "All projects, in the order of the app."
+        },
+        {
+          "name": "last",
+          "type": "readonly string[]",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code>s of the ones that were used last, the newest one first. On a phone, six of them stand below \"All\"."
+        },
+        {
+          "name": "value",
+          "type": "NockerlFilterValue",
+          "optional": false,
+          "default": null,
+          "description": "What is chosen. An empty one is \"All\"."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: NockerlFilterValue) => void",
+          "optional": false,
+          "default": null,
+          "description": "Somebody has chosen something, or taken it away."
+        },
+        {
+          "name": "onTry",
+          "type": "(value: NockerlFilterValue | undefined) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody rests on something, and has not taken it yet. With this, the page can show it already. It hears <code>undefined</code> as soon as nobody does any more. Without it, the page only changes with a choice."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether it is open, when the app decides that."
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Whether it is open in the beginning."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody opens it, or closes it."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Filter'",
+          "description": "What it is, for a screen reader."
+        }
+      ]
+    },
     "NockerlGauge": {
       "file": "packages/react/src/primitives/Gauge.tsx",
       "propsType": "NockerlGaugeProps",
@@ -2774,10 +2872,10 @@
         },
         {
           "name": "secondary",
-          "type": "string",
+          "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "A second line below it, smaller and gray."
+          "description": "A second line below it, smaller and gray. Words, or a few facts with a sign before each. Nothing that one can click."
         },
         {
           "name": "status",
@@ -3780,6 +3878,76 @@
           "optional": true,
           "default": "'Pages'",
           "description": "What the pages are, for a screen reader. It says \"2 of 4\" behind it."
+        }
+      ]
+    },
+    "NockerlPageHead": {
+      "file": "packages/react/src/composites/PageHead.tsx",
+      "propsType": "NockerlPageHeadProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "pages",
+          "type": "readonly NockerlPageWord[]",
+          "optional": false,
+          "default": null,
+          "description": "The pages, each with its word. A single one is the title, and nobody can click it."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The <code>id</code> of the open one."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody goes to another one, with its <code>id</code>."
+        },
+        {
+          "name": "bodyId",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the element below that shows the open page. A screen reader finds the way there with it. That element says <code>role=\"tabpanel\"</code>, and <code>aria-labelledby</code> with this <code>id</code>, a hyphen, and the <code>id</code> of the open page. A single page needs none of this."
+        },
+        {
+          "name": "back",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Something of the open page is open itself, like one server. This word stands in place of all others then, and leads back: \"Servers\"."
+        },
+        {
+          "name": "onBack",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "A click on that word."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Buttons at its end, like a plus."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A class for the head."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "optional": true,
+          "default": null,
+          "description": "Its style, like how wide it is."
         }
       ]
     },
@@ -7795,6 +7963,160 @@
         }
       ]
     },
+    "NockerlFilterGroup": {
+      "file": "packages/react/src/filter.ts",
+      "propsType": "NockerlFilterGroup",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called: \"Garden\"."
+        }
+      ]
+    },
+    "NockerlFilterKind": {
+      "file": "packages/react/src/filter.ts",
+      "propsType": "NockerlFilterKind",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its own name for the app."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called: \"Infrastructure\"."
+        },
+        {
+          "name": "short",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A shorter word for a phone, where six of them stand beside each other: \"Infra\"."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "Its sign."
+        },
+        {
+          "name": "isEmpty",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "There is nothing of this kind for what is chosen besides it. It is pale, and somebody can still choose it."
+        }
+      ]
+    },
+    "NockerlFilterProject": {
+      "file": "packages/react/src/filter.ts",
+      "propsType": "NockerlFilterProject",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its own name for the app. When it stands on a <code>NockerlNavLine</code>, it has the same one there."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called: \"Garden Shop\"."
+        },
+        {
+          "name": "short",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Its name without the one of its group: \"Shop\". It stands beside its sign, where the group is clear already."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of its group."
+        },
+        {
+          "name": "letters",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The letters of its sign. Without them it has the same ones as on the line around it, or some are made out of its name."
+        },
+        {
+          "name": "since",
+          "type": "Date | number",
+          "optional": true,
+          "default": null,
+          "description": "When it began, as on the line. When several would get the same letters, the oldest one chooses first."
+        },
+        {
+          "name": "picture",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A picture in place of letters: a photo, and that is cut round, or the sign of a product."
+        },
+        {
+          "name": "works",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Something runs there right now. A ring turns around its sign."
+        }
+      ]
+    },
+    "NockerlFilterValue": {
+      "file": "packages/react/src/filter.ts",
+      "propsType": "NockerlFilterValue",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "kind",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of a kind."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of a group. It stands for all of its projects."
+        },
+        {
+          "name": "projects",
+          "type": "readonly string[]",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code>s of some projects."
+        }
+      ]
+    },
     "NockerlHoldPlace": {
       "file": "packages/react/src/useHold.ts",
       "propsType": "NockerlHoldPlace",
@@ -8439,6 +8761,34 @@
           "optional": false,
           "default": null,
           "description": "Spread onto the panel: the data-shown flag, a -1 tabindex fallback target, and the trap keydown."
+        }
+      ]
+    },
+    "NockerlPageWord": {
+      "file": "packages/react/src/behaviors/PaneHead.tsx",
+      "propsType": "NockerlPageWord",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its own name for the app."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The word."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "A number behind the word while the page is open, like how many tasks there are. A screen reader hears it at each word."
         }
       ]
     },
