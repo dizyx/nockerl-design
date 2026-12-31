@@ -130,10 +130,11 @@ private fun FileStage(
     val gone by rememberUpdatedState(onGone)
     val dismiss by rememberUpdatedState(onDismiss)
     LaunchedEffect(motion) { motion.live { if (motion.isGoingBack) gone() } }
-    LaunchedEffect(open.isOpen, open.from) {
-        motion.from = open.from
-        if (!open.isOpen || !motion.isUp) motion.settle(open.isOpen)
+    LaunchedEffect(open.from) {
+        // A name in the page leads on in the same window. That still goes back into the first one.
+        if (open.from?.isIn(motion.stage) != true) motion.from = open.from
     }
+    LaunchedEffect(open.isOpen) { if (!open.isOpen || !motion.isUp) motion.settle(open.isOpen) }
     FollowsBack(motion, open.isOpen) { dismiss() }
 
     val path = open.file.name.path
@@ -142,8 +143,10 @@ private fun FileStage(
         modifier =
             Modifier
                 .fillMaxSize()
-                .onGloballyPositioned { motion.origin = it.positionOnScreen() }
-                .semantics { paneTitle = FileWords(path).said }
+                .onGloballyPositioned {
+                    motion.origin = it.positionOnScreen()
+                    motion.stage = it
+                }.semantics { paneTitle = FileWords(path).said }
                 .onKeyEvent { event ->
                     val closes = event.key == Key.Escape
                     if (closes && event.type == KeyEventType.KeyDown) dismiss()
@@ -224,8 +227,15 @@ private fun FileWindow(
 ) {
     val colors = LocalNockerlColors.current
     val content = file.content
+    val text = (content as? NockerlFileContent.Text)?.takeIf { it.text.isNotBlank() }
     val shows = file.shows(motion.isThere)
-    val text = (content as? NockerlFileContent.Text)?.text?.takeIf { shows != FileShows.NOTHING }
+    // It stays as long as the window is open, also for the next file.
+    var chosen by rememberSaveable { mutableStateOf<FileView?>(null) }
+    // A page has no lines, so a name with one behind it opens as code.
+    val opens = if (file.name.line == null) FileView.PREVIEW else FileView.CODE
+    val view = if (text?.page == null) null else chosen ?: opens
+    val isPage = if (content == null) file.name.look == FileLook.PAGE else view == FileView.PREVIEW
+    var isScrolled by remember(file.name.path) { mutableStateOf(false) }
     val (clock, below) =
         with(LocalDensity.current) { listOf(motion.stands.clock, bar).map { it.toFloat().toDp() } }
     Box(
@@ -251,7 +261,9 @@ private fun FileWindow(
                 path = file.name.path,
                 facts = (content as? NockerlFileContent.Picture)?.said(),
                 isWide = isWide,
-                copyText = text?.let { { it } },
+                view = view,
+                onView = { chosen = it },
+                copyText = text?.let { { it.text } },
                 onDismiss = onDismiss,
                 modifier =
                     Modifier
@@ -261,15 +273,16 @@ private fun FileWindow(
             )
             OnSolid {
                 FilePage(
-                    seen = remember(file, shows) { FileSeen(file, shows) },
+                    seen = remember(file, shows, view) { FileSeen(file, shows, view ?: FileView.CODE) },
                     isWide = isWide,
                     below = below,
                     motion = motion,
+                    onScrolled = { isScrolled = it },
                     modifier =
                         Modifier
                             .weight(1f)
                             .graphicsLayer { alpha = motion.look().page.toFloat() }
-                            .darker(shows != FileShows.NOTHING && !file.isPage, isWide),
+                            .onGround(isDark = shows != FileShows.NOTHING && !isPage, isPage && isScrolled, isWide),
                 )
             }
         }
@@ -283,30 +296,30 @@ private fun NockerlFile.shows(isThere: Boolean): FileShows =
         is NockerlFileContent.Text ->
             when {
                 content.text.isBlank() -> FileShows.NOTHING
-                isThere || content.text.isShort() -> FileShows.CODE
+                isThere || content.text.isShort() -> FileShows.TEXT
                 else -> FileShows.LATER
             }
         else -> FileShows.NOTHING
     }
 
-/** Whether a page to read comes, and no code. */
-private val NockerlFile.isPage: Boolean get() = content == null && name.look == FileLook.PAGE
-
 /**
  * Code and pictures stand on a darker ground, from one side to the other. With much room, only that has a line below the
- * head.
+ * head, and a page as soon as it has left its beginning.
  */
 @Composable
-private fun Modifier.darker(
+private fun Modifier.onGround(
     isDark: Boolean,
+    isScrolled: Boolean,
     isWide: Boolean,
 ): Modifier {
     val colors = LocalNockerlColors.current
-    val part = animateFloatAsState(if (isDark) 1f else 0f, tween(DARKENS, easing = NockerlMotionEasing.standard))
+    val dark = animateFloatAsState(if (isDark) 1f else 0f, tween(DARKENS, easing = NockerlMotionEasing.standard))
+    val line =
+        animateFloatAsState(if (isDark || isScrolled) 1f else 0f, tween(DARKENS, easing = NockerlMotionEasing.standard))
     return drawWithContent {
-        drawRect(colors.canvasAlt, alpha = part.value)
+        drawRect(colors.canvasAlt, alpha = dark.value)
         drawContent()
-        if (isWide) drawRect(colors.cardHairline, size = Size(size.width, EDGE.toPx()), alpha = part.value)
+        if (isWide) drawRect(colors.cardHairline, size = Size(size.width, EDGE.toPx()), alpha = line.value)
     }
 }
 

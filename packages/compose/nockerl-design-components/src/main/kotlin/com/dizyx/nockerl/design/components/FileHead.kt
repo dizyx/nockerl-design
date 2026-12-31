@@ -46,10 +46,11 @@ private fun String.said(): String = AnnotatedString(this).withLabels().said()
 
 /**
  * The head of the window for a file: its name, its folder, and what somebody can do with it. With little room, a cyan
- * arrow leads back, and the button that copies stands on the code. Between the names and the buttons is room for the ways
- * to see a file.
+ * arrow leads back, and the button that copies stands on the code. Between the names and the buttons somebody chooses how
+ * he sees the file.
  *
  * @param facts stand in the place of the folder: how large a picture is.
+ * @param view how one sees the file, when there are two ways.
  * @param copyText the text of the file. Without one there is no button that copies it.
  */
 @Composable
@@ -57,6 +58,8 @@ internal fun FileHead(
     path: String,
     facts: String?,
     isWide: Boolean,
+    view: FileView?,
+    onView: (FileView) -> Unit,
     copyText: (() -> String)?,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -81,6 +84,7 @@ internal fun FileHead(
                 FileName(words.name, letters(size = 16, line = 20), colors.onCardAlt)
                 if (below.isNotEmpty()) Folder(below, letters(size = 12, line = 16), colors.onCardAltMuted)
             }
+            if (view != null) Views(view, onView, Modifier.padding(start = Space.space1))
         }
         return
     }
@@ -108,10 +112,25 @@ internal fun FileHead(
             val beside = Modifier.weight(1f).alignByBaseline()
             if (below.isNotEmpty()) Folder(below, letters(size = 14, line = 20), colors.onCardMuted, beside)
         }
+        if (view != null) Views(view, onView, Modifier.padding(end = Space.space5 - BESIDE_BUTTON))
         if (copyText != null) CopyTextButton(copyText, name = "Copy", colors.onCardMuted, BUTTON, iconSize = 18.dp)
         CloseButton(CloseSign, colors.onCardMuted, onDismiss)
     }
 }
+
+/** How somebody sees the file: as a page, or as code. */
+@Composable
+private fun Views(
+    view: FileView,
+    onView: (FileView) -> Unit,
+    modifier: Modifier,
+) = NockerlSegmented(
+    options = FileView.entries,
+    selected = view,
+    onSelect = onView,
+    label = FileView::label,
+    modifier = modifier.width(VIEWS.grownWith(12.sp)),
+)
 
 @Composable
 private fun CloseButton(
@@ -175,6 +194,9 @@ private fun letters(
         .withFullLines()
 
 private val BUTTON: Dp = 44.dp
+
+/** So wide are "Preview" and "Code" together. */
+private val VIEWS: Dp = 128.dp
 
 /** So much larger is what a finger can hit, on every side of a button. */
 private val BESIDE_BUTTON: Dp = 2.dp

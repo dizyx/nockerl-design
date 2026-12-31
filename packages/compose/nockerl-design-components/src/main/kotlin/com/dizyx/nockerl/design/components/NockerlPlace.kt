@@ -29,6 +29,12 @@ class NockerlPlace internal constructor() {
 
     /** The same, as long as somebody can see its middle. */
     internal fun seen(): Frame? = stands?.run { coordinates()?.takeIf { it.isSeen(piece()) }?.onScreen(piece()) }
+
+    /** Whether it stands in the same window of the system as [other]. */
+    internal fun isIn(other: LayoutCoordinates?): Boolean {
+        val here = stands?.coordinates() ?: return false
+        return other != null && other.isAttached && here.findRootCoordinates() === other.findRootCoordinates()
+    }
 }
 
 /** Something that has a place on the screen, or only a piece of it, like a few words of a text. */

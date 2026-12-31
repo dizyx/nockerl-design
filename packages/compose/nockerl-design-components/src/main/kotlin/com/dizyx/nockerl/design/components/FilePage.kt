@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -37,13 +38,14 @@ import com.dizyx.nockerl.design.tokens.Space
 import kotlinx.coroutines.delay
 
 /** What is seen of a file. [WAITS] is for its text, and with [LATER] nothing is seen of it yet. */
-internal enum class FileShows { CODE, PICTURE, NOTHING, WAITS, LATER }
+internal enum class FileShows { TEXT, PICTURE, NOTHING, WAITS, LATER }
 
-/** What one sees of which file. */
+/** What one sees of which file. A text is seen as code, or as the page that the app has made out of it. */
 @Immutable
 internal class FileSeen(
     val file: NockerlFile,
     val shows: FileShows,
+    val view: FileView,
 ) {
     /** The same one keeps its place, also when a session has written something else into it meanwhile. */
     val key: String get() = "$shows ${file.name.path}"
@@ -55,6 +57,7 @@ internal class FileSeen(
  *
  * @param isWide whether the button that copies stands in the head.
  * @param below what the bar of the system takes at the lower edge.
+ * @param onScrolled called when a page to read has left its beginning, or is back there.
  */
 @Composable
 internal fun FilePage(
@@ -62,13 +65,14 @@ internal fun FilePage(
     isWide: Boolean,
     below: Dp,
     motion: FileMotion,
+    onScrolled: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val places = rememberSaveableStateHolder()
     AnimatedContent(
         targetState = seen,
         modifier = modifier.fillMaxSize(),
-        transitionSpec = { fadeIn(soft(PAGE_COMES)) togetherWith fadeOut(soft(PAGE_GOES)) using null },
+        transitionSpec = { fadeIn(fades(comes = true)) togetherWith fadeOut(fades(comes = false)) using null },
         contentKey = { it.key },
         label = "nockerlFile",
     ) { now ->
@@ -77,7 +81,23 @@ internal fun FilePage(
         val middle = Modifier.fillMaxSize().padding(bottom = below).inTheMiddle(motion)
         places.SaveableStateProvider(now.key) {
             when (now.shows) {
-                FileShows.CODE -> Code(now.file.name, name, (content as NockerlFileContent.Text).text, isWide, below)
+                FileShows.TEXT -> {
+                    val (text, page) = content as NockerlFileContent.Text
+                    BothViews(now.view) { view, keys ->
+                        when (view) {
+                            FileView.CODE -> Code(now.file.name, name, text, isWide, below, keys)
+                            FileView.PREVIEW ->
+                                PageToRead(
+                                    name,
+                                    isWide,
+                                    below,
+                                    motion,
+                                    keys,
+                                    onScrolled,
+                                ) { page?.invoke() }
+                        }
+                    }
+                }
                 FileShows.PICTURE -> Picture(name, content as? NockerlFileContent.Picture, middle)
                 FileShows.NOTHING -> Box(middle, Alignment.Center) { Nothing(path, content) }
                 FileShows.WAITS -> Lines(name, isPage = now.file.name.look == FileLook.PAGE, isWide, motion)
@@ -88,7 +108,7 @@ internal fun FilePage(
 }
 
 /** Keeps something in the middle of the window all the way, and not only when that stands there. */
-private fun Modifier.inTheMiddle(
+internal fun Modifier.inTheMiddle(
     motion: FileMotion,
     isAcross: Boolean = false,
 ): Modifier =
@@ -98,7 +118,9 @@ private fun Modifier.inTheMiddle(
         if (!isAcross) translationY = ((box.height - place.height) / 2).toFloat()
     }
 
-private fun soft(millis: Int) = tween<Float>(millis, easing = NockerlMotionEasing.standard)
+/** How something fades in, or out. */
+internal fun fades(comes: Boolean) =
+    tween<Float>(if (comes) PAGE_COMES else PAGE_GOES, easing = NockerlMotionEasing.standard)
 
 @Composable
 private fun Code(
@@ -107,6 +129,7 @@ private fun Code(
     text: String,
     isWide: Boolean,
     below: Dp,
+    keys: FocusRequester,
 ) {
     val lines = rememberCodeLines(text, filename = name)
     // No more than the file has. Somebody can write any number behind its name.
@@ -118,7 +141,7 @@ private fun Code(
     WordsToMark {
         // In a wide window, the line of the head lies on its first pixel.
         val top = Modifier.padding(top = if (isWide) EDGE else 0.dp)
-        CodePage(lines, name, firstNumber = 1, marked, copyText = { text }.takeIf { !isWide }, top, below)
+        CodePage(lines, name, firstNumber = 1, marked, copyText = { text }.takeIf { !isWide }, keys, top, below)
     }
 }
 
@@ -134,7 +157,7 @@ private fun Picture(
     if (picture == null) return@Box
     // One that is here already comes with the page.
     val comes = remember { Animatable(if (isLoading) 0f else 1f) }
-    LaunchedEffect(isLoading) { if (isLoading) comes.snapTo(0f) else comes.animateTo(1f, soft(PAGE_COMES)) }
+    LaunchedEffect(isLoading) { if (isLoading) comes.snapTo(0f) else comes.animateTo(1f, fades(comes = true)) }
     Box(
         modifier =
             Modifier
@@ -206,7 +229,7 @@ private fun Late(content: @Composable () -> Unit) {
     val comes = remember { Animatable(0f) }
     LaunchedEffect(comes) {
         delay(LATE)
-        comes.animateTo(1f, soft(PAGE_COMES))
+        comes.animateTo(1f, fades(comes = true))
     }
     Box(Modifier.graphicsLayer { alpha = comes.value }) { content() }
 }
@@ -222,10 +245,11 @@ private fun Lines(
     val room =
         when {
             !isPage -> Modifier.padding(start = Space.space12, top = 14.dp, end = Space.space3)
-            isWide -> Modifier.inTheMiddle(motion, isAcross = true).padding(top = Space.space8).widthIn(max = 720.dp)
+            isWide -> Modifier.padding(top = Space.space8).widthIn(max = PAGE_WIDTH)
             else -> Modifier.padding(start = Space.space5, top = Space.space8, end = Space.space5)
         }
-    Box(Modifier.fillMaxWidth(), Alignment.TopCenter) {
+    val inTheMiddle = if (isPage) Modifier.inTheMiddle(motion, isAcross = true) else Modifier
+    Box(inTheMiddle.fillMaxWidth(), Alignment.TopCenter) {
         Column(
             modifier =
                 room.fillMaxWidth().clearAndSetSemantics {
