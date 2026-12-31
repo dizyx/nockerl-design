@@ -1,50 +1,92 @@
 /**
  * PaneHead is the head of a pane, and of the same thing when it comes from below: a few words to choose from, and the open one is large. When something in
- * it is open, a way back stands in their place. It is an inner part, and it is not published.
+ * it is open, a way back stands in their place. NockerlPageHead is the same for a whole page, with sizes of its own. It is an inner part, and it is not
+ * published.
  */
-import { useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
-import type { NockerlTool } from '../sessions.js';
+import { wantsLessMotion } from '../spring.js';
+
+/** A page, and the word that leads to it. */
+export interface NockerlPageWord {
+  /** Its own name for the app. */
+  id: string;
+  /** The word. */
+  label: string;
+  /** A number behind the word while the page is open, like how many tasks there are. A screen reader hears it at each word. */
+  count?: number | undefined;
+}
 
 export interface PaneHeadProps {
-  pages: readonly NockerlTool[];
+  pages: readonly NockerlPageWord[];
   open: string;
   onOpen: ((id: string) => void) | undefined;
   /** What the words lead to, for a screen reader. */
-  bodyId: string;
+  bodyId: string | undefined;
   back?: string | undefined;
   onBack?: (() => void) | undefined;
   actions?: ReactNode;
   /** The x. Without it, there is none. */
   onDismiss?: (() => void) | undefined;
+  /** The head of a whole page. The word of one that has no other is its title. */
+  isPage?: boolean | undefined;
 }
 
 /** The word of a page, for whatever it leads to. */
 export const wordId = (bodyId: string, id: string): string => `${bodyId}-${id}`;
 
 export const PANE_HEAD_STYLES = `
-.nk-pnh { box-sizing: border-box; flex: 0 0 auto; display: flex; align-items: center; height: 72px; padding-inline-start: var(--space-3); color: var(--color-on-card-muted); }
-/* The ring of the keyboard has some room around a word. */
-.nk-pnh__words { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; gap: var(--space-2); margin: 0; margin-inline-start: calc(-1 * var(--space-1)); overflow: auto hidden; scrollbar-width: none; white-space: nowrap; }
+.nk-pnh { --nk-pnh-start: var(--space-3); box-sizing: border-box; flex: 0 0 auto; display: flex; align-items: center; height: 72px; color: var(--color-on-card-muted); }
+/* The ring of the keyboard has some room around a word. What has no room scrolls, up to the edge. */
+.nk-pnh__words { box-sizing: border-box; flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; gap: var(--space-2); margin: 0; padding-inline-start: calc(var(--nk-pnh-start) - var(--space-1)); overflow: auto hidden; scrollbar-width: none; white-space: nowrap; }
 .nk-pnh__word { all: unset; box-sizing: border-box; padding-inline: var(--space-1); border-radius: var(--radius-control); font: var(--font-weight-light) var(--font-size-20)/var(--font-line-height-36) var(--font-family-sans); }
 button.nk-pnh__word { cursor: pointer; }
 .nk-pnh__word--on { color: var(--color-accent-primary); font-size: var(--font-size-32); font-weight: var(--font-weight-extralight); }
 .nk-pnh__word small { margin-inline-start: var(--space-2); color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
 .nk-pnh__word:focus-visible, .nk-pnh__back:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
-.nk-pnh__back { all: unset; flex: 0 1 auto; min-width: 0; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); height: 44px; margin-inline: calc(-1 * var(--space-1)) auto; padding-inline: var(--space-1) var(--space-3); border-radius: var(--radius-control); cursor: pointer; font: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-20) var(--font-family-sans); }
+.nk-pnh__back { all: unset; flex: 0 1 auto; min-width: 0; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); height: 44px; margin-inline: calc(var(--nk-pnh-start) - var(--space-1)) auto; padding-inline: var(--space-1) var(--space-3); border-radius: var(--radius-control); cursor: pointer; font: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-20) var(--font-family-sans); }
 .nk-pnh__back > svg { flex: 0 0 auto; display: block; color: var(--color-accent-primary); }
 .nk-pnh__back:dir(rtl) > svg { transform: scaleX(-1); }
 .nk-pnh__back > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nk-pnh__end { flex: 0 0 auto; display: flex; align-items: center; }
 `;
 
-export function PaneHead({ pages, open, onOpen, bodyId, back, onBack, actions, onDismiss }: PaneHeadProps) {
+/** Some room beside the open word, so that one sees that there are more. */
+const BESIDE = 16;
+
+/** Brings the open word into view. Only the row of words moves, and never the page around it. */
+function showsOpen(row: HTMLElement, behavior: ScrollBehavior): void {
+  const open = row.querySelector('[aria-selected="true"]');
+  if (!open || row.scrollWidth <= row.clientWidth) return;
+  const [all, one] = [row.getBoundingClientRect(), open.getBoundingClientRect()];
+  const [before, behind] = [one.left - BESIDE - all.left, one.right + BESIDE - all.right];
+  // One that is wider than the row shows its beginning.
+  const by = before < 0 ? before : Math.min(Math.max(behind, 0), before);
+  if (by !== 0) row.scrollTo({ left: row.scrollLeft + by, behavior });
+}
+
+export function PaneHead({ pages, open, onOpen, bodyId, back, onBack, actions, onDismiss, isPage = false }: PaneHeadProps) {
+  const own = useId();
   const words = useRef<HTMLDivElement>(null);
-  const isChoice = pages.length > 1;
+  const isChoice = pages.length > 1 && back === undefined;
+  const Title = isPage ? 'h1' : 'h2';
+
+  const isNew = useRef(true);
+  useLayoutEffect(() => {
+    if (words.current) showsOpen(words.current, isNew.current || wantsLessMotion() ? 'instant' : 'smooth');
+    isNew.current = false;
+  }, [open]);
+  useLayoutEffect(() => {
+    const row = words.current;
+    if (!isChoice || !row) return;
+    const sizes = new ResizeObserver(() => showsOpen(row, 'instant'));
+    sizes.observe(row);
+    return () => sizes.disconnect();
+  }, [isChoice]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -73,7 +115,7 @@ export function PaneHead({ pages, open, onOpen, bodyId, back, onBack, actions, o
                 key={id}
                 type="button"
                 role="tab"
-                id={wordId(bodyId, id)}
+                id={wordId(bodyId ?? own, id)}
                 className={`nk-pnh__word${isOpen ? ' nk-pnh__word--on' : ''}`}
                 aria-selected={isOpen}
                 aria-controls={isOpen ? bodyId : undefined}
@@ -89,12 +131,12 @@ export function PaneHead({ pages, open, onOpen, bodyId, back, onBack, actions, o
         </div>
       ) : (
         pages.map(({ id, label, count = 0 }) => (
-          <h2 key={id} className="nk-pnh__words" id={wordId(bodyId, id)}>
+          <Title key={id} className="nk-pnh__words" id={wordId(bodyId ?? own, id)}>
             <span className="nk-pnh__word nk-pnh__word--on">
               {label}
               {count > 0 && <small>{count}</small>}
             </span>
-          </h2>
+          </Title>
         ))
       )}
       <span className="nk-pnh__end">

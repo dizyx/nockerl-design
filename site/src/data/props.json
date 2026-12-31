@@ -2774,10 +2774,10 @@
         },
         {
           "name": "secondary",
-          "type": "string",
+          "type": "React.ReactNode",
           "optional": true,
           "default": null,
-          "description": "A second line below it, smaller and gray."
+          "description": "A second line below it, smaller and gray. Words, or a few facts with a sign before each. Nothing that one can click."
         },
         {
           "name": "status",
@@ -3780,6 +3780,76 @@
           "optional": true,
           "default": "'Pages'",
           "description": "What the pages are, for a screen reader. It says \"2 of 4\" behind it."
+        }
+      ]
+    },
+    "NockerlPageHead": {
+      "file": "packages/react/src/composites/PageHead.tsx",
+      "propsType": "NockerlPageHeadProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "pages",
+          "type": "readonly NockerlPageWord[]",
+          "optional": false,
+          "default": null,
+          "description": "The pages, each with its word. A single one is the title, and nobody can click it."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The <code>id</code> of the open one."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody goes to another one, with its <code>id</code>."
+        },
+        {
+          "name": "bodyId",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the element below that shows the open page. A screen reader finds the way there with it. That element says <code>role=\"tabpanel\"</code>, and <code>aria-labelledby</code> with this <code>id</code>, a hyphen, and the <code>id</code> of the open page. A single page needs none of this."
+        },
+        {
+          "name": "back",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Something of the open page is open itself, like one server. This word stands in place of all others then, and leads back: \"Servers\"."
+        },
+        {
+          "name": "onBack",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "A click on that word."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Buttons at its end, like a plus."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A class for the head."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "optional": true,
+          "default": null,
+          "description": "Its style, like how wide it is."
         }
       ]
     },
@@ -8439,6 +8509,34 @@
           "optional": false,
           "default": null,
           "description": "Spread onto the panel: the data-shown flag, a -1 tabindex fallback target, and the trap keydown."
+        }
+      ]
+    },
+    "NockerlPageWord": {
+      "file": "packages/react/src/behaviors/PaneHead.tsx",
+      "propsType": "NockerlPageWord",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its own name for the app."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The word."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "A number behind the word while the page is open, like how many tasks there are. A screen reader hears it at each word."
         }
       ]
     },
