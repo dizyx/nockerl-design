@@ -180,13 +180,7 @@ class ToolCardTest {
             assertEquals("$status, without a time", chip(480, status, time = null), chip(479, status, time = null))
             assertEquals("$status, with a word of the app", chip(480, status, "Hm"), chip(479, status, "Hm"))
         }
-        for (status in listOf(
-            STOPPED,
-            NEEDS_ANSWER,
-            DONE,
-        )) {
-            assertEquals("$status", chip(480, status), chip(479, status))
-        }
+        for (other in listOf(STOPPED, NEEDS_ANSWER, DONE)) assertEquals("$other", chip(480, other), chip(479, other))
     }
 
     @Test

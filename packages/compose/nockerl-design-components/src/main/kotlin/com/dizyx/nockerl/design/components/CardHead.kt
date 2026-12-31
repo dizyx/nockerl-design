@@ -91,8 +91,8 @@ internal enum class HeadKind(
     TITLE(least = 200.dp, height = Space.space10, gap = GAP),
 }
 
-/** Below this width of the card itself there is no room to say something twice. */
-private val NARROW = 480.dp
+/** On a card that is less than 480 wide there is no room to say something twice. The head is inside of the edge of the card. */
+private val NARROW = 480.dp - EDGE * 2
 private const val END_OF_NARROW = 5
 
 private class HeadLayout(
