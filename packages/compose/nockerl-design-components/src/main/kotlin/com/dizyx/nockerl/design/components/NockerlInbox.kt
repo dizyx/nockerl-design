@@ -18,6 +18,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -104,8 +106,8 @@ fun NockerlInbox(
     firstOpen: String? = null,
     onClose: (() -> Unit)? = null,
 ) {
-    var view by remember { mutableStateOf(InboxView()) }
-    val list = remember(view.turn) { HeldListState() }
+    var view by rememberSaveable(stateSaver = InboxView.Saved) { mutableStateOf(InboxView()) }
+    val list = rememberSaveable(view.turn, saver = HeldListState.Saved) { HeldListState() }
     val wanted = InboxList.of(show, search, filters)
     // Without an answer of the app, everything stays as it is for a moment.
     val isEmptyYet = isLoading && entries.isEmpty()
@@ -114,10 +116,16 @@ fun NockerlInbox(
     }
     // Nobody looks at it any more.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { view = view.released() }
+    // A row that is open stays where it is. As soon as none is, new ones push the others down again.
+    LaunchedEffect(list, view.open) {
+        if (view.open != null) return@LaunchedEffect
+        delay(1000)
+        list.letGo()
+    }
 
     val asks by rememberUpdatedState(Asks(onOpen, onOpenEach, onRead, onArchive))
     val calls =
-        remember {
+        remember(list) {
             object : InboxCalls {
                 override fun onToggle(id: String) {
                     list.hold(id)
@@ -140,12 +148,14 @@ fun NockerlInbox(
                     asks.onArchive?.invoke(id)
                 }
 
-                override fun onOpenEach(
+                override fun onToggleEach(
                     id: String,
                     one: String,
+                    line: HeldLine,
+                    opens: Boolean,
                 ) {
-                    list.hold(id)
-                    asks.onOpenEach?.invoke(id, one)
+                    list.hold(id, line)
+                    if (opens) asks.onOpenEach?.invoke(id, one)
                 }
             }
         }
@@ -311,12 +321,18 @@ private fun Failed(onRetry: (() -> Unit)?) {
     }
 }
 
+/** A small sign and one thin line. */
 @Composable
 private fun Nothing(words: String) =
-    Box(
-        modifier = Modifier.fillMaxWidth().padding(top = Space.space6, bottom = Space.space10),
-        contentAlignment = Alignment.Center,
-    ) { NockerlEmptyState(TraySign, words) }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(Space.space4, Space.space6, Space.space4, Space.space10),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Space.space4),
+    ) {
+        InsetIcon(TraySign, contentDescription = null, NockerlInsetIconTone.NEUTRAL, size = 48.dp)
+        val ink = LocalNockerlColors.current.onCard
+        Text(words, style = inboxName(), color = ink, textAlign = TextAlign.Center)
+    }
 
 /** Five gray rows, while the app asks for the first time. */
 @Composable

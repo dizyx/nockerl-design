@@ -21,20 +21,28 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.HorizontalAlignmentLine
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.MultiContentMeasurePolicy
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.CollectionInfo
@@ -47,6 +55,7 @@ import androidx.compose.ui.semantics.verticalScrollAxisRange
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.launch
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** What a [HeldList] knows about itself. */
@@ -91,9 +100,28 @@ internal class HeldListState {
             places.scrollBy(more).also { scrolled = places.scrolled }
         }
 
-    /** Somebody has touched this row, and it stays below his finger while others open and close. */
-    fun hold(id: String) {
-        places.held = id
+    /** Where the list is on the screen. */
+    var place: LayoutCoordinates? = null
+
+    /** What somebody has touched inside of the row that he holds. */
+    private var touched: HeldLine? = null
+
+    /** Somebody has touched this row, or a [line] in it. That stays below his finger while others open and close. */
+    fun hold(
+        id: String,
+        line: HeldLine? = null,
+    ) {
+        touched = line
+        val (list, one) = place to line?.place
+        val top = places.onScreen(id)
+        val isThere = top != null && list != null && one != null && list.isAttached && one.isAttached
+        places.hold(id, if (isThere) list.localPositionOf(one, Offset.Zero).y - top else 0f)
+    }
+
+    /** From now on, new rows at the beginning can push the others down again. */
+    fun letGo() {
+        touched = null
+        places.hold(null)
     }
 
     fun near(
@@ -118,13 +146,15 @@ internal class HeldListState {
 
     fun change(
         rows: List<String>,
-        heights: Map<String, Int>,
+        now: Map<String, Placeable>,
         guess: Int,
         above: Int,
         below: Int,
         room: Int,
     ): HeldPlaces {
-        if (places.change(rows, heights, guess, above, below, room)) turn++
+        val heights = now.mapValues { it.value.height }
+        val line = touched?.let { now[places.held]?.get(it.line) }?.takeIf { it != AlignmentLine.Unspecified }
+        if (places.change(rows, heights, guess, above, below, room, touched = line?.toFloat())) turn++
         if (scrolled != places.scrolled) scrolled = places.scrolled
         for ((id, before) in stood) {
             val now = places.onScreen(id) ?: continue
@@ -133,12 +163,40 @@ internal class HeldListState {
         stood = emptyMap()
         return places
     }
+
+    companion object {
+        /** After the screen has been made anew, as when somebody opens his Fold, the same rows are there. */
+        val Saved =
+            listSaver<HeldListState, Any>(
+                save = {
+                    it.places
+                        .first()
+                        ?.toList()
+                        .orEmpty()
+                },
+                restore = { (id, at) -> HeldListState().apply { places.startsAt(id as String to at as Float) } },
+            )
+    }
+}
+
+/** Something inside of a row of a [HeldList] that can be held, too. The [modifier] says where it is. */
+@Stable
+internal class HeldLine {
+    val line = HorizontalAlignmentLine(::min)
+    var place: LayoutCoordinates? = null
+        private set
+
+    val modifier =
+        Modifier.onPlaced { place = it }.layout { measurable, space ->
+            val one = measurable.measure(space)
+            layout(one.width, one.height, mapOf(line to 0)) { one.place(0, 0) }
+        }
 }
 
 /**
- * A list that scrolls by itself. It is as high as what is in it, and never higher than its room. Whatever happens in it, the
- * row that somebody has touched stays where it is, or else the first one that he sees. Compose's own lists keep only one of
- * these two. Only rows near the window exist, and a row that somebody has opened a text in still knows it when it comes back.
+ * A list that scrolls by itself. It is as high as what is in it, and never higher than its room. Whatever happens in it, what
+ * somebody has touched stays where it is, or else the first row that he sees. Compose's own lists keep only one of these two.
+ * Only rows near the window exist, and a row that somebody has opened a text in still knows it when it comes back.
  *
  * @param rows also the ones that come or go right now.
  * @param guess so high is a row that nobody has seen yet.
@@ -193,6 +251,7 @@ internal fun <T> HeldList(
             ),
         modifier =
             modifier
+                .onPlaced { state.place = it }
                 .overscroll(stretches)
                 .clipToBounds()
                 .scrollable(state.scrolls, Orientation.Vertical, stretches, reverseDirection = true)
@@ -225,8 +284,7 @@ private class HeldLayout(
         val real = rows.associate { it.layoutId as String to it.measure(space) }
         val places =
             Snapshot.withoutReadObservation {
-                val heights = real.mapValues { it.value.height }
-                state.change(ids, heights, guess, first.height, last.height, room = constraints.maxHeight)
+                state.change(ids, real, guess, first.height, last.height, room = constraints.maxHeight)
             }
         val wide = maxOf(constraints.minWidth, first.width, last.width, real.values.maxOfOrNull { it.width } ?: 0)
         return layout(wide, maxOf(constraints.minHeight, places.window)) {

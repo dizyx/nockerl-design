@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.runtime.saveable.listSaver
 import com.dizyx.nockerl.design.components.NockerlInboxState.ARCHIVED
 import com.dizyx.nockerl.design.components.NockerlInboxState.READ
 import com.dizyx.nockerl.design.components.NockerlInboxState.WAITS
@@ -41,6 +42,7 @@ internal data class InboxList(
  * @property archived the same for what he has archived.
  * @property news the rows into which something new has come, each time with another number.
  * @property turn with another number, all rows are simply there, as at the beginning.
+ * @property again which one was open before the screen was made anew, as when somebody opens his Fold.
  */
 internal data class InboxView(
     val entries: List<NockerlInboxEntry>? = null,
@@ -55,7 +57,12 @@ internal data class InboxView(
     val archived: Set<String> = emptySet(),
     val news: Map<String, Int> = emptyMap(),
     val turn: Int = 0,
+    val again: Again? = null,
 ) {
+    data class Again(
+        val open: String?,
+    )
+
     /**
      * Whether there is something else than the last time. Another choice alone is nothing yet: the old rows stay until the
      * app has the new ones.
@@ -95,11 +102,12 @@ internal data class InboxView(
         isScrolled: Boolean,
     ): InboxView {
         val before = back?.takeIf { it.first == list }
-        val isThere = this.entries == null || isScrolled || before != null
+        val isThere = this.entries != null && (isScrolled || before != null)
         // The first one that waits is open by itself, when nobody wants to see another one.
         val open =
             when {
                 before != null -> before.second
+                again != null -> again.open
                 this.entries != null || isAwaited -> null
                 else -> entries.firstOrNull { it.state == WAITS }?.id
             }
@@ -154,6 +162,15 @@ internal data class InboxView(
         if (!isOld) return this
         val only = held.filter { it == open }.toSet()
         return copy(held = only, read = only).goesOn()
+    }
+
+    companion object {
+        /** After the screen has been made anew, the same one is open. Whatever a notification has led to was seen before. */
+        val Saved =
+            listSaver<InboxView, String?>(
+                save = { listOf(it.open, it.first.takeIf { _ -> !it.isFirstAwaited }) },
+                restore = { (open, first) -> InboxView(first = first, again = Again(open)) },
+            )
     }
 }
 

@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -62,10 +64,12 @@ internal interface InboxCalls {
 
     fun onArchive(id: String)
 
-    /** In a row for several messages, somebody has opened [one] of them. */
-    fun onOpenEach(
+    /** In a row for several messages, somebody has pressed the [line] of [one] of them. */
+    fun onToggleEach(
         id: String,
         one: String,
+        line: HeldLine,
+        opens: Boolean,
     )
 }
 
@@ -217,10 +221,12 @@ private fun InboxRowInside(
     var asked by remember { mutableStateOf(entry) }
     if (entry.hasButtons) asked = entry
     Unfolds(isOpen = entry.hasButtons, besideSign) {
-        InRows(Buttons, modifier = Modifier.padding(top = Space.space4)) {
-            asked.action?.takeIf { asked.each == null }?.let { NockerlButton(it.label, it.onClick) }
-            if (asked.state == NockerlInboxState.WAITS) {
-                NockerlButton("Later", onClick = { calls.onLater(entry.id) }, variant = NockerlButtonVariant.GHOST)
+        AsHighAsItLooks {
+            InRows(Buttons, modifier = Modifier.padding(top = Space.space4)) {
+                asked.action?.takeIf { asked.each == null }?.let { NockerlButton(it.label, it.onClick) }
+                if (asked.state == NockerlInboxState.WAITS) {
+                    NockerlButton("Later", { calls.onLater(entry.id) }, variant = NockerlButtonVariant.GHOST)
+                }
             }
         }
     }
@@ -252,6 +258,11 @@ private fun QuietButton(
         Text(words, style = inboxSmall(), color = ink, maxLines = 1)
     }
 }
+
+/** A button in it takes only as much room as one sees. A finger that comes close to it still hits it. */
+@Composable
+internal fun AsHighAsItLooks(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified, content = content)
 
 /** It is 48 high for a finger, and takes only so much room. */
 internal fun Modifier.hitsAFinger(high: Dp): Modifier =

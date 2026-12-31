@@ -71,9 +71,10 @@ internal fun InboxEach(
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var isAll by rememberSaveable { mutableStateOf(false) }
     val place = rememberKeepsItsPlace()
-    val onToggle = { one: String ->
-        open = one.takeIf { it != open }
-        if (open != null) calls.onOpenEach(id, one)
+    val onToggle = { one: String, line: HeldLine ->
+        val opens = one != open
+        calls.onToggleEach(id, one, line, opens)
+        open = one.takeIf { opens }
     }
     Column(modifier = modifier.then(place.modifier).padding(bottom = Space.space2)) {
         val day = remember(known) { dayOf(known.ones, known.fresh, System.currentTimeMillis()) }
@@ -88,7 +89,7 @@ internal fun InboxEach(
         }
         if (known.hasMore) {
             val words = if (isAll) "Show less" else "Show all ${known.ones.size}"
-            Box(modifier = Modifier.padding(start = BESIDE_DOT, bottom = Space.space1)) {
+            Box(modifier = Modifier.padding(start = BESIDE_DOT, top = Space.space1, bottom = Space.space2)) {
                 MoreButton(words, said = "$words: $about", isAll, isLarge = true) {
                     place.willChange()
                     isAll = !isAll
@@ -103,7 +104,7 @@ private fun Ones(
     ones: List<NockerlInboxOne>,
     fresh: Set<String>,
     open: String?,
-    onToggle: (String) -> Unit,
+    onToggle: (String, HeldLine) -> Unit,
 ) {
     val rows = rememberComesAndGoes(ones) { it.id }
     for (row in rows.seen) {
@@ -119,7 +120,7 @@ private fun One(
     one: NockerlInboxOne,
     isNew: Boolean,
     isOpen: Boolean,
-    onToggle: (String) -> Unit,
+    onToggle: (String, HeldLine) -> Unit,
     modifier: Modifier = Modifier,
 ) = Column(modifier = modifier) {
     val colors = LocalNockerlColors.current
@@ -127,16 +128,17 @@ private fun One(
     var does by remember { mutableStateOf(one.action) }
     if (one.action != null) does = one.action
     val canOpen = one.hasWords || one.action != null
-    val opens = Modifier.clickable(role = Role.Button) { onToggle(one.id) }
+    val line = remember { HeldLine() }
+    val opens = Modifier.clickable(role = Role.Button) { onToggle(one.id, line) }
     Row(
         modifier =
-            Modifier
+            line.modifier
                 .then(if (canOpen) opens else Modifier)
                 .clearAndSetSemantics {
                     contentDescription = listOfNotNull("New".takeIf { isNew }, one.name, one.ago).joinToString()
                     if (canOpen) stateDescription = if (isOpen) "Expanded" else "Collapsed"
                 }.fillMaxWidth()
-                .heightIn(min = 48.dp),
+                .heightIn(min = 44.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(BESIDE_DOT)) {
@@ -170,13 +172,15 @@ private fun One(
             if (one.hasWords) InboxWords(one.name, one.words)
             Unfolds(isOpen = one.action != null) {
                 val action = does ?: return@Unfolds
-                NockerlButton(
-                    text = action.label,
-                    onClick = action.onClick,
-                    modifier = Modifier.padding(top = Space.space3),
-                    variant = NockerlButtonVariant.SECONDARY,
-                    size = NockerlButtonSize.SM,
-                )
+                AsHighAsItLooks {
+                    NockerlButton(
+                        text = action.label,
+                        onClick = action.onClick,
+                        modifier = Modifier.padding(top = Space.space3),
+                        variant = NockerlButtonVariant.SECONDARY,
+                        size = NockerlButtonSize.SM,
+                    )
+                }
             }
         }
     }
@@ -205,16 +209,13 @@ private fun Day(
     val highs = rememberHighs(parts)
     Spacer(
         Modifier.fillMaxWidth().height((LOW + 2).dp).drawBehind {
+            val wide = size.width / density
             val peaks =
                 highs.map { (part, high) ->
-                    InboxPeak(
-                        placeOf(part, size.width / density),
-                        high.value,
-                        parts[part]?.isNew ?: false,
-                    )
+                    InboxPeak(placeOf(part, wide), high.value, isNew = parts[part]?.isNew ?: false)
                 }
             val thick = Stroke(NockerlFloatingBorderWidth.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-            for (stroke in strokesOf(peaks, size.width / density, LOW)) {
+            for (stroke in strokesOf(peaks, wide, LOW)) {
                 val path = Path()
                 stroke.points.forEachIndexed { at, (x, y) ->
                     if (at == 0) path.moveTo(x * density, y * density) else path.lineTo(x * density, y * density)

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
@@ -45,6 +46,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.Space
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
@@ -73,23 +75,14 @@ internal fun InboxRowHead(
                 { RowSign(entry) },
                 { Name(entry.name, words, inboxName(), ink, Modifier.grows(part, isTheLargeOne = false)) },
                 {
-                    Below(
-                        entry,
-                        entry.ago,
-                        entry.found,
-                        words,
-                        Modifier.graphicsLayer { alpha = 1f - seen(part.value) },
-                    )
+                    val fades = Modifier.graphicsLayer { alpha = 1f - seen(part.value) }
+                    Below(entry, entry.ago, entry.found, words, fades)
                 },
                 {
                     if (isLarge) {
-                        Name(
-                            entry.name,
-                            words,
-                            inboxLargeName(),
-                            colors.onCard,
-                            Modifier.grows(part, isTheLargeOne = true),
-                        )
+                        val style = inboxLargeName()
+                        val grows = Modifier.grows(part, isTheLargeOne = true)
+                        Name(entry.name, words, style, colors.onCard, grows.onlyItsLines(style.lineInDp()))
                     }
                 },
                 {
@@ -135,14 +128,7 @@ private class HeadOfRow(
         val beside = room.without(arrow.width + side)
         val small = Face(name.single().fit(beside), below.single().fit(beside), begins = 0, gap)
         val large =
-            largeName.singleOrNull()?.let {
-                Face(
-                    it.fit(room),
-                    largeBelow.single().fit(room),
-                    begins = -gap,
-                    gap,
-                )
-            }
+            largeName.singleOrNull()?.let { Face(it.fit(room), largeBelow.single().fit(room), begins = -gap, gap) }
         val open = if (large == null) 0f else part.value
 
         fun between(what: (Face) -> Int): Int = what(small) + ((what(large ?: small) - what(small)) * open).roundToInt()
@@ -328,6 +314,20 @@ private fun Drawn(
     val size = modifier.size(sign.size.grownWith(LETTERS))
     if (sign.sign == null) Spacer(size.background(ink, CircleShape)) else Icon(sign.sign, null, size, ink)
 }
+
+/**
+ * As high as its lines. When a line is lower than its letters would like it, Compose adds a little above the first one and
+ * below the last one, and a browser doesn't.
+ *
+ * @param line how high one is.
+ */
+private fun Modifier.onlyItsLines(line: Dp): Modifier =
+    layout { measurable, space ->
+        val text = measurable.measure(space)
+        val one = ceil(line.toPx()).toInt()
+        val high = text.height / one * one
+        layout(text.width, high) { text.place(0, (high - text.height) / 2) }
+    }
 
 /** The name of a row that is closed. */
 @Composable

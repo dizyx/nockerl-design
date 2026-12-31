@@ -2,8 +2,8 @@ package com.dizyx.nockerl.design.components
 
 /**
  * Where the rows of a list stand, and how far it is scrolled. When a row gets higher or lower, comes or goes, this works out
- * how far it has to be scrolled now, so that what somebody looks at stays where it is on the screen: the row that he has
- * touched last, and otherwise the first one that he sees. At the very beginning, the list stays at its beginning.
+ * how far it has to be scrolled now, so that what somebody looks at stays where it is on the screen: what he has touched last,
+ * as long as he sees it, and otherwise the first row that he sees. At the very beginning, the list stays at its beginning.
  *
  * All of it is in pixels.
  */
@@ -17,8 +17,34 @@ internal class HeldPlaces {
     private val known = mutableMapOf<String, Int>()
     private var places = mapOf<String, Place>()
 
-    /** The row that somebody has touched last. It stays below his finger until he scrolls. */
+    /** The row that somebody has touched last. It stays below his finger. */
     var held: String? = null
+        private set
+
+    /** So far below the upper edge of that row is what he has touched in it. */
+    private var inside = 0f
+
+    /** Where a row has to be on the screen as soon as there are rows. */
+    private var wanted: Pair<String, Float>? = null
+
+    /** The first row that somebody sees, and where it is. */
+    fun first(): Pair<String, Float>? =
+        places.entries
+            .firstOrNull {
+                it.value.top + it.value.high > scrolled
+            }?.let { it.key to it.value.top - scrolled }
+
+    fun startsAt(row: Pair<String, Float>) {
+        wanted = row
+    }
+
+    fun hold(
+        id: String?,
+        inside: Float = 0f,
+    ) {
+        held = id
+        this.inside = inside
+    }
 
     /** How far it is scrolled. */
     var scrolled = 0f
@@ -40,7 +66,6 @@ internal class HeldPlaces {
     fun scrollBy(more: Float): Float {
         val before = scrolled
         scrolled = (scrolled + more).coerceIn(0f, most.toFloat())
-        if (scrolled != before) held = null
         return scrolled - before
     }
 
@@ -51,6 +76,8 @@ internal class HeldPlaces {
      * @param heights the ones of the rows that exist. For the others, the last one counts that is known, or [guess].
      * @param above so much stands above the first row, and [below] the last one.
      * @param room so much of it can be seen at most.
+     * @param touched so far below the upper edge of the [held] row is by now what somebody has touched in it. Without that, it
+     *   is still where it was.
      * @return whether anything is somewhere else now.
      */
     fun change(
@@ -60,10 +87,12 @@ internal class HeldPlaces {
         above: Int,
         below: Int,
         room: Int,
+        touched: Float? = null,
     ): Boolean {
         val were = Triple(places, whole, window)
         val anchor = anchorIn(rows)
-        val before = anchor?.let { places.getValue(it).top }
+        val before = anchor?.let { topOf(it) }
+        if (held != null && touched != null) inside = touched
         known += heights
         known.keys.retainAll(rows.toSet())
         var top = above
@@ -74,15 +103,20 @@ internal class HeldPlaces {
             }
         whole = top + below
         window = minOf(whole, room)
-        val moved = if (anchor == null || before == null) 0 else places.getValue(anchor).top - before
-        scrolled = (scrolled + moved).coerceIn(0f, most.toFloat())
+        val moved = if (anchor == null || before == null) 0f else topOf(anchor) - before
+        val start = wanted?.let { (id, at) -> places[id]?.let { it.top - at } }
+        if (rows.isNotEmpty()) wanted = null
+        scrolled = (start ?: (scrolled + moved)).coerceIn(0f, most.toFloat())
         return were != Triple(places, whole, window)
     }
+
+    /** Where a row begins, or in the one that somebody holds, what he has touched. */
+    private fun topOf(id: String): Float = places.getValue(id).top + if (id == held) inside else 0f
 
     /** The row that has to stay where it is. */
     private fun anchorIn(rows: List<String>): String? {
         val isThere = rows.toHashSet()
-        val touched = held?.takeIf { it in isThere && it in places }
+        val touched = held?.takeIf { it in isThere && it in places && topOf(it) - scrolled in 0f..window.toFloat() }
         if (touched != null) return touched
         if (scrolled == 0f) return null
         return places.entries.firstOrNull { (id, one) -> id in isThere && one.top + one.high > scrolled }?.key

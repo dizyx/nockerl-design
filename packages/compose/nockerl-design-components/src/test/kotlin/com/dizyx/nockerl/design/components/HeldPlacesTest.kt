@@ -10,11 +10,12 @@ class HeldPlacesTest {
     private fun rows(
         names: String,
         vararg heights: Pair<String, Int>,
-        above: Int = 0,
         room: Int = 300,
+        touched: Float? = null,
     ) {
         val ids = names.split(" ")
-        list.change(ids, ids.associateWith { 100 } + heights, guess = 100, above = above, below = 0, room = room)
+        val all = ids.associateWith { 100 } + heights
+        list.change(ids, all, guess = 100, above = 0, below = 0, room = room, touched = touched)
     }
 
     private fun onScreen(names: String) = names.split(" ").map { list.onScreen(it)?.toInt() }
@@ -46,32 +47,63 @@ class HeldPlacesTest {
     fun `the row that he has touched stays below his finger, when another one folds up above it`() {
         rows("a b c d e f g h", "b" to 400)
         list.scrollBy(250f)
-        list.held = "d"
-        assertEquals(listOf(350), onScreen("d"))
+        list.scrollBy(100f)
+        list.hold("d")
+        assertEquals(listOf(250), onScreen("d"))
         for (high in listOf(300, 200, 100)) {
             rows("a b c d e f g h", "b" to high, "d" to 500 - high)
-            assertEquals("$high", listOf(if (high == 100) 300 else 350), onScreen("d"))
+            assertEquals("$high", listOf(250), onScreen("d"))
         }
     }
 
     @Test
-    fun `as soon as he scrolls, he holds nothing any more`() {
+    fun `what he has touched in a row stays there, too, whatever comes above it`() {
+        rows("a b c", "b" to 800)
+        list.scrollBy(200f)
+        list.hold("b", inside = 250f)
+        assertEquals("he has touched it at 150", listOf(-100), onScreen("b"))
+        rows("a b c", "b" to 844, touched = 294f)
+        assertEquals(listOf(-144), onScreen("b"))
+        rows("new a b c", "b" to 844, touched = 294f)
+        assertEquals(listOf(-144), onScreen("b"))
+    }
+
+    @Test
+    fun `as long as he sees it, it stays, and after that the first one that he sees`() {
         rows("a b c d e f g h")
-        list.held = "d"
+        list.hold("d")
         list.scrollBy(150f)
         rows("a b c d e f g h", "b" to 300)
-        assertEquals("b begins above the window", listOf(-50, 250), onScreen("b c"))
+        assertEquals("d is still there", listOf(-250, 50, 150), onScreen("b c d"))
+        list.scrollBy(200f)
+        rows("a b c d e f g h", "e" to 200)
+        assertEquals("he doesn't see d any more", listOf(-50, 50, 250), onScreen("d e f"))
+        list.hold(null)
+        list.scrollBy(-1000f)
+        rows("new a b c d e f g h", "b" to 300, "e" to 200)
+        assertEquals("the beginning", listOf(0, 100), onScreen("new a"))
     }
 
     @Test
     fun `when the one that he holds is gone, the first one that he sees counts`() {
         rows("a b c d e f g h")
         list.scrollBy(150f)
-        list.held = "c"
+        list.hold("c")
         rows("new a b d e f g h")
         assertEquals(listOf(-50, 50), onScreen("b d"))
         rows("d e f g h")
         assertEquals("nothing is above it any more", listOf(0), onScreen("d"))
+    }
+
+    @Test
+    fun `made anew, it begins where it was`() {
+        list.startsAt("d" to 40f)
+        list.change(emptyList(), emptyMap(), guess = 100, above = 0, below = 0, room = 300)
+        rows("a b c d e f g h")
+        assertEquals(listOf(-60, 40), onScreen("c d"))
+        assertEquals("c" to -60f, list.first())
+        rows("a b c d e f g h", "a" to 300)
+        assertEquals("only at the beginning", listOf(-60, 40), onScreen("c d"))
     }
 
     @Test

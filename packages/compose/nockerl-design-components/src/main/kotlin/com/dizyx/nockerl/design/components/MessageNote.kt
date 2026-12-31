@@ -97,13 +97,8 @@ internal fun MessageNote(
                                     if (!isOpen && end != null && text.bottomOf(focused) > end.at) isOpen = true
                                 }.drawWithCache {
                                     val end = lines.end.takeUnless { unfolding.isSeen }
-                                    if (end == null ||
-                                        !isWarm
-                                    ) {
-                                        onDrawWithContent { drawContent() }
-                                    } else {
-                                        endsAt(end, dots)
-                                    }
+                                    val hasDots = end != null && isWarm
+                                    if (hasDots) endsAt(end, dots) else onDrawWithContent { drawContent() }
                                 }.then(Folded(lines, unfolding, line, button)),
                     ) {
                         CompositionLocalProvider(LocalFirstLines provides lines, content = content)
@@ -111,7 +106,9 @@ internal fun MessageNote(
                 },
                 {
                     val word = if (isOpen) "Show less" else "Show all"
-                    Box(modifier = Modifier.padding(vertical = BESIDE_BUTTON)) {
+                    // A gray one stands a little lower. Both take the same room.
+                    val above = if (isWarm) BESIDE_BUTTON else BESIDE_BUTTON * 2
+                    Box(modifier = Modifier.padding(top = above, bottom = BESIDE_BUTTON * 2 - above)) {
                         MoreButton(
                             words = word,
                             said = if (about == null) word else "$word: $about",
