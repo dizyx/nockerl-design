@@ -15,6 +15,7 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **What the open session runs on always stands in the lower edge of a `NockerlSessionChipsBar`,** also in a window below 600. It was only there when the budget ran low, and without it the sessions did not stand in the middle of the pill. The pill and its signs in both edges are 17 pixels higher there now, and a `NockerlProjectPage` knows that by itself.
 - **With nothing but timers, the tag of a `NockerlChatInput` has an alarm clock in front of the time.** A time alone did not say what it is.
 - **The upper edge of a list in a large `NockerlWidget` fades, too,** as soon as somebody has scrolled there. It cut the first row off. And that row keeps away from the number above it.
+- **The last card of a `NockerlWidgetGrid` is in view when it has grown.** On a page that ends right below it, the page stopped halfway, and a third of the card stayed below the window.
 
 ### Android
 
@@ -39,6 +40,7 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **New: `NockerlFilterPill`,** the filter of a whole page, as on the web. It lies around the page: a pill in the middle of its lower edge says how many things there are and what is chosen, and a tap opens it. A mountain comes out of it and becomes a card with the projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays, and so it does with a screen reader.
 - **One finger can do all of it in one go:** hold the pill, slide onto something, and let go there. Whoever rests on something sees the page with it already, when the app has an `onTry`. The finger feels each thing that it comes to.
 - **"Back" closes the card,** and shows that already on its way. The keyboard of the phone lifts it, and its rows get as high as large letters need.
+- **Going back from the edge of the screen does nothing else on its way.** It could lead to another photo in a `NockerlPhotoViewer` for a moment. The same for everything else that takes a finger away, also in the window of a file.
 
 ## 2.16.0
 
