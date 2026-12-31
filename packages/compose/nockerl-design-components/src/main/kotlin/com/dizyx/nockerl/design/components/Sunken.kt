@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.innerShadow
@@ -104,12 +105,18 @@ internal fun Modifier.ringForKeys(
 }
 
 /**
- * The light of Android under a finger, as a circle around something small, like the thumb of a switch. For the keyboard
- * there is [ringForKeys], and Android would draw its light there, too.
+ * The light of Android under a finger, as a circle around something small, like the thumb of a switch, or [within] the
+ * shape of something larger. For the keyboard there is [ringForKeys], and Android would draw its light there, too.
  */
 @Composable
-internal fun Modifier.lightUnderFinger(source: InteractionSource): Modifier =
-    indication(remember(source) { OnlyPresses(source) }, ripple(bounded = false, radius = FINGER))
+internal fun Modifier.lightUnderFinger(
+    source: InteractionSource,
+    within: Shape? = null,
+): Modifier {
+    val presses = remember(source) { OnlyPresses(source) }
+    if (within != null) return clip(within).indication(presses, ripple())
+    return indication(presses, ripple(bounded = false, radius = FINGER))
+}
 
 private class OnlyPresses(
     source: InteractionSource,

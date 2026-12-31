@@ -432,7 +432,7 @@ What belongs together is a `NockerlNavGroup`:
     { name: 'defaultOut', type: 'Boolean', default: 'false', description: 'Whether the names stand beside the page in the beginning, on a screen that is wide enough.' },
     { name: 'onOutChange', type: '(Boolean) -> Unit', default: '{}', description: 'Called when somebody lets the names stand there, or pushes them back, so that the app can remember it.' },
     { name: 'animateBackground', type: 'Boolean', default: 'true', description: '<code>false</code> holds the background still.' },
-    { name: 'insets', type: 'WindowInsets', default: 'WindowInsets.systemBars.union(WindowInsets.displayCutout)', description: 'What the system needs at the edges. No sign stands there.' },
+    { name: 'insets', type: 'WindowInsets', default: 'WindowInsets.systemBars.union(WindowInsets.displayCutout)', description: 'What the system needs at the edges. No sign stands there, and at the side the line begins below the clock.' },
     { name: 'page', type: '@Composable (id: String) -> Unit', required: true, description: 'The page for an <code>id</code>. What it keeps with <code>rememberSaveable</code> is still there when somebody comes back, and also when he turns his tablet and it gets another place.' },
   ]}
 />

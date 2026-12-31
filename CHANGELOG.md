@@ -30,6 +30,8 @@ A whole page can have its filter as one pill at its lower edge. A card of a page
 
 ### Android
 
+- **New: `NockerlPageHead`,** the top of a page that has a few pages of its own, or only a title, as on the web. The words stand right on the triangles: the open one is large, and `back` leads back from something that is open there, together with "Back" of the system. In a `NockerlNavLine` it knows whether the line lies across the top.
+- **A tap on the name in the edge of a `NockerlSessionChipsBar` brings the names of the line,** as on the web, when a `NockerlNavLine` is around it. The app says nothing for that, and with an `onTitle` of its own it decides itself. While all names stand beside the page, the one in the edge is gone.
 - **A project goes where somebody puts it on the line,** as on the web, with `onMove` on a `NockerlNavLine`. Whoever stays on one for a moment has it in his hand. Along the line the others make room for it, and far away from the line, letting go closes it there. While all names stand beside the page, the whole row comes up. A keyboard moves a project with Alt and up or down, and TalkBack without holding anything.
 - **A project of a `NockerlNavLine` can say how old it is,** with `since`. The oldest one gets the letters that say most, wherever it stands. And `nockerlLetters` says the letters of each project, so it has the same sign in a list of the app as on the line. Both as on the web.
 - **The name above a `NockerlDiff` opens its file,** with `onOpen`. It has the color of a link then, and the app hears where it stands, for a window that grows out of it. Whoever holds the name copies the whole path, with a mouse by the right button, and with a keyboard by the menu key. A check behind the name says that it has worked.
@@ -37,6 +39,8 @@ A whole page can have its filter as one pill at its lower edge. A card of a page
 - **The chat can make room for the open message box,** as on the web. `onOpenHeight` of a `NockerlChatInput` says how much higher the box gets: once at the beginning of each movement, with the height at its end, and 0 as soon as it closes. So the last words are still seen above a question, and they are often what it is about. The docs have a chat that does it.
 - **A few quiet words at the end of the empty field,** with `aside` on a `NockerlChatInput`: a sign and "No ZDR", for example. They go with the first letter and come back when the field is empty again. The placeholder ends in front of them, and TalkBack reads them with the field.
 - **A message that waits says why,** as on the web, with `waitsReason`: "Next step: subagents still work". TalkBack hears every new reason once. Until now, an app had to write all of the line with `statusText`, also the word of the part and what TalkBack says for it.
+- **The line of a `NockerlNavLine` begins below the clock.** At the side it went up to the edge of the screen, right through the time in the status bar.
+- **The number at the last sign of a small screen is never cut off.** Of "23" there was only half of the 3, and of "99+" even less. A number that has no room behind the sign grows to the other side.
 - **A finger on "Cancel" of a recording never stops the reply.** While the message box was open, "Stop" on its edge took the lower end of what stands right above it: a recording, a chip or a photo. Whatever stands above the box keeps every finger that is on it now.
 
 ## 2.15.0

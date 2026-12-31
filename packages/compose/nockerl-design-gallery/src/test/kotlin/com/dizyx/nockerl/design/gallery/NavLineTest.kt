@@ -29,7 +29,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.LayoutDirection.Ltr
+import androidx.compose.ui.unit.LayoutDirection.Rtl
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -337,10 +338,76 @@ class NavLineTest {
     }
 
     @Test
+    fun `at the side, the line begins below the clock of the system`() {
+        val garden = Garden()
+        showInChat(content = { garden.App() }) { colors ->
+            fun begins(at: Int): Int {
+                val picture = screenshot()
+                return (0..99).first { isLike(picture.getPixel(at, it), colors.accentPrimary) }
+            }
+            assertEquals("without a clock, at the edge", 0, begins(at = 44))
+            garden.insets = WindowInsets(top = 24)
+            waitForIdle()
+            assertEquals(24f, begins(at = 44).toFloat(), 1f)
+
+            sign("Greenhouse").performClick()
+            waitForIdle()
+            assertEquals("pulled out, it is far away from the clock", 0, begins(at = 368))
+        }
+    }
+
+    @Test
+    fun `across the top, no number at the last sign is cut off`() {
+        val garden = Garden(443, 900)
+        for ((direction, scale) in listOf(Ltr to 1f, Rtl to 1f, Ltr to 1.3f, Rtl to 2f)) {
+            showInChat(fontScale = scale, content = {
+                CompositionLocalProvider(LocalLayoutDirection provides direction) { garden.App() }
+            }) { colors ->
+                // How far the number begins and ends from the edge of the screen.
+                fun number(count: Int): Pair<Int, Int> {
+                    garden.places = Garden.stops("Inbox").map { it.copy(count = count) }
+                    waitForIdle()
+                    val picture = screenshot()
+
+                    fun isCyan(away: Int) =
+                        (0..24).any {
+                            isLike(
+                                picture.getPixel(
+                                    if (direction ==
+                                        Ltr
+                                    ) {
+                                        442 - away
+                                    } else {
+                                        away
+                                    },
+                                    it,
+                                ),
+                                colors.accentPrimary,
+                            )
+                        }
+                    return (0..60).filter(::isCyan).let { it.last() to it.first() }
+                }
+                val all = listOf(3, 23, 123).associateWith(::number)
+                assertTrue("$direction, $scale: $all", all.values.all { (_, ends) -> ends in 4..8 })
+                if (scale ==
+                    1f
+                ) {
+                    assertEquals(
+                        "one that has room stays where it is: $all",
+                        10f,
+                        all.getValue(3).first.toFloat(),
+                        1f,
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
     fun `from right to left all of it is at the other side`() {
         val garden = Garden()
         showInChat(content = {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { garden.App() }
+            CompositionLocalProvider(LocalLayoutDirection provides Rtl) { garden.App() }
         }) { colors ->
             assertEquals(Rect(0f, 0f, 1204f, 800f), page())
             assertEquals(setOf(1236f), signs().values.mapTo(mutableSetOf()) { it.x })

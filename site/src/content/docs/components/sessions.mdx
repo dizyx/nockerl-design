@@ -169,7 +169,7 @@ One session alone, for a list or a card:
     { name: 'onOpen', type: '(String) -> Unit', required: true, description: 'A tap on a session, with its <code>id</code>. Also for the open one.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Where it stands. The app decides that.' },
     { name: 'title', type: 'String?', default: 'null', description: 'The name of the project. It stands in the upper edge of the pill.' },
-    { name: 'onTitle', type: '(() -> Unit)?', default: 'null', description: 'A tap on that name.' },
+    { name: 'onTitle', type: '(() -> Unit)?', default: 'null', description: 'A tap on that name. In a <code>NockerlNavLine</code>, a tap brings the names of the line without it, and the name is gone while all of them stand beside the page.' },
     { name: 'onAdd', type: '(() -> Unit)?', default: 'null', description: 'The plus behind the last session, for a new one. Without it, there is none.' },
     { name: 'onHold', type: '((String) -> Unit)?', default: 'null', description: 'A long press on a session, for what can be done with it. A screen reader offers it as an action.' },
     { name: 'tools', type: 'List<NockerlTool>', default: 'emptyList()', description: 'What belongs to the whole project, like its tasks and its files. They stand at the end of the pill and don’t scroll. In a window with less than 600 dp only their signs are there.' },
