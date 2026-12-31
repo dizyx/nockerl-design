@@ -48,6 +48,15 @@ async function show(what: ReactNode): Promise<void> {
 
 Object.assign(globalThis, {
   showFields: (where: keyof typeof PLACES) => show(PLACES[where]),
+  // Three beside each other, and no room for their words.
+  showRow: (width: number) =>
+    show(
+      <div id="row" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, width }}>
+        <NockerlTextField label="Name" value="api-server" />
+        <NockerlTextArea label="Note" value="api-server" />
+        <NockerlSelect label="Model" options={[{ value: 'a', label: 'DeepSeek: DeepSeek V4.1 Flash 1017' }]} value="a" onChange={nothing} />
+      </div>,
+    ),
   showCards: (howMany: number, width: number) =>
     show(
       <div style={{ width }}>

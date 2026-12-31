@@ -244,7 +244,7 @@ export default function BadgeDemo() {
       <p className="nk-badge-demo__lbl">Words with a full fill</p>
       <div className="nk-badge-demo__row nk-badge-demo__row--tight">
         {TONES.map((t) => (
-          <NockerlBadge key={t} label={t} tone={t} variant="solid" ariaLabel={t} />
+          <NockerlBadge key={t} label={t} tone={t} variant="solid" />
         ))}
       </div>
 
@@ -252,10 +252,10 @@ export default function BadgeDemo() {
       <p className="nk-badge-demo__lbl">Words with a light fill: gray, unless something needs somebody</p>
       <div className="nk-badge-demo__row nk-badge-demo__row--tight">
         {['Draft', 'Large 2.1', '12'].map((label) => (
-          <NockerlBadge key={label} label={label} variant="soft" ariaLabel={label} />
+          <NockerlBadge key={label} label={label} variant="soft" />
         ))}
-        <NockerlBadge label="Low on budget" tone="warning" variant="soft" ariaLabel="Low on budget" />
-        <NockerlBadge label="No connection" tone="danger" variant="soft" ariaLabel="No connection" />
+        <NockerlBadge label="Low on budget" tone="warning" variant="soft" />
+        <NockerlBadge label="No connection" tone="danger" variant="soft" />
       </div>
 
       {/* ── sizes ────────────────────────────────────────────────────────── */}
@@ -265,7 +265,7 @@ export default function BadgeDemo() {
           <div className="nk-badge-demo__row nk-badge-demo__row--tight">
             <NockerlBadge count={8} tone="danger" size="sm" ariaLabel="8 items" />
             <NockerlBadge dot tone="success" size="sm" ariaLabel="Online" />
-            <NockerlBadge label="beta" tone="accent" variant="soft" size="sm" ariaLabel="beta" />
+            <NockerlBadge label="beta" tone="accent" variant="soft" size="sm" />
           </div>
           <span className="nk-badge-demo__cap">sm</span>
         </div>
@@ -273,7 +273,7 @@ export default function BadgeDemo() {
           <div className="nk-badge-demo__row nk-badge-demo__row--tight">
             <NockerlBadge count={8} tone="danger" size="md" ariaLabel="8 items" />
             <NockerlBadge dot tone="success" size="md" ariaLabel="Online" />
-            <NockerlBadge label="beta" tone="accent" variant="soft" size="md" ariaLabel="beta" />
+            <NockerlBadge label="beta" tone="accent" variant="soft" size="md" />
           </div>
           <span className="nk-badge-demo__cap">md</span>
         </div>
