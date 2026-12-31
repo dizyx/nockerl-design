@@ -172,12 +172,12 @@ internal fun OpensAtButton(
     }
 }
 
-/** @param isAsWide for a list that is as wide as its button. */
+/** @param isOfField for a list that belongs to a field. */
 @Composable
-internal fun rememberMenuPlacing(isAsWide: Boolean = false): MenuPlacing {
+internal fun rememberMenuPlacing(isOfField: Boolean = false): MenuPlacing {
     val view = LocalView.current
     val density = LocalDensity.current
-    return remember(view, density) { MenuPlacing(view, density, isAsWide) }
+    return remember(view, density) { MenuPlacing(view, density, isOfField) }
 }
 
 /** Remembers where the button is, and what has touched it last. It takes nothing away from the button. */

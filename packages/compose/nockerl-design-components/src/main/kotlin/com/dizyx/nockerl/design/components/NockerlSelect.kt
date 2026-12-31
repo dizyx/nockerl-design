@@ -84,8 +84,10 @@ data class NockerlSelectChosen(
  * )
  * ```
  *
- * - **The list is as wide as the field.** It stands below it, or above it when it has more room there, and never covers the
- *   name or the line of help. When it has too little room it scrolls, and it begins where the chosen one is.
+ * - **The list is as wide as its names need,** and at least as wide as the field. It gets no wider than 360dp, or than the
+ *   field when that is wider. A longer name goes on in a second line, so nothing is cut off.
+ * - **It stands below the field,** or above it when it has more room there, and never covers the name or the line of help.
+ *   When it has too little room it scrolls, and it begins where the chosen one is.
  * - **The chosen one** has an outline, and a check at its end.
  * - **An option can say more than its name:** a sign before it, a second line, and other words for the closed field, for an
  *   option like "As the project".
@@ -134,7 +136,7 @@ fun <T> NockerlSelect(
     // A list that had to close does not come back by itself.
     LaunchedEffect(canOpen) { if (!canOpen) hasOpened = false }
     var wide by remember { mutableIntStateOf(0) }
-    val placing = rememberMenuPlacing(isAsWide = true)
+    val placing = rememberMenuPlacing(isOfField = true)
     val field = remember { FocusRequester() }
     val look =
         SelectLook(

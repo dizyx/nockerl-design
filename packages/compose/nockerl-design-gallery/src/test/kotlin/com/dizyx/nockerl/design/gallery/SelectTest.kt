@@ -3,7 +3,7 @@ package com.dizyx.nockerl.design.gallery
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -31,6 +31,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlButton
 import com.dizyx.nockerl.design.components.NockerlSelectChosen
@@ -58,6 +59,7 @@ class SelectTest {
     private var place by mutableStateOf(Alignment.TopStart)
     private var retries = 0
     private var hasBack = false
+    private var wide = Dp.Unspecified
 
     @Before
     fun host() = declareHostActivity()
@@ -81,6 +83,30 @@ class SelectTest {
             assertEquals(1 to "Medium 4.6", windows() to chosen?.name)
             assertEquals("Model, Medium 4.6", said())
         }
+
+    @Test
+    fun `at a narrow field it is as wide as its names need, up to 360, and no name is cut off`() {
+        wide = 200.dp
+        chosen = null
+        models = listOf("Large 2.1", "Large 2.1 for pictures and long texts").map { SampleModel(it) }
+        show {
+            tapField()
+            val short = menuPlace()
+            assertEquals("it begins where the field begins", 16, short.left)
+            assertTrue("${short.width}", short.width in 201..359)
+
+            models = listOf("Large 2.1", LONG).map { SampleModel(it) }
+            waitForIdle()
+            assertEquals(360, menuPlace().width)
+            assertEquals(2, words(LONG).lines.lineCount)
+            assertEquals(emptyList<String>(), cutOff())
+            goBack()
+            place = Alignment.TopEnd
+            waitForIdle()
+            tapField()
+            assertEquals("without room it ends where the field ends", 443 - 16, menuPlace().right)
+        }
+    }
 
     @Test
     fun `it never covers the name and the line of help, and stands above them when there is more room`() {
@@ -189,20 +215,19 @@ class SelectTest {
 
     @Test
     fun `a name of 60 letters is never cut off, and the note behind a shorter one is cut off in its line`() {
-        val long = "A model with a name that is as long as names of models can get"
-        models = listOf(SampleModel("As the project", whenChosen = NockerlSelectChosen(long, "from the project")))
+        models = listOf(SampleModel("As the project", whenChosen = NockerlSelectChosen(LONG, "from the project")))
         chosen = models[0]
         show {
-            assertEquals(2, words(long).lines.lineCount)
-            assertEquals("cut off", false, long in cutOff())
-            assertEquals("Model, $long, from the project", said())
+            assertEquals(2, words(LONG).lines.lineCount)
+            assertEquals("cut off", false, LONG in cutOff())
+            assertEquals("Model, $LONG, from the project", said())
 
             val high = field().fetchSemanticsNode().size.height
-            models = listOf(SampleModel("As the project", whenChosen = NockerlSelectChosen("Large 2.1", long)))
+            models = listOf(SampleModel("As the project", whenChosen = NockerlSelectChosen("Large 2.1", LONG)))
             chosen = models[0]
             waitForIdle()
             assertEquals("cut off", false, "Large 2.1" in cutOff())
-            assertEquals(1 to true, words(long).lines.run { lineCount to isLineEllipsized(0) })
+            assertEquals(1 to true, words(LONG).lines.run { lineCount to isLineEllipsized(0) })
             assertEquals(44, field().fetchSemanticsNode().size.height)
             assertTrue("the long one takes two lines", high > 44)
         }
@@ -227,7 +252,7 @@ class SelectTest {
                 SampleModelSelect(
                     models = models,
                     chosen = chosen,
-                    modifier = Modifier.testTag("select"),
+                    modifier = Modifier.width(wide).testTag("select"),
                     placeholder = "Loading the models",
                     helperText = help,
                     errorText = error,
@@ -271,4 +296,8 @@ class SelectTest {
     /** The words themselves in the window that lies above all others, and not the row that they are in. */
     private fun ComposeUiTest.words(words: String): SemanticsNode =
         onAllNodes(hasText(words), useUnmergedTree = true).fetchSemanticsNodes().last()
+
+    private companion object {
+        const val LONG = "coder-small with a memory for one million words, only at night"
+    }
 }

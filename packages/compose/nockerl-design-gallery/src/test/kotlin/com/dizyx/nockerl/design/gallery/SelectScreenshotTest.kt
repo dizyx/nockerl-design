@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -33,21 +34,24 @@ class SelectScreenshotTest(
     fun `with signs and second lines`() = save("select-open", SampleModels)
 
     @Test
-    fun `with nothing but names, of which one is long`() =
+    fun `at a narrow field it is as wide as its names, and a longer one goes on in a second line`() =
         save(
             "select-open-names",
             listOf(
                 "Large 2.1",
-                "Medium 4.6",
-                "coder-small",
+                "Large 2.1 for pictures and long texts",
                 "coder-small with a memory for one million words, only at night",
             ).map { SampleModel(it) },
+            Modifier.width(200.dp),
         )
 
     private fun save(
         name: String,
         models: List<SampleModel>,
-    ) = showInChat(mode, density = 3f, content = { SampleModelSelect(models, models[0], Modifier.padding(16.dp)) }) {
+        wide: Modifier = Modifier,
+    ) = showInChat(mode, density = 3f, content = {
+        SampleModelSelect(models, models[0], Modifier.padding(16.dp).then(wide))
+    }) {
         onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList)).performTouchInput { click() }
         waitForIdle()
         menu().captureRoboImage("${GalleryCase.OUTPUT_DIR}/${mode.name.lowercase()}/$name.png")

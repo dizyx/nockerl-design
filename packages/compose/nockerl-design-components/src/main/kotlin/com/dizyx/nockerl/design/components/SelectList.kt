@@ -32,7 +32,6 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.FontSize
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -83,7 +82,7 @@ internal fun SelectWindow(
             isThere = isOpen,
             first = "$chosen",
         )
-    MenuWindow(items, use, placing, shown, onLeave, wide = field) {
+    MenuWindow(items, use, placing, shown, onLeave, field) {
         val middle = remember { mutableIntStateOf(0) }
         val hasIcons = rows.any { it.icon != null }
         Column(modifier = Modifier.selectableGroup()) {
@@ -153,18 +152,8 @@ private fun SelectOption(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = NockerlLabelWeight,
                 color = if (isChosen) colors.accentPrimary else colors.onCard,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
-            secondary?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onCardMuted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            secondary?.let { Text(text = it, style = MaterialTheme.typography.bodySmall, color = colors.onCardMuted) }
         }
         if (isChosen) Icon(CheckSign, contentDescription = null, Modifier.size(sign), tint = colors.accentPrimary)
     }
