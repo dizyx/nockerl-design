@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { haveRoom, highOf, peakPaths, THICK } from './peakLine.js';
+import { haveRoom, highOf, namePlaces, peakPaths, THICK } from './peakLine.js';
 
 const points = (path: string): [number, number][] => [...path.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)]);
 /** How high one sees a peak: where the outer edges of its two sides meet. */
@@ -43,4 +43,31 @@ test('a number has room when it is no wider than the one of its peak, and the hi
   expect(haveRoom([20, 60, 20], [10, 90, 40], 32)).toBe(true);
   expect(haveRoom([20, 60, 20], [10, 90, 80], 32)).toBe(false);
   expect(haveRoom([], [], 32)).toBe(true);
+});
+
+/** From where to where each name goes, and in which line. One that is left out is not in it. */
+const names = (wide: number, ...widths: number[]) => namePlaces(widths, wide)?.flatMap((one, i) => (one ? [{ i, line: one.line, left: one.left, right: one.left + widths[i]! }] : []));
+/** Free between two that stand beside each other, and at both ends. */
+const free = (all: NonNullable<ReturnType<typeof names>>, wide: number): number[] => [all[0]!.left, wide - all.at(-1)!.right, ...all.slice(1).map((one, i) => one.left - all[i]!.right)];
+
+test('names stand in one line, or every other one stands lower, or a long one has to break', () => {
+  expect(names(224, 38, 25, 45, 24, 28)!.map(({ line }) => line)).toEqual([0, 0, 0, 0, 0]);
+  expect(names(168, 38, 25, 45, 24, 28)!.map(({ line }) => line)).toEqual([0, 1, 0, 1, 0]);
+  expect([names(168, 120, 25, 45, 24, 28), names(40, 60)]).toEqual([undefined, undefined]);
+});
+
+test('of many without room, some are left out, and the first and the last never', () => {
+  const HOURS = [28, 22, 24, 24, 24, 24, 24, 24, 24, 23];
+  for (const [wide, count, there] of [
+    [155, 10, [0, 3, 6, 9]],
+    [130, 9, [0, 4, 8]],
+    [100, 10, [0, 9]],
+    [100, 8, [0, 7]],
+  ] as const) {
+    const all = names(wide, ...HOURS.slice(0, count))!;
+    expect([wide, all.map(({ i }) => i), all.every(({ line }) => line === 0)]).toEqual([wide, [...there], true]);
+    expect(free(all, wide).every((one, i) => one >= (i < 2 ? 0 : 6)), `${free(all, wide)}`).toBe(true);
+  }
+  // Not even two of them have room.
+  expect(names(50, ...HOURS)).toBeUndefined();
 });

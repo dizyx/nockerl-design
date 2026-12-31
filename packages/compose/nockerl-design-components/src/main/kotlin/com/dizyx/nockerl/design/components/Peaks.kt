@@ -115,12 +115,12 @@ private class PeaksPlan(
 
     /**
      * @property numbers the ones that have room.
-     * @property names each one with the place of its upper left corner, below the line.
+     * @property names each one with the place of its upper left corner, below the line. Of many without room, some are left out.
      * @property below how high all names are.
      */
     class Places(
         val numbers: List<ChartWords.ChartWord?>,
-        val names: List<Pair<ChartWords.ChartWord, Offset>>,
+        val names: List<Pair<ChartWords.ChartWord, Offset>?>,
         val below: Float,
     )
 
@@ -149,15 +149,16 @@ private class PeaksPlan(
         val room = wide / chart.peaks.size
         val hasAll = PeakLine.haveRoom(numbers.map { it.wide }, highs, room, words.numberHigh)
         val best = highs.indexOfHighest()
-        val places = PeakLine.namePlaces(names.map { it.wide }, wide)
-        // Without room for that, each stands below its own peak and breaks.
+        val places = PeakLine.namePlaces(names.map { it.wide }, wide, letters = LETTERS * words.nameHigh)
+        // A few without room for that stand each below its own peak, and break.
         val broken = if (places == null) chart.peaks.map { words.nameIn(it.label, room) } else emptyList()
+        val lines = places?.maxOf { (it?.line ?: 0) + 1 }
         return Places(
             numbers = numbers.mapIndexed { i, number -> number.takeIf { hasAll || i == best } },
             names =
-                places?.mapIndexed { i, place -> names[i] to Offset(place.left, place.line * words.nameHigh) }
+                places?.mapIndexed { i, at -> at?.let { names[i] to Offset(it.left, it.line * words.nameHigh) } }
                     ?: broken.mapIndexed { i, name -> name to Offset(i * room, 0f) },
-            below = places?.let { (it.maxOf(NamePlace::line) + 1) * words.nameHigh } ?: broken.maxOf { it.high },
+            below = lines?.let { it * words.nameHigh } ?: broken.maxOf { it.high },
         )
     }
 
@@ -181,7 +182,7 @@ private class PeaksPlan(
             with(number) { draw(left, low - now[i] - ABOVE_TIP - number.high, colors.onCard) }
         }
         for ((i, name) in places.names.withIndex()) {
-            val (word, place) = name
+            val (word, place) = name ?: continue
             val ink = if (isCyan[i]) colors.accentPrimary else colors.onCardMuted
             with(word) { draw(place.x, low + BELOW_LINE + ABOVE_NAMES + place.y, ink) }
         }
@@ -190,6 +191,9 @@ private class PeaksPlan(
 
 /** Free between a peak and its number, where the middle of both sides of the peak meets. */
 private const val ABOVE_TIP = 5f
+
+/** So much room each name needs at least before a word in it may break, in lines of it. That is a few letters. */
+private const val LETTERS = 1.5f
 
 /** The lower half of the line, and a little more. */
 internal const val BELOW_LINE = 2f
