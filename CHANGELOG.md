@@ -2,9 +2,19 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.14.0
+
+The inbox is on Android, too. Nothing has to change in an app that updates.
+
+### Android
+
+- **`NockerlInbox` is there,** as on the web: what waits for an answer, what is new, and what has been read, one row for each message. One at a time opens in its place, and the row under the finger stays there while others open, close, come and go. A row can stand for several messages, with a line above them that shows when they came. The head has a search and a menu, and what has no callback has no button.
+- **An entry of a `NockerlMenu` can say how many there are,** with `count`: "Only new" with a 4 at its end.
+- **A session that leaves a `NockerlSessionChipsBar` is gone at the end.** It was there once more, as a whole, for the last picture.
+
 ## 2.13.0
 
-The inbox is on Android, too. The line with all projects can be pulled in a browser, with a finger or with a mouse. What stands right on the triangles is as solid as a card. And more languages have colors in a code block, on the web and on Android.
+Released 2026-12-31. The tasks of all projects have a card of their own on the web, and there are two small graphs for a few numbers. The line with all projects can be pulled in a browser, too, with a finger or with a mouse. What a subagent was asked and what it found can be copied. What stands right on the triangles is as solid as a card, and more languages have colors in a code block. Nothing has to change in an app that updates, only an Android app that makes its own `NockerlColors` gives it three more colors.
 
 ### Every platform
 
@@ -42,7 +52,6 @@ The inbox is on Android, too. The line with all projects can be pulled in a brow
 
 ### Android
 
-- **`NockerlInbox` is there,** as on the web: what waits for an answer, what is new, and what has been read, one row for each message. One at a time opens in its place, and the row under the finger stays there while others open, close, come and go. A row can stand for several messages, with a line above them that shows when they came. The head has a search and a menu, and what has no callback has no button.
 - **What stands right on the triangles is solid,** as on the web: a button with an edge, a soft label and a field. For that, `NockerlFacetedBackground` has a `content` now, and everything in it knows where it stands. An app that lays the triangles behind its page in a `Box` gives them the page as their `content`. Without that, everything looks as before. In a `NockerlAppShell` and beside a `NockerlNavLine` it is so already. A card that an app has drawn by itself gives `LocalNockerlOnTriangles` the value `false`, so that a button in it looks as on every other card.
 - **Red words are easier to read in the dark theme,** with a contrast of 5.5 in place of 3.8: on a `DESTRUCTIVE` button, in the title of a red `NockerlToast` and `NockerlBanner`, below a field, and in "Delete". So are the cyan words of a `SECONDARY` button, in both themes. The signs beside them have the same color as before.
 - **`NockerlColors` has three more colors,** the ones above. That matters to an app that makes one of its own.
@@ -51,8 +60,6 @@ The inbox is on Android, too. The line with all projects can be pulled in a brow
 - **On a narrow `NockerlToolCard`, the words "Running" and "Failed" leave their room to the command,** as on the web. Below a width of 480 only the sign and the time are there, and a card without a `time` keeps its word. TalkBack says it in every width.
 - **How much has changed is easier to read in the dark theme:** "+1" and "-1" in the head of a `NockerlDiff` are lighter, as on the web.
 - **The name of the app never stands alone on a `NockerlNavLine`.** In a window that is not high, there was no room for the logo, and "Nockerl" was there without it.
-- **An entry of a `NockerlMenu` can say how many there are,** with `count`: "Only new" with a 4 at its end.
-- **A session that leaves a `NockerlSessionChipsBar` is gone at the end.** It was there once more, as a whole, for the last picture.
 - **A message from somebody else in a row that is as high as what is in it** (`IntrinsicSize.Min`) no longer crashes when its `sender` can be opened, and one with a `NockerlProseText` has no empty room below it any more.
 
 ## 2.12.0
