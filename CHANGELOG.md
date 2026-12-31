@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.18.0
 
-A choice between two or three things can be a row of small tiles, and each one says how it is doing. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day.
+In Swift, too, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles. A choice between two or three things can be a row of small tiles, and each one says how it is doing. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day.
 
 ### React
 
@@ -20,6 +20,12 @@ A choice between two or three things can be a row of small tiles, and each one s
 - **`NockerlRadioGroup` has a third form, `NockerlRadioVariant.TILE`,** as on the web: small tiles that say something about their option. `optionTile` gives each one its `NockerlRadioTile`, with a line for how much is gone, a second line, a sign, or the reason why nobody can choose it. With `showLabel = false` only a screen reader hears the name of the group.
 - **New: `NockerlWidgetRows`, `NockerlWidgetTable` and `NockerlMarkLine`,** what stands in the small cards of an overview, as on the web: a short list, a small table, and the line of a day with a red peak at each time when something was wrong. The rows share the height of their card. When there are more than have room, the last line says how many, so none is ever cut off.
 - **A `NockerlBarList` and a `NockerlPeakChart` take the height of their card** with `fillsHeight = true`. The rows share it, and a chart stands at the lower edge with everything a little closer. `more` counts the bars that are not in the list.
+
+### Swift
+
+- **New: `NockerlPeakChart`,** many values as mountains on a line, for the days of a month or the hours of a day, as on the web and on Android. Only the highest one has its number. Under the mouse the line rises around one mountain, and its name and its number stand above it. It is as wide and as high as its place, and fits into a row, too. VoiceOver reads each value, and can play all of them as a sound.
+- **A field and a button with an edge are solid right on the triangles,** as on the web and on Android. An app says once for a page that it stands on them, with `.environment(\.nockerlOnTriangles, true)`. Then a field is darker than the triangles, and a `NockerlButton` or a `NockerlIconButton` with an edge has the ground of a card and a small shadow. In a `NockerlCard`, and in everything else that is solid, both look as before. Without that line, nothing changes.
+- **The words of a red button can be read in the dark theme.** `NockerlButton` with `.destructive` has the lighter red of the web and of Android for them, `onCardError`, which is new in `NockerlPalette`. Its edge is as red as before.
 
 ## 2.17.0
 

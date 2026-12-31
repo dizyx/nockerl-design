@@ -96,6 +96,8 @@ public struct NockerlSurfaceModifier: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: variant.radius, style: .continuous)
 
         content
+            // Whatever stands on it no longer stands on the triangles.
+            .nockerlOnSolid()
             // Solid `cardSurface1` (or the caller's fill), STATIC per rung (the shadow grows,
             // never the lightness).
             .background(fill ?? AnyShapeStyle(palette.cardSurface1))

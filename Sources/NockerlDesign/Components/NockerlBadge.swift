@@ -175,6 +175,7 @@ public struct NockerlBadge: View {
         let tone: NockerlBadgeTone
 
         @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.nockerlOnTriangles) private var onTriangles
 
         var body: some View {
             let palette = NockerlPalette.resolve(colorScheme)
@@ -219,6 +220,9 @@ public struct NockerlBadge: View {
                     .padding(.vertical, NockerlSpace.spacePx)
                     .frame(minHeight: NockerlBadge.countMinSize)
                     .background(Capsule().fill(fill))
+                    // A soft one is only a breath of a color. So on the triangles it has a ground, or their edges would go
+                    // through its words.
+                    .background { if onTriangles, variant == .soft { Capsule().fill(palette.chatBg) } }
                     .overlay {
                         if variant == .outline {
                             // The Button-outline stroke weight (1pt), tone-colored.

@@ -67,6 +67,7 @@ func reload() {}
 
 // == faceted-background
 func DashboardContent() -> some View { Text("DashboardContent") }
+func createProject() {}
 
 // == form-layout
 @State var name = ""
@@ -127,6 +128,10 @@ let destinations = [Destination()]
 // == slider
 @State var temperature = 1.0
 @State var quality = 1.0
+
+// == small-graphs
+struct Day { let id = "1", name = "Today", messages = 12.0 }
+let days = [Day()]
 
 // == stepper
 func ModelPicker() -> some View { Text("ModelPicker") }
