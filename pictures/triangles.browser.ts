@@ -27,7 +27,7 @@ const show = (name: string, theme: Theme, isOn = false): Promise<void> =>
   page.evaluate(([one, tone, on]) => (globalThis as unknown as OnPage).show(one, tone, on), [name, theme, isOn] as const);
 
 /** They are solid, and they are too small for a part: a sign, a number, or one line of words is all that they hold. */
-const SMALL = ['nk-ico--filled-circle', 'nk-chip--on', 'nk-cb__box', 'nk-sw__thumb', 'nk-av__disc', 'nk-sl__track', 'nk-sl__thumb', 'nk-latest', 'nk-cchip__body', 'nk-cchip__line', 'nk-gauge-bar', 'nk-ci-tag', 'nk-badge', 'nk-badge-dot'];
+const SMALL = ['nk-ico--filled-circle', 'nk-chip--on', 'nk-cb__box', 'nk-sw__thumb', 'nk-av__disc', 'nk-sl__track', 'nk-sl__thumb', 'nk-latest', 'nk-cchip__body', 'nk-cchip__line', 'nk-gauge-bar', 'nk-ci-tag', 'nk-badge', 'nk-badge-dot', 'nk-wg__menu'];
 
 test('every part with a solid ground tells the parts in it that they no longer stand on the triangles', async () => {
   const wrong: Record<string, string[]> = {};
