@@ -123,10 +123,37 @@ fun NockerlMenu(
     atFinger: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val view = LocalView.current
-    val density = LocalDensity.current
-    val placing = remember(view, density) { MenuPlacing(view, density) }
+    val placing = rememberMenuPlacing()
     SideEffect { placing.isAtFinger = atFinger }
+    OpensAtButton(expanded, placing, modifier, content) { shown ->
+        val use =
+            MenuUse(
+                state = remember { MenuListState() },
+                checks = MenuChecks(checks, radio, current),
+                choose = { item ->
+                    if (item.kind != NockerlMenuItemKind.CHECKBOX) onDismissRequest()
+                    onActivate(item)
+                },
+                isThere = expanded,
+            )
+        MenuWindow(items, use, placing, shown, onLeave = { if (expanded) onDismissRequest() })
+    }
+}
+
+/**
+ * What opens at a button, in a window of its own: a menu, or the list of a select. It grows out of its button, and goes back
+ * there.
+ *
+ * @param window what is in it. It gets how much of the window is there, from 0 to 1.
+ */
+@Composable
+internal fun OpensAtButton(
+    expanded: Boolean,
+    placing: MenuPlacing,
+    modifier: Modifier,
+    button: @Composable () -> Unit,
+    window: @Composable (shown: () -> Float) -> Unit,
+) {
     val shown = remember { Animatable(0f) }
     val isSeen by remember { derivedStateOf { shown.value > 0f } }
     LaunchedEffect(expanded) {
@@ -136,24 +163,21 @@ fun NockerlMenu(
         if (!expanded) placing.forget()
     }
     Box(modifier = modifier.menuArea(placing), propagateMinConstraints = true) {
-        CompositionLocalProvider(LocalHasOpened provides expanded, content)
+        CompositionLocalProvider(LocalHasOpened provides expanded, button)
         if (expanded || isSeen) {
             val keyboard = WindowInsets.ime
             SideEffect { placing.keyboard = keyboard }
-            val state = remember { MenuListState() }
-            val use =
-                MenuUse(
-                    state = state,
-                    checks = MenuChecks(checks, radio, current),
-                    choose = { item ->
-                        if (item.kind != NockerlMenuItemKind.CHECKBOX) onDismissRequest()
-                        onActivate(item)
-                    },
-                    isThere = expanded,
-                )
-            MenuWindow(items, use, placing, { shown.value }, onLeave = { if (expanded) onDismissRequest() })
+            window { shown.value }
         }
     }
+}
+
+/** @param isOfField for a list that belongs to a field. */
+@Composable
+internal fun rememberMenuPlacing(isOfField: Boolean = false): MenuPlacing {
+    val view = LocalView.current
+    val density = LocalDensity.current
+    return remember(view, density) { MenuPlacing(view, density, isOfField) }
 }
 
 /** Remembers where the button is, and what has touched it last. It takes nothing away from the button. */
