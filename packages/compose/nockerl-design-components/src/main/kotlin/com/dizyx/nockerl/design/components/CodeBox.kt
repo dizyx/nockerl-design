@@ -119,6 +119,13 @@ internal class CodeHead(
     /** Free above the name in a slim box. */
     val aboveName: Dp get() = if (isAiry) 5.dp else Space.space1
 
+    /** From the upper edge of the box to its name. */
+    val topOfName: Dp get() = EDGE + if (isSlim) aboveName else BAR
+
+    /** What lies behind the name. */
+    val ground: Color
+        @Composable get() = LocalNockerlColors.current.run { if (isSlim) canvasAlt else cardSurface3 }
+
     /** One line of the code. */
     val line: TextUnit
         get() =
@@ -306,7 +313,7 @@ private fun Head(
     val style = if (head.isSlim) small.withFullLines() else small.nockerlMono()
     val bar =
         Modifier
-            .background(colors.cardSurface3, RoundedCornerShape(topStart = radius, topEnd = radius))
+            .background(head.ground, RoundedCornerShape(topStart = radius, topEnd = radius))
             .line(colors.cardHairline, atTop = false)
             .padding(horizontal = Space.space3, vertical = BAR)
             .padding(bottom = EDGE)

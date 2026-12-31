@@ -115,15 +115,18 @@ internal fun LetGoHint(model: NavLineModel) {
     )
 }
 
-/** Somebody has moved a project with the keyboard, or with a screen reader. That one says where it is now. */
+/**
+ * Somebody has moved a project with the keyboard, or with a screen reader. That one says where it is now. It only says what
+ * changes in a place that was there before, so this one is always there.
+ */
 @Composable
 internal fun SaysPlace(model: NavLineModel) {
-    val moved = model.hold.moved ?: return
+    val moved = model.hold.moved
     // Without any size, no screen reader would find it.
     Spacer(
         Modifier.size(1.dp).semantics {
             liveRegion = LiveRegionMode.Polite
-            contentDescription = moved.says
+            if (moved != null) contentDescription = moved.says
         },
     )
 }

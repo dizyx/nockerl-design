@@ -13,6 +13,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.KeyInjectionScope
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onRoot
@@ -188,6 +189,7 @@ class NavLineHeldRowTest {
             assertEquals(listOf("Move down", "Close"), can("Greenhouse").map { it.label })
             assertEquals(listOf("Move up", "Close"), can("Compost").map { it.label })
             assertEquals(emptyList<String>(), can("Inbox").map { it.label })
+            assertEquals("it only says what changes in a place that was there before", "", said())
             runOnIdle { can("Weather").first { it.label == "Move up" }.action() }
             rests()
             assertEquals(listOf("greenhouse weather watering pond seeds compost"), garden.orders)
@@ -226,14 +228,14 @@ class NavLineHeldRowTest {
     private fun ComposeUiTest.said(): String =
         onNode(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
             .fetchSemanticsNode()
-            .config[SemanticsProperties.ContentDescription]
+            .config
+            .getOrNull(SemanticsProperties.ContentDescription)
+            .orEmpty()
             .joinToString()
 
-    private fun androidx.compose.ui.test.SemanticsNodeInteraction.middle(): Float =
-        fetchSemanticsNode().boundsInRoot.center.y
+    private fun SemanticsNodeInteraction.middle(): Float = fetchSemanticsNode().boundsInRoot.center.y
 
-    private fun androidx.compose.ui.test.SemanticsNodeInteraction.high(): Int =
-        fetchSemanticsNode().boundsInRoot.height.roundToInt()
+    private fun SemanticsNodeInteraction.high(): Int = fetchSemanticsNode().boundsInRoot.height.roundToInt()
 
     /** From where to where the card of a row goes. In this column, only its two edges are cyan. */
     private fun ComposeUiTest.card(colors: NockerlColors): Pair<Int, Int>? {
