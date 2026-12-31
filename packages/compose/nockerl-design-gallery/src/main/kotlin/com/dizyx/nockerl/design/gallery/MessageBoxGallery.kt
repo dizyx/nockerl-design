@@ -13,6 +13,7 @@ import com.airbnb.android.showkase.annotation.ShowkaseComposable
 import com.dizyx.nockerl.design.components.NockerlApprovalActions
 import com.dizyx.nockerl.design.components.NockerlApprovalAnswer
 import com.dizyx.nockerl.design.components.NockerlChatAction
+import com.dizyx.nockerl.design.components.NockerlChatAside
 import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlChip
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
@@ -161,6 +162,20 @@ private fun BoxesWithNotices() {
     }
 }
 
+/** Something quiet to know before somebody writes. In little room the placeholder gives way, and a text takes its place. */
+@ShowkaseComposable(name = "ChatInput · Words in the empty field", group = GROUP)
+@Preview
+@Composable
+fun GalleryChatInputAside() {
+    ChatStage {
+        Box(above = 16, aside = NoZdr)
+        Box(aside = NoZdr, photos = 1, running = Running, stops = true)
+        Column(Modifier.width(300.dp)) { Box(aside = NoZdr) }
+        Box(aside = NoZdr, text = "Leave the login alone")
+        Box(aside = NoZdr, enabled = false)
+    }
+}
+
 /** With more to say, a tap on it opens the box, and a long text scrolls there. */
 @ShowkaseComposable(name = "ChatInput · A notice that opens", group = GROUP)
 @Preview
@@ -196,6 +211,7 @@ private fun Box(
     question: NockerlQuestion? = null,
     notice: NockerlNotice? = null,
     action: NockerlChatAction? = null,
+    aside: NockerlChatAside? = null,
 ) {
     val colors = LocalNockerlColors.current
     Spacer(modifier = Modifier.height(above.dp))
@@ -214,6 +230,7 @@ private fun Box(
         question = question,
         notice = notice,
         action = action,
+        aside = aside,
     )
 }
 
@@ -268,6 +285,7 @@ private val Lost =
         expanded = true,
     )
 
+private val NoZdr = NockerlChatAside("No ZDR", ShieldOffIcon)
 private val NoText = NockerlNotice("The recording gave no text", isError = true, onDismiss = {})
 
 private val Unsure =

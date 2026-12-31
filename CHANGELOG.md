@@ -4,11 +4,18 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.16.0
 
-A whole page can have its filter as one pill at its lower edge.
+A whole page can have its filter as one pill at its lower edge. The end of a chat stays in view while the message box is open over it, and a few quiet words can stand in its empty field.
 
 ### React
 
 - **New: `NockerlFilterPill`,** the filter of a whole page. A pill in the middle of its lower edge says how many things there are and what is chosen. A tap opens it: a mountain comes out of it and becomes a card with all projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays. An app puts it at the end of the page and counts no pixels.
+
+### Android
+
+- **The chat can make room for the open message box,** as on the web. `onOpenHeight` of a `NockerlChatInput` says how much higher the box gets: once at the beginning of each movement, with the height at its end, and 0 as soon as it closes. So the last words are still seen above a question, and they are often what it is about. The docs have a chat that does it.
+- **A few quiet words at the end of the empty field,** with `aside` on a `NockerlChatInput`: a sign and "No ZDR", for example. They go with the first letter and come back when the field is empty again. The placeholder ends in front of them, and TalkBack reads them with the field.
+- **A message that waits says why,** as on the web, with `waitsReason`: "Next step: subagents still work". TalkBack hears every new reason once. Until now, an app had to write all of the line with `statusText`, also the word of the part and what TalkBack says for it.
+- **A finger on "Cancel" of a recording never stops the reply.** While the message box was open, "Stop" on its edge took the lower end of what stands right above it: a recording, a chip or a photo. Whatever stands above the box keeps every finger that is on it now.
 
 ## 2.15.0
 

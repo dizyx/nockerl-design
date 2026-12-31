@@ -29,6 +29,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlApprovalActions
 import com.dizyx.nockerl.design.components.NockerlChatAction
+import com.dizyx.nockerl.design.components.NockerlChatAside
 import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlNotice
 import com.dizyx.nockerl.design.components.NockerlQuestion
@@ -57,6 +58,13 @@ internal class BoxOverChat {
     var question by mutableStateOf<NockerlQuestion?>(null)
     var notice by mutableStateOf<NockerlNotice?>(null)
     var action by mutableStateOf<NockerlChatAction?>(null)
+    var aside by mutableStateOf<NockerlChatAside?>(null)
+
+    /** Something above the box that belongs to it, like a recording. */
+    var above by mutableStateOf<(@Composable () -> Unit)?>(null)
+
+    /** How much higher the box gets, each time that it has said so. */
+    val heights = mutableListOf<Float>()
 
     fun job(
         id: String,
@@ -85,6 +93,7 @@ internal class BoxOverChat {
                     running = running,
                     action = action,
                     keyboardSends = keyboardSends,
+                    aside = aside,
                 )
             }
             NockerlChatInput(
@@ -96,7 +105,7 @@ internal class BoxOverChat {
                 enabled = enabled,
                 onAttach = { said += "attach" },
                 attachments = attachments,
-                contextAccessory = if (chip) ({ Spacer(Modifier.size(60.dp, 20.dp).testTag(CHIP)) }) else null,
+                contextAccessory = above ?: if (chip) ({ Spacer(Modifier.size(60.dp, 20.dp).testTag(CHIP)) }) else null,
                 running = running,
                 onStop = if (stops) ({ said += "stop the reply" }) else null,
                 stopping = stopping,
@@ -104,6 +113,8 @@ internal class BoxOverChat {
                 notice = notice,
                 action = action,
                 keyboardSends = keyboardSends,
+                onOpenHeight = { heights += it.value },
+                aside = aside,
             )
         }
     }
@@ -200,7 +211,7 @@ internal fun ComposeUiTest.messageRow(): Float =
 
 /** How far the edge has gone up above the message row, by the place of the tag that stands in it. */
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.lift(): Float = messageRow() - pill(RunningTag).center.y
+internal fun ComposeUiTest.lift(tag: SemanticsMatcher = RunningTag): Float = messageRow() - pill(tag).center.y
 
 /** One picture further. What the app has changed before is in it. */
 @OptIn(ExperimentalTestApi::class)
