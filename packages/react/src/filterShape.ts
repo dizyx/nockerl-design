@@ -54,6 +54,9 @@ export function cornersOf({ bottom, top, corner, shoulder, high, tipX, tip }: Om
   return [left[0], left[1], left[2], [tipX, -tip], right[2], right[1], right[0]];
 }
 
+/** All of them somewhere else. */
+export const movedBy = (corners: FilterCorners, right: number, down: number): FilterCorners => corners.map(([x, y]): FilterPoint => [x + right, y + down]) as unknown as FilterCorners;
+
 /** A round corner: where the round part begins, its middle, where it ends, and how round it is. */
 interface Round {
   from: FilterPoint;

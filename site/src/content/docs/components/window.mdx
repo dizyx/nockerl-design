@@ -1,0 +1,132 @@
+---
+title: Window
+description: A whole form above the page, or one thing to look at. On a wide screen it stands in the middle, and on a phone it comes from below and can be pulled down again.
+---
+
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import WindowDemo from '../../../components/demos/WindowDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+<Example caption="Live · web">
+  <WindowDemo client:visible />
+</Example>
+
+<DocCallout tone="tip" title="Window, dialog or sheet">
+A window is for something longer than a question: a form, a task to look at, a list to choose from. A question with two answers is a
+[dialog](/components/dialog/), and what somebody can do or set right here comes in a [sheet](/components/bottom-sheet/).
+</DocCallout>
+
+## Where it stands
+
+| The screen | The window |
+| --- | --- |
+| 600 wide or more | In the middle, 512 or 768 wide, with an X |
+| Narrower | From below, as wide as the screen, with a small bar in place of the X |
+
+- **It is as high as it needs to be.** With too much in it, the middle scrolls. The head and the buttons stay, and a fine line says that something
+  is behind them.
+- **Somebody who unfolds his phone meanwhile keeps every word.** The window takes the other place at once, and the keyboard stays, too.
+- **It stands right above a keyboard on the screen.** The buttons and the field in use are always in view.
+
+## Closing it
+
+- **There are many ways out:** the X, "Cancel", <kbd>Esc</kbd>, and a tap beside it. On a phone somebody takes it at the small bar or at its title and
+  pulls it down.
+- **All of them only ask,** with `onDismiss`. It closes when the app says so, and otherwise it goes back to its place.
+- **What somebody has typed belongs to the app,** and not to the window. So whoever pulls it down by accident and opens it again finds his words.
+
+## With the keyboard
+
+- **It begins in the first field** when the window stands in the middle. From below it begins at the window itself, because a keyboard on the screen
+  would jump up at once and hide half of the form.
+- **Enter in a field says yes.** In one with several lines it breaks the line, and there Ctrl and Enter says yes, or Command and Enter.
+- **It goes back** to where it was when the window closes.
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlTextArea, NockerlTextField, NockerlWindow } from '@dizyx/nockerl-react';
+
+export function NewTask({ open, onClose }: { open: boolean; onClose: () => void }) {
+  // The words stay here when the window closes. Only a new task empties them.
+  const [name, setName] = useState('');
+  const [text, setText] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function create() {
+    setIsSaving(true);
+    await save({ name, text });
+    setIsSaving(false);
+    setName('');
+    setText('');
+    onClose();
+  }
+
+  return (
+    <NockerlWindow
+      open={open}
+      title="New task"
+      onDismiss={onClose}
+      confirmLabel="Create task"
+      confirmDisabled={!name}
+      onConfirm={create}
+      loading={isSaving}
+      loadingText="Creating…"
+    >
+      <NockerlTextField label="Name" value={name} onChange={setName} />
+      <NockerlTextArea label="What it is about" value={text} onChange={setText} minRows={6} />
+    </NockerlWindow>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+**Something to look at** has no `confirmLabel`, and so no buttons. What somebody can do with it stands beside its title:
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlIconButton, NockerlWindow } from '@dizyx/nockerl-react';
+import { Pencil } from 'lucide-react';
+
+export function TaskWindow({ open, task, onClose, onEdit }: Props) {
+  return (
+    <NockerlWindow
+      open={open}
+      title={task.name}
+      size="lg"
+      onDismiss={onClose}
+      actions={<NockerlIconButton icon={<Pencil />} label="Edit" size={32} onClick={onEdit} />}
+    >
+      <p>{task.text}</p>
+    </NockerlWindow>
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlWindow" of="NockerlWindow" />
+
+Things in the middle stand 12 below each other.
+
+**In a stage.** For a preview, like the phone at the top of this page, give it an element with `position: relative` as its `stage`, and
+render it inside of that element. The width of that element says then where the window stands.
+
+</Fragment>
+</DocTabs>

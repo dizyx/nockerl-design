@@ -14,8 +14,12 @@ internal object MountainLine {
     const val LINE = 1.8f
     const val SMALL_LINE = 1.2f
 
-    /** The free room between two names is at least this wide. */
-    private const val BETWEEN = 64f
+    /** The free room between two names is at least this wide, and in a card a little less. */
+    const val BETWEEN = 64f
+    const val BETWEEN_IN_CARD = 44f
+
+    /** So high is a drawing at most, however much room its card has. */
+    const val MOST = 150f
 
     /** The light face goes this far beyond the middle, as a part of half of its foot. */
     const val LIT = 0.26f
@@ -33,23 +37,26 @@ internal object MountainLine {
         height: Float,
         wide: Float,
         many: Int,
+        hasWords: Boolean = height >= WITH_WORDS,
     ): Float =
-        if (height < WITH_WORDS) {
-            min(0.42f, OVER * wide / many / height)
-        } else {
+        if (hasWords) {
             min(0.5f, OVER * wide / many / (height - NUMBER))
+        } else {
+            min(0.42f, OVER * wide / many / height)
         }
+
+    /** How high the lowest and the highest mountain are. */
+    fun heights(
+        height: Float,
+        hasWords: Boolean = height >= WITH_WORDS,
+    ): Heights = if (hasWords) Heights(5f, height - NUMBER) else Heights(3f, height - SMALL_LINE / 2)
 
     /** How high the mountain of a value is. A zero has none. */
     fun highOf(
         value: Double,
         top: Double,
         height: Float,
-    ): Float {
-        if (!(value > 0 && top > 0)) return 0f
-        val (least, most) = if (height < WITH_WORDS) 3f to height - SMALL_LINE / 2 else 5f to height - NUMBER
-        return least + (most - least) * min(1.0, value / top).toFloat()
-    }
+    ): Float = heights(height).of(value, top)
 
     /**
      * The middles of all mountains, at the same distance from each other. The first one begins where the line begins, and
@@ -83,9 +90,10 @@ internal object MountainLine {
     fun namesThere(
         many: Int,
         wide: Float,
+        between: Float = BETWEEN,
     ): List<Int> {
         var parts = 1
-        while (parts * 2 < many && parts * 2 * BETWEEN < wide) parts *= 2
+        while (parts * 2 < many && parts * 2 * between < wide) parts *= 2
         return List(parts + 1) { (it * (many - 1) / parts.toFloat()).roundToInt() }
     }
 
@@ -99,6 +107,7 @@ internal object MountainLine {
         widths: List<Float>,
         middles: FloatArray,
         wide: Float,
+        between: Float = BETWEEN,
     ): List<Int> {
         val last = there.lastIndex
 
@@ -111,13 +120,8 @@ internal object MountainLine {
         var every = 1
         while (every < last) {
             val some = there.indices.filter { it % every == 0 }
-            if (some
-                    .drop(
-                        1,
-                    ).all { from(it) - from(it - every) - widths[it - every] >= BETWEEN }
-            ) {
-                return some.map { there[it] }
-            }
+            val haveRoom = some.drop(1).all { from(it) - from(it - every) - widths[it - every] >= between }
+            if (haveRoom) return some.map { there[it] }
             every *= 2
         }
         return listOf(there.first(), there.last())
