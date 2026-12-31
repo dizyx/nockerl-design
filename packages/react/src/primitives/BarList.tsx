@@ -4,13 +4,17 @@
  *
  * The longest bar has the largest value. What is over and would make all others tiny is one quiet line below them, without a bar.
  *
+ * With `height="fill"` it takes what its card has left: the rows share that height, and when there are more than have room, the last line says how many.
+ *
  * The card, its title and its sum belong to the app.
  */
 import { forwardRef } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { MORE_STYLES, moreSaid } from '../moreRows.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
+import { sharesHeight, useCardRoom } from '../useCardRoom.js';
 
 /** One row of a `NockerlBarList`. */
 export interface NockerlBarRow {
@@ -19,14 +23,16 @@ export interface NockerlBarRow {
   /** Its name. */
   label: string;
   value: number;
+  /** What stands there in place of the number, such as "€ 41". */
+  said?: string | undefined;
   /** A sign in front of the name, 20 high. */
   icon?: ReactNode;
-  /** The color of the bar. `runs` is cyan, for what runs right now. `urgent` is red. Every other one is gray. */
-  tone?: 'runs' | 'urgent' | undefined;
+  /** The color of the bar. `runs` is cyan, for what runs right now. `waits` is yellow, for what is nearly full or empty. `urgent` is red. Every other one is gray. */
+  tone?: 'runs' | 'waits' | 'urgent' | undefined;
 }
 
 export interface NockerlBarListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** The rows, from the top to the bottom: `{ id, label, value, icon, tone }`. */
+  /** The rows, from the top to the bottom: `{ id, label, value, said, icon, tone }`. */
   bars: readonly NockerlBarRow[];
   /** One quiet line below them, for what is over and would make all others tiny, such as "2,967 done, 588 cancelled". */
   over?: string | undefined;
@@ -34,6 +40,8 @@ export interface NockerlBarListProps extends Omit<HTMLAttributes<HTMLDivElement>
   max?: number | undefined;
   /** Makes the words out of a number. Without it, 2967 is "2,967". */
   valueFormat?: ((value: number) => string) | undefined;
+  /** `fill` takes what its card has left. Without it, the list is as high as its rows. */
+  height?: 'fill' | undefined;
   /** Makes every row a button, and is called with the `id` of the one that somebody has clicked on. */
   onOpen?: ((id: string) => void) | undefined;
   /** What a screen reader calls the list, such as "Open tasks". */
@@ -56,6 +64,7 @@ export const NOCKERL_BAR_LIST_STYLES = `
 .nk-bl__bar { display: block; height: 100%; width: max(var(--space-1), calc(var(--nk-bl-part) * 100%)); border-radius: inherit; background: var(--color-on-card-muted); transition: width var(--motion-duration-slow) var(--motion-easing-standard); }
 .nk-bl__bar--none { width: 0; }
 .nk-bl__bar--runs { background: var(--color-accent-primary); }
+.nk-bl__bar--waits { background: var(--color-status-warning); }
 .nk-bl__bar--urgent { background: var(--color-status-error); }
 .nk-bl__over { box-sizing: border-box; margin: 0; padding-top: calc(var(--space-3) + var(--space-0-5)); color: var(--color-on-card-muted); overflow-wrap: anywhere; }
 /* As a button, it is as high as its row, with half of the room above and below. So there is nothing between two of them that does nothing. */
@@ -64,6 +73,15 @@ button.nk-bl__row::before { content: ""; position: absolute; z-index: -1; inset:
 @media (hover: hover) { button.nk-bl__row:hover::before { background: ${UNDER_THE_MOUSE}; } }
 button.nk-bl__row:active::before { background: ${PRESSED}; }
 button.nk-bl__row:focus-visible::before { outline: var(--space-0-5) solid var(--color-accent-primary); }
+/* In a card, the rows share its height, and each one has all of the room up to the next. */
+.nk-bl--fill { display: flex; flex-direction: column; flex: 1 1 0%; height: 100%; min-height: 0; padding-top: var(--space-1); }
+.nk-bl--fill > .nk-bl__over { flex: none; padding-top: var(--space-1); }
+${sharesHeight('.nk-bl--fill > .nk-bl__rows', '.nk-bl__row')}
+.nk-bl--fill > .nk-bl__rows { gap: 0; }
+.nk-bl--fill .nk-bl__row { align-content: center; }
+.nk-bl--fill .nk-bl__value { color: var(--color-on-card-muted); }
+.nk-bl--fill button.nk-bl__row::before { inset-block: 0; }
+${MORE_STYLES}
 @media (prefers-reduced-motion: reduce) { .nk-bl__bar, button.nk-bl__row::before { transition: none; } }
 `;
 
@@ -75,21 +93,22 @@ const written = (value: number): string => value.toLocaleString('en');
  * @example
  * <NockerlBarList ariaLabel="Open tasks" bars={[{ id: 'todo', label: 'To do', value: 113 }, { id: 'runs', label: 'In progress', value: 32, tone: 'runs' }]} over="2,967 done" />
  */
-export const NockerlBarList = forwardRef<HTMLDivElement, NockerlBarListProps>(function NockerlBarList({ bars, over, max, valueFormat = written, onOpen, ariaLabel, className, ...rest }, ref) {
+export const NockerlBarList = forwardRef<HTMLDivElement, NockerlBarListProps>(function NockerlBarList({ bars, over, max, valueFormat = written, height, onOpen, ariaLabel, className, ...rest }, ref) {
+  const { list, drawn, shown, isFew } = useCardRoom<HTMLUListElement>(bars.length, height === 'fill');
   const top = max ?? Math.max(...bars.map(({ value }) => value), 0);
   const Row = onOpen ? 'button' : 'div';
   return (
-    <div {...rest} ref={ref} className={['nk-bl', className].filter(Boolean).join(' ')}>
-      <ul className="nk-bl__rows" role="list" aria-label={ariaLabel}>
-        {bars.map(({ id, label, value, icon, tone }) => (
-          <li key={id}>
+    <div {...rest} ref={ref} className={['nk-bl', height === 'fill' && 'nk-bl--fill', className].filter(Boolean).join(' ')}>
+      <ul ref={list} className="nk-bl__rows" role="list" aria-label={ariaLabel} data-few={isFew ? '' : undefined}>
+        {bars.slice(0, drawn).map(({ id, label, value, said, icon, tone }, i) => (
+          <li key={id} data-row="" data-away={i < shown ? undefined : ''}>
             <Row className="nk-bl__row" {...(onOpen && { type: 'button' as const, onClick: () => onOpen(id) })}>
               {icon && (
                 <span className="nk-bl__icon" aria-hidden="true">
                   {icon}
                 </span>
               )}
-              <span className="nk-bl__name">{label}</span> <span className="nk-bl__value">{valueFormat(value)}</span>
+              <span className="nk-bl__name">{label}</span> <span className="nk-bl__value">{said ?? valueFormat(value)}</span>
               <span className="nk-bl__track" aria-hidden="true">
                 <span
                   className={['nk-bl__bar', tone && `nk-bl__bar--${tone}`, !(value > 0) && 'nk-bl__bar--none'].filter(Boolean).join(' ')}
@@ -99,6 +118,7 @@ export const NockerlBarList = forwardRef<HTMLDivElement, NockerlBarListProps>(fu
             </Row>
           </li>
         ))}
+        {moreSaid(bars.length - shown)}
       </ul>
       {over && <p className="nk-bl__over">{over}</p>}
       <ComponentStyles name="bar-list" css={NOCKERL_BAR_LIST_STYLES} />

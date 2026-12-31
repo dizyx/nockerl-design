@@ -23,6 +23,9 @@ export { NOCKERL_OVERLAY_STYLES, NockerlOverlay, type NockerlOverlayPlacement, t
 export { NOCKERL_POPOVER_STYLES, NockerlPopover, type NockerlPopoverHandle, type NockerlPopoverProps, type Side } from './behaviors/Popover.js';
 export { NOCKERL_TASK_ROW_STYLES, NockerlTaskRow, type NockerlTaskRowProps } from './behaviors/TaskRow.js';
 export { NOCKERL_TOOLTIP_STYLES, NockerlTooltip, type TooltipConfig, type NockerlTooltipProps, type NockerlTooltipRenderArgs, type NockerlTooltipTriggerProps } from './behaviors/Tooltip.js';
+export { NOCKERL_WIDGET_ROWS_STYLES, NockerlWidgetRows, type NockerlWidgetRow, type NockerlWidgetRowsProps } from './behaviors/WidgetRows.js';
+export { NOCKERL_WIDGET_TABLE_STYLES, NockerlWidgetTable, type NockerlWidgetColumn, type NockerlWidgetTableProps, type NockerlWidgetTableRow, type NockerlWidgetValue } from './behaviors/WidgetTable.js';
+export type { NockerlWidgetState } from './widget.js';
 export { assertComposeChildren, isContainer, tierOf, type ComposeContract, type ComposeTier, type ContainerContract, type LeafContract, type SlotAccepts, type SlotSpec } from './compose-contract.js';
 export { NOCKERL_APPROVAL_CONTENT_STYLES, NockerlApprovalActions, NockerlApprovalContent, type NockerlApprovalActionsProps, type NockerlApprovalContentProps } from './composites/ApprovalContent.js';
 export { NOCKERL_ATTACHMENT_POPOVER_STYLES, NockerlAttachmentPopover, type NockerlAttachment, type NockerlAttachmentPopoverProps } from './composites/AttachmentPopover.js';
@@ -112,6 +115,7 @@ export { NOCKERL_FILE_LINK_STYLES, NockerlFileLink, type NockerlFileLinkProps } 
 export { NOCKERL_LINK_STYLES, NockerlLink, type NockerlLinkProps, type NockerlLinkVariant } from './primitives/Link.js';
 export { NOCKERL_LOCKUP_STYLES, NockerlLockup, type NockerlLockupProps } from './primitives/Lockup.js';
 export { NOCKERL_LOGO_STYLES, NockerlLogo, type NockerlLogoProps, type NockerlLogoTone } from './primitives/Logo.js';
+export { NOCKERL_MARK_LINE_STYLES, NockerlMarkLine, type NockerlMark, type NockerlMarkLineProps } from './primitives/MarkLine.js';
 export { NOCKERL_PAGE_DOTS_STYLES, NockerlPageDots, type NockerlPageDotsProps } from './primitives/PageDots.js';
 export { NOCKERL_PEAK_CHART_STYLES, NockerlPeakChart, type NockerlPeak, type NockerlPeakChartProps } from './primitives/PeakChart.js';
 export { NockerlProductMark, type NockerlProduct, type NockerlProductMarkProps } from './primitives/ProductMark.js';
