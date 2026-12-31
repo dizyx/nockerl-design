@@ -46,9 +46,10 @@
  *     aria-labelledby (group label) + aria-describedby (error), >=24px hit target.
  */
 import { forwardRef, useId, useRef } from 'react';
-import type { CSSProperties, HTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { RadioTile, RadioTiles } from '../behaviors/RadioTile.js';
 import { dropShadow } from '../dropShadow.js';
 import { IS_SOLID } from '../onTriangles.js';
 import { NockerlIcon } from '../primitives/Icon.js';
@@ -64,6 +65,18 @@ export interface RadioOption {
   description?: string | undefined;
   /** Shows the option, but nobody can choose it. */
   disabled?: boolean | undefined;
+  /** For a tile: a sign before the name, 18 large. */
+  icon?: ReactNode;
+  /** For a tile: how much of it is gone, from 0 to 1. The line below the name is cyan, yellow from 0.85 on and red at 1. Say it in the `description`, too. */
+  used?: number | undefined;
+  /** For a tile: a second short line in gray. It stands below the description, and beside it when the group has a width of 560. */
+  note?: string | undefined;
+  /** For a tile: a sign before the note, 13 large. */
+  noteIcon?: ReactNode;
+  /** For a tile: `busy` has a ring before the description, for something that takes a moment, and `warning` a yellow triangle. */
+  state?: 'ready' | 'busy' | 'warning' | undefined;
+  /** For a tile: nobody can choose it, and these words say why. They stand there in the place of the line, the description and the note. */
+  disabledBecause?: string | undefined;
 }
 
 export interface NockerlRadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
@@ -71,18 +84,20 @@ export interface NockerlRadioGroupProps extends Omit<HTMLAttributes<HTMLDivEleme
   options: RadioOption[];
   /** The `value` of the chosen one. */
   value: string;
-  /** Called with the `value` of the one that somebody chooses. */
+  /** Called with the `value` of the one that somebody chooses. A tile also calls it when it is chosen already, so that "Try again" works. */
   onChange?: ((next: string) => void) | undefined;
   /** What there is to choose. It stands above the options. */
   label: string;
-  /** `horizontal` puts the options beside each other. Cards stand like that only when each of them has 160, and otherwise all of them stand below each other. */
+  /** With `false` only a screen reader hears the `label`, because the page has a heading for it already. */
+  showLabel?: boolean | undefined;
+  /** `horizontal` puts the options beside each other. Tiles always stand like that. Cards stand like that only when each of them has 160, and otherwise all of them stand below each other. */
   orientation?: 'vertical' | 'horizontal' | undefined;
   /** `sm` has circles of 16, and `md` of 20. */
   size?: RadioSize | undefined;
   /** For a group in which somebody has to choose. The circles turn red, and "Select an option to continue" stands below. */
   invalid?: boolean | undefined;
-  /** `card` puts each option into a card of its own. */
-  variant?: 'list' | 'card' | undefined;
+  /** `card` puts each option into a card of its own, and `tile` into a small tile that says something about it: how much of it is gone, for example. */
+  variant?: 'list' | 'card' | 'tile' | undefined;
 }
 
 // The circle is a recessed WELL when off and gains a static cyan RING + a DOT that
@@ -226,6 +241,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 /* ── The group legend: the radiogroup's visible accessible name ─────────────── */
 .nk-rg__legend { display: block; overflow-wrap: break-word; font-size: var(--font-size-12); font-weight: var(--font-weight-label);
   color: var(--color-on-card); margin: 0 0 var(--space-3); }
+.nk-rg__legend--near { margin-bottom: var(--space-2); }
 .nk-rg__req { color: var(--color-on-card-error); margin-left: var(--space-1); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -246,6 +262,7 @@ export const NockerlRadioGroup = forwardRef<HTMLDivElement, NockerlRadioGroupPro
   value,
   onChange,
   label,
+  showLabel = true,
   orientation = 'vertical',
   size = 'md',
   invalid = false,
@@ -258,12 +275,14 @@ export const NockerlRadioGroup = forwardRef<HTMLDivElement, NockerlRadioGroupPro
   const errId = `${gid}-err`;
   const refs = useRef<(HTMLInputElement | null)[]>([]);
 
-  const enabledIdx = options.map((o, i) => (o.disabled ? -1 : i)).filter((i) => i >= 0);
+  const isTile = variant === 'tile';
+  const isOff = (o: RadioOption): boolean => !!o.disabled || (isTile && !!o.disabledBecause);
+  const enabledIdx = options.map((o, i) => (isOff(o) ? -1 : i)).filter((i) => i >= 0);
   const fallback = enabledIdx[0] ?? 0;
 
   // Roving tabindex: only one option is tabbable (the checked one, else the
   // first enabled option). Arrow keys move focus AND selection (radio semantics).
-  const selIdx = options.findIndex((o) => o.value === value && !o.disabled);
+  const selIdx = options.findIndex((o) => o.value === value && !isOff(o));
   const tabbable = selIdx >= 0 ? selIdx : fallback;
 
   const move = (from: number, dir: 1 | -1) => {
@@ -285,71 +304,90 @@ export const NockerlRadioGroup = forwardRef<HTMLDivElement, NockerlRadioGroupPro
     }
   };
 
+  const button = (opt: RadioOption, i: number, inputClass: string) => {
+    const checked = opt.value === value;
+    return (
+      <input
+        ref={(el) => {
+          refs.current[i] = el;
+        }}
+        type="radio"
+        className={inputClass}
+        name={gid}
+        value={opt.value}
+        checked={checked}
+        disabled={isOff(opt)}
+        tabIndex={i === tabbable ? 0 : -1}
+        aria-checked={checked}
+        onChange={isOff(opt) ? undefined : () => onChange?.(opt.value)}
+        // The browser says nothing when somebody presses the chosen one again.
+        onClick={isTile && checked ? () => onChange?.(opt.value) : undefined}
+        onKeyDown={(e) => onKeyDown(e, i)}
+      />
+    );
+  };
+
   return (
     <div
       {...rest}
       ref={ref}
       className={className}
       role="radiogroup"
-      aria-labelledby={labelId}
+      aria-labelledby={showLabel ? labelId : undefined}
+      aria-label={showLabel ? undefined : label}
       aria-invalid={invalid || undefined}
       aria-describedby={invalid ? errId : undefined}
     >
-      <span className="nk-rg__legend" id={labelId}>
-        {label}
-        {invalid && <span className="nk-rg__req" aria-hidden="true">*</span>}
-      </span>
+      {showLabel && (
+        <span className={`nk-rg__legend${isTile ? ' nk-rg__legend--near' : ''}`} id={labelId}>
+          {label}
+          {invalid && <span className="nk-rg__req" aria-hidden="true">*</span>}
+        </span>
+      )}
 
-      <div
-        className={[
-          'nk-rg',
-          orientation === 'horizontal' ? 'nk-rg--horizontal' : '',
-          variant === 'card' ? 'nk-rg--cards' : '',
-          invalid ? 'nk-rg--invalid' : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-        style={{ '--nk-rg-cards': options.length } as CSSProperties}
-      >
-        {options.map((opt, i) => {
-          const checked = opt.value === value;
-          const cls = [
-            'nk-ro',
-            `nk-ro--${size}`,
-            variant === 'card' ? 'nk-ro--card' : '',
-            opt.disabled ? 'nk-ro--disabled' : '',
-            opt.disabled ? (checked ? 'nk-ro--on' : 'nk-ro--off') : '',
+      {isTile ? (
+        <RadioTiles count={options.length} invalid={invalid}>
+          {options.map((opt, i) => (
+            <RadioTile key={opt.value} option={opt} isChosen={opt.value === value} isOff={isOff(opt)} input={button(opt, i, 'nk-rt__input')} />
+          ))}
+        </RadioTiles>
+      ) : (
+        <div
+          className={[
+            'nk-rg',
+            orientation === 'horizontal' ? 'nk-rg--horizontal' : '',
+            variant === 'card' ? 'nk-rg--cards' : '',
+            invalid ? 'nk-rg--invalid' : '',
           ]
             .filter(Boolean)
-            .join(' ');
-          return (
-            <label className={cls} key={opt.value}>
-              <span className="nk-ro__hit">
-                <input
-                  ref={(el) => {
-                    refs.current[i] = el;
-                  }}
-                  type="radio"
-                  className="nk-ro__input"
-                  name={gid}
-                  value={opt.value}
-                  checked={checked}
-                  disabled={opt.disabled}
-                  tabIndex={i === tabbable ? 0 : -1}
-                  aria-checked={checked}
-                  onChange={opt.disabled ? undefined : () => onChange?.(opt.value)}
-                  onKeyDown={(e) => onKeyDown(e, i)}
-                />
-                <span className="nk-ro__circle" aria-hidden="true" />
-              </span>
-              <span className="nk-ro__text">
-                <span className="nk-ro__label">{opt.label}</span>
-                {opt.description && <span className="nk-ro__desc">{opt.description}</span>}
-              </span>
-            </label>
-          );
-        })}
-      </div>
+            .join(' ')}
+          style={{ '--nk-rg-cards': options.length } as CSSProperties}
+        >
+          {options.map((opt, i) => {
+            const cls = [
+              'nk-ro',
+              `nk-ro--${size}`,
+              variant === 'card' ? 'nk-ro--card' : '',
+              opt.disabled ? 'nk-ro--disabled' : '',
+              opt.disabled ? (opt.value === value ? 'nk-ro--on' : 'nk-ro--off') : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+            return (
+              <label className={cls} key={opt.value}>
+                <span className="nk-ro__hit">
+                  {button(opt, i, 'nk-ro__input')}
+                  <span className="nk-ro__circle" aria-hidden="true" />
+                </span>
+                <span className="nk-ro__text">
+                  <span className="nk-ro__label">{opt.label}</span>
+                  {opt.description && <span className="nk-ro__desc">{opt.description}</span>}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      )}
 
       {invalid && (
         <span className="nk-rg__err" id={errId}>

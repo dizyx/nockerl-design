@@ -128,7 +128,7 @@ internal fun RadioTile(
                 .ringForKeys(source, corner = CORNER)
                 .clip(NockerlControlShape)
                 .background(colors.canvasAlt)
-                .border(if (look.isChosen) NockerlBorder.widthSelection else 1.dp, edge, NockerlControlShape)
+                .border(if (look.isChosen) NockerlBorder.widthFloating else 1.dp, edge, NockerlControlShape)
                 .selectable(
                     selected = look.isChosen,
                     interactionSource = source,
@@ -136,7 +136,7 @@ internal fun RadioTile(
                     enabled = look.isEnabled,
                     role = Role.RadioButton,
                     onClick = onSelect,
-                ).padding(start = SIDE, top = 11.dp, end = SIDE, bottom = 10.dp),
+                ).padding(start = SIDE, top = 12.dp, end = SIDE, bottom = 11.dp),
     ) {
         TileHead(words, tile.icon, look.isChosen, isOff = why != null)
         when {
@@ -197,11 +197,11 @@ private fun UsedLine(used: Float) {
     )
 }
 
-/** Cyan, then yellow when little is left, and red when nothing is. */
+/** Cyan, then yellow when 15 percent are left, and red when nothing is. */
 internal fun NockerlColors.ofUsed(part: Float): Color =
     when {
-        part >= 1f -> statusError
-        part >= 0.85f -> statusWarning
+        part > 1f - HAIR -> statusError
+        part > 0.85f - HAIR -> statusWarning
         else -> accentPrimary
     }
 
@@ -309,9 +309,9 @@ private class TwoWords(
             second?.across(width)?.at(0, first?.height ?: 0)
             return IntSize(maxOf(first?.width ?: 0, second?.width ?: 0), (first?.height ?: 0) + (second?.height ?: 0))
         }
-        val gap = 8.dp.roundToPx()
-        second.fit(maxOf(width - gap - first.wanted, width / 2))
-        first.fit(width - gap - second.width).at(0, 0)
+        // The description comes first: it takes what it wants, and at most two thirds.
+        first.fit(width * 2 / 3).at(0, 0)
+        second.fit(width - 8.dp.roundToPx() - first.width)
         second.at(width - second.width, lower.roundToPx())
         return IntSize(width, maxOf(first.height, lower.roundToPx() + second.height))
     }
@@ -322,13 +322,16 @@ private val WIDE = 560.dp
 private val NEAR = 8.dp
 private val FAR = 12.dp
 
-/** At both sides of the words, and of both together. */
-private val SIDE = 12.dp
+/** At both sides of the words, with the edge of 1, and of both together. */
+private val SIDE = 13.dp
 private val EDGES = SIDE * 2
 private val CORNER = 12.dp
 
 /** Narrower than this, the words of a tile have no room, and the tiles stand below each other. */
-private val LEAST_WORDS = 76.dp
+private val LEAST_WORDS = 74.dp
+
+/** Whoever counts 1 minus 0.15 gets a hair less than 0.85. */
+private const val HAIR = 0.0005f
 
 /** How much is left of a tile that nobody can choose. */
 private const val PALE = 0.55f

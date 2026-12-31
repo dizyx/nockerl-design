@@ -222,6 +222,8 @@ declare const cleanHtml: string;
 declare const MODELS: { value: string; label: string; description: string }[];
 declare const model: string;
 declare function setModel(next: string): void;
+declare const account: string;
+declare function setAccount(next: string): void;
 
 // == recording-hud
 interface Recorder { isOn: boolean; phase: import('@dizyx/nockerl-react').NockerlRecordingHudPhase; time: string; levels: number[]; wasPasted: boolean; problem: string; start(): void; finish(): void; cancel(): void }

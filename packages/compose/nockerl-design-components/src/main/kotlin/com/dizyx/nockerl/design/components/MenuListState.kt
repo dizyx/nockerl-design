@@ -94,15 +94,17 @@ internal class MenuListState {
     }
 
     /**
-     * With a key, the keyboard begins on the first entry. Otherwise nothing is marked yet. The menu may still have been on its
-     * way out when somebody has opened it again.
+     * With a key, the keyboard begins on the entry of [firstId], or on the first one. Otherwise nothing is marked yet. The
+     * menu may still have been on its way out when somebody has opened it again.
      */
     fun begin(
         items: List<NockerlMenuItem>,
         isByKey: Boolean,
+        firstId: String? = null,
     ) {
         open = emptyList()
-        val first = seen(items).firstOrNull { it.item.enabled }
+        val all = seen(items)
+        val first = all.firstOrNull { it.item.id == firstId } ?: all.firstOrNull { it.item.enabled }
         if (isByKey && first != null) wanted = first.way else focus.requestFocus()
     }
 

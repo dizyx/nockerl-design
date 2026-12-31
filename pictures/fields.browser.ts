@@ -6,6 +6,7 @@ interface OnPage {
   showFields: (where: string) => Promise<void>;
   showCards: (howMany: number, width: number) => Promise<void>;
   showRow: (width: number) => Promise<void>;
+  showTiles: (howMany: number, width: number | 'fit-content') => Promise<void>;
 }
 let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
@@ -64,4 +65,29 @@ test('cards to choose from stand beside each other when each has 160, and otherw
       // And all of them are equally wide.
       expect([what, new Set(cards.map(({ wide }) => Math.round(wide))).size]).toEqual([what, 1]);
     }
+});
+
+test('tiles stand beside each other when each has 100. In a wide group they have more room, and the note goes to the end', async () => {
+  const tiles = async (howMany: number, width: number | 'fit-content') => {
+    await page.evaluate(([many, wide]) => (globalThis as unknown as OnPage).showTiles(many, wide), [howMany, width] as const);
+    return page.evaluate(() =>
+      [...document.querySelectorAll('.nk-rt')].map((one) => {
+        const [tile, says, note] = [one, one.querySelector('.nk-rt__says')!, one.querySelector('.nk-rt__note .nk-rt__text')!].map((part) => part.getBoundingClientRect()) as [DOMRect, DOMRect, DOMRect];
+        return { top: tile.top, left: tile.left, right: tile.right, height: tile.height, isBelow: note.top >= says.bottom, toEnd: tile.right - note.right };
+      }),
+    );
+  };
+  const rows = (all: { top: number }[]): number => new Set(all.map(({ top }) => top)).size;
+  for (const [howMany, beside] of [[2, 208], [3, 316], [4, 424]] as const)
+    expect([howMany, rows(await tiles(howMany, beside - 1)), rows(await tiles(howMany, beside))]).toEqual([howMany, howMany, 1]);
+  // In a place that asks how wide they want to be, there is room for them, too.
+  expect(rows(await tiles(3, 'fit-content'))).toBe(1);
+
+  const near = await tiles(3, 559);
+  const wide = await tiles(3, 560);
+  expect([near, wide].map((all) => Math.round(all[1]!.left - all[0]!.right))).toEqual([8, 12]);
+  expect([near, wide].map((all) => all.map(({ isBelow }) => isBelow))).toEqual([[true, true, true], [false, false, false]]);
+  // The room of 12, and the edge of 1.
+  expect(wide[0]!.toEnd).toBeCloseTo(13, 0);
+  expect(near[0]!.height - wide[0]!.height).toBe(16);
 });

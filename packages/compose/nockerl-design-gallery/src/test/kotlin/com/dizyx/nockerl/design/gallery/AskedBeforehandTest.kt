@@ -308,6 +308,9 @@ class AskedBeforehandTest {
                 },
             "tiles with a line, a sign and a reason" to
                 { SampleTiles(SCRIPT, SampleAccounts + SamplePlaces[2], null, showLabel = true, invalid = true) },
+            "a select that loads" to { SampleModelSelect(emptyList(), SampleModels[0], isLoading = true) },
+            "a select that could not load" to
+                { SampleModelSelect(emptyList(), null, errorText = REASON, onRetry = {}) },
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
             "an error of a recording" to
                 { NockerlRecordingHud(phase = ERROR, errorMessage = SCRIPT, animate = false, showCancel = true) },

@@ -58,7 +58,7 @@ class RadioTileTest {
             tile("Work").performTouchInput { click() }
             val said = tile("Work").fetchSemanticsNode().config
             assertEquals(
-                listOf("Work", "The company refuses the login"),
+                listOf("Work", "Its owner refuses the login"),
                 said.getOrNull(SemanticsProperties.Text)?.map { it.text },
             )
             assertTrue("it says that it is off", SemanticsProperties.Disabled in said)
@@ -85,7 +85,7 @@ class RadioTileTest {
 
     @Test
     fun `the line is yellow from 15 percent left on, and red when nothing is left`() {
-        val parts = listOf(0.84f, 0.85f, 0.999f, 1f)
+        val parts = listOf(0.84f, 1f - 15 / 100f, 0.999f, 1f)
         show { colors ->
             val seen =
                 parts.map { used ->
@@ -103,7 +103,7 @@ class RadioTileTest {
     @Test
     fun `from 560 on there is more room between them, and the note stands beside the description`() =
         show {
-            wide = 551.dp
+            wide = 540.dp
             waitForIdle()
             assertEquals(8f, tile("Studio").place().left - tile("Home").place().right, 1f)
             assertEquals(place("38% left").bottom, place("until Sun 11 PM").top, 0.5f)
@@ -113,7 +113,7 @@ class RadioTileTest {
             assertEquals(place("38% left").top, place("until Sun 11 PM").top, 0.5f)
             assertEquals(
                 "it ends where the tile ends",
-                tile("Studio").place().right - 12,
+                tile("Studio").place().right - 13,
                 place("until Sun 11 PM").right,
                 1f,
             )

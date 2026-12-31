@@ -32,7 +32,7 @@ internal val SampleAccounts =
     listOf(
         SampleTile("Home", "4% left", NockerlRadioTile(used = 0.96f, note = "empty by 4 PM")),
         SampleTile("Studio", "38% left", NockerlRadioTile(used = 0.62f, note = "until Sun 11 PM")),
-        SampleTile("Work", tile = NockerlRadioTile(disabledBecause = "The company refuses the login")),
+        SampleTile("Work", tile = NockerlRadioTile(disabledBecause = "Its owner refuses the login")),
     )
 
 private val Elsewhere = SampleTile("Cloud", "338 models", NockerlRadioTile(icon = Cloud, note = "costs money"))

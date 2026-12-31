@@ -6,6 +6,7 @@ description: Chooses exactly one of a few things that need an explanation.
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import RadioGroupDemo from '../../../components/demos/RadioGroupDemo.tsx';
+import RadioTilesDemo from '../../../components/demos/RadioTilesDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
@@ -99,6 +100,70 @@ NockerlRadio(
 </Fragment>
 </DocTabs>
 
+## Tiles
+
+For two or three things that differ in something one has to know before choosing: how much is left of each account, or what runs
+where. Each option is a small tile with its name, and below that stands how it is doing.
+
+<Example caption="Live · web">
+  <RadioTilesDemo client:visible />
+</Example>
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+<NockerlRadioGroup
+  label="Account"
+  variant="tile"
+  value={account}
+  onChange={setAccount}
+  options={[
+    { value: 'home', label: 'Home', used: 0.96, description: '4% left', note: 'empty by 4 PM' },
+    { value: 'studio', label: 'Studio', used: 0.62, description: '38% left', note: 'until Sun 11 PM' },
+    { value: 'work', label: 'Work', disabledBecause: 'Its owner refuses the login' },
+  ]}
+/>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlRadioGroup
+import com.dizyx.nockerl.design.components.NockerlRadioTile
+import com.dizyx.nockerl.design.components.NockerlRadioVariant
+
+NockerlRadioGroup(
+    label = "Account",
+    options = accounts,
+    selected = account,
+    onSelect = { account = it },
+    optionLabel = { it.name },
+    optionDescription = { "${it.left}% left" },
+    variant = NockerlRadioVariant.TILE,
+    optionTile = {
+        NockerlRadioTile(
+            used = 1 - it.left / 100f,
+            note = it.until,                 // "until Sun 11 PM"
+            disabledBecause = it.problem,    // null as long as it works
+        )
+    },
+)
+```
+
+</Fragment>
+</DocTabs>
+
+- **The line says how much is gone.** It is cyan, yellow when 15 percent or less are left, and red when nothing is. The
+  description says it in words, too, because a screen reader does not hear the line.
+- **One that nobody can choose says why.** The reason takes the place of everything else in the tile, and it is not dimmed.
+- **It can say that something takes a moment,** with a ring before the description, or that something is not right, with a yellow
+  triangle. A tap on the chosen tile is heard again, so that "Try again" can stand in its note.
+- **Tiles stand beside each other** as long as each of them has a width of 100, and below each other otherwise. When the group has
+  a width of 560, the note stands beside the description.
+- **When the page has a heading for them already,** `showLabel` leaves the name of the group to a screen reader.
+
 ## Parameters
 
 <DocTabs surface={false}>
@@ -125,11 +190,28 @@ Each option is a `RadioOption`:
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
     { name: 'optionDescription', type: '(T) -> String?', default: '{ null }', description: 'A smaller line below them that explains it.' },
     { name: 'optionEnabled', type: '(T) -> Boolean', default: '{ true }', description: '<code>false</code> for an option that everybody sees and nobody can choose.' },
-    { name: 'variant', type: 'NockerlRadioVariant', default: 'NockerlRadioVariant.LIST', description: '<code>CARD</code> puts each option into a card of its own.' },
-    { name: 'orientation', type: 'NockerlRadioOrientation', default: 'NockerlRadioOrientation.VERTICAL', description: '<code>HORIZONTAL</code> puts the options beside each other.' },
+    { name: 'variant', type: 'NockerlRadioVariant', default: 'NockerlRadioVariant.LIST', description: '<code>CARD</code> puts each option into a card of its own, and <code>TILE</code> into a small tile that says something about it.' },
+    { name: 'orientation', type: 'NockerlRadioOrientation', default: 'NockerlRadioOrientation.VERTICAL', description: '<code>HORIZONTAL</code> puts the options beside each other. Tiles always stand like that.' },
     { name: 'size', type: 'NockerlRadioSize', default: 'NockerlRadioSize.MD', description: '<code>SM</code> has circles of 16 dp, and <code>MD</code> of 20.' },
     { name: 'invalid', type: 'Boolean', default: 'false', description: 'For a group in which somebody has to choose. The circles turn red, and "Select an option to continue" stands below.' },
     { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims all of it, and nobody can choose.' },
+    { name: 'optionTile', type: '(T) -> NockerlRadioTile', default: '{ NockerlRadioTile() }', description: 'What a tile says about its option. The other two forms leave it out.' },
+    { name: 'showLabel', type: 'Boolean', default: 'true', description: 'With <code>false</code> only a screen reader hears the <code>label</code>.' },
+  ]}
+/>
+
+A `NockerlRadioTile` says something about one option:
+
+<PropsTable
+  of="NockerlRadioTile"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'A sign before the name.' },
+    { name: 'used', type: 'Float?', default: 'null', description: 'How much of it is gone, from 0 to 1. The line is yellow from 0.85 on, and red at 1.' },
+    { name: 'note', type: 'String?', default: 'null', description: 'A second short line in gray.' },
+    { name: 'noteIcon', type: 'ImageVector?', default: 'null', description: 'A small sign before the note.' },
+    { name: 'state', type: 'NockerlRadioTileState', default: 'NockerlRadioTileState.READY', description: '<code>BUSY</code> has a ring before the description, and <code>WARNING</code> a yellow triangle.' },
+    { name: 'disabledBecause', type: 'String?', default: 'null', description: 'Why nobody can choose it. These words take the place of everything below the name.' },
   ]}
 />
 
@@ -155,6 +237,6 @@ stand beside each other as long as each of them has 160 dp, and below each other
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web and Kotlin:** `NockerlRadioGroup` is the whole group, and the options can stand in cards. On the web, the arrow keys choose.
+- **Web and Kotlin:** `NockerlRadioGroup` is the whole group, and the options can stand in cards or tiles. On the web, the arrow keys choose.
 - **Swift:** `NockerlRadio` is one option. The app makes the group.
 </DocCallout>

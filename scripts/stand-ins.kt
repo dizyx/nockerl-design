@@ -292,6 +292,9 @@ val guide = "https://example.com"
 data class Engine(val label: String, val description: String? = null)
 val engines = listOf(Engine("a"))
 var selected by mutableStateOf<Engine?>(null)
+data class Account(val name: String, val left: Int, val until: String, val problem: String? = null)
+val accounts = listOf(Account("a", 1, "a"))
+var account by mutableStateOf<Account?>(null)
 
 // == recording-hud
 val levels = listOf(0.1f)
@@ -317,6 +320,15 @@ enum class TaskView(val display: String) { LIST("List"), GRID("Grid") }
 // == select
 data class Provider(val name: String)
 val providers = listOf(Provider("a"))
+
+data class Model(val name: String, val about: String, val icon: ImageVector?, val isProject: Boolean)
+data class ProjectModels(val model: String)
+val project = ProjectModels("a")
+val models = listOf(Model("a", "b", null, true))
+var model: Model? = null
+val isLoading = false
+val error: String? = null
+fun load() {}
 
 // == sessions
 @Composable fun Chat(session: String) {}
