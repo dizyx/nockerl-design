@@ -1,0 +1,102 @@
+---
+title: Tasks of all projects
+description: What there is to do in every project of an app. Each project is one row with its tasks as mountains, and one at a time opens and shows them. Not on Android yet.
+---
+
+import Example from '../../../components/Example.astro';
+import PropsTable from '../../../components/PropsTable.astro';
+import TaskProjectsDemo from '../../../components/demos/TaskProjectsDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+For a page that shows at a glance what goes on everywhere. The tasks of a single project are a [list of tasks](/components/task-list/), and both have
+the same signs.
+
+<Example caption="Live · web">
+  <TaskProjectsDemo client:visible />
+</Example>
+
+<DocCallout tone="tip" title="What one sees">
+- **Each project is a mountain range.** Gray is done, a cyan peak is a task that somebody works on, and the flat line lies ahead. The number beside
+  it counts what is open.
+- **Yellow waits for somebody.** The first project with such a task is open at the beginning.
+- **One opens at a time.** Its tasks stand below its name, and the project that was open folds up. The row below the finger stays where it is
+  meanwhile.
+- **What is done goes.** The row of the task folds up, and the project has one mountain more. A project without an open task is not there.
+- **In a narrow card, the mountains stand below the name.**
+</DocCallout>
+
+## What the app decides
+
+- **The order,** of the projects and of the tasks in each of them. When the app has its projects on a [line at the side](/components/nav-line/), they
+  stand here as they stand there, and behind them the other ones in which something is open.
+- **The sign.** `letters`, `icon` and `picture` are the same as on that line. On a page of the line, the letters come from there by themselves.
+- **Where "22 more" leads.** Seven tasks stand below a project. With `onAll`, the words below them lead to all of its tasks. Without it, the rest opens
+  right there.
+- **What stands above the card:** the title of the page and its buttons.
+
+As long as the app has no projects yet, or no open task at all, nothing is there. An [empty state](/components/empty-state/) can stand in its place.
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlTaskProjects, type NockerlTaskProject } from '@dizyx/nockerl-react';
+
+const PROJECTS: NockerlTaskProject[] = [
+  {
+    id: 'greenhouse',
+    name: 'Greenhouse',
+    tasks: [
+      {
+        id: '12',
+        name: 'The heating believes a broken sensor',
+        state: 'inProgress',
+        steps: { done: 3, of: 5 },
+      },
+      { id: '30', name: 'A second pane of glass', state: 'todo' },
+    ],
+    // These have no row. The mountains and the number count them, too.
+    more: { done: 240, todo: 14 },
+  },
+  {
+    id: 'pond',
+    name: 'Pond',
+    letters: 'Po',
+    tasks: [
+      { id: '3', name: 'How deep may it be?', state: 'inProgress', waits: true },
+    ],
+  },
+];
+
+export function AllTasks() {
+  return (
+    <NockerlTaskProjects
+      label="The tasks of all projects"
+      projects={PROJECTS}
+      onOpen={(task, project) => go(`/${project}/tasks/${task}`)}
+      onHold={(task, project, at) => showMenu(task, project, at.x, at.y)}
+      onAll={(project) => go(`/${project}/tasks`)}
+    />
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+A task with an `href` is a real link, as in the list of a single project.
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlTaskProjects" of="NockerlTaskProjects" />
+
+<PropsTable nameLabel="Field" component="NockerlTaskProject" of="NockerlTaskProject" />
+
+</Fragment>
+</DocTabs>

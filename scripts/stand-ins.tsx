@@ -276,6 +276,10 @@ declare function closeFile(path: string): void;
 // == task-list
 declare function showMenu(id: string, x: number, y: number): void;
 
+// == task-projects
+declare function go(address: string): void;
+declare function showMenu(task: string, project: string, x: number, y: number): void;
+
 // == text-field
 declare const emailError: string;
 

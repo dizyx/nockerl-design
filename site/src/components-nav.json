@@ -93,6 +93,10 @@
         "slug": "components/task-list"
       },
       {
+        "label": "Tasks of all projects",
+        "slug": "components/task-projects"
+      },
+      {
         "label": "Inbox",
         "slug": "components/inbox"
       },
