@@ -40,6 +40,16 @@ internal object GardenTasks {
             NockerlTask("40", "A bench in the sun", BACKLOG, number = "#40"),
         )
 
+    /** A few of them, for beside a chat. */
+    val inPane =
+        listOf(
+            greenhouse[0],
+            greenhouse[1],
+            greenhouse[2].copy(state = TODO),
+            greenhouse[3].copy(flag = null),
+            greenhouse[4].copy(state = BACKLOG, note = null),
+        )
+
     private val pond =
         listOf(
             NockerlTask(
