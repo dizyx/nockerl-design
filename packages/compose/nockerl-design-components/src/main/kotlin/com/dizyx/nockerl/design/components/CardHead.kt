@@ -55,6 +55,7 @@ import com.dizyx.nockerl.design.tokens.nockerlLitSurface
  * @param title the title, and each label behind it.
  * @param second another line below them, or nothing.
  * @param end what is at the right.
+ * @param endOfNarrow the same with less in it, for a card that is narrow.
  */
 @Composable
 internal fun CardHead(
@@ -64,10 +65,11 @@ internal fun CardHead(
     second: @Composable () -> Unit,
     end: @Composable () -> Unit,
     kind: HeadKind = HeadKind.BUTTON,
+    endOfNarrow: (@Composable () -> Unit)? = null,
 ) {
     val least = kind.least.grownWith(LETTERS)
     Layout(
-        contents = listOf(behind, tile, title, second, end),
+        contents = listOf(behind, tile, title, second, end, endOfNarrow ?: {}),
         modifier = Modifier.fillMaxWidth(),
         measurePolicy = remember(least, kind) { HeadLayout(least, kind) },
     )
@@ -89,6 +91,10 @@ internal enum class HeadKind(
     TITLE(least = 200.dp, height = Space.space10, gap = GAP),
 }
 
+/** On a card that is less than 480 wide there is no room to say something twice. The head is inside of the edge of the card. */
+private val NARROW = 480.dp - EDGE * 2
+private const val END_OF_NARROW = 5
+
 private class HeadLayout(
     private val least: Dp,
     private val kind: HeadKind,
@@ -98,6 +104,8 @@ private class HeadLayout(
         width: Int,
     ): IntSize {
         val (behind, tile, title, second, end) = parts
+        // On a narrow card a word that its sign says already leaves its room to the words at the left.
+        val shown = parts[END_OF_NARROW].takeIf { it.isNotEmpty() && width < NARROW.roundToPx() } ?: end
         val side = Space.space3.roundToPx()
         val gap = GAP.roundToPx()
         val inner = width.without(2 * side)
@@ -105,7 +113,7 @@ private class HeadLayout(
         val besideSign = inner.without(sign.width + gap)
         // What goes below a title keeps to its left edge, and below the name of a tool it stands at the right.
         val isTitle = kind == HeadKind.TITLE
-        val right = end.single().fit(if (isTitle) besideSign else inner)
+        val right = shown.single().fit(if (isTitle) besideSign else inner)
         val beside = if (right.width == 0) besideSign else besideSign.without(gap + right.width)
         val isBelow = right.width > 0 && beside < least.roundToPx()
         val room = if (isBelow) besideSign else beside

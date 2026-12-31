@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlMono
+import com.dizyx.nockerl.design.tokens.softInk
 
 /** What happened to a line in a [NockerlDiff]. */
 enum class NockerlDiffKind {
@@ -277,8 +278,8 @@ private fun Counts(text: DiffText) {
         modifier = Modifier.clearAndSetSemantics { contentDescription = said },
         horizontalArrangement = Arrangement.spacedBy(Space.space2),
     ) {
-        Count("+${text.added}", NockerlDiffKind.ADDED.ink(colors) ?: colors.onCard)
-        Count("-${text.removed}", NockerlDiffKind.REMOVED.ink(colors) ?: colors.onCard)
+        Count("+${text.added}", colors.softInk(NockerlDiffKind.ADDED.ink(colors) ?: colors.onCard))
+        Count("-${text.removed}", colors.softInk(NockerlDiffKind.REMOVED.ink(colors) ?: colors.onCard))
     }
 }
 
