@@ -28,7 +28,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 | --- | --- |
 | `NockerlSubagentCard` | One subagent, alone or in a group |
 | `NockerlSubagentGroup` | Several that were started together |
-| `NockerlSubagentStep` | One line of what it did: a tool, a thought, or what it does right now. Before all of them stands its task |
+| `NockerlSubagentStep` | One line of what it did: a tool, a thought, a sentence that it says, or what it does right now. Before all of them stands its task |
 | `NockerlSubagentTool` | A tool in the opened steps, with its input and its result |
 | `NockerlSubagentCall` | One call of a model, in the opened model calls |
 
@@ -40,6 +40,7 @@ import DocCallout from '../../../components/DocCallout.astro';
 ```tsx
 import {
   NockerlCodeBlock,
+  NockerlDiff,
   NockerlKeyValue,
   NockerlSubagentCall,
   NockerlSubagentCard,
@@ -92,6 +93,15 @@ function AllSteps() {
         icon={<SearchIcon />}
         input={'{ "pattern": "localStorage" }'}
         result="src/lib/theme.ts:12"
+        status="done"
+      />
+      <NockerlSubagentStep kind="said" text="One file. I change it now." />
+      <NockerlSubagentTool
+        name="edit"
+        icon={<PencilIcon />}
+        input={
+          <NockerlDiff size="slim" path={path} before={before} after={after} />
+        }
         status="done"
       />
     </>
@@ -354,15 +364,41 @@ smaller, and shows no prompt and no id. The cards know by themselves that they s
 
 Before the first card is there, the group says "Waiting for the first sign of life".
 
+## Something to copy
+
+With `onCopy`, a small sign copies the prompt, the result or the error. The app writes it to the clipboard, because only the app has the whole
+text as it came.
+
+```tsx
+import { NockerlSubagentCard } from '@dizyx/nockerl-react';
+
+<NockerlSubagentCard
+  title="Find all uses of the storage"
+  status="done"
+  prompt={texts.prompt}
+  result={texts.result}
+  onCopy={(what) => navigator.clipboard.writeText(texts[what])}
+/>
+```
+
+- **Alone,** the sign stands at the end of the row "Prompt", "Result" or "Error", so no line of the text gets shorter.
+- **In a group** there can be many cards, so it comes with the click that opens a long result or error, in the corner of that text. A short
+  one has no sign, and its words can be selected.
+- **A `NockerlSubagentStep`** has an `onCopy`, too. Its sign is there while the step is open, and in the opened list of all steps.
+
 ## What the two rows open
 
 `steps` and `calls` take anything. These parts are made for it:
 
 - **The task:** `NockerlSubagentStep` with `kind="task"`. It is one line at first, because it is often long, and a click shows
   all of it.
-- **A tool with its input and its result:** `NockerlSubagentTool`.
+- **A tool with its input and its result:** `NockerlSubagentTool`. A text stands in a box of its own. Anything else stands there
+  as it is: a slim [`NockerlDiff`](/components/diff/) shows a change with its colors, and a slim
+  [`NockerlCodeBlock`](/components/code-block/) has a `language`.
 - **A thought, and a line that only tells something:** `NockerlSubagentStep`. In the opened list it is never cut off. With an
   `icon` it is gray, for "Cut off here" or "Aborted".
+- **What it says:** `NockerlSubagentStep` with `kind="said"`. Its sign is a gray speech bubble, its words have the color of a
+  reply, and a screen reader hears "Says:" before them.
 - **A model call:** `NockerlSubagentCall`, with everything else about it inside. Its facts are a
   [`NockerlKeyValue`](/components/key-value/) with `size="compact"`, and its settings a
   [`NockerlProseTable`](/components/prose/) with `plain`.
@@ -379,6 +415,7 @@ the row is open.
 - **Any other content:** on the web, `prompt`, `result` and `error` can be anything. A text keeps its line breaks there, and
   between paragraphs, lists and headings a line break is only a space. On Kotlin, there is `resultContent` beside `result`, and the
   same for the other two. The first lines are always the text.
+- **Something to copy, a change with its colors, and `kind="said"`:** only on the web.
 - **When a model call was:** `when` on the web, and `at` on Kotlin, where `when` is a word of the language.
 - **Swift:** has no card for subagents, because Nockerl Voice has no chat.
 - **Two old cards,** `NockerlSpawnBlockCard` and `NockerlSpawnChildCard`, are still there on Kotlin and in Swift. They go

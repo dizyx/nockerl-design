@@ -91,8 +91,10 @@ export const NOCKERL_RECORDING_HUD_STYLES = `
 /* An error can be a whole sentence. It breaks, and nothing of it is cut off. */
 .nk-hud--error .nk-hud__end { flex: 0 1 auto; min-width: 0; font-weight: var(--font-weight-light); white-space: normal; overflow-wrap: anywhere; }
 .nk-hud--error .nk-hud__end > svg { color: var(--color-status-warning); }
-/* For a finger it is as high as the pill. */
-.nk-hud__cancel { flex: 0 0 auto; position: relative; }
+/* Its word ends as far from the edge as the sign begins on the other side, so what is in the pill stands in its middle. For a finger it is as high as the pill. */
+.nk-hud .nk-hud__cancel { flex: 0 0 auto; position: relative; margin-inline-end: calc(-1 * var(--space-3)); }
+/* The ring of the keyboard stands at its own edge. Further out it would lie on the edge of the pill. */
+.nk-hud .nk-hud__cancel:focus-visible { outline-offset: calc(-1 * var(--space-0-5)); }
 .nk-hud__cancel::before { content: ""; position: absolute; inset: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); }
 @media (prefers-reduced-motion: reduce) {
   .nk-hud, .nk-hud__bars rect { transition: none; }

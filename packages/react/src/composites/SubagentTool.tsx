@@ -18,10 +18,10 @@ export interface NockerlSubagentToolProps extends Omit<HTMLAttributes<HTMLElemen
   name: string;
   /** Its sign, an svg. */
   icon: ReactNode;
-  /** What it was given. */
-  input?: string | undefined;
-  /** What came back. */
-  result?: string | undefined;
+  /** What it was given. A text gets a box of its own. Anything else stands there as it is, like a slim `NockerlDiff`, or a slim `NockerlCodeBlock` with its `language`. */
+  input?: ReactNode;
+  /** What came back, as a text or as anything else. */
+  result?: ReactNode;
   /** How the call is doing. A failed one has a thin red edge. */
   status?: NockerlToolStatus | undefined;
   /** Instead of a status, when there is none: "no result recorded". */
@@ -46,6 +46,8 @@ export const NOCKERL_SUBAGENT_TOOL_STYLES = `
 .nk-subtool .nk-code.nk-code--slim .nk-code__head + .nk-code__scroll { padding: var(--space-px) 0 calc(var(--space-2) - var(--space-px)); }
 .nk-subtool__said { ${ONLY_SAID} }
 `;
+
+const boxOf = (name: string, content: ReactNode): ReactNode => (typeof content === 'string' ? <NockerlCodeBlock size="slim" wrap filename={name} code={content} maxLines={LINES} /> : content);
 
 /**
  * A tool in the opened steps of a subagent.
@@ -75,14 +77,14 @@ export const NockerlSubagentTool = forwardRef<HTMLElement, NockerlSubagentToolPr
           </>
         )}
       </div>
-      {input !== undefined && <NockerlCodeBlock size="slim" wrap filename="Input" code={input} maxLines={LINES} />}
-      {result !== undefined && <NockerlCodeBlock size="slim" wrap filename="Result" code={result} maxLines={LINES} />}
+      {boxOf('Input', input)}
+      {boxOf('Result', result)}
       <ComponentStyles name="subagent-tool" css={NOCKERL_SUBAGENT_TOOL_STYLES} />
     </NockerlSurface>
   );
 });
 
-/** LEAF: everything in it is data. */
-export const compose = { tier: 'leaf' } satisfies ComposeContract;
+/** CONTAINER: what a tool was given and what came back can be any parts. */
+export const compose = { slots: { input: { accepts: '*' }, result: { accepts: '*' } } } satisfies ComposeContract;
 
 export default NockerlSubagentTool;

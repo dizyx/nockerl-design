@@ -73,6 +73,7 @@ export { NOCKERL_TABS_STYLES, NockerlTabs, type TabItemDef, type NockerlTabsProp
 export { NOCKERL_INBOX_STYLES, NockerlInbox, type NockerlInboxProps } from './composites/Inbox.js';
 export type { NockerlInboxAction, NockerlInboxChoice, NockerlInboxEntry, NockerlInboxFilter, NockerlInboxFlag, NockerlInboxKind, NockerlInboxOne, NockerlInboxShow, NockerlInboxState } from './inbox.js';
 export { NOCKERL_TASK_LIST_STYLES, NockerlTaskList, type NockerlTaskListProps } from './composites/TaskList.js';
+export { NOCKERL_TASK_PROJECTS_STYLES, NockerlTaskProjects, type NockerlTaskProject, type NockerlTaskProjectsProps } from './composites/TaskProjects.js';
 export type { NockerlTask, NockerlTaskCounts, NockerlTaskState, NockerlTaskSteps } from './tasks.js';
 export type { NockerlHoldPlace } from './useHold.js';
 export { NOCKERL_TOAST_STYLES, NockerlToast, type NockerlToastProps, type NockerlToastIntent, type NockerlToastOptions, type NockerlToastPlace } from './composites/Toast.js';
@@ -92,6 +93,7 @@ export { NOCKERL_BADGE_STYLES, NockerlBadge, type NockerlBadgeProps, type Nocker
 export { NockerlLanguageBadge, type NockerlLanguageBadgeProps } from './primitives/LanguageBadge.js';
 export { nockerlLanguageLabel } from './languageLabel.js';
 export { NOCKERL_BAR_CHART_STYLES, NockerlBarChart, type NockerlBarChartProps, type ChartBar } from './primitives/BarChart.js';
+export { NOCKERL_BAR_LIST_STYLES, NockerlBarList, type NockerlBarListProps, type NockerlBarRow } from './primitives/BarList.js';
 export { NOCKERL_BUTTON_STYLES, NockerlButton, type NockerlButtonProps, type NockerlButtonSize, type NockerlButtonVariant } from './primitives/Button.js';
 export { NOCKERL_CHECKBOX_STYLES, NockerlCheckbox, type NockerlCheckboxProps, type NockerlCheckboxSize, type CheckedState } from './primitives/Checkbox.js';
 export { NOCKERL_CHIP_STYLES, NockerlChip, type NockerlChipProps } from './primitives/Chip.js';
@@ -112,6 +114,7 @@ export { NOCKERL_LINK_STYLES, NockerlLink, type NockerlLinkProps, type NockerlLi
 export { NOCKERL_LOCKUP_STYLES, NockerlLockup, type NockerlLockupProps } from './primitives/Lockup.js';
 export { NOCKERL_LOGO_STYLES, NockerlLogo, type NockerlLogoProps, type NockerlLogoTone } from './primitives/Logo.js';
 export { NOCKERL_PAGE_DOTS_STYLES, NockerlPageDots, type NockerlPageDotsProps } from './primitives/PageDots.js';
+export { NOCKERL_PEAK_CHART_STYLES, NockerlPeakChart, type NockerlPeak, type NockerlPeakChartProps } from './primitives/PeakChart.js';
 export { NockerlProductMark, type NockerlProduct, type NockerlProductMarkProps } from './primitives/ProductMark.js';
 export { NOCKERL_PROGRESS_TRACK_STYLES, NockerlProgressSegments, NockerlProgressTrack, TONE_FILL, TONE_HI, type NockerlProgressSegmentsProps, type ProgressSize, type ProgressTone, type NockerlProgressTrackProps } from './primitives/ProgressTrack.js';
 export { NOCKERL_SEGMENTED_CONTROL_STYLES, SEGMENT_ICONS, NockerlSegmentedControl, type Segment, type SegmentSize, type NockerlSegmentedControlProps } from './primitives/SegmentedControl.js';

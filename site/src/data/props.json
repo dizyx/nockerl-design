@@ -432,6 +432,55 @@
         }
       ]
     },
+    "NockerlBarList": {
+      "file": "packages/react/src/primitives/BarList.tsx",
+      "propsType": "NockerlBarListProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "bars",
+          "type": "readonly NockerlBarRow[]",
+          "optional": false,
+          "default": null,
+          "description": "The rows, from the top to the bottom: <code>{ id, label, value, icon, tone }</code>."
+        },
+        {
+          "name": "over",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "One quiet line below them, for what is over and would make all others tiny, such as \"2,967 done, 588 cancelled\"."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The value of a bar that is as wide as the card. Without it, that is the largest one."
+        },
+        {
+          "name": "valueFormat",
+          "type": "(value: number) => string",
+          "optional": true,
+          "default": "written",
+          "description": "Makes the words out of a number. Without it, 2967 is \"2,967\"."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Makes every row a button, and is called with the <code>id</code> of the one that somebody has clicked on."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What a screen reader calls the list, such as \"Open tasks\"."
+        }
+      ]
+    },
     "NockerlBottomSheet": {
       "file": "packages/react/src/composites/BottomSheet.tsx",
       "propsType": "NockerlBottomSheetProps",
@@ -3804,6 +3853,55 @@
         }
       ]
     },
+    "NockerlPeakChart": {
+      "file": "packages/react/src/primitives/PeakChart.tsx",
+      "propsType": "NockerlPeakChartProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "peaks",
+          "type": "readonly NockerlPeak[]",
+          "optional": false,
+          "default": null,
+          "description": "The values, from left to right: <code>{ id, label, value, tone }</code>. Up to ten are peaks in one line, and more are mountains in front of each other."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "optional": true,
+          "default": "132",
+          "description": "How high the drawing is down to its line, in pixels. The names stand below that. With less than 48 there are no names and no numbers, so it fits into a row."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The value of a peak that is as high as it can be. Without it, that is the largest one."
+        },
+        {
+          "name": "valueFormat",
+          "type": "(value: number) => string",
+          "optional": true,
+          "default": "inWords",
+          "description": "Makes the words out of a number. Without it, 2967 is \"2,967\"."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Makes every peak a button, and is called with the <code>id</code> of the one that somebody has clicked on."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What it shows, for a screen reader, such as \"Their priority\". Behind it come every name and its number."
+        }
+      ]
+    },
     "NockerlPhotoViewer": {
       "file": "packages/react/src/composites/PhotoViewer.tsx",
       "propsType": "NockerlPhotoViewerProps",
@@ -5337,7 +5435,7 @@
     "NockerlSubagentCard": {
       "file": "packages/react/src/composites/SubagentCard.tsx",
       "propsType": "NockerlSubagentCardProps",
-      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'>",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'children' | 'title' | 'onCopy'>",
       "props": [
         {
           "name": "title",
@@ -5443,6 +5541,13 @@
           "optional": true,
           "default": null,
           "description": "Why it did not end well."
+        },
+        {
+          "name": "onCopy",
+          "type": "(what: 'prompt' | 'result' | 'error') => void | Promise<void>",
+          "optional": true,
+          "default": null,
+          "description": "Shows a button that copies, at the end of the rows \"Prompt\", \"Result\" and \"Error\". It is called with the one that somebody has clicked, and writes to the clipboard. In a group, the button stands in the corner of a long result or error, and only while that is open."
         },
         {
           "name": "trimmed",
@@ -5561,7 +5666,7 @@
     "NockerlSubagentStep": {
       "file": "packages/react/src/composites/SubagentStep.tsx",
       "propsType": "NockerlSubagentStepProps",
-      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onCopy'>",
       "props": [
         {
           "name": "kind",
@@ -5573,6 +5678,7 @@
             "task",
             "tool",
             "thought",
+            "said",
             "state"
           ]
         },
@@ -5608,7 +5714,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "What it was asked to do, what it thinks, or a sentence beside the state. As text, or as any other content, with code in it."
+          "description": "What it was asked to do, what it thinks or says, or a sentence beside the state. As text, or as any other content, with code in it."
         },
         {
           "name": "icon",
@@ -5616,6 +5722,13 @@
           "optional": true,
           "default": null,
           "description": "Another sign, in gray, for a line that only tells something: that the output was cut off, for example."
+        },
+        {
+          "name": "onCopy",
+          "type": "() => void | Promise<void>",
+          "optional": true,
+          "default": null,
+          "description": "Shows a button that copies, at the end of a step that is open, and in the opened list of all steps. Write to the clipboard here."
         }
       ]
     },
@@ -5640,17 +5753,17 @@
         },
         {
           "name": "input",
-          "type": "string",
+          "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "What it was given."
+          "description": "What it was given. A text gets a box of its own. Anything else stands there as it is, like a slim <code>NockerlDiff</code>, or a slim <code>NockerlCodeBlock</code> with its <code>language</code>."
         },
         {
           "name": "result",
-          "type": "string",
+          "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "What came back."
+          "description": "What came back, as a text or as anything else."
         },
         {
           "name": "status",
@@ -6130,6 +6243,55 @@
           "optional": true,
           "default": null,
           "description": "Called with the <code>id</code> of a task on a long press, on the right button of the mouse, and on the menu key. The second value says where a menu belongs, for <code>openAt</code> of <code>NockerlMenu</code>. Without it, the browser shows its own menu."
+        }
+      ]
+    },
+    "NockerlTaskProjects": {
+      "file": "packages/react/src/composites/TaskProjects.tsx",
+      "propsType": "NockerlTaskProjectsProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What a screen reader calls the list, like \"The tasks of all projects\"."
+        },
+        {
+          "name": "projects",
+          "type": "readonly NockerlTaskProject[]",
+          "optional": false,
+          "default": null,
+          "description": "The projects, in the order in which they stand."
+        },
+        {
+          "name": "onOpen",
+          "type": "(task: string, project: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called on a tap on a task, with its <code>id</code> and the one of its project."
+        },
+        {
+          "name": "onHold",
+          "type": "(task: string, project: string, at: NockerlHoldPlace) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called on a long press on a task, on the right button of the mouse, and on the menu key. The last value says where a menu belongs, for <code>openAt</code> of <code>NockerlMenu</code>. Without it, the browser shows its own menu."
+        },
+        {
+          "name": "onAll",
+          "type": "(project: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of a project on \"22 more\" below its first seven tasks. The app shows all of them then. Without it, the rest of <code>tasks</code> opens right there."
+        },
+        {
+          "name": "firstOpen",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the project that is open at the beginning. Without it, that is the first one in which something waits for whoever reads it, and otherwise none."
         }
       ]
     },
@@ -7122,6 +7284,48 @@
         }
       ]
     },
+    "NockerlBarRow": {
+      "file": "packages/react/src/primitives/BarList.tsx",
+      "propsType": "NockerlBarRow",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is, different from all others."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its name."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign in front of the name, 20 high."
+        },
+        {
+          "name": "tone",
+          "type": "'runs' | 'urgent'",
+          "optional": true,
+          "default": null,
+          "description": "The color of the bar. <code>runs</code> is cyan, for what runs right now. <code>urgent</code> is red. Every other one is gray."
+        }
+      ]
+    },
     "NockerlChatAction": {
       "file": "packages/react/src/composites/ChatInput.tsx",
       "propsType": "NockerlChatAction",
@@ -7872,6 +8076,41 @@
         }
       ]
     },
+    "NockerlPeak": {
+      "file": "packages/react/src/primitives/PeakChart.tsx",
+      "propsType": "NockerlPeak",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is, different from all others."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Its name."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "tone",
+          "type": "'runs'",
+          "optional": true,
+          "default": null,
+          "description": "<code>runs</code> is cyan, for the one that runs right now, or for today. Every other one is gray, and so are all of them when there are more than ten."
+        }
+      ]
+    },
     "NockerlPhoto": {
       "file": "packages/react/src/photo.ts",
       "propsType": "NockerlPhoto",
@@ -8466,6 +8705,62 @@
           "optional": true,
           "default": null,
           "description": "Its address. With it the row is a real link, which also opens in a new tab."
+        }
+      ]
+    },
+    "NockerlTaskProject": {
+      "file": "packages/react/src/composites/TaskProjects.tsx",
+      "propsType": "NockerlTaskProject",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "<code>onOpen</code>, <code>onHold</code> and <code>onAll</code> are called with it."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called: \"Greenhouse\"."
+        },
+        {
+          "name": "letters",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The letters before its name. Without them they are the ones on the line, or when there is no line, letters made from the <code>name</code>."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign in place of letters."
+        },
+        {
+          "name": "picture",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A picture in place of letters: a photo, and that is cut round, or the sign of a product. It gets 26 large, whatever size it has."
+        },
+        {
+          "name": "tasks",
+          "type": "readonly NockerlTask[]",
+          "optional": false,
+          "default": null,
+          "description": "Its tasks, in the order in which they stand. One that is done or cancelled has no row, only its place among the mountains."
+        },
+        {
+          "name": "more",
+          "type": "NockerlTaskCounts",
+          "optional": true,
+          "default": null,
+          "description": "How many more there are that <code>tasks</code> does not have, like <code>{ done: 240, todo: 14 }</code>. The mountains and the number count them, too."
         }
       ]
     },

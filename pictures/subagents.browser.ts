@@ -107,6 +107,91 @@ test('in a group there is no button for it: a click on the text shows all of it,
   expect(await count('.nk-cut button')).toBe(0);
 });
 
+/** Clicked since the page is there. */
+const clicked = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OnPage).clicked);
+/** The place of the first sign that copies in such a box: how far it ends before the lines do, how far it is from the middle of the first line, and whether it lies on a word. */
+const signIn = (box: string, words?: string) =>
+  page.evaluate(
+    ([one, its]) => {
+      const all = document.querySelector(one!)!;
+      const [sign, line] = [all.querySelector('.nk-copies svg')!.getBoundingClientRect(), all.getBoundingClientRect()];
+      const letters = document.createRange();
+      letters.selectNodeContents(its ? all.querySelector(its)! : all.firstChild!);
+      const rows = [...letters.getClientRects()].filter(({ width }) => width > 0);
+      return { end: line.right - sign.right, middle: Math.abs(sign.top + sign.bottom - rows[0]!.top - rows[0]!.bottom) / 2 <= 0.5, free: rows.every(({ right, top, bottom }) => right <= sign.left || bottom <= sign.top || top >= sign.bottom) };
+    },
+    [box, words] as const,
+  );
+
+test('alone, the sign that copies stands in the row of the word, and nothing else moves for it', async () => {
+  const card: Card = { ...CARD, prompt: `${LONG} ${LONG}`, result: LONG, error: 'No answer' };
+  const parts = () => page.locator('.nk-sub__part').evaluateAll((all) => all.map((part) => [part.clientHeight, part.querySelector('.nk-cut__text')!.clientWidth, part.querySelectorAll('.nk-copies').length]));
+  for (const width of [NARROW, WIDE]) {
+    await show(width, [card], false);
+    const before = await parts();
+    await show(width, [{ ...card, copies: true }], false);
+    expect(await parts()).toEqual(before.map(([high, wide]) => [high!, wide!, 1]));
+    expect(await signIn('.nk-sub__name')).toEqual({ end: 0, middle: true, free: true });
+  }
+});
+
+test('in a group, the sign that copies comes with the click that opens a text, and no word moves for it', async () => {
+  /** Where the first two lines are. */
+  const lines = () =>
+    page.locator('.nk-sub__own').evaluate((text) => {
+      const words = document.createRange();
+      words.selectNodeContents(text);
+      return [...words.getClientRects()].slice(0, 2).map(({ left, right, top }) => [left, right, top].map(Math.round));
+    });
+  await show(NARROW, [{ ...CARD, result: `${LONG} ${LONG}`, copies: true }]);
+  const before = await lines();
+  expect(await count('.nk-copies')).toBe(0);
+  await page.locator('.nk-cut__all').click();
+  expect([await lines(), await signIn('.nk-cut', '.nk-sub__own')]).toEqual([before, { end: 0, middle: true, free: true }]);
+  const already = (await clicked()).length;
+  await page.locator('.nk-copies').click();
+  expect([(await clicked()).slice(already), await page.locator('.nk-more').innerText()]).toEqual([['result'], 'Show less']);
+  await page.locator('.nk-more').click();
+  expect([await lines(), await count('.nk-copies')]).toEqual([before, 0]);
+  // A short one has nothing to open, and all of its words can be selected.
+  await show(WIDE, [{ ...CARD, result: 'Two files write to the storage.', copies: true }]);
+  expect(await count('.nk-copies')).toBe(0);
+});
+
+test('a step can be copied while it is open, and copying does not close it', async () => {
+  const steps: Card['latest'] = [{ kind: 'said', text: LONG }, { kind: 'tool', name: 'bash', status: 'running', line: `bun test ${'src/lib/search '.repeat(6)}` }, { kind: 'task', text: LONG }];
+  const long = ['.nk-step', '.nk-step:nth-child(2)', '.nk-task'];
+  await show(NARROW, [{ ...CARD, latest: steps, copies: true }]);
+  expect(await count('.nk-copies')).toBe(0);
+  const already = (await clicked()).length;
+  for (const one of long) {
+    await page.locator(`${one} > button`).first().click();
+    await page.locator(`${one} > .nk-copies`).click();
+  }
+  expect([(await clicked()).slice(already), await count('.nk-copies'), await count('[aria-expanded="true"]')]).toEqual([['said', 'tool', 'task'], 3, 3]);
+  expect(await signIn(long[0]!, '.nk-step__words')).toEqual({ end: 0, middle: true, free: true });
+  // The word "running" and the arrow of a task keep their places beside it.
+  const at = (one: string) => page.locator(one).evaluate((box) => box.getBoundingClientRect()).then(({ left, right }) => [Math.round(left), Math.round(right)]);
+  const [tool, word, sign, arrow] = [await at(`${long[1]} .nk-copies svg`), await at('.nk-step__word'), await at('.nk-task .nk-copies svg'), await at('.nk-task__arrow')];
+  expect([tool[0]! - word[1]!, arrow[0]! - sign[1]!]).toEqual([13, 8]);
+  // In the opened list each of them stands in full, and one line stays as high as it is.
+  const short: Card['steps'] = [{ kind: 'thought', text: 'First the direct calls.' }];
+  const high = () => page.locator('.nk-opens__in > .nk-step').evaluate((step) => step.getBoundingClientRect().height);
+  await show(NARROW, [{ ...CARD, steps: short }]);
+  await page.locator('.nk-opens__all').click();
+  const before = await high();
+  await show(NARROW, [{ ...CARD, steps: short, copies: true }]);
+  await page.locator('.nk-opens__all').click();
+  expect([await high(), await signIn('.nk-opens__in > .nk-step', '.nk-step__words')]).toEqual([before, { end: 0, middle: true, free: true }]);
+});
+
+test('what a subagent says is as white as a reply, also its three dots, and its sign is gray', async () => {
+  await show(NARROW, [{ ...CARD, latest: [{ kind: 'said', text: LONG }, { kind: 'thought', text: LONG }] }]);
+  const inks = await page.locator('.nk-step').evaluateAll((steps) => steps.map((step) => ['.nk-step__sign', '.nk-step__words', '.nk-step__text'].map((one) => getComputedStyle(step.querySelector(one)!).color)));
+  const [title, gray] = await page.evaluate(() => [getComputedStyle(document.querySelector('.nk-sub__title')!).color, getComputedStyle(document.querySelector('.nk-sub__fact')!).color]);
+  expect(inks).toEqual([[gray!, title!, title!], [gray!, gray!, gray!]]);
+});
+
 test('the task is one line, also in the opened steps, and a click shows all of it', async () => {
   const task = 'Find every place that reads or writes localStorage.\n\nDo not change anything.';
   const text = page.locator('.nk-task__text');
@@ -133,7 +218,7 @@ test('the buttons of a row are only there while it is open, and stand at the rig
   const [last, card, step] = await page.evaluate(() => ['.nk-btn--xs:last-of-type', '.nk-opens__in', '.nk-opens__in .nk-step'].map((one) => document.querySelector(one)!.getBoundingClientRect()).map(({ right, top, bottom }) => ({ right, top, bottom })));
   expect([Math.round(last!.right), last!.top >= step!.bottom]).toEqual([Math.round(card!.right), true]);
   await page.locator('.nk-btn--xs').last().click();
-  expect(await page.evaluate(() => (globalThis as unknown as OnPage).clicked)).toEqual(['Refresh']);
+  expect((await clicked()).at(-1)).toBe('Refresh');
 });
 
 test('the record of a call opens below everything else', async () => {
@@ -222,6 +307,33 @@ test('two clicks on Stop never stop anything, wherever they are', async () => {
     }),
   );
   expect(hit).toEqual([true, true]);
+});
+
+test('the sign that copies comes with the text, and goes with it', async () => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await show(NARROW, [{ ...CARD, result: `${LONG} ${LONG}`, latest: [{ kind: 'said', text: LONG }], copies: true }]);
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  /** How much of the sign one sees in each picture, and nothing without one. */
+  const pictures = async (box: string): Promise<(number | undefined)[]> => {
+    const all: (number | undefined)[] = [];
+    for (let i = 0; i < 40; i++) {
+      await page.clock.runFor(16);
+      all.push(await page.evaluate((one) => [...document.querySelectorAll(`${one} > .nk-copies`)].map((sign) => Number(getComputedStyle(sign).opacity))[0], box));
+    }
+    return all;
+  };
+  const rises = (all: (number | undefined)[]): boolean => all.every((at, i) => i === 0 || at! >= all[i - 1]!);
+  for (const [box, opens, closes] of [['.nk-cut__text', '.nk-cut__all', '.nk-more'], ['.nk-step', '.nk-step__all', '.nk-step__all']] as const) {
+    await page.locator(opens).evaluate((button) => (button as HTMLElement).click());
+    const comes = await pictures(box);
+    expect([comes[0]! < 0.3, rises(comes), comes.at(-1)], `${box} opens`).toEqual([true, true, 1]);
+    await page.locator(closes).evaluate((button) => (button as HTMLElement).click());
+    const goes = await pictures(box);
+    const seen = goes.filter((at) => at !== undefined);
+    expect([seen[0]! > 0.7, rises(seen.toReversed()), seen.at(-1)! < 0.1, goes.at(-1)], `${box} closes`).toEqual([true, true, true, undefined]);
+  }
+  await page.clock.resume();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
 test('200 cards are there at once', async () => {

@@ -46,6 +46,11 @@ const ABOUT = /^(.+?)(?::(\d{1,7})(?:-(\d{1,7})|:\d+)?|#L(\d{1,7})(?:-L(\d{1,7})
 /** Letters of every language, numbers, and the signs that stand in names of files. No space, or every command would be one. */
 const PATH = /^[\p{L}\p{M}\p{N}_@+$=,&!~%^.()[\]/-]+$/u;
 
+/** No path on Linux is longer. So a longer word is no file, and nobody has to look at each of its letters. */
+const LONGEST = 4096;
+/** What stands behind the last dot, with at least one letter in it. No two parts of it can take the same letters, or a long word would take a very long time. */
+const ENDING = /\.(\d*[A-Za-z][A-Za-z\d]*)$/;
+
 /** Called like a key or a password. The whole word counts, so `keyboard.ts` is none. Code is only about it, as in `reset-password.tsx`. */
 function isSecret(name: string, ending: string): boolean {
   if (LOCKED.has(ending) || /^id_(?:rsa|dsa|ecdsa|ed25519)/.test(name)) return true;
@@ -54,13 +59,14 @@ function isSecret(name: string, ending: string): boolean {
 
 /** A word of a reply as the name of a file, or nothing when it can be none. */
 export function nockerlFileName(text: string): NockerlFileName | undefined {
+  if (text.length > LONGEST) return undefined;
   const [, written = '', ...lines] = ABOUT.exec(text) ?? [];
   const path = written.replace(/^\.\//, '');
   const parts = path.split('/');
   // Outside of the project, or hidden in it.
   if (!PATH.test(path) || path.startsWith('~') || parts.some((part) => part === '' || part.startsWith('.'))) return undefined;
   const name = parts.at(-1)!;
-  const ending = /\.([A-Za-z\d]*[A-Za-z][A-Za-z\d]*)$/.exec(name)?.[1]!.toLowerCase();
+  const ending = ENDING.exec(name)?.[1]!.toLowerCase();
   if (!WHOLE.has(name) && (!ending || (parts.length === 1 && !ENDINGS.has(ending)))) return undefined;
   if (isSecret(name.toLowerCase(), ending ?? '')) return undefined;
   const [first = 0, last = 0] = lines.filter(Boolean).map(Number);
