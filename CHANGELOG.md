@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.17.0
 
-A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and all of them together are one line above it. A file opens in the app on Android, too: with a tap on its name in a text, or above a change. And a project has its whole page there, with its tasks and its files beside the chat.
+A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and all of them together are one line above it. And a project has its whole page there, with its tasks and its files beside the chat.
 
 ### Android
 
