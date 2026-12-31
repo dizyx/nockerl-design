@@ -19,7 +19,7 @@ export interface NockerlBarRow {
   /** Its name. */
   label: string;
   value: number;
-  /** A sign in front of the name, up to 20 wide. */
+  /** A sign in front of the name, 20 high. */
   icon?: ReactNode;
   /** The color of the bar. `runs` is cyan, for what runs right now. `urgent` is red. Every other one is gray. */
   tone?: 'runs' | 'urgent' | undefined;
@@ -46,7 +46,7 @@ export const NOCKERL_BAR_LIST_STYLES = `
 .nk-bl__rows { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .nk-bl__rows > li { margin: 0; padding: 0; min-width: 0; }
 .nk-bl__row { all: unset; box-sizing: border-box; position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(var(--space-1) + var(--space-0-5)) var(--space-2); width: 100%; }
-.nk-bl__icon { display: grid; place-items: center; width: var(--space-5); height: var(--space-5); color: var(--color-on-card-muted); }
+.nk-bl__icon { display: grid; place-items: center; min-width: var(--space-5); height: var(--space-5); color: var(--color-on-card-muted); }
 .nk-bl__icon > svg:not(.nk-ts) { width: var(--icon-md); height: var(--icon-md); }
 .nk-bl__name { grid-column: 2; overflow-wrap: anywhere; }
 /* Without a sign, the name begins where the bar does. */
