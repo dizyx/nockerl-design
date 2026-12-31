@@ -48,6 +48,8 @@ export const LINE_TAG_STYLES = `
 /* A finger needs 48. When the box is open, something else begins right below the tag, so it reaches further up. */
 :is(.nk-ci-tag:not(.nk-ci-tag--notice), .nk-ci-tag__all)::before { content: ""; position: absolute; inset: calc(-1 * var(--space-4)) calc(-1 * var(--space-1)) calc(-1 * var(--space-2) - var(--space-0-5)); }
 .nk-ci-line--open :is(.nk-ci-tag:not(.nk-ci-tag--notice), .nk-ci-tag__all)::before { top: calc(-1 * var(--space-6) - var(--space-0-5)); bottom: 0; }
+/* What stands above the box begins 8 above the tags, and has buttons of its own. A finger on the lower edge of "Cancel" would stop the reply otherwise. */
+:is(.nk-ci-host__ctx, .nk-ap) + .nk-ci-line :is(.nk-ci-tag:not(.nk-ci-tag--notice), .nk-ci-tag__all)::before { top: calc(-1 * var(--space-2)); }
 .nk-ci-tag::after { content: ""; box-sizing: border-box; position: absolute; inset: 0; border: var(--border-width-floating) solid var(--nk-ci-tone, var(--color-accent-primary)); border-radius: inherit; pointer-events: none; }
 :is(.nk-ci-tag, .nk-ci-tag__all, .nk-ci-tag__cross):focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(var(--space-0-5) + var(--space-px)); }
 .nk-ci-tag:disabled { cursor: default; color: var(--color-on-chrome-muted); }
@@ -80,6 +82,7 @@ export const LINE_TAG_STYLES = `
 /* The cross is as small as a letter, and can be hit like something of 32 by 48. */
 .nk-ci-tag__cross { all: unset; position: relative; flex: 0 0 auto; margin-left: var(--space-2); color: var(--color-on-chrome-muted); cursor: pointer; }
 .nk-ci-tag__cross::before { content: ""; position: absolute; inset: calc(-1 * var(--space-5)) calc(-1 * var(--space-3)) calc(-1 * var(--space-4)) calc(-1 * var(--space-2) - var(--space-px)); }
+:is(.nk-ci-host__ctx, .nk-ap) + .nk-ci-line .nk-ci-tag__cross::before { top: calc(-1 * var(--space-3) - var(--space-0-5)); }
 .nk-ci-tag__cross:hover { color: var(--color-on-chrome); }
 .nk-ci-tag__cross svg { display: block; width: calc(var(--space-3) - var(--space-px)); height: calc(var(--space-3) - var(--space-px)); }
 /* While it moves all of it is there, and what stands behind the words hangs on the right end. */

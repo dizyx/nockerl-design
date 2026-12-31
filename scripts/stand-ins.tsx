@@ -120,6 +120,10 @@ declare module 'lucide-react';
 declare function createSession(): void;
 declare function reload(): void;
 
+// == faceted-background
+declare const words: string;
+declare function setWords(words: string): void;
+
 // == file-explorer
 declare function load(): void;
 
@@ -168,7 +172,7 @@ declare function MoreIcon(): ReactNode;
 // == message
 declare const reply: string;
 declare const textSoFar: string;
-declare const sent: { id: string; text: string; waits?: import('@dizyx/nockerl-react').NockerlMessageWaits };
+declare const sent: { id: string; text: string; waits?: import('@dizyx/nockerl-react').NockerlMessageWaits; reason?: string };
 declare function readAt(id: string, when: import('@dizyx/nockerl-react').NockerlMessageWaits): void;
 declare function retry(): void;
 declare function discard(): void;

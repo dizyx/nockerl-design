@@ -19,7 +19,7 @@
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token).
  */
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import {
   NockerlApprovalActions,
@@ -34,6 +34,7 @@ import {
   type NockerlRunningJob,
 } from '@dizyx/nockerl-react';
 import { useRecording } from './_recording';
+import { useStaysAtTheEnd } from './_staysAtTheEnd';
 
 // Deterministic demo thumbnails: a tiny inline SVG tile per attach, tinted from the
 // sanctioned categorical ramp READ AT RUNTIME (tokens stay the single source; no
@@ -100,12 +101,11 @@ const STYLES = `
   border: var(--space-px) solid var(--color-card-hairline);
   box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
-/* the scrolling feed; padded at the bottom so resting messages clear the pill. Each one brings the space
-   above it along. */
-.nk-cid__feed {
-  position: absolute; inset: 0; overflow-y: auto; scrollbar-width: thin;
-  padding: 0 var(--space-4) calc(var(--space-16) + var(--space-8));
-}
+/* The chat scrolls below the pill, and each message brings the space above it along. */
+.nk-cid__feed { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: thin; padding: 0 var(--space-4); }
+/* The pill is 62 high and stands 16 above the edge, and the last message ends 32 above its line. While something is open there, it ends above that. */
+.nk-cid__room { height: calc(var(--space-16) - var(--space-0-5) + var(--space-4) + var(--space-8) + var(--nk-cid-higher)); transition: height var(--motion-duration-slow) var(--motion-easing-standard); }
+@media (prefers-reduced-motion: reduce) { .nk-cid__room { transition: none; } }
 /* the floating INPUT positioner, a centered COLUMN on the float layer: the pending
    attachments ride directly ABOVE the pill (the native integration = one small gap),
    both on the same L3 plane. */
@@ -160,6 +160,9 @@ export default function ChatInputDemo() {
   const [recording, setRecording] = useState(false);
   const { sound, again } = useRecording(recording);
   const feedRef = useRef<HTMLDivElement>(null);
+  // So much higher the box is, or gets right now.
+  const [higher, setHigher] = useState(0);
+  useStaysAtTheEnd(feedRef);
 
   const startRecording = () => {
     again();
@@ -242,6 +245,7 @@ export default function ChatInputDemo() {
               </Fragment>
             ))}
           </div>
+          <div className="nk-cid__room" style={{ '--nk-cid-higher': `${higher}px` } as CSSProperties} />
         </div>
 
         <div className="nk-cid__dock">
@@ -285,6 +289,7 @@ export default function ChatInputDemo() {
                     ),
                   }
             }
+            onOpenHeight={setHigher}
             onStop={sent.some(isWritten) ? stopReply : undefined}
             stopping={sent.some(({ reply }) => reply === 'stopping')}
             running={{
