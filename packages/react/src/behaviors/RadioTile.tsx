@@ -6,9 +6,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
-import type { RadioOption } from '../composites/RadioGroup.js';
 import { IS_SOLID } from '../onTriangles.js';
 import { SIGNS } from '../primitives/SignChip.js';
+import type { RadioOption } from '../radioOption.js';
 
 /** From this width of the group on there is more room between the tiles, and the note stands beside the description. */
 const WIDE = 560;
