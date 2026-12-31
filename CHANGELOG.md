@@ -2,9 +2,20 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.18.0
+
+On Android, too, there are the small cards of an overview, with everything that stands in them.
+
+### Android
+
+- **New: `NockerlWidget`,** a small card of an overview, as on the web: a title, one large number with a sign when something is wrong, and what stands in it. A tap anywhere on it opens it, and a row in it opens a place of its own. While it loads for the first time there are quiet lines, and an old number stays with the time that it is from.
+- **A server can say what stands in a `NockerlWidget`,** as a `NockerlWidgetBody`. `nockerlWidgetBody(json)` reads the same JSON as the web and leaves out whatever is wrong in it, so a new widget needs no new version of the app. A log, a sentence and the newest pictures are there only this way.
+- **New: `NockerlWidgetRows`, `NockerlWidgetTable` and `NockerlMarkLine`,** what stands in the small cards of an overview, as on the web: a short list, a small table, and the line of a day with a red peak at each time when something was wrong. The rows share the height of their card. When there are more than have room, the last line says how many, so none is ever cut off.
+- **A `NockerlBarList` and a `NockerlPeakChart` take the height of their card** with `fillsHeight = true`. The rows share it, and a chart stands at the lower edge with everything a little closer. `more` counts the bars that are not in the list.
+
 ## 2.17.0
 
-A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat. The filter of a whole page is one pill at its lower edge.
+Released 2026-12-31. A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat. The filter of a whole page is one pill at its lower edge. And on both platforms, a message can be taken back as long as nobody has read it.
 
 ### React
 
@@ -38,24 +49,20 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **Only the rows near the window exist in it,** so 400 tasks cost no more than those. `contentPadding` keeps some room free around what scrolls, like the one for a bar of the system.
 - **New: `NockerlTaskRow`, `NockerlTaskSign` and `NockerlTaskRange`,** its three parts alone: one task among the results of a search, the sign in three sizes for beside a name, and the line of a project.
 - **New: `NockerlTaskProjects`,** the tasks of all projects on one card, as on the web. Each project is a row with its sign, its name, all of its tasks as mountains, and how many are open. One at a time opens in its place, and the row below the finger stays where it is meanwhile. On a page of a `NockerlNavLine`, a project has the same letters as on the line.
-- **New: `NockerlWidget`,** a small card of an overview, as on the web: a title, one large number with a sign when something is wrong, and what stands in it. A tap anywhere on it opens it, and a row in it opens a place of its own. While it loads for the first time there are quiet lines, and an old number stays with the time that it is from.
-- **A server can say what stands in a `NockerlWidget`,** as a `NockerlWidgetBody`. `nockerlWidgetBody(json)` reads the same JSON as the web and leaves out whatever is wrong in it, so a new widget needs no new version of the app. A log, a sentence and the newest pictures are there only this way.
-- **New: `NockerlWidgetRows`, `NockerlWidgetTable` and `NockerlMarkLine`,** what stands in the small cards of an overview, as on the web: a short list, a small table, and the line of a day with a red peak at each time when something was wrong. The rows share the height of their card. When there are more than have room, the last line says how many, so none is ever cut off.
-- **A `NockerlBarList` and a `NockerlPeakChart` take the height of their card** with `fillsHeight = true`. The rows share it, and a chart stands at the lower edge with everything a little closer. `more` counts the bars that are not in the list.
 - **A `NockerlInbox` stays where it is when its first message in sight goes to another place.** It scrolled along with that message. Now the others stay, and only this one slides away.
 - **The open message of a `NockerlInbox` is in view.** The one that a notification has led to comes to the upper edge of the list, as on the web, also when it has been read and stands far below. And whoever unfolds his phone finds the one that he reads between the same rows, and in view. Until now, it could be open somewhere below. A message that somebody opens himself stays where it is.
+- **What the open session runs on always stands in the lower edge of a `NockerlSessionChipsBar`,** also on a phone, as on the web. It was only there when the budget ran low, and without it the sessions did not stand in the middle of the pill.
+- **With nothing but timers, the tag of a `NockerlChatInput` has an alarm clock in front of the time,** as on the web.
 - **New: `NockerlFilterPill`,** the filter of a whole page, as on the web. It lies around the page: a pill in the middle of its lower edge says how many things there are and what is chosen, and a tap opens it. A mountain comes out of it and becomes a card with the projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays, and so it does with a screen reader.
 - **One finger can do all of it in one go:** hold the pill, slide onto something, and let go there. Whoever rests on something sees the page with it already, when the app has an `onTry`. The finger feels each thing that it comes to.
 - **"Back" closes the card,** and shows that already on its way. The keyboard of the phone lifts it, and its rows get as high as large letters need.
-- **A `NockerlSelect` says more than names.** An option can have a sign and a second line, with `optionIcon` and `optionSecondary`. For one like "As the project", `optionWhenChosen` says what stands in the closed field: "Large 2.1", and "from the project" in gray behind it.
-- **It says how the loading goes:** with `isLoading`, a ring stands in the place of the arrow. `errorText` says below the field what went wrong, and `onRetry` puts a button beside it that tries it again. `helperText` is a line that helps with choosing.
-- **Its open list has the look of the package,** and no longer the one of Android. It is as wide as its names need and at least as wide as the field, and a name that is longer still goes on in a second line. The chosen one has an outline and a check, and a long list begins where that one is.
-- **What the open session runs on always stands in the lower edge of a `NockerlSessionChipsBar`,** also on a phone, as on the web. It was only there when the budget ran low, and without it the sessions did not stand in the middle of the pill.
-- **With nothing but timers, the tag of a `NockerlChatInput` has an alarm clock in front of the time,** as on the web.
 - **A message can be taken back as long as nobody has read it,** with `onTakeBack` of a `NockerlMessage`, as on the web.
 - **A `NockerlMessage` can wait for something else than a reply,** with `waitsUntil`, as on the web: "Waits until Sunday, 11 PM".
 - **The hours of a day below a `NockerlPeakChart` stay whole in a narrow card,** as on the web.
 - **Going back from the edge of the screen does nothing else on its way.** It could lead to another photo in a `NockerlPhotoViewer` for a moment. The same for everything else that takes a finger away, also in the window of a file.
+- **A `NockerlSelect` says more than names.** An option can have a sign and a second line, with `optionIcon` and `optionSecondary`. For one like "As the project", `optionWhenChosen` says what stands in the closed field: "Large 2.1", and "from the project" in gray behind it.
+- **It says how the loading goes:** with `isLoading`, a ring stands in the place of the arrow. `errorText` says below the field what went wrong, and `onRetry` puts a button beside it that tries it again. `helperText` is a line that helps with choosing.
+- **Its open list has the look of the package,** and no longer the one of Android. It is as wide as its names need and at least as wide as the field, and a name that is longer still goes on in a second line. The chosen one has an outline and a check, and a long list begins where that one is.
 
 ## 2.16.0
 
