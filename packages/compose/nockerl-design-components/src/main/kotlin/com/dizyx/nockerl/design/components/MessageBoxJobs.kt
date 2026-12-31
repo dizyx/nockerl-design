@@ -236,4 +236,4 @@ private fun small(
         .withFullLines()
 
 /** Free above the first row. The tag reaches into it. */
-private val FREE_ABOVE = 10.dp
+internal val FREE_ABOVE = 10.dp

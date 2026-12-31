@@ -5,6 +5,7 @@ description: Where somebody writes. A pill that floats over the conversation, wi
 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
+import ChatAsideDemo from '../../../components/demos/ChatAsideDemo.tsx';
 import ChatInputDemo from '../../../components/demos/ChatInputDemo.tsx';
 import NoticeDemo from '../../../components/demos/NoticeDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
@@ -113,6 +114,8 @@ NockerlChatInput(
     { name: 'notice', type: 'NockerlNotice?', default: 'null', description: 'Something that somebody should know, like a recording that gave no text. Its tag stands in the place of <code>running</code>.' },
     { name: 'action', type: 'NockerlChatAction?', default: 'null', description: 'Something else that the round button does right now, like finishing a recording, or trying again. Without it, the button sends or records.' },
     { name: 'keyboardSends', type: 'Boolean', default: 'false', description: 'Whether the key of the keyboard on the screen says "Send" and does that. As long as there is nothing to send, it does nothing. Without it, that key begins a new line.' },
+    { name: 'onOpenHeight', type: '((Dp) -> Unit)?', default: 'null', description: 'Called with how much higher the box gets, once at the beginning of each movement, and with 0 as soon as it closes. So the chat can get as much more room at its end.' },
+    { name: 'aside', type: 'NockerlChatAside?', default: 'null', description: 'A few quiet words at the end of the empty field, such as "No ZDR".' },
   ]}
 />
 
@@ -563,8 +566,11 @@ A screen reader hears "Question: Run this command?" once, and the focus stays wh
 
 ### The chat ends above it
 
-The box opens over the chat and pushes nothing away. But the last words often say what the question is about. So on the web, `onOpenHeight` says how much
+The box opens over the chat and pushes nothing away. But the last words often say what the question is about. So `onOpenHeight` says how much
 higher the box gets, and the chat gets as much more room at its end:
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 ```tsx
 import { useState, type ReactNode } from 'react';
@@ -585,9 +591,44 @@ export function Chat({ messages, ...composer }: NockerlChatInputProps & { messag
 }
 ```
 
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlChatInput
+import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
+import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
+
+var higher by remember { mutableStateOf(0.dp) }
+val end by animateDpAsState(higher, tween(NockerlMotionDuration.slowMs, easing = NockerlMotionEasing.standard))
+
+Box {
+    LazyColumn(
+        reverseLayout = true,
+        // The pill is 68 high and stands 16 above the edge here. The last message ends 32 above it.
+        contentPadding = PaddingValues(bottom = (68 + 16 + 32).dp),
+    ) {
+        item { Spacer(Modifier.height(end)) }
+        items(messages) { Message(it) }
+    }
+    NockerlChatInput(
+        value = draft,
+        onValueChange = { draft = it },
+        onSend = { viewModel.send(draft) },
+        onMic = viewModel::startRecording,
+        modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+        onOpenHeight = { higher = it },
+    )
+}
+```
+
+</Fragment>
+</DocTabs>
+
 - **Whoever stands at the end of the chat stays there, and whoever reads further up is not moved.** That is up to the app, because the chat belongs to it.
+  On Android, a `LazyColumn` with `reverseLayout` does both by itself, as long as the room is its first item.
 - **It is called once at the beginning of a movement,** with the height at its end, and with 0 when the box closes. So the chat can move at the same time, for
-  example with a transition of `--motion-duration-slow`, and with none for somebody who wants less motion.
+  example with a transition of `--motion-duration-slow`, and with none for somebody who wants less motion. Compose leaves it out by itself then.
 - **It is called again when something else changes the height:** another question, one job more in the list, or a narrower window. And right at the
   beginning, when a question is there from the start.
 - **It says the same for a list and for a notice.** Somebody has opened those himself, so an app can leave them out.
@@ -706,6 +747,81 @@ NockerlChatInput(
     { name: 'contentDescription', type: 'String', required: true, description: 'What a screen reader calls it: "Finish the recording".' },
     { name: 'busy', type: 'Boolean', default: 'false', description: 'Something takes a moment, like the words of a recording that are on their way. A ring turns in the place of the sign, and nobody can press the button.' },
     { name: 'onClick', type: '() -> Unit', required: true, description: 'Called when somebody taps on the round button.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>
+
+## Words in the empty field
+
+Something that is good to know before somebody writes, and only then: that the provider may keep what it gets, for example. `aside` puts a few quiet
+words with a sign at the end of the empty field, right where somebody writes. They go with the first letter, and come back when the field is empty again.
+
+<Example>
+  <ChatAsideDemo client:visible />
+</Example>
+
+- **Two or three words.** They always stand there whole, and the placeholder ends in front of them.
+- **They say something, and nobody has to do anything about it.** They are no button, so a tap on them goes to the field. What needs an answer is a
+  `question`, and what went wrong is a `notice`.
+- **A screen reader** hears them together with the field. A `label` can say more than the words that one sees.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlChatInput } from '@dizyx/nockerl-react';
+import { ShieldOff } from 'lucide-react';
+
+<NockerlChatInput
+  {...composer}
+  aside={{
+    icon: <ShieldOff />,
+    words: 'No ZDR',
+    label: 'No zero data retention: the provider may keep this',
+  }}
+/>
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlChatAside
+import com.dizyx.nockerl.design.components.NockerlChatInput
+
+NockerlChatInput(
+    value = draft,
+    onValueChange = { draft = it },
+    onSend = { viewModel.send(draft) },
+    onMic = viewModel::startRecording,
+    aside = NockerlChatAside(
+        words = "No ZDR",
+        icon = shieldOffIcon,                                         // an ImageVector of the app
+        label = "No zero data retention: the provider may keep this",
+    ),
+)
+```
+
+</Fragment>
+</DocTabs>
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Field" component="NockerlChatAside" of="NockerlChatAside" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlChatAside"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'words', type: 'String', required: true, description: 'Two or three words. They always stand there whole, and the placeholder ends in front of them.' },
+    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'A sign in front of them.' },
+    { name: 'label', type: 'String?', default: 'null', description: 'What a screen reader says for them when it comes to the field. Without it, it reads the <code>words</code>.' },
   ]}
 />
 

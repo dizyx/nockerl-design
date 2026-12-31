@@ -69,6 +69,7 @@ import org.robolectric.annotation.GraphicsMode
 class MessageWaitsTest {
     private var waits by mutableStateOf<NockerlWaits?>(NEXT_STEP)
     private var reason by mutableStateOf<String?>(null)
+    private var because by mutableStateOf<String?>(null)
     private val chosen = mutableListOf<NockerlWaits>()
 
     @Before
@@ -285,6 +286,41 @@ class MessageWaitsTest {
             }
         }
 
+    @Test
+    fun `an app can say why it takes longer, and every new reason is read out once`() =
+        showInChat(content = { Waiting() }) {
+            val word = onNodeWithContentDescription(NEXT).fetchSemanticsNode().place
+            for (why in listOf("subagents still work", "one subagent still works")) {
+                because = why
+                waitForIdle()
+                assertEquals(LiveRegionMode.Polite, announced("$NEXT: $why"))
+                val both = onNodeWithContentDescription("$NEXT: $why").fetchSemanticsNode().place
+                assertTrue("it stands behind the word: $word, $both", both.width > word.width + 80)
+                assertEquals("one can still choose", 2, buttons())
+            }
+            because = null
+            waitForIdle()
+            assertEquals("its end is no news", null, announced(NEXT))
+        }
+
+    @Test
+    fun `a reason from the start is no news, it is over with Now, and other words take the place of all of it`() {
+        because = "subagents still work"
+        showInChat(content = { Waiting() }) {
+            assertEquals(null, announced("$NEXT: subagents still work"))
+            val then =
+                listOf(NOW to "Stops the reply and reads it", WHEN_DONE to "Reads it when done: subagents still work")
+            for ((way, said) in then) {
+                waits = way
+                waitForIdle()
+                assertEquals("$way", LiveRegionMode.Polite, announced(said))
+            }
+            reason = "Goes on at 3:30 PM"
+            waitForIdle()
+            assertEquals(LiveRegionMode.Polite, announced("Goes on at 3:30 PM"))
+        }
+    }
+
     private fun ComposeUiTest.announced(said: String): LiveRegionMode? =
         onNodeWithContentDescription(said).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
 
@@ -334,6 +370,7 @@ class MessageWaitsTest {
         status = status,
         statusText = reason,
         waits = waits,
+        waitsReason = because,
         onWaitsChange = {
             chosen += it
             waits = it
@@ -368,6 +405,7 @@ class MessageWaitsTest {
 
     private companion object {
         const val HALF_A_SECOND = 520L
+        const val NEXT = "Reads it at the next step"
         const val NOW_DOES = "Now: stops the reply and reads it"
         const val NEXT_DOES = "Next step: reads it and goes on"
         const val DONE_DOES = "When done: finishes the reply first"

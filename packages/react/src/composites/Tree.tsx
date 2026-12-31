@@ -337,8 +337,8 @@ export interface NockerlTreeProps {
   onToggleExpand?: ((next: Set<string>) => void) | undefined;
   /** With `single`: the id of the chosen file. It has a thin cyan line around it and cyan letters. */
   selectedId?: string | null | undefined;
-  /** With `single`: called with the id of a file that somebody clicks. A click on a folder opens it. */
-  onSelect?: ((id: string) => void) | undefined;
+  /** With `single`: called with the id of a file that somebody clicks, and with its row, so a `NockerlFileViewer` can grow out of it. A click on a folder opens it. */
+  onSelect?: ((id: string, row: HTMLElement) => void) | undefined;
   /** With `multi`: the ids of all chosen files. A folder finds out by itself whether all, some or none of its files are chosen. */
   checkedIds?: Set<string> | undefined;
   /** With `multi`: called with the ids of all chosen files. */
@@ -397,10 +397,11 @@ export function NockerlTree({
     const node = path?.[path.length - 1];
     if (!node || node.disabled) return;
     if (selectable === 'single') {
-      // A folder toggles; a leaf becomes the selection (the file-tree behaviour).
-      if (node.kind === 'folder') toggle(id);
-      else onSelect?.(id);
+      // A folder toggles; a leaf becomes the selection (the file-tree behaviour). The row has the focus before the app hears of it, so whatever opens
+      // out of it can take the focus, and gives it back to the row.
       focusRow(id);
+      if (node.kind === 'folder') toggle(id);
+      else onSelect?.(id, refs.current.get(id)!);
       return;
     }
     // multi: toggle this node's whole leaf-subtree (parent↔child propagation).

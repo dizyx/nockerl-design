@@ -1,7 +1,7 @@
 // What only a browser can tell about a diff: where things are, what stays when it scrolls, and how long it takes.
 // `bun run pictures:browser`.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import type { NockerlDiffProps } from '../packages/react/src/index';
+import type { Shown } from './diff';
 import { open } from './serve';
 
 let page: Awaited<ReturnType<typeof open>>['page'];
@@ -9,8 +9,8 @@ let close: () => Promise<void>;
 beforeAll(async () => void ({ page, close } = await open('diff.tsx')));
 afterAll(() => close());
 
-type OnPage = { show: (width: number, props: NockerlDiffProps) => Promise<number>; resize: (width: number) => Promise<void> };
-const show = (width: number, props: NockerlDiffProps): Promise<number> => page.evaluate(([w, p]) => (globalThis as unknown as OnPage).show(w, p), [width, props] as const);
+type OnPage = { show: (width: number, props: Shown) => Promise<number>; resize: (width: number) => Promise<void>; copied: () => string[] };
+const show = (width: number, props: Shown, on = page): Promise<number> => on.evaluate(([w, p]) => (globalThis as unknown as OnPage).show(w, p), [width, props] as const);
 const resize = (width: number): Promise<void> => page.evaluate((to) => (globalThis as unknown as OnPage).resize(to), width);
 const front = (at: number): Promise<string | null> => page.locator('.nk-code__row').nth(at).getAttribute('data-front');
 
@@ -44,26 +44,63 @@ test.each([300, 1000])('both numbers stand in front of a line, with a thin line 
   }
 });
 
-test('the sign that copies the path stands right behind its last letter, at every width, and makes no line higher', async () => {
+/** The check behind the name, how far it is from the last letter and from the middle of its line, and how much of the head is free beside it. */
+const check = () =>
+  page.evaluate(() => {
+    const [name, sign, tools] = ['.nk-diff__file', '.nk-diff__check svg', '.nk-code__tools'].map((one) => document.querySelector(one)!.getBoundingClientRect());
+    const letters = document.createRange();
+    letters.selectNodeContents(document.querySelector('.nk-diff__file')!.firstChild!);
+    const last = [...letters.getClientRects()].at(-1)!;
+    const { height, right } = document.querySelector('.nk-code__name')!.getBoundingClientRect();
+    return { behind: sign!.left - last.right, middle: (sign!.top + sign!.bottom - last.top - last.bottom) / 2, inside: right - sign!.right, free: sign!.top > tools!.bottom ? 99 : tools!.left - sign!.right, lines: height / 20, from: name!.left };
+  });
+
+test('the check stands behind the last letter of the name, or on the end of a name that fills its line, and moves nothing', async () => {
   const wrong: string[] = [];
-  let lines = 0;
-  for (const path of ['src/net/backoff.ts', 'packages/website/src/components/reconnect/BackoffWithJitter.test.tsx', 'Dockerfile']) {
-    for (let width = 260; width < 760; width += 9) {
-      await show(width, { path, language: 'typescript', before: 'a', after: 'b' });
-      const { behind, middle, high, free } = await page.evaluate(() => {
-        const [name, end, sign, tools] = ['.nk-code__name > :last-child', '.nk-diff__last', '.nk-diff__copy svg', '.nk-code__tools'].map((one) => document.querySelector(one)!);
-        const letters = document.createRange();
-        letters.selectNodeContents(end!.firstChild!);
-        const [last, its, right] = [letters.getBoundingClientRect(), sign!.getBoundingClientRect(), tools!.getBoundingClientRect()];
-        return { behind: its.left - last.right, middle: (its.top + its.bottom - last.top - last.bottom) / 2, high: name!.getBoundingClientRect().height / 20, free: its.top > right.bottom ? 99 : right.left - its.right };
-      });
-      lines = Math.max(lines, high);
-      if (behind < 4 || behind > 8 || Math.abs(middle) > 2 || high % 1 !== 0 || free < 4) wrong.push(`${path} at ${width}: ${[behind, middle, high, free].join(', ')}`);
+  const seen = { lines: 0, onIt: 0, behindIt: 0 };
+  for (const size of ['regular', 'slim'] as const) {
+    for (const path of ['src/net/backoff.ts', 'packages/website/src/components/reconnect/BackoffWithJitter.test.tsx', 'Dockerfile']) {
+      for (let width = 260; width < 760; width += 11) {
+        await show(width, { path, size, language: 'typescript', before: 'a', after: 'b', opens: width % 2 === 0 });
+        const before = await check();
+        await page.locator('.nk-diff__file').click({ button: 'right', position: { x: 4, y: 8 } });
+        await page.locator('.nk-diff__check.is-there').waitFor();
+        const { behind, middle, inside, free, lines, from } = await check();
+        const isOnIt = behind < 5.5;
+        seen.lines = Math.max(seen.lines, lines);
+        seen[isOnIt ? 'onIt' : 'behindIt'] += 1;
+        const isRight = isOnIt ? Math.abs(inside) < 0.6 : behind < 7 && inside > -0.6;
+        if (!isRight || Math.abs(middle) > 2 || free < 7.4 || lines % 1 !== 0 || lines !== before.lines || from !== before.from) wrong.push(`${path}, ${size} at ${width}: ${[behind, middle, inside, free, lines, before.lines].join(', ')}`);
+      }
     }
   }
   expect(wrong).toEqual([]);
-  expect(lines).toBeGreaterThan(2);
-}, 60_000);
+  expect([seen.lines > 2, seen.onIt > 5, seen.behindIt > 100]).toEqual([true, true, true]);
+}, 90_000);
+
+test('a finger hits 44 of height at the name, and the head is no higher for it. A band below it keeps all of its own', async () => {
+  const phone = await open('diff.tsx', [], { hasTouch: true, isMobile: true, viewport: { width: 443, height: 860 } });
+  try {
+    /** So many pixels down from the edge of the box belong to the name, and to the band below it, in the middle of the name. */
+    const hits = () =>
+      phone.page.evaluate(() => {
+        const [name, box] = ['.nk-diff__file', '.nk-diff'].map((one) => document.querySelector(one)!.getBoundingClientRect());
+        const all = Array.from({ length: 80 }, (_, y) => document.elementFromPoint((name!.left + name!.right) / 2, box!.top + y)?.closest('.nk-diff__file, button.nk-diff__band')?.className ?? '');
+        return { name: all.filter((one) => one.includes('file')).length, band: all.filter((one) => one.includes('band')).length, head: document.querySelector('.nk-code__head')!.getBoundingClientRect().height };
+      });
+    for (const [size, head] of [['regular', 33], ['slim', 24]] as const) {
+      await show(420, { path: 'src/net/backoff.ts', size, before: 'a\nb\nc', after: 'a\nd\nc', opens: true }, phone.page);
+      const alone = await hits();
+      expect([size, alone.name >= 44, alone.name <= 48, alone.head]).toEqual([size, true, true, head]);
+      // Lines without a change stand folded up right below the head.
+      await show(420, { path: 'src/net/backoff.ts', size, showLineNumbers: false, before: BEFORE, after: AFTER, opens: true }, phone.page);
+      const { name, band } = await hits();
+      expect([size, name === head, band]).toEqual([size, true, await phone.page.evaluate(() => document.querySelector('button.nk-diff__band')!.getBoundingClientRect().height)]);
+    }
+  } finally {
+    await phone.close();
+  }
+});
 
 test('there is one thin line between two bands, and none at the edge of the box', async () => {
   await show(700, { before: BEFORE, after: AFTER });

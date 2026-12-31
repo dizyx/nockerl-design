@@ -61,6 +61,7 @@ internal fun NockerlMessageLine(
     isNews: Boolean,
     statusText: String?,
     waits: NockerlWaits?,
+    waitsReason: String?,
     onWaitsChange: ((NockerlWaits) -> Unit)?,
     focus: MessageFocus,
     meta: List<String>,
@@ -91,7 +92,7 @@ internal fun NockerlMessageLine(
                     // One stop for a screen reader: "Sent, 10:25 AM".
                     InRows(rows.words, Modifier.semantics(mergeDescendants = true) {}) {
                         when {
-                            waits != null -> WaitsWord(waits, text = statusText)
+                            waits != null -> WaitsWord(waits, waitsReason, text = statusText)
                             status != null -> StatusWord(status, isNews, text = statusText ?: status.label)
                         }
                         if (meta.isNotEmpty()) MetaText(meta.joinToString(" · "))

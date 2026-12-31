@@ -64,7 +64,7 @@ internal fun QuestionInBox(state: MessageBoxState) {
                 .fillMaxWidth()
                 .passesFocusOn(state, state.question, isLive)
                 .then(if (isLive) Modifier else Modifier.clearAndSetSemantics {})
-                .hangs(state, state.asked)
+                .hangs(state, state.asked, says)
                 .padding(start = BESIDE_LIST, top = 20.dp, end = BESIDE_LIST, bottom = BESIDE_ANSWERS),
     ) {
         QuestionHead(says, isLive)
@@ -122,17 +122,19 @@ private fun Modifier.holds(isHeld: Boolean): Modifier =
  * question, it gets there with a movement.
  *
  * @param high how high it is.
+ * @param of what stands there right now.
  */
 internal fun Modifier.hangs(
     state: MessageBoxState,
     high: Measured,
+    of: Any,
 ): Modifier =
     graphicsLayer {
         state.frame
         translationY = state.behind
     }.layout { measurable, space ->
         val all = measurable.measure(space)
-        high.measured(all.height.toDouble())
+        high.measured(all.height.toDouble(), of)
         state.contentFrame
         layout(all.width, high.at.roundToInt()) { all.place(0, 0) }
     }

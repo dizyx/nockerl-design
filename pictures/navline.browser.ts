@@ -295,6 +295,64 @@ test('in that list the arrows go through the rows, and Escape goes one step back
   expect([await areAll(), await heard()]).toEqual([false, []]);
 });
 
+/** The key of the app for that list. */
+const asks = async (): Promise<void> => {
+  await press('Alt+t');
+  await rests();
+};
+
+test('an app can open that list with a key of its own. Then the keyboard is in the search, and with Escape it is where it was', async () => {
+  await show({ adds: true, asks: true });
+  await page.getByLabel('Message').focus();
+  await asks();
+  // All as after a click on the plus, and the app hears nothing new.
+  expect([await areAll(), await focused(), await tip(), await pageAt(), await heard()]).toEqual([true, 'Find a project', [469.5, 468], 76, []]);
+  await press('Escape');
+  await rests();
+  expect([await areAll(), await focused(), await heard()]).toEqual([false, 'Message', ['not adding']]);
+  // The same key closes it, too, and so does a click beside it.
+  await asks();
+  await asks();
+  expect([await areAll(), await focused(), await heard()]).toEqual([false, 'Message', []]);
+  await asks();
+  await page.mouse.click(900, 300);
+  await rests();
+  expect([await areAll(), await focused(), await heard()]).toEqual([false, 'Message', ['not adding']]);
+});
+
+test('whoever chooses a project there is at that one, and the app hears when the list goes', async () => {
+  await show({ adds: true, asks: true });
+  await page.getByLabel('Message').focus();
+  await asks();
+  await page.getByRole('searchbox').fill('eng');
+  await press('Enter');
+  await rests();
+  expect([await areAll(), await focused(), await heard()]).toEqual([false, 'Engine', ['adds engine', 'not adding']]);
+  // The plus still does the same, and the keyboard comes back to it.
+  await sign('Add a project').focus();
+  await press('Enter');
+  await rests();
+  expect([await areAll(), await focused(), await heard()]).toEqual([true, 'Find a project', ['adding']]);
+  await press('Escape');
+  await rests();
+  expect([await areAll(), await focused(), await heard()]).toEqual([false, 'Add a project', ['not adding']]);
+  // In a window that gets narrower it goes, and the app knows that.
+  await asks();
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await rests();
+  expect([await areAll(), await heard()]).toEqual([false, ['not adding']]);
+});
+
+test('it can be there from the beginning, and without a plus there is no such list', async () => {
+  await show({ adds: true, asks: 'at once' });
+  expect([await areAll(), await heard()]).toEqual([true, []]);
+  await show({ asks: 'at once' });
+  expect(await areAll()).toBe(false);
+  await press('Alt+t', 'Alt+t');
+  await rests();
+  expect([await areAll(), await heard()]).toEqual([false, []]);
+});
+
 test('with the names, the open one has an x, and so has the one at the mouse', async () => {
   await show({ closes: true });
   expect(await crosses()).toEqual([]);
@@ -385,6 +443,22 @@ test('there, the plus is the last of the names, and all projects take nearly the
   await page.getByRole('button', { name: 'Close Bees' }).tap();
   await rests();
   expect([await heard(), await areOut()]).toEqual([['closes bees'], true]);
+});
+
+test('there, an app opens all projects right from the page, or from the names, and Escape leads back to that', async () => {
+  await show({ adds: true, asks: true }, 411);
+  await page.getByLabel('Message').focus();
+  await asks();
+  expect([await areAll(), await focused(), (await pieces())[0]![0]]).toEqual([true, 'Find a project', [0, 752.5]]);
+  await press('Escape');
+  await rests();
+  expect([await areAll(), await areOut(), await focused(), (await pieces())[0]![0]]).toEqual([false, false, 'Message', [0, 54.5]]);
+  await sign('All names').tap();
+  await rests();
+  await asks();
+  await press('Escape');
+  await rests();
+  expect([await areAll(), await areOut(), await heard()]).toEqual([false, true, ['not adding', 'not adding']]);
 });
 
 test('there, the keyboard goes along with the names, and comes back', async () => {

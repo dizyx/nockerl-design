@@ -191,3 +191,31 @@ test('its ref is the field, its class is on the frame around everything, and it 
   expect([ref.current === host.querySelector('textarea'), host.firstElementChild!.className, focused.length]).toEqual([true, 'nk-ci-host mine', 0]);
   expect([ref.current!.getAttribute('aria-label'), ref.current!.placeholder, host.querySelector<HTMLElement>('.nk-ci')!.style.getPropertyValue('--nk-ci-max-lines')]).toEqual(['Answer', 'Write', '8']);
 });
+
+const ASIDE = { icon: <svg />, words: 'No ZDR' };
+test('a few quiet words stand at the end of the field as long as it is empty, also when a picture waits', async () => {
+  const { field, write } = await show({ aside: ASIDE, attachments: [{ src: 'a.png', alt: 'A picture' }] });
+  const isThere = (): boolean => !document.querySelector('.nk-ca')!.classList.contains('nk-ca--gone');
+  expect([document.querySelector('.nk-ca')!.textContent, isThere()]).toEqual(['No ZDR', true]);
+  await write('H');
+  expect(isThere()).toBe(false);
+  // The placeholder goes with a space, too.
+  await write(' ');
+  expect(isThere()).toBe(false);
+  await write('');
+  expect([isThere(), field().getAttribute('aria-label')]).toEqual([true, 'Message']);
+});
+
+test('a screen reader hears them with the field, and a click on them goes there', async () => {
+  const { field } = await show({ aside: ASIDE });
+  const words = (): HTMLElement => document.querySelector('.nk-ca')!;
+  expect([field().getAttribute('aria-description'), words().getAttribute('aria-hidden')]).toEqual(['No ZDR', 'true']);
+  // The field keeps the cursor when it has it already.
+  const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+  await act(() => void words().dispatchEvent(press));
+  expect([press.defaultPrevented, document.activeElement === field()]).toEqual([true, true]);
+  await show({ aside: { ...ASIDE, label: 'This chat is not ZDR safe' } });
+  expect(document.querySelector('textarea')!.getAttribute('aria-description')).toBe('This chat is not ZDR safe');
+  await show();
+  expect([document.querySelectorAll('.nk-ca').length, document.querySelector('textarea')!.hasAttribute('aria-description')]).toEqual([0, false]);
+});

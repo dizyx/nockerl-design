@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.16.0
 
-A whole page can have its filter as one pill at its lower edge. A card of a page with widgets grows with a tap.
+A whole page can have its filter as one pill at its lower edge. A card of a page with widgets grows with a tap. A whole page can have its filter as one pill at its lower edge. Above a change stands only one sign that copies, and a tap on the name opens its file. The end of a chat stays in view while the message box is open over it, and a few quiet words can stand in its empty field.
 
 ### React
 
@@ -13,6 +13,19 @@ A whole page can have its filter as one pill at its lower edge. A card of a page
 - **A large card says more,** with the new `largeBody` of a `NockerlWidget`: up to four bodies below each other, each with a `title` when it needs one. It can come later than the tap. A list in it scrolls and fades at its lower edge, and a row of a table has a second line there, `says`.
 - **A graph in a card has more of its words.** Below the mountains they may stand a little closer to each other there, so a wide card has five of them.
 - **A graph that has no room at all takes no card down.** In a very low card, it said "Could not load." Now there is only no graph.
+- **The name above a `NockerlDiff` opens its file,** with `onOpen`. It has the color of a link then, and a `NockerlFileViewer` can grow out of it.
+- **One sign above a `NockerlDiff` copies, and that is the new text.** The second one, behind the path, is gone. Whoever holds the name of the file copies the whole path. With a mouse the right button does that, and with a keyboard the menu key. A check behind the name says that it has worked.
+- **A `NockerlChatInput` can say a few words as long as it is empty,** with `aside`: a sign and two or three quiet words at the end of its field, like "No ZDR". The placeholder ends in front of them, and they go with the first letter.
+- **An app can open the list with all projects of a `NockerlNavLine` by itself,** with `isAdding`, for example with a key. The keyboard is in its search at once, and with Escape it goes back to where it was.
+- **A file of a `NockerlTree` can open out of its row.** `onSelect` says the row as a second value, and a `NockerlFileViewer` takes it as `from`. The same for a `NockerlFileExplorer`.
+- **No line stands beside the open session of a `NockerlSessionChipsBar` any more.** At a zoom of 1.5, as on an open Fold, Chrome drew one there, a pixel wide.
+
+### Android
+
+- **The chat can make room for the open message box,** as on the web. `onOpenHeight` of a `NockerlChatInput` says how much higher the box gets: once at the beginning of each movement, with the height at its end, and 0 as soon as it closes. So the last words are still seen above a question, and they are often what it is about. The docs have a chat that does it.
+- **A few quiet words at the end of the empty field,** with `aside` on a `NockerlChatInput`: a sign and "No ZDR", for example. They go with the first letter and come back when the field is empty again. The placeholder ends in front of them, and TalkBack reads them with the field.
+- **A message that waits says why,** as on the web, with `waitsReason`: "Next step: subagents still work". TalkBack hears every new reason once. Until now, an app had to write all of the line with `statusText`, also the word of the part and what TalkBack says for it.
+- **A finger on "Cancel" of a recording never stops the reply.** While the message box was open, "Stop" on its edge took the lower end of what stands right above it: a recording, a chip or a photo. Whatever stands above the box keeps every finger that is on it now.
 
 ## 2.15.0
 
