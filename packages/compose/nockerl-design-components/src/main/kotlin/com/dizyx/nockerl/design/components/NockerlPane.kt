@@ -180,7 +180,7 @@ internal fun PaneHead(
     HeadOfPages(words, open, IN_PANE, ink, onOpen, back, onBack, keys = keys) {
         actions?.invoke(this)
         if (onDismiss != null) {
-            NockerlIconButton(FineCrossSign, "Close", onDismiss, tint = colors.onCard, size = 44.dp)
+            NockerlIconButton(CloseSign, "Close", onDismiss, tint = colors.onCard, size = 44.dp)
         }
     }
 }

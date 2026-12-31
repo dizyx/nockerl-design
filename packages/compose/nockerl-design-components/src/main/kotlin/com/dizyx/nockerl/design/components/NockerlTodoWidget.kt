@@ -13,9 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -186,7 +183,7 @@ private fun TodoStepRow(
             when (item.state) {
                 NockerlTodoState.DONE ->
                     Icon(
-                        imageVector = Icons.Filled.Check,
+                        imageVector = CheckSign,
                         contentDescription = null, // the box around it says that
                         tint = colors.onCardMuted,
                         modifier = Modifier.size(14.dp),
@@ -195,7 +192,7 @@ private fun TodoStepRow(
                     NockerlSpinner(size = NockerlSpinnerSize.XS)
                 NockerlTodoState.BLOCKED ->
                     Icon(
-                        imageVector = Icons.Filled.Warning,
+                        imageVector = TriangleSign,
                         contentDescription = null,
                         tint = colors.statusWarning,
                         modifier = Modifier.size(14.dp),

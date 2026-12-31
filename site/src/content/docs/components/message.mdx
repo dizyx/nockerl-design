@@ -118,7 +118,7 @@ NockerlMessage(
     statusText = "Not sent: no connection", // or without it, "Not sent"
     actions = listOf(
         NockerlMessageAction("Retry", Icons.Filled.Refresh, enabled = !replyRuns) { retry() },
-        NockerlMessageAction("Discard", Icons.Filled.Delete) { discard() },
+        NockerlMessageAction("Discard", Icons.Outlined.Delete) { discard() },
     ),
 ) {
     Text("Then try it once more.")
