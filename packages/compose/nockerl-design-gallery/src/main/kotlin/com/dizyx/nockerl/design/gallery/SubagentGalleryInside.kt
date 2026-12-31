@@ -33,8 +33,8 @@ internal fun SubagentInside() {
                     NockerlSubagentStep(
                         kind = SAID,
                         text =
-                            "The footer has one that is broken, because its page has moved below legal. Now the others, " +
-                                "from the top of the page to its end.",
+                            "The footer has one that is broken, because its page has moved below legal. Now the " +
+                                "others, from the top of the page to its end.",
                         onCopy = {},
                     )
                     NockerlSubagentStep(
@@ -95,8 +95,8 @@ private fun MendingSteps() {
 }
 
 private const val LINKS =
-    "Look at every page below src/pages, and follow each link. Report the file and the line of every one that does not " +
-        "answer, and what it answered. Change nothing, and do not start the website."
+    "Look at every page below src/pages, and follow each link. Report the file and the line of every one that does " +
+        "not answer, and what it answered. Change nothing, and do not start the website."
 private const val BROKEN =
-    "Two links lead nowhere. Footer.tsx, line 41: the page of the imprint has moved below legal. Watering.tsx, line 12: " +
-        "the address has one letter too many. All 212 others answer, and none of them takes longer than a second."
+    "Two links lead nowhere. Footer.tsx, line 41: the page of the imprint has moved below legal. Watering.tsx, " +
+        "line 12: the address has one letter too many. All 212 others answer, and none of them takes longer than a second."
