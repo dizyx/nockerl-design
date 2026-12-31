@@ -18,6 +18,7 @@ A whole page can have its filter as one pill at its lower edge. Above a change s
 - **Whoever hides an app for a moment gets every part back as it was,** and not only the line and the pane. A `NockerlSystemLine` had an arrow afterwards that it did not need, and an open message of a `NockerlInbox` a "Show all". The edge of a `NockerlSegmentedControl` and the line of `NockerlTabs` came in from the side again, a `NockerlDiff` with both sides was one column for a moment, and the lists in the cards of a page were too long at first.
 - **The edge of a `NockerlSegmentedControl` and the line of `NockerlTabs` are at their place at once** in a dialog, or in the window of a file. They came in from the side each time it opened.
 - **A command in the second line of a `NockerlToolCard` copies its `copyText`,** when it has one. It copied the command.
+- **A photo of a `NockerlPhotoViewer` closes without an error in the console.** There was one now and then, and nothing of it to see.
 
 ### Android
 

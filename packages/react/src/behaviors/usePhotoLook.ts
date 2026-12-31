@@ -3,7 +3,7 @@
  * another one, and how somebody goes closer. It is the moving half of NockerlPhotoViewer. The numbers are in photoZoom.ts, and what the
  * mouse and the fingers do is in usePhotoHands.ts.
  */
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { between, FAR, fitted, held, type Box, type Room, type Zoom } from '../photoZoom.js';
 import { isStill, play, pull, rises, wantsLessMotion, type Moving, type Spring } from '../spring.js';
@@ -137,8 +137,8 @@ export function usePhotoLook(stage: RefObject<HTMLElement | null>, shown: RefObj
   /** While it still grows, nobody can aim at anything. A second click on a photo that has just been opened means nothing. */
   const isUp = useCallback((): boolean => look.current.grown.at > 0.99, []);
 
-  // In another window, no edge of a close one comes in.
-  useEffect(() => {
+  // In another window, no edge of a close one comes in. It ends together with the viewer: an effect that ends a moment later would still hear that it has gone.
+  useLayoutEffect(() => {
     const sizes = new ResizeObserver(() => {
       look.current.zoom = held(look.current.zoom, photo(), room());
       draw();
