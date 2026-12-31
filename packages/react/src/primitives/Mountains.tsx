@@ -6,7 +6,7 @@ import { forwardRef, useRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import type { ComposeContract } from '../compose-contract.js';
 import { useFollows } from '../follows.js';
-import { facesOf, LINE, lineAround, middlesOf, mountainOf, namesThere, namesWithRoom, slopeOf, SMALL_LINE } from '../mountains.js';
+import { BETWEEN, BETWEEN_IN_A_CARD, facesOf, LINE, lineAround, middlesOf, mountainOf, namesThere, namesWithRoom, slopeOf, SMALL_LINE } from '../mountains.js';
 import { within } from '../peakLine.js';
 import { useDrawing } from '../useDrawing.js';
 import { usePointed } from '../usePointed.js';
@@ -32,7 +32,6 @@ export const MOUNTAINS_STYLES = `
 .nk-pkc__names--many { display: flex; justify-content: space-between; gap: var(--space-3); }
 .nk-pkc__names--many > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nk-pkc__names--many > .nk-pkc__between { position: absolute; top: 0; translate: -50%; overflow: visible; }
-.nk-pkc__between[data-tight] { visibility: hidden; }
 /* The line around its mountain says which one it is. */
 .nk-pkc--many .nk-pkc__rooms { display: block; }
 .nk-pkc--many .nk-pkc__rooms > li { position: absolute; inset-block: 0; }
@@ -65,7 +64,7 @@ interface MountainsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'
 const MOST = 150;
 
 export const Mountains = forwardRef<HTMLDivElement, MountainsProps>(function Mountains({ peaks, height: asked, isSmall, max, written, onOpen, ariaLabel, said, className, ...rest }, ref) {
-  const { box, wide, high: height, hasWords, style } = useDrawing<HTMLDivElement>(asked, { most: MOST, isSmall });
+  const { box, wide, forWords, high: height, hasWords, style } = useDrawing<HTMLDivElement>(asked, { most: MOST, isSmall });
   const rooms = useRef<HTMLUListElement>(null);
   const isSeen = useSeen(box);
   const last = peaks.length - 1;
@@ -90,10 +89,12 @@ export const Mountains = forwardRef<HTMLDivElement, MountainsProps>(function Mou
   const peak = useFollows(chosen === undefined ? {} : { x: { at: middles[chosen]! }, high: { at: highs[chosen]!, out: 0 } }, PEAKS, { unless: wide });
 
   // As many names as have room. The ones that could have some are there, so that their width is known.
-  const there = namesThere(peaks.length, wide);
+  const between = asked === 'fill' ? BETWEEN_IN_A_CARD : BETWEEN;
+  const there = namesThere(peaks.length, wide, between);
   const names = useRef<HTMLDivElement>(null);
   const widths = useWordWidths(names, [...there.map((i) => peaks[i]!.label), wide].join('\n'));
-  const shown = widths.length === there.length ? namesWithRoom(there, widths, middles, wide) : [];
+  const theirs = forWords === wide ? middles : middlesOf(highs, forWords, slopeOf(height, forWords, peaks.length, hasWords));
+  const shown = widths.length === there.length ? namesWithRoom(there, widths, theirs, forWords, between) : [];
 
   const low = hasWords ? height : height - SMALL_LINE / 2;
   const x = (i: number): number => ends.first! + step * i;

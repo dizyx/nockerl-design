@@ -1,6 +1,6 @@
 /**
  * WidgetPictures is what a NockerlWidget draws for a body of the kind `pictures`: the newest pictures below each other, each with what it belongs to and when it was. They
- * share the height, and when there are more than have room, the last line says how many.
+ * share the height, and when there are more than have room, the last line says how many. In a large card, all of them are there.
  */
 import type { ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
@@ -39,6 +39,10 @@ export const WIDGET_PICTURES_STYLES = `
 .nk-wp__picture { position: relative; display: block; overflow: hidden; min-height: 0; border-radius: var(--radius-small); background: color-mix(in srgb, var(--color-on-card) 6%, transparent); }
 .nk-wp__picture > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .nk-wp__picture::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 var(--space-px) color-mix(in srgb, var(--color-on-card) 10%, transparent); }
+.nk-wp--large { flex: 1 0 auto; height: auto; }
+.nk-wp--large > li { flex: none; }
+.nk-wp--large .nk-wp__one { grid-template-rows: auto; }
+.nk-wp--large .nk-wp__picture { aspect-ratio: 16 / 10; }
 .nk-wp__small { display: flex; gap: var(--space-2); min-width: 0; white-space: nowrap; }
 .nk-wp__of { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nk-wp__at { flex: none; margin-inline-start: auto; }
@@ -50,11 +54,11 @@ ${MORE_STYLES}
 `;
 
 export function WidgetPictures({ pictures, more = 0, picture = (src) => <img src={src} alt="" loading="lazy" decoding="async" />, onOpen, ariaLabel }: WidgetPicturesProps) {
-  const { list, drawn, shown, isMeasured } = useCardRoom<HTMLUListElement>(pictures.length, { hasMore: more > 0 });
+  const { list, drawn, shown, isMeasured, isLarge } = useCardRoom<HTMLUListElement>(pictures.length, { hasMore: more > 0 });
   return (
-    <ul ref={list} className="nk-wp" role="list" aria-label={ariaLabel}>
+    <ul ref={list} className={isLarge ? 'nk-wp nk-wp--large' : 'nk-wp'} role="list" aria-label={ariaLabel}>
       {pictures.slice(0, drawn).map(({ id, href, src, of, at }, i) => (
-        <li key={id} data-row="" data-away={i < shown ? undefined : ''}>
+        <li key={id} data-row={`${of}, ${at}`} data-away={i < shown ? undefined : ''}>
           <Opens id={id} href={href} onOpen={onOpen} className="nk-wp__one">
             <span className="nk-wp__picture" aria-hidden="true">
               {isMeasured && i < shown && picture(src)}

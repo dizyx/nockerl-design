@@ -11,11 +11,11 @@ export let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
 
 /** For the tests of one file: opens the page before them, and closes it afterwards. */
-export function useGrid(): void {
+export function useGrid(file = 'widget-grid.tsx'): void {
   // Some of them hold a card several times, and a busy computer needs more than five seconds for that.
   setDefaultTimeout(30_000);
   beforeAll(async () => {
-    ({ page, close } = await open('widget-grid.tsx', [], { hasTouch: true }));
+    ({ page, close } = await open(file, [], { hasTouch: true }));
     page.setDefaultTimeout(6000);
     await page.evaluate(() => (globalThis as unknown as { fonts: Promise<unknown> }).fonts);
   });
@@ -38,7 +38,7 @@ export function expected(ids: string, wide: number, { hasPlus = true, high = 140
   const row = Math.max(side, high);
   const all = [...ids, ...(hasPlus ? '+' : '')].map((id) => ({ id, shape: shapes?.[id] ?? shapeOf(id) }));
   return Object.fromEntries(
-    placesIn(all.map(({ shape }) => shape), many).map(({ across, down }, i): [string, Box] => {
+    placesIn(all, many).map(({ across, down }, i): [string, Box] => {
       const span = spanOf(all[i]!.shape, many);
       const [x, its] = [across * (side + gap), span.across * (side + gap) - gap];
       return [all[i]!.id, [isMirrored ? wide - x - its : x, down * (row + gap), its, span.down * (row + gap) - gap]];
@@ -127,17 +127,19 @@ const look = (at: number): Promise<Picture> =>
     return { at: time, scrolled, cards: Object.fromEntries(cards) };
   }, at);
 let hasClock = false;
-/** One picture for each sixtieth of a second, on a clock that only runs from one to the next: so a busy computer makes the same film. The first one is from before `act`. */
-export async function film(act: () => Promise<unknown>, forMs = 900): Promise<Picture[]> {
+/** One picture for each sixtieth of a second, on a clock that only runs from one to the next: so a busy computer makes the same film. The first one is from before `act`. `also` is called for each of them. */
+export async function film(act: () => Promise<unknown>, forMs = 900, also: () => Promise<unknown> = async () => {}): Promise<Picture[]> {
   if (!hasClock) await page.clock.install();
   hasClock = true;
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 5000);
   const pictures = [await look(-1)];
+  await also();
   await act();
   // The browser says the size of the grid when it has drawn once.
   await page.evaluate(() => new Promise<void>((done) => new ResizeObserver(() => done()).observe(document.body)));
   for (let at = 0; at <= forMs; at += 16) {
     pictures.push(await look(at));
+    await also();
     await page.clock.runFor(16);
   }
   await page.evaluate(() => ((globalThis as unknown as OnPage).began = undefined));

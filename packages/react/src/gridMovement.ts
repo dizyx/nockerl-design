@@ -1,11 +1,13 @@
 /**
  * gridMovement.ts: moves the cards of a page with widgets. The page puts each one where it belongs, and from there it is only pushed: back to where it was a
- * moment ago, or to where somebody holds it. **One clock takes all of them to their places,** and lets them come, go and lift. Each picture is written by hand
- * onto what React has made once. So nothing is drawn anew meanwhile, and at rest nothing is written on any of them.
+ * moment ago, or to where somebody holds it. One that has another shape now grows to that, or shrinks. **One clock takes all of them to their places,** and lets them
+ * come, go and lift. Each picture is written by hand onto what React has made once. So nothing is drawn anew meanwhile, and at rest nothing is written on any of them.
  */
+import { wayIntoView } from './edgeScroll.js';
 import { RUNS_ALONG, still } from './navPulled.js';
 import { isStill, play, pull, rises, wantsLessMotion, type Moving } from './spring.js';
-import { gridRoom, placesIn, rowsFor, type NockerlWidgetShape } from './widgetGrid.js';
+import { scrollerOf } from './unfolds.js';
+import { gridRoom, placesIn, rowsFor, spanOf, type GridTakes, type NockerlWidgetShape } from './widgetGrid.js';
 
 /** What goes is gone after so many milliseconds. What comes waits nearly as long, so nobody reads two cards at once, and then it needs a little longer. */
 const GOES = 110;
@@ -17,9 +19,8 @@ const SMALLER = 0.06;
 const LIFTS = 180;
 const LARGER = 0.03;
 
-export interface GridCell {
+export interface GridCell extends GridTakes {
   id: string;
-  shape: NockerlWidgetShape;
   /** Its number in the list of the app. In the page, the cards stand in the order that one sees. */
   at: number;
   /** It is on its way out, and has no place any more. */
@@ -51,15 +52,27 @@ export interface GridMovement {
   letGo: (order: readonly string[] | undefined) => void;
   /** Where one is at this moment. */
   cornerOf: (id: string) => GridCorner;
+  /** The page scrolls along until one sees all of this one there where it goes, or as much of it as has room. */
+  reveal: (id: string) => void;
   stop: () => void;
+}
+
+/** Where a card is, and how large. */
+interface GridBox extends GridCorner {
+  wide: number;
+  high: number;
 }
 
 /** One card. */
 interface Stands {
+  shape: NockerlWidgetShape;
   /** Where it belongs, and how far away from there it still is. */
-  to: GridCorner | undefined;
+  to: GridBox | undefined;
   x: Moving;
   y: Moving;
+  /** How much larger it still is than it will be, and below 0 how much smaller. */
+  wide: Moving;
+  high: Moving;
   /** So many milliseconds it waits until it comes. */
   waits: number;
   /** How much of it is there, and how far it is up: both from 0 to 1. */
@@ -67,16 +80,18 @@ interface Stands {
   up: number;
 }
 
-const BEGINNING: GridCorner = { x: 0, y: 0 };
+const BEGINNING: GridBox = { x: 0, y: 0, wide: 0, high: 0 };
 
 export function gridMovement(list: HTMLElement, onGone: (id: string) => void): GridMovement {
   let cells: readonly GridCell[] = [];
   let size: GridSize | undefined;
   const stands = new Map<string, Stands>();
   /** Where the page itself puts each one, as long as somebody wants another order than the app has. */
-  let base: ReadonlyMap<string, GridCorner> | undefined;
+  let base: ReadonlyMap<string, GridBox> | undefined;
   /** The height goes along, or the page would scroll away at once when there are fewer rows. */
   const height = { rows: 0, to: 0, off: still(0) };
+  /** The page scrolls along: how much of the way is left, how far it goes, and where it ends. `at` is where the last picture has put it. */
+  let scrolls: { page: Element; left: Moving; by: number; to: number; at: number } | undefined;
   let moves: Moving[] = [];
   let held: { id: string; corner: GridCorner | undefined } | undefined;
   /** It comes to the finger, and does not jump there: how much of the way is left, and how far that was in the first moment. */
@@ -93,10 +108,15 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
     const at = new Map(order?.map((id, i) => [id, i]));
     return order ? [...inOrder(cells)].sort((one, other) => (at.get(one.id) ?? at.size) - (at.get(other.id) ?? at.size)) : inOrder(cells);
   };
-  const cornersOf = (those: readonly GridCell[], { wide, high }: GridSize): Map<string, GridCorner> => {
+  const boxesOf = (those: readonly GridCell[], { wide, high }: GridSize): Map<string, GridBox> => {
     const { many, gap, side } = gridRoom(wide);
-    const places = placesIn(those.map(({ shape }) => shape), many);
-    return new Map(places.map(({ across, down }, i) => [those[i]!.id, { x: across * (side + gap), y: down * (high + gap) }]));
+    return new Map(
+      placesIn(those, many).map(({ across, down }, i) => {
+        const [{ id, shape }, step] = [those[i]!, { x: side + gap, y: high + gap }];
+        const span = spanOf(shape, many);
+        return [id, { x: across * step.x, y: down * step.y, wide: span.across * step.x - gap, high: span.down * step.y - gap }];
+      }),
+    );
   };
   const cornerOf = (id: string): GridCorner => {
     const one = stands.get(id);
@@ -114,18 +134,24 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
   /** Where everybody belongs now. Who `glides` begins where he is, and nobody else moves in the window. */
   function aim(its: GridSize, glides: boolean): void {
     const wanted = areWanted();
-    base = order && cornersOf(inOrder(cells), its);
+    base = order && boxesOf(inOrder(cells), its);
     moves = [];
-    for (const [id, to] of cornersOf(wanted, its)) {
-      const one = stands.get(id)!;
-      if (one.to && glides) [one.x.at, one.y.at] = [one.x.at + one.to.x - to.x, one.y.at + one.to.y - to.y];
-      one.to = to;
+    const boxes = boxesOf(wanted, its);
+    for (const { id, shape } of wanted) {
+      const [one, to] = [stands.get(id)!, boxes.get(id)!];
+      if (one.to && glides) {
+        one.x.at += one.to.x - to.x;
+        one.y.at += one.to.y - to.y;
+        if (one.shape !== shape) [one.wide.at, one.high.at] = [one.wide.at + one.to.wide - to.wide, one.high.at + one.to.high - to.high];
+      }
+      Object.assign(one, { to, shape });
+      moves.push(one.wide, one.high);
       if (held?.id !== id || !held.corner) moves.push(one.x, one.y);
     }
-    moves.push(comes.left);
+    moves.push(comes.left, ...(scrolls ? [scrolls.left] : []));
     follow();
     const { many, gap } = gridRoom(its.wide);
-    const rows = rowsFor(wanted.map(({ shape }) => shape), many);
+    const rows = rowsFor(wanted, many);
     // As long as somebody holds one, the page does not get lower. It would scroll away below his finger.
     height.rows = held ? Math.max(height.rows, rows) : rows;
     const to = Math.max(0, height.rows * (its.high + gap) - gap);
@@ -138,7 +164,7 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
     const way = size?.isMirrored ? -1 : 1;
     cells.forEach(({ id, gone }, i) => {
       const cell = list.children[i] as HTMLElement;
-      const { to = BEGINNING, seen, up } = stands.get(id)!;
+      const { to = BEGINNING, seen, up, wide, high } = stands.get(id)!;
       const [now, from] = [cornerOf(id), gone ? BEGINNING : (base?.get(id) ?? to)];
       const [x, y] = [now.x - from.x, now.y - from.y];
       const large = (1 - SMALLER * (1 - seen) ** 2) * (1 + LARGER * rises(up));
@@ -146,6 +172,10 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
       cell.style.scale = large === 1 ? '' : large.toFixed(4);
       cell.style.opacity = seen === 1 ? '' : seen.toFixed(3);
       cell.style.setProperty('--nk-wg-up', up === 0 ? '' : rises(up).toFixed(3));
+      const grows = wide.at !== 0 || high.at !== 0;
+      cell.style.width = grows ? `${(to.wide + wide.at).toFixed(2)}px` : '';
+      cell.style.height = grows ? `${(to.high + high.at).toFixed(2)}px` : '';
+      cell.toggleAttribute('data-grows', grows);
       // Only now it gives its place back. A moment ago the height was not written yet, and the browser would have scrolled a page that got lower.
       cell.toggleAttribute('data-gone', gone);
       cell.toggleAttribute('data-lifted', held?.id === id);
@@ -153,11 +183,24 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
     });
     list.style.height = height.off.at === 0 && !base ? '' : `${(height.to + height.off.at).toFixed(2)}px`;
     list.toggleAttribute('data-moves', stopClock !== undefined);
+    scroll();
+  }
+
+  /** The page goes with it. As soon as somebody scrolls by himself, it is his. */
+  function scroll(): void {
+    if (!scrolls) return;
+    const { page, left, by, to, at } = scrolls;
+    // At its end, a page can't go farther, and a moment later it can: the grid is still getting higher.
+    const isHis = Math.abs(page.scrollTop - at) > 1.5 && page.scrollTop + page.clientHeight < page.scrollHeight - 1.5;
+    if (isHis) return void (scrolls = undefined);
+    scrolls.at = Math.max(0, to - by * left.at);
+    page.scrollTo({ top: scrolls.at, behavior: 'instant' });
+    if (left.at === 0) scrolls = undefined;
   }
 
   const isUp = (id: string): number => (held?.id === id ? 1 : 0);
   const isThere = (): boolean =>
-    moves.every((one) => isStill(one, 0, one === comes.left ? Math.hypot(comes.x, comes.y) : 1)) &&
+    moves.every((one) => isStill(one, 0, one === comes.left ? Math.hypot(comes.x, comes.y) : one === scrolls?.left ? scrolls.by : 1)) &&
     cells.every(({ id, gone }) => stands.get(id)!.seen === (gone ? 0 : 1) && stands.get(id)!.up === isUp(id));
 
   /** For a thousandth of a second. */
@@ -215,8 +258,8 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
       if (!held && had.map(({ id }) => id).join('\n') !== has.map(({ id }) => id).join('\n')) order = undefined;
       for (const { id, gone, shape } of next) {
         const [was, one] = [before.get(id), stands.get(id)];
-        if (!one) stands.set(id, { to: undefined, x: still(0), y: still(0), waits: WAITS, seen: size ? 0 : 1, up: 0 });
-        else if (gone && !was?.gone) Object.assign(one, { to: cornerOf(id), x: still(0), y: still(0) });
+        if (!one) stands.set(id, { shape, to: undefined, x: still(0), y: still(0), wide: still(0), high: still(0), waits: WAITS, seen: size ? 0 : 1, up: 0 });
+        else if (gone && !was?.gone) Object.assign(one, { to: { ...one.to, ...cornerOf(id) }, x: still(0), y: still(0), wide: still(one.wide.at), high: still(one.high.at) });
         else if (!gone && was?.gone) one.waits = 0;
         else if (!gone && was && was.shape !== shape && !held) above.add(id);
         // Nobody sees the page, so nobody waits until it is gone.
@@ -232,9 +275,9 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
       size = next.wide > 0 && next.high > 0 ? next : undefined;
       if (size) return go(before !== undefined && gridRoom(before.wide).many !== gridRoom(size.wide).many);
       // Nobody sees it, such as on a page that is behind another one.
-      held = order = base = undefined;
+      held = order = base = scrolls = undefined;
       moves = [];
-      for (const one of stands.values()) Object.assign(one, { to: undefined, x: still(0), y: still(0) });
+      for (const one of stands.values()) Object.assign(one, { to: undefined, x: still(0), y: still(0), wide: still(0), high: still(0) });
       Object.assign(height, { rows: 0, to: 0, off: still(0) });
       rest();
     },
@@ -242,6 +285,7 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
       if (corner && held?.id !== id) {
         const at = cornerOf(id);
         Object.assign(comes, { left: still(1), x: at.x - corner.x, y: at.y - corner.y });
+        scrolls = undefined;
       }
       held = { id, corner };
       above.add(id);
@@ -254,6 +298,17 @@ export function gridMovement(list: HTMLElement, onGone: (id: string) => void): G
       go();
     },
     cornerOf,
+    reveal(id) {
+      const to = stands.get(id)?.to;
+      if (!to) return;
+      // A page that has nothing to scroll yet can have that as soon as the grid is higher.
+      if (height.off.at < 0) list.style.height = `${height.to}px`;
+      const page = scrollerOf(list);
+      const top = list.getBoundingClientRect().top + to.y;
+      const [by, at] = [wayIntoView(page, top, top + to.high), page.scrollTop];
+      scrolls = by === 0 ? undefined : { page, left: still(1), by, to: at + by, at };
+      go();
+    },
     stop() {
       stopClock?.();
       stopClock = undefined;

@@ -1,6 +1,6 @@
 /**
  * WidgetLog is what a NockerlWidget draws for a body of the kind `log`: who said it and when, and below that what it was, in two lines at most. The first one stands at
- * the top, the last one at the lower edge, and when there are more than have room, the last line says how many.
+ * the top, the last one at the lower edge, and when there are more than have room, the last line says how many. In a large card, all of them are there.
  */
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -30,6 +30,7 @@ export const WIDGET_LOG_STYLES = `
 .nk-wl > li { flex: none; min-width: 0; margin: 0; padding: 0; }
 .nk-wl:not([data-measured]) > [data-away] { display: none; }
 .nk-wl[data-few]:not([data-measured]) { justify-content: flex-start; gap: calc(var(--space-4) + var(--space-0-5)); }
+.nk-wl--large { flex: 1 0 auto; justify-content: flex-start; gap: calc(var(--space-4) + var(--space-0-5)); height: auto; }
 .nk-wl > .nk-others > span { display: block; }
 .nk-wl__line { all: unset; box-sizing: border-box; position: relative; isolation: isolate; display: grid; row-gap: var(--space-px); width: 100%; padding-block: var(--space-0-5); }
 .nk-wl__small { display: flex; align-items: center; gap: var(--space-1); min-width: 0; color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); font-weight: var(--font-weight-label); white-space: nowrap; }
@@ -49,11 +50,11 @@ ${MORE_STYLES}
 `;
 
 export function WidgetLog({ lines, more = 0, onOpen, ariaLabel }: WidgetLogProps) {
-  const { list, drawn, shown, isFew } = useCardRoom<HTMLUListElement>(lines.length, { hasMore: more > 0 });
+  const { list, drawn, shown, isFew, isLarge } = useCardRoom<HTMLUListElement>(lines.length, { hasMore: more > 0 });
   return (
-    <ul ref={list} className="nk-wl" role="list" aria-label={ariaLabel} data-few={isFew ? '' : undefined}>
+    <ul ref={list} className={isLarge ? 'nk-wl nk-wl--large' : 'nk-wl'} role="list" aria-label={ariaLabel} data-few={isFew ? '' : undefined}>
       {lines.slice(0, drawn).map(({ id, href, of, at, text, state }, i) => (
-        <li key={id} data-row="" data-away={i < shown ? undefined : ''}>
+        <li key={id} data-row={text} data-away={i < shown ? undefined : ''}>
           <Opens id={id} href={href} onOpen={onOpen} className="nk-wl__line">
             <span className="nk-wl__small">
               {state && <StateSign state={state} />}

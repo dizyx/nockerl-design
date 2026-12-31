@@ -97,7 +97,7 @@ test('the ring of the keyboard is around the whole card', async () => {
 const measure = () =>
   page.evaluate(() => {
     const card = document.querySelector('.nk-wdg')!.getBoundingClientRect();
-    const all = [...document.querySelectorAll('.nk-wdg *')].filter((one) => !one.closest('svg') && !/said/.test(one.className) && one.getBoundingClientRect().height > 0).map((one) => one.getBoundingClientRect());
+    const all = [...document.querySelectorAll('.nk-wdg *')].filter((one) => !one.closest('svg') && !/said|__all/.test(one.className) && one.getBoundingClientRect().height > 0).map((one) => one.getBoundingClientRect());
     const lines = [...document.querySelectorAll('.nk-wdg__title, .nk-wdg__number, .nk-wdg__about, .nk-wdg__in')].map((one) => one.getBoundingClientRect());
     return {
       high: card.height,

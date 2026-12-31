@@ -64,8 +64,10 @@ export const NOCKERL_PEAK_CHART_STYLES = `
 .nk-pkc--fill > .nk-pkc__names { flex: none; margin-top: calc(var(--space-1) + var(--space-0-5)); }
 .nk-pkc__line svg { position: absolute; top: 0; left: 0; display: block; overflow: visible; fill: none; stroke: var(--color-on-card-muted); stroke-width: ${THICK}; stroke-miterlimit: 100; }
 .nk-pkc__line svg .nk-pkc__runs { stroke: var(--color-accent-primary); }
+/* A word that has no room any more is simply gone. In a card that grows or shrinks, it fades. */
+.nk-pkc__value, .nk-pkc__between { transition: opacity var(--nk-pkc-fades, 0s), visibility var(--nk-pkc-fades, 0s); }
 .nk-pkc__value { position: absolute; white-space: nowrap; font-size: var(--nk-widget-words, inherit); }
-.nk-pkc__value[data-tight] { visibility: hidden; }
+:is(.nk-pkc__value, .nk-pkc__between)[data-tight] { visibility: hidden; opacity: 0; }
 .nk-pkc__names { position: relative; display: grid; margin-top: var(--space-2); color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); font-weight: var(--font-weight-label); text-align: center; overflow-wrap: anywhere; pointer-events: none; }
 /* Each name stands below its peak. In little room they stand in one line and give way a little, or every other one stands lower. A long word breaks. */
 .nk-pkc__names[data-lines] { display: block; height: var(--font-line-height-16); }
@@ -99,7 +101,7 @@ const MOST = 132;
 
 /** Up to ten values: a line with a peak for each of them. */
 const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, height: asked, max, written, onOpen, ariaLabel, said, className, ...rest }, ref) {
-  const { box, wide, high: height, hasWords, style } = useDrawing<HTMLDivElement>(asked, { most: MOST });
+  const { box, wide, forWords, high: height, hasWords, style } = useDrawing<HTMLDivElement>(asked, { most: MOST });
   const isSeen = useSeen(box);
   const top = max ?? Math.max(...peaks.map(({ value }) => value), 0);
   const highs = peaks.map(({ value }) => highOf(value, top, height, hasWords));
@@ -116,7 +118,7 @@ const Peaks = forwardRef<HTMLDivElement, PeaksProps>(function Peaks({ peaks, hei
   const numbersWide = useWordWidths(numbers, [...words, wide].join('\n'));
   const namesWide = useWordWidths(names, [...peaks.map(({ label }) => label), wide].join('\n'));
   const room = wide / peaks.length;
-  const isTight = wide > 0 && numbersWide.length === peaks.length && !haveRoom(numbersWide, highs, room);
+  const isTight = wide > 0 && numbersWide.length === peaks.length && !haveRoom(numbersWide, highs, forWords / peaks.length);
   const places = wide > 0 && namesWide.length === peaks.length ? namePlaces(namesWide, wide) : undefined;
 
   const columns = { gridTemplateColumns: `repeat(${peaks.length}, minmax(0, 1fr))` };
