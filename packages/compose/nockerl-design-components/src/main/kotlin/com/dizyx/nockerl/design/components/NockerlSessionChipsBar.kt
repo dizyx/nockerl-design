@@ -278,7 +278,9 @@ private fun RunsOnInEdge(
 @Composable
 internal fun sessionBarHeight(runsOn: NockerlRunsOn?): Dp =
     with(LocalDensity.current) {
-        val (tag, chip) = 18.sp.toDp() + 4.dp to 16.sp.toDp() + 24.dp
+        // The words of both are 12 high, and with larger letters their lines grow as much as those do.
+        val letters = 12.sp.toDp()
+        val (tag, chip) = letters * 1.5f + 4.dp to letters * 4 / 3 + 24.dp
         val hasLabel = runsOn != null && (!isWindowNarrow() || runsOn.isLow)
         tag / 2 + AT_LABEL + chip + if (hasLabel) AT_LABEL + tag / 2 else INSIDE
     }
