@@ -47,6 +47,7 @@ import com.dizyx.nockerl.design.tokens.Space
  * @param said what a screen reader says instead of the [words].
  * @param button for what feels the touch, for example to bring the keyboard there.
  * @param ink a color of its own, for the words and the arrow. The words are a little stronger then.
+ * @param isLarge for one below a text of 16: its words are 14, and as gray as its arrow.
  */
 @Composable
 internal fun MoreButton(
@@ -55,10 +56,19 @@ internal fun MoreButton(
     isOpen: Boolean,
     button: Modifier = Modifier,
     ink: Color = Color.Unspecified,
+    isLarge: Boolean = false,
     onClick: () -> Unit,
 ) {
     val colors = LocalNockerlColors.current
-    val small = MaterialTheme.typography.bodySmall
+    val style =
+        if (isLarge) {
+            inboxSmall()
+        } else {
+            MaterialTheme.typography.bodySmall
+                .copy(lineHeight = 18.sp)
+                .withFullLines()
+        }
+    val arrow = if (isLarge) Modifier.size(16.dp.grownWith(14.sp)) else Modifier.size(14.dp.grownWith(12.sp))
     val touches = remember { MutableInteractionSource() }
     val turn by animateFloatAsState(
         targetValue = if (isOpen) 180f else 0f,
@@ -73,14 +83,14 @@ internal fun MoreButton(
         ) {
             Text(
                 text = words,
-                style = small.copy(lineHeight = 18.sp).withFullLines(),
+                style = style,
                 fontWeight = if (ink.isSpecified) FontWeight.Normal else null,
-                color = ink.takeOrElse { colors.onCard },
+                color = ink.takeOrElse { if (isLarge) colors.onCardMuted else colors.onCard },
             )
             Icon(
-                imageVector = ChevronSign,
+                imageVector = if (isLarge) ThinChevronSign else ChevronSign,
                 contentDescription = null,
-                modifier = Modifier.size(14.dp.grownWith(12.sp)).rotate(turn),
+                modifier = arrow.rotate(turn),
                 tint = ink.takeOrElse { colors.onCardMuted },
             )
         }

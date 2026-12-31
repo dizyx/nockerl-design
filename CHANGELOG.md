@@ -4,15 +4,16 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.15.0
 
-Both small graphs of the web are on Android, too.
-
 ### Android
 
+- **`NockerlInbox` is there,** as on the web: what waits for an answer, what is new, and what has been read, one row for each message. One at a time opens in its place, and the row under the finger stays there while others open, close, come and go. A row can stand for several messages, with a line above them that shows when they came. The head has a search and a menu, and what has no callback has no button.
+- **An entry of a `NockerlMenu` can say how many there are,** with `count`: "Only new" with a 4 at its end.
 - **New: `NockerlBarList` and `NockerlPeakChart`,** the two small graphs of the web, for a few numbers in a small card. One is a bar below each name, and the other one a line with a peak for each value. More than ten values are the mountains of the logo on a cyan line, for the days of a month or the hours of a day. A finger that slides over them, a mouse or the arrow keys raise the line around one of them, and its name and its number stand above it. With `onOpen`, every row and every peak is a button. With a `height` below 48 a line has no words, so it fits into a row. One value can have its own words in place of its number, with `said`, and a bar can be yellow, for what is nearly full or empty.
+- **A session that leaves a `NockerlSessionChipsBar` is gone at the end.** It was there once more, as a whole, for the last picture.
 
 ## 2.14.0
 
-A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check. And the message box on Android is whole again with several lines of text.
+Released 2026-12-31. The message box on Android is whole again with several lines of text. A page with many small cards has its first parts: rows, a table and a line with marks. A row of a list can lead to a page, have a button of its own, or only show something. A project can be moved on the line while all names stand there. And what is wrong has the same red x in every form, and what is fine the same gray check. Nothing has to change in an app, except where it has styled a `NockerlListItem` with a class of its own: the last point below "React" says what that class belongs to now.
 
 ### React
 
@@ -34,6 +35,7 @@ A page with many small cards has its first parts: rows, a table and a line with 
 - **A `NockerlChatInput` with several lines of text keeps its ground and its edge.** With three lines or more they were gone as soon as only "Stop" or a notice stood on its line, and with five lines also beside a tag that has only a number. The words stood right on what was behind them then.
 - **All four corners of a closed `NockerlChatInput` are equally round,** also with a long tag on its line. With four lines of text or more, the upper right one was less round than the others.
 - **A `NockerlMenu` at something above the keyboard opens above it,** and goes down with it when the keyboard goes. In an app that makes room for the keyboard by itself (`adjustNothing`), it opened into the place where the keyboard was, and lay on its own button after that. A menu that would come to lie on its button, because that moves to the edge of the screen, changes over to the other side.
+- **A `NockerlNavLine` with a second page beside the open one no longer crashes.** The app ended as soon as the peak of the open page came close to the peak of the other one: on its way to a page further on, and when a finger pulled it past that. Both share a foot there now, as on the web.
 
 ## 2.13.0
 
