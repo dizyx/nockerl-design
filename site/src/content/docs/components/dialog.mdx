@@ -22,8 +22,8 @@ Elsewhere it is called a modal.
 
 ```tsx
 // It lies above the whole page, and nothing behind it can be used
-// meanwhile. The focus begins on the confirm button, or in the first
-// field, and goes back to where it was. Escape cancels.
+// meanwhile. The keyboard begins on "Cancel", because something would
+// be gone here, and goes back to where it was. Escape cancels.
 import { NockerlDialog } from '@dizyx/nockerl-react';
 
 export function DeleteSessionDialog({ open, name, onCancel, onDelete }: Props) {
@@ -109,6 +109,9 @@ NockerlButton("Rename", variant: .secondary) { asksForName = true }
 <PropsTable nameLabel="Prop" component="NockerlDialog" />
 
 A dialog with a lot in it is never higher than the window: its middle scrolls, and the title and the buttons stay.
+
+**The keyboard begins** in the first field, and without a field on the main button. With `tone="destructive"` it begins on "Cancel"
+instead, so one Enter too many deletes nothing.
 
 **When the answer takes a second,** like for something that has to be saved, `loading` lets the main button work, and Enter does
 nothing meanwhile. When nothing has come of it, the button has the focus again, for another try. "Cancel", the X and Escape still call

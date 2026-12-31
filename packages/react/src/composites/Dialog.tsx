@@ -30,10 +30,10 @@
  *     cyan). No bespoke square plate.
  *
  * A11y: every action is a real <button>; role="dialog" aria-modal + aria-labelledby (title) +
- * aria-describedby (body); opening focuses a sensible control (the field, else the confirm);
- * Esc cancels; Enter confirms from a field, and on a button it presses that button; focus is
- * trapped (Tab cycles) and restored to the opener. TOKEN-REACTIVE: every color/font/radius/spacing
- * is a var(--token); literals remain only for pure geometry.
+ * aria-describedby (body); opening focuses a sensible control (the field, else the confirm, or
+ * Cancel when something would be gone); Esc cancels; Enter confirms from a field, and on a button
+ * it presses that button; focus is trapped (Tab cycles) and restored to the opener. TOKEN-REACTIVE:
+ * every color/font/radius/spacing is a var(--token); literals remain only for pure geometry.
  */
 import { useCallback, useId, useLayoutEffect, useRef } from 'react';
 import { NockerlButton } from '../primitives/Button.js';
@@ -61,7 +61,7 @@ export interface NockerlDialogProps {
   confirmLabel?: string | undefined;
   /** The words on the other button. `null` leaves it out, for a dialog that only says something. */
   cancelLabel?: string | null | undefined;
-  /** `destructive` makes the main button red, for something that can't be taken back. */
+  /** `destructive` makes the main button red, for something that can't be taken back. The keyboard begins on the other button then, so one Enter too many does nothing. */
   tone?: 'primary' | 'destructive' | undefined;
   /** A sign in front of the title: `warning` in red, or `fork` in cyan, for a session that gets a copy. */
   icon?: 'warning' | 'fork' | undefined;
@@ -157,6 +157,8 @@ export function NockerlDialog({
   const titleId = useId();
   const bodyId = useId();
   const confirmRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const isDestructive = tone === 'destructive';
 
   // A button that is off has no focus. So the focus waits at the dialog while the main button works, and when nothing has come
   // of it, the button gets it back, and Enter tries once more.
@@ -173,17 +175,17 @@ export function NockerlDialog({
     }
   }, [loading]);
 
-  // Enter confirms from a field, and when nothing in the dialog has the focus. On anything else it does what it
-  // always does: Cancel cancels, and a list opens. NockerlOverlay owns Esc and the focus trap.
+  // Enter confirms from a field, and when nothing in the dialog has the focus, unless something would be gone then. On anything
+  // else it does what it always does: Cancel cancels, and a list opens. NockerlOverlay owns Esc and the focus trap.
   const onEnter = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key !== 'Enter' || e.shiftKey || e.defaultPrevented || endsAWord(e.nativeEvent) || confirmDisabled || loading) return;
       const at = e.target as HTMLElement;
-      if (at !== e.currentTarget && !at.matches(ENTER_CONFIRMS)) return;
+      if (at === e.currentTarget ? isDestructive : !at.matches(ENTER_CONFIRMS)) return;
       e.preventDefault();
       awake(onConfirm);
     },
-    [onConfirm, confirmDisabled, loading],
+    [onConfirm, confirmDisabled, loading, isDestructive],
   );
 
   return (
@@ -195,7 +197,7 @@ export function NockerlDialog({
       closeDurationMs={240}
       onKeyDown={onEnter}
       initialFocus="input, textarea, select"
-      initialFocusRef={confirmRef}
+      initialFocusRef={isDestructive ? cancelRef : confirmRef}
     >
       {({ panelRef, panelProps }) => (
         <NockerlSurface
@@ -248,7 +250,7 @@ export function NockerlDialog({
 
           <div className="nk-dlg-actions">
             {cancelLabel !== null && (
-              <NockerlButton text={cancelLabel} variant="ghost" onClick={() => awake(onDismiss)} />
+              <NockerlButton ref={cancelRef} text={cancelLabel} variant="ghost" onClick={() => awake(onDismiss)} />
             )}
             {/* The confirm CTA is FLAT/OUTLINE, never a filled primary: `tertiary`
                 (outline cyan) for the default tone, `destructive` (outline red) for the
@@ -257,7 +259,7 @@ export function NockerlDialog({
             <NockerlButton
               ref={confirmRef}
               text={confirmLabel}
-              variant={tone === 'destructive' ? 'destructive' : 'tertiary'}
+              variant={isDestructive ? 'destructive' : 'tertiary'}
               onClick={() => awake(onConfirm)}
               disabled={confirmDisabled}
               loading={loading}
