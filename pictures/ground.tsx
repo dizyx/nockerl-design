@@ -31,7 +31,7 @@ const CHAT = (
     <NockerlMessage from="agent">The tests pass now.</NockerlMessage>
     <NockerlMessage from="user">Thanks</NockerlMessage>
     <NockerlMessage from="other">The new version is out.</NockerlMessage>
-    <NockerlSystemLine>Today</NockerlSystemLine>
+    <NockerlSystemLine text="Today" />
     <NockerlEmptyState title="Nothing here" />
   </>
 );
