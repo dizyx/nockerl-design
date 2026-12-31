@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.18.0
 
-A choice between two or three things can be a row of small tiles, and each one says how it is doing. Several numbers can stand in tiles, too, with one slider for all of them. A choice between two or three things can be a row of small tiles, and each one says how it is doing. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day. A choice between two or three things can be a row of small tiles, and each one says how it is doing. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day. In Swift, too, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles. A choice between two or three things can be a row of small tiles, and each one says how it is doing. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day.
+A choice between two or three things can be a row of small tiles, and each one says how it is doing. Several numbers can stand in tiles, too, with one slider for all of them. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day. In Swift, too, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles.
 
 ### React
 
@@ -17,6 +17,7 @@ A choice between two or three things can be a row of small tiles, and each one s
 - **A `NockerlBottomSheet` can be pulled down,** at its small bar or at its title, and that calls `onDismiss`. When the app leaves it open, it goes back to its place. Until now nobody could pull it on the web.
 - **Ctrl and Enter says yes in a field with several lines** of a `NockerlDialog`, or Command and Enter. Enter alone breaks the line there, as before.
 - **Tab goes round in a dialog, a sheet and a drawer, also when the app hides a button in it with CSS.** It left them there.
+- **A `NockerlPageHead` can search,** with `onSearch`. A magnifier stands in front of its buttons then. A click on it, and it goes to the beginning of the head, and a field takes the place of everything else, as in the inbox. The x and Escape end the search, and the keyboard is at the magnifier again.
 
 ### Android
 

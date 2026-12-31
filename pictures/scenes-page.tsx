@@ -98,4 +98,19 @@ const more: Scene = {
   ),
 };
 
-export const PAGE_SCENES: Scene[] = [page, more];
+/** A search: the magnifier before the buttons, and the field in the place of everything else. */
+const TASKS = [{ id: 'tasks', label: 'Tasks', count: 24 }];
+const search: Scene = {
+  name: 'page-head-search',
+  widths: [443, 1440],
+  show: () => (
+    <NockerlFacetedBackground style={{ margin: -16, aspectRatio: 'auto' }}>
+      <NockerlPageHead pages={TASKS} open="tasks" actions={plus} onSearch={nothing} />
+      <NockerlPageHead pages={TASKS} open="tasks" actions={plus} search="tomato" onSearch={nothing} />
+      <NockerlPageHead pages={MORE} open="heating" onOpen={nothing} actions={plus} onSearch={nothing} />
+      <NockerlPageHead pages={WORDS} open="pumps" back="Pumps" onBack={nothing} onSearch={nothing} />
+    </NockerlFacetedBackground>
+  ),
+};
+
+export const PAGE_SCENES: Scene[] = [page, more, search];

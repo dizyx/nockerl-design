@@ -207,6 +207,8 @@ declare function SlidersIcon(): ReactNode;
 declare function Sampling(): ReactNode;
 
 // == page-head
+declare const tasks: { title: string }[];
+declare function TaskList(props: { tasks: { title: string }[] }): ReactNode;
 declare function Page(props: { of: string }): ReactNode;
 declare const pumps: { name: string; litres: number }[];
 declare const pumpIcon: ReactNode;
