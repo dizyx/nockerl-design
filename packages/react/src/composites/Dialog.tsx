@@ -35,7 +35,7 @@
  * trapped (Tab cycles) and restored to the opener. TOKEN-REACTIVE: every color/font/radius/spacing
  * is a var(--token); literals remain only for pure geometry.
  */
-import { useCallback, useId, useRef } from 'react';
+import { useCallback, useId, useLayoutEffect, useRef } from 'react';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
@@ -67,6 +67,10 @@ export interface NockerlDialogProps {
   icon?: 'warning' | 'fork' | undefined;
   /** Turns the main button off, and Enter with it, like for as long as a field is empty. */
   confirmDisabled?: boolean | undefined;
+  /** Shows a turning ring on the main button, and nobody can press it again. "Cancel", the X and Escape still call `onDismiss`. */
+  loading?: boolean | undefined;
+  /** Other words on the main button while it works, like "Saving…". With them, it has the same width in both states. */
+  loadingText?: string | undefined;
   /** Leave it out, and the dialog lies above the whole page. With an element it stays inside of it. `null` shows nothing yet. */
   stage?: HTMLElement | null | undefined;
   /** What stands between the title and the buttons: a text, or fields. */
@@ -84,6 +88,8 @@ export const NOCKERL_DIALOG_STYLES = `
   transform: scale(.94); opacity: 0; will-change: transform, opacity;
   transition: transform .22s var(--motion-easing-standard), opacity .18s ease;
 }
+/* While the main button works, the focus waits here. The ring is for something that one can press. */
+.nk-dlg-card:focus { outline: none; }
 .nk-dlg-card.nk-surface { background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); }
 .nk-dlg-card[data-shown="true"] { transform: scale(1); opacity: 1; }
 /* HEADER: optional leading mark + left-aligned title; close (X) NockerlIconButton trails.
@@ -146,23 +152,38 @@ const ENTER_CONFIRMS = 'input:not([type="button"], [type="submit"], [type="reset
  */
 export function NockerlDialog({
   open, onDismiss, onConfirm, title, confirmLabel = 'Confirm', cancelLabel = 'Cancel',
-  tone = 'primary', icon, confirmDisabled = false, stage, children,
+  tone = 'primary', icon, confirmDisabled = false, loading = false, loadingText, stage, children,
 }: NockerlDialogProps) {
   const titleId = useId();
   const bodyId = useId();
   const confirmRef = useRef<HTMLButtonElement>(null);
 
+  // A button that is off has no focus. So the focus waits at the dialog while the main button works, and when nothing has come
+  // of it, the button gets it back, and Enter tries once more.
+  const waits = useRef(false);
+  useLayoutEffect(() => {
+    const button = confirmRef.current;
+    const card = button?.closest<HTMLElement>('.nk-dlg-card');
+    if (loading && document.activeElement === button) {
+      waits.current = true;
+      card?.focus({ preventScroll: true });
+    } else if (!loading && waits.current) {
+      waits.current = false;
+      if (document.activeElement === card) button?.focus({ preventScroll: true });
+    }
+  }, [loading]);
+
   // Enter confirms from a field, and when nothing in the dialog has the focus. On anything else it does what it
   // always does: Cancel cancels, and a list opens. NockerlOverlay owns Esc and the focus trap.
   const onEnter = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.shiftKey || e.defaultPrevented || endsAWord(e.nativeEvent) || confirmDisabled) return;
+      if (e.key !== 'Enter' || e.shiftKey || e.defaultPrevented || endsAWord(e.nativeEvent) || confirmDisabled || loading) return;
       const at = e.target as HTMLElement;
       if (at !== e.currentTarget && !at.matches(ENTER_CONFIRMS)) return;
       e.preventDefault();
       awake(onConfirm);
     },
-    [onConfirm, confirmDisabled],
+    [onConfirm, confirmDisabled, loading],
   );
 
   return (
@@ -239,6 +260,8 @@ export function NockerlDialog({
               variant={tone === 'destructive' ? 'destructive' : 'tertiary'}
               onClick={() => awake(onConfirm)}
               disabled={confirmDisabled}
+              loading={loading}
+              loadingText={loadingText}
             />
           </div>
           <ComponentStyles name="dialog" css={NOCKERL_DIALOG_STYLES} />
