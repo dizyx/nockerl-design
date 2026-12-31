@@ -2,6 +2,18 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.18.0
+
+A choice between two or three things can be a row of small tiles, and each one says how it is doing.
+
+### React
+
+- **`NockerlRadioGroup` has a third form, `variant="tile"`:** two or three small tiles beside each other, and each one says something about its option. With `used`, a line shows how much of it is gone, cyan, yellow or red. `note` is a second short line, `state` puts a ring or a yellow triangle before the description, and `disabledBecause` says in words why nobody can choose it. With `showLabel={false}` only a screen reader hears the name of the group.
+
+### Android
+
+- **`NockerlRadioGroup` has a third form, `NockerlRadioVariant.TILE`,** as on the web: small tiles that say something about their option. `optionTile` gives each one its `NockerlRadioTile`, with a line for how much is gone, a second line, a sign, or the reason why nobody can choose it. With `showLabel = false` only a screen reader hears the name of the group.
+
 ## 2.17.0
 
 A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat. The filter of a whole page is one pill at its lower edge.
@@ -12,7 +24,6 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **`NockerlTaskProjects` says which project is open,** with `onOpenChange`. Given back as `firstOpen`, the list is as it was when somebody returns to it. With `null`, none is open at the beginning.
 - **The list of a `NockerlSelect` is as wide as its longest name needs it,** up to 360 pixels. It was only as wide as its field, and cut the names off. A name that still has no room, like on a phone, goes on in a second line.
 - **Before something is deleted, the keyboard begins on "Cancel".** In a `NockerlDialog` with `tone="destructive"` it began on the red button, and one Enter too many deleted it.
-- **`NockerlRadioGroup` has a third form, `variant="tile"`:** two or three small tiles beside each other, and each one says something about its option. With `used`, a line shows how much of it is gone, cyan, yellow or red. `note` is a second short line, `state` puts a ring or a yellow triangle before the description, and `disabledBecause` says in words why nobody can choose it. With `showLabel={false}` only a screen reader hears the name of the group.
 
 ### Android
 
@@ -38,7 +49,6 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **New: `NockerlFilterPill`,** the filter of a whole page, as on the web. It lies around the page: a pill in the middle of its lower edge says how many things there are and what is chosen, and a tap opens it. A mountain comes out of it and becomes a card with the projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays, and so it does with a screen reader.
 - **One finger can do all of it in one go:** hold the pill, slide onto something, and let go there. Whoever rests on something sees the page with it already, when the app has an `onTry`. The finger feels each thing that it comes to.
 - **"Back" closes the card,** and shows that already on its way. The keyboard of the phone lifts it, and its rows get as high as large letters need.
-- **`NockerlRadioGroup` has a third form, `NockerlRadioVariant.TILE`,** as on the web: small tiles that say something about their option. `optionTile` gives each one its `NockerlRadioTile`, with a line for how much is gone, a second line, a sign, or the reason why nobody can choose it. With `showLabel = false` only a screen reader hears the name of the group.
 
 ## 2.16.0
 
