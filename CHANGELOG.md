@@ -4,7 +4,7 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.17.0
 
-A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat.
+A file opens in the app on Android, too: with a tap on its name in a text, or above a change. The tasks of a project are there as a list, and those of all projects stand on one card. And a project has its whole page there, with its tasks and its files beside the chat. The filter of a whole page is one pill at its lower edge.
 
 ### React
 
@@ -29,6 +29,9 @@ A file opens in the app on Android, too: with a tap on its name in a text, or ab
 - **New: `NockerlTaskProjects`,** the tasks of all projects on one card, as on the web. Each project is a row with its sign, its name, all of its tasks as mountains, and how many are open. One at a time opens in its place, and the row below the finger stays where it is meanwhile. On a page of a `NockerlNavLine`, a project has the same letters as on the line.
 - **A `NockerlInbox` stays where it is when its first message in sight goes to another place.** It scrolled along with that message. Now the others stay, and only this one slides away.
 - **The open message of a `NockerlInbox` is in view.** The one that a notification has led to comes to the upper edge of the list, as on the web, also when it has been read and stands far below. And whoever unfolds his phone finds the one that he reads between the same rows, and in view. Until now, it could be open somewhere below. A message that somebody opens himself stays where it is.
+- **New: `NockerlFilterPill`,** the filter of a whole page, as on the web. It lies around the page: a pill in the middle of its lower edge says how many things there are and what is chosen, and a tap opens it. A mountain comes out of it and becomes a card with the projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays, and so it does with a screen reader.
+- **One finger can do all of it in one go:** hold the pill, slide onto something, and let go there. Whoever rests on something sees the page with it already, when the app has an `onTry`. The finger feels each thing that it comes to.
+- **"Back" closes the card,** and shows that already on its way. The keyboard of the phone lifts it, and its rows get as high as large letters need.
 
 ## 2.16.0
 

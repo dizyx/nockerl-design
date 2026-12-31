@@ -22,7 +22,7 @@ const WEB = [
 ];
 
 /** Our app for Android needs them, and the Kotlin package does not have them. */
-const ANDROID = ['filter-pill', 'tree'];
+const ANDROID = ['tree'];
 
 /** They are there to try, and will still change. */
 const EARLY = ['nav-line', 'project-page'];
