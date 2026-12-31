@@ -106,6 +106,7 @@ fun NockerlWidget(
     val opens = onOpen?.takeIf { canOpen(null) }?.let { open -> { open(null) } }
     val touches = remember { MutableInteractionSource() }
     val colors = LocalNockerlColors.current
+    val isOnPhone = LocalWidgetIsOnPhone.current
     Layout(
         contents =
             listOf(
@@ -113,7 +114,7 @@ fun NockerlWidget(
                 { OneLine(title, colors.onCard, widgetTitle()) },
                 { head.mark?.let { NumberSign(it) } },
                 { head.number?.let { Text(it, Unsaid, colors.onCard, style = largeNumber()) } },
-                { head.says?.let { OneLine(it, colors.onCardMuted, cardWords()) } },
+                { head.says?.let { OneLine(it, colors.onCardMuted, widgetWords()) } },
                 { head.line?.let { OneLine(it, colors.onCardMuted, quietWords()) } },
                 {
                     if (inside != null) {
@@ -130,14 +131,16 @@ fun NockerlWidget(
             ),
         modifier =
             modifier
-                .getsSmaller(touches, by = SHRINKS)
+                .getsSmaller(touches, by = CARD_SHRINKS)
                 .widgetGround()
                 .semantics { isTraversalGroup = true }
                 .then(if (opens == null) Modifier else Modifier.tapsAnywhere(touches, opens)),
         measurePolicy =
-            remember(opens == null, content == null) { WidgetCardLayout(opens != null, isOurs = content == null) },
+            remember(opens == null, content == null, isOnPhone) {
+                WidgetCardLayout(opens != null, isOurs = content == null, isOnPhone)
+            },
     )
 }
 
 /** So much smaller is a card under a finger. */
-private const val SHRINKS = 0.015f
+internal const val CARD_SHRINKS = 0.015f

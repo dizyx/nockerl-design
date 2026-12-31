@@ -97,7 +97,7 @@ fun NockerlWidgetTable(
     val made = rows.take(there.made)
     val values = maxOf(1, columns.size, made.maxOfOrNull { it.values.size } ?: 0)
     val hasHead = columns.isNotEmpty()
-    val words = cardWords()
+    val words = widgetWords()
     val letters = words.fontSize
     val lineAbove = Modifier.line(LocalNockerlColors.current.cardHairline, atTop = true)
     Layout(

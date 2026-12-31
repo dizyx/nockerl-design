@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -39,6 +40,9 @@ import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 import kotlinx.coroutines.withTimeoutOrNull
+
+/** Two cards beside each other on a phone. There is a little less room in them, and some letters are a little smaller. */
+internal val LocalWidgetIsOnPhone = staticCompositionLocalOf { false }
 
 /** The ground of a card, its edge, the light from above, and the hard shadow below it. */
 @Composable
@@ -132,6 +136,11 @@ internal fun largeNumber(): TextStyle =
         lineHeightStyle =
             LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both, LineHeightStyle.Mode.Tight),
     )
+
+/** The words beside the large number, the ones of a table, and the numbers of a graph. */
+@Composable
+internal fun widgetWords(): TextStyle =
+    if (LocalWidgetIsOnPhone.current) cardWords().copy(fontSize = 13.sp) else cardWords()
 
 /** The one line above what stands in a card. */
 @Composable

@@ -15,10 +15,12 @@ import com.dizyx.nockerl.design.tokens.Space
  *
  * @param opens the head is as large as the card, because that is a button.
  * @param isOurs what stands in it can say beforehand how high it wants to be. With something of the app, nobody knows that.
+ * @param isOnPhone everything stands a little closer to the edge.
  */
 internal class WidgetCardLayout(
     private val opens: Boolean,
     private val isOurs: Boolean,
+    private val isOnPhone: Boolean,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
@@ -33,7 +35,8 @@ internal class WidgetCardLayout(
         val all = parts.map { it.singleOrNull() }
         val (head, title, sign, number, says) = all
         val (line, inside) = all.drop(5)
-        val (top, side, low) = listOf(TOP, SIDE, LOW).map { it.roundToPx() }
+        val closer = if (isOnPhone) CLOSER else 0.dp
+        val (top, side, low) = listOf(TOP, SIDE, LOW).map { (it - closer).roundToPx() }
 
         val before = if (sign == null) 0 else sign.wanted + AFTER_SIGN.roundToPx()
         val between = Space.space2.roundToPx()
@@ -84,6 +87,7 @@ internal class WidgetCardLayout(
 private val TOP = 16.dp
 private val SIDE = 18.dp
 private val LOW = 14.dp
+private val CLOSER = 2.dp
 
 private val BELOW_TITLE = Space.space05
 
