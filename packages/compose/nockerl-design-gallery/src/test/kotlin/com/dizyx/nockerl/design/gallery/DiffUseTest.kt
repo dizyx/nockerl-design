@@ -76,8 +76,8 @@ class DiffUseTest {
         val lines = lines(12)
         val diffs: List<Pair<List<String>, @Composable () -> Unit>> =
             listOf(
-                listOf("src/net/wait.ts", "typescript", "new file", "3 new lines, 1 old line", "Copy code") +
-                    listOf("From line 1", "a\nOld: b\nNew: c\nNew: an empty line\nNew: d") to {
+                listOf("src/net/wait.ts", "Copy the path", "typescript", "new file", "3 new lines, 1 old line") +
+                    listOf("Copy code", "From line 1", "a\nOld: b\nNew: c\nNew: an empty line\nNew: d") to {
                         val (before, after) = "a\nb" to "a\nc\n\nd"
                         NockerlDiff(before, after, path = "src/net/wait.ts", language = "TypeScript", isNew = true)
                     },

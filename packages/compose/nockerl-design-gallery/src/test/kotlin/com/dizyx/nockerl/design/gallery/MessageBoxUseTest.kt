@@ -34,6 +34,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipe
+import com.dizyx.nockerl.design.components.NockerlChatAction
 import com.dizyx.nockerl.design.components.NockerlRunning
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -43,6 +44,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowInstrumentation
 
 /**
  * What somebody can do with what stands in the edge of the message box, with a finger, the keyboard and a screen
@@ -310,6 +312,42 @@ class MessageBoxUseTest {
             button("Voice input").performTouchInput { click() }
             assertEquals("a long press changes over", listOf("mic", "send", "mic"), box.said)
         }
+
+    @Test
+    fun `while the words of a recording are on their way, the round button turns, and nobody can press it`() =
+        showBox {
+            val writes = NockerlChatAction(PencilIcon, "Writing down the words", busy = true) { box.said += "mic" }
+            box.action = writes
+            waitForIdle()
+            val button = onNodeWithContentDescription(writes.contentDescription)
+            button.assertIsNotEnabled().performTouchInput { click() }
+            button.performTouchInput { longClick() }
+            waitForIdle()
+            assertEquals(emptyList<String>(), box.said)
+            box.action = writes.copy(busy = false)
+            waitForIdle()
+            button.assertIsEnabled().performTouchInput { click() }
+            assertEquals(listOf("mic"), box.said)
+        }
+
+    @Test
+    fun `whoever is on the round button with the keyboard stays there while it turns`() {
+        ShadowInstrumentation.getInstrumentation().setInTouchMode(false)
+        showBox {
+            val again = NockerlChatAction(RefreshIcon, "Try again") { box.said += "again" }
+            box.action = again
+            waitForIdle()
+            val button = onNodeWithContentDescription(again.contentDescription).requestFocus()
+            box.action = again.copy(busy = true)
+            waitForIdle()
+            button.assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+            assertEquals(emptyList<String>(), box.said)
+            box.action = again
+            waitForIdle()
+            button.assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+            assertEquals(listOf("again"), box.said)
+        }
+    }
 
     @Test
     fun `a picture is enough to send, and a long press brings the microphone for it, until the words have come`() =

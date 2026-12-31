@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
@@ -290,10 +291,14 @@ private fun RoundButton(
                 .ringForKeys(touches, corner = 24.dp)
                 .clip(CircleShape)
                 .background(fill)
-                .semantics { contentDescription = action.contentDescription }
-                .clickable(touches, indication = null, enabled = enabled, role = Role.Button) { now.onClick() }
-                .longPressPop(
-                    enabled = enabled,
+                .semantics {
+                    contentDescription = action.contentDescription
+                    // For the keyboard it is still there, so nobody loses his place in the box.
+                    if (action.busy) disabled()
+                }.clickable(touches, indication = null, enabled = enabled, role = Role.Button) {
+                    if (!now.busy) now.onClick()
+                }.longPressPop(
+                    enabled = enabled && !action.busy,
                     onTap = { now.onClick() },
                     onLongPress = { hold?.invoke() ?: now.onClick() },
                     rippleColor = glyph,
@@ -301,7 +306,7 @@ private fun RoundButton(
                 ),
     ) {
         AnimatedContent(
-            targetState = action.icon to size,
+            targetState = action.icon.takeUnless { action.busy } to size,
             transitionSpec = {
                 // The new sign grows while the old one shrinks, so that it is one change.
                 val quick = tween<Float>(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard)
@@ -309,7 +314,12 @@ private fun RoundButton(
                     .togetherWith(fadeOut(quick) + scaleOut(quick, targetScale = 0.6f))
             },
             label = "round button",
-        ) { (icon, size) -> Icon(icon, contentDescription = null, Modifier.size(size), tint = glyph) }
+        ) { (icon, size) ->
+            when (icon) {
+                null -> TurningRing(glyph, size)
+                else -> Icon(icon, contentDescription = null, Modifier.size(size), tint = glyph)
+            }
+        }
     }
 }
 
