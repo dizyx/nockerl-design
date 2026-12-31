@@ -268,6 +268,7 @@ test('also the last one, whose text unfolds at the end of an inbox that is there
       const list = document.querySelector('.nk-ib__scrolls')!;
       const comes = (globalThis as unknown as OnPage).change(to, {}, { firstOpen: '115' });
       for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame);
+      if (by) list.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
       list.scrollTop -= by;
       await comes;
       return Math.round(document.querySelector('.nk-ibr__head[aria-expanded="true"]')!.getBoundingClientRect().top - list.getBoundingClientRect().top);

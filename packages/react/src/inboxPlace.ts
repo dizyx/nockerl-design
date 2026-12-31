@@ -19,12 +19,15 @@ export function useInboxPlace(scroller: RefObject<HTMLElement | null>, { list, s
   const rowOf = (id: string | undefined): HTMLElement | undefined => rows()[shown.findIndex((entry) => entry.id === id)];
   const topOf = (row: HTMLElement): number => row.getBoundingClientRect().top - scroller.current!.getBoundingClientRect().top;
   const scroll = (by: number): void => scroller.current!.scrollBy({ top: by, behavior: 'instant' });
-  /** Brings a row to a place. A browser only guesses how high the ones are that it has not drawn yet. So it draws all of them once, and remembers that. */
+  /**
+   * Brings a row to a place. A browser only guesses how high the ones are that it has not drawn yet. So it draws all of them until nothing moves any more,
+   * and remembers that.
+   */
   const goTo = (row: HTMLElement, top: number): void => {
     const { classList } = row.parentElement!;
     classList.add('nk-ib__rows--drawn');
     scroll(topOf(row) - top);
-    requestAnimationFrame(() => requestAnimationFrame(() => classList.remove('nk-ib__rows--drawn')));
+    setTimeout(() => classList.remove('nk-ib__rows--drawn'), 600);
   };
 
   const held = useHeld(scroller);
