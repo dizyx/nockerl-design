@@ -39,6 +39,7 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlOverlay } from '../behaviors/Overlay.js';
+import { grip as gripBar, usePullDown } from '../behaviors/usePullDown.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { betweenFields } from '../fields.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -50,7 +51,7 @@ export type SheetDetent = 'half' | 'most' | 'full';
 export interface NockerlBottomSheetProps {
   /** Whether it is open. */
   open: boolean;
-  /** Called when somebody wants to close it: with a click beside it, Escape, or the X. */
+  /** Called when somebody wants to close it: with a click beside it, by pulling it down, with Escape, or the X. When it stays open, it goes back to its place. */
   onDismiss: () => void;
   /** Its title. A screen reader says it when the sheet opens. */
   title: string;
@@ -62,7 +63,7 @@ export interface NockerlBottomSheetProps {
   leadingIcon?: React.ReactNode | undefined;
   /** How high it gets: `half` is at most 58 percent of the window, `most` 80, and `full` 92. With less in it, it is lower. */
   detent?: SheetDetent | undefined;
-  /** The small bar at the top. It is only a sign, and nothing can be pulled there. */
+  /** The small bar at the top. Whoever takes the sheet there, or at its head, pulls it down, and that closes it. */
   grip?: boolean | undefined;
   /** An X at the upper right. Without it, a click beside the sheet and Escape close it. */
   showClose?: boolean | undefined;
@@ -102,10 +103,12 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
 .nk-bs-panel[data-detent="full"] { max-height: 92%; }
 
 /* GRIP: a short rounded bar, muted on-plane token (Compose: 42×5, alpha .4). It is
-   a drag affordance, not a button, so it stays a plain aria-hidden bar. */
+   a drag affordance, not a button, so it stays a plain aria-hidden bar. A finger pulls the sheet
+   there and at its head, and scrolls nothing. In a head of the app it still slides sideways. */
+.nk-bs-grip, .nk-bs-head { touch-action: none; user-select: none; -webkit-user-select: none; }
+.nk-bs-own { touch-action: pan-x; user-select: none; -webkit-user-select: none; }
 .nk-bs-grip { box-sizing: border-box; display: flex; justify-content: center; padding: var(--space-2) 0; flex: 0 0 auto; }
-.nk-bs-grip::after { content: ""; width: 42px; height: 5px; border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-on-card-alt-muted) 40%, transparent); }
+.nk-bs-grip::after { ${gripBar('var(--color-on-card-alt-muted)')} }
 /* A head of the app begins at the very top, and the grip lies over it. It has the same sides as what stands below it. */
 .nk-bs-grip--over { position: absolute; z-index: 1; inset-block-start: 0; inset-inline: 0; pointer-events: none; }
 .nk-bs-own { box-sizing: border-box; flex: 0 0 auto; padding-inline: var(--space-3); }
@@ -184,6 +187,7 @@ export function NockerlBottomSheet({
   footer, onBack, backLabel = 'Back', children,
 }: NockerlBottomSheetProps) {
   const titleId = useId();
+  const pulls = usePullDown({ open, onDismiss });
   // SCROLL-UNDER cue: the header shows a soft elevation shadow once the body has
   // scrolled off its top, so content visibly passes UNDER the pinned title/subtitle. Reset
   // when the sheet closes so a re-open always starts flush (hairline-only).
@@ -225,11 +229,11 @@ export function NockerlBottomSheet({
           {...(head ? { 'aria-label': title } : { 'aria-labelledby': titleId })}
           {...panelProps}
         >
-          {grip && <div className={`nk-bs-grip${head ? ' nk-bs-grip--over' : ''}`} aria-hidden="true" />}
+          {grip && <div className={`nk-bs-grip${head ? ' nk-bs-grip--over' : ''}`} aria-hidden="true" {...pulls} />}
           {head ? (
-            <div className="nk-bs-own">{head}</div>
+            <div className="nk-bs-own" {...pulls}>{head}</div>
           ) : (
-            <div className={`nk-bs-head${grip ? '' : ' nk-bs-head--nogrip'}${scrolled ? ' nk-bs-head--scrolled' : ''}`}>
+            <div className={`nk-bs-head${grip ? '' : ' nk-bs-head--nogrip'}${scrolled ? ' nk-bs-head--scrolled' : ''}`} {...pulls}>
               {/* The nested-sheet BACK affordance leads the header; view
                   swapping stays with the host (swap title/children on your own state). */}
               {onBack && (
