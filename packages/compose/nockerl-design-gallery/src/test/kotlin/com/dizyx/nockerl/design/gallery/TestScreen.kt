@@ -19,17 +19,22 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.toSize
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlTheme
@@ -140,4 +145,13 @@ internal fun contrast(
 ): Float {
     val (dark, light) = listOf(one.luminance(), other.luminance()).sorted()
     return (light + 0.05f) / (dark + 0.05f)
+}
+
+/** The keyboard of the phone, so many pixels high. An app hears of it in the same way while it comes and goes. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.keyboard(high: Int) {
+    val app = (onAllNodes(isRoot())[0].fetchSemanticsNode().root as ViewRootForTest).view
+    val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, high)).build()
+    runOnIdle { ViewCompat.dispatchApplyWindowInsets(app, insets) }
+    waitForIdle()
 }
