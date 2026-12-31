@@ -103,10 +103,10 @@ test('with onOpen, every peak is a button in a list, and there is no picture aro
 
 test('the line is flat until somebody sees it, and the peaks rise from there', async () => {
   const host = mount(<NockerlPeakChart peaks={PEAKS} />);
-  const heights = (): string[] => [...host.querySelectorAll<HTMLElement>('.nk-pkc__value')].map((one) => one.style.bottom);
+  const heights = (): number[] => [...host.querySelectorAll<HTMLElement>('.nk-pkc__value')].map((one) => parseFloat(one.style.bottom));
   const path = (): string => host.querySelector('path')!.getAttribute('d')!;
-  expect([heights(), path()]).toEqual([['7px', '7px', '7px'], 'M0 132L200 132']);
+  expect([heights(), path()]).toEqual([[7, 7, 7], 'M0 132L200 132']);
   act(() => see[0]!());
   await act(() => new Promise((done) => setTimeout(done, 1200)));
-  expect([heights()[0], heights()[2], path().split('L').length]).toEqual(['121px', '7px', 6]);
+  expect([heights()[0], heights()[2], path().split('L').length]).toEqual([121, 7, 6]);
 });

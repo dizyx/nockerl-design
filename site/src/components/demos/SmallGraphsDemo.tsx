@@ -7,10 +7,10 @@ import { NockerlBarList, NockerlButton, NockerlPeakChart, NockerlSurface, Nocker
 
 const STYLES = `
 .nk-smg { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
-.nk-smg__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-4); align-items: start; }
+.nk-smg__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-container-md)), 1fr)); gap: var(--space-4); align-items: start; }
 .nk-smg__card.nk-smg__card { box-sizing: border-box; display: grid; gap: var(--space-4); min-width: 0; padding: var(--space-5) var(--space-6) var(--space-6); }
 .nk-smg__title.nk-smg__title { margin: 0; font-size: var(--font-size-18); line-height: var(--font-line-height-24); font-weight: var(--font-weight-light); color: var(--color-on-card); }
-.nk-smg__row { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: var(--space-4); align-items: center; font-size: var(--font-size-14); line-height: var(--font-line-height-20); color: var(--color-on-card); }
+.nk-smg__row { display: grid; grid-template-columns: minmax(0, 1fr) var(--size-chart-min); gap: var(--space-4); align-items: center; font-size: var(--font-size-14); line-height: var(--font-line-height-20); color: var(--color-on-card); }
 .nk-smg__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
 `;
 
