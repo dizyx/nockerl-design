@@ -7,11 +7,15 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -30,6 +34,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
@@ -48,7 +53,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.FontSize
-import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.Radius
 import com.dizyx.nockerl.design.tokens.Space
@@ -82,8 +86,67 @@ internal data class WordsLook(
     val between: Dp,
 )
 
+/** Their colors, on whatever they stand. A single word has nobody to stand out from, and can be another one. */
+@Immutable
+internal data class WordsInk(
+    val title: Color,
+    val open: Color,
+    val others: Color,
+)
+
 /** The line of the words is so high. */
 internal val WORDS_LINE = 44.sp
+
+/** Where the words of a head stand in it, and what they look like. */
+@Immutable
+internal class HeadLook(
+    /** What is free above the line of the words, and below it. */
+    val above: Dp,
+    val below: Dp,
+    val words: WordsLook,
+)
+
+/**
+ * The head of something that has a few pages: a whole page, or a pane beside it. A word leads to each of its pages, and the
+ * open one is large. When something of that is open itself, a way [back] stands in their place.
+ *
+ * @param keys for whatever the keyboard should come to first: the open word, or the way back.
+ * @param actions buttons at its end.
+ */
+@Composable
+internal fun HeadOfPages(
+    pages: List<NockerlPageWord>,
+    open: String,
+    look: HeadLook,
+    ink: WordsInk,
+    onOpen: (String) -> Unit,
+    back: String?,
+    onBack: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    keys: Modifier = Modifier,
+    actions: (@Composable RowScope.() -> Unit)? = null,
+) = Row(
+    modifier =
+        modifier
+            .fillMaxWidth()
+            .padding(top = look.above, bottom = look.below)
+            .height(WORDS_LINE.inDp()),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    if (back == null) {
+        PageWords(pages, open, look.words, ink, onOpen, keys, Modifier.weight(1f))
+    } else {
+        WayBack(back, look.words, ink, onBack, keys, Modifier.weight(1f))
+    }
+    if (actions != null) {
+        // A button is higher than the line of the words, and lies around its middle.
+        Row(
+            modifier = Modifier.wrapContentHeight(unbounded = true).padding(end = look.words.end - IN_BUTTON),
+            verticalAlignment = Alignment.CenterVertically,
+            content = actions,
+        )
+    }
+}
 
 /**
  * The words that lead to the pages, beside each other. The open one is large. A single one is a title, and leads nowhere.
@@ -91,11 +154,13 @@ internal val WORDS_LINE = 44.sp
  * What has no room scrolls sideways, up to the edge, and the open one is always in view.
  */
 @Composable
-internal fun PageWords(
+private fun PageWords(
     pages: List<NockerlPageWord>,
     open: String,
     look: WordsLook,
+    ink: WordsInk,
     onOpen: (String) -> Unit,
+    keys: Modifier,
     modifier: Modifier = Modifier,
 ) {
     val isChoice = pages.size > 1
@@ -118,7 +183,8 @@ internal fun PageWords(
                 val isOpen = page.id == open || !isChoice
                 val stands =
                     if (isOpen) Modifier.onPlaced { place = it.placeOf(page.id, isMirrored) } else Modifier
-                Word(page, isOpen, look, onOpen.takeIf { isChoice }, Modifier.padding(horizontal = half).then(stands))
+                val room = Modifier.padding(horizontal = half).then(stands)
+                Word(page, isOpen, look, ink, onOpen.takeIf { isChoice }, room, if (isOpen) keys else Modifier)
             }
         }
     }
@@ -130,10 +196,11 @@ private fun Word(
     page: NockerlPageWord,
     isOpen: Boolean,
     look: WordsLook,
+    ink: WordsInk,
     onOpen: ((String) -> Unit)?,
     room: Modifier,
+    keys: Modifier,
 ) {
-    val colors = LocalNockerlColors.current
     val touches = remember { MutableInteractionSource() }
     val does =
         if (onOpen == null) {
@@ -141,11 +208,11 @@ private fun Word(
         } else {
             Modifier.selectable(isOpen, touches, indication = null, role = Role.Tab) { onOpen(page.id) }
         }
-    val ink =
+    val color =
         when {
-            onOpen == null -> colors.onCanvas
-            isOpen -> colors.accentPrimary
-            else -> colors.onCanvasMuted
+            onOpen == null -> ink.title
+            isOpen -> ink.open
+            else -> ink.others
         }
     val style =
         MaterialTheme.typography.headlineMedium.copy(
@@ -155,18 +222,19 @@ private fun Word(
         )
     Box(
         modifier =
-            does
+            keys
+                .then(does)
                 .semantics { if (page.count > 0) contentDescription = "${page.label}, ${page.count}" }
                 .requiredHeight(WORDS_LINE.inDp())
                 .then(room),
     ) {
         Row(Modifier.paddingFromBaseline(top = look.baseline).underFinger(touches).padding(horizontal = AROUND_WORD)) {
-            Text(page.label, Modifier.alignByBaseline(), color = ink, style = style, maxLines = 1, softWrap = false)
+            Text(page.label, Modifier.alignByBaseline(), color = color, style = style, maxLines = 1, softWrap = false)
             if (isOpen && page.count > 0) {
                 Text(
                     text = "${page.count}",
                     modifier = Modifier.alignByBaseline().padding(start = Space.space2).clearAndSetSemantics {},
-                    color = colors.onCanvasMuted,
+                    color = ink.others,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Light),
                     maxLines = 1,
                 )
@@ -177,13 +245,14 @@ private fun Word(
 
 /** Something of a page is open itself. This stands in place of all words then, and leads back to one of them. */
 @Composable
-internal fun WayBack(
+private fun WayBack(
     to: String,
     look: WordsLook,
+    ink: WordsInk,
     onBack: (() -> Unit)?,
+    keys: Modifier,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LocalNockerlColors.current
     val touches = remember { MutableInteractionSource() }
     val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
     // "Back" of the system does the same.
@@ -191,7 +260,7 @@ internal fun WayBack(
     Box(modifier.padding(start = look.start - AROUND_WORD)) {
         Row(
             modifier =
-                Modifier
+                keys
                     .clickable(touches, indication = null, role = Role.Button) { onBack?.invoke() }
                     .semantics { contentDescription = "Back to $to" }
                     .underFinger(touches)
@@ -204,11 +273,11 @@ internal fun WayBack(
                 imageVector = BackSign,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp.grownWith(16.sp)).scale(if (isMirrored) -1f else 1f, 1f),
-                tint = colors.accentPrimary,
+                tint = ink.open,
             )
             Text(
                 text = to,
-                color = colors.onCanvasMuted,
+                color = ink.others,
                 style =
                     MaterialTheme.typography.bodyLarge.copy(
                         fontSize = FontSize.size16,
@@ -275,3 +344,6 @@ internal fun TextUnit.inDp(): Dp = with(LocalDensity.current) { toDp() }
 
 private val AROUND_WORD = Space.space1
 private val BESIDE = Space.space4
+
+/** A finger hits a button on 48, and it is drawn for 44. */
+private val IN_BUTTON = 2.dp

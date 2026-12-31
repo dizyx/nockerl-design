@@ -1,0 +1,211 @@
+package com.dizyx.nockerl.design.components
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
+import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
+import com.dizyx.nockerl.design.tokens.Space
+
+/**
+ * **The page of one project:** the chat with its open session, all of its sessions in a pill above that, and beside it a
+ * pane with what belongs to the whole project, like its tasks and its files.
+ *
+ * It knows which of them has room. In a window from 1240dp on, the tasks stand in the pane, and in a smaller one a tap in
+ * the pill brings the same from below. So they never stand in both. Below 600dp, the pill makes room while somebody reads
+ * on, and comes back on his way up.
+ *
+ * It takes all the room that it gets, also behind the bars of the system. In a [NockerlNavLine] it goes by the whole window
+ * and not by what the names of that leave, so nothing disappears when somebody brings those out.
+ *
+ * @param name the name of the project. It stands in the upper edge of the pill, unless all names of the line stand beside
+ *   the page.
+ * @param sessions all sessions of the project, in the order in which they stand in the pill.
+ * @param open the `id` of the open one.
+ * @param onOpen somebody goes to a session, with its `id`. Also to the open one.
+ * @param modifier outer modifier.
+ * @param onAdd the plus behind the last session, for a new one. Without it, there is none.
+ * @param onHold what can be done with a session, with its `id`: a long press on it.
+ * @param tools what belongs to the whole project, like its tasks and its files.
+ * @param tool the `id` of the open one of them. A window without room for the pane shows it only when somebody asks for it:
+ *   not in the beginning, and not when a window gets smaller.
+ * @param onTool somebody wants to see this one. Without an `id` he has put it away.
+ * @param toolPage what stands in the pane, for the `id` of a tool, and how much has to be free at its `end`, as in a
+ *   [NockerlPane].
+ * @param back something of the open tool is open itself, like one task. This word stands in the head of the pane then, and
+ *   leads back: "Tasks".
+ * @param onBack a tap on that word, and "Back" of the system.
+ * @param actions more buttons in the head of the pane, like a plus for a new task.
+ * @param messages the list in the chat, like its `LazyListState`. Then only that one makes the pill go away, and not a box
+ *   in a message that scrolls, too.
+ * @param insets what the system needs at the edges, like the clock at the top. None of it is left for the page when the app
+ *   keeps that free itself.
+ * @param chat the chat with a session, for its `id`. When another one opens, the old one goes first, and the new one comes
+ *   after it. `top` is how much room the clock and the pill take, so that the first message can begin below them.
+ */
+@Composable
+fun NockerlProjectPage(
+    name: String,
+    sessions: List<NockerlSession>,
+    open: String,
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    onAdd: (() -> Unit)? = null,
+    onHold: ((String) -> Unit)? = null,
+    tools: List<NockerlTool> = emptyList(),
+    tool: String? = null,
+    onTool: (String?) -> Unit = {},
+    toolPage: @Composable (id: String, end: Dp) -> Unit = { _, _ -> },
+    back: String? = null,
+    onBack: (() -> Unit)? = null,
+    actions: (@Composable RowScope.() -> Unit)? = null,
+    messages: ScrollableState? = null,
+    insets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
+    chat: @Composable (session: String, top: Dp) -> Unit,
+) {
+    val frame = LocalNavFrame.current
+    val isAcross = frame != null && frame.isAcross ?: isWindowNarrow()
+    val room = PageRoom.of(frame?.width ?: windowWidth(), isAcross)
+    val hasPane = room.pane != null
+    val its = tools.firstOrNull { it.id == tool }?.id
+    val fromBelow = rememberToolFromBelow(its, hasPane)
+    val isInPane = hasPane && its != null
+    val isInSheet = !hasPane && its != null && fromBelow.isAsked
+    val keys = rememberKeysOfPane(isInPane, its)
+    val puts = { id: String? ->
+        keys.willMove()
+        fromBelow.isAsked = id != null
+        onTool(id)
+    }
+    // While it goes, it still shows what it had.
+    val shown = remember { LastTool() }.of(its)
+    val pane = rememberComingPane(isInPane, isKnown = frame == null || frame.width != null)
+    val keyboard = WindowInsets.ime
+    Layout(
+        contents =
+            listOf(
+                {
+                    ChatBelowPill(
+                        reads = rememberReadsOn(room == PageRoom.SMALL, messages, sessions, open),
+                        // Below a line, and on a card, the page does not begin at the edge of the window.
+                        clock = if (isAcross || frame?.isSecond == true) NONE else insets,
+                        runsOn = sessions.firstOrNull { it.id == open }?.runsOn,
+                        open = open,
+                        isSmall = room == PageRoom.SMALL,
+                        chat = chat,
+                    ) {
+                        CompositionLocalProvider(LocalToolKeys provides keys.tools) {
+                            NockerlSessionChipsBar(
+                                sessions = sessions,
+                                open = open,
+                                onOpen = onOpen,
+                                title = name,
+                                onAdd = onAdd,
+                                onHold = onHold,
+                                tools = if (isInPane) emptyList() else tools,
+                                tool = its.takeIf { isInSheet },
+                                onTool = puts,
+                            )
+                        }
+                    }
+                },
+                {
+                    if (shown != null && (isInPane || pane.isSeen)) {
+                        Box(if (isInPane) Modifier else Modifier.isGone()) {
+                            CardOfPane(tools, shown, puts, { puts(null) }, back, onBack, actions, toolPage, keys.pane)
+                        }
+                    }
+                },
+            ),
+        // The pane comes from beyond the edge, and the pill goes there.
+        modifier = modifier.clipToBounds(),
+        measurePolicy =
+            remember(pane, room, insets, keyboard) { ProjectPageFrame(pane, room.pane, insets, keyboard) },
+    )
+    if (shown != null && !hasPane) {
+        ToolSheet(isInSheet, onDismiss = { puts(null) }, tools, shown, puts, back, onBack, actions, toolPage)
+    }
+}
+
+/** The chat, and above it the [pill]. On a phone that goes away while somebody reads on. */
+@Composable
+private fun ChatBelowPill(
+    reads: ReadsOn,
+    clock: WindowInsets,
+    runsOn: NockerlRunsOn?,
+    open: String,
+    isSmall: Boolean,
+    chat: @Composable (session: String, top: Dp) -> Unit,
+    pill: @Composable () -> Unit,
+) {
+    val (peak, beside) = if (isSmall) BELOW_PEAK to Space.space3 else BELOW_CLOCK to Space.space4
+    val above = with(LocalDensity.current) { clock.getTop(this).toDp() } + peak
+    val top = above + sessionBarHeight(runsOn) + BELOW_PILL
+    val chats = rememberNavLinePages { chat(it, top) }
+    val moves = tween<Float>(NockerlMotionDuration.slowMs, easing = NockerlMotionEasing.standard)
+    val fades = tween<Float>(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard)
+    val away by animateFloatAsState(if (reads.isAway) 1f else 0f, moves, label = "away")
+    val seen by animateFloatAsState(if (reads.isAway) 0f else 1f, fades, label = "seen")
+    Box(Modifier.nestedScroll(reads)) {
+        // A keyboard and a screen reader come to the pill first, and then to the chat. So it stands here first.
+        Box(
+            modifier =
+                Modifier
+                    .zIndex(1f)
+                    .align(Alignment.TopCenter)
+                    .padding(top = above, start = beside, end = beside)
+                    .semantics {
+                        isTraversalGroup = true
+                        traversalIndex = -1f
+                    }
+                    // Somebody goes through the app with the keys of a keyboard.
+                    .onFocusChanged { if (it.hasFocus) reads.comesBack() }
+                    .graphicsLayer {
+                        translationY = -away * (size.height + above.toPx())
+                        alpha = seen
+                        // Or its shadow would be cut off as long as it fades.
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                    },
+        ) {
+            pill()
+        }
+        Box(Modifier.fillMaxSize(), propagateMinConstraints = true) { NavLinePage(open, chats) { true } }
+    }
+}
+
+/** So far below the clock the name in the edge of the pill begins, and below the peak of a line across the top. */
+private val BELOW_CLOCK = 15.dp
+private val BELOW_PEAK = 27.dp
+
+/** Between the pill and the first message. */
+private val BELOW_PILL = Space.space4
+
+private val NONE = WindowInsets(0)

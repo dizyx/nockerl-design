@@ -87,6 +87,20 @@ fun NockerlBottomSheet(
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
     content: @Composable ColumnScope.() -> Unit,
+) = SheetShell(onDismissRequest, sheetState, modifier, contentWindowInsets) {
+    NockerlSheetGrip()
+    OnSolid { content() }
+}
+
+/** The same without a grip and with nothing of its own in it, for a part that has a head and lays the grip over that. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SheetShell(
+    onDismissRequest: () -> Unit,
+    sheetState: SheetState,
+    modifier: Modifier = Modifier,
+    contentWindowInsets: @Composable () -> WindowInsets = { WindowInsets(0) },
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalNockerlColors.current
     val base = MaterialTheme.colorScheme
@@ -177,10 +191,8 @@ fun NockerlBottomSheet(
                         .fillMaxWidth()
                         .clip(sheetShape)
                         .background(brush = sheetGradient),
-            ) {
-                NockerlSheetGrip()
-                OnSolid { content() }
-            }
+                content = content,
+            )
         }
     }
 }

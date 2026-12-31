@@ -67,6 +67,9 @@ internal val CrossSign: ImageVector = sign("Cross", CROSS_PATH)
 /** The same with a thinner line, where it is alone before a name. */
 internal val ThinCrossSign: ImageVector = sign("ThinCross", CROSS_PATH, thick = 1.75f)
 
+/** The thinnest one closes something with a large word in its head. */
+internal val FineCrossSign: ImageVector = sign("FineCross", CROSS_PATH, thick = 1.5f)
+
 /** The error of a code box, in front of its name. */
 internal val CrossInCircleSign: ImageVector =
     sign("CrossInCircle", "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM15 9l-6 6M9 9l6 6")
