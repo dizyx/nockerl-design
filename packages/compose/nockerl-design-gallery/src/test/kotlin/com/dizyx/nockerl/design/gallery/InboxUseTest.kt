@@ -205,6 +205,19 @@ class InboxUseTest {
     }
 
     @Test
+    fun `in its menu, the check stands where other entries have their sign`() =
+        InboxApp("?stove *wood -map").shown {
+            tapMore()
+
+            // 12 before the sign, 20 for it, and 12 behind it.
+            for (one in listOf("New and read", "Only new", "Mark all as read")) {
+                val words = onNode(hasText(one), useUnmergedTree = true).fetchSemanticsNode()
+                val begins = words.positionInRoot.x - entry(one).fetchSemanticsNode().positionInRoot.x
+                assertEquals(one, 44f, begins, 0.5f)
+            }
+        }
+
+    @Test
     fun `the magnifier turns the head into a field, and Escape closes that and nothing else`() {
         val app = InboxApp("?stove *wood -map")
         app.shown {

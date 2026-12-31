@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -97,7 +98,9 @@ internal fun MenuEntries(
     isSeen: Boolean = true,
     start: Dp = Space.space3,
 ) {
-    val columns = MenuColumns(start, hasChecks = use.checks.haveRoomIn(items), hasIcons = items.any { it.icon != null })
+    val hasChecks = use.checks.haveRoomIn(items)
+    val hasIcons = items.any { it.icon != null }
+    val columns = MenuColumns(start, hasChecks, hasIcons, areOne = LocalOneColumn.current && hasChecks && hasIcons)
     for (item in items) {
         key(item.id) {
             val way = remember(before, item.id) { before + item.id }
@@ -175,8 +178,10 @@ private fun MenuEntry(
         horizontalArrangement = Arrangement.spacedBy(Space.space3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (columns.hasChecks) MenuSign(CheckSign.takeIf { isOn }, colors.accentPrimary)
-        if (columns.hasIcons) MenuSign(item.icon, signInk)
+        if (columns.hasChecks && !(columns.areOne && item.icon != null)) {
+            MenuSign(CheckSign.takeIf { isOn }, colors.accentPrimary)
+        }
+        if (columns.hasIcons && !(columns.areOne && item.icon == null)) MenuSign(item.icon, signInk)
         Text(
             text = item.label,
             // Only as wide as the words. From right to left, words of another language begin at the right then, too.
@@ -209,15 +214,23 @@ private fun MenuEntry(
     }
 }
 
-/** What stands before the words of a list: checks, signs, both or nothing. So all of its words stand in line. */
+/** For a menu in which no entry has both: its checks and its signs stand in one column. */
+internal val LocalOneColumn = staticCompositionLocalOf { false }
+
+/**
+ * What stands before the words of a list: checks, signs, both or nothing. So all of its words stand in line.
+ *
+ * @property areOne both stand in the same column.
+ */
 private class MenuColumns(
     val start: Dp,
     val hasChecks: Boolean,
     val hasIcons: Boolean,
+    val areOne: Boolean,
 ) {
     /** So far from the edge the words begin. */
     @Composable
-    fun words(): Dp = start + (signWide() + Space.space3) * listOf(hasChecks, hasIcons).count { it }
+    fun words(): Dp = start + (signWide() + Space.space3) * listOf(hasChecks, hasIcons && !areOne).count { it }
 }
 
 @Composable

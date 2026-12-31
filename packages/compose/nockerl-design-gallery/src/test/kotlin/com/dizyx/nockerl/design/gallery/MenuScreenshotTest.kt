@@ -12,7 +12,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
-import com.dizyx.nockerl.design.components.NockerlInbox
 import com.dizyx.nockerl.design.components.NockerlMenuItem
 import com.dizyx.nockerl.design.components.NockerlMenuItemKind
 import com.dizyx.nockerl.design.components.NockerlMessage
@@ -71,9 +70,7 @@ class MenuScreenshotTest(
 
     @Test
     fun `the three dots of an inbox`() =
-        showInChat(mode, density = 3f, content = {
-            NockerlInbox(HutInbox.messages, onShow = {}, onReadAll = {}, onArchiveRead = {})
-        }) {
+        showInChat(mode, density = 3f, content = { GalleryInbox() }) {
             tapMore()
             save("inbox-menu")
         }

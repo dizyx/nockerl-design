@@ -51,19 +51,19 @@ private fun InboxPage(content: @Composable () -> Unit) =
     }
 
 /** What waits, what is new, and what has been read. The first one that waits is open. */
-@ShowkaseComposable(name = "Inbox", group = GROUP)
+@ShowkaseComposable(name = "Inbox", group = GROUP, heightDp = 960)
 @Preview(heightDp = 960)
 @Composable
 fun GalleryInbox() = InboxPage { HutInboxWith(HutInbox.messages) }
 
 /** One is open, and all of it can be read there. */
-@ShowkaseComposable(name = "Inbox · One is open", group = GROUP)
+@ShowkaseComposable(name = "Inbox · One is open", group = GROUP, heightDp = 1060)
 @Preview(heightDp = 1060)
 @Composable
 fun GalleryInboxOpen() = InboxPage { HutInboxWith(HutInbox.messages.take(5), firstOpen = "snow") }
 
 /** The same on an open Fold. */
-@ShowkaseComposable(name = "Inbox · One is open 850dp", group = GROUP)
+@ShowkaseComposable(name = "Inbox · One is open 850dp", group = GROUP, widthDp = FOLDABLE, heightDp = 880)
 @Preview(widthDp = FOLDABLE, heightDp = 880)
 @Composable
 fun GalleryInboxOpenFoldable() = GalleryInboxOpen()
@@ -102,7 +102,7 @@ fun GalleryInboxNothing() =
     }
 
 /** With larger letters, everything grows along. */
-@ShowkaseComposable(name = "Inbox · Large font", group = GROUP)
+@ShowkaseComposable(name = "Inbox · Large font", group = GROUP, heightDp = 1280)
 @Preview(heightDp = 1280)
 @Composable
 fun GalleryInboxLargeFont() =

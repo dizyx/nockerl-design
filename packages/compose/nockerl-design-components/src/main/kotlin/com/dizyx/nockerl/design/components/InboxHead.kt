@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -250,21 +251,23 @@ private fun More(
     modifier: Modifier,
 ) {
     var isOpen by remember { mutableStateOf(false) }
-    NockerlMenu(
-        expanded = isOpen,
-        onDismissRequest = { isOpen = false },
-        items = items,
-        onActivate = {
-            isOpen = false
-            when (it.id) {
-                READ_ALL -> calls.onReadAll?.invoke()
-                ARCHIVE_READ -> calls.onArchiveRead?.invoke()
-                else -> calls.onShow?.invoke(NockerlInboxShow.valueOf(it.id))
-            }
-        },
-        modifier = modifier,
-        radio = show.name,
-    ) { HeadButton(DotsSign, "More", size = 22.dp) { isOpen = !isOpen } }
+    CompositionLocalProvider(LocalOneColumn provides true) {
+        NockerlMenu(
+            expanded = isOpen,
+            onDismissRequest = { isOpen = false },
+            items = items,
+            onActivate = {
+                isOpen = false
+                when (it.id) {
+                    READ_ALL -> calls.onReadAll?.invoke()
+                    ARCHIVE_READ -> calls.onArchiveRead?.invoke()
+                    else -> calls.onShow?.invoke(NockerlInboxShow.valueOf(it.id))
+                }
+            },
+            modifier = modifier,
+            radio = show.name,
+        ) { HeadButton(DotsSign, "More", size = 22.dp) { isOpen = !isOpen } }
+    }
 }
 
 @Composable
