@@ -14,6 +14,7 @@ import { CONSOLE } from './scenes-console';
 import { DIFFS } from './scenes-diff';
 import { FIELDS } from './scenes-fields';
 import { FILES as FILE_SCENES } from './scenes-files';
+import { FILTER } from './scenes-filter';
 import { INBOX } from './scenes-inbox';
 import { LISTS } from './scenes-lists';
 import { NAV_LINE_SCENES } from './scenes-navline';
@@ -274,6 +275,7 @@ export const SCENES: Scene[] = [
   ...CHAT,
   ...PHOTOS,
   ...FILE_SCENES,
+  ...FILTER,
   ...BOX,
   ...TOOLS,
   ...DIFFS,

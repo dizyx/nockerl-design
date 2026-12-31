@@ -2,6 +2,14 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.16.0
+
+A whole page can have its filter as one pill at its lower edge.
+
+### React
+
+- **New: `NockerlFilterPill`,** the filter of a whole page. A pill in the middle of its lower edge says how many things there are and what is chosen. A tap opens it: a mountain comes out of it and becomes a card with all projects, their organizations and the kinds of things there are. It falls off the page when somebody scrolls down, and comes back when he scrolls up. When the app moves the page, it stays. An app puts it at the end of the page and counts no pixels.
+
 ## 2.15.0
 
 Released 2026-12-31. A whole page of small cards: `NockerlWidget`, everything that a server can say in it, and a grid in which everybody puts them in his own order. A page has a head with the words of its own pages. Android has the inbox, both small graphs, and the round button that leads back to the newest message.
