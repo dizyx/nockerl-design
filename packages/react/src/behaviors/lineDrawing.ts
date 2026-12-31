@@ -6,7 +6,7 @@
 import { heightAt, outline, type BoxSize } from '../peak.js';
 import { rises } from '../spring.js';
 import type { Drawn, Moment } from './lineMoment.js';
-import { BEFORE_TIME, BETWEEN_TAGS, find, FROM_LEFT, FROM_RIGHT, measured, mostOfList, sizeOf, TAG_HIGH, TOP, WITH_ARROW } from './lineRoom.js';
+import { BEFORE_TIME, BETWEEN_TAGS, find, FROM_LEFT, FROM_RIGHT, measured, mostOf, sizeOf, TAG_HIGH, TOP, WITH_ARROW } from './lineRoom.js';
 
 export function draw(host: HTMLElement, moment: Moment, rests: boolean): Drawn {
   // Without a tag there is nothing to draw, unless the last one has just gone.
@@ -28,7 +28,7 @@ export function draw(host: HTMLElement, moment: Moment, rests: boolean): Drawn {
     const name = content.dataset['content']!;
     const rows = [...content.querySelectorAll<HTMLElement>('.nk-ci-line__row')].map((row) => ({ row, id: row.dataset['row']!, high: (row.firstElementChild as HTMLElement).offsetHeight }));
     const full = rows.reduce((sum, { id, high }) => sum + high * partOf(id), TOP);
-    return { content, rows, full, high: name === 'question' ? full : Math.min(full, mostOfList(size.height)), part: share(name) };
+    return { content, rows, full, high: Math.min(full, mostOf(name, size.height)), part: share(name) };
   });
   const above = [...host.parentElement!.children].filter((other): other is HTMLElement => other !== host && other instanceof HTMLElement && other.tagName !== 'STYLE');
 
