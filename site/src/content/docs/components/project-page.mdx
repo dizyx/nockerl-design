@@ -1,6 +1,6 @@
 ---
 title: Project page
-description: The page of one project, with its chat, all of its sessions in a pill above that, and a pane beside it with its tasks and its files. An early version, on the web.
+description: The page of one project, with its chat, all of its sessions in a pill above that, and a pane beside it with its tasks and its files. An early version, on the web and on Kotlin.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -73,6 +73,50 @@ function Greenhouse() {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlProjectPage
+import com.dizyx.nockerl.design.components.NockerlSession
+import com.dizyx.nockerl.design.components.NockerlSessionState
+import com.dizyx.nockerl.design.components.NockerlTool
+
+val sessions = listOf(
+    NockerlSession("main", "Main", NockerlSessionState.WORKS, context = 0.34f),
+    NockerlSession("pm", "PM", NockerlSessionState.NEW, context = 0.12f),
+)
+val tools = listOf(
+    NockerlTool("tasks", "Tasks", tasksIcon, count = 5),
+    NockerlTool("files", "Files", filesIcon),
+)
+
+// It takes all the room, also behind the bars of the system.
+@Composable
+fun Greenhouse() {
+    var open by rememberSaveable { mutableStateOf("main") }
+    var tool by rememberSaveable { mutableStateOf<String?>("tasks") }
+    val messages = rememberLazyListState()
+
+    NockerlProjectPage(
+        name = "Greenhouse",
+        sessions = sessions,
+        open = open,
+        onOpen = { open = it },
+        onAdd = { createSession() },
+        tools = tools,
+        tool = tool,
+        onTool = { tool = it },
+        // Each one scrolls by itself, like a LazyColumn, and `end` is free below its last row.
+        toolPage = { id, end -> if (id == "tasks") Tasks(end) else Files(end) },
+        messages = messages,
+    ) { session, top ->
+        // The first message begins below the pill.
+        Chat(session, messages, PaddingValues(top = top))
+    }
+}
+```
+
+</Fragment>
 </DocTabs>
 
 ## Beside a line
@@ -125,6 +169,36 @@ function Beside({ pages, onDismiss }: { pages: NockerlTool[]; onDismiss: () => v
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlPane
+import com.dizyx.nockerl.design.components.NockerlTool
+
+@Composable
+fun Beside(pages: List<NockerlTool>, onDismiss: () -> Unit) {
+    var page by rememberSaveable { mutableStateOf("tasks") }
+    var task by rememberSaveable { mutableStateOf<String?>(null) }
+
+    NockerlPane(
+        pages = pages,
+        open = page,
+        onOpen = { page = it },
+        back = if (task == null) null else "Tasks",
+        onBack = { task = null },
+        onDismiss = onDismiss,
+    ) { id, end ->
+        val one = task
+        when {
+            id == "files" -> Files(end)
+            one == null -> Tasks(end, onOpen = { task = it })
+            else -> TaskPage(one, end)
+        }
+    }
+}
+```
+
+</Fragment>
 </DocTabs>
 
 ## Parameters
@@ -137,6 +211,51 @@ function Beside({ pages, onDismiss }: { pages: NockerlTool[]; onDismiss: () => v
 What a `NockerlSession` and a `NockerlTool` have is on the page [Sessions](/components/sessions/).
 
 <PropsTable nameLabel="Prop" component="NockerlPane" of="NockerlPane" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlProjectPage"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'name', type: 'String', required: true, description: 'The name of the project. It stands in the upper edge of the pill, unless all names of the line stand beside the page.' },
+    { name: 'sessions', type: 'List<NockerlSession>', required: true, description: 'All sessions of the project, in the order in which they stand in the pill.' },
+    { name: 'open', type: 'String', required: true, description: 'The <code>id</code> of the open one.' },
+    { name: 'onOpen', type: '(String) -> Unit', required: true, description: 'Somebody goes to a session, with its <code>id</code>. Also to the open one.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. The page takes all of the room.' },
+    { name: 'onAdd', type: '(() -> Unit)?', default: 'null', description: 'The plus behind the last session, for a new one. Without it, there is none.' },
+    { name: 'onHold', type: '((String) -> Unit)?', default: 'null', description: 'A long press on a session, for what can be done with it.' },
+    { name: 'tools', type: 'List<NockerlTool>', default: 'emptyList()', description: 'What belongs to the whole project, like its tasks and its files. They are the pages of the pane, or stand at the end of the pill.' },
+    { name: 'tool', type: 'String?', default: 'null', description: 'The <code>id</code> of the open one of them. A window without room for the pane shows it only when somebody asks for it.' },
+    { name: 'onTool', type: '(String?) -> Unit', default: '{}', description: 'Somebody wants to see this one. With <code>null</code> he has put it away.' },
+    { name: 'toolPage', type: '@Composable (id: String, end: Dp) -> Unit', default: '{ _, _ -> }', description: 'What stands in the pane, for the <code>id</code> of a tool. It scrolls by itself, and <code>end</code> is how much has to be free below its last row.' },
+    { name: 'back', type: 'String?', default: 'null', description: 'Something of the open tool is open itself, like one task. This word stands in place of the others then, and leads back.' },
+    { name: 'onBack', type: '(() -> Unit)?', default: 'null', description: 'A tap on that word, and "Back" of the system.' },
+    { name: 'actions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'More buttons in the head of the pane, like a plus for a new task.' },
+    { name: 'messages', type: 'ScrollableState?', default: 'null', description: 'The list in the chat, like its <code>LazyListState</code>. Only that one makes the pill go away then, and not a box in a message that scrolls, too.' },
+    { name: 'insets', type: 'WindowInsets', default: 'WindowInsets.systemBars.union(WindowInsets.displayCutout)', description: 'What the system needs at the edges. The pill and the pane keep that free.' },
+    { name: 'chat', type: '@Composable (session: String, top: Dp) -> Unit', required: true, description: 'The chat with a session, for its <code>id</code>. <code>top</code> is how much room the clock and the pill take. When another session opens, the old chat goes first, so for a moment this is called with the <code>id</code> of that one.' },
+  ]}
+/>
+
+What a `NockerlSession` and a `NockerlTool` have is on the page [Sessions](/components/sessions/).
+
+<PropsTable
+  of="NockerlPane"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'pages', type: 'List<NockerlTool>', required: true, description: 'Its pages, each with a word at the top. A single one is a title.' },
+    { name: 'open', type: 'String', required: true, description: 'The <code>id</code> of the open one.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, like how wide it is.' },
+    { name: 'onOpen', type: '(String) -> Unit', default: '{}', description: 'Somebody goes to another one, with its <code>id</code>.' },
+    { name: 'onDismiss', type: '(() -> Unit)?', default: 'null', description: 'Somebody puts it away, with the x. Without it, there is none.' },
+    { name: 'back', type: 'String?', default: 'null', description: 'Something of the open page is open itself, like one task. This word stands in place of the others then, and leads back.' },
+    { name: 'onBack', type: '(() -> Unit)?', default: 'null', description: 'A tap on that word, and "Back" of the system.' },
+    { name: 'actions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'More buttons in front of the x, like a plus.' },
+    { name: 'page', type: '@Composable (id: String, end: Dp) -> Unit', required: true, description: 'The page for an <code>id</code>. It scrolls by itself, and <code>end</code> is how much has to be free below its last row. What it keeps with <code>rememberSaveable</code> is still there when somebody comes back to it.' },
+  ]}
+/>
 
 </Fragment>
 </DocTabs>
@@ -153,7 +272,11 @@ What a `NockerlSession` and a `NockerlTool` have is on the page [Sessions](/comp
 - **Whoever wants less motion** has everything there at once.
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Kotlin:** has no such page yet. An app puts [the pill](/components/sessions/) above its chat, inside of a
-  [line](/components/nav-line/).
+- **What scrolls:** on the web the pane does it. On Kotlin each page in it scrolls by itself, so a long list only draws the rows
+  that somebody sees.
+- **The edges of the screen:** on Kotlin the page also lies behind the bars of the system. The pill and the pane keep free what
+  those need, and `top` has the clock in it.
+- **A phone that somebody unfolds, or a tablet that he turns:** on Kotlin the page finds out by itself where the tasks and the files
+  have room then. What came from below is still open on the unfolded phone.
 - **Swift:** has none.
 </DocCallout>
