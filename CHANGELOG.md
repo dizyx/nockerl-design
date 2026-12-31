@@ -17,6 +17,7 @@ In Swift, too, many values are the mountains of the logo, and nothing shines thr
 
 ### Android
 
+- **New: `NockerlWindow`,** for something longer than a question, as on the web: a form, a task to look at, a list to choose from. On a foldable and a tablet it stands in the middle, and on a phone it comes from below and can be pulled down. Its head and its buttons stay while the middle scrolls, and it stands right above the keyboard. Whoever unfolds his phone meanwhile keeps every word. The app shows it with an `if`, like a `NockerlDialog`, and it still moves on its way out.
 - **`NockerlRadioGroup` has a third form, `NockerlRadioVariant.TILE`,** as on the web: small tiles that say something about their option. `optionTile` gives each one its `NockerlRadioTile`, with a line for how much is gone, a second line, a sign, or the reason why nobody can choose it. With `showLabel = false` only a screen reader hears the name of the group.
 - **New: `NockerlWidgetRows`, `NockerlWidgetTable` and `NockerlMarkLine`,** what stands in the small cards of an overview, as on the web: a short list, a small table, and the line of a day with a red peak at each time when something was wrong. The rows share the height of their card. When there are more than have room, the last line says how many, so none is ever cut off.
 - **A `NockerlBarList` and a `NockerlPeakChart` take the height of their card** with `fillsHeight = true`. The rows share it, and a chart stands at the lower edge with everything a little closer. `more` counts the bars that are not in the list.

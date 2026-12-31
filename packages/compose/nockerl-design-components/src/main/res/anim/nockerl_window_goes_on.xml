@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A window that somebody has pulled down goes on from there. -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="320"
+    android:fromYDelta="0"
+    android:interpolator="@interpolator/nockerl_goes_on"
+    android:toYDelta="100%" />
