@@ -57,7 +57,7 @@ export const NOCKERL_BAR_LIST_STYLES = `
 .nk-bl__bar--none { width: 0; }
 .nk-bl__bar--runs { background: var(--color-accent-primary); }
 .nk-bl__bar--urgent { background: var(--color-status-error); }
-.nk-bl__over { margin: 0; padding-top: calc(var(--space-3) + var(--space-0-5)); color: var(--color-on-card-muted); overflow-wrap: anywhere; }
+.nk-bl__over { box-sizing: border-box; margin: 0; padding-top: calc(var(--space-3) + var(--space-0-5)); color: var(--color-on-card-muted); overflow-wrap: anywhere; }
 /* As a button, it is as high as its row, with half of the room above and below. So there is nothing between two of them that does nothing. */
 button.nk-bl__row { cursor: pointer; }
 button.nk-bl__row::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--space-1) - var(--space-0-5)) calc(-1 * var(--space-2)); border-radius: var(--radius-small); transition: background-color var(--motion-duration-fast); }
