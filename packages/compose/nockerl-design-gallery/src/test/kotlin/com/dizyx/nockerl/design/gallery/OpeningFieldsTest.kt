@@ -140,13 +140,14 @@ class OpeningFieldsTest {
     @Test
     fun `whoever has chosen something in it with the keyboard is on the field again`() {
         ShadowInstrumentation.getInstrumentation().setInTouchMode(false)
-        open = "Red"
+        // The second one. When nobody says where the keyboard goes, it goes to the first.
+        open = "Blue"
         show {
-            onNode(hasText("Red room")).requestFocus()
-            onNode(hasText("Red room")).performKeyInput { pressKey(Key.Enter) }
+            onNode(hasText("Blue room")).requestFocus()
+            onNode(hasText("Blue room")).performKeyInput { pressKey(Key.Enter) }
             waitForIdle()
-            assertEquals(0, onAllNodes(hasText("Red room")).fetchSemanticsNodes().size)
-            field("Red").assertIsFocused()
+            assertEquals(0, onAllNodes(hasText("Blue room")).fetchSemanticsNodes().size)
+            field("Blue").assertIsFocused()
         }
     }
 
