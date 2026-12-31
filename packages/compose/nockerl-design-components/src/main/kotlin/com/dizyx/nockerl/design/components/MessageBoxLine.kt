@@ -140,13 +140,22 @@ internal class TagState<T : Any>(
 internal class Measured {
     var goal by mutableStateOf(0.0)
         private set
+    private var of by mutableStateOf<Any?>(null)
     private val now = Moving(0.0)
 
     val at: Double get() = now.at
 
-    fun measured(length: Double) {
+    /** The one that it will have for [what]. `null` as long as something else was measured, or nothing. */
+    fun goalFor(what: Any?): Double? = goal.takeIf { it > 0 && of == what }
+
+    /** @param of what is so long, when that can be something else later. */
+    fun measured(
+        length: Double,
+        of: Any? = null,
+    ) {
         if (goal == 0.0) now.rest(length)
         goal = length
+        this.of = of
     }
 
     fun step() = now.step(goal, if (goal > now.at) COMES else GOES)

@@ -161,7 +161,7 @@ private class BoxLayout(
                 parts[FIRST_CONTENT + content.ordinal]?.measure(Constraints(box.width, box.width, maxHeight = most))
             }
         val lift = heightOf(contents)
-        state.measured(IntSize(box.width, box.height), lift, density)
+        state.measured(IntSize(box.width, box.height), lift, mostForJobs = half, density)
 
         val shield = parts[BEHIND]?.measure(Constraints.fixed(box.width, lift))
         val line = parts[EDGE_OF_BOX]?.measure(Constraints.fixed(box.width, box.height))

@@ -24,6 +24,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
@@ -35,6 +36,8 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipe
 import com.dizyx.nockerl.design.components.NockerlChatAction
+import com.dizyx.nockerl.design.components.NockerlRecordingHud
+import com.dizyx.nockerl.design.components.NockerlRecordingHudPhase.RECORDING
 import com.dizyx.nockerl.design.components.NockerlRunning
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -81,6 +84,39 @@ class MessageBoxUseTest {
             val above = runningTag().fetchSemanticsNode().place.topLeft + Offset(5f, -2f)
             onRoot().performTouchInput { click(above) }
             assertEquals("above it is the chat", "chat", box.said.last())
+        }
+    }
+
+    @Test
+    fun `whoever means Cancel of a recording above the box does not stop the reply`() {
+        box.stops = true
+        box.above = {
+            NockerlRecordingHud(
+                phase = RECORDING,
+                showCancel = true,
+                onCancel = { box.said += "cancel" },
+                animate = false,
+            )
+        }
+        showBox {
+            for (opens in listOf(false, true)) {
+                if (opens) runningTag().performClick()
+                waitForIdle()
+                val cancel = onNode(hasText("Cancel")).fetchSemanticsNode().place
+                val stop = pill(StopTag)
+                assertTrue(
+                    "one stands above the other: $cancel, $stop",
+                    stop.left < cancel.right && cancel.left < stop.right,
+                )
+                box.said.clear()
+                for (x in listOf(cancel.left + 15, cancel.center.x, cancel.right - 15)) {
+                    onRoot().performTouchInput { click(Offset(x, cancel.bottom - 1)) }
+                    onRoot().performTouchInput { click(Offset(x, cancel.top + 1)) }
+                }
+                assertEquals("the box is open: $opens", List(6) { "cancel" }, box.said)
+                onRoot().performTouchInput { click(stop.topCenter + Offset(0f, 1f)) }
+                assertEquals("and all of the tag is one", "stop the reply", box.said.last())
+            }
         }
     }
 

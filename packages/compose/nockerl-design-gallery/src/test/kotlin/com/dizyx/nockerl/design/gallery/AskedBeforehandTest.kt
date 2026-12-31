@@ -36,6 +36,7 @@ import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlBanner
 import com.dizyx.nockerl.design.components.NockerlBarList
 import com.dizyx.nockerl.design.components.NockerlBarRow
+import com.dizyx.nockerl.design.components.NockerlChatAside
 import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
@@ -259,6 +260,8 @@ class AskedBeforehandTest {
                 val notice = NockerlNotice(SCRIPT, fullText = REASON, expanded = true)
                 NockerlChatInput("A text", {}, {}, {}, notice = notice)
             },
+            "a message box with words in its empty field" to
+                { NockerlChatInput("", {}, {}, {}, aside = NockerlChatAside("No ZDR", ClockIcon)) },
             "a message box with its text in a state" to
                 { NockerlChatInput(remember { TextFieldState("A text") }, {}, {}) },
             "segments" to { NockerlSegmented(listOf("List", "Grid"), "List", onSelect = {}, label = { it }) },
