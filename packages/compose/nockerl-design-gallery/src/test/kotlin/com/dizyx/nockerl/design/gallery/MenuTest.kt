@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -164,6 +165,22 @@ class MenuTest {
             above = 500.dp
             waitForIdle()
             assertEquals(500 + 48 + 6, menuPlace().top)
+        }
+    }
+
+    @Test
+    fun `above the keyboard it opens upwards, and goes down with its button when the keyboard goes`() {
+        showInChat(content = {
+            Box(Modifier.fillMaxSize().imePadding().padding(16.dp), Alignment.BottomStart) { app.Menu() }
+        }) {
+            keyboard(340)
+            tapMore()
+            // Android gives the menu the keyboard, and so that of the phone goes away.
+            for (high in listOf(340, 200, 60, 0)) {
+                keyboard(high)
+                val button = 970 - high - 16 - 48
+                assertEquals("$high", button - 6, menuPlace().bottom - 4)
+            }
         }
     }
 

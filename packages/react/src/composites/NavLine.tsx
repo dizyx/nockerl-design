@@ -23,7 +23,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { saidOfSign, type NavSign as Sign, type NockerlNavGroup, type NockerlNavStop } from '../navLine.js';
 import { NavFrameContext } from '../navFrame.js';
 import { hasRing } from '../navMovement.js';
-import { leadsToAll, NAV_HEAD } from '../navRoom.js';
+import { leadsToAll, NAV_HEAD, PAGE_AT, PAGE_BESIDE_NAMES, roomForSecond, WIDE_ENOUGH, WIDE_FOR_BOTH, WIDE_FOR_NAMES } from '../navRoom.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { IS_SOLID } from '../onTriangles.js';
 import { NockerlFacetedBackground } from '../primitives/FacetedBackground.js';
@@ -38,8 +38,22 @@ export const NOCKERL_NAV_LINE_STYLES = `
 .nk-nl { position: relative; box-sizing: border-box; width: 100%; height: 100%; min-height: 240px; overflow: clip; isolation: isolate; color: var(--color-on-canvas); }
 .nk-nl--top { --nk-ns-ink: var(--color-on-chrome); --nk-ns-quiet: var(--color-on-chrome-muted); }
 .nk-nl--above, .nk-nl--pulled { --nk-ns-ink: var(--color-on-chrome); --nk-ns-quiet: var(--color-on-chrome-muted); }
-.nk-nl > .nk-np { inset-inline-start: 76px; }
+.nk-nl > .nk-np { inset-inline-start: ${PAGE_AT}px; }
 .nk-nl--top > .nk-np { inset-block-start: ${NAV_HEAD}px; inset-inline-start: 0; --nk-np-from: 24px; }
+/* The page is there before the line is: a server sends only the page, and what is in it measures itself before the line has looked how much room there is. So
+   until then its own width says where the page begins: below the line, beside it, or beside the names, where those are there from the beginning. When a second
+   page comes beside it, the room for that is free already. */
+.nk-nl--first { container: nk-nl / inline-size; }
+@container nk-nl (width < ${WIDE_ENOUGH}px) { .nk-nl--first > .nk-np { inset-block-start: ${NAV_HEAD}px; inset-inline-start: 0; } }
+@container nk-nl (width >= ${WIDE_FOR_NAMES}px) {
+  .nk-nl--first-two > .nk-np { inset-inline-end: ${roomForSecond(PAGE_AT)}; }
+  .nk-nl--first-out > .nk-np { inset-inline-start: ${PAGE_BESIDE_NAMES}px; }
+  .nk-nl--first-out.nk-nl--first-two > .nk-np { inset-inline-end: ${roomForSecond(PAGE_BESIDE_NAMES)}; }
+}
+@container nk-nl (width >= ${WIDE_FOR_BOTH}px) {
+  .nk-nl--first-wide > .nk-np { inset-inline-start: ${PAGE_BESIDE_NAMES}px; }
+  .nk-nl--first-wide.nk-nl--first-two > .nk-np { inset-inline-end: ${roomForSecond(PAGE_BESIDE_NAMES)}; }
+}
 /* Only what stands on the line can be clicked. All between that belongs to the page. */
 .nk-nl__line { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
 .nk-nl__line > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -141,7 +155,8 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
   const { room, isOut = false, isAll = false, liesAbove = false } = now ?? {};
   /** One can click on the names. */
   const hasNames = isOut && !isAll;
-  const classes = ['nk-nl', room && (room.isSide ? 'nk-nl--side' : 'nk-nl--top'), hasNames && 'nk-nl--out', liesAbove && 'nk-nl--above', heldId !== undefined && 'nk-nl--held', isPulled && 'nk-nl--pulled', className];
+  const first = ['nk-nl--first', defaultOut === true && 'nk-nl--first-out', defaultOut === undefined && 'nk-nl--first-wide', beside !== undefined && beside !== main && 'nk-nl--first-two'];
+  const classes = ['nk-nl', ...(room ? [room.isSide ? 'nk-nl--side' : 'nk-nl--top'] : first), hasNames && 'nk-nl--out', liesAbove && 'nk-nl--above', heldId !== undefined && 'nk-nl--held', isPulled && 'nk-nl--pulled', className];
   const besideSign = now?.isMirrored ? 'left' : 'right';
   const rowWidth = room && { '--nk-nl-row': `${room.outBase - 24}px` };
   /** The sign with the peak. */
@@ -220,7 +235,7 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
         )}
       </nav>
       {liesAbove && <div className="nk-nl__beside" onClick={pushBack} />}
-      <NavPages open={open} beside={second} hasCard={!!now?.hasSecond} isNew={!now} ref={refs.page}>
+      <NavPages open={open} beside={second} wide={frames?.second.width} hasCard={!!now?.hasSecond} isNew={!now} ref={refs.page}>
         {pageOf}
       </NavPages>
       <ComponentStyles name="nav-line" css={NOCKERL_NAV_LINE_STYLES} />

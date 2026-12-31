@@ -68,6 +68,13 @@ class MenuScreenshotTest(
         }
     }
 
+    @Test
+    fun `the three dots of an inbox`() =
+        showInChat(mode, density = 3f, content = { GalleryInbox() }) {
+            tapMore()
+            save("inbox-menu")
+        }
+
     private fun show(then: ComposeUiTest.() -> Unit) =
         showInChat(mode, density = 3f, content = {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {

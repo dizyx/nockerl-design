@@ -1,6 +1,6 @@
 // Two pages beside each other, on the line at the side of an app. `bun run pictures:browser`.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import type { Shown } from './navline';
+import type { Room, Shown } from './navline';
 import { open } from './serve';
 
 let page: Awaited<ReturnType<typeof open>>['page'];
@@ -8,7 +8,7 @@ let close: () => Promise<void>;
 beforeAll(async () => void ({ page, close } = await open('navline.tsx')));
 afterAll(() => close());
 
-type OnPage = { show: (what: object, isNew: boolean) => Promise<void>; heard: () => string[] };
+type OnPage = { show: (what: object, isNew: boolean) => Promise<void>; heard: () => string[]; rooms: () => Room[] };
 const heard = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OnPage).heard());
 async function show(what: Shown = { opensBeside: true }, width = 1280, height = 800, dir = 'ltr'): Promise<void> {
   await page.mouse.move(width - 1, height - 1);
@@ -69,27 +69,61 @@ test('a second page comes from the edge of the window, and the first one makes r
   expect([await pages(), await peaks()]).toEqual([[['greenhouse', 76, 1280]], { 84: 27 }]);
 });
 
+test('both have their room from the first moment on, before the line is there', async () => {
+  /** What each page saw as soon as it was there, and what it has now. */
+  const rooms = () =>
+    page.evaluate(() => {
+      const all = (globalThis as unknown as OnPage).rooms();
+      return [...document.querySelectorAll<HTMLElement>('.looks')].map((one) => {
+        const [id, { left, top, width, height }] = [one.dataset['of']!, one.getBoundingClientRect()];
+        return { first: all.find(([own]) => own === id)!, now: [id, left, top, width, height] as Room };
+      });
+    });
+  const windows: [width: number, more?: Shown, dir?: string][] = [[1000], [1280], [1439], [1440], [1920], [1152, { defaultOut: true }], [1680, { defaultOut: false }], [1280, {}, 'rtl']];
+  for (const [width, more, dir] of windows) {
+    await rooms();
+    await show({ beside: 'watering', ...more }, width, 800, dir);
+    const [one, second] = await rooms();
+    expect([width, more, one!.first]).toEqual([width, more, one!.now]);
+    // The second one comes in from the side, but it is as large as it will be.
+    expect([width, more, second!.first.slice(3)]).toEqual([width, more, second!.now.slice(3)]);
+  }
+  await show();
+  await page.locator(sign('inbox')).click();
+  await rests();
+  const opened = (await rooms())[1]!;
+  expect(opened.first.slice(3)).toEqual(opened.now.slice(3));
+}, 15_000);
+
 test('nothing jumps and nothing fades: the end of the first page and the card go together', async () => {
   await show();
-  const film = (): Promise<{ ends: number[]; begins: number[]; faint: number }> =>
+  const film = (): Promise<{ times: number[]; ends: number[]; begins: number[]; faint: number }> =>
     page.evaluate(async () => {
-      const [ends, begins]: number[][] = [[], []];
+      const [times, ends, begins]: number[][] = [[], [], []];
       let faint = 0;
       for (let i = 0; i < 40; i++) {
-        await new Promise((done) => requestAnimationFrame(done));
+        const now = await new Promise<number>((done) => requestAnimationFrame(done));
         const card = document.querySelector('.nk-np__card');
         if (!card) continue;
+        times!.push(now);
         ends!.push(document.querySelector('.nk-np__page')!.getBoundingClientRect().right);
         begins!.push(card.getBoundingClientRect().left);
         faint += [...document.querySelectorAll('.nk-np > :not(style)')].filter((one) => getComputedStyle(one).opacity !== '1').length;
       }
-      return { ends: ends!, begins: begins!, faint };
+      return { times: times!, ends: ends!, begins: begins!, faint };
     });
-  const step = (all: number[]): number => Math.max(...all.slice(1).map((one, i) => Math.abs(one - all[i]!)));
+  /**
+   * How far it goes in a 60th of a second. A slow machine leaves pictures out, and then a movement goes on for up to four of them at once. What the film sees was
+   * drawn in the picture before that one.
+   */
+  const step = (all: number[], times: number[]): number => {
+    const left = times.map((time, i) => Math.min(4, Math.max(1, ((time - (times[i - 1] ?? time)) * 60) / 1000)));
+    return Math.max(...all.slice(1).map((one, i) => Math.abs(one - all[i]!) / Math.max(left[i]!, left[i + 1]!)));
+  };
   for (const _ of ['it comes', 'it goes']) {
-    const [{ ends, begins, faint }] = await Promise.all([film(), page.evaluate((one) => document.querySelector<HTMLElement>(one)!.click(), sign('inbox'))]);
+    const [{ times, ends, begins, faint }] = await Promise.all([film(), page.evaluate((one) => document.querySelector<HTMLElement>(one)!.click(), sign('inbox'))]);
     expect(ends.length).toBeGreaterThan(8);
-    expect([step(ends) < 130, faint, begins.every((begin, i) => Math.abs(begin - ends[i]! - 16) < 1)]).toEqual([true, 0, true]);
+    expect([step(ends, times) < 130, faint, begins.every((begin, i) => Math.abs(begin - ends[i]! - 16) < 1)]).toEqual([true, 0, true]);
     await rests();
   }
 });

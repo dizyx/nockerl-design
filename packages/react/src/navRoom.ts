@@ -95,8 +95,8 @@ export function acrossTheTop({ projects, places }: OnNavLine, length: number, ..
 }
 
 /** From this width on, the line stands at the side, and from the other one on, the page has room beside the names. */
-const WIDE_ENOUGH = 600;
-const WIDE_FOR_NAMES = 1000;
+export const WIDE_ENOUGH = 600;
+export const WIDE_FOR_NAMES = 1000;
 /** From this width on, the names stand there from the beginning. */
 export const WIDE_FOR_BOTH = 1440;
 
@@ -106,6 +106,9 @@ const BESIDE = 32;
 /** So far from the side the names begin, and so much room they have. */
 export const NAMES = 84;
 const WITH_NAMES = 284;
+/** There the page begins: beside the line, and beside all names. */
+export const PAGE_AT = FROM_SIDE + BESIDE;
+export const PAGE_BESIDE_NAMES = PAGE_AT + NAMES + WITH_NAMES - FROM_SIDE;
 /** The same for the list of all projects. It stands beside the signs, too. */
 export const ALL_NAMES = 82;
 const WITH_ALL = 442;
@@ -120,7 +123,7 @@ export const LIST_PLACES = 64;
 export function roomOn(on: OnNavLine, width: number, height: number, ...open: string[]): NavRoom {
   if (width >= WIDE_ENOUGH) {
     const [outBase, allBase] = [NAMES + WITH_NAMES, WITH_ALL].map((far) => Math.min(far, width - NAV_PITCH)) as [number, number];
-    return { isSide: true, width, height, base: FROM_SIDE, strip: FROM_SIDE + BESIDE, outBase, isBeside: width >= WIDE_FOR_NAMES, allBase, ...downTheSide(on, height, ...open) };
+    return { isSide: true, width, height, base: FROM_SIDE, strip: PAGE_AT, outBase, isBeside: width >= WIDE_FOR_NAMES, allBase, ...downTheSide(on, height, ...open) };
   }
   // The list with all names goes down as far as it needs, but one always sees some of the page.
   const list = LIST_HEAD + (on.projects.length + Number(on.hasPlus)) * NAV_PITCH + LIST_PLACES;
@@ -136,6 +139,8 @@ const WIDEST_SECOND = 560;
 
 /** How wide the second page is, when the first one begins so far from the side. */
 export const secondWidth = (width: number, from: number): number => Math.max(LEAST_SECOND, Math.min(WIDEST_SECOND, width - from - LEAST_FIRST - 2 * AROUND_SECOND));
+/** So much of the window the second page takes, with what is free around it, for the styles: the same as above, where the first one begins at `from`. */
+export const roomForSecond = (from: number): string => `calc(clamp(${LEAST_SECOND}px, 100% - ${from + LEAST_FIRST + 2 * AROUND_SECOND}px, ${WIDEST_SECOND}px) + ${2 * AROUND_SECOND}px)`;
 
 /** Whether there is room for two pages beside each other, with the names or without them. The first one is not narrower than a second one can be. */
 export function hasTwoPages({ isBeside, width, strip, outBase, base }: Omit<NavRoom, 'at' | 'hidden'>, isOut: boolean): boolean {
