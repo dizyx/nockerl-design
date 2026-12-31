@@ -1,6 +1,6 @@
 ---
 title: Widgets
-description: "What stands in the small cards of an overview: a short list, a small table, a line with marks, and graphs, each as high as its card has room. Only on the web."
+description: "The small cards of an overview: a title, the number that counts, and a short list, a small table or a graph, each as high as its card has room. A server can say all of it. Only on the web."
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -9,12 +9,22 @@ import WidgetsDemo from '../../../components/demos/WidgetsDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-For a page with many small cards that somebody only looks at in passing: how the servers are doing, what waits, what is new. The card and its
-title belong to the app. For one list that fills a page take [rows](/components/list-item/), and for one table a [table](/components/table/).
+For a page with many small cards that somebody only looks at in passing: how the servers are doing, what waits, what is new. The [page with
+widgets](/components/widget-grid/) puts them beside each other, and lets somebody move them. For one list that fills a page take [rows](/components/list-item/), and for one table a [table](/components/table/).
 
 <Example caption="Live · web">
   <WidgetsDemo client:visible />
 </Example>
+
+## The card
+
+- **A title and one number.** The number is the answer, and what stands beside it says what it counts: "3 today". Some cards need none, and begin
+  with their list.
+- **A sign stands before the number only when it means something:** a yellow hand with `state="waits"`, a red x with `failed`. Zero errors have no sign.
+- **The whole card is one button,** as soon as it has an `onOpen` or an `href`. The title is the real one, for the keyboard and for a screen reader. A row
+  in it can lead to a place of its own.
+- **Quiet lines stand there only the first time.** While it loads again, the old number stays until the new one is there.
+- **When nothing could load, it says so without red,** because nothing has been lost. An old number stays there, with the time that it is from (`asOf`).
 
 ## Which one is for what
 
@@ -26,14 +36,45 @@ title belong to the app. For one list that fills a page take [rows](/components/
 | A day or a month in which something went wrong a few times | `NockerlMarkLine`. A red peak at each time, and without one only a line: the good news |
 | Numbers that somebody compares | A [small graph](/components/small-graphs/) with `height="fill"` |
 
+## A server can say it
+
+With `body`, everything that stands in a card is plain data. So a server says it once for every app, and a new widget needs no new version of an app. All of it
+can be sent as JSON: no functions, no HTML, and no addresses.
+
+| `kind` | What it draws | What it takes |
+| --- | --- | --- |
+| `peaks` | The line with its peaks, from eleven values on the mountains | `peaks`: `id`, `label`, `value`, `said`, `tone`. And `max` |
+| `marks` | A line, with a red peak at each mark | `marks`: `id`, `label`, `at` from 0 to 1. And `from`, `to` |
+| `bars` | A list with bars | `bars`: `id`, `label`, `value`, `said`, `tone`. And `max`, `more` |
+| `rows` | A short list | `rows`: `id`, `sign`, `name`, `says`, `end`, `state`, `values`. And `lines`, `more` |
+| `table` | A small table | `columns`: `sign`, `label`. `rows`: `id`, `name`, `values`. And `more` |
+| `log` | What happened, the newest first | `lines`: `id`, `of`, `at`, `text`, `state`. And `more` |
+| `words` | One sentence, and who said it | `text`, `by`, `state` |
+| `pictures` | The newest pictures | `pictures`: `id`, `src`, `of`, `at`. And `more` |
+
+- **A sign is a word,** such as `rocket`, and `sign` makes a picture out of it. For a word that the app does not know, there is none.
+- **A color is a state,** and there are only four. No server can send another one.
+- **Every time and every number with its unit is a word** that stands there as it was sent: "4 min", "18 GB".
+- **Where something leads knows only the app.** `onOpen` and `hrefOf` get the `id` of a row, of a line or of a picture, and nothing for the whole card. With `hrefOf`,
+  whatever gets no address leads nowhere.
+- **A picture is loaded by the app,** with `picture`, when its address needs a login.
+
+<DocCallout tone="tip" title="What a server sends can be wrong">
+A list can be missing, a number can be a text, and a newer server can send a `kind` that an older app has never heard of. Then the card shows what is left, and at least its
+title and its number. When something in a card falls over all the same, only this card says "Could not load."
+</DocCallout>
+
 ## The room in a card
 
-- **Every part is as high as its card has room.** Rows share the height evenly, and a graph stands at the lower edge. For that, the card has a height
-  and is a column (`display: flex`). Without a height, a part is as high as what is in it.
+- **Everything is as high as its card has room.** Rows share the height evenly, and a graph stands at the lower edge. For that, the card has a height. Without one, it is
+  as high as what is in it.
 - **Nothing is ever cut off.** When a list has more rows than have room, the last line says how many more there are. `more` counts the ones that are not
   even in the list, because a server has sent only the first few.
 - **Fewer than five rows in a high card begin at its top.** Three rows with a hand's width between them would look like three lists.
-- **A long name ends with three dots,** and never lies on what stands beside it. With `lines={2}` it may take a second line.
+- **A long name ends with three dots,** and never lies on what stands beside it. With `lines={2}` it may take a second line. The large number is never cut: without its
+  last digits, it would be another one.
+- **A little less around it on a phone,** where two cards stand beside each other. The page with widgets does that by itself. Elsewhere, `--nk-widget-room` is the padding of a
+  card, `--nk-widget-words` the size of the small words in it, and `--nk-widget-between` the room between the columns of a table.
 
 ## How something is doing
 
@@ -50,8 +91,9 @@ Nothing else in a row or in a table has a color. Where it stands depends on what
 In a table it stands in front of its value, or alone.
 
 <DocCallout tone="tip" title="What a screen reader hears">
-Rows are a list, and each one is a sentence: "Mail, waits, 4 min". Of small mountains it hears the smallest number, the largest and the last one. A table is a
-table: the signs of its head have words, and each name is the head of its row. The line says all of its marks, or that there are none.
+A card is a group with one sentence as its name: "Errors, 3 today, failed". Rows are a list, and each one is a sentence, too: "Mail, waits, 4 min". Of small mountains it
+hears the smallest number, the largest and the last one. A table is a table: the signs of its head have words, and each name is the head of its row. The line says all of
+its marks, or that there are none.
 
 With `onOpen` or an `href`, a whole row is a button or a link. The marks are one stop for the keyboard. It begins at the last one, and the arrow keys, Home and
 End go to the others.
@@ -63,42 +105,79 @@ End go to the others.
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlMarkLine, NockerlWidgetRows, NockerlWidgetTable } from '@dizyx/nockerl-react';
+import { NockerlMarkLine, NockerlWidget, NockerlWidgetRows, NockerlWidgetTable } from '@dizyx/nockerl-react';
 
 export function Overview() {
   return (
     <>
-      <NockerlWidgetRows
-        ariaLabel="Services"
-        rows={[
-          { id: 'shop', name: 'Bookshop', state: 'done', end: '5 hours' },
-          { id: 'mail', name: 'Mail', state: 'failed', end: '4 min', href: '/services/mail' },
-        ]}
-        onOpen={(id) => navigate(`/services/${id}`)}
-      />
+      {/* With parts, as everything else. */}
+      <NockerlWidget title="Errors" value="1" says="today" state="failed" href="/logs">
+        <NockerlMarkLine
+          ariaLabel="Errors of today"
+          marks={[{ id: 'mail', at: 0.79, label: '7:02 PM, mail' }]}
+          from="12 AM"
+          to="Now"
+        />
+      </NockerlWidget>
 
-      {/* The server knows 200 of them, and has sent the first six. */}
-      <NockerlWidgetRows ariaLabel="Newest changes" lines={2} rows={changes} more={194} />
+      <NockerlWidget title="Services">
+        <NockerlWidgetRows
+          ariaLabel="Services"
+          rows={[
+            { id: 'shop', name: 'Bookshop', state: 'done', end: '5 hours' },
+            { id: 'mail', name: 'Mail', state: 'failed', end: '4 min', href: '/services/mail' },
+          ]}
+          onOpen={(id) => navigate(`/services/${id}`)}
+        />
+      </NockerlWidget>
 
-      <NockerlWidgetTable
-        ariaLabel="Servers"
-        columns={[
-          { sign: <CpuIcon />, label: 'Load' },
-          { sign: <TrafficIcon />, label: 'Traffic' },
-        ]}
-        rows={[
-          { id: 'shop', name: 'shop', values: ['41 %', '18 GB'] },
-          { id: 'mail', name: 'mail', values: [{ text: '97 %', state: 'waits' }, '7 GB'] },
-        ]}
-      />
+      <NockerlWidget title="Servers" about="Asked every minute">
+        <NockerlWidgetTable
+          ariaLabel="Servers"
+          columns={[
+            { sign: <CpuIcon />, label: 'Load' },
+            { sign: <TrafficIcon />, label: 'Traffic' },
+          ]}
+          rows={[
+            { id: 'shop', name: 'shop', values: ['41 %', '18 GB'] },
+            { id: 'mail', name: 'mail', values: [{ text: '97 %', state: 'waits' }, '7 GB'] },
+          ]}
+        />
+      </NockerlWidget>
 
-      <NockerlMarkLine
-        ariaLabel="Errors of today"
-        marks={[{ id: 'mail', at: 0.79, label: '7:02 PM, mail' }]}
-        from="12 AM"
-        to="Now"
+      {/* The server knows 200 changes, and has sent the first six. */}
+      <NockerlWidget
+        title="Newest changes"
+        body={{ kind: 'rows', lines: 2, rows: changes, more: 194 }}
+        sign={(word) => signs[word]}
+        hrefOf={(id) => (id ? `/changes/${id}` : '/changes')}
       />
     </>
+  );
+}
+```
+
+One card that asks a server by itself. Whatever the last answer was stays there while it asks again.
+
+```tsx
+import { NockerlWidget } from '@dizyx/nockerl-react';
+
+export function ServerWidget({ id }: { id: string }) {
+  const { answer, isLoading, hasFailed, ask, at } = useWidget(id);
+  return (
+    <NockerlWidget
+      title={answer?.title ?? ''}
+      value={answer?.value}
+      says={answer?.says}
+      state={answer?.state}
+      body={answer?.body}
+      isLoading={isLoading}
+      hasFailed={hasFailed}
+      onRetry={ask}
+      asOf={at}
+      sign={(word) => signs[word]}
+      onOpen={(row) => navigate(row ? `/widgets/${id}/${row}` : `/widgets/${id}`)}
+    />
   );
 }
 ```
@@ -110,6 +189,8 @@ export function Overview() {
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlWidget" of="NockerlWidget" />
 
 <PropsTable nameLabel="Prop" component="NockerlWidgetRows" of="NockerlWidgetRows" />
 

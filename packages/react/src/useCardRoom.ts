@@ -11,6 +11,8 @@ export interface CardList<T> extends CardRoom {
   list: RefObject<T | null>;
   /** So many rows are in the page. Whichever of them has no room gets `data-away`. */
   drawn: number;
+  /** Until then nobody knows how many have room, so nothing should be loaded for them. */
+  isMeasured: boolean;
 }
 
 interface Asked {
@@ -67,7 +69,7 @@ export function useCardRoom<T extends HTMLElement>(many: number, { isOn = true, 
   }, [isOn]);
 
   const inPage = isOn ? Math.min(many, drawn) : many;
-  return { list, drawn: inPage, shown: Math.min(inPage, room?.shown ?? inPage), isFew: room?.isFew ?? false };
+  return { list, drawn: inPage, shown: Math.min(inPage, room?.shown ?? inPage), isFew: room?.isFew ?? false, isMeasured: room !== undefined };
 }
 
 /**

@@ -7228,6 +7228,187 @@
         }
       ]
     },
+    "NockerlWidget": {
+      "file": "packages/react/src/composites/Widget.tsx",
+      "propsType": "NockerlWidgetProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'title' | 'children'>",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called, such as \"Errors\"."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The number that counts, large below the title: \"3\", or \"68 %\". It is never cut off."
+        },
+        {
+          "name": "says",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What the number means, small beside it, such as \"today\"."
+        },
+        {
+          "name": "about",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "One quiet line above what stands in it, such as \"The last 30 days\"."
+        },
+        {
+          "name": "state",
+          "type": "NockerlWidgetState",
+          "optional": true,
+          "default": null,
+          "description": "What the number means: with <code>failed</code> a red x stands in front of it, and with <code>waits</code> a yellow hand. The other two have no sign, and neither has a 0.",
+          "words": [
+            "done",
+            "runs",
+            "waits",
+            "failed"
+          ]
+        },
+        {
+          "name": "body",
+          "type": "NockerlWidgetBody",
+          "optional": true,
+          "default": null,
+          "description": "What stands in it, as plain data from a server. It can be wrong in any way: what is not known is left out."
+        },
+        {
+          "name": "sign",
+          "type": "(word: string) => ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Makes a sign out of a word of the <code>body</code>, such as \"rocket\". For a word that it does not know, it returns nothing, and there is no sign."
+        },
+        {
+          "name": "picture",
+          "type": "(src: string) => ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Loads a picture of the <code>body</code>, for an address that needs a login. It gets the whole room, and shows its upper part."
+        },
+        {
+          "name": "isLoading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Nothing is known yet. As soon as something is, that stays there while it loads again."
+        },
+        {
+          "name": "hasFailed",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "It could not load."
+        },
+        {
+          "name": "onRetry",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Try again\". Without it, there is no button."
+        },
+        {
+          "name": "asOf",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "When the old number was true, such as \"6:40 PM\". It stands there with <code>hasFailed</code>."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id?: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Makes the whole card a button. With a <code>body</code>, it also gets the <code>id</code> of a row, of a line or of a picture that somebody has clicked on."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Makes the whole card a link. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser."
+        },
+        {
+          "name": "hrefOf",
+          "type": "(id?: string) => string | undefined",
+          "optional": true,
+          "default": null,
+          "description": "The same for everything in a <code>body</code>: called with an <code>id</code> for a row, a line or a picture, and without one for the whole card. What gets no address leads nowhere."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What stands in it, in place of a <code>body</code>. It gets all of the height that is left."
+        }
+      ]
+    },
+    "NockerlWidgetGrid": {
+      "file": "packages/react/src/composites/WidgetGrid.tsx",
+      "propsType": "NockerlWidgetGridProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "widgets",
+          "type": "readonly NockerlWidgetGridItem[]",
+          "optional": false,
+          "default": null,
+          "description": "All widgets in their order, also those that a filter hides. Their <code>shape</code> is <code>square</code>, <code>tall</code> for one as high as two squares, <code>wide</code> for one as wide as two, or <code>large</code> for both. It can change while a card is there."
+        },
+        {
+          "name": "shown",
+          "type": "readonly string[]",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code>s of those that a filter lets through. Without it, all of them are there."
+        },
+        {
+          "name": "onOrder",
+          "type": "(ids: string[]) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code>s of all widgets in their new order, also with those that a filter hides. Without it, nobody can move one."
+        },
+        {
+          "name": "onRemove",
+          "type": "(id: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with \"Take away\" in the menu of a card. It asks nothing first, so the app says with a toast how to undo that. Without it, nobody can take one away."
+        },
+        {
+          "name": "onAdd",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows the last place, with a plus. It's called with a click there."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": "'Widgets'",
+          "description": "What all of them are, for a screen reader."
+        },
+        {
+          "name": "children",
+          "type": "(id: string) => ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "Draws one: called with its <code>id</code>, it returns a <code>NockerlWidget</code>."
+        }
+      ]
+    },
     "NockerlWidgetRows": {
       "file": "packages/react/src/behaviors/WidgetRows.tsx",
       "propsType": "NockerlWidgetRowsProps",
@@ -9448,9 +9629,9 @@
         {
           "name": "sign",
           "type": "ReactNode",
-          "optional": false,
+          "optional": true,
           "default": null,
-          "description": "An icon, 16 large."
+          "description": "An icon, 16 large. Without it, the <code>label</code> stands there."
         },
         {
           "name": "label",
@@ -9458,6 +9639,40 @@
           "optional": false,
           "default": null,
           "description": "What it means. A screen reader hears it."
+        }
+      ]
+    },
+    "NockerlWidgetGridItem": {
+      "file": "packages/react/src/widgetGrid.ts",
+      "propsType": "NockerlWidgetGridItem",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called, for a screen reader and for the menu."
+        },
+        {
+          "name": "shape",
+          "type": "NockerlWidgetShape",
+          "optional": false,
+          "default": null,
+          "description": "",
+          "words": [
+            "square",
+            "tall",
+            "wide",
+            "large"
+          ]
         }
       ]
     },
@@ -9517,10 +9732,10 @@
         },
         {
           "name": "href",
-          "type": "string",
+          "type": "string | null",
           "optional": true,
           "default": null,
-          "description": "Makes the row a link. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser."
+          "description": "Makes the row a link. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser. With <code>null</code> it leads nowhere, also when all others are buttons."
         }
       ]
     },
@@ -9552,10 +9767,10 @@
         },
         {
           "name": "href",
-          "type": "string",
+          "type": "string | null",
           "optional": true,
           "default": null,
-          "description": "Makes the row a link. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser."
+          "description": "Makes the row a link. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser. With <code>null</code> it leads nowhere, also when all others are buttons."
         }
       ]
     },

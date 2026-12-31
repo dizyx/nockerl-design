@@ -9,7 +9,6 @@
  */
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
-import { isPlainClick } from '../asLink.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { MORE_STYLES, moreSaid } from '../moreRows.js';
@@ -20,6 +19,7 @@ import { StateSign, stateWords } from '../primitives/StateSign.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
 import { sharesHeight, useCardRoom } from '../useCardRoom.js';
 import type { NockerlWidgetState } from '../widget.js';
+import { Opens } from './Opens.js';
 
 /** One row of a `NockerlWidgetRows`. */
 export interface NockerlWidgetRow {
@@ -40,8 +40,8 @@ export interface NockerlWidgetRow {
    * they stand below the name.
    */
   values?: readonly number[] | undefined;
-  /** Makes the row a link. With `onOpen`, a plain click calls that, and any other one is for the browser. */
-  href?: string | undefined;
+  /** Makes the row a link. With `onOpen`, a plain click calls that, and any other one is for the browser. With `null` it leads nowhere, also when all others are buttons. */
+  href?: string | null | undefined;
 }
 
 export interface NockerlWidgetRowsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -164,28 +164,11 @@ function Row({ row, onOpen }: { row: NockerlWidgetRow } & Pick<NockerlWidgetRows
       {isBelow && <Range values={values} />}
     </>
   );
-  const look = `nk-wr__row${first ? ' nk-wr__row--signed' : ''}`;
-  if (href !== undefined)
-    return (
-      <a
-        className={look}
-        href={href}
-        onClick={(event) => {
-          if (!onOpen || !isPlainClick(event)) return;
-          event.preventDefault();
-          onOpen(id);
-        }}
-      >
-        {all}
-      </a>
-    );
-  if (onOpen)
-    return (
-      <button type="button" className={look} onClick={() => onOpen(id)}>
-        {all}
-      </button>
-    );
-  return <div className={look}>{all}</div>;
+  return (
+    <Opens id={id} href={href} onOpen={onOpen} className={`nk-wr__row${first ? ' nk-wr__row--signed' : ''}`}>
+      {all}
+    </Opens>
+  );
 }
 
 const Range = ({ values }: { values: readonly number[] }) => (
@@ -221,7 +204,7 @@ export const NockerlWidgetRows = forwardRef<HTMLDivElement, NockerlWidgetRowsPro
   );
 });
 
-/** LEAF: signs and words. OWNS button and a: with `onOpen` or an `href`, a whole row is one, and no NockerlButton. */
-export const compose = { tier: 'leaf', owns: ['button', 'a'] } satisfies ComposeContract;
+/** LEAF: signs and words. */
+export const compose = { tier: 'leaf' } satisfies ComposeContract;
 
 export default NockerlWidgetRows;

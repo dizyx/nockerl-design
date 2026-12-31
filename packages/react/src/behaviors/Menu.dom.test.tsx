@@ -167,6 +167,8 @@ test('in a stage: it opens at a point, and marks the current one', async () => {
   await draw(<Staged hear={() => {}} current="rename" api={(one) => (menu = one)} />);
   await act(() => menu!.openAt(20, 30, ITEMS.slice(0, 1), button(), false));
   expect([lists().length, menu!.openTrigger, rows()[0]!.querySelectorAll('.nk-mn-item__check svg').length]).toEqual([1, '__point__', 1]);
+  // At a point there is no button that could name it.
+  expect(document.getElementById(lists()[0]!.getAttribute('aria-labelledby')!)!.textContent).toBe('Menu');
   await act(() => menu!.close());
   await wait(200);
   expect([lists().length, focused(), menu!.openTrigger]).toEqual([0, 'the button', null]);

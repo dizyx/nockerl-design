@@ -16,3 +16,9 @@ export const dropShadow = (rung: ElevationRung, toward: 'down' | 'up' = 'down'):
   const offset = `var(--elevation-${rung})`;
   return `0 ${toward === 'up' ? `calc(-1 * ${offset})` : offset} var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-${rung}) * 100%), transparent)`;
 };
+
+/** The same on its way from one rung to another one. `part` says in CSS how far it is, from 0 to 1. */
+export const risingShadow = (from: ElevationRung, to: ElevationRung, part: string): string => {
+  const between = (name: string): string => `calc(var(--elevation-${name}${from}) + ${part} * (var(--elevation-${name}${to}) - var(--elevation-${name}${from})))`;
+  return `0 ${between('')} var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(${between('shadow-tint-alpha-')} * 100%), transparent)`;
+};
