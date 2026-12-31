@@ -394,6 +394,16 @@ test('the page goes along until all of it is in view, also above what the app ha
   const its = await inWindow('errors');
   expect([its.bottom <= 640 - 84, its.bottom > 640 - 84 - 24, its.top > 0]).toEqual([true, true, true]);
 });
+test('the page goes along with the last one of all, too, although it ends right below it', async () => {
+  for (const wide of [404, 852]) {
+    await show({ wide, high: 640, ids: [...LOW.filter((id) => id !== 'errors'), 'errors'] });
+    await page.evaluate(() => (document.getElementById('page')!.scrollTop = 99_999));
+    await tap('errors');
+    await rests();
+    const { top, bottom, high } = await inWindow('errors');
+    expect([wide, top > 0, bottom <= high + 1]).toEqual([wide, true, true]);
+  }
+});
 test('of one that is higher than the window, the head is in view', async () => {
   await show({ wide: 404, high: 300, ids: LOW });
   await tap('finished');
