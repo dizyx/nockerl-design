@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -24,6 +27,8 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
@@ -66,10 +71,15 @@ import com.dizyx.nockerl.design.tokens.Space
  * @param actions more buttons in the head of the pane, like a plus for a new task.
  * @param messages the list in the chat, like its `LazyListState`. Then only that one makes the pill go away, and not a box
  *   in a message that scrolls, too.
+ * @param below what stands below the pill, for the `id` of a session, like how its chat is doing. It lies above the messages,
+ *   too, as wide as it wants to be and at most as wide as the page, with the same room at its sides as the pill. Two things
+ *   stand below each other, and one that has nothing to say takes no room. When the pill goes away, all of it goes up into
+ *   its place.
  * @param insets what the system needs at the edges, like the clock at the top. None of it is left for the page when the app
  *   keeps that free itself.
  * @param chat the chat with a session, for its `id`. When another one opens, the old one goes first, and the new one comes
- *   after it. `top` is how much room the clock and the pill take, so that the first message can begin below them.
+ *   after it. `top` is how much room the clock, the pill and what stands [below] it take, so that the first message can begin
+ *   there. It stays the same while the pill is away, so no message jumps.
  */
 @Composable
 fun NockerlProjectPage(
@@ -88,6 +98,7 @@ fun NockerlProjectPage(
     onBack: (() -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
     messages: ScrollableState? = null,
+    below: @Composable (session: String) -> Unit = {},
     insets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
     chat: @Composable (session: String, top: Dp) -> Unit,
 ) {
@@ -121,6 +132,7 @@ fun NockerlProjectPage(
                         open = open,
                         isSmall = room == PageRoom.SMALL,
                         chat = chat,
+                        below = below,
                     ) {
                         CompositionLocalProvider(LocalToolKeys provides keys.tools) {
                             NockerlSessionChipsBar(
@@ -164,17 +176,27 @@ private fun ChatBelowPill(
     open: String,
     isSmall: Boolean,
     chat: @Composable (session: String, top: Dp) -> Unit,
+    below: @Composable (session: String) -> Unit,
     pill: @Composable () -> Unit,
 ) {
     val (peak, beside) = if (isSmall) BELOW_PEAK to Space.space3 else BELOW_CLOCK to Space.space4
     val above = with(LocalDensity.current) { clock.getTop(this).toDp() } + peak
-    val top = above + sessionBarHeight(runsOn) + BELOW_PILL
-    val chats = rememberNavLinePages { chat(it, top) }
+    val high = sessionBarHeight(runsOn)
     val moves = tween<Float>(NockerlMotionDuration.slowMs, easing = NockerlMotionEasing.standard)
     val fades = tween<Float>(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard)
     val away by animateFloatAsState(if (reads.isAway) 1f else 0f, moves, label = "away")
     val seen by animateFloatAsState(if (reads.isAway) 0f else 1f, fades, label = "seen")
-    Box(Modifier.nestedScroll(reads)) {
+    val chats =
+        rememberNavLinePages { session ->
+            ChatWithWords(
+                pill = above + high,
+                goesUp = { (high + BETWEEN) * away },
+                beside = beside,
+                reads = reads,
+                words = { below(session) },
+            ) { chat(session, it) }
+        }
+    Box {
         // A keyboard and a screen reader come to the pill first, and then to the chat. So it stands here first.
         Box(
             modifier =
@@ -201,11 +223,69 @@ private fun ChatBelowPill(
     }
 }
 
+/**
+ * The chat with a session, and above its messages the [words] that stand below the pill. They go up in one movement with
+ * that, into its place. The room at the top of the chat stays the same meanwhile.
+ *
+ * @param pill so far down the pill reaches.
+ * @param goesUp how far the words have gone up.
+ */
+@Composable
+private fun ChatWithWords(
+    pill: Dp,
+    goesUp: () -> Dp,
+    beside: Dp,
+    reads: ReadsOn,
+    words: @Composable () -> Unit,
+    chat: @Composable (top: Dp) -> Unit,
+) {
+    // Whoever comes back to a session finds his place at once.
+    var high by rememberSaveable { mutableIntStateOf(0) }
+    val room = with(LocalDensity.current) { high.toDp() }
+    Box(Modifier.fillMaxSize()) {
+        // After the pill, and before the messages.
+        Layout(
+            content = words,
+            modifier =
+                Modifier
+                    .zIndex(1f)
+                    .align(Alignment.TopCenter)
+                    .padding(top = pill + BETWEEN, start = beside, end = beside)
+                    .semantics {
+                        isTraversalGroup = true
+                        traversalIndex = -0.5f
+                    }.graphicsLayer { translationY = -goesUp().toPx() }
+                    .onSizeChanged { high = it.height },
+            measurePolicy = OneBelowTheOther,
+        )
+        Box(Modifier.fillMaxSize().nestedScroll(reads)) {
+            chat(pill + BELOW_PILL + if (high > 0) BETWEEN + room else 0.dp)
+        }
+    }
+}
+
+/** In the middle, one below the other. What has nothing to say takes no room, and leaves no gap. */
+private val OneBelowTheOther =
+    MeasurePolicy { measurables, space ->
+        val gap = BETWEEN.roundToPx()
+        val all = measurables.map { it.measure(space.copy(minWidth = 0, minHeight = 0)) }.filter { it.height > 0 }
+        val width = all.maxOfOrNull { it.width } ?: 0
+        layout(width, all.sumOf { it.height + gap } - if (all.isEmpty()) 0 else gap) {
+            all.fold(0) { y, it ->
+                it.placeRelative((width - it.width) / 2, y)
+                y + it.height + gap
+            }
+        }
+    }
+
 /** So far below the clock the name in the edge of the pill begins, and below the peak of a line across the top. */
 private val BELOW_CLOCK = 15.dp
 private val BELOW_PEAK = 27.dp
 
-/** Between the pill and the first message. */
+/** Between the last thing at the top and the first message. */
 private val BELOW_PILL = Space.space4
+
+/** Between the pill and what stands below it. */
+private val BETWEEN = 6.dp
 
 private val NONE = WindowInsets(0)
