@@ -9,6 +9,9 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 - **What a subagent was asked and what it found can be copied,** as on the web, with `onCopy` on a `NockerlSubagentCard`. It hears which text it is, as a `NockerlSubagentText`. The sign stands at the end of the rows "Prompt", "Result" and "Error", so no line of a text gets shorter. In a group it comes with the tap that opens a long text. A `NockerlSubagentStep` can have it, too, and shows it while it is open.
 - **A tool of a subagent shows a change with its colors.** A `NockerlSubagentTool` has an `inputContent` and a `resultContent` now, for a slim `NockerlDiff`, or a slim `NockerlCodeBlock` with its language. A text looks as before.
 - **What a subagent says has a sign of its own:** a gray speech bubble, with `NockerlSubagentStepKind.SAID`. Its words have the color of a reply, and TalkBack says "Says:" before them.
+- **`NockerlInbox` is there,** as on the web: what waits for an answer, what is new, and what has been read, one row for each message. One at a time opens in its place, and the row under the finger stays there while others open, close, come and go. A row can stand for several messages, with a line above them that shows when they came. The head has a search and a menu, and what has no callback has no button.
+- **An entry of a `NockerlMenu` can say how many there are,** with `count`: "Only new" with a 4 at its end.
+- **A session that leaves a `NockerlSessionChipsBar` is gone at the end.** It was there once more, as a whole, for the last picture.
 
 ## 2.14.0
 

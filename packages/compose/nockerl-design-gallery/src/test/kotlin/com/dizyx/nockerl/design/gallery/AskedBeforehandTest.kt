@@ -38,6 +38,7 @@ import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
 import com.dizyx.nockerl.design.components.NockerlDiff
+import com.dizyx.nockerl.design.components.NockerlInbox
 import com.dizyx.nockerl.design.components.NockerlKeyValue
 import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.ALIGNED
@@ -175,6 +176,10 @@ class AskedBeforehandTest {
             "a task" to { NockerlProseTask(done = true) { Text("Tests") } },
             "a quote" to { NockerlProseQuote { Text("It is enough.") } },
             "a table" to { NockerlProseTable(listOf("File", "Lines"), listOf(listOf("backoff.ts", "12"))) },
+            "an inbox" to { NockerlInbox(HutInbox.messages, onArchive = {}, onSearch = {}) },
+            "an inbox with a row for several messages" to
+                { NockerlInbox(listOf(HutInbox.failed), onRead = {}, firstOpen = "reports") },
+            "an inbox that found nothing" to { NockerlInbox(emptyList(), search = "snow", onSearch = {}) },
             "a table with much to say" to {
                 val rows = listOf(listOf("backoff.ts", REASON), listOf(REASON, "12"))
                 NockerlProseTable(listOf("File", "What it does"), rows)
