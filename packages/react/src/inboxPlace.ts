@@ -27,7 +27,14 @@ export function useInboxPlace(scroller: RefObject<HTMLElement | null>, { list, s
     const { classList } = row.parentElement!;
     classList.add('nk-ib__rows--drawn');
     scroll(topOf(row) - top);
-    setTimeout(() => classList.remove('nk-ib__rows--drawn'), 600);
+    let was = 0;
+    const untilStill = (): void => {
+      const now = scroller.current?.scrollHeight ?? was;
+      if (now === was) return classList.remove('nk-ib__rows--drawn');
+      was = now;
+      requestAnimationFrame(untilStill);
+    };
+    requestAnimationFrame(untilStill);
   };
 
   const held = useHeld(scroller);
