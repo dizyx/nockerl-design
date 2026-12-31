@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { WITH_WORDS } from './peakLine.js';
+import { watchSizes } from './watchSizes.js';
 
 /** What stands above and below a drawing in a card: a little room, the lower half of the line, and one line of names. */
 const AROUND = 30;
@@ -39,11 +40,7 @@ export function useDrawing<T extends HTMLElement>(height: number | 'fill', { mos
       const next = { wide: one.clientWidth, high: one.clientHeight, room: around.clientHeight };
       setSize((was) => (was.wide === next.wide && was.high === next.high && was.room === next.room ? was : next));
     };
-    look();
-    if (typeof ResizeObserver !== 'function') return;
-    const sizes = new ResizeObserver(look);
-    for (const each of [one, around]) sizes.observe(each);
-    return () => sizes.disconnect();
+    return watchSizes(look, one, around);
     // Words that come or go change what is left for the drawing, and nobody may see it in between.
   }, [hasWords]);
 

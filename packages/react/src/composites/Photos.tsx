@@ -17,6 +17,7 @@ import { hasRing } from '../opening.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSkeleton } from '../primitives/Skeleton.js';
 import { isStill, play, pull, rises, wantsLessMotion, type Spring } from '../spring.js';
+import { watchSizes } from '../watchSizes.js';
 import { NockerlPhotoViewer } from './PhotoViewer.js';
 
 export interface NockerlPhotosProps {
@@ -242,10 +243,7 @@ function useMoving(strip: RefObject<HTMLDivElement | null>, widths: number[]) {
       moving.current.room = room;
       goTo(Math.min(moving.current.to, mostOf(all.split(',').map(Number), room)), true);
     };
-    look();
-    const sizes = new ResizeObserver(look);
-    sizes.observe(box);
-    return () => sizes.disconnect();
+    return watchSizes(look, box);
   }, [all, goTo, strip]);
 
   return { hidden, goTo, moving };

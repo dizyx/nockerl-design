@@ -23,6 +23,7 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { spokenTime } from '../spokenTime.js';
 import { isStill, play, pull, rises, wantsLessMotion, type Moving, type Spring } from '../spring.js';
 import { unseen, unseenSaid } from '../unseen.js';
+import { watchSizes } from '../watchSizes.js';
 import { MUTED, TOOL_STATUS, type NockerlToolStatus } from './toolStatus.js';
 
 export interface NockerlSystemLineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onCopy'> {
@@ -232,10 +233,7 @@ const Row = forwardRef<HTMLDivElement, NockerlSystemLineProps>(function Row({ te
       const now = { text: cutOff(kind.current!), line: what.current !== null && (cutOff(what.current) || lineGoesOn) };
       setCut((was) => (was.text === now.text && was.line === now.line ? was : now));
     };
-    look();
-    const sizes = new ResizeObserver(look);
-    for (const one of [kind.current, what.current]) if (one) sizes.observe(one);
-    return () => sizes.disconnect();
+    return watchSizes(look, kind.current, what.current);
   }, [text, line, lineGoesOn]);
 
   // A full text that only says the line again is nothing to see, as long as the whole line is there.

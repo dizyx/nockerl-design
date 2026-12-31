@@ -78,6 +78,8 @@ export function useLineMovement(host: RefObject<HTMLDivElement | null>, wanted: 
     const heights = new Map<string, number>();
     let wide = box.offsetWidth;
     look.current = (isNews) => {
+      // An app can hide its page for a moment. Then nothing in the box has a size, and it comes back as it was.
+      if (box.getClientRects().length === 0) return;
       const sameWidth = wide === box.offsetWidth;
       wide = box.offsetWidth;
       let moves = false;
