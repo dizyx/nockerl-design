@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.MotionDurationScale
 import kotlinx.coroutines.flow.first
@@ -28,6 +29,9 @@ internal abstract class SpringClock(
         private set
     private var left = 0.0
 
+    /** Before each picture. Whoever is asked for something new begins here, because by now everything has its size. */
+    protected open fun begin() = Unit
+
     /** One thousandth of a second further. */
     protected abstract fun step()
 
@@ -37,9 +41,9 @@ internal abstract class SpringClock(
     /** Puts everything where it has to go. */
     protected abstract fun rest()
 
-    /** Something is somewhere else, and no spring has pulled at it. */
+    /** Something is somewhere else, and no spring has pulled at it. Whoever says so does not want to hear it himself. */
     protected fun draw() {
-        frame++
+        Snapshot.withoutReadObservation { frame++ }
     }
 
     /**
@@ -48,25 +52,29 @@ internal abstract class SpringClock(
      *
      * @param onRest called each time when everything is where it has to go.
      */
-    suspend fun live(onRest: () -> Unit) {
+    suspend fun live(onRest: () -> Unit = {}) {
         while (true) {
             snapshotFlow { moves }.first { it }
             var last: Long? = null
-            while (moves && !isStill()) {
+            var isThere = false
+            while (moves && !isThere) {
                 val speed = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-                if (speed == 0f) break
                 withFrameNanos { now ->
-                    if (moves) advance(min(64.0, (now - (last ?: now)) / 1_000_000.0 / speed))
+                    // A finger may have taken over meanwhile.
+                    if (!moves) return@withFrameNanos
+                    begin()
+                    isThere = speed == 0f || isStill()
+                    if (isThere) {
+                        rest()
+                        moves = false
+                        draw()
+                    } else {
+                        advance(min(64.0, (now - (last ?: now)) / 1_000_000.0 / speed))
+                    }
                     last = now
                 }
             }
-            if (!moves) continue
-            withFrameNanos {
-                rest()
-                moves = false
-                draw()
-            }
-            onRest()
+            if (isThere) onRest()
         }
     }
 
