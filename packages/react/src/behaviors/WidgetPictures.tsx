@@ -17,6 +17,7 @@ export interface WidgetPicture extends Pick<OpensProps, 'id' | 'href'> {
 }
 interface WidgetPicturesProps extends Pick<OpensProps, 'onOpen'> {
   pictures: readonly WidgetPicture[];
+  more?: number | undefined;
   /** Loads a picture. Without it, the browser does. */
   picture?: ((src: string) => ReactNode) | undefined;
   ariaLabel?: string | undefined;
@@ -26,12 +27,14 @@ export const WIDGET_PICTURES_STYLES = `
 .nk-wp { box-sizing: border-box; display: flex; flex-direction: column; flex: 1 1 0%; height: 100%; min-width: 0; min-height: 0; margin: 0; padding: calc(var(--space-1) + var(--space-px)) 0 0; list-style: none; color: var(--color-on-card-muted);
   font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
 /* Half of the room between two of them belongs to each, so the last one goes a little below the edge. */
-.nk-wp > li { flex: 1 1 calc(var(--space-16) + var(--space-6)); display: grid; min-width: 0; margin: 0; padding: 0; }
+.nk-wp > li { flex: 1 1 calc(var(--space-16) + var(--space-6)); display: grid; min-width: 0; min-height: 0; margin: 0; padding: 0; }
 .nk-wp > li:last-child { margin-bottom: calc(-1 * var(--space-1) - var(--space-px)); }
 .nk-wp > .nk-others { flex: none; margin-bottom: 0; }
 .nk-wp:not([data-measured]) > [data-away] { display: none; }
 .nk-wp[data-measured] > li { flex: none; }
-.nk-wp__one { all: unset; box-sizing: border-box; display: grid; grid-template-rows: minmax(calc(var(--space-12) + var(--space-2)), 1fr) auto; gap: var(--space-1); min-width: 0; padding-block: calc(var(--space-1) + var(--space-px)); }
+.nk-wp__one { all: unset; box-sizing: border-box; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-1); min-width: 0; min-height: 0; padding-block: calc(var(--space-1) + var(--space-px)); }
+/* So high has to be each of several. One that is alone is there in any case, also where there is hardly any room. */
+.nk-wp[data-measured] .nk-wp__one { grid-template-rows: minmax(calc(var(--space-12) + var(--space-2)), 1fr) auto; }
 /* A picture is as wide as its card, and its upper part says more than its middle. The thin edge belongs to it in both themes. */
 .nk-wp__picture { position: relative; display: block; overflow: hidden; min-height: 0; border-radius: var(--radius-small); background: color-mix(in srgb, var(--color-on-card) 6%, transparent); }
 .nk-wp__picture > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
@@ -46,8 +49,8 @@ export const WIDGET_PICTURES_STYLES = `
 ${MORE_STYLES}
 `;
 
-export function WidgetPictures({ pictures, picture = (src) => <img src={src} alt="" loading="lazy" decoding="async" />, onOpen, ariaLabel }: WidgetPicturesProps) {
-  const { list, drawn, shown, isMeasured } = useCardRoom<HTMLUListElement>(pictures.length);
+export function WidgetPictures({ pictures, more = 0, picture = (src) => <img src={src} alt="" loading="lazy" decoding="async" />, onOpen, ariaLabel }: WidgetPicturesProps) {
+  const { list, drawn, shown, isMeasured } = useCardRoom<HTMLUListElement>(pictures.length, { hasMore: more > 0 });
   return (
     <ul ref={list} className="nk-wp" role="list" aria-label={ariaLabel}>
       {pictures.slice(0, drawn).map(({ id, href, src, of, at }, i) => (
@@ -64,7 +67,7 @@ export function WidgetPictures({ pictures, picture = (src) => <img src={src} alt
           </Opens>
         </li>
       ))}
-      {moreSaid(pictures.length - shown)}
+      {moreSaid(pictures.length - shown + more)}
       <ComponentStyles name="widget-pictures" css={WIDGET_PICTURES_STYLES} />
     </ul>
   );

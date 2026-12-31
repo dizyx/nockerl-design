@@ -312,7 +312,10 @@ declare function copyLink(): void;
 declare function favorite(): void;
 
 // == widgets
-declare const changes: { id: string; name: string }[];
+declare const changes: { id: string; sign: string; name: string }[];
+declare const signs: Record<string, ReactNode>;
+interface Answer { title: string; value?: string; says?: string; state?: import('@dizyx/nockerl-react').NockerlWidgetState; body: import('@dizyx/nockerl-react').NockerlWidgetBody }
+declare function useWidget(id: string): { answer?: Answer; isLoading: boolean; hasFailed: boolean; ask: () => void; at?: string };
 declare function navigate(to: string): void;
 declare function CpuIcon(): ReactNode;
 declare function TrafficIcon(): ReactNode;

@@ -39,4 +39,4 @@ export type NockerlWidgetBody =
     }
   | { kind: 'log'; lines: readonly { id: string; of: string; at: string; text: string; state?: NockerlWidgetState | undefined }[]; more?: number | undefined }
   | { kind: 'words'; text: string; by?: string | undefined; state?: NockerlWidgetState | undefined }
-  | { kind: 'pictures'; pictures: readonly { id: string; src: string; of: string; at: string }[] };
+  | { kind: 'pictures'; pictures: readonly { id: string; src: string; of: string; at: string }[]; more?: number | undefined };

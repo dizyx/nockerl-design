@@ -55,7 +55,7 @@ export function WidgetWords({ text, by, state }: WidgetWordsProps) {
       {(by || state) && (
         <p className="nk-ww__by">
           {state && <StateSign state={state} />}
-          {state && <span className="nk-ww__said">{state}</span>}
+          {state && <span className="nk-ww__said">{by ? `${state}, ` : state}</span>}
           {by && <span className="nk-ww__who">{by}</span>}
         </p>
       )}

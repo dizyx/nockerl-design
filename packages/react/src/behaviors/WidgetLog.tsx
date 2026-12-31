@@ -25,7 +25,7 @@ interface WidgetLogProps extends Pick<OpensProps, 'onOpen'> {
 }
 
 export const WIDGET_LOG_STYLES = `
-.nk-wl { box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; flex: 1 1 0%; height: 100%; min-width: 0; min-height: 0; margin: 0; padding: var(--space-2) 0 0; list-style: none; color: var(--color-on-card);
+.nk-wl { box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; flex: 1 1 0%; height: 100%; min-width: 0; min-height: 0; margin: 0 0 calc(-1 * var(--space-0-5)); padding: var(--space-2) 0 0; list-style: none; color: var(--color-on-card);
   font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/calc(var(--font-line-height-16) + var(--space-0-5)) var(--type-body-medium-font-family); }
 .nk-wl > li { flex: none; min-width: 0; margin: 0; padding: 0; }
 .nk-wl:not([data-measured]) > [data-away] { display: none; }
@@ -48,8 +48,6 @@ ${MORE_STYLES}
 @media (prefers-reduced-motion: reduce) { :is(a, button).nk-wl__line::before { transition: none; } }
 `;
 
-const Said = ({ children = '' }: { children?: string | undefined }) => <span className="nk-wl__said">, {children}</span>;
-
 export function WidgetLog({ lines, more = 0, onOpen, ariaLabel }: WidgetLogProps) {
   const { list, drawn, shown, isFew } = useCardRoom<HTMLUListElement>(lines.length, { hasMore: more > 0 });
   return (
@@ -60,9 +58,9 @@ export function WidgetLog({ lines, more = 0, onOpen, ariaLabel }: WidgetLogProps
             <span className="nk-wl__small">
               {state && <StateSign state={state} />}
               <span className="nk-wl__of">{of}</span>
-              <Said>{state}</Said>
+              <span className="nk-wl__said">{state ? `, ${state}, ` : ', '}</span>
               <span className="nk-wl__at">{at}</span>
-              <Said />
+              <span className="nk-wl__said">, </span>
             </span>
             <span className="nk-wl__text">{text}</span>
           </Opens>

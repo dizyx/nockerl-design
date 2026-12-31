@@ -7,7 +7,7 @@
  * While it loads for the first time, there are quiet lines. When something could not load, the old number stays, with the time that it is from.
  */
 import { Component, forwardRef, useMemo } from 'react';
-import type { AllHTMLAttributes, MouseEvent, ReactNode } from 'react';
+import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { Opens } from '../behaviors/Opens.js';
@@ -18,10 +18,10 @@ import { StateSign } from '../primitives/StateSign.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
 import type { NockerlWidgetBody, NockerlWidgetState } from '../widget.js';
-import { numberOf, readBody, stateOf, textOf } from '../widgetBody.js';
+import { isNothing, readBody, stateOf, textOf } from '../widgetBody.js';
 import { WidgetBody } from './WidgetBody.js';
 
-export interface NockerlWidgetProps extends Omit<AllHTMLAttributes<HTMLElement>, 'title' | 'value' | 'children' | 'as' | 'href'> {
+export interface NockerlWidgetProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'children'> {
   /** What it is called, such as "Errors". */
   title: string;
   /** The number that counts, large below the title: "3", or "68 %". It is never cut off. */
@@ -60,12 +60,14 @@ export interface NockerlWidgetProps extends Omit<AllHTMLAttributes<HTMLElement>,
 const ANSWERS = 'a, button, input, select, textarea, label, summary, [role="button"], [role="link"]';
 
 export const NOCKERL_WIDGET_STYLES = `
-.nk-wdg.nk-surface { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--nk-widget-room, var(--space-4) calc(var(--space-4) + var(--space-0-5)) calc(var(--space-3) + var(--space-0-5))); color: var(--color-on-card);
+.nk-wdg.nk-surface { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--nk-widget-room, var(--space-4) calc(var(--space-4) + var(--space-0-5)) calc(var(--space-3) + var(--space-0-5))); color: var(--color-on-card); -webkit-tap-highlight-color: transparent;
   font: var(--type-body-medium-font-weight) var(--type-body-medium-font-size)/var(--type-body-medium-line-height) var(--type-body-medium-font-family); }
 .nk-wdg__title, .nk-wdg__number, .nk-wdg__about { flex: none; min-width: 0; margin: 0; white-space: nowrap; }
 .nk-wdg__title { overflow: hidden; text-overflow: ellipsis; font-size: var(--font-size-16); line-height: var(--font-line-height-20); font-weight: var(--font-weight-light); }
 .nk-wdg__number { display: flex; align-items: baseline; gap: var(--space-2); margin-top: var(--space-0-5); color: var(--color-on-card-muted); font-size: var(--nk-widget-words, inherit); }
-.nk-wdg__number > b { flex: none; color: var(--color-on-card); font-size: var(--font-size-32); line-height: var(--font-line-height-36); font-weight: var(--font-weight-extralight); }
+/* A number that is wider than its card goes on in a second line. Without its last digits, it would be another one. */
+.nk-wdg__number > b { flex: none; max-width: 100%; white-space: normal; overflow-wrap: anywhere; color: var(--color-on-card); font-size: var(--font-size-32); line-height: var(--font-line-height-36); font-weight: var(--font-weight-extralight); }
+.nk-wdg__number > .nk-state + b { max-width: calc(100% - var(--space-8)); }
 .nk-wdg__says, .nk-wdg__about { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nk-wdg__number > .nk-state { --nk-state: var(--icon-2xl); align-self: center; margin-inline-end: calc(-1 * var(--space-0-5)); }
 .nk-wdg__number > .nk-state--waits { --nk-state: calc(var(--icon-xl) + var(--space-0-5)); }
@@ -83,7 +85,7 @@ export const NOCKERL_WIDGET_STYLES = `
 :is(a, button).nk-wdg__open::before { z-index: -1; transition: background-color var(--motion-duration-fast); }
 :is(a, button).nk-wdg__open::after { z-index: 1; }
 :is(a, button).nk-wdg__open:focus-visible::after { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
-.nk-wdg--opens > .nk-wdg__in { position: relative; z-index: 2; pointer-events: none; }
+.nk-wdg--opens > .nk-wdg__in { position: relative; z-index: 2; pointer-events: none; cursor: pointer; }
 .nk-wdg--opens > .nk-wdg__in :is(${ANSWERS}, [tabindex], .nk-pkc--many, .nk-ml) { pointer-events: auto; }
 .nk-wdg--opens { transition: scale var(--motion-duration-fast) var(--motion-easing-standard); }
 @media (hover: hover) { .nk-wdg--opens:hover:not(:has(> .nk-wdg__in :is(a, button):hover)) .nk-wdg__open::before { background: ${UNDER_THE_MOUSE}; } }
@@ -141,24 +143,25 @@ export const NockerlWidget = forwardRef<HTMLElement, NockerlWidgetProps>(functio
 ) {
   // A server can send a number in place of a text, or nothing at all.
   const [name = '', number, words, line, time] = [title, value, says, about, asOf].map(textOf);
-  const its = useMemo(() => readBody(body), [body]);
+  const data = useMemo(() => readBody(body), [body]);
   const isEmpty = number === undefined && !body && (children === undefined || children === null || children === false);
   const isWrong = isEmpty && hasFailed;
   const isQuiet = isEmpty && isLoading && !hasFailed;
   const quietLine = hasFailed && !isEmpty ? (time ? `from ${time}` : 'Could not load.') : line;
-  const mark = number !== undefined && numberOf(number) !== 0 ? stateOf(state) : undefined;
+  const its = number === undefined || isNothing(number) ? undefined : stateOf(state);
+  const mark = its === 'failed' || its === 'waits' ? its : undefined;
 
   const address = href ?? hrefOf?.();
   const opens = address !== undefined || (onOpen !== undefined && !hrefOf);
   const click = (event: MouseEvent<HTMLElement>): void => {
-    onClick?.(event);
-    if (!opens || event.defaultPrevented || (event.target as Element).closest(ANSWERS)) return;
-    // Somebody has clicked on a graph. With the same keys, so a link opens in a tab of its own.
+    if (!opens || event.defaultPrevented || (event.target as Element).closest(ANSWERS)) return onClick?.(event);
+    // Somebody has clicked on a graph, and that is a click on the title: only one, and with the same keys, so a link opens in a tab of its own.
+    event.stopPropagation();
     event.currentTarget.querySelector('.nk-wdg__open')?.dispatchEvent(new globalThis.MouseEvent('click', event.nativeEvent));
   };
-  const said = [name, isQuiet ? 'loading' : isWrong ? 'could not load' : [number, words].filter(Boolean).join(' '), mark === 'failed' || mark === 'waits' ? mark : ''].filter(Boolean).join(', ');
+  const said = [name, isQuiet ? 'loading' : isWrong ? 'could not load' : [number, words].filter(Boolean).join(' '), mark].filter(Boolean).join(', ');
   return (
-    <NockerlSurface {...rest} ref={ref} role="group" aria-label={said} aria-busy={isLoading || undefined} level={1} className={['nk-wdg', opens && 'nk-wdg--opens', className].filter(Boolean).join(' ')} onClick={click}>
+    <NockerlSurface role="group" aria-label={said} aria-busy={isQuiet || undefined} {...rest} ref={ref} level={1} className={['nk-wdg', opens && 'nk-wdg--opens', className].filter(Boolean).join(' ')} onClick={click}>
       <h2 className="nk-wdg__title">
         <Opens id="" href={opens ? address : null} onOpen={onOpen && (() => onOpen())} className="nk-wdg__open">
           {name}
@@ -166,10 +169,10 @@ export const NockerlWidget = forwardRef<HTMLElement, NockerlWidgetProps>(functio
       </h2>
       {number !== undefined && (
         <p className="nk-wdg__number">
-          {(mark === 'failed' || mark === 'waits') && <StateSign state={mark} />}
+          {mark && <StateSign state={mark} />}
           <b>{number}</b>
           {words && <span className="nk-wdg__says">{words}</span>}
-          {(mark === 'failed' || mark === 'waits') && <span className="nk-wdg__said">, {mark}</span>}
+          {mark && <span className="nk-wdg__said">, {mark}</span>}
         </p>
       )}
       {quietLine && !isWrong && !isQuiet && <p className="nk-wdg__about">{quietLine}</p>}
@@ -180,7 +183,7 @@ export const NockerlWidget = forwardRef<HTMLElement, NockerlWidgetProps>(functio
           <Quiet />
         ) : (
           <Safe
-            of={its ?? children}
+            of={data ?? children}
             otherwise={(again) => (
               <Wrong
                 onRetry={() => {
@@ -190,7 +193,7 @@ export const NockerlWidget = forwardRef<HTMLElement, NockerlWidgetProps>(functio
               />
             )}
           >
-            {its ? <WidgetBody body={its} title={name} sign={sign} picture={picture} onOpen={onOpen} hrefOf={hrefOf} /> : children}
+            {data ? <WidgetBody body={data} title={name} sign={sign} picture={picture} onOpen={onOpen} hrefOf={hrefOf} /> : children}
           </Safe>
         )}
       </div>

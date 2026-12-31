@@ -50,7 +50,7 @@ export function WidgetBody({ body, title, sign, picture, onOpen, hrefOf }: Widge
     case 'words':
       return <WidgetWords text={body.text} by={body.by} state={body.state} />;
     case 'pictures':
-      return <WidgetPictures pictures={body.pictures.map(leading)} picture={picture} onOpen={open} ariaLabel={title} />;
+      return <WidgetPictures pictures={body.pictures.map(leading)} more={body.more} picture={picture} onOpen={open} ariaLabel={title} />;
   }
 }
 

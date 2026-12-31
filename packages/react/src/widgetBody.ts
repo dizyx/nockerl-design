@@ -25,6 +25,8 @@ export function numberOf(one: unknown): number | undefined {
   const number = typeof one === 'string' && one.trim() !== '' ? Number(one) : one;
   return typeof number === 'number' && Number.isFinite(number) ? number : undefined;
 }
+/** Such as "0", "0 %" or "€ 0.00". Nothing is wrong with none, so it needs no sign. */
+export const isNothing = (value: string): boolean => /0/.test(value) && !/[1-9]/.test(value);
 const oneOf =
   <T extends string>(...words: readonly T[]) =>
   (one: unknown): T | undefined =>
@@ -107,8 +109,9 @@ export function readBody(body: unknown): NockerlWidgetBody | undefined {
     case 'words':
       return { kind: 'words', text: word(body, 'text'), by: textOf(body['by']), state: stateOf(body['state']) };
     case 'pictures': {
-      const { first } = firstOf(body, listOf(body['pictures']), (one) => (textOf(one['src']) ? { src: word(one, 'src'), of: word(one, 'of'), at: word(one, 'at') } : undefined));
-      return { kind: 'pictures', pictures: first };
+      // Half an address is none, so it is the only text that is never cut.
+      const { first, more } = firstOf(body, listOf(body['pictures']), ({ src, ...one }) => (typeof src === 'string' && src !== '' ? { src, of: word(one, 'of'), at: word(one, 'at') } : undefined));
+      return { kind: 'pictures', pictures: first, more };
     }
     default:
       return undefined;

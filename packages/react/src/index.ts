@@ -25,7 +25,7 @@ export { NOCKERL_TASK_ROW_STYLES, NockerlTaskRow, type NockerlTaskRowProps } fro
 export { NOCKERL_TOOLTIP_STYLES, NockerlTooltip, type TooltipConfig, type NockerlTooltipProps, type NockerlTooltipRenderArgs, type NockerlTooltipTriggerProps } from './behaviors/Tooltip.js';
 export { NOCKERL_WIDGET_ROWS_STYLES, NockerlWidgetRows, type NockerlWidgetRow, type NockerlWidgetRowsProps } from './behaviors/WidgetRows.js';
 export { NOCKERL_WIDGET_TABLE_STYLES, NockerlWidgetTable, type NockerlWidgetColumn, type NockerlWidgetTableProps, type NockerlWidgetTableRow, type NockerlWidgetValue } from './behaviors/WidgetTable.js';
-export type { NockerlWidgetState } from './widget.js';
+export type { NockerlWidgetBody, NockerlWidgetState } from './widget.js';
 export { assertComposeChildren, isContainer, tierOf, type ComposeContract, type ComposeTier, type ContainerContract, type LeafContract, type SlotAccepts, type SlotSpec } from './compose-contract.js';
 export { NOCKERL_APPROVAL_CONTENT_STYLES, NockerlApprovalActions, NockerlApprovalContent, type NockerlApprovalActionsProps, type NockerlApprovalContentProps } from './composites/ApprovalContent.js';
 export { NOCKERL_ATTACHMENT_POPOVER_STYLES, NockerlAttachmentPopover, type NockerlAttachment, type NockerlAttachmentPopoverProps } from './composites/AttachmentPopover.js';
@@ -82,6 +82,7 @@ export type { NockerlHoldPlace } from './useHold.js';
 export { NOCKERL_TOAST_STYLES, NockerlToast, type NockerlToastProps, type NockerlToastIntent, type NockerlToastOptions, type NockerlToastPlace } from './composites/Toast.js';
 export { NOCKERL_TOAST_HOST_STYLES, NockerlToastHost, type NockerlToastHostProps } from './composites/ToastHost.js';
 export { nockerlToast } from './composites/toasts.js';
+export { NOCKERL_WIDGET_STYLES, NockerlWidget, type NockerlWidgetProps } from './composites/Widget.js';
 export { NOCKERL_TODO_WIDGET_STYLES, NockerlTodoWidget, type NockerlTodoItem, type NockerlTodoState, type NockerlTodoWidgetProps } from './composites/TodoWidget.js';
 export { NOCKERL_SUBAGENT_CALL_STYLES, NockerlSubagentCall, type NockerlSubagentCallProps } from './composites/SubagentCall.js';
 export { NOCKERL_SUBAGENT_CARD_STYLES, NockerlSubagentCard, type NockerlSubagentCardProps, type NockerlSubagentStatus } from './composites/SubagentCard.js';

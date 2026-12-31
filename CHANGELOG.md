@@ -4,10 +4,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.14.0
 
-A page with many small cards has its first parts: rows, a table and a line with marks. A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check.
+A page with many small cards has its first parts: the card, and rows, a table and a line with marks in it. A server can say all of it. A project can be moved on the line while all names stand there. What is wrong has the same red x in every form, and what is fine the same gray check.
 
 ### React
 
+- **New: `NockerlWidget`,** a small card for a page with many: a title, the number that counts, and what stands in it. The whole card is one button or link, and a row in it can lead to a place of its own. There are quiet lines while it loads for the first time. When something could not load, the old number stays, with the time that it is from.
+- **A server can say everything that stands in a `NockerlWidget`,** with `body`, as plain data: a graph, marks, bars, rows, a table, a log, a sentence or pictures. A sign is a word, and the app makes a picture out of it. Whatever is wrong in the data is left out, and a card that falls over all the same takes no other one with it.
 - **New: `NockerlWidgetRows`,** a short list in a small card: a sign, a name, and what stands at its end. With `values`, a row has small mountains. The rows share the height of the card, and when there are more than have room, the last line says how many.
 - **New: `NockerlWidgetTable`,** a name and a few values in each row, for servers, domains and versions. Its head has only signs, and a screen reader hears what they mean.
 - **New: `NockerlMarkLine`,** the line of a day or a month with a red peak at each time when something was wrong. Under the mouse, a finger or the arrow keys stands what it was. Without a mark it is only a line.
