@@ -10,12 +10,15 @@ import {
   NockerlIconButton,
   NockerlListItem,
   NockerlNumberTiles,
+  NockerlOpeningFields,
   NockerlRadioGroup,
+  NockerlSegmentedControl,
   NockerlSelect,
   NockerlSurface,
   NockerlSwitch,
   NockerlTextArea,
   NockerlTextField,
+  type NockerlOpeningField,
 } from '../packages/react/src/index';
 import type { Scene } from './scene';
 
@@ -170,6 +173,31 @@ const numbers: Scene = {
   ),
 };
 
+const STAR = <NockerlIcon path="M12 5v14M18.065 8.496l-12.125 7M5.94 8.504l12.125 7" />;
+const SLIDERS = <NockerlIcon path="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3" />;
+const KNOBS = <NockerlIcon path="M10 8h4M12 21v-9M12 8V3M17 16h4M19 12V3M19 21v-5M3 14h4M5 10V3M5 21v-7" />;
+const MODEL: NockerlOpeningField = {
+  id: 'model', label: 'Model', value: 'coder-large', icon: STAR,
+  content: <NockerlRadioGroup label="Model" showLabel={false} value="large" options={[{ value: 'large', label: 'coder-large' }, { value: 'small', label: 'coder-small' }]} />,
+};
+const WORK: NockerlOpeningField = {
+  id: 'work', label: 'How it works', value: 'Max · Auto', icon: SLIDERS,
+  content: <NockerlSegmentedControl label="Tools" fullWidth value="auto" onChange={nothing} segments={[{ value: 'auto', label: 'Auto' }, { value: 'asks', label: 'Asks first' }, { value: 'none', label: 'None' }]} />,
+};
+const SAMPLING: NockerlOpeningField = { id: 'sampling', label: 'Sampling', icon: KNOBS, content: <NockerlNumberTiles label="Sampling" numbers={NUMBERS} onChange={nothing} onReset={nothing} /> };
+/** Closed, and with each of them open. Three have no room beside each other on a phone. */
+const openings: Scene = {
+  name: 'opening-fields',
+  widths: [411, 860],
+  show: () => (
+    <div className="column">
+      {([[[MODEL, WORK], null], [[MODEL, WORK], 'model'], [[MODEL, WORK], 'work'], [[WORK, SAMPLING], 'sampling'], [[MODEL, WORK, SAMPLING], 'model']] as const).map(([fields, open], i) => (
+        <NockerlOpeningFields key={i} fields={[...fields]} open={open} onOpenChange={nothing} />
+      ))}
+    </div>
+  ),
+};
+
 const MODELS = [
   { value: 'large', label: 'Large', group: 'In the cloud', secondary: 'For long tasks' },
   { value: 'small', label: 'Small', group: 'In the cloud' },
@@ -296,4 +324,4 @@ const kinds: Scene = {
 const onRow: Scene = { ...kinds, name: 'list-item-mouse-row', mouse: '.nk-li:nth-child(3) .nk-li__main', show: () => <Kinds /> };
 const onButton: Scene = { ...onRow, name: 'list-item-mouse-button', mouse: '.nk-li .nk-ico' };
 
-export const FIELDS: Scene[] = [textField, choices, tiles, numbers, select, selectAbove, listItem, kinds, onRow, onButton];
+export const FIELDS: Scene[] = [textField, choices, tiles, numbers, openings, select, selectAbove, listItem, kinds, onRow, onButton];

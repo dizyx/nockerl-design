@@ -142,7 +142,7 @@ class TaskListMovesTest {
                 assertTrue("$id, step by step: $way", way.largestStep() < 45f)
             }
             assertEquals("b a e new f g c i h", taskOrder())
-            assertEquals("e has two lines", 82f, topOfTask("new") - topOfTask("e"))
+            assertEquals("e has two lines", 80f, topOfTask("new") - topOfTask("e"))
         }
     }
 
@@ -170,7 +170,7 @@ class TaskListMovesTest {
             mainClock.autoAdvance = false
             app.change("a") { it.copy(name = "The a, and what else there is to say about it, because it is a lot") }
             val steps = picturesOf { topOfTask("b") }
-            assertEquals(152f to 176f, steps.first() to steps.last())
+            assertEquals(152f to 174f, steps.first() to steps.last())
             assertTrue("step by step: $steps", steps.largestStep() in 1f..8f)
         }
     }
@@ -219,7 +219,7 @@ class TaskListMovesTest {
             assertTrue("${tasksSaid().size}", tasksSaid().size in 12..40)
             val drawn = whatIsDrawn()
 
-            fun rowsDrawn() = drawn.count { it == "NockerlTaskRow" }.also { drawn.clear() }
+            fun rowsDrawn() = drawn.count { it == "TaskRow" }.also { drawn.clear() }
             // The app has asked its server, and has all of them anew.
             app.tasks = app.tasks.map { it.copy() }
             waitForIdle()

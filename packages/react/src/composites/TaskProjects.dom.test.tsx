@@ -173,3 +173,24 @@ test('with 40 projects and 600 tasks, a change of one of them draws one project 
   render({ projects: many(17) });
   expect(drawn).toEqual(['17']);
 });
+
+test('the tasks below another one count, one of them can wait, and nothing that is open gets lost', () => {
+  const heard: string[][] = [];
+  const below = (id: string, more: Partial<NockerlTask> = {}): NockerlTask => ({ id, name: `Below ${id}`, state: 'todo', ...more });
+  const tasks: NockerlTask[] = [
+    { id: 'e', name: 'A new roof', state: 'inProgress', tasks: [below('1', { state: 'done' }), below('2', { waits: true }), below('3')] },
+    { id: 'o', name: 'Over', state: 'done', tasks: [below('4'), below('5', { state: 'done' })] },
+    ...tasksOf(7),
+  ];
+  const { all, words, rows, open, render } = mount({ projects: [KITCHEN, { id: 'hut', name: 'Hut', tasks }], firstOpen: 'hut', onAll: () => {}, onUnfoldedChange: (ids) => void heard.push(ids) });
+  // The epic, two below it, one that has lost its epic, and seven more. Seven rows stand there, and two tasks are left.
+  expect([open(), words('.nk-tp__number'), rows().slice(0, 3), rows().length, words('.nk-tp__all')]).toEqual([['Hut'], ['3', '11'], ['A new roof', 'Below 4', 'Task 1'], 7, ['2 more']]);
+  expect(all('.nk-tr')[0]!.textContent).toBe('A new roof, in progress, waits for you, 1 of 3 done');
+  act(() => all('.nk-tl__arrow')[0]!.click());
+  expect([rows().slice(0, 4), heard]).toEqual([['A new roof', 'Below 2', 'Below 3', 'Below 4'], [['e']]]);
+  // It is still unfolded when its project is opened again.
+  for (const _ of [1, 2]) act(() => all('.nk-tp__button')[1]!.click());
+  expect(rows().length).toBe(9);
+  render({ firstOpen: 'hut', projects: [{ id: 'hut', name: 'Hut', tasks: structuredClone(tasks) }] });
+  expect(rows().length).toBe(9);
+});

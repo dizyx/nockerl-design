@@ -183,8 +183,9 @@ private fun Modifier.saysName(
         heading()
     }
 
+/** Letters of that size, in lines of that height, both in sp. */
 @Composable
-private fun letters(
+internal fun letters(
     size: Int,
     line: Int,
     weight: FontWeight = FontWeight.Light,

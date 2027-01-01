@@ -42,7 +42,10 @@ data class NockerlTaskProject(
     val id: String,
     /** What it is called: "Greenhouse". */
     val name: String,
-    /** Its tasks, in the order in which they stand. One that is done or cancelled has no row, only its place among the mountains. */
+    /**
+     * Its tasks, in the order in which they stand. One that is done or cancelled has no row, only its place among the mountains.
+     * Whatever is still open below it stands there on its own.
+     */
     val tasks: List<NockerlTask>,
     /** How many more there are that [tasks] does not have. The mountains and the number count them, too. */
     val more: NockerlTaskCounts = NockerlTaskCounts(),
@@ -72,6 +75,9 @@ data class NockerlTaskProject(
  *   waits for whoever reads it, and otherwise none.
  * @param onOpenChange called with the `id` of the project that is open, or with `null` when none is: at the beginning, and
  *   whenever that changes.
+ * @param firstUnfolded the `id`s of the tasks that show the ones below them at the beginning. Without it, none do.
+ * @param onUnfoldedChange called with the `id`s of all tasks that show the ones below them, whenever that changes. An app that
+ *   keeps them gives them back as [firstUnfolded].
  */
 @Composable
 fun NockerlTaskProjects(
@@ -83,7 +89,10 @@ fun NockerlTaskProjects(
     onAll: ((project: String) -> Unit)? = null,
     firstOpen: String? = null,
     onOpenChange: ((project: String?) -> Unit)? = null,
+    firstUnfolded: List<String> = emptyList(),
+    onUnfoldedChange: ((ids: List<String>) -> Unit)? = null,
 ) {
+    val unfolds = rememberTaskRowsCan(onOpen = null, onHold = null, firstUnfolded, onUnfoldedChange)
     val onLine = LocalNavFrame.current?.letters.orEmpty()
     val shown = remember(projects, onLine) { openOf(projects, onLine) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
@@ -116,7 +125,7 @@ fun NockerlTaskProjects(
                 open = id.takeIf { it != open }
             }
         }
-    val can = TaskProjectCan(open = onOpen != null, hold = onHold != null, all = onAll != null)
+    val can = TaskProjectCan(open = onOpen != null, hold = onHold != null, all = onAll != null, unfolds)
     val room = rememberProjectRoom(digits = shown.maxOfOrNull { chartNumber(it.open).length } ?: 1)
     if (rows.seen.isEmpty()) return
     NockerlSurface(
@@ -177,6 +186,8 @@ private data class TaskProjectCan(
     val open: Boolean,
     val hold: Boolean,
     val all: Boolean,
+    /** What each project does with the tasks below others. */
+    val rows: TaskRowsCan,
 )
 
 @Composable
@@ -220,22 +231,25 @@ private fun TasksOfProject(
     calls: TaskProjectCalls,
 ) {
     val (id, name, tasks) = of.project
-    val (first, rest) =
-        remember(tasks) { tasks.filter { it.state.isOpen }.let { it.take(MOST) to it.drop(MOST) } }
-    val onOpen = remember(id, calls) { { task: String -> calls.onOpen(task, id) } }.takeIf { can.open }
-    val onHold = remember(id, calls) { { task: String -> calls.onHold(task, id) } }.takeIf { can.hold }
+    val (first, rest) = remember(tasks) { stillOpen(tasks).let { it.take(MOST) to it.drop(MOST) } }
+    val rows =
+        remember(id, calls, can) {
+            val (onOpen, onHold) =
+                { task: String -> calls.onOpen(task, id) } to { task: String -> calls.onHold(task, id) }
+            can.rows.copy(onOpen = onOpen.takeIf { can.open }, onHold = onHold.takeIf { can.hold })
+        }
     var isAll by rememberSaveable { mutableStateOf(false) }
     val hasRest = !can.all && rest.isNotEmpty()
     val place = rememberKeepsItsPlace()
     val unfolding = rememberUnfolding(isAll && hasRest, place)
-    val count = if (can.all) of.open - first.size else rest.size
+    val count = if (can.all) of.open - countOf(first).open else countOf(rest).open
     // While "1 more" folds up, it still says what it said.
     var said by remember { mutableIntStateOf(count) }
     if (count > 0) said = count
     Column(place.modifier) {
-        TaskRows(name, first, onOpen, onHold)
+        TaskRows(name, first, rows)
         if (hasRest && (isAll || unfolding.isSeen)) {
-            Box(Modifier.unfoldsAboveItsButton(unfolding)) { TaskRows("More of $name", rest, onOpen, onHold) }
+            Box(Modifier.unfoldsAboveItsButton(unfolding)) { TaskRows("More of $name", rest, rows) }
         }
         Unfolds(isOpen = count > 0) {
             val words = "${chartNumber(said)} more"

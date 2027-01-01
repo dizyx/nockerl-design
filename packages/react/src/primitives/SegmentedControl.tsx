@@ -262,7 +262,7 @@ export const NockerlSegmentedControl = forwardRef<HTMLDivElement, NockerlSegment
       // The real position now exists: retire the pre-measure CSS fallback and let
       // the measured pill take over. Runs before paint, so the swap is seamless.
       setMeasured(true);
-    }, trackRef.current);
+    }, trackRef.current, ...segRefs.current);
   }, [selIdx, size, fullWidth, segments, vertical]);
 
   const move = (from: number, dir: 1 | -1) => {
