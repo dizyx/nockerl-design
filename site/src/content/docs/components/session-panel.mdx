@@ -1,0 +1,142 @@
+---
+title: Session panel
+description: What opens out of the pill with the sessions. A new one gets its name and what it runs on there, and an existing one gets something else to run on.
+---
+
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import SessionPanelDemo from '../../../components/demos/SessionPanelDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+The pill with all sessions of a project opens, and below its row stands one of them: a new one with the name that it gets, or an existing one with what it runs on. A small peak in the line between the two points at it, and the plus turns into an x. `NockerlSessionPanel` is what stands there, as the `panel` of a [`NockerlSessionChipsBar`](/components/sessions/).
+
+Something longer that belongs to no session is a [window](/components/window/), and a few actions are a [sheet](/components/bottom-sheet/).
+
+<Example caption="Live · web">
+  <SessionPanelDemo client:visible />
+</Example>
+
+<DocCallout tone="tip" title="How it behaves">
+- **The chat stays usable.** The panel stands over it, and nothing behind it is locked. A click beside the panel doesn't close it, only the x and Escape do.
+- **The first choice stands where there is room:** `choice` is below the name, and beside it as soon as the panel is 600 wide.
+- **The message box stays free.** The panel ends 96 above the lower edge of the window, or as far above it as `panelFreeBelow` says. What is longer scrolls, and the name stays.
+- **Another `page` takes the place of the one before,** and the panel becomes as high as that one. The old page is gone before the new one comes.
+- **Escape goes one step back.** While somebody changes a name, the old one comes back. After that, it closes the panel, unless a menu or a dialog stands over it.
+</DocCallout>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import {
+  NockerlButton,
+  NockerlRadioGroup,
+  NockerlSegmentedControl,
+  NockerlSessionChipsBar,
+  NockerlSessionPanel,
+  type NockerlSession,
+} from '@dizyx/nockerl-react';
+
+const sessions: NockerlSession[] = [
+  { id: 'main', name: 'Main', state: 'works', context: 0.34 },
+  { id: 'meadow', name: 'Meadow', state: 'new', context: 0.72 },
+  { id: 'hut', name: 'North Hut', state: 'rests', context: 0.22 },
+];
+
+export function WeatherChat() {
+  const [open, setOpen] = useState('main');
+  const [about, setAbout] = useState<string | null>(null);
+  const [page, setPage] = useState<'main' | 'confirm'>('main');
+  const [name, setName] = useState('Rain Gauge');
+  const [harness, setHarness] = useState('cloud');
+  const [account, setAccount] = useState('p2');
+
+  const isNew = about === 'new';
+
+  return (
+    <NockerlSessionChipsBar
+      sessions={sessions}
+      open={open}
+      onOpen={setOpen}
+      title="Greenhouse"
+      onAdd={() => {
+        setPage('main');
+        setAbout('new');
+      }}
+      onHold={(id) => {
+        setPage('main');
+        setAbout(id);
+      }}
+      panelAbout={about ?? undefined}
+      onPanelClose={() => setAbout(null)}
+      panel={
+        about ? (
+          <NockerlSessionPanel
+            isNew={isNew}
+            title={isNew ? name : (sessions.find((one) => one.id === about)?.name ?? '')}
+            onTitleChange={isNew ? setName : (next) => renameSession(about, next)}
+            choice={
+              isNew ? (
+                <NockerlSegmentedControl
+                  label="Harness"
+                  fullWidth
+                  value={harness}
+                  onChange={setHarness}
+                  segments={[
+                    { value: 'cloud', label: 'Cloud agent' },
+                    { value: 'local', label: 'Local' },
+                  ]}
+                />
+              ) : undefined
+            }
+            trailing={!isNew ? <span>Cloud agent</span> : undefined}
+            onStart={isNew ? () => startSession(name, harness, account) : undefined}
+            startDisabled={isNew && name.trim().length === 0}
+            page={page}
+          >
+            {page === 'main' ? (
+              <NockerlRadioGroup
+                variant="tile"
+                label="Account"
+                showLabel={false}
+                value={account}
+                onChange={(next) => {
+                  setAccount(next);
+                  if (!isNew) setPage('confirm');
+                }}
+                options={[
+                  { value: 'p1', label: 'Personal 1', used: 0.96, description: '4% left', note: 'empty by 4 PM' },
+                  { value: 'p2', label: 'Personal 2', used: 0.62, description: '38% left', note: 'until Sun 11 PM' },
+                  { value: 'club', label: 'Alpine Club', disabledBecause: 'Login refused' },
+                ]}
+              />
+            ) : (
+              <div>
+                <NockerlButton variant="ghost" text="Back" onClick={() => setPage('main')} />
+                <NockerlButton variant="primary" text="Switch and go on" onClick={() => setPage('main')} />
+              </div>
+            )}
+          </NockerlSessionPanel>
+        ) : undefined
+      }
+    />
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlSessionPanel" of="NockerlSessionPanel" />
+
+</Fragment>
+</DocTabs>

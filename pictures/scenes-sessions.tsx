@@ -1,11 +1,32 @@
 /**
  * scenes-sessions.tsx: the sessions of a project, alone and in one pill. The Android package has the same example, "Greenhouse".
  */
-import { NockerlIcon, NockerlSessionChip, NockerlSessionChipsBar, type NockerlSession, type NockerlSessionChipsBarProps, type NockerlTool } from '../packages/react/src/index';
+import {
+  NockerlButton,
+  NockerlIcon,
+  NockerlLogo,
+  NockerlRadioGroup,
+  NockerlSegmentedControl,
+  NockerlSessionChip,
+  NockerlSessionChipsBar,
+  NockerlSessionPanel,
+  NockerlSwitch,
+  type NockerlSession,
+  type NockerlSessionChipsBarProps,
+  type NockerlTool,
+} from '../packages/react/src/index';
 import { SCREENS, type Scene } from './scene';
 
 const nothing = (): void => undefined;
 const cloud = <NockerlIcon strokeWidth={1.75} path="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />;
+const star = <NockerlIcon size={17} strokeWidth={2} path="M12 6v12M17.2 9 6.8 15M6.8 9l10.4 6" />;
+const chipIcon = (
+  <NockerlIcon>
+    <rect x="4" y="4" width="16" height="16" rx="2" />
+    <rect x="8" y="8" width="8" height="8" rx="1" />
+    <path d="M12 20v2M12 2v2M17 20v2M17 2v2M2 12h2M2 17h2M2 7h2M20 12h2M20 17h2M20 7h2M7 20v2M7 2v2" />
+  </NockerlIcon>
+);
 
 export const SESSIONS: NockerlSession[] = [
   { id: 'main', name: 'Main', state: 'works', context: 0.34 },
@@ -54,4 +75,123 @@ const chips: Scene = {
   ),
 };
 
-export const SESSION_SCENES: Scene[] = [pill, chips];
+const PANEL_SESSIONS: NockerlSession[] = [
+  { id: 'main', name: 'Main', state: 'works', context: 0.34 },
+  { id: 'pm', name: 'Meadow', state: 'new', context: 0.72, subagents: 2 },
+  { id: 'b1', name: 'Hut 4', state: 'rests', context: 0.22 },
+];
+
+const HARNESS_SEGMENTS = [
+  { value: 'cloud', label: 'Cloud agent', icon: star },
+  { value: 'nockerl', label: 'Nockerl AI', icon: <NockerlLogo size={13} ariaLabel={null} /> },
+];
+
+const ACCOUNTS = [
+  { value: 'p1', label: 'Personal 1', used: 0.96, description: '4% left', note: 'empty by 4 PM' },
+  { value: 'p2', label: 'Personal 2', used: 0.62, description: '38% left', note: 'until Sun 11 PM' },
+  { value: 'w', label: 'Alpine Club', disabledBecause: 'Login refused' },
+];
+
+const PLACES = [
+  { value: 'local', label: 'Local', icon: chipIcon, description: 'Nothing is loaded', note: 'Idle profile' },
+  { value: 'router', label: 'Cloud router', icon: cloud, description: '338 models', note: 'billed per use' },
+];
+
+/** The session panel in four states: a new one, an existing one, one page deeper, and with the start button off. */
+const sessionPanel: Scene = {
+  name: 'session-panel',
+  widths: [411, 900],
+  high: 2200,
+  on: 'chat',
+  show: () => (
+    <div className="column">
+      <Pill
+        sessions={PANEL_SESSIONS}
+        open="main"
+        panelAbout="new"
+        onPanelClose={nothing}
+        panel={
+          <NockerlSessionPanel
+            isNew
+            title="Rain Gauge"
+            onTitleChange={nothing}
+            choice={<NockerlSegmentedControl label="Harness" fullWidth value="cloud" segments={HARNESS_SEGMENTS} />}
+            onStart={nothing}
+            page="new"
+          >
+            <NockerlRadioGroup variant="tile" label="Account" showLabel={false} value="p2" options={ACCOUNTS} />
+          </NockerlSessionPanel>
+        }
+      />
+      <Pill
+        sessions={PANEL_SESSIONS}
+        open="main"
+        panelAbout="pm"
+        onPanelClose={nothing}
+        panel={
+          <NockerlSessionPanel
+            title="Meadow"
+            onTitleChange={nothing}
+            trailing={
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: 'var(--color-on-chrome-muted)', fontSize: 'var(--font-size-14)' }}>
+                {star}Cloud agent
+              </span>
+            }
+            page="existing"
+          >
+            <NockerlRadioGroup variant="tile" label="Account" showLabel={false} value="p1" options={ACCOUNTS} />
+          </NockerlSessionPanel>
+        }
+      />
+      <Pill
+        sessions={PANEL_SESSIONS}
+        open="main"
+        panelAbout="pm"
+        onPanelClose={nothing}
+        panel={
+          <NockerlSessionPanel
+            title="Meadow"
+            trailing={
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: 'var(--color-on-chrome-muted)', fontSize: 'var(--font-size-14)' }}>
+                {star}Cloud agent
+              </span>
+            }
+            page="switch"
+          >
+            <NockerlRadioGroup variant="tile" label="Account" showLabel={false} value="p2" options={ACCOUNTS} />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingInline: 4 }}>
+              <span>The 4 others on Personal 1, too</span>
+              <NockerlSwitch checked onChange={nothing} ariaLabel="The 4 others on Personal 1, too" />
+            </div>
+            <p style={{ color: 'var(--color-on-chrome-muted)' }}>Two of the four work. Each finishes its step and continues on the new account.</p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <NockerlButton variant="ghost" text="Back" onClick={nothing} />
+              <NockerlButton variant="primary" text="Switch and go on" onClick={nothing} />
+            </div>
+          </NockerlSessionPanel>
+        }
+      />
+      <Pill
+        sessions={PANEL_SESSIONS}
+        open="main"
+        panelAbout="new"
+        onPanelClose={nothing}
+        panel={
+          <NockerlSessionPanel
+            isNew
+            title="North Hut"
+            onTitleChange={nothing}
+            choice={<NockerlSegmentedControl label="Harness" fullWidth value="nockerl" segments={HARNESS_SEGMENTS} />}
+            onStart={nothing}
+            startDisabled
+            page="new"
+          >
+            <NockerlRadioGroup variant="tile" label="Place" showLabel={false} value="local" options={PLACES} />
+          </NockerlSessionPanel>
+        }
+      />
+    </div>
+  ),
+};
+
+export const SESSION_SCENES: Scene[] = [pill, chips, sessionPanel];
