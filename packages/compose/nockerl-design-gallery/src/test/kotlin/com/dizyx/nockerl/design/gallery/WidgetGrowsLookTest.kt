@@ -307,11 +307,14 @@ class WidgetGrowsLookTest {
             val newInkEarly = inkIn(newBox)
             assertTrue("new list still hidden during wait (80ms): $newInkEarly", newInkEarly < 10)
 
-            // 176ms in (11 frames): the new list has waited WAITS_MS = 125ms and is fading in, so it stands there,
-            // far from full contrast.
+            // 176ms in (11 frames): the new list has waited WAITS_MS = 125ms and has only begun to fade in. Without
+            // that wait it would have three quarters of its contrast by now.
             repeat(6) { mainClock.advanceTimeByFrame() }
             val newInkMid = inkIn(newBox)
-            assertTrue("new list fading in at 176ms: $newInkMid (full=$fullOldInk)", newInkMid in 5 until fullOldInk)
+            assertTrue(
+                "new list has only begun to fade in at 176ms: $newInkMid (full=$fullOldInk)",
+                newInkMid in 5 until fullOldInk / 3,
+            )
 
             // At the end of the motion, the new list is at full contrast.
             repeat(30) { mainClock.advanceTimeByFrame() }
