@@ -17,6 +17,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlFacetedBackground
 import com.dizyx.nockerl.design.components.NockerlFile
+import com.dizyx.nockerl.design.components.NockerlFileChange
 import com.dizyx.nockerl.design.components.NockerlFileContent
 import com.dizyx.nockerl.design.components.NockerlFileName
 import com.dizyx.nockerl.design.components.NockerlFileViewer
@@ -43,6 +44,7 @@ class FilesScreenshotTest(
 ) {
     private var open by mutableStateOf<Pair<NockerlFileName, NockerlPlace>?>(null)
     private var shown: (NockerlFileName) -> NockerlFileContent? = { contentOf(it) }
+    private var changeOf: (NockerlFileName) -> NockerlFileChange? = { null }
 
     @Before
     fun host() = declareHostActivity()
@@ -119,6 +121,80 @@ class FilesScreenshotTest(
             save("file-window-1280dp")
         }
 
+    @Test
+    fun `a file that has changed`() = showChanged("file-window-change")
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-hdpi")
+    fun `a file that has changed on a foldable`() = showChanged("file-window-change-852dp")
+
+    @Test
+    fun `a page that has changed`() = showChangedPage("file-window-change-page")
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-hdpi")
+    fun `a page that has changed on a foldable`() = showChangedPage("file-window-change-page-852dp")
+
+    @Test
+    fun `a new file`() = showNewFile("file-window-change-new")
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-hdpi")
+    fun `a new file on a foldable`() = showNewFile("file-window-change-new-852dp")
+
+    @Test
+    fun `a change that can't be shown`() = showUncomparable("file-window-change-nothing")
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-hdpi")
+    fun `a change that can't be shown on a foldable`() = showUncomparable("file-window-change-nothing-852dp")
+
+    private fun showChanged(slug: String) {
+        shown = { null }
+        changeOf = { NockerlFileChange(GardenChanges.beforeCode, GardenChanges.afterCode) }
+        show {
+            tapOnFirstName()
+            open = open?.copy(first = NockerlFileName("packages/garden/src/pump/wheel.ts"))
+            waitForIdle()
+            save(slug)
+        }
+    }
+
+    private fun showChangedPage(slug: String) {
+        changeOf = {
+            NockerlFileChange(
+                "# The pump\n\nIt has run for five years.\n",
+                "# The pump\n\nIt has run for six years, and nobody has cleaned it.\n",
+            )
+        }
+        show {
+            openPage()
+            save(slug)
+        }
+    }
+
+    private fun showNewFile(slug: String) {
+        shown = { null }
+        changeOf = { NockerlFileChange(after = GardenChanges.afterCode) }
+        show {
+            tapOnFirstName()
+            open = open?.copy(first = NockerlFileName("src/pump/seal.ts"))
+            waitForIdle()
+            save(slug)
+        }
+    }
+
+    private fun showUncomparable(slug: String) {
+        shown = { null }
+        changeOf = { NockerlFileChange(why = "This file is larger than 1 MB.") }
+        show {
+            tapOnFirstName()
+            open = open?.copy(first = NockerlFileName("data/all.json"))
+            waitForIdle()
+            save(slug)
+        }
+    }
+
     private fun show(then: ComposeUiTest.() -> Unit) =
         runComposeUiTest {
             // The bar of a plain activity is no part of the app.
@@ -127,7 +203,7 @@ class FilesScreenshotTest(
                 NockerlTheme(mode = mode) {
                     NockerlFacetedBackground(Modifier.fillMaxSize()) { Reply() }
                     NockerlFileViewer(
-                        file = open?.let { (name) -> NockerlFile(name, shown(name)) },
+                        file = open?.let { (name) -> NockerlFile(name, shown(name), changeOf(name)) },
                         onDismiss = { open = null },
                         from = open?.second,
                     )
