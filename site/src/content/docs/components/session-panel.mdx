@@ -6,6 +6,7 @@ description: What opens out of the pill with the sessions. A new one gets its na
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import SessionPanelDemo from '../../../components/demos/SessionPanelDemo.tsx';
+import SessionPanelForkDemo from '../../../components/demos/SessionPanelForkDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
@@ -246,12 +247,83 @@ fun WeatherChat() {
 </Fragment>
 </DocTabs>
 
+## A fork
+
+A fork splits one session into several new sessions that each start from the same chat and go their own way. On the fork page of `NockerlSessionPanel`, the app places one row for each branch (typically a [`NockerlTextArea`](/components/text-area/) with `restRows`, `corner`, `accessory`, and `onMic`) and wraps each row in `NockerlPanelRow` with an `id`.
+
+`NockerlPanelRow` adds no look of its own. When the start button runs, the app does both changes in one update: it inserts the new sessions into `sessions` with `from` set to each row's `id`, and takes `panel` away. Each visible row flies straight into its chip in the pill while the panel closes with the same spring (95 and 0.95). A session without a matching visible row, or one that arrives before or after the panel closes, grows into the pill normally. `from` may stay on the session afterwards; it counts only when the session arrives.
+
+Android does not ship `NockerlPanelRow` or `from` yet.
+
+<Example caption="Live · web · press the arrow">
+  <SessionPanelForkDemo client:visible />
+</Example>
+
+```tsx
+import { useState } from 'react';
+import {
+  NockerlPanelRow,
+  NockerlSessionChipsBar,
+  NockerlSessionPanel,
+  NockerlTextArea,
+  type NockerlSession,
+} from '@dizyx/nockerl-react';
+
+const initial: NockerlSession[] = [
+  { id: 'main', name: 'Main', state: 'works', context: 0.44 },
+  { id: 'meadow', name: 'Meadow', state: 'new', context: 0.31 },
+  { id: 'hut', name: 'North Hut', state: 'rests', context: 0.22 },
+];
+
+export function ForkExample() {
+  const [sessions, setSessions] = useState(initial);
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [first, setFirst] = useState('Check the rain gauge along the south ridge');
+  const [second, setSecond] = useState('Read the soil sensors by the east fence');
+
+  const startAll = () => {
+    setSessions((prev) => [
+      prev[0]!,
+      prev[1]!,
+      { id: 'south-ridge', name: 'South Ridge', state: 'works', context: 0.31, from: 'south' },
+      { id: 'east-fence', name: 'East Fence', state: 'works', context: 0.31, from: 'east' },
+      ...prev.slice(2),
+    ]);
+    setPanelOpen(false);
+  };
+
+  return (
+    <NockerlSessionChipsBar
+      sessions={sessions}
+      open="meadow"
+      title="Greenhouse"
+      panelAbout="meadow"
+      onPanelClose={() => setPanelOpen(false)}
+      panel={
+        panelOpen ? (
+          <NockerlSessionPanel title="Fork" onStart={startAll} startLabel="Start all" page="fork">
+            <NockerlPanelRow id="south">
+              <NockerlTextArea label="First idea" showLabel={false} value={first} onChange={setFirst} restRows={2} onMic={() => {}} />
+            </NockerlPanelRow>
+            <NockerlPanelRow id="east">
+              <NockerlTextArea label="Second idea" showLabel={false} value={second} onChange={setSecond} restRows={2} onMic={() => {}} />
+            </NockerlPanelRow>
+          </NockerlSessionPanel>
+        ) : undefined
+      }
+    />
+  );
+}
+```
+
 ## Parameters
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
 <PropsTable nameLabel="Prop" component="NockerlSessionPanel" of="NockerlSessionPanel" />
+
+<PropsTable nameLabel="Prop" component="NockerlPanelRow" of="NockerlPanelRow" />
 
 </Fragment>
 <Fragment slot="kotlin">
@@ -281,5 +353,6 @@ fun WeatherChat() {
 - **Enabling start:** the web takes `startDisabled` (default `false`); Kotlin takes `startEnabled` (default `true`).
 - **Back and Escape:** on Kotlin, the system Back button cancels an in-place rename first, then invokes any page `BackHandler` inside `content`, and finally closes the panel.
 - **Keyboard:** on Kotlin, the open panel also shortens to end above the software keyboard when that rises higher than `panelFreeBelow`.
+- **Fork flight:** the web ships `NockerlPanelRow` and `NockerlSession.from` so rows fly into their chips when the panel closes. Kotlin does not ship these yet.
 - **Swift:** has no session panel.
 </DocCallout>

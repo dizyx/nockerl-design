@@ -16,6 +16,7 @@ import { DIFFS } from './scenes-diff';
 import { FIELDS } from './scenes-fields';
 import { FILES as FILE_SCENES } from './scenes-files';
 import { FILTER } from './scenes-filter';
+import { FORK_SCENES } from './scenes-fork';
 import { INBOX } from './scenes-inbox';
 import { LISTS } from './scenes-lists';
 import { NAV_LINE_SCENES } from './scenes-navline';
@@ -285,6 +286,7 @@ export const SCENES: Scene[] = [
   ...CHANGES,
   ...CONSOLE,
   ...SESSION_SCENES,
+  ...FORK_SCENES,
   ...NAV_LINE_SCENES,
   ...PROJECT_SCENES,
   ...CHAT,

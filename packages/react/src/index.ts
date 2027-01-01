@@ -77,6 +77,7 @@ export { NOCKERL_RADIO_GROUP_STYLES, NockerlRadioGroup, type NockerlRadioGroupPr
 export type { RadioOption } from './radioOption.js';
 export { NOCKERL_RECORDING_HUD_STYLES, NockerlRecordingHud, type NockerlRecordingHudPhase, type NockerlRecordingHudProps } from './composites/RecordingHud.js';
 export { NOCKERL_SELECT_STYLES, NockerlSelect, type NockerlSelectProps, type NockerlSelectOption, type NockerlSelectSize, type NockerlSelectStatus } from './composites/Select.js';
+export { NOCKERL_PANEL_ROW_STYLES, NockerlPanelRow, type NockerlPanelRowProps } from './composites/PanelRow.js';
 export { NOCKERL_SESSION_CHIP_STYLES, NockerlContextChip, NockerlSessionChip, contextLineColor, type NockerlContextChipProps, type NockerlSessionChipDot, type NockerlSessionChipProps } from './composites/SessionChip.js';
 export { NOCKERL_SESSION_CHIPS_BAR_STYLES, NockerlSessionChipsBar, type NockerlSessionChipsBarProps } from './composites/SessionChipsBar.js';
 export { NOCKERL_SESSION_PANEL_STYLES, NockerlSessionPanel, type NockerlSessionPanelProps } from './composites/SessionPanel.js';

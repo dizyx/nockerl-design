@@ -4252,6 +4252,27 @@
         }
       ]
     },
+    "NockerlPanelRow": {
+      "file": "packages/react/src/composites/PanelRow.tsx",
+      "propsType": "NockerlPanelRowProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Identifies the row inside the panel. A session that arrives with the same <code>from</code> as the panel closes flies out of this row."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What stands in the row, such as a <code>NockerlTextArea</code>."
+        }
+      ]
+    },
     "NockerlPeakChart": {
       "file": "packages/react/src/primitives/PeakChart.tsx",
       "propsType": "NockerlPeakChartProps",
@@ -10113,6 +10134,13 @@
           "optional": true,
           "default": null,
           "description": "The address of its page. With it, the session is a link, so the middle button of the mouse opens it in a new tab."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the <code>NockerlPanelRow</code> that this session came out of. Counts only when the session arrives as the panel closes."
         }
       ]
     },
