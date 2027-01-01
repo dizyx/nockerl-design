@@ -72,6 +72,7 @@ fun NockerlWidgetRows(
 ) {
     val its = rows.map { if (it.sign is NockerlWidgetSign.Word) it.copy(sign = it.sign.known()) else it }
     val hasValues = rows.any { it.values != null }
+    val isLarge = LocalWidgetIsLarge.current
     // With a second line below a name, or with mountains, everything is a little further apart.
     val isWide = hasValues || rows.any { it.says != null }
     CardRows(
@@ -86,6 +87,8 @@ fun NockerlWidgetRows(
             lines = lines,
             hasValues = hasValues,
             isWide = isWide,
+            isLarge = isLarge,
+            hasHairline = isLarge && i > 0,
             onOpen = onOpen?.takeIf { rows[i].canOpen },
             modifier = place,
         )

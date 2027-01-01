@@ -4,6 +4,8 @@ import { afterEach, expect, test } from 'bun:test';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NockerlButton } from '../primitives/Button.js';
+import { NockerlIcon } from '../primitives/Icon.js';
+import { NockerlIconButton } from '../primitives/IconButton.js';
 import { NockerlTextArea, type NockerlFieldRecording, type NockerlTextAreaProps } from './TextArea.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
@@ -43,6 +45,45 @@ async function show(first: Partial<NockerlTextAreaProps> = {}) {
   return { host, render, field, buttons, press, at };
 }
 const MIC = 'Voice input, What should it do?';
+/** A cross at the end of the first line, that takes the field away. */
+const CROSS = 'Take it away';
+const cross = <NockerlIconButton variant="plain" icon={<NockerlIcon name="x" />} label={CROSS} />;
+const account = <NockerlButton variant="ghost" text="Personal 2" />;
+
+test('the field, the corner, the accessory and the microphone stand in this order', async () => {
+  const { host } = await show({ accessory: account, corner: cross });
+  /** What stands in the field, as far as it is one of the four. */
+  const places = (): string[] =>
+    [...host.querySelector('.nk-area__well')!.children].flatMap((one) => {
+      if (one.tagName === 'TEXTAREA') return ['the field'];
+      if (one.classList.contains('nk-area__corner')) return ['the corner'];
+      if (one.classList.contains('nk-area__with')) return ['the accessory'];
+      if (one.classList.contains('nk-area__end')) return ['the microphone'];
+      return [];
+    });
+  expect(places()).toEqual(['the field', 'the corner', 'the accessory', 'the microphone']);
+});
+
+test('while somebody speaks the corner fades and cannot be reached, and afterwards it can', async () => {
+  const { host, buttons, render } = await show({ value: 'Water it', corner: cross });
+  /** Whether something lies about the corner that takes it away. */
+  const hidden = (): boolean => host.querySelector('.nk-area__corner')!.closest('[inert]') !== null;
+  expect([hidden(), buttons()]).toEqual([false, [CROSS, MIC]]);
+  await render({ value: 'Water it', corner: cross, recording: says('recording') });
+  expect([hidden(), buttons()]).toEqual([true, ['Cancel', 'Done']]);
+  await render({ value: 'Water it', corner: cross, recording: says('transcribing') });
+  expect([hidden(), buttons()]).toEqual([true, ['Cancel']]);
+  await render({ value: 'Water it', corner: cross });
+  expect([hidden(), buttons()]).toEqual([false, [CROSS, MIC]]);
+});
+
+test('without a corner there is no place for one, and neither is there in a field without a microphone', async () => {
+  const { host, render } = await show({ value: 'Water it', accessory: account });
+  const places = (): number => host.querySelectorAll('.nk-area__corner, .nk-area__well--corner').length;
+  expect(places()).toBe(0);
+  await render({ value: 'Water it', onMic: undefined, corner: cross });
+  expect(places()).toBe(0);
+});
 
 test('the microphone says to which field it belongs, and is off with its field, or when the app says so', async () => {
   const { buttons, press, render } = await show();

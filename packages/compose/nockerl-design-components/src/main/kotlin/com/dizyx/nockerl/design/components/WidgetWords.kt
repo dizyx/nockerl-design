@@ -22,29 +22,45 @@ import com.dizyx.nockerl.design.tokens.Space
 @Composable
 internal fun WidgetWords(words: NockerlWidgetBody.Words) {
     val said = listOfNotNull(words.text, words.state?.said, words.by).filter { it.isNotEmpty() }.joinToString()
+    val isLarge = LocalWidgetIsLarge.current
+    val style = cardWords().copy(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Light)
     Layout(
         contents =
             listOf(
                 {
                     Text(
                         text = words.text,
+                        modifier =
+                            Modifier.glideWord(
+                                "word ${words.text}",
+                                slot = "words",
+                                fontSize = style.fontSize,
+                                cut = !isLarge,
+                            ),
                         color = LocalNockerlColors.current.onCard,
-                        overflow = TextOverflow.Ellipsis,
-                        style = cardWords().copy(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Light),
+                        overflow = if (isLarge) TextOverflow.Clip else TextOverflow.Ellipsis,
+                        style = style,
                     )
                 },
                 {
                     if (words.by != null || words.state != null) {
-                        WhoAndWhen(words.state, words.by.orEmpty(), modifier = Modifier.padding(top = Space.space1))
+                        WhoAndWhen(
+                            state = words.state,
+                            who = words.by.orEmpty(),
+                            modifier = Modifier.padding(top = Space.space1),
+                            glideSlot = "by",
+                        )
                     }
                 },
             ),
         modifier = Modifier.clearAndSetSemantics { contentDescription = said },
-        measurePolicy = remember { WordsLayout() },
+        measurePolicy = remember(isLarge) { WordsLayout(isLarge) },
     )
 }
 
-private class WordsLayout : ArrangedLayout() {
+private class WordsLayout(
+    private val isLarge: Boolean,
+) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
         width: Int,
@@ -59,6 +75,12 @@ private class WordsLayout : ArrangedLayout() {
         val wide = if (width == Constraints.Infinity) parts.flatten().maxOf { it.wanted } else width
         val above = ABOVE.roundToPx()
         val foot = by?.across(wide)?.height ?: 0
+        if (isLarge) {
+            text!!.across(wide).at(0, above)
+            val all = (above + text.height + foot).coerceIn(high)
+            by?.at(0, above + text.height)
+            return IntSize(wide, all)
+        }
         text!!.across(wide, 0..high.last.without(above + foot)).at(0, above)
         val all = (above + text.height + foot).coerceIn(high)
         by?.at(0, all - foot)
