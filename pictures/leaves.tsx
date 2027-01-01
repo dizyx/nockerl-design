@@ -85,18 +85,18 @@ const later = (calls: () => void, after?: number): number => {
   return id;
 };
 window.setTimeout = later as typeof window.setTimeout;
-window.clearTimeout = (id) => {
+window.clearTimeout = ((id?: number) => {
   noTimer(id);
   waiting.delete(`timer ${id}`);
-};
+}) as typeof window.clearTimeout;
 
 const faults = new Set<string>();
 let scene = '';
 const says = (what: string, error: unknown): void => void faults.add(`${scene}, ${what}: ${error instanceof Error ? (error.stack ?? error.message).split('\n').slice(0, 4).join(' ') : String(error)}`);
 // A browser says it like an error when a box gets another size while it still tells the sizes of others. They hear theirs one picture later, and nothing is wrong.
 const IS_ONLY_LATER = /^ResizeObserver loop/;
-addEventListener('error', ({ error, message }) => IS_ONLY_LATER.test(message) || says('later', error ?? message));
-addEventListener('unhandledrejection', ({ reason }) => says('later', reason));
+window.addEventListener('error', ({ error, message }) => IS_ONLY_LATER.test(message) || says('later', error ?? message));
+window.addEventListener('unhandledrejection', ({ reason }) => says('later', reason));
 
 /** The page that comes next. As soon as it is there, everything that still waits comes at once. */
 function Next() {
