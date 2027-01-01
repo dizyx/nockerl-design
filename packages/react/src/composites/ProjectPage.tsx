@@ -34,6 +34,14 @@ export interface NockerlProjectPageProps {
   onAdd?: (() => void) | undefined;
   /** What can be done with a session, with its `id`: a long press on it, the right button of the mouse, or the menu key. */
   onHold?: ((id: string) => void) | undefined;
+  /** What opens out of the pill below its row, like a `NockerlSessionPanel`. As long as it is there, the pill is open, and stays on a phone, too. */
+  panel?: ReactNode;
+  /** The `id` of the session that the panel is about, or `'new'` for the plus. A small peak points there. */
+  panelAbout?: string | undefined;
+  /** Somebody closes the panel: a click on the x, or Escape. The app takes `panel` away. */
+  onPanelClose?: (() => void) | undefined;
+  /** So much stays free in the window below the panel, for the message box. Without it, 96. */
+  panelFreeBelow?: number | undefined;
   /** What belongs to the whole project, like its tasks and its files. */
   tools?: readonly NockerlTool[] | undefined;
   /**
@@ -89,7 +97,7 @@ type Size = 'small' | 'middle' | 'wide' | 'widest';
 const sizeOf = (width: number): Size => (width < 600 ? 'small' : width < 1240 ? 'middle' : width < 1440 ? 'wide' : 'widest');
 const NO_TOOLS: readonly NockerlTool[] = [];
 
-export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold, tools = NO_TOOLS, tool, onTool, toolPage, back, onBack, actions, children, className, style }: NockerlProjectPageProps) {
+export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold, panel, panelAbout, onPanelClose, panelFreeBelow, tools = NO_TOOLS, tool, onTool, toolPage, back, onBack, actions, children, className, style }: NockerlProjectPageProps) {
   const whole = useRef<HTMLDivElement>(null);
   const place = useRef<HTMLDivElement>(null);
   const frame = useContext(NavFrameContext);
@@ -121,11 +129,12 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
   const isDrawn = usePane({ whole, place, isThere: isInPane, width: size && (paneWidth ?? PANE.wide) });
 
   const isAsking = sessions.filter(({ state }) => state === 'asks').length;
-  const { isAway, comesBack, hears } = useReadsOn(isSmall);
-  const [was, setWas] = useState({ open, isAsking });
-  if (was.open !== open || was.isAsking !== isAsking) {
-    setWas({ open, isAsking });
-    if (was.open !== open || isAsking > was.isAsking) comesBack();
+  const hasPanel = panel !== undefined && panel !== null && panel !== false;
+  const { isAway, comesBack, hears } = useReadsOn(isSmall && !hasPanel);
+  const [was, setWas] = useState({ open, isAsking, hasPanel });
+  if (was.open !== open || was.isAsking !== isAsking || was.hasPanel !== hasPanel) {
+    setWas({ open, isAsking, hasPanel });
+    if (was.open !== open || isAsking > was.isAsking || hasPanel) comesBack();
   }
 
   const isHisDoing = useRef(false);
@@ -152,7 +161,21 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
     <div className={['nk-pp', isSmall && 'nk-pp--small', className].filter(Boolean).join(' ')} style={style} ref={whole}>
       <div className="nk-pp__first" {...hears}>
         <div className={`nk-pp__pill${isAway ? ' nk-pp__pill--away' : ''}`} onFocusCapture={comesBack}>
-          <NockerlSessionChipsBar sessions={sessions} open={open} onOpen={onOpen} title={name} onAdd={onAdd} onHold={onHold} tools={isInPane ? NO_TOOLS : tools} tool={isInSheet ? tool : undefined} onTool={puts} />
+          <NockerlSessionChipsBar
+            sessions={sessions}
+            open={open}
+            onOpen={onOpen}
+            title={name}
+            onAdd={onAdd}
+            onHold={onHold}
+            tools={isInPane ? NO_TOOLS : tools}
+            tool={isInSheet ? tool : undefined}
+            onTool={puts}
+            panel={panel}
+            panelAbout={panelAbout}
+            onPanelClose={onPanelClose}
+            panelFreeBelow={panelFreeBelow}
+          />
         </div>
         <NavPages open={open}>{() => (typeof children === 'function' ? children(top) : children)}</NavPages>
       </div>
@@ -178,6 +201,6 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
 }
 
 /** CONTAINER: a chat of the app in the middle, and what stands in the pane comes from it, too. */
-export const compose = { slots: { default: { accepts: '*' }, actions: { accepts: '*' } } } satisfies ComposeContract;
+export const compose = { slots: { default: { accepts: '*' }, panel: { accepts: '*' }, actions: { accepts: '*' } } } satisfies ComposeContract;
 
 export default NockerlProjectPage;
