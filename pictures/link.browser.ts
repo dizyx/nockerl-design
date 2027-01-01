@@ -69,3 +69,13 @@ test('the arrow of a link that leads out stands beside its last word, and never 
   });
   expect(alone).toEqual([]);
 });
+
+test('its line is as high as every other one, and the arrow stands as high as a sign in front of the words', async () => {
+  const [line, sign, arrow] = await page.evaluate(() => {
+    (globalThis as unknown as { inSentence: (width: number) => void }).inSentence(480);
+    const topOf = (one: string): number => document.querySelector(one)!.getBoundingClientRect().top;
+    return [document.querySelector('[data-sentence]')!.getBoundingClientRect().height, topOf('.nk-lnk__icon--lead svg'), topOf('.nk-lnk__icon--ext svg')] as const;
+  });
+  expect(line).toBe(24);
+  expect(arrow).toBeCloseTo(sign, 1);
+});
