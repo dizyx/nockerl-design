@@ -200,6 +200,12 @@ declare function Page(props: { id: string }): ReactNode;
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
 interface Picture { id: string; address: string; words: string; width: number; height: number }
 
+// == opening-fields
+declare const models: import('@dizyx/nockerl-react').RadioOption[];
+declare function StarIcon(): ReactNode;
+declare function SlidersIcon(): ReactNode;
+declare function Sampling(): ReactNode;
+
 // == page-head
 declare const tasks: { title: string }[];
 declare function TaskList(props: { tasks: { title: string }[] }): ReactNode;
