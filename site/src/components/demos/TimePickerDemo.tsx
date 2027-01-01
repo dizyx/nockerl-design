@@ -152,8 +152,9 @@ const STYLES = `
   font-size: var(--font-size-14); font-weight: var(--font-weight-label); color: var(--color-on-card);
   transition: background-color .12s, color .12s, transform .12s cubic-bezier(.2,0,0,1);
 }
-.nk-tp-num:hover:not(.is-on) { background: color-mix(in srgb, var(--color-on-card) 10%, transparent); }
-.nk-tp-num:active { transform: scale(.9); }
+.nk-tp-num:hover:not(.is-on):not(:disabled) { background: color-mix(in srgb, var(--color-on-card) 10%, transparent); }
+.nk-tp-num:not(:disabled):active { transform: scale(.9); }
+.nk-tp-num:disabled { opacity: .3; cursor: not-allowed; }
 .nk-tp-num:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 /* the selected number has NO own fill. The SVG knob disc behind it is the fill; the number
    just switches to on-accent ink so it knocks out of that one coherent disc. */
@@ -345,7 +346,8 @@ function Clock({ h24, minute, use24, minuteStep, inBounds, onPick }: ClockProps)
           return (
             <button key={n.key} type="button"
               className={`nk-tp-num${n.on ? ' is-on' : ''}${n.inner ? ' nk-tp-num--inner' : ''}${n.minor ? ' is-minor' : ''}`}
-              style={{ left: `${p.left}px`, top: `${p.top}px`, opacity: n.reachable ? 1 : 0.3, cursor: n.reachable ? 'pointer' : 'not-allowed' }}
+              style={{ left: `${p.left}px`, top: `${p.top}px` }}
+              disabled={!n.reachable}
               aria-label={n.aria}
               aria-pressed={n.on}
               onClick={() => n.reachable && n.onClick()}>
