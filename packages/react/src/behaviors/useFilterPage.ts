@@ -86,8 +86,9 @@ export function useFilterPage({ root, stage, button, movement, isOpen, value, tr
     setRoom((old) => (old && old.wide === next.wide && old.high === next.high && old.hasMouse === next.hasMouse ? old : next));
   }, [root, stage]);
 
-  // A keyboard on the screen comes and goes, and the filter only gives way to it while it is open.
-  useLayoutEffect(place, [place, isOpen]);
+  // A keyboard on the screen comes and goes, and the filter only gives way to it while it is open. And on a wide page the filter itself is a little higher, so its
+  // place has to be found once more as soon as it knows that.
+  useLayoutEffect(place, [place, isOpen, room]);
   // It ends together with the filter: an effect that ends a moment later would still hear that it has gone.
   useLayoutEffect(() => {
     const seen = window.visualViewport;
