@@ -55,6 +55,10 @@ declare function refresh(): void;
 declare function reset(): void;
 declare function save(): void;
 
+// == changes
+declare function useContentOf(path: string | undefined): import('@dizyx/nockerl-react').NockerlFileContent | undefined;
+declare function useChangeOf(path: string | undefined): import('@dizyx/nockerl-react').NockerlFileChange | undefined;
+
 // == chat
 declare function TerminalIcon(): ReactNode;
 

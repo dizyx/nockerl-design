@@ -859,6 +859,34 @@
         }
       ]
     },
+    "NockerlChanges": {
+      "file": "packages/react/src/composites/Changes.tsx",
+      "propsType": "NockerlChangesProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "files",
+          "type": "readonly NockerlChangedFile[]",
+          "optional": false,
+          "default": null,
+          "description": "The files, the newest first. Without any, there is nothing at all."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The file that is open beside the list: its <code>id</code>, or its <code>path</code> when it has none. Its row has a thin cyan edge."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string, from: HTMLElement) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called on a tap on a file, with its <code>id</code>, or its <code>path</code> when it has none, and with its row, so a <code>NockerlFileViewer</code> can grow out of it."
+        }
+      ]
+    },
     "NockerlChatInput": {
       "file": "packages/react/src/composites/ChatInput.tsx",
       "propsType": "NockerlChatInputProps",
@@ -1715,8 +1743,8 @@
           "name": "showLineNumbers",
           "type": "boolean",
           "optional": true,
-          "default": "size === 'regular'",
-          "description": "The old and the new number in front of each line, and <code>@@</code> where a place begins. By default only in the regular size."
+          "default": "size !== 'slim'",
+          "description": "The old and the new number in front of each line, and <code>@@</code> where a place begins. By default in every size but the slim one."
         },
         {
           "name": "wrap",
@@ -1762,10 +1790,10 @@
         },
         {
           "name": "size",
-          "type": "'regular' | 'slim'",
+          "type": "'regular' | 'slim' | 'page'",
           "optional": true,
           "default": "'regular'",
-          "description": "<code>slim</code> has no bar at the top and less space."
+          "description": "<code>slim</code> has no bar at the top and less space. <code>page</code> fills the place it stands in, without a head and an edge, as in a <code>NockerlFileViewer</code>."
         }
       ]
     },
@@ -2045,6 +2073,13 @@
           "description": "A button below that."
         },
         {
+          "name": "quiet",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "The tree in gray and without its card, as in a <code>NockerlTree</code>."
+        },
+        {
           "name": "maxBodyHeight",
           "type": "string",
           "optional": true,
@@ -2084,7 +2119,7 @@
           "type": "NockerlFile",
           "optional": true,
           "default": null,
-          "description": "The file that is open. Without it, the window is closed. As long as it has no <code>content</code>, it still loads."
+          "description": "The file that is open. Without it, the window is closed. As long as it has no <code>content</code>, it still loads. With a <code>change</code>, the window begins with what has changed."
         },
         {
           "name": "from",
@@ -7610,6 +7645,13 @@
           "optional": true,
           "default": null,
           "description": "With <code>multi</code>: called with the ids of all chosen files."
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "All of it in gray and without a card, for below something that is more important, like a <code>NockerlChanges</code>. For a finger, its rows are higher then."
         }
       ]
     },
@@ -8305,6 +8347,62 @@
         }
       ]
     },
+    "NockerlChangedFile": {
+      "file": "packages/react/src/changes.ts",
+      "propsType": "NockerlChangedFile",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Names the file, when the same <code>path</code> can be there twice, like in two repositories. Without it, that is the <code>path</code>."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Where it is, like <code>packages/react/src/line.ts</code>."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Where it was before, when it has moved or has another name now."
+        },
+        {
+          "name": "added",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many lines are new in it. A picture has none."
+        },
+        {
+          "name": "removed",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many of the old lines are gone."
+        },
+        {
+          "name": "state",
+          "type": "'new' | 'changed' | 'gone'",
+          "optional": true,
+          "default": null,
+          "description": "Whether it is a new one, or gone. Without it, it has changed."
+        },
+        {
+          "name": "isWriting",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether somebody writes it right now."
+        }
+      ]
+    },
     "NockerlChatAction": {
       "file": "packages/react/src/composites/ChatInput.tsx",
       "propsType": "NockerlChatAction",
@@ -8470,7 +8568,49 @@
           "type": "NockerlFileContent",
           "optional": true,
           "default": null,
-          "description": "What is in it. Without it, the file still loads."
+          "description": "What is in it. Without it, the file still loads, unless its <code>change</code> has the text."
+        },
+        {
+          "name": "change",
+          "type": "NockerlFileChange",
+          "optional": true,
+          "default": null,
+          "description": "What has changed in it. The window begins with that, and one can choose \"Code\" to see all of the file."
+        }
+      ]
+    },
+    "NockerlFileChange": {
+      "file": "packages/react/src/file.ts",
+      "propsType": "NockerlFileChange",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "before",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "All of its text from before. A new file has none."
+        },
+        {
+          "name": "after",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "All of its text as it is now, and what \"Code\" and \"Copy\" take. A file that is gone has none."
+        },
+        {
+          "name": "lines",
+          "type": "NockerlDiffLine[]",
+          "optional": true,
+          "default": null,
+          "description": "The lines, when somebody else has compared them already, as for a <code>NockerlDiff</code>."
+        },
+        {
+          "name": "why",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Why nobody can show the change. It is a sentence: \"This file is larger than 1 MB.\""
         }
       ]
     },

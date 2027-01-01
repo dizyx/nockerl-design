@@ -1,18 +1,19 @@
 /**
  * NockerlFileViewer is the window in which a file opens. It grows out of the name of the file in a reply, or out of its row in a list, and goes back into it.
- * It shows a page to read, code, or a picture. For everything else it says in a few words why there is nothing to see.
+ * It shows what has changed in the file, a page to read, code, or a picture. For everything else it says in a few words why there is nothing to see.
  *
  * What it shows comes from the app, because only that can load a file. `fileWindow.ts` has the numbers of its way, `useFileWindow.ts` moves it, `FileHead`
  * and `FilePage` are its two parts, and here are the focus and the keys.
  */
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { AboveAll } from '../behaviors/Above.js';
-import { FileHead, namesOf, type FileView } from '../behaviors/FileHead.js';
+import { FileHead, namesOf } from '../behaviors/FileHead.js';
 import { useFileWindow, type FileWindow } from '../behaviors/useFileWindow.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { isShort, lookOf, pictureSaid, type NockerlFile } from '../file.js';
+import { rowsOf } from '../diffRows.js';
+import { isShort, pictureSaid, sightsOf, waitsAs, type FileView, type NockerlFile } from '../file.js';
 import { IF_WIDE, PAGE_HEIGHT, PAGE_WIDTH, WIDE } from '../fileWindow.js';
 import { awake } from '../layers.js';
 import { IS_SOLID } from '../onTriangles.js';
@@ -22,10 +23,10 @@ import { unseenSaid } from '../unseen.js';
 import { useWide } from '../useWide.js';
 import { FilePage, Pane, type FileShows } from './FilePage.js';
 
-export type { NockerlFile, NockerlFileContent } from '../file.js';
+export type { NockerlFile, NockerlFileChange, NockerlFileContent } from '../file.js';
 
 export interface NockerlFileViewerProps {
-  /** The file that is open. Without it, the window is closed. As long as it has no `content`, it still loads. */
+  /** The file that is open. Without it, the window is closed. As long as it has no `content`, it still loads. With a `change`, the window begins with what has changed. */
   file: NockerlFile | undefined;
   /** What the window grows out of and goes back into: the name of the file in a text, or its row in a list. Without it, the window comes and goes where it stands. */
   from?: HTMLElement | null | undefined;
@@ -85,7 +86,7 @@ function Viewer({ file, from, isOpen, onDismiss, onGone }: ViewerProps) {
   const [stage, wide] = useWide<HTMLDivElement>();
   const box = useRef<HTMLDivElement>(null);
   const isWide = wide >= WIDE;
-  const { path, line, content } = file;
+  const { path, content } = file;
   const { name, folder } = namesOf(path);
 
   /** The first one, and not a name in the page that it shows. */
@@ -104,25 +105,34 @@ function Viewer({ file, from, isOpen, onDismiss, onGone }: ViewerProps) {
   /** It stands there. A long file waits for that, so that the window moves as easily with it as with a short one. */
   const [isThere, setThere] = useState(false);
   const [chosen, choose] = useState<FileView>();
-  const text = content?.kind === 'text' && content.text.trim() !== '' ? content : undefined;
-  // A page has no lines, so a name with one behind it opens as code.
-  const view = text?.page === undefined ? undefined : (chosen ?? (line === undefined ? 'preview' : 'code'));
+  const sights = sightsOf(file);
+  const { views, first, text, change, why, isNew, waits } = sights;
+  const view = chosen && views.includes(chosen) ? chosen : first;
 
   /** How large the picture is that has come, or that it can't be loaded. */
   const [picture, setPicture] = useState<{ src: string; size: Room | undefined }>();
-  const photo = content?.kind === 'picture' ? content : undefined;
+  const photo = !waits && content?.kind === 'picture' && (!view || view === 'preview') ? content : undefined;
   const loaded = picture?.src === photo?.src ? picture : undefined;
   const isBroken = loaded !== undefined && !loaded.size;
 
-  const look = !content ? lookOf(file) : photo ? 'picture' : view === 'preview' ? 'page' : 'code';
+  const look = waits ? waitsAs(file) : photo ? 'picture' : view === 'preview' ? 'page' : 'code';
+  const areShort = [text, change?.before].every((one) => one === undefined || isShort(one));
   const shows = ((): FileShows => {
-    if (look === 'picture' && !isBroken) return 'picture';
-    if (!content) return 'waits';
-    if (!text) return 'nothing';
-    return isThere || isShort(text.text) ? (view ?? 'code') : 'later';
+    if (waits) return look === 'picture' ? 'picture' : 'waits';
+    if (photo) return isBroken ? 'nothing' : 'picture';
+    if (!view) return 'nothing';
+    return isThere || areShort ? view : 'later';
   })();
   /** Code and pictures stand on a darker ground, from one side to the other. It is there before they are. */
-  const isDark = look !== 'page' && shows !== 'nothing';
+  const isDark = look !== 'page' && shows !== 'nothing' && !(shows === 'change' && why !== undefined);
+
+  // The head says how many lines have changed, so they are compared here. Nobody compares those of a very long file.
+  const { before: was, after: is, lines: given } = change ?? {};
+  const compares = change !== undefined && (isThere || areShort);
+  const lines = useMemo(() => (compares ? (given ?? rowsOf(was ?? '', is ?? '') ?? undefined) : undefined), [compares, given, was, is]);
+  const counts = useMemo(() => lines && { added: lines.filter(({ kind }) => kind === 'added').length, removed: lines.filter(({ kind }) => kind === 'removed').length }, [lines]);
+  // A file that is gone still has its old text.
+  const copies = text === undefined ? (was ?? lines?.flatMap((one) => (one.kind === 'removed' ? [] : one.text)).join('\n')) : text.trim() ? text : undefined;
 
   /** Every file that was open in this window. Only the last one is shown, and the one before it goes. */
   const [files, setFiles] = useState({ all: [path], at: path });
@@ -187,11 +197,14 @@ function Viewer({ file, from, isOpen, onDismiss, onGone }: ViewerProps) {
             <FileHead
               path={path}
               facts={facts || undefined}
+              counts={counts}
+              isNew={isNew}
               isWide={isWide}
               hasLine={!isWide || isDark || (shows === 'preview' && isScrolled)}
+              views={views}
               view={view}
               onView={choose}
-              onCopy={text && (() => navigator.clipboard.writeText(text.text))}
+              onCopy={copies === undefined ? undefined : () => navigator.clipboard.writeText(copies)}
               onClose={dismiss}
               hands={hands}
             />
@@ -204,7 +217,10 @@ function Viewer({ file, from, isOpen, onDismiss, onGone }: ViewerProps) {
                         <FilePage
                           file={isBroken ? { ...file, content: { kind: 'failed' } } : file}
                           name={name}
+                          sights={sights}
+                          lines={lines}
                           shows={shows}
+                          isWide={isWide}
                           onScrolled={setScrolled}
                           onPicture={(size) => photo && setPicture({ src: photo.src, size })}
                         />
