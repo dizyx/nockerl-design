@@ -66,4 +66,135 @@ class FileTest {
         val all = listOf("", lines(200), lines(200) + "\n", lines(202), lines(100_000))
         assertEquals(listOf(true, true, true, false, false), all.map { it.isShort() })
     }
+
+    @Test
+    fun `what one can choose, in every case of a file and its change`() {
+        val text = NockerlFileContent.Text("new")
+        val page = NockerlFileContent.Text("new") {}
+        val picture = NockerlFileContent.Picture {}
+        val both = NockerlFileChange(before = "old", after = "new")
+        val cases =
+            listOf(
+                Triple(
+                    "a file",
+                    NockerlFile(NockerlFileName("a"), content = text),
+                    listOf(listOf(FileView.CODE), FileView.CODE, "new"),
+                ),
+                Triple(
+                    "a page",
+                    NockerlFile(NockerlFileName("a"), content = page),
+                    listOf(listOf(FileView.PREVIEW, FileView.CODE), FileView.PREVIEW, "new"),
+                ),
+                Triple(
+                    "a page, and a line in it",
+                    NockerlFile(NockerlFileName("a", line = 2), content = page),
+                    listOf(listOf(FileView.PREVIEW, FileView.CODE), FileView.CODE, "new"),
+                ),
+                Triple(
+                    "one that still loads",
+                    NockerlFile(NockerlFileName("a")),
+                    listOf(emptyList<FileView>(), null, null, "waits"),
+                ),
+                Triple(
+                    "one that has changed",
+                    NockerlFile(NockerlFileName("a"), change = both),
+                    listOf(listOf(FileView.CHANGE, FileView.CODE), FileView.CHANGE, "new", "changed"),
+                ),
+                Triple(
+                    "one that has changed, and a line in it",
+                    NockerlFile(NockerlFileName("a", line = 2), change = both),
+                    listOf(listOf(FileView.CHANGE, FileView.CODE), FileView.CODE, "new", "changed"),
+                ),
+                Triple(
+                    "a page that has changed",
+                    NockerlFile(NockerlFileName("a"), content = page, change = both),
+                    listOf(listOf(FileView.CHANGE, FileView.PREVIEW, FileView.CODE), FileView.CHANGE, "new", "changed"),
+                ),
+                Triple(
+                    "its text is another one meanwhile",
+                    NockerlFile(
+                        NockerlFileName("a"),
+                        content = text,
+                        change = NockerlFileChange(before = "old", after = "newer"),
+                    ),
+                    listOf(listOf(FileView.CHANGE, FileView.CODE), FileView.CHANGE, "newer", "changed"),
+                ),
+                Triple(
+                    "what has changed still loads",
+                    NockerlFile(NockerlFileName("a"), content = text, change = NockerlFileChange()),
+                    listOf(listOf(FileView.CODE), FileView.CODE, "new", "waits"),
+                ),
+                Triple(
+                    "a new one",
+                    NockerlFile(NockerlFileName("a"), change = NockerlFileChange(after = "new")),
+                    listOf(listOf(FileView.CODE), FileView.CODE, "new", "new file"),
+                ),
+                Triple(
+                    "a new page",
+                    NockerlFile(NockerlFileName("a"), content = page, change = NockerlFileChange(after = "new")),
+                    listOf(listOf(FileView.PREVIEW, FileView.CODE), FileView.PREVIEW, "new", "new file"),
+                ),
+                Triple(
+                    "one that is gone",
+                    NockerlFile(NockerlFileName("a"), change = NockerlFileChange(before = "old")),
+                    listOf(listOf(FileView.CHANGE), FileView.CHANGE, null, "changed"),
+                ),
+                Triple(
+                    "one that is gone, and a line in it",
+                    NockerlFile(NockerlFileName("a", line = 2), change = NockerlFileChange(before = "old")),
+                    listOf(listOf(FileView.CHANGE), FileView.CHANGE, null, "changed"),
+                ),
+                Triple(
+                    "one that is empty now",
+                    NockerlFile(NockerlFileName("a"), change = NockerlFileChange(before = "old", after = "")),
+                    listOf(listOf(FileView.CHANGE), FileView.CHANGE, "", "changed"),
+                ),
+                Triple(
+                    "nothing is different",
+                    NockerlFile(NockerlFileName("a"), change = NockerlFileChange(before = "new", after = "new")),
+                    listOf(listOf(FileView.CODE), FileView.CODE, "new"),
+                ),
+                Triple(
+                    "somebody else has compared it",
+                    NockerlFile(NockerlFileName("a"), change = NockerlFileChange(lines = emptyList())),
+                    listOf(listOf(FileView.CHANGE), FileView.CHANGE, null, "changed"),
+                ),
+                Triple(
+                    "nobody can say what has changed",
+                    NockerlFile(NockerlFileName("a"), change = NockerlFileChange(why = "Too large.")),
+                    listOf(listOf(FileView.CHANGE), FileView.CHANGE, null, "Too large."),
+                ),
+                Triple(
+                    "nobody can say it, but there is its text",
+                    NockerlFile(NockerlFileName("a"), content = text, change = NockerlFileChange(why = "Too large.")),
+                    listOf(listOf(FileView.CHANGE, FileView.CODE), FileView.CHANGE, "new", "Too large."),
+                ),
+                Triple(
+                    "a picture that has changed",
+                    NockerlFile(
+                        NockerlFileName("a"),
+                        content = picture,
+                        change = NockerlFileChange(why = "A picture."),
+                    ),
+                    listOf(emptyList<FileView>(), null, null),
+                ),
+                Triple(
+                    "a drawing that has changed",
+                    NockerlFile(NockerlFileName("a"), content = picture, change = both),
+                    listOf(listOf(FileView.CHANGE, FileView.PREVIEW, FileView.CODE), FileView.CHANGE, "new", "changed"),
+                ),
+            )
+        for ((label, file, wanted) in cases) {
+            val s = sightsOf(file)
+            val actual =
+                listOf(s.views, s.first, s.text) +
+                    listOfNotNull(
+                        "waits".takeIf { s.waits },
+                        "new file".takeIf { s.isNew },
+                        "changed".takeIf { s.change != null },
+                        s.why,
+                    )
+            assertEquals(label, wanted, actual)
+        }
+    }
 }

@@ -35,9 +35,12 @@ import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlBanner
 import com.dizyx.nockerl.design.components.NockerlBarList
 import com.dizyx.nockerl.design.components.NockerlBarRow
+import com.dizyx.nockerl.design.components.NockerlChangedFile
+import com.dizyx.nockerl.design.components.NockerlChanges
 import com.dizyx.nockerl.design.components.NockerlChatAside
 import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.PAGE
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
 import com.dizyx.nockerl.design.components.NockerlDiff
 import com.dizyx.nockerl.design.components.NockerlFieldRecordingPhase
@@ -273,6 +276,11 @@ class AskedBeforehandTest {
             "a diff with a short line" to { NockerlDiff("a", "b", wrap = true) },
             "a diff that is cut off" to { NockerlDiff("", LINES, size = SLIM, maxLines = 3) },
             "a diff that was not compared" to { NockerlDiff("", "a\n".repeat(5_001), size = SLIM, maxLines = 2) },
+            "a diff as a page" to { NockerlDiff(SCRIPT, CHANGED, path = "scripts/test.sh", size = PAGE) },
+            "what has changed in a project" to
+                { NockerlChanges(ChangesFixtures.SAMPLE, onOpen = { _, _ -> }, open = "pictures/pump.png") },
+            "what has changed in many files" to { NockerlChanges(ChangesFixtures.SIXTY, onOpen = { _, _ -> }) },
+            "what has changed in no files" to { NockerlChanges(emptyList<NockerlChangedFile>(), onOpen = { _, _ -> }) },
             "a menu around its button" to { NockerlMenu(expanded = false, {}, emptyList(), {}) { Text("More") } },
             "photos" to { NockerlPhotos(Photos.of(Photos.TEN)) },
             "one photo" to { NockerlPhotos(Photos.of(listOf(Photos.WINDOW))) },

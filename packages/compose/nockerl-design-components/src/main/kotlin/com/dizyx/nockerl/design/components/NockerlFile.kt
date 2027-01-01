@@ -5,13 +5,28 @@ import androidx.compose.runtime.Immutable
 import java.util.Locale
 import kotlin.math.floor
 
+/** What has changed in a file. As long as there is nothing in it, that still loads. */
+@Immutable
+data class NockerlFileChange(
+    /** All of its text from before. A new file has none. */
+    val before: String? = null,
+    /** All of its text as it is now, and what "Code" and "Copy" take. A file that is gone has none. */
+    val after: String? = null,
+    /** The lines, when somebody else has compared them already, as for a [NockerlDiff]. */
+    val lines: List<NockerlDiffLine>? = null,
+    /** Why nobody can show the change. It is a sentence: "This file is larger than 1 MB." */
+    val why: String? = null,
+)
+
 /** A file for a [NockerlFileViewer]. */
 @Immutable
 data class NockerlFile(
     /** Its path, and the lines that somebody means in it. Code begins there, and they are marked. */
     val name: NockerlFileName,
-    /** What is in it. Without it, the file still loads. */
+    /** What is in it. Without it, the file still loads, unless its [change] has the text. */
     val content: NockerlFileContent? = null,
+    /** What has changed in it. The window begins with that, and one can choose "Code" to see all of the file. */
+    val change: NockerlFileChange? = null,
 )
 
 /** What is in a file, or why it can't be shown. */
@@ -107,6 +122,66 @@ internal val NockerlFileName.look: FileLook
             "md", "mdx", "markdown" -> if (line == null) FileLook.PAGE else FileLook.CODE
             else -> FileLook.CODE
         }
+
+/** What there is to see of a file. */
+@Immutable
+internal data class FileSights(
+    /** What one can choose from, in the order in which it stands there. */
+    val views: List<FileView>,
+    /** What is there at first. */
+    val first: FileView?,
+    /** Its text as it is now. */
+    val text: String?,
+    /** What has changed in it, when there is anything to see of that. */
+    val change: NockerlFileChange?,
+    /** Why nobody can see that. */
+    val why: String?,
+    val isNew: Boolean,
+    /** Something of it is still missing. */
+    val waits: Boolean,
+)
+
+internal fun sightsOf(file: NockerlFile): FileSights {
+    val content = file.content
+    val change = file.change
+    val before = change?.before
+    val after = change?.after
+    val lines = change?.lines
+    val why = change?.why
+    val was = before != null
+    val hasAfter = after != null
+    val isGone = was && !hasAfter && lines == null
+    val isNew = hasAfter && !was && lines == null
+    val written = content as? NockerlFileContent.Text
+    val text = if (isGone) null else after ?: written?.text
+    val isThere = lines != null || was || hasAfter
+    // Everything in a new file would be green.
+    val isShown = isThere && !isNew && (lines != null || before != after)
+    // A picture, for example, says more than the reason why nobody can compare it.
+    val says = if (!isThere && (content == null || written != null)) why else null
+    val hasPage = written?.page != null || content is NockerlFileContent.Picture
+    val ways =
+        if (!text.isNullOrBlank()) {
+            if (hasPage) listOf(FileView.PREVIEW, FileView.CODE) else listOf(FileView.CODE)
+        } else {
+            emptyList()
+        }
+    val views = if (isShown || says != null) listOf(FileView.CHANGE) + ways else ways
+    return FileSights(
+        views = views,
+        // Only the code has lines, so a name with one behind it opens with that.
+        first = if (file.name.line != null && ways.isNotEmpty()) FileView.CODE else views.firstOrNull(),
+        text = text,
+        change = if (isShown) NockerlFileChange(before = before, after = after, lines = lines) else null,
+        why = says,
+        isNew = isNew,
+        waits = if (change != null) !isThere && why == null else content == null,
+    )
+}
+
+/** What it looks like while it loads. What has changed in it comes first, and those are lines of code, also in a page. */
+internal val NockerlFile.waitsAs: FileLook
+    get() = if (change != null && name.look == FileLook.PAGE) FileLook.CODE else name.look
 
 /** Whether the text is there at once. A longer one waits until its window stands still. */
 internal fun String.isShort(): Boolean {

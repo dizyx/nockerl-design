@@ -29,7 +29,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
-import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.REGULAR
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
 import com.dizyx.nockerl.design.components.NockerlCodeKind
 import com.dizyx.nockerl.design.components.NockerlCodePiece
@@ -72,7 +72,7 @@ class CodeBlockTest {
             NockerlCodeKind.entries.map { NockerlCodePiece("${it.name.take(4)} ", it) } + NockerlCodePiece("rest")
         val tooWeak = mutableListOf<String>()
         for (mode in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
-            for (size in NockerlCodeBlockSize.entries) {
+            for (size in listOf(REGULAR, SLIM)) {
                 showInChat(mode, density = 4f, content = {
                     NockerlMessage(from = AGENT) {
                         NockerlCodeBlock(
@@ -127,7 +127,7 @@ class CodeBlockTest {
     @Test
     fun `it is as wide as its column, and as high as its rows`() {
         for (lines in listOf(1, 12, 60, 500)) {
-            for (size in NockerlCodeBlockSize.entries) {
+            for (size in listOf(REGULAR, SLIM)) {
                 for (name in listOf(null, "Output")) {
                     for (cut in listOf(false, true)) {
                         showInChat(content = {
