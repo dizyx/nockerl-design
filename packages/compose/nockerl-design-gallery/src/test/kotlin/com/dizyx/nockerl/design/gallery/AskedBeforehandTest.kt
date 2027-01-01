@@ -71,6 +71,7 @@ import com.dizyx.nockerl.design.components.NockerlPane
 import com.dizyx.nockerl.design.components.NockerlPeak
 import com.dizyx.nockerl.design.components.NockerlPeakChart
 import com.dizyx.nockerl.design.components.NockerlPhotos
+import com.dizyx.nockerl.design.components.NockerlPlan
 import com.dizyx.nockerl.design.components.NockerlProjectPage
 import com.dizyx.nockerl.design.components.NockerlProseHeading
 import com.dizyx.nockerl.design.components.NockerlProsePoint
@@ -111,6 +112,8 @@ import com.dizyx.nockerl.design.components.NockerlTaskSign
 import com.dizyx.nockerl.design.components.NockerlTaskState
 import com.dizyx.nockerl.design.components.NockerlTextArea
 import com.dizyx.nockerl.design.components.NockerlThinking
+import com.dizyx.nockerl.design.components.NockerlTodoItem
+import com.dizyx.nockerl.design.components.NockerlTodoState
 import com.dizyx.nockerl.design.components.NockerlToolCard
 import com.dizyx.nockerl.design.components.NockerlToolSecondLine
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
@@ -302,6 +305,15 @@ class AskedBeforehandTest {
             "a message box whose notice is open" to {
                 val notice = NockerlNotice(SCRIPT, fullText = REASON, expanded = true)
                 NockerlChatInput("A text", {}, {}, {}, notice = notice)
+            },
+            "a message box with a plan" to {
+                val steps =
+                    listOf(
+                        NockerlTodoItem("Measure the bed at the wall", NockerlTodoState.DONE, id = "1"),
+                        NockerlTodoItem("Find out how many fit", NockerlTodoState.RUNNING, id = "2"),
+                        NockerlTodoItem("Write the order", NockerlTodoState.PENDING, id = "3"),
+                    )
+                NockerlChatInput("A text", {}, {}, {}, plan = NockerlPlan(steps, expanded = true), onStop = {})
             },
             "a message box with words in its empty field" to
                 { NockerlChatInput("", {}, {}, {}, aside = NockerlChatAside("No ZDR", ClockIcon)) },
