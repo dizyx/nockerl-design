@@ -69,13 +69,14 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * **The window in which a file opens.** It grows out of the name of the file in a text, or out of its row in a list, and
- * goes back into it. It shows code or a picture, and for everything else it says in a few words why there is nothing to
- * see. What it shows comes from the app, because only that can load a file.
+ * goes back into it. It shows what has changed in the file, a page to read, code, or a picture. For everything else it
+ * says in a few words why there is nothing to see. What it shows comes from the app, because only that can load a file.
  *
  * With less than 600 dp it takes all of the screen. Its arrow leads back there, and so does pulling it down at its head.
  * With more room, one sees the app around it, and a tap beside it closes it too.
  *
- * @param file the file that is open, or `null` while it is closed. As long as it has no `content`, it still loads.
+ * @param file the file that is open, or `null` while it is closed. As long as it has no `content`, it still loads. With
+ *   a `change`, the window begins with what has changed.
  * @param onDismiss called when somebody closes it.
  * @param from what the window grows out of. Without it, the window comes and goes where it stands.
  */
@@ -227,14 +228,56 @@ private fun FileWindow(
 ) {
     val colors = LocalNockerlColors.current
     val content = file.content
-    val text = (content as? NockerlFileContent.Text)?.takeIf { it.text.isNotBlank() }
-    val shows = file.shows(motion.isThere)
+    val sights = remember(file) { sightsOf(file) }
     // It stays as long as the window is open, also for the next file.
     var chosen by rememberSaveable { mutableStateOf<FileView?>(null) }
-    // A page has no lines, so a name with one behind it opens as code.
-    val opens = if (file.name.line == null) FileView.PREVIEW else FileView.CODE
-    val view = if (text?.page == null) null else chosen ?: opens
-    val isPage = if (content == null) file.name.look == FileLook.PAGE else view == FileView.PREVIEW
+    val view = chosen?.takeIf { it in sights.views } ?: sights.first
+    val photo =
+        if (!sights.waits && content is NockerlFileContent.Picture && (view == null || view == FileView.PREVIEW)) {
+            content
+        } else {
+            null
+        }
+    val look =
+        when {
+            sights.waits -> file.waitsAs
+            photo != null -> FileLook.PICTURE
+            view == FileView.PREVIEW -> FileLook.PAGE
+            else -> FileLook.CODE
+        }
+    val areShort = listOfNotNull(sights.text, sights.change?.before).all { it.isShort() }
+    val shows =
+        when {
+            sights.waits -> if (look == FileLook.PICTURE) FileShows.PICTURE else FileShows.WAITS
+            photo != null -> FileShows.PICTURE
+            view == null -> FileShows.NOTHING
+            motion.isThere || areShort -> FileShows.TEXT
+            else -> FileShows.LATER
+        }
+    val compares = sights.change != null && (motion.isThere || areShort)
+    val diff =
+        remember(compares, sights.change) {
+            val change = if (compares) sights.change else null
+            when {
+                change == null -> null
+                change.lines != null -> DiffText.of(change.lines)
+                else -> DiffText.of(change.before.orEmpty(), change.after.orEmpty())
+            }
+        }
+    val counts = if (diff != null && diff.isCompared) LineSum(diff.added, diff.removed) else null
+    // A file that is gone still has its old text.
+    val copies =
+        when {
+            sights.text != null -> sights.text.takeIf { it.isNotBlank() }
+            sights.change?.before != null -> sights.change.before
+            sights.change?.lines != null ->
+                sights.change.lines
+                    .filter { it.kind != NockerlDiffKind.REMOVED }
+                    .joinToString("\n") { it.text }
+            else -> null
+        }
+    val isDark = look != FileLook.PAGE && shows != FileShows.NOTHING && !(view == FileView.CHANGE && sights.why != null)
+    val isPage = look == FileLook.PAGE
     var isScrolled by remember(file.name.path) { mutableStateOf(false) }
     val (clock, below) =
         with(LocalDensity.current) { listOf(motion.stands.clock, bar).map { it.toFloat().toDp() } }
@@ -259,11 +302,14 @@ private fun FileWindow(
         ) {
             FileHead(
                 path = file.name.path,
-                facts = (content as? NockerlFileContent.Picture)?.said(),
+                facts = photo?.said(),
+                counts = counts,
+                isNew = sights.isNew,
                 isWide = isWide,
+                views = if (sights.waits) emptyList() else sights.views,
                 view = view,
                 onView = { chosen = it },
-                copyText = text?.let { { it.text } },
+                copyText = copies?.let { { it } },
                 onDismiss = onDismiss,
                 modifier =
                     Modifier
@@ -273,7 +319,10 @@ private fun FileWindow(
             )
             OnSolid {
                 FilePage(
-                    seen = remember(file, shows, view) { FileSeen(file, shows, view ?: FileView.CODE) },
+                    seen =
+                        remember(file, sights, diff, copies, shows, view) {
+                            FileSeen(file, sights, diff, copies, shows, view ?: FileView.CODE)
+                        },
                     isWide = isWide,
                     below = below,
                     motion = motion,
@@ -282,25 +331,12 @@ private fun FileWindow(
                         Modifier
                             .weight(1f)
                             .graphicsLayer { alpha = motion.look().page.toFloat() }
-                            .onGround(isDark = shows != FileShows.NOTHING && !isPage, isPage && isScrolled, isWide),
+                            .onGround(isDark = isDark, isPage && isScrolled, isWide),
                 )
             }
         }
     }
 }
-
-private fun NockerlFile.shows(isThere: Boolean): FileShows =
-    when (content) {
-        null -> if (name.look == FileLook.PICTURE) FileShows.PICTURE else FileShows.WAITS
-        is NockerlFileContent.Picture -> FileShows.PICTURE
-        is NockerlFileContent.Text ->
-            when {
-                content.text.isBlank() -> FileShows.NOTHING
-                isThere || content.text.isShort() -> FileShows.TEXT
-                else -> FileShows.LATER
-            }
-        else -> FileShows.NOTHING
-    }
 
 /**
  * Code and pictures stand on a darker ground, from one side to the other. With much room, only that has a line below the

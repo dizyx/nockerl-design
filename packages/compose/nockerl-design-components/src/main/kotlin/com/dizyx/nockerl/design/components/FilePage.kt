@@ -40,10 +40,13 @@ import kotlinx.coroutines.delay
 /** What is seen of a file. [WAITS] is for its text, and with [LATER] nothing is seen of it yet. */
 internal enum class FileShows { TEXT, PICTURE, NOTHING, WAITS, LATER }
 
-/** What one sees of which file. A text is seen as code, or as the page that the app has made out of it. */
+/** What one sees of which file. It can be its change, a page to read, or its code. */
 @Immutable
 internal class FileSeen(
     val file: NockerlFile,
+    val sights: FileSights,
+    val diff: DiffText?,
+    val copies: String?,
     val shows: FileShows,
     val view: FileView,
 ) {
@@ -82,25 +85,35 @@ internal fun FilePage(
         places.SaveableStateProvider(now.key) {
             when (now.shows) {
                 FileShows.TEXT -> {
-                    val (text, page) = content as NockerlFileContent.Text
-                    BothViews(now.view) { view, keys ->
+                    FileViews(now.view) { view, keys ->
                         when (view) {
-                            FileView.CODE -> Code(now.file.name, name, text, isWide, below, keys)
+                            FileView.CHANGE ->
+                                if (now.sights.why != null) {
+                                    Box(
+                                        middle,
+                                        Alignment.Center,
+                                    ) { Nothing(path, content = null, why = now.sights.why) }
+                                } else if (now.diff != null) {
+                                    Change(now.diff, path, isWide, below, now.copies, keys)
+                                }
+                            FileView.CODE -> {
+                                val text = now.sights.text
+                                if (text != null) Code(now.file.name, name, text, isWide, below, keys)
+                            }
                             FileView.PREVIEW ->
-                                PageToRead(
-                                    name,
-                                    isWide,
-                                    below,
-                                    motion,
-                                    keys,
-                                    onScrolled,
-                                ) { page?.invoke() }
+                                if (content is NockerlFileContent.Picture) {
+                                    Picture(name, content, middle)
+                                } else {
+                                    val page = (content as? NockerlFileContent.Text)?.page
+                                    PageToRead(name, isWide, below, motion, keys, onScrolled) { page?.invoke() }
+                                }
                         }
                     }
                 }
-                FileShows.PICTURE -> Picture(name, content as? NockerlFileContent.Picture, middle)
+                FileShows.PICTURE ->
+                    Picture(name, if (now.sights.waits) null else content as? NockerlFileContent.Picture, middle)
                 FileShows.NOTHING -> Box(middle, Alignment.Center) { Nothing(path, content) }
-                FileShows.WAITS -> Lines(name, isPage = now.file.name.look == FileLook.PAGE, isWide, motion)
+                FileShows.WAITS -> Lines(name, isPage = now.file.waitsAs == FileLook.PAGE, isWide, motion)
                 FileShows.LATER -> Unit
             }
         }
@@ -145,6 +158,31 @@ private fun Code(
     }
 }
 
+@Composable
+private fun Change(
+    diff: DiffText,
+    path: String,
+    isWide: Boolean,
+    below: Dp,
+    copies: String?,
+    keys: FocusRequester,
+) = WordsToMark {
+    // In a wide window, the line of the head lies on its first pixel.
+    val top = Modifier.padding(top = if (isWide) EDGE else 0.dp)
+    DiffPage(
+        text = diff,
+        path = path,
+        wantsHalves = false,
+        context = 3,
+        hasNumbers = true,
+        wrap = !isWide,
+        copyText = copies?.let { { it } }.takeIf { !isWide },
+        keys = keys,
+        modifier = top,
+        below = below,
+    )
+}
+
 /** The picture, and a ring as long as it is on its way. */
 @Composable
 private fun Picture(
@@ -171,13 +209,23 @@ private fun Picture(
     ) { picture.content() }
 }
 
-/** Why there is nothing to see. */
+/** Why there is nothing to see. With [why], somebody would like to see what has changed. */
 @Composable
 private fun Nothing(
     path: String,
     content: NockerlFileContent?,
+    why: String? = null,
 ) {
     val sheet = Modifier.padding(Space.space5).widthIn(max = 352.dp)
+    if (why != null) {
+        NockerlEmptyState(
+            icon = OtherSheetSign,
+            title = "Nothing to compare",
+            modifier = sheet,
+            description = why,
+        ) { Buttons(path) }
+        return
+    }
     when (content) {
         is NockerlFileContent.Large ->
             NockerlEmptyState(

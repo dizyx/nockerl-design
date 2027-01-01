@@ -36,6 +36,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
@@ -65,12 +66,14 @@ internal fun DiffArea(
     label: String,
     shape: Shape,
     modifier: Modifier = Modifier,
+    scroll: ScrollState? = null,
+    hasKeys: Boolean = true,
     onUnfold: (id: Int) -> Unit,
 ) {
-    val sideways = rememberScrollState()
+    val sideways = scroll ?: rememberScrollState()
     val isWrapped = layout.grid.room != null
     val view = DiffView(size, layout.grid, head, place, sideways.takeUnless { isWrapped }, onUnfold)
-    val keys = if (isWrapped) Modifier else Modifier.reachedByKeys(sideways, label, shape)
+    val keys = if (isWrapped || !hasKeys) Modifier else Modifier.reachedByKeys(sideways, label, shape)
     // Code is written from the left to the right, everywhere.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Blocks(
@@ -242,13 +245,14 @@ private class Mark(
     private val left: Float,
     private val right: Float,
     private val color: Color,
+    private val markSize: TextUnit,
 ) {
     fun draw(
         scope: DrawScope,
         rowHeight: Int,
     ) = with(scope) {
         // As high as the letters, but never higher than the row.
-        val high = minOf(rowHeight.toFloat(), MARK.toPx())
+        val high = minOf(rowHeight.toFloat(), markSize.toPx())
         drawRoundRect(
             color = color,
             topLeft = Offset(left, row * rowHeight + (rowHeight - high) / 2),
@@ -261,15 +265,23 @@ private class Mark(
 private fun DiffColumn.marks(
     letters: CodeLetters,
     colors: NockerlColors,
-): List<Mark> =
-    (0..<size).flatMap { row ->
+): List<Mark> {
+    val markSize = (letters.style.fontSize.value * MARK_RATIO).sp
+    return (0..<size).flatMap { row ->
         val tone = lines[row]?.kind?.tone(colors) ?: return@flatMap emptyList()
         val words = text(row)
         words.getStringAnnotations(CHANGED, 0, words.length).map {
             val left = words.text.width(0, it.start) * letters.width
-            Mark(row, left, left + words.text.width(it.start, it.end) * letters.width, tone.copy(alpha = MARK_WASH))
+            Mark(
+                row,
+                left,
+                left + words.text.width(it.start, it.end) * letters.width,
+                tone.copy(alpha = MARK_WASH),
+                markSize,
+            )
         }
     }
+}
 
 private fun DiffColumn.words(
     letters: CodeLetters,
@@ -363,5 +375,5 @@ private const val MARK_WASH = 0.3f
 /** Beside a line that only the other half has. */
 private const val NOTHING_WASH = 0.03f
 
-/** How high Space Mono is by nature. */
-private val MARK = (12 * 1.481f).sp
+/** How high Space Mono is by nature, as a part of its font size. */
+private const val MARK_RATIO = 1.481f

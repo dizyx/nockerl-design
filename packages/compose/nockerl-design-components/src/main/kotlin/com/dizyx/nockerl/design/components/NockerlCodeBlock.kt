@@ -26,13 +26,16 @@ data class NockerlCodePiece(
     val kind: NockerlCodeKind? = null,
 )
 
-/** How much room a [NockerlCodeBlock] takes. */
+/** How much room a [NockerlCodeBlock] or [NockerlDiff] takes. */
 enum class NockerlCodeBlockSize {
     /** For code of its own. */
     REGULAR,
 
     /** For the input and the result inside a card. It has no bar at the top, and less space. */
     SLIM,
+
+    /** For a whole file: no bar and no edge, larger letters, and fills its place. */
+    PAGE,
 }
 
 /** What a [NockerlCodeBlock] is about. */
@@ -90,16 +93,23 @@ fun NockerlCodeBlock(
     tone: NockerlCodeBlockTone = NockerlCodeBlockTone.NEUTRAL,
     colors: Boolean = true,
 ) {
+    val lines = rememberCodeLines(code, filename, language, colors)
+    val marked = remember(highlightLines, firstLine) { highlightLines.map { it - firstLine }.toSet() }
+    val copies = { copyText ?: code.toString() }
+    if (size == NockerlCodeBlockSize.PAGE) {
+        CodePage(lines, filename.orEmpty(), firstLine, marked, copies, keys = null, modifier = modifier)
+        return
+    }
     CodeBox(
         head = CodeHead(filename, language, size, tone),
-        code = rememberCodeLines(code, filename, language, colors),
+        code = lines,
         firstNumber = if (showLineNumbers) firstLine else null,
-        marked = remember(highlightLines, firstLine) { highlightLines.map { it - firstLine }.toSet() },
+        marked = marked,
         wrap = wrap,
         maxLines = maxLines,
         expanded = expanded,
         onExpandedChange = onExpandedChange,
-        copyText = { copyText ?: code.toString() },
+        copyText = copies,
         modifier = modifier,
     )
 }
@@ -128,16 +138,23 @@ fun NockerlCodeBlock(
     tone: NockerlCodeBlockTone = NockerlCodeBlockTone.NEUTRAL,
 ) {
     val colors = LocalNockerlColors.current.code
+    val lines = remember(code, colors) { codeLines(code, colors) }
+    val marked = remember(highlightLines, firstLine) { highlightLines.map { it - firstLine }.toSet() }
+    val copies = { copyText ?: code.joinToString("\n") { line -> line.joinToString("") { it.text } } }
+    if (size == NockerlCodeBlockSize.PAGE) {
+        CodePage(lines, filename.orEmpty(), firstLine, marked, copies, keys = null, modifier = modifier)
+        return
+    }
     CodeBox(
         head = CodeHead(filename, language, size, tone),
-        code = remember(code, colors) { codeLines(code, colors) },
+        code = lines,
         firstNumber = if (showLineNumbers) firstLine else null,
-        marked = remember(highlightLines, firstLine) { highlightLines.map { it - firstLine }.toSet() },
+        marked = marked,
         wrap = wrap,
         maxLines = maxLines,
         expanded = expanded,
         onExpandedChange = onExpandedChange,
-        copyText = { copyText ?: code.joinToString("\n") { line -> line.joinToString("") { it.text } } },
+        copyText = copies,
         modifier = modifier,
     )
 }

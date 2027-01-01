@@ -23,7 +23,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
-import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.REGULAR
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
 import com.dizyx.nockerl.design.components.NockerlDiff
 import com.dizyx.nockerl.design.components.NockerlDiffKind.ADDED
@@ -214,7 +214,7 @@ class DiffTest {
 
     @Test
     fun `its bar and its edge are the ones of the code box`() {
-        for (size in NockerlCodeBlockSize.entries) {
+        for (size in listOf(REGULAR, SLIM)) {
             val boxes =
                 listOf<@Composable () -> Unit>(
                     { NockerlCodeBlock("a", filename = "a.txt", size = size) },
