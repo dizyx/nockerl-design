@@ -3,8 +3,8 @@
  * belongs to the whole project, like its tasks and its files.
  *
  * It knows which of them has room. In a wide window the tasks stand in the pane, and in a smaller one a click in the pill brings the same from below, so
- * they never stand in both. On a phone the pill makes room while somebody reads on. Beside a NockerlNavLine it goes by the whole window and not by what the
- * names of that leave, so nothing disappears when somebody brings those out.
+ * they never stand in both. On a phone the pill is there at the newest message, and makes room while somebody reads what came before it. Beside a
+ * NockerlNavLine it goes by the whole window and not by what the names of that leave, so nothing disappears when somebody brings those out.
  */
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -67,8 +67,8 @@ export interface NockerlProjectPageProps {
   style?: CSSProperties | undefined;
 }
 
-/** So far from the top the edge of the pill is. On a phone the peak of the line leads to it. */
-const PILL_AT = { side: 26, across: 38 };
+/** So far from the top the edge of the pill is. On a phone the peak of the line points at its name, and 6 are free between the two. */
+const PILL_AT = { side: 26, across: 44 };
 /** How high the pill is, with the name in its edge. What a session runs on takes a little more. */
 const PILL = 65;
 const RUNS_ON = 17;
@@ -81,10 +81,10 @@ const PANE = { wide: 432, widest: 472 };
 export const NOCKERL_PROJECT_PAGE_STYLES = `
 .nk-pp { position: relative; box-sizing: border-box; display: flex; width: 100%; height: 100%; overflow: clip; color: var(--color-on-canvas); }
 .nk-pp__first { position: relative; flex: 1 1 0; min-width: 0; }
-.nk-pp__pill { box-sizing: border-box; position: absolute; z-index: 1; inset-block-start: ${PILL_AT.side - LABEL}px; inset-inline: 0; display: flex; justify-content: center; padding-inline: var(--space-4); pointer-events: none; transition: transform .32s var(--motion-easing-standard), opacity var(--motion-duration-fast) var(--motion-easing-standard); }
+.nk-pp__pill { box-sizing: border-box; position: absolute; z-index: 1; inset-block-start: ${PILL_AT.side - LABEL}px; inset-inline: 0; display: flex; justify-content: center; padding-inline: var(--space-4); pointer-events: none; transition: transform .32s var(--motion-easing-standard); }
 .nk-pp--small .nk-pp__pill { inset-block-start: ${PILL_AT.across - LABEL}px; padding-inline: var(--space-3); }
-/* Somebody reads on. The keyboard still finds it, and brings it back. */
-.nk-pp__pill--away { transform: translateY(calc(-100% - ${PILL_AT.across}px)); opacity: 0; }
+/* Somebody reads what came before. The pill goes up behind the line, where the page ends, and comes from there. The keyboard still finds it, and brings it back. */
+.nk-pp__pill--away { transform: translateY(calc(-100% - ${PILL_AT.across}px)); }
 .nk-pp__place { position: relative; flex: 0 0 auto; width: 0; }
 /* usePane.ts says how wide it is, but only when what is in the pane has measured itself already. So whoever is there from the beginning has its width from here. */
 .nk-pp__place--wide { width: min(${PANE.wide}px, 100% - ${PAGE_KEEPS}px); }
@@ -130,12 +130,11 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
 
   const isAsking = sessions.filter(({ state }) => state === 'asks').length;
   const hasPanel = panel !== undefined && panel !== null && panel !== false;
-  const { isAway, comesBack, hears } = useReadsOn(isSmall && !hasPanel);
-  const [was, setWas] = useState({ open, isAsking, hasPanel });
-  if (was.open !== open || was.isAsking !== isAsking || was.hasPanel !== hasPanel) {
-    setWas({ open, isAsking, hasPanel });
-    if (was.open !== open || isAsking > was.isAsking || hasPanel) comesBack();
-  }
+  // Another session, one more that waits for an answer, and a panel bring the pill back.
+  const [was, setWas] = useState({ open, isAsking, hasPanel, round: 0 });
+  if (was.open !== open || was.isAsking !== isAsking || was.hasPanel !== hasPanel)
+    setWas({ open, isAsking, hasPanel, round: was.round + Number(was.open !== open || isAsking > was.isAsking || hasPanel) });
+  const { isAway, comesBack, hears } = useReadsOn(isSmall && !hasPanel, was.round);
 
   const isHisDoing = useRef(false);
   const puts = (id: string | undefined): void => {
