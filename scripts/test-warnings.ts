@@ -1,11 +1,11 @@
 /**
- * test-warnings.ts: which of the messages that React prints on its way out is a warning.
+ * test-warnings.ts: which text on the console is a warning of React.
  *
- * The tests of the web parts hold React to it: a warning that React prints makes the test red, so a new one cannot
- * stand there unread. `test-setup.ts` does that, and this is the list that it knows.
+ * A warning inside a test makes that test red, so a new one cannot stand there unread. `test-setup.ts` does that, and
+ * this is the list it goes by.
  */
 
-/** A part of a message that only a warning of React has. The case of it says nothing. */
+/** Words that only stand in a warning of React, all in small letters. */
 const TELLS = [
   'each child in a list',
   'react does not recognize',
@@ -21,15 +21,15 @@ const TELLS = [
   'changing a controlled input',
 ];
 
-/** Whether a text that React printed is one of its warnings, and not something else that the code under it printed. */
+/** Whether a text is a warning of React, and not something that the code under test has printed. */
 export function isWarningOfReact(text: string): boolean {
   const low = text.toLowerCase();
   return text.startsWith('Warning:') || text.includes('act(') || TELLS.some((tell) => low.includes(tell));
 }
 
 /**
- * A text of React with the values behind it put in. React calls `console.error` with a format such as
- * `"An update to %s inside a test"` and the name of the part as the first value, and only the two together read.
+ * The text that somebody would read on the console. React passes a format such as `"An update to %s inside a test"`
+ * and the name of the part as a value behind it.
  */
 export function withValues(format: string, values: readonly unknown[]): string {
   let at = 0;

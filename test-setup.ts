@@ -27,8 +27,8 @@ for (const name of ['scroll', 'scrollTo', 'scrollBy', 'scrollIntoView'] as const
   });
 }
 
-// A warning of React makes the test red. Nobody reads them where they stand, so a new and important one would not be
-// seen either. Everything else goes on to the console as it did before.
+// A warning of React makes the test red. On the console nobody reads it, and a new one that matters would go under
+// there. Everything else is printed as before.
 const printed: string[] = [];
 const error = console.error.bind(console);
 console.error = (...args: unknown[]): void => {
