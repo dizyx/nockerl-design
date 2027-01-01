@@ -51,6 +51,7 @@ import org.robolectric.annotation.GraphicsMode
 class SessionChipsBarTest {
     private var open by mutableStateOf("main")
     private var sessions by mutableStateOf(GreenhouseSessions)
+    private var tools by mutableStateOf(GreenhouseTools)
     private val heard = mutableListOf<String>()
 
     @Before
@@ -76,7 +77,7 @@ class SessionChipsBarTest {
                         onTitle = { heard += "title" },
                         onAdd = { heard += "new" },
                         onHold = { heard += "holds $it" },
-                        tools = GreenhouseTools,
+                        tools = tools,
                         onTool = { heard += it },
                     )
                 }
@@ -312,6 +313,24 @@ class SessionChipsBarTest {
             runOnIdle { open = "pm" }
             waitForIdle()
             assertEquals("of the open one", middle("Greenhouse"), middle("Model of PM"), 1f)
+        }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w852dp-h883dp-mdpi")
+    fun `with one short session, what stands on both edges is still there to the last letter`() {
+        sessions = listOf(NockerlSession("main", "PM", runsOn = NockerlRunsOn("Large 2.1", "Personal 2", left = 0.1f)))
+        tools = emptyList()
+        show {
+            assertTrue("the pill is narrow", placeOf("New session").right < 160)
+            assertEquals(emptyList<String>(), cutOff())
+            val (name, runsOn) =
+                listOf("Greenhouse", "Large 2.1 · Personal 2 · 10% left").map {
+                    onNode(hasText(it))
+                        .fetchSemanticsNode()
+                        .place.center.x
+                }
+            assertEquals("both in the middle", name, runsOn, 1f)
         }
     }
 }
