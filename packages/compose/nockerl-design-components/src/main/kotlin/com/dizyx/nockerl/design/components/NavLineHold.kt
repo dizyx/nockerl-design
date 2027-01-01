@@ -19,6 +19,10 @@ import kotlin.math.min
 /** So long a finger stays on a project until that comes up, in thousandths of a second. */
 internal const val HOLDS_AFTER = 360L
 
+/** What a finger feels when something lifts into it, and each time the others make room. */
+internal val HOLD_LIFTS_FEEL = HapticFeedbackType.LongPress
+internal val HOLD_MOVES_FEEL = HapticFeedbackType.SegmentFrequentTick
+
 /** So much larger it is then. */
 internal const val HELD_GROWS = 0.2
 
@@ -196,7 +200,7 @@ internal class NavLineHold(
         caught.rest(1.0)
         if (behind.at < FLAT) behindAt.rest(state.along.at)
         show(next)
-        return HapticFeedbackType.LongPress
+        return HOLD_LIFTS_FEEL
     }
 
     /** The finger is there now. @return what it feels of that. */
@@ -207,7 +211,7 @@ internal class NavLineHold(
         show(next)
         return when {
             next.isOff != before.isOff -> HapticFeedbackType.GestureThresholdActivate
-            next.order != before.order -> HapticFeedbackType.SegmentFrequentTick
+            next.order != before.order -> HOLD_MOVES_FEEL
             else -> null
         }
     }

@@ -125,7 +125,36 @@ fun NockerlMenu(
 ) {
     val placing = rememberMenuPlacing()
     SideEffect { placing.isAtFinger = atFinger }
-    OpensAtButton(expanded, placing, modifier, content) { shown ->
+    NockerlMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        items = items,
+        onActivate = onActivate,
+        placing = placing,
+        modifier = modifier,
+        checks = checks,
+        radio = radio,
+        current = current,
+        content = content,
+    )
+}
+
+/** Same menu with a caller-owned [placing], for containers that open a menu at a chosen point or card. */
+@Composable
+internal fun NockerlMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    items: List<NockerlMenuItem>,
+    onActivate: (NockerlMenuItem) -> Unit,
+    placing: MenuPlacing,
+    modifier: Modifier = Modifier,
+    checks: Set<String> = emptySet(),
+    radio: String? = null,
+    current: String? = null,
+    tracksTouch: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    OpensAtButton(expanded, placing, modifier, content, tracksTouch = tracksTouch) { shown ->
         val use =
             MenuUse(
                 state = remember { MenuListState() },
@@ -152,6 +181,7 @@ internal fun OpensAtButton(
     placing: MenuPlacing,
     modifier: Modifier,
     button: @Composable () -> Unit,
+    tracksTouch: Boolean = true,
     window: @Composable (shown: () -> Float) -> Unit,
 ) {
     val shown = remember { Animatable(0f) }
@@ -162,7 +192,8 @@ internal fun OpensAtButton(
         shown.animateTo(if (expanded) 1f else 0f, SMALL_WINDOW)
         if (!expanded) placing.forget()
     }
-    Box(modifier = modifier.menuArea(placing), propagateMinConstraints = true) {
+    val area = if (tracksTouch) modifier.menuArea(placing) else modifier.onGloballyPositioned { placing.area = it }
+    Box(modifier = area, propagateMinConstraints = true) {
         CompositionLocalProvider(LocalHasOpened provides expanded, button)
         if (expanded || isSeen) {
             val keyboard = WindowInsets.ime

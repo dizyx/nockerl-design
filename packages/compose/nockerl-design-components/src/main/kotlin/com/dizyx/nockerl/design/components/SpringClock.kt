@@ -68,8 +68,8 @@ internal abstract class SpringClock(
                     begin()
                     isThere = speed == 0f || isStill()
                     if (isThere) {
-                        rest()
                         moves = false
+                        rest()
                         takesAlong()
                         draw()
                     } else {
@@ -78,7 +78,7 @@ internal abstract class SpringClock(
                     last = now
                 }
             }
-            if (isThere) onRest()
+            if (isThere && !moves) onRest()
         }
     }
 
