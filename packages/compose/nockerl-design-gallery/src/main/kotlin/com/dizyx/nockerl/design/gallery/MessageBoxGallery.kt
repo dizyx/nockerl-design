@@ -201,8 +201,8 @@ private fun BoxesThatTell() {
 }
 
 /** The plan of a session on the line: closed with all four tags, open with five and twenty steps, beside a question, done, blocked, and narrow. */
-@ShowkaseComposable(name = "ChatInput · The plan", group = GROUP, widthDp = 443)
-@Preview(widthDp = 443)
+@ShowkaseComposable(name = "ChatInput · The plan", group = GROUP, widthDp = 443, heightDp = 1700)
+@Preview(widthDp = 443, heightDp = 1700)
 @Composable
 fun GalleryChatInputPlan() = BoxesWithPlan()
 
