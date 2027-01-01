@@ -7009,6 +7009,13 @@
           "description": "<code>sm</code> is 24 wide, for beside a word. <code>md</code> is 30, as in the list, and <code>lg</code> 72."
         },
         {
+          "name": "hasTasks",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "The task has tasks of its own below it, so two short lines stand below its line."
+        },
+        {
           "name": "ariaLabel",
           "type": "string | null",
           "optional": true,

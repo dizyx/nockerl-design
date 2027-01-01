@@ -93,6 +93,11 @@ const signs: Scene = {
           <NockerlTaskSign key={state} state={state} waits />
         ))}
       </div>
+      <div className="row" style={{ gap: 20 }}>
+        {STATES.map((state) => (
+          <NockerlTaskSign key={state} state={state} size="md" hasTasks />
+        ))}
+      </div>
       {(['sm', 'md'] as const).map((size) => (
         <div key={size} className="row" style={{ gap: 20 }}>
           {[0, 1, 4, 8, 9].map((done) => (

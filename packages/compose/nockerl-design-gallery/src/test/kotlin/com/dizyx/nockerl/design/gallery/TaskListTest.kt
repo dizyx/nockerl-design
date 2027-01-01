@@ -1,9 +1,13 @@
 package com.dizyx.nockerl.design.gallery
 
+import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -25,10 +29,12 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlTaskCounts
+import com.dizyx.nockerl.design.components.NockerlTaskList
 import com.dizyx.nockerl.design.components.NockerlTaskRow
 import com.dizyx.nockerl.design.components.NockerlTaskSign
 import com.dizyx.nockerl.design.components.NockerlTaskState
 import com.dizyx.nockerl.design.components.NockerlTaskSteps
+import com.dizyx.nockerl.design.tokens.NockerlSurface
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -39,6 +45,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowInstrumentation
+import kotlin.math.abs
 
 /** What somebody hears in a list of tasks, and what he can do in it. */
 @OptIn(ExperimentalTestApi::class)
@@ -238,6 +245,118 @@ class TaskListTest {
             assertNull(said("silent"))
             assertEquals(listOf("Clean the spring, to do, #22, in May"), said("row"))
             assertEquals(400, onNodeWithTag("row").fetchSemanticsNode().size.width)
+        }
+    }
+
+    /** The ink of the sign of a row, from the top of the row down: where it is, and where it begins and ends. */
+    private fun ComposeUiTest.signInk(
+        id: String,
+        picture: Bitmap,
+    ): Map<Int, IntRange> {
+        val row = onNode(taskRow(id)).fetchSemanticsNode().place
+        val (left, top) = row.left.toInt() to row.top.toInt()
+        // What the row stands on, which is the color that fills most of it.
+        val ground = picture.ground(row)
+
+        fun inkAlong(down: Int): List<Int> =
+            (0 until signWide).filter { across -> standsOut(picture.getPixel(left + across, top + down), ground) }
+        return (0 until row.height.toInt())
+            .map { down -> down to inkAlong(down) }
+            .filter { (_, across) -> across.isNotEmpty() }
+            .associate { (down, across) -> down to (across.first() until across.last() + 1) }
+    }
+
+    /** So much of it is not the ground. A line that is only partly there still shows. */
+    private fun standsOut(
+        one: Int,
+        ground: Int,
+    ): Boolean = (0..2).sumOf { abs((one shr (8 * it) and 0xFF) - (ground shr (8 * it) and 0xFF)) } > 24
+
+    /** The color that fills most of a part of the picture. */
+    private fun Bitmap.ground(area: Rect = Rect(0f, 0f, width.toFloat(), height.toFloat())): Int =
+        colors(area)
+            .groupingBy { it }
+            .eachCount()
+            .maxBy { it.value }
+            .key
+
+    /** From where to where each of them goes, one after the other, when there is nothing in between. */
+    private fun bandsOf(rows: List<Int>): List<IntRange> =
+        rows.sorted().fold(mutableListOf<IntRange>()) { bands, at ->
+            val last = bands.lastOrNull()
+            if (last != null && at == last.last + 1) bands[bands.lastIndex] = last.first..at else bands.add(at..at)
+            bands
+        }
+
+    /** So wide the sign of a task is, and so high its box. Its line stands at 24, the two short lines at 28.4 and 32.8. */
+    private val signWide = 36
+    private val signBox = 28
+    private val lineAt = 24
+
+    @Test
+    fun `only a task with tasks below it has the two short lines under its sign`() {
+        val app = TaskApp(">roof(=tiles) >map")
+        app.shown {
+            fun ink(): Pair<Int, Int> {
+                val picture = screenshot()
+                return listOf("roof", "map").map { signInk(it, picture).keys.max() }.let { it[0] to it[1] }
+            }
+            val (roof, map) = ink()
+            // The map has nothing below it, and the sign of the roof reaches 9 further down.
+            assertEquals(map + 9, roof)
+            // It gets its first one below it, and its sign ends at its line again when it loses it.
+            app.has(">roof >map")
+            waitForIdle()
+            assertEquals(map to map, ink())
+            app.has(">roof(=tiles) >map")
+            waitForIdle()
+            assertEquals(roof to map, ink())
+            // The last open one below it is done, and only `more` counts the one below it then. The lines stay.
+            app.change("roof") { it.copy(tasks = emptyList(), more = NockerlTaskCounts(done = 1)) }
+            waitForIdle()
+            assertEquals(
+                "the arrow goes, for there is nothing left to open",
+                0,
+                onAllNodes(arrowOf("roof")).fetchSemanticsNodes().size,
+            )
+            assertEquals(roof to map, ink())
+        }
+    }
+
+    @Test
+    fun `the lower line stands below the box of the sign, in a list on a card`() {
+        val hut = tasks("-roof(=tiles -wood) -map")
+        showInChat(
+            density = 1f,
+            content = {
+                NockerlSurface(Modifier.padding(20.dp)) {
+                    Box(Modifier.padding(20.dp)) {
+                        NockerlTaskList("Tasks of the mountain hut", hut, onOpen = {})
+                    }
+                }
+            },
+        ) {
+            val ink = signInk("roof", screenshot())
+            // The line of the task, and below it the two short lines. Nothing else of it reaches down there.
+            val bands = bandsOf(ink.keys.toList())
+            assertEquals("the line and the two short lines below it: $ink", 3, bands.size)
+            val (line, upper, lower) = bands
+            // The sign is 28 high, and its line stands at 24, so the box ends four below it.
+            val box = line.last + (signBox - lineAt)
+            assertTrue("the upper one stands at the bottom of the box: $upper", upper.first - line.last in 2..4)
+            assertTrue("the lower one stands below the box: $lower, box $box", lower.first > box)
+            assertTrue("the lower one is no great way below it: $lower", lower.first - line.last in 7..9)
+            // Both lie in the middle of the sign, which is 36 wide, and the lower one is shorter.
+            val widest =
+                bands.drop(1).map { band ->
+                    band.maxOf { at -> ink.getValue(at).let { it.last - it.first + 1 } }
+                }
+            assertEquals("12 each side of the middle, and then 7 each side", 24 to 14, widest[0] to widest[1])
+            for (band in bands.drop(1)) {
+                val across = band.maxByOrNull { at -> ink.getValue(at).let { it.last - it.first } }!!
+                val middle = ink.getValue(across).let { it.first + it.last + 1 }
+                assertTrue("in the middle: $across is $middle", abs(middle - signWide) <= 1)
+            }
         }
     }
 }
