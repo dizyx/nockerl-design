@@ -73,6 +73,7 @@ internal fun PlanTag(
                 state = says.signState,
                 steps = says.steps,
                 waits = says.waits,
+                hasTasks = false,
                 wide = 20.dp.grownWith(12.sp),
                 thick = NockerlTaskSignSize.SM.thick,
                 modifier = Modifier.offset(y = (-1).dp),
