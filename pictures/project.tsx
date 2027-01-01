@@ -30,12 +30,14 @@ export interface Shown extends Pick<NockerlProjectPageProps, 'back'> {
   beside?: string;
   tool?: string;
   long?: number;
+  /** Whether the list of messages begins at its end, as many chats do. */
+  fromEnd?: boolean;
   state?: NockerlSession['state'];
   /** The session that a panel is about. */
   about?: string;
 }
 
-function Page({ id, tool: first, long = 0, state, back, about }: Shown & { id: string }) {
+function Page({ id, tool: first, long = 0, fromEnd, state, back, about }: Shown & { id: string }) {
   const [open, setOpen] = useState('main');
   const [tool, setTool] = useState(first);
   return (
@@ -67,7 +69,7 @@ function Page({ id, tool: first, long = 0, state, back, about }: Shown & { id: s
     >
       {(top) => (
         <div data-top={top} data-session={open} style={{ height: '100%' }}>
-          <Talk top={top} long={long} />
+          <Talk top={top} long={long} fromEnd={fromEnd ?? false} />
         </div>
       )}
     </NockerlProjectPage>

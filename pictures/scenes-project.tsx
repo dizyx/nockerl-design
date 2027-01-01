@@ -42,12 +42,12 @@ export const toolPage = (id: string): ReactNode =>
   id === 'tasks' ? <NockerlTaskList label="Tasks of the greenhouse" tasks={TASKS} onOpen={nothing} /> : <NockerlTree nodes={FILES} expandedIds={new Set(['sensors'])} ariaLabel="Files of the greenhouse" onSelect={nothing} />;
 
 /** A chat that begins below the pill, and stands at its end. */
-export const Talk = ({ top, long = 0 }: { top: number; long?: number }) => {
+export const Talk = ({ top, long = 0, fromEnd = false }: { top: number; long?: number; fromEnd?: boolean }) => {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => void (box.current!.scrollTop = box.current!.scrollHeight), []);
+  useEffect(() => void (box.current!.scrollTop = fromEnd ? 0 : box.current!.scrollHeight), [fromEnd]);
   return (
     <div style={{ position: 'relative', height: '100%' }}>
-      <div ref={box} data-chat style={{ height: '100%', overflowY: 'auto', boxSizing: 'border-box', padding: `${top}px 16px 96px` }}>
+      <div ref={box} data-chat style={{ height: '100%', overflowY: 'auto', boxSizing: 'border-box', padding: `${top}px 16px 96px`, ...(fromEnd && { display: 'flex', flexDirection: 'column-reverse' }) }}>
         <div style={{ maxWidth: 'var(--size-chat-column-max)', margin: '0 auto' }}>
           {Array.from({ length: long }, (_, i) => (
             <NockerlMessage key={i} from={i % 2 ? 'agent' : 'user'}>

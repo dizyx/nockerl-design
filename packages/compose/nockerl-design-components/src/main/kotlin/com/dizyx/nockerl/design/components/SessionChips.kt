@@ -44,7 +44,6 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
-import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -86,8 +85,11 @@ internal fun SessionChips(
     stateHolder: ((SessionChipsState) -> Unit)? = null,
 ) {
     val scroll = rememberScrollState()
-    val (around, sign) = with(LocalDensity.current) { AROUND_CHIPS.roundToPx() to SEES_HAND.roundToPx() }
-    val state = remember(scroll, around) { SessionChipsState(scroll, around) }
+    val (around, sign, leastHeld) =
+        with(LocalDensity.current) {
+            Triple(AROUND_CHIPS.roundToPx(), SEES_HAND.roundToPx(), LEAST_HELD.roundToPx())
+        }
+    val state = remember(scroll, around, leastHeld) { SessionChipsState(scroll, around, leastHeld) }
     state.panelProgress = panelProgress
     stateHolder?.invoke(state)
     val row = rememberComesAndGoes(sessions) { it.id }
@@ -95,6 +97,16 @@ internal fun SessionChips(
     val asks = sessions.filter { it.state == NockerlSessionState.ASKS && it.id != open }
     // It only changes when somebody goes out of view or comes back, and not with each step of the finger.
     val waits by remember(state, asks, open, sign) { derivedStateOf { state.outOfView(asks, open, sign) } }
+    // It only changes as long as the edge pushes the open one together. So the row is not measured again with each step of the finger.
+    val openMaxWidth by remember(state, open, leastHeld) {
+        derivedStateOf {
+            val place = state.places[open] ?: return@derivedStateOf null
+            val view = state.effectiveView()
+            if (view.wide <= 0) return@derivedStateOf null
+            val shown = place.heldWide(view, leastHeld)
+            if (shown < place.wide) shown else null
+        }
+    }
     ComesIntoView(state, row, open)
     BringsPanelTargetIntoView(state, open, hasPanel, panelAbout)
     // Notify peak tracker whenever scroll changes while a panel is present.
@@ -181,7 +193,7 @@ internal fun SessionChips(
                     .horizontalScroll(scroll),
             measurePolicy =
                 remember(state, row.seen, open, gap, hasAdd, showAction, panelProgress) {
-                    SessionChipsLayout(state, row.seen, open, gap, hasAdd, showAction, panelProgress)
+                    SessionChipsLayout(state, row.seen, open, gap, hasAdd, showAction, panelProgress) { openMaxWidth }
                 },
         )
         waits?.let { one ->
@@ -205,23 +217,35 @@ private class SessionChipsLayout(
     private val hasAdd: Boolean,
     private val showAction: Boolean,
     private val panelProgress: () -> Float,
+    private val openMaxWidth: () -> Int?,
 ) : MeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<Measurable>,
         constraints: Constraints,
     ): MeasureResult {
-        val all = measurables.map { it.measure(Constraints()) }
+        val limit = openMaxWidth()
+        val natural = mutableListOf<Int>()
+        val all =
+            measurables.mapIndexed { i, measurable ->
+                val isOpen = entries.getOrNull(i)?.id == open
+                if (isOpen && limit != null) {
+                    natural += measurable.maxIntrinsicWidth(Constraints.Infinity)
+                    measurable.measure(Constraints(maxWidth = limit))
+                } else {
+                    measurable.measure(Constraints()).also { natural += it.width }
+                }
+            }
         // Never lower than a chip, so that a row that holds nothing does not make the pill lower until they come.
         val high = maxOf(all.maxOfOrNull { it.height } ?: 0, LEAST_CHIP.roundToPx())
         val gapPx = gap.roundToPx()
-        val row = rowOf(all, gapPx) { it.part }
+        val row = rowOf(natural, gapPx) { it.part }
         val places = row.places
         val around = state.around
         val hasActionPlaceable = showAction && all.size > entries.size
-        val addW = if (hasActionPlaceable) all.last().width else 0
+        val addW = if (hasActionPlaceable) natural.last() else 0
         val closedLong =
             if (!hasAdd && hasActionPlaceable) {
-                rowOf(all.dropLast(1), gapPx) { it.part }.long
+                rowOf(natural.dropLast(1), gapPx) { it.part }.long
             } else {
                 row.long
             }
@@ -231,7 +255,7 @@ private class SessionChipsLayout(
         return layout((row.long + 2 * around).coerceAtLeast(constraints.minWidth), high + 2 * around) {
             val now = named(places)
             if (state.places != now) state.places = now
-            val later = named(rowOf(all, gapPx) { it.goal }.places)
+            val later = named(rowOf(natural, gapPx) { it.goal }.places)
             if (state.later != later) state.later = later
             // It reads how far the row is scrolled and open progress, so only placement runs while scrolling/animating.
             val p = panelProgress().coerceIn(0f, 1f)
@@ -243,25 +267,31 @@ private class SessionChipsLayout(
             for ((i, one) in all.withIndex()) {
                 val isAction = hasActionPlaceable && i == all.lastIndex
                 if (isAction) {
-                    val natural = places[i].from
+                    val naturalFrom = places[i].from
                     val actual =
                         if (p > 0f && state.scroll.viewportSize > 0) {
                             val maxFrom = (seen.to + around - (addW + around) * p).roundToInt()
-                            minOf(natural, maxFrom).coerceAtLeast(seen.from)
+                            minOf(naturalFrom, maxFrom).coerceAtLeast(seen.from)
                         } else {
-                            natural
+                            naturalFrom
                         }
-                    stuck = p > 0f && actual < natural
+                    stuck = p > 0f && actual < naturalFrom
                     one.placeRelative(around + actual, around + (high - one.height) / 2, zIndex = 2f)
                 } else {
                     val isOpen = entries.getOrNull(i)?.id == open
-                    val at = if (isOpen) places[i].staysIn(view) else places[i]
+                    val at = if (isOpen) places[i].staysIn(view, state.leastHeld) else places[i]
+                    val placedFrom =
+                        if (isOpen && places[i].isHeldAt(view) == RowEnd.END) {
+                            at.to - one.width
+                        } else {
+                            at.from
+                        }
                     if (isOpen) {
-                        foundOpenStart = (around + at.from - state.scroll.value).toFloat()
+                        foundOpenStart = (around + placedFrom - state.scroll.value).toFloat()
                         foundOpenWidth = one.width.toFloat()
                     }
                     one.placeRelative(
-                        around + at.from,
+                        around + placedFrom,
                         around + (high - one.height) / 2,
                         zIndex = if (isOpen) 1f else 0f,
                     )
@@ -275,10 +305,10 @@ private class SessionChipsLayout(
 
     /** Behind the last session stands the plus/x, and that one has all of its room. */
     private fun rowOf(
-        all: List<Placeable>,
+        widths: List<Int>,
         gapPx: Int,
         part: (RowEntry<*>) -> Float,
-    ) = inARow(all.map { it.width }, all.indices.map { i -> entries.getOrNull(i)?.let(part) ?: 1f }, gapPx)
+    ) = inARow(widths, widths.indices.map { i -> entries.getOrNull(i)?.let(part) ?: 1f }, gapPx)
 
     private fun named(places: List<RowPiece>) = entries.map { it.id }.zip(places).toMap()
 }
@@ -424,6 +454,9 @@ private val HAND_BUTTON = 40.dp
 
 /** So much of a chip has to be in view that one sees the hand in it. */
 private val SEES_HAND = 28.dp
+
+/** How narrow the open one can get at an edge. */
+private val LEAST_HELD = 72.dp
 
 /** Around the chips, in the row: the ring of the keyboard has room there, and the shadow. */
 internal val AROUND_CHIPS = 4.dp

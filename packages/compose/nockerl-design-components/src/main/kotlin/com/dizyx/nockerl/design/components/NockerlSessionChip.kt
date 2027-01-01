@@ -124,7 +124,7 @@ internal fun SessionChip(
         ) {
             val ink = if (selected) colors.onCard else colors.onCard.copy(alpha = NOT_OPEN)
             SessionSign(session.state)
-            ChipWords(session.name, ink, Modifier.widthIn(max = WIDEST_NAME.grownWith(12.sp)))
+            ChipWords(session.name, ink, Modifier.weight(1f, fill = false).widthIn(max = WIDEST_NAME.grownWith(12.sp)))
             if (session.subagents > 0) Subagents(session.subagents)
         }
         ContextLine(session.context)

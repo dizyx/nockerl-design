@@ -13,6 +13,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -84,21 +85,22 @@ internal class NavLinePull {
     private val NavLinePoint.pulled get() = max(0.0, away - NAV_PEAK_DEEP)
 }
 
-/** Where something on the strip of the line is, seen from the line. */
+/** Where something on the strip of the line is, seen from the line. What lies on the page below that begins at [from]. */
 internal fun PointerInputScope.onLine(
     position: Offset,
     room: NavLineRoom,
     isMirrored: Boolean,
+    from: IntOffset = IntOffset.Zero,
 ): NavLinePoint {
-    val x = Dp((if (isMirrored) size.width - position.x else position.x) / density).value.toDouble()
-    val y = Dp(position.y / density).value.toDouble()
+    val x = Dp((from.x + if (isMirrored) size.width - position.x else position.x) / density).value.toDouble()
+    val y = Dp((from.y + position.y) / density).value.toDouble()
     return if (room.shape == NavLineShape.SIDE) NavLinePoint(y, x - room.base) else NavLinePoint(x, y - room.base)
 }
 
 /**
  * A finger on the line. The first movement decides what it does: away from the line **it pulls,** and along the line **it
  * slides.** Then the tip comes out by itself, so that a thumb can stay on the strip. A tap stays a tap, and so does a finger
- * that is not quite still. It can begin anywhere on the strip that belongs to the line.
+ * that is not quite still. It can begin anywhere on the strip that belongs to the line, or on its peak.
  *
  * When the line stays out, a finger pushes it back.
  *
@@ -106,16 +108,18 @@ internal fun PointerInputScope.onLine(
  *
  * @param isMirrored whether the line is at the right side, for a language that is read from there.
  * @param onFeel called with what a finger feels: it has got to another sign, or something happens to the one in its hand.
+ * @param from where what the finger is on begins, from the beginning and from the top of the whole frame.
  */
 internal suspend fun PointerInputScope.pullsLine(
     model: NavLineModel,
     isMirrored: Boolean,
     onFeel: (HapticFeedbackType) -> Unit,
+    from: () -> IntOffset = { IntOffset.Zero },
 ) = awaitEachGesture {
     val down = awaitFirstDown(requireUnconsumed = false)
     val room = model.room ?: return@awaitEachGesture
 
-    fun PointerInputChange.onLine() = onLine(position, room, isMirrored)
+    fun PointerInputChange.onLine() = onLine(position, room, isMirrored, from())
     val project = model.hold.projectAt(down.onLine())
     val isOut = model.isOut || model.isAll
     val start =

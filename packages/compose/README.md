@@ -52,8 +52,8 @@ dependencyResolutionManagement {
 ```kotlin
 // consumer module build.gradle.kts
 dependencies {
-    implementation("com.dizyx.nockerl:design-tokens:2.21.3")
-    implementation("com.dizyx.nockerl:design-components:2.21.3")   // optional: the component layer
+    implementation("com.dizyx.nockerl:design-tokens:2.21.4")
+    implementation("com.dizyx.nockerl:design-components:2.21.4")   // optional: the component layer
 }
 ```
 

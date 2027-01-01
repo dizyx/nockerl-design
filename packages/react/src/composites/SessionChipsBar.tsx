@@ -104,6 +104,14 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
   inset-inline-end: calc(var(--nk-scb-end-pad) + (var(--space-10) + var(--nk-scb-gap)) * var(--nk-scb-open, 1));
 }
 .nk-scb__row > .nk-cchip--on::before { content: ""; position: absolute; z-index: -1; inset-block: calc(-1 * var(--space-1)); inset-inline: ${outTo('start')} ${outTo('end')}; border-radius: var(--space-px); background: var(--color-chrome-surface); }
+/* The edge pushes the open one together. It keeps its place in the row, so that no other one moves, and a click beside what one sees of it goes to whoever is behind it. */
+.nk-scb__row > .nk-cchip--on[data-held] { pointer-events: none; }
+.nk-scb__row > .nk-cchip--on[data-held="end"] { justify-content: flex-end; }
+.nk-scb__row > .nk-cchip--on[data-held] > .nk-cchip__body { width: var(--nk-scb-open-wide); pointer-events: auto; }
+.nk-scb__row > .nk-cchip--on[data-held]:focus-visible { outline: none; }
+.nk-scb__row > .nk-cchip--on[data-held]:focus-visible > .nk-cchip__body { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
+.nk-scb__row > .nk-cchip--on[data-held="start"]::before { inset-inline-end: var(--nk-scb-trim-end, 0px); }
+.nk-scb__row > .nk-cchip--on[data-held="end"]::before { inset-inline-start: var(--nk-scb-trim-start, 0px); }
 /* The span around the plus stays in place so it never remounts. While open it slides into its held place at the end of the row and turns into a plain gray x. */
 .nk-scb__add-wrap { flex: 0 0 auto; display: flex; align-items: center; }
 .nk-scb__add-wrap--hold {
