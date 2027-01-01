@@ -24,14 +24,18 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -42,10 +46,12 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dizyx.nockerl.design.tokens.Elevation
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCardShape
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
+import com.dizyx.nockerl.design.tokens.NockerlShadowTintAlpha
 import com.dizyx.nockerl.design.tokens.Radius
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
@@ -55,11 +61,28 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** Two cards beside each other on a phone. There is a little less room in them, and some letters are a little smaller. */
 internal val LocalWidgetIsOnPhone = staticCompositionLocalOf { false }
 
-/** The ground of a card, its edge, the light from above, and the hard shadow below it. */
+/** The ground of a card, its edge, the light from above, and the hard shadow below it (rising to level 3 when held). */
 @Composable
-internal fun Modifier.widgetGround(): Modifier {
+internal fun Modifier.widgetGround(place: WidgetPlace? = null): Modifier {
     val colors = LocalNockerlColors.current
-    return nockerlHardShadow(NockerlElevation.Level1, NockerlCardShape)
+    val shadow =
+        if (place == null) {
+            nockerlHardShadow(NockerlElevation.Level1, NockerlCardShape)
+        } else {
+            val tint = colors.shadowTint
+            drawBehind {
+                val lift = place.liftedNow()
+                val offsetPx = (Elevation.level1 + (Elevation.level3 - Elevation.level1) * lift).toPx()
+                val alpha =
+                    NockerlShadowTintAlpha.level1 +
+                        (NockerlShadowTintAlpha.level3 - NockerlShadowTintAlpha.level1) * lift
+                val outline = NockerlCardShape.createOutline(size, layoutDirection, this)
+                translate(top = offsetPx) {
+                    drawOutline(outline = outline, color = tint.copy(alpha = tint.alpha * alpha))
+                }
+            }
+        }
+    return shadow
         .clip(NockerlCardShape)
         .background(colors.cardSurface1)
         .border(1.dp, colors.cardHairline, NockerlCardShape)
@@ -77,7 +100,10 @@ internal fun Modifier.saysAndOpens(
     onOpen: (() -> Unit)?,
     isLarge: Boolean? = null,
     focusRequester: FocusRequester? = null,
+    place: WidgetPlace? = null,
 ): Modifier {
+    place?.claimHeadFocus()
+    place?.claimHeadActions()
     val label =
         when (isLarge) {
             true -> "Make small"
@@ -98,6 +124,8 @@ internal fun Modifier.saysAndOpens(
         isLarge?.let { stateDescription = if (it) "Expanded" else "Collapsed" }
         heading()
         traversalIndex = -1f
+        val extra = place?.actions().orEmpty()
+        if (extra.isNotEmpty()) customActions = extra
     }
 }
 

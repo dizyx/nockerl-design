@@ -1,9 +1,11 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.LocalContentColor
@@ -21,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -206,10 +209,23 @@ fun NockerlWidget(
         }
     val touches = remember { MutableInteractionSource() }
     val isHovered by touches.collectIsHoveredAsState()
-    val headFocus = remember { FocusRequester() }
+    val headFocus = place?.headFocus ?: remember { FocusRequester() }
     val colors = LocalNockerlColors.current
     val showArrows = canGrow && (grown || isHovered)
     val ghosts = glide?.outgoing.orEmpty()
+
+    val shrinkOnPress =
+        if (opensWhole) {
+            val isPressed by touches.collectIsPressedAsState()
+            val touch = animateFloatAsState(if (isPressed) 1f else 0f, ROW_FEELS, label = "widgetTouch")
+            Modifier.graphicsLayer {
+                val factor = if (place?.isHeldNow() == true) 1f else 1f - CARD_SHRINKS * touch.value
+                scaleX = factor
+                scaleY = factor
+            }
+        } else {
+            Modifier
+        }
 
     val escape =
         if (grown) {
@@ -229,8 +245,8 @@ fun NockerlWidget(
     Box(
         modifier =
             modifier
-                .then(if (opensWhole) Modifier.getsSmaller(touches, by = CARD_SHRINKS) else Modifier)
-                .widgetGround()
+                .then(shrinkOnPress)
+                .widgetGround(place)
                 .then(if (canGrow && !grown) Modifier.hoverable(touches) else Modifier)
                 .then(escape)
                 .semantics { isTraversalGroup = true }
@@ -260,7 +276,7 @@ fun NockerlWidget(
             Layout(
                 contents =
                     listOf(
-                        { Spacer(Modifier.saysAndOpens(head.said, touches, headAction, isLarge, headFocus)) },
+                        { Spacer(Modifier.saysAndOpens(head.said, touches, headAction, isLarge, headFocus, place)) },
                         { OneLine(title, colors.onCard, widgetTitle()) },
                         { head.mark?.let { NumberSign(it) } },
                         { head.number?.let { Text(it, Unsaid, colors.onCard, style = largeNumber()) } },
@@ -336,6 +352,7 @@ fun NockerlWidget(
                                         g.liveBodyTop = bodyTop
                                     }
                                 },
+                            onHeadBottom = place?.let { p -> { bottom -> p.setHeadBottom(bottom) } },
                         )
                     },
             )

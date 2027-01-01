@@ -134,13 +134,13 @@ internal fun ComposeUiTest.menuPlace(): IntRect {
     return IntRect(IntOffset(said.x, said.y), menu().fetchSemanticsNode().size)
 }
 
-/** The gesture or the button of the phone that goes back. */
+/** The gesture or the button of the phone that goes back, or Escape on a keyboard. */
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.goBack() {
+internal fun ComposeUiTest.goBack(key: Int = KeyEvent.KEYCODE_BACK) {
     val window = menuWindow()
     runOnIdle {
         for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
-            window.dispatchKeyEvent(KeyEvent(action, KeyEvent.KEYCODE_BACK))
+            window.dispatchKeyEvent(KeyEvent(action, key))
         }
     }
     waitForIdle()
