@@ -6,13 +6,14 @@ description: The files that have changed in a project, the newest first. A mount
 import Example from '../../../components/Example.astro';
 import PropsTable from '../../../components/PropsTable.astro';
 import ChangesDemo from '../../../components/demos/ChangesDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 <Example caption="Live · web">
   <ChangesDemo client:visible />
 </Example>
 
-For whatever an agent has done to the files of a project. A click opens one of them, and the window [begins with what has
+For whatever an agent has done to the files of a project. A click or a tap opens one of them, and the window [begins with what has
 changed](/components/file-viewer/#a-file-that-has-changed).
 
 <DocCallout tone="tip" title="What there is to see">
@@ -27,6 +28,9 @@ changed](/components/file-viewer/#a-file-that-has-changed).
 </DocCallout>
 
 ## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 ```tsx
 import { useState } from 'react';
@@ -71,16 +75,60 @@ export function Files({ all }: { all: NockerlTreeNode[] }) {
 }
 ```
 
-- **It has no card,** because it stands in a [pane](/components/project-page/) or in a [sheet](/components/bottom-sheet/). What
-  has not changed stands below it, in a [quiet tree](/components/tree/#below-something-else).
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlChangedFile
+import com.dizyx.nockerl.design.components.NockerlChangedFileState
+import com.dizyx.nockerl.design.components.NockerlChanges
+import com.dizyx.nockerl.design.components.NockerlFile
+import com.dizyx.nockerl.design.components.NockerlFileName
+import com.dizyx.nockerl.design.components.NockerlFileViewer
+import com.dizyx.nockerl.design.components.NockerlPlace
+
+// The newest first.
+val changed = listOf(
+    NockerlChangedFile("src/pump/Wheel.kt", added = 124, removed = 31, isWriting = true),
+    NockerlChangedFile("src/pump/Seal.kt", added = 96, state = NockerlChangedFileState.NEW),
+    NockerlChangedFile("src/pump/Lid.kt", removed = 58, state = NockerlChangedFileState.GONE),
+    NockerlChangedFile("src/pump/Valve.kt", from = "src/Tap.kt", added = 2),
+)
+
+@Composable
+fun Files() {
+    var open by remember { mutableStateOf<Pair<String, NockerlPlace>?>(null) }
+
+    NockerlChanges(
+        files = changed,
+        open = open?.first,
+        onOpen = { id, from -> open = id to from },
+    )
+    NockerlFileViewer(
+        // Nothing in `change` as long as it loads, and `null` for a file that has not changed.
+        file = open?.first?.let { path ->
+            NockerlFile(NockerlFileName(path), content = contentOf(path), change = changeOf(path))
+        },
+        from = open?.second,
+        onDismiss = { open = null },
+    )
+}
+```
+
+</Fragment>
+</DocTabs>
+
+- **It has no card,** because it stands in a [pane](/components/project-page/) or in a [sheet](/components/bottom-sheet/). On the web,
+  what has not changed stands below it, in a [quiet tree](/components/tree/#below-something-else).
 - **Without files it is nothing at all,** and the first one unfolds all of it.
 - **The app says in which order they stand.** When a file changes again, it goes back to the first place.
 - **The same path in two repositories** needs an `id`. Then `open` and `onOpen` have that, and not the path.
 - **A picture has no lines.** Without `added` and `removed`, a file has only its name and the smallest mountain.
 
-There is none on Kotlin yet.
-
 ## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 <PropsTable nameLabel="Prop" component="NockerlChanges" of="NockerlChanges" />
 
@@ -88,15 +136,48 @@ One file:
 
 <PropsTable nameLabel="Field" component="NockerlChangedFile" of="NockerlChangedFile" />
 
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlChanges"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'files', type: 'List<NockerlChangedFile>', required: true, description: 'The files, the newest first. Without any, there is nothing at all.' },
+    { name: 'onOpen', type: '(id: String, from: NockerlPlace) -> Unit', required: true, description: 'Called on a tap on a file, with its <code>id</code>, or its <code>path</code> when it has none, and with its <code>NockerlPlace</code>, so a <code>NockerlFileViewer</code> can grow out of the row.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'open', type: 'String?', default: 'null', description: 'The file that is open beside the list: its <code>id</code>, or its <code>path</code> when it has none. Its row has a thin cyan edge.' },
+  ]}
+/>
+
+One file:
+
+<PropsTable
+  of="NockerlChangedFile"
+  nameLabel="Field"
+  rows={[
+    { name: 'path', type: 'String', required: true, description: 'Where it is, like <code>packages/compose/src/Line.kt</code>.' },
+    { name: 'id', type: 'String?', default: 'null', description: 'Names the file, when the same <code>path</code> can be there twice, like in two repositories. Without it, that is the <code>path</code>.' },
+    { name: 'from', type: 'String?', default: 'null', description: 'Where it was before, when it has moved or has another name now.' },
+    { name: 'added', type: 'Int?', default: 'null', description: 'How many lines are new in it. A picture has none.' },
+    { name: 'removed', type: 'Int?', default: 'null', description: 'How many of the old lines are gone.' },
+    { name: 'state', type: 'NockerlChangedFileState', default: 'NockerlChangedFileState.CHANGED', description: 'Whether it is <code>NEW</code>, <code>CHANGED</code>, or <code>GONE</code>.' },
+    { name: 'isWriting', type: 'Boolean', default: 'false', description: 'Whether somebody writes it right now.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>
+
 ## With the keyboard, and for a screen reader
 
 - **<kbd>Tab</kbd> goes to one of the rows,** and from there the arrow keys go up and down. <kbd>Home</kbd> and <kbd>End</kbd> go to the
   first and the last one.
 - **A row says all of it at once:** "wheel.ts, being written, 124 new lines, 31 old lines, in src/pump".
-- **The mountains are only a picture.** A screen reader hears the sum above them.
+- **The mountains are only a picture.** A screen reader hears the sum above them as one sentence.
 - **With less motion,** a new file and its mountain are there at once.
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** `NockerlChanges`.
+- **Web and Kotlin:** ship the same `NockerlChanges`, with the same mountains and rows. On Kotlin, `onOpen` hands over a `NockerlPlace`, and the tree of all files is not there yet.
 - **Swift:** has none, because Nockerl Voice shows no files.
 </DocCallout>

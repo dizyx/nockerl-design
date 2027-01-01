@@ -175,8 +175,10 @@ On both platforms:
 
 ## A file that has changed
 
-With a `change`, the window begins with what is different, in a [diff](/components/diff/). "Change" and "Code" stand in its head to choose from. Only the web
-has that so far.
+With a `change`, the window begins with what is different, in a [diff](/components/diff/). "Change" and "Code" stand in its head to choose from.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 ```tsx
 <NockerlFileViewer
@@ -186,14 +188,36 @@ has that so far.
 />
 ```
 
-| `change` | What somebody sees |
-| --- | --- |
-| `{ before, after }` | What is different between the two texts. With a `page` in its `content`, "Preview" stands between "Change" and "Code" |
-| `{ lines }` | The same, when something else has compared them already |
-| `{ after }` | A new file. It opens like any other, with "new file" behind its folder, because everything in it would be green |
-| `{ before }` | A file that is gone. There is only its change, and nothing to choose from |
-| `{ why }` | "Nothing to compare", and the reason. When `content` is a picture, there is the picture |
-| `{}` | Gray lines, because it still loads. Nobody sees the code first |
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlFile
+import com.dizyx.nockerl.design.components.NockerlFileChange
+import com.dizyx.nockerl.design.components.NockerlFileName
+import com.dizyx.nockerl.design.components.NockerlFileViewer
+
+NockerlFileViewer(
+    file = NockerlFile(
+        name = NockerlFileName("src/Pump.kt"),
+        change = NockerlFileChange(before = before, after = after),
+    ),
+    from = row,
+    onDismiss = close,
+)
+```
+
+</Fragment>
+</DocTabs>
+
+| `change` | In Kotlin | What somebody sees |
+| --- | --- | --- |
+| `{ before, after }` | `NockerlFileChange(before, after)` | What is different between the two texts. With a `page` in its `content`, "Preview" stands between "Change" and "Code" |
+| `{ lines }` | `NockerlFileChange(lines = lines)` | The same, when something else has compared them already |
+| `{ after }` | `NockerlFileChange(after = after)` | A new file. It opens like any other, with "new file" behind its folder, because everything in it would be green |
+| `{ before }` | `NockerlFileChange(before = before)` | A file that is gone. There is only its change, and nothing to choose from |
+| `{ why }` | `NockerlFileChange(why = why)` | "Nothing to compare", and the reason. When `content` is a picture, there is the picture |
+| `{}` | `NockerlFileChange()` | Gray lines, because it still loads. Nobody sees the code first |
 
 - **Behind the folder stands how much is different,** like "+10 −4".
 - **"Copy" takes the new text,** also while the change is shown. A file that is gone gives its old one.
@@ -245,7 +269,21 @@ The name in a text takes the same three, and one more:
   nameLabel="Field"
   rows={[
     { name: 'name', type: 'NockerlFileName', required: true, description: 'Its path, and the lines that somebody means in it. Code begins there, and they are marked.' },
-    { name: 'content', type: 'NockerlFileContent?', default: 'null', description: 'What is in it, as in the table above. Without it, the file still loads.' },
+    { name: 'content', type: 'NockerlFileContent?', default: 'null', description: 'What is in it, as in the table above. Without it, the file still loads, unless its <code>change</code> has the text.' },
+    { name: 'change', type: 'NockerlFileChange?', default: 'null', description: 'What has changed in it. The window begins with that, and one can choose "Code" to see all of the file.' },
+  ]}
+/>
+
+What has changed in a file:
+
+<PropsTable
+  of="NockerlFileChange"
+  nameLabel="Field"
+  rows={[
+    { name: 'before', type: 'String?', default: 'null', description: 'All of its text from before. A new file has none.' },
+    { name: 'after', type: 'String?', default: 'null', description: 'All of its text as it is now, and what "Code" and "Copy" take. A file that is gone has none.' },
+    { name: 'lines', type: 'List<NockerlDiffLine>?', default: 'null', description: 'The lines, when somebody else has compared them already, as for a <code>NockerlDiff</code>.' },
+    { name: 'why', type: 'String?', default: 'null', description: 'Why nobody can show the change, as a sentence.' },
   ]}
 />
 
