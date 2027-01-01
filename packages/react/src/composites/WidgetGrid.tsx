@@ -240,8 +240,8 @@ export const NockerlWidgetGrid = forwardRef<HTMLDivElement, NockerlWidgetGridPro
     const wide = parseFloat(getComputedStyle(high.current!).width);
     if (wide > 0) setMany(gridRoom(wide).many);
   }, [setMany]);
-  // The size first, because everything else counts with it.
-  useEffect(() => {
+  // The size first, because everything else counts with it. It ends together with the grid: an effect that ends a moment later would still hear that it has no size any more.
+  useLayoutEffect(() => {
     if (typeof ResizeObserver !== 'function') return;
     const sizes = new ResizeObserver(([entry]) => {
       const { width, height } = entry!.contentRect;
@@ -278,7 +278,7 @@ export const NockerlWidgetGrid = forwardRef<HTMLDivElement, NockerlWidgetGridPro
     hold.again();
     keys.again();
   }, [here]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
+  useLayoutEffect(() => {
     const stops = hold.listen(list.current!);
     return () => {
       stops();

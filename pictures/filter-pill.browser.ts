@@ -100,6 +100,18 @@ test('the end of the page is above it, and a page that is not full has it at its
   expect(await page.evaluate(() => document.querySelector('main')!.scrollHeight)).toBe(860);
 });
 
+// On a wide page it stands a little higher, and a window can get wide at once. When the filter lies right in what scrolls, nothing else there changes with it.
+test('a page that gets wide at once has it as far from its edge as one that always was', async () => {
+  for (const isGrid of [false, true]) {
+    await show({ isShort: true, isGrid });
+    for (const [width, foot] of [[1280, 20], [443, 16], [852, 20]] as const) {
+      await page.setViewportSize({ width, height: 860 });
+      await rests();
+      expect([isGrid, width, 860 - (await boxOf(PILL)).bottom]).toEqual([isGrid, width, foot]);
+    }
+  }
+});
+
 test('it stays in its place when things come and go right beside it', async () => {
   for (const isWindow of [false, true]) {
     await show({ isGrid: true, isWindow, value: { projects: ['doorbell'] } });
