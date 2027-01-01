@@ -88,7 +88,9 @@ export const NOCKERL_WINDOW_STYLES = `
 .nk-win__in { display: flex; flex-direction: column; gap: var(--space-3); }
 /* A row in the window begins where its title begins. Under the mouse, its ground reaches a little further. A card in it has rows as everywhere. */
 .nk-win__in { --nk-li-inset: var(--space-0); --nk-li-reach: var(--space-3); --nk-li-corner: var(--radius-control); }
-.nk-win__in .nk-surface { --nk-li-inset: var(--space-4); --nk-li-reach: var(--space-0); --nk-li-corner: var(--radius-none); }
+.nk-win__in .nk-surface { --nk-li-inset: initial; --nk-li-reach: initial; --nk-li-corner: initial; }
+/* Rows lie close to each other and to what opens below them, also without a list around them. */
+.nk-win__in > :is(.nk-li, .nk-li__body) + :is(.nk-li, .nk-li__body) { margin-top: calc(-1 * var(--space-3)); }
 /* A paragraph has the same distance as everything else, and not the one of the browser on top of it. */
 .nk-win__in > p { margin: 0; }
 .nk-win__foot { flex: none; display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-4); }

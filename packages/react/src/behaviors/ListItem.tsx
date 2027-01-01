@@ -115,7 +115,7 @@ const ARROW = 18;
 export const NOCKERL_LIST_ITEM_STYLES = `
 /* The ROW is flat, with no shadow. All of it is one button or one link, and what an app puts at its end lies beside that, so no button lies in a button.
    Three values come from what holds the list: --nk-li-inset, the room at its sides; --nk-li-reach, how far its ground goes past them; and --nk-li-corner,
-   its corners. Without them a row on a card is as it was. */
+   the corners of that ground. The row itself stays square, because the line above it is its border, and that would bend. Without them, a row is as on a card. */
 .nk-li {
   box-sizing: border-box;
   position: relative;
@@ -123,7 +123,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
   width: 100%;
   display: flex;
   min-height: calc(var(--space-12) + var(--space-2));   /* 56, clears the 48dp law */
-  border-radius: var(--nk-li-corner, var(--radius-none));
+  border-radius: var(--radius-none);
   color: var(--color-on-card);
   transition: transform .12s var(--motion-easing-standard);
 }
@@ -147,7 +147,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 }
 /* Its ground reaches over the hairline and over what stands at the end. So one can click anywhere, and all of the row lights up. */
 :is(button, a).nk-li__main { cursor: pointer; }
-:is(button, a).nk-li__main::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--nk-li-reach, var(--space-0))); border-radius: inherit; transition: background-color .12s; }
+:is(button, a).nk-li__main::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--nk-li-reach, var(--space-0))); border-radius: var(--nk-li-corner, inherit); transition: background-color .12s; }
 .nk-li + .nk-li > .nk-li__main::before { top: calc(-1 * var(--space-px)); }
 .nk-li__main:not(:disabled):hover::before { background-color: ${UNDER_THE_MOUSE}; }
 .nk-li__main:not(:disabled):active::before { background-color: ${PRESSED}; }
@@ -166,8 +166,8 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 /* NESTED-RADIUS CAP: rows are square, so a selected FIRST/LAST row's edge gets
    sliced by a rounded clipping container. Containers opt in via --nk-nest-cap (= container
    radius - inset); default keeps rows square exactly as before. */
-.nk-li:nth-child(1 of .nk-li) { border-start-start-radius: var(--nk-nest-cap, var(--nk-li-corner, var(--radius-none))); border-start-end-radius: var(--nk-nest-cap, var(--nk-li-corner, var(--radius-none))); }
-.nk-li:nth-last-child(1 of .nk-li) { border-end-start-radius: var(--nk-nest-cap, var(--nk-li-corner, var(--radius-none))); border-end-end-radius: var(--nk-nest-cap, var(--nk-li-corner, var(--radius-none))); }
+.nk-li:nth-child(1 of .nk-li) { border-start-start-radius: var(--nk-nest-cap, var(--radius-none)); border-start-end-radius: var(--nk-nest-cap, var(--radius-none)); }
+.nk-li:nth-last-child(1 of .nk-li) { border-end-start-radius: var(--nk-nest-cap, var(--radius-none)); border-end-end-radius: var(--nk-nest-cap, var(--radius-none)); }
 /* No left rail (LAW 6): selection reads from the cyan edge, the cyan ink and the leading
    check, never a vertical stripe.
    CONTIGUOUS RUN. Rows are square and full bleed, and the hairline between two rows belongs

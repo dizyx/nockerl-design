@@ -463,6 +463,8 @@ test('in a window a row begins where its title begins, and its end stands at the
         expect([dir, size[0], Math.abs(leadStart - titleStart) <= 0.5, Math.abs(wordsStart - noSignStart) <= 0.5, Math.abs(Math.abs(signStart - leadStart) - 1) <= 0.5]).toEqual([dir, size[0], true, true, true]);
         // The sign at the end stands at the end of the row, where the lines between the rows end.
         expect([dir, size[0], Math.abs(endEnd - rowEnd) <= 0.5, Math.abs(lineEnd - rowEnd) <= 0.5]).toEqual([dir, size[0], true, true]);
+        // And the next row begins right where this one ends, though everything else in a window has some room between it.
+        expect([dir, size[0], line.top - row.bottom]).toEqual([dir, size[0], 0]);
       }
     }
   } finally {
@@ -485,7 +487,9 @@ test('in a window the ground under the mouse reaches 12 past the row on each sid
     const fromRight = await groundOf('no-sign');
     const hitsRight = [await rowAt(x + width + 6, middle), await rowAt(x + width + 13, middle)];
     expect([size[0], resting.background, fromLeft.background !== resting.background, fromRight.background !== resting.background]).toEqual([size[0], 'rgba(0, 0, 0, 0)', true, true]);
-    expect([size[0], fromLeft.left, fromLeft.right, fromLeft.radius, fromLeft.rowRadius]).toEqual([size[0], -12, -12, '12px', '12px']);
+    expect([size[0], fromLeft.left, fromLeft.right, fromLeft.radius]).toEqual([size[0], -12, -12, '12px']);
+    // The row itself is square. The line above it is its border, and with round corners that would bend at both ends.
+    expect([size[0], fromLeft.rowRadius]).toEqual([size[0], '0px']);
     expect([size[0], hitsLeft.map(Boolean), hitsRight.map(Boolean)]).toEqual([size[0], [true, false], [true, false]]);
     // Nothing goes past the window sideways.
     expect([size[0], resting.scrollWidth, resting.clientWidth]).toEqual([size[0], resting.clientWidth, resting.clientWidth]);
@@ -554,13 +558,14 @@ test('in a window a row that opens keeps its body at the row, as wide as the gro
         words: range.getBoundingClientRect().left,
         lead: box(row.querySelector('.nk-li__lead')!),
         margins: [parseFloat(style.marginLeft), parseFloat(style.marginRight)],
+        room: body.getBoundingClientRect().top - row.getBoundingClientRect().bottom,
         corner: style.borderTopLeftRadius,
         ground: parseFloat(getComputedStyle(row.querySelector('.nk-li__main')!, '::before').left),
       };
     });
     // The ground of the body is as wide as the one under the mouse, and its words begin where the row begins.
     expect([size[0], Math.round(open.body.left - open.row.left), Math.round(open.body.right - open.row.right)]).toEqual([size[0], -12, 12]);
-    expect([size[0], open.margins, open.corner, open.ground]).toEqual([size[0], [-12, -12], '12px', -12]);
+    expect([size[0], open.margins, open.room, open.corner, open.ground]).toEqual([size[0], [-12, -12], 0, '12px', -12]);
     expect([size[0], Math.abs(open.words - open.lead.left) <= 0.5]).toEqual([size[0], true]);
   }
 });
