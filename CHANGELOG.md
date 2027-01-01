@@ -2,6 +2,31 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.21.0
+
+Released 2027-01-01. Android has the panel out of the pill with the sessions, the page with widgets that somebody can arrange, the list of files that have changed, and a field for a prompt with a microphone. On the web, the line of the message box shows the plan of a session, and the rows of a list in a window begin where its title begins. Nothing has to change in an app, and for Swift nothing is different.
+
+### React
+
+- **A field for a prompt can rest at its first lines,** with `restRows`: while nobody writes in it, it shows only that many lines and the last one ends with "…", and a click shows all of the words again.
+- **A place at the end of the first line of a `NockerlTextArea`,** with `corner`, for example for a cross that takes the field away when there are several. It fades while somebody speaks, and the words keep their lines.
+- **New: `plan` at `NockerlChatInput`,** what a session has planned, and how far it is. A tag on the line of the message box says "3 of 5" beside a small peak, and a click opens the list of its steps, which follows the one that runs.
+- **The rows of a list in a `NockerlWindow` begin where its title begins.** They need no card there, and the ground under the mouse reaches 12 further on both sides. An app that has pulled its rows outward by hand can take that out.
+
+### Android
+
+- **New: `NockerlChanges`,** what has changed in the files of a project, as on the web: how many files and lines, a mountain for each file, and below that a row for each of them. The file that is being written is a cyan peak, and sinks into a mountain when it is done. A tap on a row opens the file, and while somebody scrolls, no row moves below the finger.
+- **A file can open with its change first.** `change` of a `NockerlFile` takes its text from before and the one of now, or lines that somebody has compared already. "Change", "Preview" and "Code" stand in the head of the window to choose from, and behind the folder stands how many lines are new and gone.
+- **`NockerlCodeBlockSize.PAGE`,** for a `NockerlDiff` or a `NockerlCodeBlock` that fills its place: no bar, no edge, and larger letters.
+- **The name of a file in the head of its window** reads from the left to the right, also in a language that is read from the right.
+- **New: `NockerlTextArea`,** a field for a text of several lines. With `onMic` it has a microphone, and the recording runs in the field itself: the pill with the time stands where the words will be, with "Cancel" before it and a check behind it. The field keeps its height while somebody speaks, and grows when the words come. `accessory` has a place beside the microphone, `corner` one at the end of the first line, and with `restLines` a field rests at its first lines until somebody taps it. `NockerlTextField` stays as it is.
+- **New: `NockerlSessionPanel`,** for a new session, or for what one of them runs on, as on the web. It opens out of the pill with the sessions: a `NockerlSessionChipsBar` has a `panel` now, and a small peak in the line below its row points at the session that it is about, with `panelAbout`. The plus turns into an x, and `onPanelClose` hears it, "Back" and Escape. The name stands large in the panel and can be changed, and another `page` takes the place of the one before. The chat behind it stays usable, and below it `panelFreeBelow` stays free for the message box. A `NockerlProjectPage` takes the same options and hands them on, and on a phone the pill stays as long as its panel is open.
+- **The open session never fades** in a `NockerlSessionChipsBar` with more sessions than have room. At some places, the end of the row faded through it.
+- **New: `NockerlWidgetGrid`,** a page with many small cards, as on the web: squares, tall ones, wide ones, and large ones that are both. As many stand beside each other as have room, on a phone always two, and each one goes to the first place where it fits. What a filter takes away fades, and the others glide to their new places. With `onAdd`, the last place has a plus. Only the cards near the window exist, so sixty cost no more than those.
+- **A tap makes a card larger,** with `grows` at its `NockerlWidgetGridItem` and `largeBody` at the `NockerlWidget`. It grows in its place, its neighbors make room, and the page scrolls along. A tap on its head or Escape makes it small again. Whatever stands in both sizes glides from one place to the other: words, signs, bars and graphs. Up to four things stand below each other in a large one, and long lists scroll in it. `nockerlWidgetLargeBody(json)` reads them out of what a server has sent, and `large` with `onLarge` lets the app keep which ones are large.
+- **The cards of `NockerlWidgetGrid` can be moved and taken away,** with `onOrder` and `onRemove`, as on the web. Whoever holds a card lifts it, the others make room for it, and the page scrolls along at its edges. Whoever holds it and lets go without moving it gets its menu, with "Take away". It works with a mouse, with the keyboard and with TalkBack, too.
+- **Shift with F10 opens the menu of a row,** as the menu key does. Not every keyboard has that key.
+
 ## 2.20.0
 
 Released 2027-01-01. A panel opens out of the pill with the sessions, for a new one and for what one of them runs on. A list with mountains shows what has changed in the files of a project, and a file opens with its change. What an app writes into the page behind a dialog sleeps with it, and the dialog keeps the focus. All of that is for the web. On Android, the head of a page can search. Nothing has to change in an app.
