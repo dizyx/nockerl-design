@@ -42,27 +42,44 @@ function goTo(box: HTMLElement, to: number, atOnce = false): void {
 }
 
 /** `box` scrolls, and its only child is the row with the chips. The ones of `sessions` come first in it. */
-export function useSessionRow(box: RefObject<HTMLDivElement | null>, sessions: readonly Kept<NockerlSession>[], open: string | undefined, children: ReactNode) {
+export function useSessionRow(
+  box: RefObject<HTMLDivElement | null>,
+  sessions: readonly Kept<NockerlSession>[],
+  open: string | undefined,
+  children: ReactNode,
+  stickyEnd = false,
+) {
   const [waits, setWaits] = useState<Waits>();
-  const room = useRef<Room>({ places: [], long: 0, start: 0, end: 0 });
+  const room = useRef<Room & { gap: number; endHeld: number }>({ places: [], long: 0, start: 0, end: 0, gap: 0, endHeld: 0 });
   const last = useRef<Element | undefined>(undefined);
 
   useLayoutEffect(() => {
     const outer = box.current!, inner = outer.firstElementChild!, around = outer.parentElement!;
     const its = Array.from(inner.children).findIndex((one) => one.classList.contains('nk-cchip--on'));
     const look = (): void => {
-      const { places, long } = room.current, seen = seenIn(outer, room.current), openOne = places[its];
-      const held = openOne && heldAt(openOne, seen);
+      const { places, long, gap, endHeld } = room.current, seen = seenIn(outer, room.current), openOne = places[its];
+      const view = endHeld > 0 ? { from: seen.from, to: seen.to - endHeld - gap } : seen;
+      const held = openOne && heldAt(openOne, view);
       const out = sessions.flatMap(({ item: { state }, gone }, at): Waits[] => {
         // A pill that nobody sees, like in a closed drawer, has no width, and then nobody is out of view.
-        const end = state === 'asks' && !gone && at !== its && outer.clientWidth > 0 && outOfView(places[at]!, openOne, seen, SEES_HAND);
+        const end = state === 'asks' && !gone && at !== its && outer.clientWidth > 0 && outOfView(places[at]!, openOne, view, SEES_HAND);
         return end ? [{ at, end }] : [];
       });
       // When somebody waits at both ends, the one further on counts, and of many the closest one.
       const next = out.find(({ end }) => end === 'end') ?? out.at(-1);
       const goesOn = { start: seen.from >= 1, end: long - seen.to >= 1 };
+      const heldStart = held === 'start' ? room.current.start + wideOf(openOne!) : 0;
+      const heldEnd =
+        !goesOn.end
+          ? 0
+          : endHeld > 0
+            ? room.current.end + endHeld + (held === 'end' ? gap + wideOf(openOne!) : 0)
+            : held === 'end'
+              ? room.current.end + wideOf(openOne!)
+              : 0;
+      around.style.setProperty('--nk-scb-held-start', `${heldStart}px`);
+      around.style.setProperty('--nk-scb-held-end', `${heldEnd}px`);
       for (const end of ['start', 'end'] as const) {
-        around.style.setProperty(`--nk-scb-held-${end}`, `${held === end ? room.current[end] + wideOf(openOne!) : 0}px`);
         around.style.setProperty(`--nk-scb-fades-${end}`, `${!goesOn[end] ? 0 : next?.end === end ? FADES_AT_HAND : FADES}px`);
       }
       setWaits((now) => (now?.at === next?.at && now?.end === next?.end ? now : next));
@@ -78,14 +95,18 @@ export function useSessionRow(box: RefObject<HTMLDivElement | null>, sessions: r
         from = to + gap;
         return piece;
       });
-      room.current = { places, long: from - gap, start: numberOf(style.paddingInlineStart), end: numberOf(style.paddingInlineEnd) };
+      const lastChild = inner.lastElementChild;
+      const endHeld = stickyEnd && lastChild?.matches('.nk-scb__add, .nk-scb__add-wrap') ? lastChild.getBoundingClientRect().width || 40 : 0;
+      room.current = { places, long: from - gap, start: numberOf(style.paddingInlineStart), end: numberOf(style.paddingInlineEnd), gap, endHeld };
       look();
     };
     measure();
     // Whoever gets opened comes into view by itself. The first one is there at once.
     const now = inner.children[its];
     if (now && now !== last.current) {
-      goTo(outer, comesInto(room.current.places[its]!, seenIn(outer, room.current), FADES), !last.current);
+      const seen = seenIn(outer, room.current);
+      const view = room.current.endHeld > 0 ? { from: seen.from, to: seen.to - room.current.endHeld - room.current.gap } : seen;
+      goTo(outer, comesInto(room.current.places[its]!, view, FADES), !last.current);
       // As long as it still grows, the row is not as long yet as it has to be for that.
       if (!(now as HTMLElement).style.marginInlineEnd) last.current = now;
     }
@@ -94,9 +115,10 @@ export function useSessionRow(box: RefObject<HTMLDivElement | null>, sessions: r
       const at = Array.from(inner.children).indexOf(target as Element);
       if (at < 0 || at === its || !hasRing(target as Element)) return;
       requestAnimationFrame(() => {
-        const { places } = room.current, seen = seenIn(outer, room.current), openOne = places[its];
-        const held = openOne && heldAt(openOne, seen), takes = held ? wideOf(openOne) : 0, first = held === 'start' ? takes : 0;
-        const free = { from: seen.from + first, to: seen.to - takes + first };
+        const { places, gap, endHeld } = room.current, seen = seenIn(outer, room.current), openOne = places[its];
+        const view = endHeld > 0 ? { from: seen.from, to: seen.to - endHeld - gap } : seen;
+        const held = openOne && heldAt(openOne, view), takes = held ? wideOf(openOne) : 0, first = held === 'start' ? takes : 0;
+        const free = { from: view.from + first, to: view.to - takes + first };
         goTo(outer, comesInto(places[at]!, free, FADES) - first);
       });
     };
@@ -111,7 +133,7 @@ export function useSessionRow(box: RefObject<HTMLDivElement | null>, sessions: r
       outer.removeEventListener('scroll', look);
       sizes.disconnect();
     };
-  }, [box, sessions, open, children]);
+  }, [box, sessions, open, children, stickyEnd]);
 
   /** Brings one of them to the middle, and the keyboard goes along. */
   const bringsToMiddle = (at: number): void => {
@@ -119,5 +141,24 @@ export function useSessionRow(box: RefObject<HTMLDivElement | null>, sessions: r
     goTo(outer, Math.max(0, (place.from + place.to - wideOf(seenIn(outer, room.current))) / 2));
     (outer.firstElementChild!.children[at] as HTMLElement).focus({ preventScroll: true });
   };
-  return { waits, bringsToMiddle };
+
+  /** Brings a session at `at` into view without stealing focus. */
+  const bringsIntoView = (at: number, atOnce = false): void => {
+    const outer = box.current;
+    const place = room.current.places[at];
+    if (!outer || !place) return;
+    const { places, gap, endHeld } = room.current;
+    const inner = outer.firstElementChild!;
+    const its = Array.from(inner.children).findIndex((one) => one.classList.contains('nk-cchip--on'));
+    const seen = seenIn(outer, room.current);
+    const view = endHeld > 0 ? { from: seen.from, to: seen.to - endHeld - gap } : seen;
+    const openOne = places[its];
+    const held = openOne && at !== its ? heldAt(openOne, view) : undefined;
+    const takes = held ? wideOf(openOne!) : 0;
+    const first = held === 'start' ? takes : 0;
+    const free = { from: view.from + first, to: view.to - takes + first };
+    goTo(outer, Math.max(0, comesInto(place, free, FADES) - first), atOnce);
+  };
+
+  return { waits, bringsToMiddle, bringsIntoView };
 }
