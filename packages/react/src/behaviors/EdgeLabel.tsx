@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { PANEL_WIDE } from '../sessionPanelMovement.js';
 import { TAG_LOOK } from './LineTag.js';
 
 export interface EdgeLabelProps {
@@ -29,6 +30,8 @@ export const EDGE_LABEL_STYLES = `
 .nk-edge--upper { top: calc(var(--space-px) - var(--space-3) - var(--border-width-floating)); }
 .nk-edge--lower { bottom: calc(var(--space-px) - var(--space-3) - var(--border-width-floating)); }
 .nk-edge__label { border: 0; margin: 0; min-width: 0; ${TAG_LOOK} pointer-events: auto; }
+/* From 600 on, a pill is only as wide as its sessions. With a single short one its edge is shorter than these words, and then they reach out of it at both ends. */
+@media (width >= ${PANEL_WIDE}px) { .nk-edge__label { flex: 0 0 auto; max-width: max(100%, calc(5 * var(--space-16))); } }
 .nk-edge__label::after { content: ""; box-sizing: border-box; position: absolute; inset: 0; border: var(--border-width-floating) solid var(--nk-edge-tone, var(--color-accent-primary)); border-radius: inherit; pointer-events: none; }
 .nk-edge__label--quiet { color: var(--color-on-chrome-muted); }
 .nk-edge__label b { color: var(--color-on-chrome); font-weight: inherit; }

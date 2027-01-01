@@ -12,7 +12,7 @@ let heard: string[] = [];
 const hears = (what: string) => (id?: string) => void heard.push(id === undefined ? what : `${what} ${id}`);
 
 /** What a test can change: how each one is doing, how much of the budget is left, whether they are links, and everything else of the pill. */
-export interface Shown extends Pick<NockerlSessionChipsBarProps, 'open' | 'tool' | 'title'> {
+export interface Shown extends Pick<NockerlSessionChipsBarProps, 'open' | 'tool' | 'tools' | 'title'> {
   states?: Record<string, NockerlSessionState>;
   left?: number;
   only?: number;
