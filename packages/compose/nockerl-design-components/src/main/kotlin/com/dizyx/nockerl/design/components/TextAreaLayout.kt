@@ -185,7 +185,7 @@ internal class TextAreaLayout(
         parts: List<List<Part>>,
         width: Int,
     ): IntSize {
-        val chrome = parts[0].single()
+        val chrome = parts[0].singleOrNull()
         val field = parts[1].single()
         val rest = parts[2].singleOrNull()
         val corner = parts[3].singleOrNull()
@@ -281,7 +281,7 @@ internal class TextAreaLayout(
                     targetH
                 }
             if (field.isReal) Snapshot.withoutReadObservation { restDisplay.showRest = false }
-            chrome.fill(IntSize(width, shownH)).at(0, 0)
+            chrome?.fill(IntSize(width, shownH))?.at(0, 0)
             field.at(b + padSide, b + padTop)
             return IntSize(width, shownH)
         }
@@ -392,7 +392,7 @@ internal class TextAreaLayout(
             }
         }
 
-        chrome.fill(IntSize(width, shownH)).at(0, 0)
+        chrome?.fill(IntSize(width, shownH))?.at(0, 0)
         field.at(b + padSide, b + padTop)
         if (rest != null && showRestNow) rest.at(b + padSide, b + padTop)
 

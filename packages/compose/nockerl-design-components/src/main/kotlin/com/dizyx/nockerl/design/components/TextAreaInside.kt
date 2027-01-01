@@ -41,9 +41,12 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.verticalScrollAxisRange
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlButtonRadius
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 
 private class LastRecording {
@@ -389,22 +392,66 @@ internal fun TextAreaWell(
         }
 
     OnSolid {
+        val wellBg = fieldGround(faint = !enabled || readOnly)
+        val showFocus = fieldHasFocus && enabled && !readOnly && !isRecording
+        val wellBorder =
+            when {
+                isRecording -> colors.outlineSubtle
+                !enabled -> colors.outlineSubtle.copy(alpha = DISABLED_ALPHA)
+                errorText != null -> colors.statusError
+                showFocus -> colors.accentPrimary
+                else -> colors.outlineSubtle
+            }
+        val wellStyle =
+            WellVisualStyle(
+                bg = wellBg,
+                borderColor = wellBorder,
+                borderWidth = AREA_BORDER,
+                cornerRadius = NockerlButtonRadius,
+                hasFocusRing = showFocus,
+            )
         Layout(
             contents =
                 listOf(
                     chromeSlot,
-                    fieldSlot,
-                    restSlot,
-                    cornerSlot,
-                    accessorySlot,
-                    cancelSlot,
-                    pillSlot,
-                    againSlot,
-                    endSlot,
+                    {
+                        Layout(
+                            contents =
+                                listOf(
+                                    {},
+                                    fieldSlot,
+                                    restSlot,
+                                    cornerSlot,
+                                    accessorySlot,
+                                    cancelSlot,
+                                    pillSlot,
+                                    againSlot,
+                                    endSlot,
+                                ),
+                            modifier = Modifier.panelRowWell(wellStyle),
+                            measurePolicy = policy,
+                        )
+                    },
                 ),
             modifier = modifier,
-            measurePolicy = policy,
+            measurePolicy = WellBackdropLayout,
         )
+    }
+}
+
+/** Places the well chrome behind the field content so fork flight can snapshot content without doubling chrome. */
+private object WellBackdropLayout : ArrangedLayout() {
+    override fun Density.arrange(
+        parts: List<List<Part>>,
+        width: Int,
+    ): IntSize {
+        val backdrop = parts[0].single()
+        val content = parts[1].single()
+        content.across(width)
+        val size = IntSize(content.width, content.height)
+        backdrop.fill(size).at(0, 0)
+        content.at(0, 0)
+        return size
     }
 }
 

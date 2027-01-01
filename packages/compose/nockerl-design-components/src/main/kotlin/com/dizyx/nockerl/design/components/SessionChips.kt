@@ -46,6 +46,7 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -83,20 +84,37 @@ internal fun SessionChips(
     panelProgress: () -> Float = { 0f },
     onPanelClose: (() -> Unit)? = null,
     peakTracker: SessionPeakTracker? = null,
+    forkFlight: ForkFlightController? = null,
     stateHolder: ((SessionChipsState) -> Unit)? = null,
 ) {
     val scroll = rememberScrollState()
-    val (around, sign) = with(LocalDensity.current) { AROUND_CHIPS.roundToPx() to SEES_HAND.roundToPx() }
+    val (around, sign, fadePx) =
+        with(LocalDensity.current) { Triple(AROUND_CHIPS.roundToPx(), SEES_HAND.roundToPx(), FADES.roundToPx()) }
     val state = remember(scroll, around) { SessionChipsState(scroll, around) }
     state.panelProgress = panelProgress
     stateHolder?.invoke(state)
-    val row = rememberComesAndGoes(sessions) { it.id }
+    val row = rememberComesAndGoes(sessions, skip = { forkFlight?.isFlying(it) == true }) { it.id }
+    if (forkFlight != null) {
+        forkFlight.chipsState = state
+        forkFlight.fadeWidthPx = fadePx
+        forkFlight.currentOpenId = open
+        forkFlight.currentEntryIds = row.seen.map { it.id }
+    }
     val gap = if (isTight) 6.dp else Space.space2
     val asks = sessions.filter { it.state == NockerlSessionState.ASKS && it.id != open }
     // It only changes when somebody goes out of view or comes back, and not with each step of the finger.
     val waits by remember(state, asks, open, sign) { derivedStateOf { state.outOfView(asks, open, sign) } }
-    ComesIntoView(state, row, open)
+    ComesIntoView(state, row, open, isForkFlying = { forkFlight?.isActive == true })
     BringsPanelTargetIntoView(state, open, hasPanel, panelAbout)
+    if (forkFlight != null) {
+        LaunchedEffect(forkFlight.finalScrollTick) {
+            val target = forkFlight.pendingFinalScroll
+            if (target >= 0) {
+                forkFlight.clearPendingFinalScroll()
+                if (scroll.value != target) scroll.scrollTo(target)
+            }
+        }
+    }
     // Notify peak tracker whenever scroll changes while a panel is present.
     if (isPanelThere && peakTracker != null) {
         LaunchedEffect(scroll, peakTracker) {
@@ -114,23 +132,47 @@ internal fun SessionChips(
                 for (entry in row.seen) {
                     key(entry.id) {
                         row.Moves(entry)
-                        if (peakTracker != null) {
+                        if (peakTracker != null || forkFlight != null) {
                             DisposableEffect(entry.id) {
-                                onDispose { peakTracker.removeChip(entry.id) }
+                                onDispose {
+                                    peakTracker?.removeChip(entry.id)
+                                    forkFlight?.removeChip(entry.id)
+                                }
                             }
                         }
                         val isOpen = entry.id == open
+                        val isFlying = forkFlight?.isFlying(entry.id) == true
                         // Whoever goes by behind the open one must not be seen at its round ends, nor beside it.
                         val place = if (isOpen) Modifier.coversWith(ground) else Modifier
                         val tracked =
-                            if (peakTracker != null) {
-                                Modifier.onGloballyPositioned { peakTracker.putChip(entry.id, it) }
+                            if (peakTracker != null || forkFlight != null) {
+                                Modifier
+                                    .onPlaced { coords ->
+                                        forkFlight?.putChip(entry.id, coords)
+                                    }.onGloballyPositioned { coords ->
+                                        peakTracker?.putChip(entry.id, coords)
+                                        forkFlight?.putChip(entry.id, coords)
+                                    }
                             } else {
                                 Modifier
                             }
-                        Box(Modifier.comesAndGoes(entry, gap, AROUND_CHIPS).then(place).then(tracked)) {
-                            val hold = onHold?.let { { if (entry.isWanted) it(entry.id) } }
-                            val tap = { if (entry.isWanted) onOpen(entry.id) }
+                        val hideFlying =
+                            if (isFlying) {
+                                Modifier.graphicsLayer { alpha = 0f }
+                            } else {
+                                Modifier
+                            }
+                        Box(
+                            tracked
+                                .then(hideFlying)
+                                .comesAndGoes(entry, gap, AROUND_CHIPS)
+                                .then(place),
+                        ) {
+                            val hold =
+                                onHold?.let {
+                                    { if (entry.isWanted && forkFlight?.isFlying(entry.id) != true) it(entry.id) }
+                                }
+                            val tap = { if (entry.isWanted && forkFlight?.isFlying(entry.id) != true) onOpen(entry.id) }
                             SessionChip(entry.item, isOpen, tap, Modifier, hold, isTight)
                         }
                     }
@@ -171,8 +213,14 @@ internal fun SessionChips(
                 Modifier
                     .selectableGroup()
                     .then(
-                        if (peakTracker != null) {
-                            Modifier.onGloballyPositioned { peakTracker.updateScroll(it) }
+                        if (peakTracker != null || forkFlight != null) {
+                            Modifier
+                                .onPlaced { coords ->
+                                    forkFlight?.scrollCoords = coords
+                                }.onGloballyPositioned { coords ->
+                                    peakTracker?.updateScroll(coords)
+                                    forkFlight?.scrollCoords = coords
+                                }
                         } else {
                             Modifier
                         },
@@ -180,8 +228,8 @@ internal fun SessionChips(
                     .drawWithContent { drawContent().also { fadesAtEnds(state, open, waits?.end) } }
                     .horizontalScroll(scroll),
             measurePolicy =
-                remember(state, row.seen, open, gap, hasAdd, showAction, panelProgress) {
-                    SessionChipsLayout(state, row.seen, open, gap, hasAdd, showAction, panelProgress)
+                remember(state, row.seen, open, gap, hasAdd, showAction, panelProgress, forkFlight) {
+                    SessionChipsLayout(state, row.seen, open, gap, hasAdd, showAction, panelProgress, forkFlight)
                 },
         )
         waits?.let { one ->
@@ -205,6 +253,7 @@ private class SessionChipsLayout(
     private val hasAdd: Boolean,
     private val showAction: Boolean,
     private val panelProgress: () -> Float,
+    private val forkFlight: ForkFlightController?,
 ) : MeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<Measurable>,
@@ -213,16 +262,23 @@ private class SessionChipsLayout(
         val all = measurables.map { it.measure(Constraints()) }
         val high = all.maxOfOrNull { it.height } ?: 0
         val gapPx = gap.roundToPx()
-        val row = rowOf(all, gapPx) { it.part }
+        val flight = forkFlight?.takeIf { it.isActive }
+        val flightX = flight?.progress ?: 1f
+        val partOf: (RowEntry<*>) -> Float = { entry ->
+            if (flight != null && flight.isFlying(entry.id)) flightX else entry.part
+        }
+        val row = rowOf(all, gapPx, partOf)
         val places = row.places
         val around = state.around
         val hasActionPlaceable = showAction && all.size > entries.size
         val addW = if (hasActionPlaceable) all.last().width else 0
+        val closedPart: (RowEntry<*>) -> Float =
+            if (flight != null) { entry -> entry.goal } else partOf
         val closedLong =
             if (!hasAdd && hasActionPlaceable) {
-                rowOf(all.dropLast(1), gapPx) { it.part }.long
+                rowOf(all.dropLast(1), gapPx, closedPart).long
             } else {
-                row.long
+                rowOf(all, gapPx, closedPart).long
             }
         state.addWidthPx = addW
         state.gapPx = gapPx
@@ -335,12 +391,13 @@ private fun ComesIntoView(
     state: SessionChipsState,
     row: ComesAndGoes<*>,
     open: String,
+    isForkFlying: () -> Boolean = { false },
 ) {
     val beside = with(LocalDensity.current) { FADES.roundToPx() }
     var isFirst by remember { mutableStateOf(true) }
     LaunchedEffect(state, row, open) {
         val scroll = state.scroll
-        snapshotFlow { open in state.later && scroll.viewportSize > 0 }.first { it }
+        snapshotFlow { !isForkFlying() && open in state.later && scroll.viewportSize > 0 }.first { it }
         val from = scroll.value
 
         fun ScrollScope.goes(part: Float) {

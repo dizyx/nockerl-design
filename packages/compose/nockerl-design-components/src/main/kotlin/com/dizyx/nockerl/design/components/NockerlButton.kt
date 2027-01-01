@@ -170,6 +170,8 @@ enum class NockerlButtonSize(
  *   must not wrap (e.g. a width-capped selector).
  * @param leadingContent optional content (typically an `Icon`) placed before the
  *   label; receives the variant's content color via `LocalContentColor`.
+ * @param trailingContent the same behind the label, like a small arrow that says that
+ *   a menu opens. A long label makes room for it.
  */
 @Composable
 fun NockerlButton(
@@ -182,10 +184,23 @@ fun NockerlButton(
     contentPadding: PaddingValues = size.padding,
     maxLines: Int = Int.MAX_VALUE,
     leadingContent: (@Composable () -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
 ) {
     val look = variant.resolve(LocalNockerlColors.current)
     val isLit = variant == NockerlButtonVariant.PRIMARY
-    ButtonWithLook(text, onClick, modifier, look, isLit, size, enabled, contentPadding, maxLines, leadingContent)
+    ButtonWithLook(
+        text = text,
+        onClick = onClick,
+        modifier = modifier,
+        v = look,
+        isLit = isLit,
+        size = size,
+        enabled = enabled,
+        contentPadding = contentPadding,
+        maxLines = maxLines,
+        leadingContent = leadingContent,
+        trailingContent = trailingContent,
+    )
 }
 
 /** For two answers of which none is the one to take: a thin gray edge, and the color of all other words. */
@@ -198,7 +213,7 @@ internal fun NeutralButton(
 ) {
     val look = LocalNockerlColors.current.run { VariantColors(Color.Transparent, content = onCard, border = divider) }
     val size = NockerlButtonSize.MD
-    ButtonWithLook(text, onClick, modifier, look, isLit = false, size, enabled, size.padding, Int.MAX_VALUE, null)
+    ButtonWithLook(text, onClick, modifier, look, isLit = false, size, enabled, size.padding, Int.MAX_VALUE)
 }
 
 @Composable
@@ -212,7 +227,8 @@ private fun ButtonWithLook(
     enabled: Boolean,
     contentPadding: PaddingValues,
     maxLines: Int,
-    leadingContent: (@Composable () -> Unit)?,
+    leadingContent: (@Composable () -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
 ) {
     val colors = LocalNockerlColors.current
     val fill = if (enabled) v.fill else v.fill.copy(alpha = v.fill.alpha * DISABLED_ALPHA)
@@ -255,7 +271,10 @@ private fun ButtonWithLook(
                     color = content,
                     maxLines = maxLines,
                     overflow = TextOverflow.Ellipsis,
+                    // What stands behind the words is measured first, so a long label doesn't push it out.
+                    modifier = if (trailingContent == null) Modifier else Modifier.weight(1f, fill = false),
                 )
+                trailingContent?.invoke()
             }
         }
     }

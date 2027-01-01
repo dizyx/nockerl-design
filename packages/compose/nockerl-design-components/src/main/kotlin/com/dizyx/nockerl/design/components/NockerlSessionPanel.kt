@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -105,6 +106,13 @@ fun NockerlSessionPanel(
     val colors = LocalNockerlColors.current
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
+    val forkRegistry = LocalForkFlightRegistry.current
+
+    if (forkRegistry != null) {
+        DisposableEffect(forkRegistry) {
+            onDispose { forkRegistry.updateBodyCoords(null) }
+        }
+    }
 
     var editing by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf(TextFieldValue(title, TextRange(0, title.length))) }
@@ -223,7 +231,13 @@ fun NockerlSessionPanel(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .verticalScroll(scrollState),
+                            .then(
+                                if (forkRegistry != null) {
+                                    Modifier.onGloballyPositioned { forkRegistry.updateBodyCoords(it) }
+                                } else {
+                                    Modifier
+                                },
+                            ).verticalScroll(scrollState),
                 ) {
                     SessionPanelPages(page = page, scrollState = scrollState, content = content)
                 }
