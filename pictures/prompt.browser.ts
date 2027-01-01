@@ -323,6 +323,20 @@ test('a click on the second line shows all six lines, keeps the top, and the cur
   expect([highOf(after.field), after.above, after.below, where]).toEqual([132, 0, 0, { scrollTop: 0, line: 2, rest: false }]);
 });
 
+test('a click moves no word: the first line is the same picture before and after', async () => {
+  const text = `Water the tomatoes when it is warmer than 30 degrees outside, and open a window there\n${LINES(3)}`;
+  for (const [dir, width, hasCorner] of [['ltr', 380, false], ['ltr', 300, true], ['rtl', 380, true]] as const) {
+    await page.evaluate((to) => void (document.documentElement.dir = to), dir);
+    await begin({ text, restRows: 2, hasAccount: false, hasCorner }, width);
+    const { field } = await look();
+    const line = (): Promise<Buffer> => page.screenshot({ clip: { x: field.left, y: field.top, width: field.right - field.left, height: 20 } });
+    const before = await line();
+    await page.mouse.click(field.left + 60, field.top + 33);
+    await page.clock.runFor(OVER);
+    expect([dir, width, (await line()).equals(before)]).toEqual([dir, width, true]);
+  }
+});
+
 test('the focus on the microphone keeps it large, and when the focus leaves the field it rests again', async () => {
   await begin({ text: LINES(6), restRows: 2, hasAccount: false });
   const rest = await look();
