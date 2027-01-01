@@ -323,6 +323,7 @@ private fun SampleForkRow(
                 onClick = {},
                 variant = NockerlButtonVariant.GHOST,
                 size = NockerlButtonSize.SM,
+                trailingContent = { Icon(PanelDown, contentDescription = null, Modifier.size(12.dp)) },
             )
         },
     )
@@ -331,5 +332,6 @@ private fun SampleForkRow(
 private val PanelStar = drawing("M12 6v12M17.2 9 6.8 15M6.8 9l10.4 6")
 private val PanelCross = drawing("M18 6 6 18M6 6l12 12", thick = 1.75f)
 private val PanelPlus = drawing("M12 5v14M5 12h14", thick = 1.75f)
+private val PanelDown = drawing("m6 9 6 6 6-6", thick = 2f)
 private const val PANEL_PHONE = 443
 private const val PANEL_FOLD = 852
