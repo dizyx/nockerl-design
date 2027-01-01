@@ -37,7 +37,7 @@ const inSentence = (width: number): void =>
     root.render(
       <p data-sentence style={{ width, font: '16px/24px var(--font-family-sans)' }}>
         The pond was full by noon (
-        <NockerlLink external href="#there">
+        <NockerlLink external leadingIcon={plus} href="#there">
           the book of the pump
         </NockerlLink>
         ).
