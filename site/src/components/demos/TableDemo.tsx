@@ -22,7 +22,7 @@ const STATUS_COLOR: Record<Status, string> = {
 const STATUS_LABEL: Record<Status, string> = {
   rests: 'Idle',
   runs: 'Streaming',
-  waits: 'Needs attention',
+  waits: 'Waiting',
   failed: 'Failed',
 };
 // Sort rank so the status column orders by severity, not alphabetically.

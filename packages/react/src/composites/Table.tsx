@@ -168,8 +168,10 @@ export const NOCKERL_TABLE_STYLES = `
 .nk-tbl-table thead .nk-tbl-sort:hover:not(:disabled) { background: transparent; color: var(--color-on-card); }
 /* The arrow: a drawn chevron that flips on direction + brightens when this column is the
    active sort. Rides inside NockerlButton's icon slot; sizing/rotation/opacity stay local. */
-.nk-tbl-arrow { display: inline-flex; opacity: .35; transition: opacity .12s, transform .14s var(--motion-easing-standard); }
+.nk-tbl-arrow { display: inline-flex; align-items: center; opacity: .35; transition: opacity .12s, transform .14s var(--motion-easing-standard); }
 .nk-tbl-arrow svg { display: block; width: 13px; height: 13px; }
+/* A letter without a width, so the arrow stands on the line of the words. In front of a heading it says where the whole button stands. */
+.nk-tbl-arrow::before { content: "\\200B"; }
 .nk-tbl-arrow--active { opacity: 1; color: var(--color-accent-primary); }
 .nk-tbl-arrow--desc { transform: rotate(180deg); }
 
