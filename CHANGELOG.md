@@ -2,6 +2,38 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.19.0
+
+Released 2027-01-01. The letters in a list of tasks are smaller, and an epic shows and hides its tasks. Several numbers stand in tiles with one slider for all of them, and a row of fields says what is set and opens below itself. On the web, a field for a prompt can have a microphone. Android has the window for a form. In Swift, VoiceOver presses what a mouse presses. Nothing has to change in an app.
+
+### React
+
+- **The letters in a list of tasks are smaller,** as large as the ones of a chat: 14 for the name and 12 for the small line below it, with a sign of 30. They were 18 and 14, with a sign of 36. That is so in a `NockerlTaskList`, a `NockerlTaskRow` and `NockerlTaskProjects`, where the name of a project has 16 now. A `NockerlTaskSign` in its size `md` is 30 wide.
+- **A task can hold others, like an epic.** With `tasks`, it has an arrow at the end of its row that shows and hides them, one step further in and on a thin line. "3 of 6" counts them, and `more` says how many the app does not give. As long as they are hidden and one of them waits, the epic has the yellow hand. All are closed at first: `onUnfoldedChange` says which ones are open, and `firstUnfolded` takes that.
+- **New: `NockerlNumberTiles`,** several numbers at once, and one slider for all of them. It is for settings that most people leave alone, like the ones of a model. A press chooses a number, and with a second one somebody can type it. What nobody has changed is gray, and as soon as one is changed, "All back" stands at the end.
+- **`NockerlSlider` can say a value in words,** with `valueText`: "off" instead of 0.
+- **New: `NockerlOpeningFields`,** a row of fields that say what is set, like the model of a session, and each one opens something below itself. One of them is open at a time, and what stands there is up to the app.
+- **New: a microphone in a `NockerlTextArea`,** for every field where somebody writes a prompt. `onMic` shows it, and `recording` says how the recording is doing. While somebody speaks, the pill with the peaks stands in the field, with "Cancel" before it and a check in the place of the microphone. The field keeps its height meanwhile, and grows little by little as soon as the words are there. The app records, and `micDisabled` turns the microphone off while another field does. `accessory` puts something at the start of the same line, like a button with the account.
+- **`showLabel={false}` leaves the label of a `NockerlTextArea` to a screen reader,** for a field that says by itself what it is for.
+- **The outline of a `NockerlSegmentedControl` with `fullWidth` stays on its segment** when the letters of the page come a moment later. It stood up to 14 pixels beside it, until somebody chose another segment.
+- **A column of a widget's table can go without a sign.** `sign` in the `columns` of a `table` may be left out now, as on Android. An empty one says the same.
+
+### Android
+
+- **New: `NockerlWindow`,** for something longer than a question, as on the web: a form, a task to look at, a list to choose from. On a foldable and a tablet it stands in the middle, and on a phone it comes from below and can be pulled down. Its head and its buttons stay while the middle scrolls, and it stands right above the keyboard. Whoever unfolds his phone meanwhile keeps every word. The app shows it with an `if`, like a `NockerlDialog`, and it still moves on its way out.
+- **The letters in a list of tasks are smaller,** as large as the ones of a chat: 16 for the name instead of 18. That is so in a `NockerlTaskList`, a `NockerlTaskRow` and `NockerlTaskProjects`, where the name of a project has 16 in every card.
+- **A task can hold others, like an epic,** as on the web. With `tasks`, it has an arrow at the end of its row that shows and hides them, one step further in and on a thin line. "3 of 6" counts them, and `more` says how many the app does not give. As long as they are hidden and one of them waits, the epic has the yellow hand. All are closed at first: `onUnfoldedChange` says which ones are open, and `firstUnfolded` takes that.
+- **New: `NockerlNumberTiles`,** as on the web: a tile for each `NockerlNumber`, and one slider for all of them.
+- **`NockerlSlider` can say a value in words,** with `valueText`, as on the web.
+- **New: `NockerlOpeningFields`,** as on the web: each `NockerlOpeningField` says what is set, and opens something below itself.
+
+### Swift
+
+- **VoiceOver presses a tab, a segment, an option of a `NockerlSelect` and a style of the recording pill.** It called them buttons, said that the press was done, and nothing had happened. The X of a tab is an action of that tab for it, "Close".
+- **The keyboard leaves a row of `NockerlTabs`.** Every key ended there, also Tab and Escape. Only a letter or a number does now, and jumps to its tab.
+- **A click in the exact middle of a field reaches it.** Up to macOS 26, the thin line around a field, a well or a card took such a click at some heights, and the field got no cursor.
+- **The gray words of a `NockerlSearchField` go as soon as an accent waits for its letter,** or while something is written in Japanese. Both stood on top of each other.
+
 ## 2.18.0
 
 Released 2026-12-31. A segment of a switch can have any sign, and a choice between two or three things can be a row of small tiles that say how each one is doing. On the web there is a window for a form, the head of a page can search, and a sheet can be pulled down. On Android there are the small cards of an overview, with everything that stands in them. In Swift, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles. Nothing has to change in an app.

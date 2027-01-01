@@ -41,7 +41,8 @@ function App({ value: first = {}, ...props }: Partial<NockerlFilterPillProps>) {
 async function draw(props: Partial<NockerlFilterPillProps> = {}): Promise<void> {
   const host = document.body.appendChild(document.createElement('div'));
   root = createRoot(host);
-  await act(() => root!.render(<App {...props} />));
+  // An asynchronous act lets the effects finish inside it, and with them what the page reports a moment later.
+  await act(async () => void root!.render(<App {...props} />));
 }
 const one = (css: string): HTMLElement => document.querySelector<HTMLElement>(css)!;
 const pill = (): HTMLElement => one('.nk-fp__press');
