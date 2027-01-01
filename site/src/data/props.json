@@ -4584,6 +4584,34 @@
           "description": "What can be done with a session, with its <code>id</code>: a long press on it, the right button of the mouse, or the menu key."
         },
         {
+          "name": "panel",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What opens out of the pill below its row, like a <code>NockerlSessionPanel</code>. As long as it is there, the pill is open, and stays on a phone, too."
+        },
+        {
+          "name": "panelAbout",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the session that the panel is about, or <code>'new'</code> for the plus. A small peak points there."
+        },
+        {
+          "name": "onPanelClose",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody closes the panel: a click on the x, or Escape. The app takes <code>panel</code> away."
+        },
+        {
+          "name": "panelFreeBelow",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "So much stays free in the window below the panel, for the message box. Without it, 96."
+        },
+        {
           "name": "tools",
           "type": "readonly NockerlTool[]",
           "optional": true,
