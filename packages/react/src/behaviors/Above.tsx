@@ -72,6 +72,10 @@ export interface AboveAllProps {
    * on that button. It only holds still, and a click beside the part closes it and presses nothing else.
    */
   buttonRef?: RefObject<HTMLElement | null> | undefined;
+  /**
+   * When false, the transparent backdrop lets clicks reach the field and the page (for a combobox whose input and chips stay clickable while open).
+   */
+  live?: boolean | undefined;
   children: ReactNode;
 }
 
@@ -79,7 +83,7 @@ export interface AboveAllProps {
  * A layer that takes the place of the page, for a dialog or for a list. As long as it is open, the page behind it holds
  * still, and Escape closes it. Behind a dialog, the page is asleep.
  */
-export function AboveAll({ layerRef, open, onDismiss, buttonRef, children }: AboveAllProps) {
+export function AboveAll({ layerRef, open, onDismiss, buttonRef, live = true, children }: AboveAllProps) {
   useShown(layerRef);
   const dismiss = useRef(onDismiss);
   useEffect(() => {
@@ -97,13 +101,13 @@ export function AboveAll({ layerRef, open, onDismiss, buttonRef, children }: Abo
   /** The layer itself is what somebody hits beside the part. A dialog draws a ground of its own there. */
   const beside = (run?: () => void) => (e: SyntheticEvent): void => {
     e.stopPropagation();
-    if (!buttonRef || e.target !== e.currentTarget) return;
+    if (!live || !buttonRef || e.target !== e.currentTarget) return;
     e.preventDefault(); // the focus stays where it is
     run?.();
   };
   return (
     <div
-      ref={layerRef} popover="manual" className="nk-above nk-above--live" inert={!open} onKeyDown={onKeyDown} {...STAYS}
+      ref={layerRef} popover="manual" className={live ? 'nk-above nk-above--live' : 'nk-above'} inert={!open} onKeyDown={onKeyDown} {...STAYS}
       onMouseDown={beside()} onClick={beside(onDismiss)} onContextMenu={beside(onDismiss)}
     >
       {children}
