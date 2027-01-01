@@ -289,6 +289,9 @@ fun createSession() {}
 // == prose
 val guide = "https://example.com"
 
+// == number-tiles
+var values by mutableStateOf(mapOf<String, Double>())
+
 // == radio-group
 data class Engine(val label: String, val description: String? = null)
 val engines = listOf(Engine("a"))

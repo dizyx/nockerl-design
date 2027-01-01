@@ -1,8 +1,6 @@
 package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
@@ -40,9 +37,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
-import com.dizyx.nockerl.design.tokens.NockerlBorder
 import com.dizyx.nockerl.design.tokens.NockerlColors
-import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 
 /**
@@ -125,10 +120,8 @@ internal fun RadioTile(
             Modifier
                 // With a reason, one can read all of it. Only the name is gray.
                 .alpha(if (look.isEnabled || why != null) 1f else PALE)
-                .ringForKeys(source, corner = CORNER)
-                .clip(NockerlControlShape)
-                .background(colors.canvasAlt)
-                .border(if (look.isChosen) NockerlBorder.widthFloating else 1.dp, edge, NockerlControlShape)
+                .ringForKeys(source, corner = FLAT_TILE_CORNER)
+                .flatTile(look.isChosen, edge)
                 .selectable(
                     selected = look.isChosen,
                     interactionSource = source,
@@ -325,7 +318,6 @@ private val FAR = 12.dp
 /** At both sides of the words, with the edge of 1, and of both together. */
 private val SIDE = 13.dp
 private val EDGES = SIDE * 2
-private val CORNER = 12.dp
 
 /** Narrower than this, the words of a tile have no room, and the tiles stand below each other. */
 private val LEAST_WORDS = 74.dp

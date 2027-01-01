@@ -9,6 +9,7 @@ import {
   NockerlIcon,
   NockerlIconButton,
   NockerlListItem,
+  NockerlNumberTiles,
   NockerlRadioGroup,
   NockerlSelect,
   NockerlSurface,
@@ -148,6 +149,27 @@ const tiles: Scene = {
   ),
 };
 
+const NUMBERS = [
+  { id: 'temperature', label: 'Temperature', own: 1, min: 0, max: 2, step: 0.05 },
+  { id: 'top_p', label: 'Top P', own: 1, min: 0, max: 1, step: 0.01 },
+  { id: 'top_k', label: 'Top K', own: -1, min: -1, max: 200, step: 1, off: -1 },
+  { id: 'min_p', label: 'Min P', own: 0, min: 0, max: 1, step: 0.01 },
+  { id: 'presence', label: 'Presence', own: 0, min: -2, max: 2, step: 0.1 },
+  { id: 'frequency', label: 'Frequency', own: 0, min: -2, max: 2, step: 0.1 },
+  { id: 'repetition', label: 'Repetition', own: 1, min: 0.5, max: 2, step: 0.05 },
+];
+/** As the model has them, and with two that somebody has changed. */
+const numbers: Scene = {
+  name: 'number-tiles',
+  widths: [411, 423, 860],
+  show: () => (
+    <div className="column">
+      <NockerlNumberTiles label="Sampling" numbers={NUMBERS} onChange={nothing} onReset={nothing} />
+      <NockerlNumberTiles label="Sampling" numbers={NUMBERS.map((one) => ({ ...one, value: { temperature: 0.6, presence: -0.5 }[one.id] }))} onChange={nothing} onReset={nothing} />
+    </div>
+  ),
+};
+
 const MODELS = [
   { value: 'large', label: 'Large', group: 'In the cloud', secondary: 'For long tasks' },
   { value: 'small', label: 'Small', group: 'In the cloud' },
@@ -274,4 +296,4 @@ const kinds: Scene = {
 const onRow: Scene = { ...kinds, name: 'list-item-mouse-row', mouse: '.nk-li:nth-child(3) .nk-li__main', show: () => <Kinds /> };
 const onButton: Scene = { ...onRow, name: 'list-item-mouse-button', mouse: '.nk-li .nk-ico' };
 
-export const FIELDS: Scene[] = [textField, choices, tiles, select, selectAbove, listItem, kinds, onRow, onButton];
+export const FIELDS: Scene[] = [textField, choices, tiles, numbers, select, selectAbove, listItem, kinds, onRow, onButton];
