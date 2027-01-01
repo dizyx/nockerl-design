@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -139,14 +138,11 @@ private fun NockerlWidgetTableRow.said(columns: List<NockerlWidgetColumn>): Stri
     return (listOfNotNull(name, says) + its).joinToString()
 }
 
-/** What stands in a cell is only for the eye. The row says all of it. */
-private val Unsaid = Modifier.clearAndSetSemantics { }
-
 @Composable
 private fun HeadCell(column: NockerlWidgetColumn?) =
     Row(modifier = Unsaid) {
         val ink = LocalNockerlColors.current.onCardMuted
-        val sign = column?.sign
+        val sign = column?.sign.known()
         if (sign != null) {
             WidgetSign(sign, ink, icon = 16.dp)
         } else {
@@ -183,7 +179,7 @@ private fun ValueCell(
 ) {
     val colors = LocalNockerlColors.current
     val text = value?.text?.takeIf { it.isNotEmpty() }
-    value?.state?.let { StateSign(it, (if (text == null) 16.dp else 14.dp).grownWith(words.fontSize), isSmall = true) }
+    value?.state?.let { StateSign(it, (if (text == null) 16.dp else 14.dp).grownWith(words.fontSize), SignLine.THIN) }
     if (text != null) {
         Text(
             text = text,

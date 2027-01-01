@@ -3978,6 +3978,27 @@
           "description": "Buttons at its end, like a plus."
         },
         {
+          "name": "search",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What somebody searches for on the open page. An empty text is the empty field, and without it nobody searches."
+        },
+        {
+          "name": "onSearch",
+          "type": "(search: string | undefined) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with each letter, and with nothing when the search is over. With it, there is a magnifier before the <code>actions</code>."
+        },
+        {
+          "name": "searchLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What a screen reader calls the magnifier and the field, like \"Search in all tasks\". Without it, that is \"Search\"."
+        },
+        {
           "name": "className",
           "type": "string",
           "optional": true,
@@ -10243,10 +10264,10 @@
         },
         {
           "name": "icon",
-          "type": "keyof typeof SEGMENT_ICONS",
+          "type": "keyof typeof SEGMENT_ICONS | ReactElement",
           "optional": true,
           "default": null,
-          "description": "An icon before the words, or alone: <code>list</code>, <code>grid</code>, <code>board</code>, <code>unified</code>, <code>split</code>, <code>sun</code>, <code>moon</code> or <code>auto</code>."
+          "description": "An icon before the words, or alone: <code>list</code>, <code>grid</code>, <code>board</code>, <code>unified</code>, <code>split</code>, <code>sun</code>, <code>moon</code> or <code>auto</code>. Or any other one, which takes the color of the words. A <code>NockerlLogo</code> keeps its colors and its <code>size</code>."
         },
         {
           "name": "title",

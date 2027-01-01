@@ -15,14 +15,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -82,6 +85,8 @@ import kotlin.math.sign
  *   ignores taps while the rest stay live; default = all enabled.
  * @param size the density tier: [NockerlSegmentedSize.MD] (default) or the dense
  *   [NockerlSegmentedSize.SM] for tight settings rows.
+ * @param segmentSign a sign in colors of its own before the words, like a [NockerlLogo] of 13 dp, for an option
+ *   without a [segmentIcon]. An `Icon` in it takes the color of the words.
  */
 @Composable
 fun <T> NockerlSegmented(
@@ -94,6 +99,7 @@ fun <T> NockerlSegmented(
     segmentIcon: ((T) -> ImageVector?)? = null,
     segmentEnabled: (T) -> Boolean = { true },
     size: NockerlSegmentedSize = NockerlSegmentedSize.MD,
+    segmentSign: (@Composable (T) -> Unit)? = null,
 ) {
     val colors = LocalNockerlColors.current
     val alpha = if (enabled) 1f else DISABLED_ALPHA
@@ -115,6 +121,7 @@ fun <T> NockerlSegmented(
                     Segment(
                         words = label(option),
                         icon = segmentIcon?.invoke(option),
+                        sign = segmentSign?.let { sign -> { sign(option) } },
                         isChosen = option == selected,
                         isLive = isLive,
                         // A disabled SEGMENT dims below the control's own alpha.
@@ -138,6 +145,7 @@ fun <T> NockerlSegmented(
 private fun Segment(
     words: String,
     icon: ImageVector?,
+    sign: (@Composable () -> Unit)?,
     isChosen: Boolean,
     isLive: Boolean,
     alpha: Float,
@@ -176,7 +184,11 @@ private fun Segment(
                 tint = ink,
                 modifier = Modifier.size(size.iconSize),
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(BESIDE_WORDS))
+        } else if (sign != null) {
+            CompositionLocalProvider(LocalContentColor provides labelColor) {
+                Layout(contents = listOf(sign), modifier = Modifier.alpha(alpha), measurePolicy = SignAndRoom)
+            }
         }
         Text(text = words, style = size.textStyle(), fontWeight = NockerlLabelWeight, color = ink)
     }
@@ -229,6 +241,20 @@ private object EquallyWide : ArrangedLayout() {
         return IntSize(all, high)
     }
 }
+
+/** A sign, and the room between it and the words. An option without a sign has neither. */
+private object SignAndRoom : ArrangedLayout() {
+    override fun Density.arrange(
+        parts: List<List<Part>>,
+        width: Int,
+    ): IntSize {
+        val sign = parts.single().singleOrNull() ?: return IntSize.Zero
+        sign.fit(width).at(0, 0)
+        return IntSize(sign.width + BESIDE_WORDS.roundToPx(), sign.height)
+    }
+}
+
+private val BESIDE_WORDS = 6.dp
 
 /** The track: a hairline around all segments. */
 private val TRACK_LINE = 1.dp

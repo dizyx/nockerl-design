@@ -10,6 +10,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent, RefObject } from 'react';
 import { useAnnounce } from '../announce.js';
+import { endsSearch } from '../behaviors/HeadSearch.js';
 import { InboxHead, type InboxHeadCalls } from '../behaviors/InboxHead.js';
 import { INBOX_ROW_STYLES, InboxRow, type InboxCalls } from '../behaviors/InboxRow.js';
 import { Unfolds } from '../behaviors/Unfolds.js';
@@ -19,7 +20,6 @@ import { dropShadow } from '../dropShadow.js';
 import { isQuiet, nothingOf, wordsOf, type NockerlInboxEntry, type NockerlInboxFilter, type NockerlInboxShow } from '../inbox.js';
 import { useInboxPlace } from '../inboxPlace.js';
 import { arrives, isOther, listOf, marks, NOTHING_YET, opens, released, type InboxView } from '../inboxView.js';
-import { isEscape, spendEscape } from '../layers.js';
 import { IS_SOLID } from '../onTriangles.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIcon } from '../primitives/Icon.js';
@@ -270,9 +270,7 @@ export const NockerlInbox = forwardRef<HTMLDivElement, NockerlInboxProps>(functi
   };
   const isKey = (event: KeyboardEvent<HTMLDivElement>): void => {
     onKeyDown?.(event);
-    if (search === undefined || !isEscape(event.nativeEvent)) return;
-    spendEscape(event);
-    onSearch?.(undefined);
+    endsSearch(event, search, onSearch);
   };
   return (
     <div {...rest} ref={root} className={['nk-ib', className].filter(Boolean).join(' ')} onKeyDown={isKey}>

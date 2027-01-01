@@ -55,6 +55,9 @@ internal class RowsThere {
         if (shown >= made && made < many) made = if (hasEnd) minOf(2 * made, many) else many
     }
 
+    /** Whether this one has room. As long as the list has not found that out, none has. */
+    fun hasRoom(row: Int): Boolean = shown != Int.MAX_VALUE && row < shown
+
     /** A row that has no room is not there for the keyboard either. */
     fun modifierOf(row: Int): Modifier = Modifier.focusProperties { canFocus = row < shown }
 
@@ -75,6 +78,7 @@ internal class RowsThere {
  * @param above free room above all of them.
  * @param look how they share the height.
  * @param below what stands at the lower edge, below the list.
+ * @param there finds out which of them have room.
  * @param row one of them. It is as high as its place, and has [ROW_AROUND] of free room above and below its words.
  */
 @Composable
@@ -85,20 +89,18 @@ internal fun CardRows(
     above: Dp = 0.dp,
     look: RowsLook = RowsLook.Words,
     below: (@Composable () -> Unit)? = null,
+    there: RowsThere = remember { RowsThere() },
     row: @Composable (i: Int, modifier: Modifier) -> Unit,
-) {
-    val there = remember { RowsThere() }
-    Layout(
-        contents =
-            listOf(
-                { for (i in 0 until minOf(ids.size, there.made)) key(ids[i]) { row(i, there.modifierOf(i)) } },
-                { MoreLine(there, ids.size, more) },
-                { below?.invoke() },
-            ),
-        modifier = modifier,
-        measurePolicy = remember(ids.size, more, above, look) { CardRowsLayout(there, ids.size, more, above, look) },
-    )
-}
+) = Layout(
+    contents =
+        listOf(
+            { for (i in 0 until minOf(ids.size, there.made)) key(ids[i]) { row(i, there.modifierOf(i)) } },
+            { MoreLine(there, ids.size, more) },
+            { below?.invoke() },
+        ),
+    modifier = modifier,
+    measurePolicy = remember(ids.size, more, above, look) { CardRowsLayout(there, ids.size, more, above, look) },
+)
 
 /** The last line of a list in a card, for the rows that have no room there. */
 @Composable
@@ -124,19 +126,35 @@ internal fun MoreWords(more: Int) =
 
 /** How the rows of a list in a card share its height. */
 internal sealed interface RowsLook {
+    /** So far is the free room below the words of the last one beyond the lower edge of the list. */
+    val beyond: Dp
+
+    /** Between two of them it is so much more than it has to be, where nobody says how high the list is. */
+    val between: Dp
+
     /** Words stay as they are, and what is free is between them. Only a few in a tall card begin at its top. */
-    data object Words : RowsLook
+    data object Words : RowsLook {
+        override val beyond = 0.dp
+        override val between = (CardRoom.APART - CardRoom.LEAST).dp
+    }
 
     /**
-     * Something in each row grows with it. They begin at the top, and the free room below the words of the last one is
-     * [beyond] the lower edge of the list.
+     * Something in each row grows with it. They begin at the top.
      *
      * @property most how high each row may be.
      */
     data class Grows(
         val most: List<Dp>,
-        val beyond: Dp,
-    ) : RowsLook
+        override val beyond: Dp,
+    ) : RowsLook {
+        override val between = 12.dp
+    }
+
+    /** The first one stands at the top and the last one at the lower edge. Each is only as high as its words. */
+    data object Apart : RowsLook {
+        override val beyond = ROW_AROUND
+        override val between = Words.between
+    }
 }
 
 private class CardRowsLayout(
@@ -160,13 +178,13 @@ private class CardRowsLayout(
         val wide = if (width == Constraints.Infinity) parts.flatten().maxOf { it.wanted } else width
         val below = last.singleOrNull()?.across(wide)
         val (top, foot) = above.roundToPx() to (below?.height ?: 0)
-        val beyond = (look as? RowsLook.Grows)?.beyond?.roundToPx() ?: 0
+        val beyond = look.beyond.roundToPx()
         val each = rows.map { it.heightIn(wide) }
         val line = lines.single()
         val lineHigh = line.heightIn(wide) + beyond
 
-        val between = if (look is RowsLook.Grows) ROW_GROWS else (CardRoom.APART - CardRoom.LEAST).dp
-        val free = between.toPx() * (rows.size + if (more > 0) 2 else 1)
+        val places = rows.size + if (more > 0) 1 else 0
+        val free = look.between.toPx() * if (look == RowsLook.Apart) maxOf(0, places - 1) else places + 1
         val wanted = top + each.sum() + (if (more > 0) lineHigh else 0) + free.toInt() - beyond + foot
         val all = wanted.coerceIn(high)
 
@@ -178,20 +196,34 @@ private class CardRowsLayout(
 
         val shown = rows.take(now.shown) + if (hasLine) listOf(line) else emptyList()
         val highs = (each.take(now.shown) + if (hasLine) listOf(lineHigh) else emptyList()).map(Int::toFloat)
-        val places =
-            when {
-                look is RowsLook.Grows ->
-                    RowPlaces.growing(highs, room, look.most.take(now.shown).map { it.toPx() } + lineHigh.toFloat())
-                now.isFew ->
-                    RowPlaces.fromTheTop(highs, CardRoom.LEAST.dp.toPx(), (CardRoom.APART - CardRoom.LEAST).dp.toPx())
-                else -> RowPlaces.sharing(highs, room)
-            }.map { top + it.roundToInt() }
+        val tops = placesOf(highs, room, now).map { top + it.roundToInt() }
         for ((i, part) in shown.withIndex()) {
-            val end = places[i + 1] - if (part === line) beyond else 0
-            part.fill(IntSize(wide, maxOf(0, end - places[i]))).at(0, places[i])
+            val its = if (look == RowsLook.Apart) highs[i].toInt() else tops[i + 1] - tops[i]
+            part.fill(IntSize(wide, maxOf(0, its - if (part === line) beyond else 0))).at(0, tops[i])
         }
         below?.at(0, all - foot)
         return IntSize(wide, all)
+    }
+
+    /** Where each of them begins that has room, with its line. */
+    private fun Density.placesOf(
+        highs: List<Float>,
+        room: Float,
+        now: CardRoom,
+    ): List<Float> {
+        val between = look.between.toPx()
+        return when (look) {
+            is RowsLook.Grows ->
+                RowPlaces.growing(highs, room, look.most.take(now.shown).map { it.toPx() } + highs.drop(now.shown))
+            RowsLook.Apart ->
+                RowPlaces.apart(highs, if (now.isFew) highs.sum() + between * (highs.size - 1) else room)
+            RowsLook.Words ->
+                if (now.isFew) {
+                    RowPlaces.fromTheTop(highs, CardRoom.LEAST.dp.toPx(), between)
+                } else {
+                    RowPlaces.sharing(highs, room)
+                }
+        }
     }
 }
 
@@ -205,6 +237,3 @@ internal fun cardWords(): TextStyle = MaterialTheme.typography.bodyMedium.withFu
 
 /** So much is free above and below the words of a row, however little room there is. */
 internal val ROW_AROUND = Space.space05
-
-/** Where nobody says how high a list is, each row that grows is so much higher than it has to be. */
-private val ROW_GROWS = 12.dp

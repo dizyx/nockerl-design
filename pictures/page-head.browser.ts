@@ -1,4 +1,5 @@
-// What only a browser can tell about the head of a page: where its words stand beside the line and below it, and that the open one is always in view.
+// What only a browser can tell about the head of a page: where its words stand beside the line and below it, that the open one is always in view, and how a
+// search takes their place.
 // `bun run pictures:browser`.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import type { Shown } from './page-head';
@@ -9,7 +10,7 @@ let close: () => Promise<void>;
 beforeAll(async () => void ({ page, close } = await open('page-head.tsx', [], { reducedMotion: 'reduce' })));
 afterAll(() => close());
 
-type OnPage = { show: (what: Shown) => Promise<void>; opens: (id: string) => void; heard: () => string[] };
+type OnPage = { show: (what: Shown) => Promise<void>; opens: (id: string) => void; heard: () => string[]; film: <What>(look: () => What) => Promise<What[]> };
 const heard = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OnPage).heard());
 async function show(what: Shown, width = 1440): Promise<void> {
   await page.setViewportSize({ width, height: 800 });
@@ -132,4 +133,103 @@ test('a title is white, large, and no button, and the way back stands where the 
   expect(Math.abs(back.left + 4 - first)).toBeLessThanOrEqual(2);
   await page.getByRole('button', { name: 'Back to Pumps' }).click();
   expect(await heard()).toEqual(['back']);
+});
+
+/** Where everything of a search is, from the beginning of the head. The signs without what a finger has around them. */
+const its = () =>
+  page.evaluate(() => {
+    const head = document.querySelector('.nk-pgh')!.getBoundingClientRect();
+    const isMirrored = getComputedStyle(document.querySelector('.nk-pgh')!).direction === 'rtl';
+    const at = (what: string): { from: number; to: number; middle: number } => {
+      const { left, right, top, bottom } = document.querySelector(what)?.getBoundingClientRect() ?? new DOMRect(-9999);
+      const [from, to] = isMirrored ? [head.right - right, head.right - left] : [left - head.left, right - head.left];
+      return { from: Math.round(from), to: Math.round(to), middle: (top + bottom) / 2 - head.top };
+    };
+    const seen = (what: string): string => [...document.querySelectorAll<HTMLElement>(what)].map((one) => `${getComputedStyle(one).opacity}${one.inert ? ' asleep' : ''}`).join();
+    return {
+      head: { wide: head.width, high: head.height },
+      words: { ...at('.nk-pnh__word--on, .nk-pnh__back'), seen: seen('.nk-pnh__words, .nk-pnh__back') },
+      plus: { ...at('#plus'), seen: seen('.nk-pnh__end') },
+      sign: at('.nk-hs__find svg'),
+      button: { ...at('.nk-hs__find'), color: getComputedStyle(document.querySelector('.nk-hs__find') ?? document.body).color },
+      field: at('.nk-hs__field'),
+      x: at('.nk-hs__sign:not(.nk-hs__find)'),
+    };
+  });
+/** As a browser writes it once it has mixed it. */
+const cyan = (): Promise<string> => page.evaluate(() => getComputedStyle(document.body.appendChild(Object.assign(document.createElement('i'), { style: 'color: color-mix(in srgb, var(--color-accent-primary) 100%, red)' }))).color);
+
+test('the magnifier stands right before the buttons, at the height of the large word, and nothing else moves for it', async () => {
+  for (const [width, end] of [[1440, 32], [443, 12]] as const) {
+    for (const what of [{}, { title: true }, { back: 'Pumps' }, { many: true }, { bare: true }, { mirrored: true }]) {
+      await show({ open: 'pumps', ...what }, width);
+      const before = await its();
+      await show({ open: 'pumps', finds: true, ...what }, width);
+      const { head, words: word, plus, sign, button } = await its();
+      const says = `${width} ${JSON.stringify(what)}`;
+      expect([says, head, word.from, button.to]).toEqual([says, before.head, before.words.from, 'bare' in what ? head.wide - end : plus.from]);
+      expect([says, sign.to - sign.from, button.to - button.from, sign.middle]).toEqual([says, 21, 44, word.middle]);
+    }
+  }
+});
+
+test('the field takes the place of everything, from where the words began to the end of the buttons', async () => {
+  const accent = await cyan();
+  for (const [width, start, end] of [[1440, 36, 32], [443, 20, 12]] as const) {
+    for (const what of [{}, { back: 'Pumps' }, { mirrored: true }]) {
+      await show({ open: 'pumps', finds: true, ...what }, width);
+      const before = await its();
+      await page.click('.nk-hs__find');
+      const { head, words: word, plus, sign, button, field, x } = await its();
+      const says = `${width} ${JSON.stringify(what)}`;
+      expect([says, head, sign.from, field.from - sign.to, field.to, x.to]).toEqual([says, before.head, start, 12, x.from, head.wide - end]);
+      expect([says, sign.middle, field.middle, x.middle]).toEqual([says, word.middle, word.middle, word.middle]);
+      expect([says, word.seen, plus.seen, button.color]).toEqual([says, '0 asleep', '0 asleep', accent]);
+    }
+  }
+});
+
+test('the keyboard is in the field, reaches only the x from there, and is at the magnifier again afterwards', async () => {
+  await show({ open: 'pumps', finds: true }, 443);
+  const where = (): Promise<string | null> => page.evaluate(() => `${document.activeElement!.tagName} ${document.activeElement!.getAttribute('aria-label')}`);
+  await page.locator('[role=tab][aria-selected=true]').focus();
+  for (const key of ['Tab', 'Enter']) await page.keyboard.press(key);
+  expect([await where(), await heard()]).toEqual(['INPUT Search in all machines', ['search ']]);
+  await page.keyboard.type('no');
+  await page.keyboard.press('Tab');
+  expect([await where(), await heard()]).toEqual(['BUTTON Close the search', ['search n', 'search no']]);
+  await page.keyboard.press('Enter');
+  expect([await where(), await heard()]).toEqual(['BUTTON Search in all machines', ['search undefined']]);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  expect([await where(), await heard()]).toEqual(['BUTTON Search in all machines', ['search ', 'search undefined']]);
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement!.id)).toBe('plus');
+});
+
+test('it goes to the beginning in one movement, can turn around on its way, and a word counts as soon as it comes back', async () => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await show({ open: 'pumps', finds: true });
+  const film = (selector: string): Promise<{ from: number; seen: number }[]> =>
+    page.evaluate((what) => {
+      const [head, find] = ['.nk-pgh', '.nk-hs__find'].map((one) => document.querySelector<HTMLElement>(one)!);
+      const all = (globalThis as unknown as OnPage).film(() => ({ from: Math.round(find!.getBoundingClientRect().left - head!.getBoundingClientRect().left), seen: Number(getComputedStyle(document.querySelector('.nk-pnh__words')!).opacity) }));
+      document.querySelector<HTMLElement>(what)!.click();
+      return all;
+    }, selector);
+  const rest = (await its()).button.from;
+  const there = await film('.nk-hs__find');
+  const ways = there.map(({ from }) => from);
+  expect([rest - ways[0]! < 20, ways.at(-1), ways.length > 8, there.at(-1)!.seen]).toEqual([true, 36 - 12, true, 0]);
+  // It may go a little too far, and nobody sees it jump.
+  expect(ways.every((now, i) => i === 0 || (now <= ways[i - 1]! + 1 && now > ways[i - 1]! - rest / 6))).toBe(true);
+  // On its way back, he goes to another word, and after that he searches again.
+  await page.keyboard.press('Escape');
+  await page.getByRole('tab', { name: 'Light' }).click();
+  await page.click('.nk-hs__find');
+  expect(await heard()).toEqual(['search ', 'search undefined', 'light', 'search ']);
+  const still = await film('.nk-pgh');
+  expect([still.at(-1)!.from, await page.evaluate(() => document.activeElement!.tagName)]).toEqual([36 - 12, 'INPUT']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
 });

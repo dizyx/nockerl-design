@@ -4,10 +4,12 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.18.0
 
-In Swift, too, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles. A choice between two or three things can be a row of small tiles, and each one says how it is doing. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day.
+Released 2026-12-31. A segment of a switch can have any sign, and a choice between two or three things can be a row of small tiles that say how each one is doing. On the web there is a window for a form, the head of a page can search, and a sheet can be pulled down. On Android there are the small cards of an overview, with everything that stands in them. In Swift, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles. Nothing has to change in an app.
 
 ### React
 
+- **A segment of a `NockerlSegmentedControl` takes any sign as its `icon`,** and not only the eight that it knows by name. The sign gets the color of the words, and a `NockerlLogo` keeps its own colors.
+- **A `NockerlPageHead` can search,** with `onSearch`. A magnifier stands in front of its buttons then. A click on it, and it goes to the beginning of the head, and a field takes the place of everything else, as in the inbox. The x and Escape end the search, and the keyboard is at the magnifier again.
 - **Nothing of a `NockerlFilterPill` is seen beside its mountain while that opens or closes.** For a moment, the lines between the rows, the magnifier, and a sliver of light stood beside the peak.
 - **New: `NockerlWindow`,** for something longer than a question: a form, a task to look at, a list to choose from. On a wide screen it stands in the middle, and on a phone it comes from below and can be pulled down. Its head and its buttons stay while the middle scrolls, and it stands right above a keyboard on the screen. Whoever unfolds his phone meanwhile keeps every word. Its numbers are new tokens, on every platform: `--size-window-md`, `--size-window-lg` and `--font-size-22`.
 - **A `NockerlBottomSheet` can be pulled down,** at its small bar or at its title, and that calls `onDismiss`. When the app leaves it open, it goes back to its place. Until now nobody could pull it on the web.
@@ -17,19 +19,18 @@ In Swift, too, many values are the mountains of the logo, and nothing shines thr
 
 ### Android
 
-- **`NockerlRadioGroup` has a third form, `NockerlRadioVariant.TILE`,** as on the web: small tiles that say something about their option. `optionTile` gives each one its `NockerlRadioTile`, with a line for how much is gone, a second line, a sign, or the reason why nobody can choose it. With `showLabel = false` only a screen reader hears the name of the group.
+- **A segment of a `NockerlSegmented` can have a sign in colors of its own,** with `segmentSign`: a `NockerlLogo` before the words, for example. `segmentIcon` still paints an icon in the color of the words.
+- **New: `NockerlWidget`,** a small card of an overview, as on the web: a title, one large number with a sign when something is wrong, and what stands in it. A tap anywhere on it opens it, and a row in it opens a place of its own. While it loads for the first time there are quiet lines, and an old number stays with the time that it is from.
+- **A server can say what stands in a `NockerlWidget`,** as a `NockerlWidgetBody`. `nockerlWidgetBody(json)` reads the same JSON as the web and leaves out whatever is wrong in it, so a new widget needs no new version of the app. A log, a sentence and the newest pictures are there only this way.
 - **New: `NockerlWidgetRows`, `NockerlWidgetTable` and `NockerlMarkLine`,** what stands in the small cards of an overview, as on the web: a short list, a small table, and the line of a day with a red peak at each time when something was wrong. The rows share the height of their card. When there are more than have room, the last line says how many, so none is ever cut off.
 - **A `NockerlBarList` and a `NockerlPeakChart` take the height of their card** with `fillsHeight = true`. The rows share it, and a chart stands at the lower edge with everything a little closer. `more` counts the bars that are not in the list.
+- **`NockerlRadioGroup` has a third form, `NockerlRadioVariant.TILE`,** as on the web: small tiles that say something about their option. `optionTile` gives each one its `NockerlRadioTile`, with a line for how much is gone, a second line, a sign, or the reason why nobody can choose it. With `showLabel = false` only a screen reader hears the name of the group.
 
 ### Swift
 
 - **New: `NockerlPeakChart`,** many values as mountains on a line, for the days of a month or the hours of a day, as on the web and on Android. Only the highest one has its number. Under the mouse the line rises around one mountain, and its name and its number stand above it. It is as wide and as high as its place, and fits into a row, too. VoiceOver reads each value, and can play all of them as a sound.
 - **A field and a button with an edge are solid right on the triangles,** as on the web and on Android. An app says once for a page that it stands on them, with `.environment(\.nockerlOnTriangles, true)`. Then a field is darker than the triangles, and a `NockerlButton` or a `NockerlIconButton` with an edge has the ground of a card and a small shadow. In a `NockerlCard`, and in everything else that is solid, both look as before. Without that line, nothing changes.
 - **The words of a red button can be read in the dark theme.** `NockerlButton` with `.destructive` has the lighter red of the web and of Android for them, `onCardError`, which is new in `NockerlPalette`. Its edge is as red as before.
-- **VoiceOver presses a tab, a segment, an option of a `NockerlSelect` and a style of the recording pill.** It called them buttons, said that the press was done, and nothing had happened. The X of a tab is an action of that tab for it, "Close".
-- **The keyboard leaves a row of `NockerlTabs`.** Every key ended there, also Tab and Escape. Only a letter or a number does now, and jumps to its tab.
-- **A click in the exact middle of a field reaches it.** Up to macOS 26, the thin line around a field, a well or a card took such a click at some heights, and the field got no cursor.
-- **The gray words of a `NockerlSearchField` go as soon as an accent waits for its letter,** or while something is written in Japanese. Both stood on top of each other.
 
 ## 2.17.0
 

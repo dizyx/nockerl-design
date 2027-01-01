@@ -1,6 +1,6 @@
 ---
 title: Widgets
-description: "The small cards of an overview: a title, the number that counts, and a short list, a small table or a graph, each as high as its card has room. A server can say all of it. The card is only on the web, and what stands in it is on Kotlin, too."
+description: "The small cards of an overview: a title, the number that counts, and a short list, a small table or a graph, each as high as its card has room. A server can say all of it. On the web and on Kotlin."
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -21,7 +21,7 @@ widgets](/components/widget-grid/) puts them beside each other, and lets somebod
 - **A title and one number.** The number is the answer, and what stands beside it says what it counts: "3 today". Some cards need none, and begin
   with their list.
 - **A sign stands before the number only when it means something:** a yellow hand with `state="waits"`, a red x with `failed`. Zero errors have no sign.
-- **The whole card is one button,** as soon as it has an `onOpen` or an `href`. The title is the real one, for the keyboard and for a screen reader. A row
+- **The whole card is one button,** as soon as it has an `onOpen`, or on the web an `href`. For the keyboard and for a screen reader, the title is that button. A row
   in it can lead to a place of its own.
 - **Quiet lines stand there only the first time.** While it loads again, the old number stays until the new one is there.
 - **When nothing could load, it says so without red,** because nothing has been lost. An old number stays there, with the time that it is from (`asOf`).
@@ -39,7 +39,7 @@ widgets](/components/widget-grid/) puts them beside each other, and lets somebod
 ## A server can say it
 
 With `body`, everything that stands in a card is plain data. So a server says it once for every app, and a new widget needs no new version of an app. All of it
-can be sent as JSON: no functions, no HTML, and no addresses.
+can be sent as JSON: no functions, no HTML, and no addresses. On Kotlin, `nockerlWidgetBody(json)` reads the same text.
 
 | `kind` | What it draws | What it takes |
 | --- | --- | --- |
@@ -57,14 +57,14 @@ can be sent as JSON: no functions, no HTML, and no addresses.
 - **A color is a state,** and there are only four. No server can send another one.
 - **Every time and every number with its unit is a word** that stands there as it was sent: "4 min", "18 GB".
 - **Where something leads knows only the app.** `onOpen` and `hrefOf` get the `id` of a row, of a line or of a picture, and nothing for the whole card. With `hrefOf`,
-  whatever gets no address leads nowhere.
+  whatever gets no address leads nowhere. On Kotlin, `canOpen` says what does.
 - **A picture is loaded by the app,** with `picture`, when its address needs a login.
-- **A card that somebody makes larger says more,** with `largeBody`: a list of up to four of them, one below the other. One with a `title` has that above it, such as "Backups"
+- **On the web, a card that somebody makes larger says more,** with `largeBody`: a list of up to four of them, one below the other. One with a `title` has that above it, such as "Backups"
   below the servers. The second line of a row in a table, `says`, stands only there.
 
 <DocCallout tone="tip" title="What a server sends can be wrong">
 A list can be missing, a number can be a text, and a newer server can send a `kind` that an older app has never heard of. Then the card shows what is left, and at least its
-title and its number. When something in a card falls over all the same, only this card says "Could not load."
+title and its number. When something in a card falls over all the same, on the web only this card says "Could not load."
 </DocCallout>
 
 ## The room in a card
@@ -191,61 +191,103 @@ export function ServerWidget({ id }: { id: string }) {
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlMark
 import com.dizyx.nockerl.design.components.NockerlMarkLine
+import com.dizyx.nockerl.design.components.NockerlWidget
+import com.dizyx.nockerl.design.components.NockerlWidgetBody
 import com.dizyx.nockerl.design.components.NockerlWidgetColumn
 import com.dizyx.nockerl.design.components.NockerlWidgetRow
-import com.dizyx.nockerl.design.components.NockerlWidgetRows
 import com.dizyx.nockerl.design.components.NockerlWidgetSign
 import com.dizyx.nockerl.design.components.NockerlWidgetState
 import com.dizyx.nockerl.design.components.NockerlWidgetTable
 import com.dizyx.nockerl.design.components.NockerlWidgetTableRow
 import com.dizyx.nockerl.design.components.NockerlWidgetValue
 
-/** What stands in three cards. Each has a height, and in a Column that is `Modifier.weight(1f)`. */
+/** Three cards, each with a height. Without one, a card is as high as what is in it. */
 @Composable
-fun Overview(onService: (id: String) -> Unit) {
-    NockerlMarkLine(
-        marks = listOf(NockerlMark("mail", at = 0.79f, label = "7:02 PM, mail")),
-        from = "12 AM",
-        to = "Now",
-        modifier = Modifier.height(100.dp),
-        contentDescription = "Errors of today",
-    )
+fun Overview(onOpen: (place: String) -> Unit) {
+    // With parts, as everything else.
+    NockerlWidget(
+        title = "Errors",
+        modifier = Modifier.size(203.dp),
+        value = "1",
+        says = "today",
+        state = NockerlWidgetState.FAILED,
+        onOpen = { onOpen("logs") },
+    ) {
+        NockerlMarkLine(
+            marks = listOf(NockerlMark("mail", at = 0.79f, label = "7:02 PM, mail")),
+            from = "12 AM",
+            to = "Now",
+            contentDescription = "Errors of today",
+        )
+    }
 
-    NockerlWidgetRows(
-        rows = listOf(
-            NockerlWidgetRow("shop", "Bookshop", state = NockerlWidgetState.DONE, end = "5 hours"),
-            NockerlWidgetRow("mail", "Mail", state = NockerlWidgetState.FAILED, end = "4 min"),
-        ),
-        modifier = Modifier.height(140.dp),
-        more = 7, // the server has sent only the first two
-        onOpen = onService,
-        contentDescription = "Services",
-    )
+    NockerlWidget("Servers", Modifier.size(203.dp), about = "Asked every minute") {
+        NockerlWidgetTable(
+            rows = listOf(
+                NockerlWidgetTableRow(
+                    id = "shop",
+                    name = "shop",
+                    values = listOf(NockerlWidgetValue("41 %"), NockerlWidgetValue("18 GB")),
+                ),
+                NockerlWidgetTableRow(
+                    id = "mail",
+                    name = "mail",
+                    values = listOf(NockerlWidgetValue("97 %", NockerlWidgetState.WAITS), NockerlWidgetValue("7 GB")),
+                ),
+            ),
+            columns = listOf(
+                NockerlWidgetColumn("Load", NockerlWidgetSign.Icon(cpu)),
+                NockerlWidgetColumn("Traffic", NockerlWidgetSign.Icon(traffic)),
+            ),
+            contentDescription = "Servers",
+        )
+    }
 
-    NockerlWidgetTable(
-        rows = listOf(
-            NockerlWidgetTableRow(
-                id = "shop",
-                name = "shop",
-                values = listOf(NockerlWidgetValue("41 %"), NockerlWidgetValue("18 GB")),
+    // As plain data. Here only the rows lead somewhere, and the card itself does not.
+    NockerlWidget(
+        title = "Services",
+        modifier = Modifier.size(203.dp),
+        body = NockerlWidgetBody.Rows(
+            rows = listOf(
+                NockerlWidgetRow("shop", "Bookshop", state = NockerlWidgetState.DONE, end = "5 hours"),
+                NockerlWidgetRow("mail", "Mail", state = NockerlWidgetState.FAILED, end = "4 min"),
             ),
-            NockerlWidgetTableRow(
-                id = "mail",
-                name = "mail",
-                values = listOf(NockerlWidgetValue("97 %", NockerlWidgetState.WAITS), NockerlWidgetValue("7 GB")),
-            ),
+            more = 7, // the server has sent only the first two
         ),
-        modifier = Modifier.height(140.dp),
-        columns = listOf(
-            NockerlWidgetColumn("Load", NockerlWidgetSign.Icon(cpu)),
-            NockerlWidgetColumn("Traffic", NockerlWidgetSign.Icon(traffic)),
-        ),
-        contentDescription = "Servers",
+        onOpen = { service -> onOpen("services/$service") },
+        canOpen = { service -> service != null },
     )
 }
 ```
 
-Without a height, a list and a table are as high as their rows, and nothing in them is left out.
+One card that asks a server by itself. Whatever the last answer was stays there while it asks again.
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlWidget
+import com.dizyx.nockerl.design.components.NockerlWidgetSign
+import com.dizyx.nockerl.design.components.nockerlWidgetBody
+
+@Composable
+fun ServerWidget(id: String, modifier: Modifier = Modifier, onOpen: (row: String?) -> Unit) {
+    val widget = rememberWidget(id)
+    val answer = widget.answer
+    NockerlWidget(
+        title = answer?.title.orEmpty(),
+        modifier = modifier,
+        value = answer?.value,
+        says = answer?.says,
+        // The JSON as it has come from the server. Reading it is quick, and once is enough.
+        body = remember(answer) { answer?.let { nockerlWidgetBody(it.body) } },
+        sign = { word -> signs[word]?.let { NockerlWidgetSign.Icon(it) } },
+        picture = { address -> Photo(address) },
+        isLoading = widget.isLoading,
+        hasFailed = widget.hasFailed,
+        asOf = widget.at,
+        onRetry = widget::ask,
+        onOpen = onOpen,
+    )
+}
+```
 
 </Fragment>
 </DocTabs>
@@ -275,6 +317,31 @@ Without a height, a list and a table are as high as their rows, and nothing in t
 <Fragment slot="kotlin">
 
 <PropsTable
+  of="NockerlWidget"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'title', type: 'String', required: true, description: 'What it is called, such as "Errors".' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'For the card. With a height, what stands in it has all of the room below the number.' },
+    { name: 'value', type: 'String?', default: 'null', description: 'The number that counts, large below the title: "3", or "68 %". It is never cut off.' },
+    { name: 'says', type: 'String?', default: 'null', description: 'What the number means, small beside it, such as "today".' },
+    { name: 'about', type: 'String?', default: 'null', description: 'One quiet line above what stands in it, such as "The last 30 days".' },
+    { name: 'state', type: 'NockerlWidgetState?', default: 'null', description: 'With <code>FAILED</code> a red x stands in front of the number, and with <code>WAITS</code> a yellow hand. The other two have no sign, and neither has a 0.' },
+    { name: 'body', type: 'NockerlWidgetBody?', default: 'null', description: 'What stands in it, as plain data. <code>nockerlWidgetBody(json)</code> reads it out of what a server has sent.' },
+    { name: 'sign', type: '(word: String) -> NockerlWidgetSign?', default: '{ null }', description: 'Makes a sign out of a word of the <code>body</code>, such as "rocket". For a word that it does not know, it returns nothing, and there is no sign.' },
+    { name: 'picture', type: '(@Composable (src: String) -> Unit)?', default: 'null', description: 'Loads a picture of the <code>body</code>. It gets the whole room, and is only asked for the ones that have some.' },
+    { name: 'isLoading', type: 'Boolean', default: 'false', description: 'The app is asking. As long as nothing is known, there are quiet lines.' },
+    { name: 'hasFailed', type: 'Boolean', default: 'false', description: 'The app has no answer. What is known stays there.' },
+    { name: 'asOf', type: 'String?', default: 'null', description: 'When the old number was true, such as "6:40 PM". It stands there with <code>hasFailed</code>.' },
+    { name: 'onRetry', type: '(() -> Unit)?', default: 'null', description: 'Called with "Try again". Without it, there is no button.' },
+    { name: 'onOpen', type: '((id: String?) -> Unit)?', default: 'null', description: 'Makes the whole card a button, and is called without an <code>id</code> then. With a <code>body</code>, everything in a list is a button, too, and that gives its <code>id</code>.' },
+    { name: 'canOpen', type: '(id: String?) -> Boolean', default: '{ true }', description: 'Whether something leads somewhere, by the same <code>id</code>, and by none for the whole card. What does not is no button.' },
+    { name: 'content', type: '(@Composable () -> Unit)?', default: 'null', description: 'What stands in it, in place of a <code>body</code>. It gets all of the height that is left.' },
+  ]}
+/>
+
+Each `kind` of the table above is a type in `NockerlWidgetBody`, with the same names in it: `Peaks`, `Marks`, `Bars`, `Rows`, `Table`, `Log`, `Words` and `Pictures`.
+
+<PropsTable
   of="NockerlWidgetRows"
   nameLabel="Parameter"
   rows={[
@@ -293,7 +360,7 @@ Without a height, a list and a table are as high as their rows, and nothing in t
   rows={[
     { name: 'id', type: 'String', required: true, description: 'What it is, different from all others.' },
     { name: 'name', type: 'String', required: true, description: 'What it is called. A long name ends with three dots.' },
-    { name: 'sign', type: 'NockerlWidgetSign?', default: 'null', description: 'What stands in front of it: <code>Letters("Sh")</code>, <code>Icon(imageVector)</code>, or a <code>Picture { }</code> with colors of its own, such as a <code>NockerlProductMark</code>.' },
+    { name: 'sign', type: 'NockerlWidgetSign?', default: 'null', description: 'What stands in front of it: <code>Letters("Sh")</code>, <code>Icon(imageVector)</code>, or a <code>Picture { }</code> with colors of its own, such as a <code>NockerlProductMark</code>. A server sends a <code>Word("rocket")</code>.' },
     { name: 'says', type: 'String?', default: 'null', description: 'A second line below the name, small and gray: where it belongs, or when it was.' },
     { name: 'end', type: 'String?', default: 'null', description: 'What stands at its end, small and gray, such as "4 min".' },
     { name: 'state', type: 'NockerlWidgetState?', default: 'null', description: 'How it is doing: <code>DONE</code>, <code>RUNS</code>, <code>WAITS</code> or <code>FAILED</code>.' },
