@@ -54,6 +54,8 @@ const look = () =>
       pill: boxOf('.nk-hud'),
       end: boxOf('.nk-area__end'),
       account: boxOf('.nk-area__with'),
+      corner: boxOf('.nk-area__corner'),
+      cross: boxOf('.nk-area__corner .nk-ico'),
       /** How much of its words is above and below what one sees of them. */
       above: field.scrollTop,
       below: field.scrollHeight - field.scrollTop - field.clientHeight,
@@ -206,6 +208,62 @@ test('the pill goes away where it stood, also while the field grows with the wor
   expect(await fade(LINES(2), { text: LINES(2) }, 'words were there')).toEqual(['words were there', true, 0]);
 });
 
+test('the words keep their width and their lines while somebody speaks, also with something in the corner', async () => {
+  const TEXT = LINES(3);
+  /** How wide the words are, and how high all of them stand. */
+  const words = (): Promise<{ width: number; lines: number }> =>
+    page.evaluate(() => {
+      const field = document.querySelector('textarea')!;
+      return { width: field.clientWidth, lines: field.scrollHeight };
+    });
+  await begin({ text: TEXT, hasCorner: true });
+  const rest = await words();
+  await begin({ text: TEXT, hasCorner: true, phase: 'recording' });
+  expect(await words()).toEqual(rest);
+  await begin({ text: TEXT, hasCorner: true, phase: 'transcribing' });
+  expect(await words()).toEqual(rest);
+});
+
+/** How often the app heard the cross of the corner. */
+const cornerClicks = (): Promise<number> => page.evaluate(() => (globalThis as unknown as { cornerClicks: () => number }).cornerClicks());
+
+test('a click on the cross calls the app once, and the field does not get the focus', async () => {
+  await begin({ text: 'Water it', hasCorner: true });
+  const { cross } = await look();
+  await home();
+  const atTheMiddle = await press(middle(cross!));
+  // Also on its lowest row, which is where the room of a finger around the microphone reaches.
+  const atItsLowestRow = await press([middle(cross!)[0], cross!.bottom - 1]);
+  // What has the keyboard is the cross itself, and not the field with its cursor at the first letter.
+  const onTheCross: Where = { tag: 'BUTTON', name: 'Take it away', from: -1 };
+  expect([await cornerClicks(), atTheMiddle, atItsLowestRow]).toEqual([2, onTheCross, onTheCross]);
+});
+
+/** How far the corner and the words stand from the inside of the edge that the layout calls its end, and the corner from the top. */
+const atTheEdge = (): Promise<{ corner: number; high: number; words: number }> =>
+  page.evaluate(() => {
+    const well = document.querySelector('.nk-area__well')!;
+    const style = getComputedStyle(well);
+    const box = well.getBoundingClientRect();
+    const isRtl = style.direction === 'rtl';
+    const end = isRtl ? box.left + parseFloat(style.borderLeftWidth) : box.right - parseFloat(style.borderRightWidth);
+    const of = (what: string): DOMRect => document.querySelector(what)!.getBoundingClientRect();
+    const away = (one: DOMRect): number => Math.round(Math.abs((isRtl ? one.left : one.right) - end) * 100) / 100;
+    return {
+      corner: away(of('.nk-area__corner')),
+      high: Math.round((of('.nk-area__corner').top - (box.top + parseFloat(style.borderTopWidth))) * 100) / 100,
+      words: away(of('textarea')),
+    };
+  });
+
+test('the corner stands on the edge of the field and the words end 40 before it, also from right to left', async () => {
+  for (const dir of ['ltr', 'rtl']) {
+    await page.evaluate((to) => void (document.documentElement.dir = to), dir);
+    await begin({ text: 'Water it', hasCorner: true });
+    expect([dir, await atTheEdge()]).toEqual([dir, { corner: 0, high: 0, words: 40 }]);
+  }
+});
+
 test('a finger hits the microphone on 48, and it becomes the check', async () => {
   await begin({ hasAccount: false });
   const { end } = await look();
@@ -215,4 +273,126 @@ test('a finger hits the microphone on 48, and it becomes the check', async () =>
   await page.evaluate(() => void ((globalThis as unknown as { was: Element | null }).was = document.querySelector('.nk-area__end')));
   await show({ phase: 'recording', hasAccount: false });
   expect(await page.evaluate(() => (globalThis as unknown as { was: Element | null }).was === document.querySelector('.nk-area__end[aria-label=Done]'))).toBe(true);
+});
+
+/** The sign over a long text at rest, and what it says. */
+const restOver = (): Promise<{ text: string | null; clamp: string; high: number; cut: boolean; color: string } | undefined> =>
+  page.evaluate(() => {
+    const one = document.querySelector('.nk-area__rest');
+    if (!one) return undefined;
+    const style = getComputedStyle(one);
+    return {
+      text: one.textContent,
+      clamp: style.webkitLineClamp,
+      high: Math.round(one.getBoundingClientRect().height),
+      cut: one.scrollHeight > one.clientHeight,
+      color: getComputedStyle(document.querySelector('textarea')!).color,
+    };
+  });
+
+test('at rest a long text shows its first two lines with a sign that there is more, and a short one is as before', async () => {
+  const TEXT = LINES(6);
+  await begin({ text: TEXT, restRows: 2, hasAccount: false });
+  const six = await look();
+  expect([highOf(six.field), six.above, await restOver()]).toEqual([
+    44,
+    0,
+    { text: TEXT, clamp: '2', high: 44, cut: true, color: 'rgba(0, 0, 0, 0)' },
+  ]);
+  await begin({ text: 'Water it', restRows: 2, hasAccount: false });
+  expect([highOf((await look()).field), await restOver()]).toEqual([22, undefined]);
+  await begin({ text: 'Water it', hasAccount: false });
+  expect(highOf((await look()).field)).toBe(22);
+});
+
+test('a click on the second line shows all six lines, keeps the top, and the cursor stays on that line', async () => {
+  const TEXT = LINES(6);
+  await begin({ text: TEXT, restRows: 2, hasAccount: false });
+  const { field } = await look();
+  await page.mouse.click(field.left + 12, field.top + 22 + 11);
+  await page.clock.runFor(OVER);
+  const after = await look();
+  const where = await page.evaluate(() => {
+    const one = document.querySelector('textarea')!;
+    return {
+      scrollTop: one.scrollTop,
+      line: one.value.slice(0, one.selectionStart).split('\n').length,
+      rest: document.querySelector('.nk-area__rest') !== null,
+    };
+  });
+  expect([highOf(after.field), after.above, after.below, where]).toEqual([132, 0, 0, { scrollTop: 0, line: 2, rest: false }]);
+});
+
+test('the focus on the microphone keeps it large, and when the focus leaves the field it rests again', async () => {
+  await begin({ text: LINES(6), restRows: 2, hasAccount: false });
+  const rest = await look();
+  expect(highOf(rest.field)).toBe(44);
+  await page.mouse.click(rest.field.left + 12, rest.field.top + 22 + 11);
+  await page.clock.runFor(OVER);
+  await page.keyboard.press('Tab');
+  await page.clock.runFor(OVER);
+  const held = await look();
+  const on = await page.evaluate(() => ({ name: document.activeElement?.getAttribute('aria-label'), rest: document.querySelector('.nk-area__rest') !== null }));
+  expect([highOf(held.field), on]).toEqual([132, { name: 'Voice input, What should it do?', rest: false }]);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.clock.runFor(OVER);
+  const small = await look();
+  expect([highOf(small.field), await restOver() !== undefined]).toEqual([44, true]);
+});
+
+test('on the way the height only goes one way and no picture jumps', async () => {
+  await begin({ text: LINES(6), restRows: 2, hasAccount: false });
+  const { field } = await look();
+  /** How high the field is in every picture, from the beginning to the end of a movement. */
+  const trace = async (move: () => Promise<void>): Promise<number[]> => {
+    await page.evaluate(() => {
+      const one = document.querySelector('textarea')!;
+      const seen: number[] = [];
+      let on = true;
+      const look = (): void => {
+        seen.push(one.getBoundingClientRect().height);
+        if (on) requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+      const store = globalThis as unknown as { seen: number[]; stop: () => void };
+      store.seen = seen;
+      store.stop = () => void (on = false);
+    });
+    await move();
+    await page.clock.runFor(OVER);
+    return page.evaluate(() => {
+      const store = globalThis as unknown as { seen: number[]; stop: () => void };
+      store.stop();
+      return store.seen.map((one) => Math.round(one));
+    });
+  };
+  const up = await trace(() => page.mouse.click(field.left + 12, field.top + 22 + 11));
+  const down = await trace(() => page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur()));
+  /** Where it began and ended, whether it left that range, and whether one picture jumped. */
+  const path = (heights: number[], from: number, to: number): [number, number, boolean, boolean] => {
+    const steps = heights.slice(1).map((one, i) => Math.abs(one - heights[i]!));
+    return [heights[0]!, heights.at(-1)!, heights.some((one) => one < Math.min(from, to) || one > Math.max(from, to)), Math.max(...steps) > 40];
+  };
+  expect([path(up, 44, 132), path(down, 132, 44)]).toEqual([
+    [44, 132, false, false],
+    [132, 44, false, false],
+  ]);
+});
+
+test('with less motion the next picture has the new height', async () => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  try {
+    await begin({ text: LINES(6), restRows: 2, hasAccount: false });
+    const { field } = await look();
+    expect(highOf(field)).toBe(44);
+    await page.mouse.click(field.left + 12, field.top + 22 + 11);
+    await page.clock.runFor(16);
+    const grown = await look();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.clock.runFor(16);
+    const small = await look();
+    expect([highOf(grown.field), highOf(small.field)]).toEqual([132, 44]);
+  } finally {
+    await page.emulateMedia({ reducedMotion: null });
+  }
 });
