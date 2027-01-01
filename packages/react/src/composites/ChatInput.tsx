@@ -36,6 +36,7 @@ import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState }
 import type { KeyboardEvent, MouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { ChatAside, ChatHint, type NockerlChatAside } from '../behaviors/ChatAside.js';
 import type { NockerlNotice } from '../behaviors/LineNotice.js';
+import type { NockerlPlan } from '../behaviors/LinePlan.js';
 import type { NockerlQuestion } from '../behaviors/LineQuestion.js';
 import { MessageLine, type NockerlRunning } from '../behaviors/MessageLine.js';
 import { endsAWord } from '../composing.js';
@@ -93,6 +94,8 @@ export interface NockerlChatInputProps {
   contextAccessory?: ReactNode;
   /** What still runs, also after the reply: a tag on the line of the pill, which opens a list. Without it, nothing is different. */
   running?: NockerlRunning | undefined;
+  /** What a session has planned for itself, and how far it is: a tag with a small peak and a count, which opens the list of steps. Without it, nothing is different. */
+  plan?: NockerlPlan | undefined;
   /** Something that Nockerl has to ask: a yellow tag on the line. When it comes, the box opens by itself with the question and its answers. */
   question?: NockerlQuestion | undefined;
   /** Something that somebody should know, like a recording that gave no text. Its tag stands in the place of `running`. */
@@ -260,6 +263,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     onRemoveAttachment,
     contextAccessory,
     running,
+    plan,
     question,
     notice,
     onStop,
@@ -419,7 +423,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
     <div className={className ? `nk-ci-host ${className}` : 'nk-ci-host'}>
       <NockerlAttachmentPopover attachments={attachments ?? NO_PICTURES} onRemove={removeAttachment} disabled={disabled} />
       {contextAccessory && <div className="nk-ci-host__ctx">{contextAccessory}</div>}
-      <MessageLine running={running} question={question} notice={notice} onStop={onStop} stopping={stopping} onOpenHeight={onOpenHeight} closesOnEscape={closesOnEscape}>
+      <MessageLine running={running} plan={plan} question={question} notice={notice} onStop={onStop} stopping={stopping} onOpenHeight={onOpenHeight} closesOnEscape={closesOnEscape}>
         {pill}
       </MessageLine>
     </div>

@@ -87,7 +87,7 @@ export function draw(host: HTMLElement, moment: Moment, rests: boolean): Drawn {
     // What stands in the box hangs below the shoulder that is lower. It comes out behind the row where somebody writes.
     const low = Math.min(peak.tag.at, peak.left.at, peak.right.at);
     for (const { content, full, high, part } of contents)
-      Object.assign(content.style, { height: `${high}px`, overflowY: rests && full > high ? 'auto' : '', transform: rests ? '' : `translateY(${high - low * lift}px)`, opacity: shares.size > 0 ? `${rises(part, 0.5, 1)}` : '' });
+      Object.assign(content.style, { height: `${high}px`, overflowY: (rests || (low >= 0.99 && shares.size === 0)) && full > high ? 'auto' : '', transform: rests ? '' : `translateY(${high - low * lift}px)`, opacity: shares.size > 0 ? `${rises(part, 0.5, 1)}` : '' });
     // A little more than that, because the box goes a little too far when it opens.
     find('line__slot', host)!.style.height = `${lift + 6}px`;
     find('line__above', host)!.style.opacity = rests ? '' : `${rises(low, 0.01, 0.16)}`;

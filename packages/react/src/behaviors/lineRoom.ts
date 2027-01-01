@@ -45,13 +45,16 @@ export function measured(host: HTMLElement) {
     // Of a notice that opens, the cross gives its place to the arrow, as the time of what still runs does.
     const [behind, cross] = arrow && its ? [its, null] : [time, its];
     const long = behind ? sizeOf(behind, 'width') : 0;
+    const id = tag.dataset['tag']!;
+    const signEl = id === 'plan' ? find('tag__sign', first) : null;
     return {
       tag,
       first,
       behind,
       arrow,
       cross,
-      id: tag.dataset['tag']!,
+      id,
+      sign: signEl ? sizeOf(signEl, 'width') : SIGN,
       gone: tag.hasAttribute('inert'),
       onRight: tag.parentElement!.classList.contains('nk-ci-line__right'),
       hasRoom: host.dataset['tight'] !== 'none' || !first.dataset['number'],
@@ -74,20 +77,36 @@ export function fitTags(host: HTMLElement, { open }: Wanted, { tags: came, width
   const had = new Map(tags.map(({ id, hasRoom }) => [id, hasRoom]));
   for (const { first } of tags) first.style.removeProperty('--nk-ci-most');
   let [stay, tooWide] = [tags, 0];
+  const overflow = (list: typeof tags): number => {
+    const wide = list.reduce((sum, { id, words, time }) => sum + words + Math.max(time, id === open ? WITH_ARROW : 0) + BETWEEN_TAGS, -BETWEEN_TAGS);
+    return FROM_LEFT + wide + (list.some(({ onRight }) => onRight) ? FROM_RIGHT : FROM_LEFT) - width;
+  };
   for (const tight of ['', 'no-time', 'number', 'none']) {
     host.dataset['tight'] = tight;
     tags = measured(host);
     // Only the ones that stay need room. An open tag has an arrow in the place of its time, and it has to have room for both, so that it can close.
     stay = tags.filter(({ gone, hasRoom }) => !gone && hasRoom);
-    const wide = stay.reduce((sum, { id, words, time }) => sum + words + Math.max(time, id === open ? WITH_ARROW : 0) + BETWEEN_TAGS, -BETWEEN_TAGS);
-    tooWide = FROM_LEFT + wide + (stay.some(({ onRight }) => onRight) ? FROM_RIGHT : FROM_LEFT) - width;
+    tooWide = overflow(stay);
     if (tooWide <= 0) break;
   }
-  if (tooWide > 0 && stay.length > 0) {
-    const { first } = stay.reduce((longest, one) => (one.words > longest.words ? one : longest));
-    const most = sizeOf(first, 'width') - tooWide;
-    first.style.setProperty('--nk-ci-most', `${most < LEAST ? SIGN : most}px`);
+  const shrunk = new Set<string>();
+  while (tooWide > 0 && stay.length > 0) {
+    const left = stay.filter(({ id }) => !shrunk.has(id));
+    if (left.length === 0) break;
+    const longest = left.reduce((most, one) => (one.words > most.words ? one : most));
+    const most = sizeOf(longest.first, 'width') - tooWide;
+    if (most >= LEAST && longest.id !== 'plan') {
+      longest.first.style.setProperty('--nk-ci-most', `${most}px`);
+      shrunk.add(longest.id);
+    } else {
+      // Still no room: a notice gives up its words first, then the plan shows only its sign, and then whatever is longest.
+      const cut = left.find(({ id }) => id === 'notice') ?? left.find(({ id }) => id === 'plan') ?? longest;
+      cut.first.style.setProperty('--nk-ci-most', `${cut.sign}px`);
+      shrunk.add(cut.id);
+    }
     tags = measured(host);
+    stay = tags.filter(({ gone, hasRoom }) => !gone && hasRoom);
+    tooWide = overflow(stay);
   }
 
   let moves = false;

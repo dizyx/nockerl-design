@@ -5,7 +5,7 @@ import { fonts } from './look';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
-import { NockerlApprovalActions, NockerlChatInput, NockerlCodeBlock, NockerlIcon, NockerlMessage, NockerlRecordingHud, type NockerlRunning } from '../packages/react/src/index';
+import { NockerlApprovalActions, NockerlChatInput, NockerlCodeBlock, NockerlIcon, NockerlMessage, NockerlRecordingHud, type NockerlRunning, type NockerlTodoItem } from '../packages/react/src/index';
 
 const root = createRoot(document.getElementById('picture')!);
 document.getElementById('picture')!.className = 'chat';
@@ -26,6 +26,8 @@ export interface Given extends Omit<NockerlRunning, 'jobs' | 'onExpandedChange'>
   /** What Nockerl asks, and how many lines each command has. An answer takes the first one away, as in a real app. */
   questions?: { id: string; lines?: number; risk?: string }[];
   notice?: { line: string; fullText?: string; isError?: boolean; goes?: boolean };
+  /** The plan of the session, on the line of the box. */
+  plan?: { items: NockerlTodoItem[]; expanded?: boolean };
   /** The name of what the round button does. */
   action?: string;
   jobs: { id: string; line: string; time?: string; stops?: boolean; opens?: boolean }[];
@@ -59,6 +61,11 @@ function Chat({ given, text }: { given: Given | undefined; text: string }) {
     onExpandedChange: (open: boolean) => void called.push(open ? 'opens' : 'closes'),
   };
   const notice = given?.notice && { ...given.notice, onDismiss: given.notice.goes ? () => void called.push('dismiss') : undefined };
+  const plan = given?.plan && {
+    items: given.plan.items,
+    expanded: given.plan.expanded,
+    onExpandedChange: (open: boolean) => void called.push(open ? 'plan opens' : 'plan closes'),
+  };
   const running = given && {
     line: given.line,
     time: given.time,
@@ -73,7 +80,7 @@ function Chat({ given, text }: { given: Given | undefined; text: string }) {
         <div style={{ height: 24 }} />
         <NockerlChatInput value={value} onValueChange={setValue} onSend={() => void called.push('send')} onMic={() => void called.push('mic')} onAttach={() => {}} running={running} onStop={given?.reply ? () => void called.push('stop the reply') : undefined} stopping={given?.reply === 'stopping'} attachments={given?.three ? [...PICTURE, ...PICTURE, ...PICTURE] : given?.picture ? PICTURE : undefined} onRemoveAttachment={() => void called.push('picture')}
           contextAccessory={given?.recording ? <NockerlRecordingHud phase="recording" elapsedLabel="0:12" onCancel={() => void called.push('cancel')} /> : given?.chip ? 'Reply to: the tests' : undefined} className={given?.className}
-          onOpenHeight={(height) => void heights.push(height)} question={question} notice={notice} action={given?.action ? { icon, label: given.action, onClick: () => void called.push(given.action!) } : undefined} />
+          onOpenHeight={(height) => void heights.push(height)} plan={plan} question={question} notice={notice} action={given?.action ? { icon, label: given.action, onClick: () => void called.push(given.action!) } : undefined} />
       </div>
     </div>
   );

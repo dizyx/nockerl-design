@@ -113,13 +113,17 @@ export function useLineMovement(host: RefObject<HTMLDivElement | null>, wanted: 
   }, [go, hasTags, host, pieces, rested, tell]);
 
   // A tag that says something else gets as wide as its words, and another question makes the box higher or lower. And what comes above the box while it is
-  // open, like a picture, stands on the line, too.
+  // open, like a picture, stands on the line, too. Unchanged content measures nothing.
   const words = JSON.stringify(wanted.tags.map(({ item }) => [item.words, item.time]));
-  const said = useRef(words);
-  const isThere = wanted.contents.length > 0;
+  const said = useRef<{ words: string; watch: unknown; above: Element[] | undefined }>({ words, watch: wanted.watch, above: undefined });
   useLayoutEffect(() => {
-    if (stop.current || !hasTags || (said.current === words && !isThere)) return;
-    said.current = words;
+    if (stop.current || !hasTags) return;
+    const box = host.current!;
+    const above = [...(box.parentElement?.children ?? [])].filter((one) => one !== box && one.tagName !== 'STYLE');
+    const prev = said.current;
+    const sameAbove = prev.above === undefined || (above.length === prev.above.length && above.every((one, i) => one === prev.above![i]));
+    said.current = { words, watch: wanted.watch, above };
+    if (prev.words === words && prev.watch === wanted.watch && sameAbove) return;
     look.current(true);
   });
 }
