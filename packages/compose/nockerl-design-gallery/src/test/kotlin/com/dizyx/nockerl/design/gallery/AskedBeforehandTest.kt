@@ -86,6 +86,7 @@ import com.dizyx.nockerl.design.components.NockerlRecordingHud
 import com.dizyx.nockerl.design.components.NockerlRecordingHudPhase.ERROR
 import com.dizyx.nockerl.design.components.NockerlSegmented
 import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
+import com.dizyx.nockerl.design.components.NockerlSessionPanel
 import com.dizyx.nockerl.design.components.NockerlSlider
 import com.dizyx.nockerl.design.components.NockerlSpinner
 import com.dizyx.nockerl.design.components.NockerlStep
@@ -117,6 +118,7 @@ import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 import com.dizyx.nockerl.design.components.NockerlToolStatus.RUNNING
 import com.dizyx.nockerl.design.components.NockerlToolStatus.STOPPED
 import com.dizyx.nockerl.design.components.NockerlWaits.NEXT_STEP
+import com.dizyx.nockerl.design.components.nockerlPanelRow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -208,6 +210,31 @@ class AskedBeforehandTest {
             },
             "a session panel" to { SampleNewPanel() },
             "an existing session panel" to { SampleExistingPanel(confirm = false) },
+            "a fork session panel with marked rows" to {
+                NockerlSessionChipsBar(
+                    sessions = withLeft(0.6f).take(3),
+                    open = "main",
+                    onOpen = {},
+                    title = "Greenhouse",
+                    onAdd = {},
+                    panelAbout = "main",
+                    onPanelClose = {},
+                    panel = {
+                        NockerlSessionPanel(title = "Fork", onStart = {}, page = "fork") {
+                            NockerlTextArea(
+                                value = SCRIPT,
+                                onValueChange = {},
+                                label = "First",
+                                showLabel = false,
+                                minLines = 1,
+                                restLines = 2,
+                                onMic = {},
+                                modifier = Modifier.nockerlPanelRow("one"),
+                            )
+                        }
+                    },
+                )
+            },
             "a text" to { NockerlProseText(AnnotatedString(SCRIPT)) },
             "a text with the names of files" to { NamesOfFiles { _, _ -> } },
             "a heading" to { NockerlProseHeading(AnnotatedString(SCRIPT), level = 2) },

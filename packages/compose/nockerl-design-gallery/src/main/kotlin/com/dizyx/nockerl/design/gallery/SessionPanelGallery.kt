@@ -2,6 +2,7 @@ package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,12 +18,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
 import com.dizyx.nockerl.design.components.NockerlButton
+import com.dizyx.nockerl.design.components.NockerlButtonSize
 import com.dizyx.nockerl.design.components.NockerlButtonVariant
 import com.dizyx.nockerl.design.components.NockerlFacetedBackground
+import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.components.NockerlSegmented
 import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
 import com.dizyx.nockerl.design.components.NockerlSessionPanel
 import com.dizyx.nockerl.design.components.NockerlSwitch
+import com.dizyx.nockerl.design.components.NockerlTextArea
+import com.dizyx.nockerl.design.components.nockerlPanelRow
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Space
 
@@ -79,6 +84,18 @@ fun GallerySessionPanelExistingTablet() = PanelStage { PanelBar(PanelKind.EXISTI
 @Preview(widthDp = TABLET)
 @Composable
 fun GallerySessionPanelConfirmTablet() = PanelStage { PanelBar(PanelKind.CONFIRM) }
+
+/** The Fork page in the open panel with two rows, on a phone of 443dp. */
+@ShowkaseComposable(name = "SessionPanel · Fork 443dp", group = GROUP, widthDp = PANEL_PHONE, heightDp = 640)
+@Preview(widthDp = PANEL_PHONE, heightDp = 640)
+@Composable
+fun GallerySessionPanelForkPhone() = PanelStage { ForkPanelBar(isWide = false) }
+
+/** The Fork page in the open panel with two rows beside each other, on a foldable of 852dp. */
+@ShowkaseComposable(name = "SessionPanel · Fork 852dp", group = GROUP, widthDp = PANEL_FOLD, heightDp = 520)
+@Preview(widthDp = PANEL_FOLD, heightDp = 520)
+@Composable
+fun GallerySessionPanelForkFoldable() = PanelStage { ForkPanelBar(isWide = true) }
 
 private enum class PanelKind { NEW, EXISTING, CONFIRM }
 
@@ -194,6 +211,125 @@ internal fun SampleExistingPanel(confirm: Boolean) {
     }
 }
 
+@Composable
+private fun ForkPanelBar(isWide: Boolean) {
+    val sessions = withLeft(0.71f).take(3)
+    NockerlSessionChipsBar(
+        sessions = sessions,
+        open = "pm",
+        onOpen = {},
+        title = "Greenhouse",
+        onTitle = {},
+        onAdd = {},
+        onHold = {},
+        panelAbout = "pm",
+        onPanelClose = {},
+        panel = { SampleForkPanel(isWide = isWide, onStart = {}) },
+    )
+}
+
+@Composable
+internal fun SampleForkPanel(
+    isWide: Boolean,
+    onStart: () -> Unit = {},
+) {
+    val colors = LocalNockerlColors.current
+    NockerlSessionPanel(
+        title = "Fork",
+        onStart = onStart,
+        startLabel = "Start all",
+        page = "fork",
+    ) {
+        Text(
+            "Each one has the whole chat until here, and goes its own way.",
+            color = colors.onChromeMuted,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Light),
+        )
+        if (isWide) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Space.space3),
+            ) {
+                SampleForkRow(
+                    id = "south",
+                    text = "Check the rain gauge along the south ridge",
+                    account = "Personal 2",
+                    modifier = Modifier.weight(1f),
+                )
+                SampleForkRow(
+                    id = "east",
+                    text = "Read the soil sensors by the east fence",
+                    account = "Alpine Club",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(Space.space3),
+            ) {
+                SampleForkRow(
+                    id = "south",
+                    text = "Check the rain gauge along the south ridge",
+                    account = "Personal 2",
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                SampleForkRow(
+                    id = "east",
+                    text = "Read the soil sensors by the east fence",
+                    account = "Alpine Club",
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+        NockerlButton(
+            text = "Another one",
+            onClick = {},
+            variant = NockerlButtonVariant.GHOST,
+            size = NockerlButtonSize.SM,
+            leadingContent = { Icon(PanelPlus, contentDescription = null, Modifier.size(16.dp)) },
+        )
+    }
+}
+
+@Composable
+private fun SampleForkRow(
+    id: String,
+    text: String,
+    account: String,
+    modifier: Modifier = Modifier,
+) {
+    NockerlTextArea(
+        value = text,
+        onValueChange = {},
+        label = "Idea $id",
+        showLabel = false,
+        minLines = 1,
+        maxLines = 4,
+        restLines = 2,
+        onMic = {},
+        modifier = modifier.nockerlPanelRow(id),
+        corner = {
+            NockerlIconButton(
+                icon = PanelCross,
+                contentDescription = "Remove $id",
+                onClick = {},
+                size = 32.dp,
+            )
+        },
+        accessory = {
+            NockerlButton(
+                text = account,
+                onClick = {},
+                variant = NockerlButtonVariant.GHOST,
+                size = NockerlButtonSize.SM,
+            )
+        },
+    )
+}
+
 private val PanelStar = drawing("M12 6v12M17.2 9 6.8 15M6.8 9l10.4 6")
+private val PanelCross = drawing("M18 6 6 18M6 6l12 12", thick = 1.75f)
+private val PanelPlus = drawing("M12 5v14M5 12h14", thick = 1.75f)
 private const val PANEL_PHONE = 443
 private const val PANEL_FOLD = 852
