@@ -31,24 +31,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.dizyx.nockerl.design.tokens.Space
 
-/** The two ways to see a text of which there is a page, too. */
+/** How somebody can look at a file. */
 internal enum class FileView(
     val label: String,
 ) {
+    CHANGE("Change"),
     PREVIEW("Preview"),
     CODE("Code"),
 }
 
 /**
- * Both ways to see the same text. The one that nobody sees has no place, and stays as it was. So everybody finds the
- * same lines when he comes back to it.
+ * The ways to see the same file. Whatever nobody sees right now has no place, and stays as it was. So everybody finds
+ * the same lines when he comes back to it.
  *
  * Whoever moves with the keys in one of them goes on in the other one. Whoever has chosen it in the head stays there.
  *
  * @param content one of them. The keys begin where its [FocusRequester] is.
  */
 @Composable
-internal fun BothViews(
+internal fun FileViews(
     view: FileView,
     content: @Composable (FileView, FocusRequester) -> Unit,
 ) {
