@@ -1,7 +1,3 @@
-### React
+### Every platform
 
-- **New: `hasTasks` at `NockerlTaskSign`,** for a task that has tasks of its own below it: two short lines stand below its line, and they grow out of the middle as soon as it gets the first one. They look the same in every state. A sign with its own words ends with ", with tasks below it". A row does it by itself, also when only `more` counts what stands below it.
-
-### Android
-
-- **New: `hasTasks` at `NockerlTaskSign`,** for a task that has tasks of its own below it: two short lines stand below its line, and they grow out of the middle as soon as it gets the first one. They look the same in every state. A sign with its own words ends with ", with tasks below it". A row does it by itself, also when only `more` counts what stands below it.
+- **A task with tasks below it has a sign of its own.** Two short lines stand below the line of its sign, and they grow out of the middle as soon as it gets the first task. They look the same in every state. A row in a list does that by itself, also when only `more` counts its tasks. A sign that stands alone takes `hasTasks`, and a screen reader says "with tasks below it".
