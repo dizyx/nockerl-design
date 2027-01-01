@@ -1,61 +1,62 @@
 package com.dizyx.nockerl.design.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.Measurable
-import androidx.compose.ui.layout.MeasurePolicy
-import androidx.compose.ui.layout.MeasureResult
-import androidx.compose.ui.layout.MeasureScope
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalGraphicsContext
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.lerp
-import androidx.compose.ui.unit.offset
-import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlFloatingBorderWidth
-import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
-import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
 import com.dizyx.nockerl.design.tokens.NockerlSurface
-import com.dizyx.nockerl.design.tokens.Space
+import kotlin.math.roundToInt
 
 /**
  * All **sessions of a project in one floating pill**, for the upper end of a chat. The chat goes by below it.
  *
  * Behind the last session stands a plus for a new one, and at the end of the pill what belongs to the whole project, like
  * its tasks and its files. On a narrow screen those are only signs, and the pill is as wide as it can be.
+ *
+ * When [panel] is given, the pill opens downward with a thin divider line whose small peak points at [panelAbout] (a
+ * session id or `"new"` for the plus). The plus turns into a plain gray x and slides into its held place at the end of
+ * the row.
  *
  * One that comes grows into the row, and one that goes makes room for the others. With another [title] it is another project,
  * and all of its sessions are simply there.
@@ -79,6 +80,10 @@ import com.dizyx.nockerl.design.tokens.Space
  * @param tools what stands at the end of the pill, two or three at most. They stay where they are when the sessions scroll.
  * @param tool the `id` of the one of them that is open.
  * @param onTool a tap on one of them, also on the open one.
+ * @param panel what opens below the row, like a [NockerlSessionPanel]. While it is given, the pill is open.
+ * @param panelAbout the `id` of the session the panel is about, or `"new"` for the plus. The peak points there.
+ * @param onPanelClose called when somebody closes the panel with the x, Back, or Escape.
+ * @param panelFreeBelow space left free below the open panel in its room, for the message box. Defaults to 96dp.
  */
 @Composable
 fun NockerlSessionChipsBar(
@@ -93,203 +98,263 @@ fun NockerlSessionChipsBar(
     tools: List<NockerlTool> = emptyList(),
     tool: String? = null,
     onTool: (String) -> Unit = {},
+    panel: (@Composable () -> Unit)? = null,
+    panelAbout: String? = null,
+    onPanelClose: (() -> Unit)? = null,
+    panelFreeBelow: Dp = DEFAULT_PANEL_FREE_BELOW,
 ) {
     val colors = LocalNockerlColors.current
+    val density = LocalDensity.current
+    val graphicsContext = LocalGraphicsContext.current
     // The window decides, and not the room that is left. So nothing changes when something opens beside the chat.
     val isNarrow = isWindowNarrow()
     val runsOn = sessions.firstOrNull { it.id == open }?.runsOn
     val frame = LocalNavFrame.current
     val hasNames = frame?.hasNames == true
     val name = rememberNameInEdge(title, isAway = hasNames)
+
+    val hasPanel = panel != null
+    val motion = remember { SessionPanelMotion(initialOpen = hasPanel, initialAbout = panelAbout) }
+    val peakTracker = remember { SessionPeakTracker() }
+    val peakHalfWPx = with(density) { PEAK_HALF_W.dp.toPx() }
+    motion.peakTarget = { peakTracker.measureTipX(motion.activeAbout, peakHalfWPx) }
+    motion.want(hasPanel = hasPanel, about = panelAbout)
+
+    val isThere = motion.isThere
+    val latestOnClose by rememberUpdatedState(onPanelClose)
+
+    // Registered before the panel slot so Back closes the panel only after rename and any app-owned page BackHandler.
+    if (LocalOnBackPressedDispatcherOwner.current != null) {
+        BackHandler(enabled = hasPanel && latestOnClose != null) { latestOnClose?.invoke() }
+    }
+
+    LaunchedEffect(motion) { motion.live() }
+    DisposableEffect(Unit) {
+        onDispose {
+            motion.contentLayer?.let { graphicsContext.releaseGraphicsLayer(it) }
+            motion.contentLayer = null
+        }
+    }
+
+    var barTopInWindowPx by remember { mutableIntStateOf(-1) }
+    val windowHeightPx = LocalWindowInfo.current.containerSize.height
+    val imeBottomPx = WindowInsets.ime.getBottom(density)
+    val chipsStateRef = remember { arrayOfNulls<SessionChipsState>(1) }
+    val toolsWidthRef = remember { IntArray(1) }
+    val progressProvider = remember(motion) { { motion.progress.toFloat() } }
+
+    val pillShape: Shape =
+        if (!isThere) {
+            NockerlPillShape
+        } else {
+            remember(motion) {
+                PanelPillShape { panelCorner(motion.progress, motion.closedPillHeightDp / 2.0).toFloat() }
+            }
+        }
+
+    val escapeCloses =
+        if (hasPanel && onPanelClose != null) {
+            Modifier.onKeyEvent { event ->
+                if (event.key == Key.Escape && event.type == KeyEventType.KeyDown) {
+                    latestOnClose?.invoke()
+                    true
+                } else {
+                    false
+                }
+            }
+        } else {
+            Modifier
+        }
+
+    val outerPolicy =
+        if (!isThere) {
+            if (isNarrow) NARROW_BAR else WIDE_BAR
+        } else {
+            remember(isNarrow, motion, panelFreeBelow, imeBottomPx, windowHeightPx, barTopInWindowPx) {
+                PanelBarLayout(
+                    isNarrow = isNarrow,
+                    motion = motion,
+                    freeBelow = panelFreeBelow,
+                    shoulder = BAR_SHOULDER,
+                    imeBottomPx = imeBottomPx,
+                    windowHeightPx = windowHeightPx,
+                    barTopInWindowPx = { barTopInWindowPx },
+                )
+            }
+        }
+
+    val surfacePolicy =
+        remember(isNarrow, isThere, hasPanel, motion, chipsStateRef, density.density) {
+            BarSurfaceLayout(
+                isNarrow = isNarrow,
+                isThere = isThere,
+                hasPanel = hasPanel,
+                motion = motion,
+                closedRowWidthPx = { chipsStateRef[0]?.naturalClosedWidthPx ?: 0 },
+                toolsWidthPx = { toolsWidthRef[0] },
+                widestClosed = BAR_WIDEST,
+                sideInset = BAR_INSIDE - AROUND_CHIPS,
+                density = density.density,
+            )
+        }
+
     Layout(
         content = {
             NockerlSurface(
-                shape = NockerlPillShape,
+                shape = pillShape,
                 color = colors.chromeSurface,
                 elevation = NockerlElevation.Level3,
                 border = colors.accentPrimary,
                 borderWidth = NockerlFloatingBorderWidth,
             ) {
-                Row(
-                    modifier =
-                        Modifier.below(name.above).padding(
-                            start = INSIDE - AROUND_CHIPS,
-                            end = INSIDE - AROUND_CHIPS,
-                            bottom = (if (runsOn == null) INSIDE else AT_LABEL) - AROUND_CHIPS,
+                Layout(
+                    contents =
+                        listOf(
+                            {
+                                Row(
+                                    modifier =
+                                        Modifier
+                                            .semantics {
+                                                isTraversalGroup = true
+                                                traversalIndex = 0f
+                                            }.onGloballyPositioned {
+                                                if (!isThere) {
+                                                    motion.closedPillHeightDp =
+                                                        it.size.height / density.density.toDouble()
+                                                }
+                                            }.below(name.above)
+                                            .padding(
+                                                start = BAR_INSIDE - AROUND_CHIPS,
+                                                end = BAR_INSIDE - AROUND_CHIPS,
+                                            ).belowBottomPx {
+                                                val closedPx = (BAR_AT_LABEL - AROUND_CHIPS).roundToPx()
+                                                val openPx = (BAR_INSIDE - AROUND_CHIPS).roundToPx()
+                                                if (runsOn == null) {
+                                                    openPx
+                                                } else if (!isThere) {
+                                                    closedPx
+                                                } else {
+                                                    closedPx -
+                                                        ((closedPx - openPx) * motion.progress.toFloat()).roundToInt()
+                                                }
+                                            },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    // In another project all of them are other ones, and those are simply there.
+                                    key(title) {
+                                        SessionChips(
+                                            sessions = sessions,
+                                            open = open,
+                                            onOpen = onOpen,
+                                            onHold = onHold,
+                                            onAdd = onAdd,
+                                            isTight = isNarrow,
+                                            modifier = Modifier.weight(1f, fill = isNarrow),
+                                            hasPanel = hasPanel,
+                                            isPanelThere = isThere,
+                                            panelAbout = panelAbout,
+                                            panelProgress = if (isThere) progressProvider else ZERO_PROGRESS,
+                                            onPanelClose = onPanelClose,
+                                            peakTracker = if (isThere) peakTracker else null,
+                                            stateHolder = { chipsStateRef[0] = it },
+                                        )
+                                    }
+                                    Box(Modifier.onGloballyPositioned { toolsWidthRef[0] = it.size.width }) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            SessionTools(tools, tool, onTool, isNarrow)
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                if (isThere) {
+                                    SessionPanelDivider(
+                                        motion = motion,
+                                        peakTracker = peakTracker,
+                                        dividerColor = colors.divider,
+                                    )
+                                }
+                            },
+                            {
+                                if (isThere) {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .semantics {
+                                                    isTraversalGroup = true
+                                                    traversalIndex = 1f
+                                                }.clipToBounds()
+                                                .drawWithContent {
+                                                    val alpha = panelOpacity(motion.progress).toFloat()
+                                                    if (hasPanel) {
+                                                        val layer =
+                                                            motion.contentLayer
+                                                                ?: graphicsContext.createGraphicsLayer().also {
+                                                                    motion.contentLayer = it
+                                                                }
+                                                        layer.alpha = 1f
+                                                        layer.record { this@drawWithContent.drawContent() }
+                                                        motion.hasRecordedContent = true
+                                                        if (alpha > 0.001f) {
+                                                            layer.alpha = alpha
+                                                            drawLayer(layer)
+                                                        }
+                                                    } else if (motion.hasRecordedContent && alpha > 0.001f) {
+                                                        motion.contentLayer?.let { layer ->
+                                                            layer.alpha = alpha
+                                                            drawLayer(layer)
+                                                        }
+                                                    }
+                                                },
+                                    ) {
+                                        if (hasPanel) panel()
+                                    }
+                                }
+                            },
                         ),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // In another project all of them are other ones, and those are simply there.
-                    key(title) {
-                        SessionChips(
-                            sessions = sessions,
-                            open = open,
-                            onOpen = onOpen,
-                            onHold = onHold,
-                            onAdd = onAdd,
-                            isTight = isNarrow,
-                            modifier = Modifier.weight(1f, fill = isNarrow),
-                        )
-                    }
-                    SessionTools(tools, tool, onTool, isNarrow)
-                }
+                    measurePolicy = surfacePolicy,
+                )
             }
             if (title != null) {
                 val opens = onTitle ?: frame?.let { { it.toggleNames() } }
                 TagInEdge(
                     colors.accentPrimary,
                     opens.takeUnless { hasNames },
-                    Modifier.layoutId(BarEdge.UPPER).then(name.seen),
+                    Modifier
+                        .layoutId(BarEdge.UPPER)
+                        .semantics { traversalIndex = -1f }
+                        .then(name.seen),
                 ) {
                     WordsInTag(AnnotatedString(title), colors.onChrome)
                 }
             }
-            if (runsOn != null) RunsOnInEdge(runsOn, onHold?.let { { it(open) } }, Modifier.layoutId(BarEdge.LOWER))
+            if (runsOn != null) {
+                val lowerMod =
+                    Modifier
+                        .layoutId(BarEdge.LOWER)
+                        .then(
+                            if (isThere) {
+                                Modifier
+                                    .isGone()
+                                    .graphicsLayer { alpha = runsOpacity(motion.progress).toFloat() }
+                            } else {
+                                Modifier
+                            },
+                        )
+                RunsOnInEdge(
+                    runsOn = runsOn,
+                    onClick = if (isThere) null else onHold?.let { { it(open) } },
+                    modifier = lowerMod,
+                )
+            }
         },
-        modifier = modifier,
-        measurePolicy = if (isNarrow) NARROW_BAR else WIDE_BAR,
+        modifier =
+            modifier
+                .semantics { isTraversalGroup = true }
+                .onGloballyPositioned { barTopInWindowPx = it.positionInWindow().y.roundToInt() }
+                .then(escapeCloses),
+        measurePolicy = outerPolicy,
     )
 }
 
-/** How much room the name of the project takes in the pill, and how much one sees of it. */
-private class NameInEdge(
-    val above: () -> Dp,
-    val seen: Modifier,
-)
-
-/** The name fades while it stands somewhere else, and the pill gets a little lower. Its edge stays where it is. */
-@Composable
-private fun rememberNameInEdge(
-    title: String?,
-    isAway: Boolean,
-): NameInEdge {
-    val isThere = title != null && !isAway
-    val takes = tween<Float>(NockerlMotionDuration.baseMs, easing = NockerlMotionEasing.standard)
-    val part = animateFloatAsState(if (isThere) 1f else 0f, takes, label = "name")
-    return remember(part, isThere) {
-        val said = if (isThere) Modifier else Modifier.clearAndSetSemantics {}
-        NameInEdge(
-            above = { lerp(INSIDE, AT_LABEL, part.value) - AROUND_CHIPS },
-            seen = said.graphicsLayer { alpha = part.value },
-        )
-    }
-}
-
-/** A padding at the top that moves without anybody composing again. */
-private fun Modifier.below(room: () -> Dp): Modifier =
-    layout { measurable, constraints ->
-        val above = room().roundToPx()
-        val what = measurable.measure(constraints.offset(vertical = -above))
-        layout(what.width, above + what.height) { what.placeRelative(0, above) }
-    }
-
-private enum class BarEdge { UPPER, LOWER }
-
-/** The pill, and in the middle of its upper and its lower edge a small label. */
-private class BarLayout(
-    private val isNarrow: Boolean,
-) : MeasurePolicy {
-    override fun MeasureScope.measure(
-        measurables: List<Measurable>,
-        constraints: Constraints,
-    ): MeasureResult {
-        val most = if (isNarrow) constraints.maxWidth else minOf(constraints.maxWidth, WIDEST.roundToPx())
-        val least = if (isNarrow && constraints.hasBoundedWidth) most else 0
-        val pill = measurables.first().measure(Constraints(minWidth = least, maxWidth = most))
-        val free = Constraints(maxWidth = (pill.width - 2 * SHOULDER.roundToPx()).coerceAtLeast(0))
-        val (upper, lower) =
-            BarEdge.entries.map { edge ->
-                measurables.firstOrNull { it.layoutId == edge }?.measure(free)
-            }
-        val above = (upper?.height ?: 0) / 2
-        val below = (lower?.height ?: 0) / 2
-        return layout(pill.width, above + pill.height + below) {
-            pill.placeRelative(0, above)
-            upper?.placeRelative((pill.width - upper.width) / 2, 0)
-            lower?.placeRelative((pill.width - lower.width) / 2, above + pill.height + below - lower.height)
-        }
-    }
-}
-
-private val NARROW_BAR = BarLayout(isNarrow = true)
-private val WIDE_BAR = BarLayout(isNarrow = false)
-
-/** A small label that lies on the edge of the pill, like the ones on the message box. */
-@Composable
-private fun TagInEdge(
-    edge: Color,
-    onClick: (() -> Unit)?,
-    modifier: Modifier,
-    content: @Composable RowScope.() -> Unit,
-) = Row(
-    modifier =
-        modifier
-            .heightIn(min = 22.dp)
-            .clip(NockerlPillShape)
-            .background(LocalNockerlColors.current.chromeSurface)
-            .border(NockerlFloatingBorderWidth, edge, NockerlPillShape)
-            .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
-            .padding(horizontal = FROM_EDGE, vertical = 2.dp),
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    content = content,
-)
-
-@Composable
-private fun WordsInTag(
-    words: AnnotatedString,
-    ink: Color,
-) = Text(words, color = ink, style = TagStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-
-/** The model and the account of the open session. When the budget runs low, the edge says it, and how much is left. */
-@Composable
-private fun RunsOnInEdge(
-    runsOn: NockerlRunsOn,
-    onClick: (() -> Unit)?,
-    modifier: Modifier,
-) {
-    val colors = LocalNockerlColors.current
-    val tone =
-        when {
-            runsOn.isEmpty -> colors.statusError
-            runsOn.isLow -> colors.statusWarning
-            else -> null
-        }
-    TagInEdge(tone ?: colors.accentPrimary, onClick, modifier) {
-        val size = 14.dp.grownWith(12.sp)
-        runsOn.icon?.let { Icon(it, null, Modifier.size(size), tint = tone ?: colors.onChromeMuted) }
-        val words =
-            buildAnnotatedString {
-                append(listOfNotNull(runsOn.model, runsOn.account).joinToString(" · "))
-                runsOn.warning?.let {
-                    append(" · ")
-                    withStyle(SpanStyle(color = colors.onChrome)) { append(it) }
-                }
-            }
-        WordsInTag(words, colors.onChromeMuted)
-    }
-}
-
-/**
- * How much room the whole thing takes from its upper end to its lower one, with the name in its edge. Whatever begins below
- * it has to know that before it is there. While the name stands somewhere else, the pill is a little less high, and nothing
- * below it moves because of that.
- */
-@Composable
-internal fun sessionBarHeight(runsOn: NockerlRunsOn?): Dp =
-    with(LocalDensity.current) {
-        // The words of both are 12 high, and with larger letters their lines grow as much as those do.
-        val letters = 12.sp.toDp()
-        val (tag, chip) = letters * 1.5f + 4.dp to letters * 4 / 3 + 24.dp
-        tag / 2 + AT_LABEL + chip + if (runsOn != null) AT_LABEL + tag / 2 else INSIDE
-    }
-
-/** The pill never gets wider, so that one sees all of it at once. */
-private val WIDEST = 680.dp
-
-/** So much is free around the sessions, with the edge that lies in it, and more where a label hangs into the pill. */
-private val INSIDE = Space.space2 + NockerlFloatingBorderWidth
-private val AT_LABEL = 14.dp + NockerlFloatingBorderWidth
-
-/** A label stays on the straight part of the edge. */
-private val SHOULDER = 34.dp
+private val ZERO_PROGRESS: () -> Float = { 0f }

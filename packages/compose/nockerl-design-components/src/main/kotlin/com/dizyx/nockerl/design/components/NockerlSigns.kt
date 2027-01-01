@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.dp
  * Lucide: check, triangle-alert, circle-x, square, clock, x, hand, ban, brain, chevron-down.
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
  * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
- * Lucide: arrow-left, file, file-text, file-exclamation-point, file-question-mark, file-x, layout-grid, layers, undo-2.
- * Lucide: refresh-cw.
+ * Lucide: arrow-left, arrow-right, file, file-text, file-exclamation-point, file-question-mark, file-x, layout-grid, layers, undo-2.
+ * Lucide: refresh-cw, pencil.
  * Feather: message-square.
  */
 
@@ -162,6 +162,18 @@ internal val ArrowDownSign: ImageVector = sign("ArrowDown", "M12 5v14M19 12l-7 7
 
 /** Leads back to where somebody has come from. It stands beside thin words, so it is thinner than the others. */
 internal val BackSign: ImageVector = sign("Back", "M19 12H5m7 7-7-7 7-7", thick = 1.5f)
+
+/** Starts something, like a new session. */
+internal val ArrowRightSign: ImageVector = sign("ArrowRight", "M5 12h14m-7-7 7 7-7 7")
+
+/** Changes a name in place. */
+internal val PencilSign: ImageVector =
+    sign(
+        "Pencil",
+        "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622" +
+            "l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4",
+        thick = 1.6f,
+    )
 
 /** Copies something, everywhere the same. */
 internal val CopyTextSign: ImageVector =

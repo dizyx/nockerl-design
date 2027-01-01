@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -77,6 +78,11 @@ import com.dizyx.nockerl.design.tokens.Space
  *   its place.
  * @param insets what the system needs at the edges, like the clock at the top. None of it is left for the page when the app
  *   keeps that free itself.
+ * @param panel what opens out of the pill below its row, like a [NockerlSessionPanel]. As long as it is there, the pill
+ *   stays visible on a phone too, and opening it brings the pill back.
+ * @param panelAbout the `id` of the session the panel is about, or `"new"` for the plus. A small peak points there.
+ * @param onPanelClose called when somebody closes the panel with the x, Back, or Escape.
+ * @param panelFreeBelow space left free below the open panel in its room, for the message box. Defaults to 96dp.
  * @param chat the chat with a session, for its `id`. When another one opens, the old one goes first, and the new one comes
  *   after it. `top` is how much room the clock, the pill and what stands [below] it take, so that the first message can begin
  *   there. It stays the same while the pill is away, so no message jumps.
@@ -100,6 +106,10 @@ fun NockerlProjectPage(
     messages: ScrollableState? = null,
     below: @Composable (session: String) -> Unit = {},
     insets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
+    panel: (@Composable () -> Unit)? = null,
+    panelAbout: String? = null,
+    onPanelClose: (() -> Unit)? = null,
+    panelFreeBelow: Dp = DEFAULT_PANEL_FREE_BELOW,
     chat: @Composable (session: String, top: Dp) -> Unit,
 ) {
     val frame = LocalNavFrame.current
@@ -120,12 +130,15 @@ fun NockerlProjectPage(
     val shown = remember { LastTool() }.of(its)
     val pane = rememberComingPane(isInPane, isKnown = frame == null || frame.width != null)
     val keyboard = WindowInsets.ime
+    val hasPanel = panel != null
+    val reads = rememberReadsOn(room == PageRoom.SMALL && !hasPanel, messages, sessions, open)
+    LaunchedEffect(reads, hasPanel) { if (hasPanel) reads.comesBack() }
     Layout(
         contents =
             listOf(
                 {
                     ChatBelowPill(
-                        reads = rememberReadsOn(room == PageRoom.SMALL, messages, sessions, open),
+                        reads = reads,
                         // Below a line, and on a card, the page does not begin at the edge of the window.
                         clock = if (isAcross || frame?.isSecond == true) NONE else insets,
                         runsOn = sessions.firstOrNull { it.id == open }?.runsOn,
@@ -145,6 +158,10 @@ fun NockerlProjectPage(
                                 tools = if (isInPane) emptyList() else tools,
                                 tool = its.takeIf { isInSheet },
                                 onTool = puts,
+                                panel = panel,
+                                panelAbout = panelAbout,
+                                onPanelClose = onPanelClose,
+                                panelFreeBelow = panelFreeBelow,
                             )
                         }
                     }
