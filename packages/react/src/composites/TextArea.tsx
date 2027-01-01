@@ -266,13 +266,12 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
   // the accessory holds, does what it does. While it records, and while it is disabled, the field takes nothing.
   const onWellDown = (e: MouseEvent<HTMLElement>): void => {
     if (!isPrompt || recording || disabled) return;
-    const hit = e.target instanceof Element ? e.target : null;
-    if (hit?.closest('textarea, button, a, input, select, [tabindex]')) return;
+    const hit = (e.target as Element).closest('textarea, button, a, input, select, [tabindex]');
+    // Only what is in the field counts. A window around it can have the focus itself.
+    if (hit && e.currentTarget.contains(hit)) return;
     e.preventDefault();
-    const box = field.current;
-    if (!box) return;
-    box.focus();
-    box.setSelectionRange(box.value.length, box.value.length);
+    field.current?.focus();
+    field.current?.setSelectionRange(value.length, value.length);
   };
 
   return (

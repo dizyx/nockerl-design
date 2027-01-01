@@ -162,6 +162,8 @@ test('a click beside the words goes into the field, and what has a place of its 
   const line: [number, number] = [(account!.right + end!.left) / 2, (middle(account!)[1] + middle(end!)[1]) / 2];
   const above: [number, number] = [middle(well)[0], well.top + 4];
   const reads: unknown[] = [await cursor()];
+  // It often stands in a window, and that can have the focus itself.
+  await page.evaluate(() => void (document.getElementById('picture')!.tabIndex = -1));
   await home();
   reads.push(await press(line));
   await home();
@@ -169,6 +171,7 @@ test('a click beside the words goes into the field, and what has a place of its 
   // The microphone, and what the accessory holds, are their own.
   reads.push(await press(middle(end!)));
   reads.push(await press(middle(account!)));
+  await page.evaluate(() => document.getElementById('picture')!.removeAttribute('tabindex'));
   expect(reads).toEqual(['text', into, into, { tag: 'BUTTON', name: 'Voice input, What should it do?', from: -1 }, { tag: 'BUTTON', name: 'Personal 2', from: -1 }]);
   // While somebody speaks, a click beside the words does nothing to the field.
   await begin({ text: TEXT, phase: 'recording' });
