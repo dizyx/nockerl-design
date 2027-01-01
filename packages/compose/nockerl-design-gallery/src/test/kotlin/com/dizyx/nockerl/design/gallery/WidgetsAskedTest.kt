@@ -124,11 +124,15 @@ class WidgetsAskedTest {
     private fun Page(
         vararg shapes: NockerlWidgetShape,
         onAdd: (() -> Unit)? = null,
+        onOrder: ((List<String>) -> Unit)? = null,
+        onRemove: ((String) -> Unit)? = null,
         grows: NockerlWidgetShape? = null,
         large: List<String> = emptyList(),
     ) = NockerlWidgetGrid(
         widgets = shapes.mapIndexed { i, shape -> NockerlWidgetGridItem("$i", "Errors", shape, grows = grows) },
         large = large,
+        onOrder = onOrder,
+        onRemove = onRemove,
         onAdd = onAdd,
     ) { _, _ ->
         NockerlWidget(
@@ -149,6 +153,7 @@ class WidgetsAskedTest {
             "only the plus" to { Page(onAdd = {}) },
             "each shape" to { Page(TALL, SQUARE, LARGE, WIDE, SQUARE, onAdd = {}) },
             "with a card that has grown" to { Page(SQUARE, SQUARE, TALL, grows = LARGE, large = listOf("1")) },
+            "with holding and menu" to { Page(SQUARE, TALL, WIDE, onOrder = {}, onRemove = {}, onAdd = {}) },
         )
 
     @Test

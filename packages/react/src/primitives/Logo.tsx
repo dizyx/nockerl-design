@@ -12,6 +12,7 @@ import { forwardRef } from 'react';
 import type { SVGAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { markA11y } from '../markA11y.js';
 import { CYAN, LOGO } from '../marks.js';
 
 /** The kind of surface below a logo: 'on-dark' is light ink, 'on-light' is dark ink. */
@@ -60,9 +61,6 @@ export const logoShapes = (
     <path className="nk-mark__line" d={LOGO.line.path} strokeWidth={LOGO.line.width} />
   </>
 );
-
-/** What makes a drawing decoration, or gives it a name. */
-export const markA11y = (name: string | null) => (name === null ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name });
 
 /**
  * The logo of Nockerl, alone or beside text.

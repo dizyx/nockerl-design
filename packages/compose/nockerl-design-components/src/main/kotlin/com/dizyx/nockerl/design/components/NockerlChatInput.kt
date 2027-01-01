@@ -56,6 +56,7 @@ import com.dizyx.nockerl.design.tokens.NockerlSize
  * @param sendContentDescription what it calls the round button while that sends.
  * @param micContentDescription what it calls the round button while that records.
  * @param running what still runs, also after the reply. Without a job in it, the pill looks as always.
+ * @param plan what the session has planned for itself, and how far it is. Without a step in it, the pill looks as always.
  * @param onStop stops the reply that is written right now. Without it, there is no "Stop".
  * @param stopping somebody has tapped on "Stop", and the answer is not there yet.
  * @param question something that somebody has to answer. The box opens by itself for it.
@@ -89,6 +90,7 @@ fun NockerlChatInput(
     sendContentDescription: String = "Send",
     micContentDescription: String = "Voice input",
     running: NockerlRunning? = null,
+    plan: NockerlPlan? = null,
     onStop: (() -> Unit)? = null,
     stopping: Boolean = false,
     question: NockerlQuestion? = null,
@@ -116,6 +118,7 @@ fun NockerlChatInput(
     sendContentDescription = sendContentDescription,
     micContentDescription = micContentDescription,
     running = running,
+    plan = plan,
     onStop = onStop,
     stopping = stopping,
     question = question,
@@ -155,6 +158,7 @@ fun NockerlChatInput(
     sendContentDescription: String = "Send",
     micContentDescription: String = "Voice input",
     running: NockerlRunning? = null,
+    plan: NockerlPlan? = null,
     onStop: (() -> Unit)? = null,
     stopping: Boolean = false,
     question: NockerlQuestion? = null,
@@ -182,6 +186,7 @@ fun NockerlChatInput(
     sendContentDescription = sendContentDescription,
     micContentDescription = micContentDescription,
     running = running,
+    plan = plan,
     onStop = onStop,
     stopping = stopping,
     question = question,
@@ -212,6 +217,7 @@ private fun ChatInput(
     sendContentDescription: String,
     micContentDescription: String,
     running: NockerlRunning?,
+    plan: NockerlPlan?,
     onStop: (() -> Unit)?,
     stopping: Boolean,
     question: NockerlQuestion?,
@@ -221,7 +227,7 @@ private fun ChatInput(
     onOpenHeight: ((Dp) -> Unit)?,
     aside: NockerlChatAside?,
 ) {
-    val onLine = OnLine(question, running, notice, onStop?.let { StopReply(stopping, it) })
+    val onLine = OnLine(question, plan, running, notice, onStop?.let { StopReply(stopping, it) })
     val (box, onOpenChange) = rememberMessageBox(onLine)
     SaysHeight(box, onOpenHeight)
     // The message row always stands at the same place in here. So the field keeps its text, the focus and the keyboard

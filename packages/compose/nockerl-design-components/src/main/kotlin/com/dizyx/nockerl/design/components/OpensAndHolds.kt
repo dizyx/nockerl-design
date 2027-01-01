@@ -10,7 +10,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
@@ -71,9 +73,12 @@ internal fun Modifier.opensAndHolds(
         )
 }
 
+/** Whether this key asks for the menu of what has the focus: the menu key, or Shift with F10. */
+internal fun KeyEvent.isMenuKey(): Boolean = key == Key.Menu || (key == Key.F10 && isShiftPressed)
+
 private fun Modifier.onMenuKey(act: () -> Unit): Modifier =
     onKeyEvent {
-        val isMenu = it.key == Key.Menu
+        val isMenu = it.isMenuKey()
         if (isMenu && it.type == KeyEventType.KeyDown && it.nativeKeyEvent.repeatCount == 0) act()
         isMenu
     }

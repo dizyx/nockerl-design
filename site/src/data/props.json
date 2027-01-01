@@ -1005,6 +1005,13 @@
           "description": "What still runs, also after the reply: a tag on the line of the pill, which opens a list. Without it, nothing is different."
         },
         {
+          "name": "plan",
+          "type": "NockerlPlan",
+          "optional": true,
+          "default": null,
+          "description": "What a session has planned for itself, and how far it is: a tag with a small peak and a count, which opens the list of steps. Without it, nothing is different."
+        },
+        {
           "name": "question",
           "type": "NockerlQuestion",
           "optional": true,
@@ -9695,6 +9702,34 @@
         }
       ]
     },
+    "NockerlPlan": {
+      "file": "packages/react/src/behaviors/LinePlan.tsx",
+      "propsType": "NockerlPlan",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly NockerlTodoItem[]",
+          "optional": false,
+          "default": null,
+          "description": "The steps, from the first to the last. Without any of them, there is no tag."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether the list is open, when the caller keeps track of it."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when somebody opens or closes the list, and when it closes because the plan is gone."
+        }
+      ]
+    },
     "NockerlPopoverHandle": {
       "file": "packages/react/src/behaviors/Popover.tsx",
       "propsType": "NockerlPopoverHandle",
@@ -10356,7 +10391,7 @@
       ]
     },
     "NockerlTodoItem": {
-      "file": "packages/react/src/composites/TodoWidget.tsx",
+      "file": "packages/react/src/todo.ts",
       "propsType": "NockerlTodoItem",
       "extendsClause": null,
       "props": [

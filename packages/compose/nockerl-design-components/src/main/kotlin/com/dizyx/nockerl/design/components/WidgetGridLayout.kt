@@ -37,9 +37,12 @@ internal class WidgetGridLayout(
             cards.mapIndexed { i, card ->
                 measurables[i].measure(Constraints.fixed(card.box.width, card.box.height))
             }
+        val says = measurables[cards.size].measure(Constraints.fixed(1, 1))
         val column = measurables.last().measure(Constraints.fixed(1, WidgetGridScroll.FAR))
         return layout(wide, constraints.constrainHeight(motion.highNow())) {
-            if (isSeen) cards.forEachIndexed { i, card -> put(real[i], card, layoutDirection) }
+            motion.placements
+            if (isSeen) cards.forEachIndexed { i, card -> put(real[i], card, wide, layoutDirection) }
+            says.place(0, 0)
             column.place(0, -WidgetGridScroll.FAR / 2)
         }
     }
@@ -47,20 +50,28 @@ internal class WidgetGridLayout(
     private fun Placeable.PlacementScope.put(
         real: Placeable,
         card: GridCard,
+        wide: Int,
         direction: LayoutDirection,
-    ) = real.placeRelativeWithLayer(
-        x = card.box.left,
-        y = card.box.top,
+    ) = real.placeWithLayer(
+        x = 0,
+        y = 0,
         zIndex =
             when {
                 card.isGone -> -1f
+                card.id == motion.heldId -> 2f
                 card.isAbove -> 1f
                 else -> 0f
             },
     ) {
         motion.frame
-        translationX = card.x.at.toFloat() * if (direction == LayoutDirection.Rtl) -1 else 1
-        translationY = card.y.at.toFloat()
+        val left =
+            if (direction == LayoutDirection.Rtl) {
+                wide - card.box.left - real.width - card.x.at
+            } else {
+                card.box.left + card.x.at
+            }
+        translationX = left.toFloat()
+        translationY = (card.box.top + card.y.at).toFloat()
         scaleX = card.large.toFloat()
         scaleY = scaleX
     }

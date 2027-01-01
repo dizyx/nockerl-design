@@ -10,7 +10,7 @@ import { useFollows } from '../follows.js';
 import type { Spring } from '../spring.js';
 import { drawSign, SIGN_HIGH, SIGN_WIDE, signOf, type SignShape } from '../taskSign.js';
 import { isWaiting, signSaid, type NockerlTaskState, type NockerlTaskSteps } from '../tasks.js';
-import { markA11y } from './Logo.js';
+import { markA11y } from '../markA11y.js';
 
 export type NockerlTaskSignSize = 'sm' | 'md' | 'lg';
 

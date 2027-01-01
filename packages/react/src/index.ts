@@ -35,6 +35,7 @@ export { NOCKERL_CALLOUT_STYLES, NockerlCallout, type NockerlCalloutProps, type 
 export { NOCKERL_CHAT_INPUT_STYLES, NockerlChatInput, type NockerlChatAction, type NockerlChatInputProps } from './composites/ChatInput.js';
 export type { NockerlChatAside } from './behaviors/ChatAside.js';
 export type { NockerlQuestion } from './behaviors/LineQuestion.js';
+export type { NockerlPlan } from './behaviors/LinePlan.js';
 export type { NockerlNotice } from './behaviors/LineNotice.js';
 export type { NockerlRunning } from './behaviors/MessageLine.js';
 export type { NockerlRunningJob } from './behaviors/RunningJob.js';
@@ -98,7 +99,8 @@ export { NOCKERL_WIDGET_STYLES, NockerlWidget, type NockerlWidgetProps } from '.
 export { NOCKERL_WIDGET_GRID_STYLES, NockerlWidgetGrid, type NockerlWidgetGridProps } from './composites/WidgetGrid.js';
 export type { NockerlWidgetGridItem, NockerlWidgetShape } from './widgetGrid.js';
 export { NOCKERL_WINDOW_STYLES, NockerlWindow, type NockerlWindowProps, type NockerlWindowSize } from './composites/Window.js';
-export { NOCKERL_TODO_WIDGET_STYLES, NockerlTodoWidget, type NockerlTodoItem, type NockerlTodoState, type NockerlTodoWidgetProps } from './composites/TodoWidget.js';
+export { NOCKERL_TODO_WIDGET_STYLES, NockerlTodoWidget, type NockerlTodoWidgetProps } from './composites/TodoWidget.js';
+export type { NockerlTodoItem, NockerlTodoState } from './todo.js';
 export { NOCKERL_SUBAGENT_CALL_STYLES, NockerlSubagentCall, type NockerlSubagentCallProps } from './composites/SubagentCall.js';
 export { NOCKERL_SUBAGENT_CARD_STYLES, NockerlSubagentCard, type NockerlSubagentCardProps, type NockerlSubagentStatus } from './composites/SubagentCard.js';
 export { NOCKERL_SUBAGENT_GROUP_STYLES, NockerlSubagentGroup, type NockerlSubagentGroupProps } from './composites/SubagentGroup.js';

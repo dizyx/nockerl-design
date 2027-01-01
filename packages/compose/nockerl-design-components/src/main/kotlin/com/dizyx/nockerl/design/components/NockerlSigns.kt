@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
  * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
  * Lucide: arrow-left, arrow-right, file, file-text, file-exclamation-point, file-question-mark, file-x, layout-grid, layers, undo-2.
- * Lucide: refresh-cw, maximize-2, minimize-2, pencil, mic.
+ * Lucide: refresh-cw, maximize-2, minimize-2, pencil, mic, move, minus.
  * Feather: message-square.
  */
 
@@ -175,7 +175,10 @@ internal val ArrowDownSign: ImageVector = sign("ArrowDown", "M12 5v14M19 12l-7 7
 internal val BackSign: ImageVector = sign("Back", "M19 12H5m7 7-7-7 7-7", thick = 1.5f)
 
 /** Starts something, like a new session. */
-internal val ArrowRightSign: ImageVector = sign("ArrowRight", "M5 12h14m-7-7 7 7-7 7")
+internal val ArrowRightSign: ImageVector = sign("ArrowRight", ARROW_RIGHT_PATH)
+
+/** A file has moved from its old name to a new one. */
+internal val ThinArrowRightSign: ImageVector = sign("ThinArrowRight", ARROW_RIGHT_PATH, thick = 1.5f)
 
 /** Changes a name in place. */
 internal val PencilSign: ImageVector =
@@ -288,6 +291,13 @@ internal val GrowSign: ImageVector = sign("Grow", "M15 3h6v6M21 3l-7 7M3 21l7-7M
 /** Makes a card small again: two arrows pointing toward each other. */
 internal val ShrinkSign: ImageVector = sign("Shrink", "M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7", thick = 1.5f)
 
+/** Moves something to another place. */
+internal val MoveSign: ImageVector =
+    sign("Move", "M12 2v20M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M5 9l-3 3 3 3M9 5l3-3 3 3", thick = 1.5f)
+
+/** Takes something away from a page. */
+internal val MinusSign: ImageVector = sign("Minus", "M5 12h14", thick = 1.5f)
+
 /** Everything: four squares. */
 internal val AllSign: ImageVector =
     sign(
@@ -324,6 +334,7 @@ private const val SQUARE = "m1 0h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-
 private const val FLAG_PATH =
     "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8" +
         "A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"
+private const val ARROW_RIGHT_PATH = "M5 12h14m-7-7 7 7-7 7"
 private const val CHECK_PATH = "M20 6 9 17l-5-5"
 private const val CROSS_PATH = "M18 6 6 18M6 6l12 12"
 private const val HAND_PATH =

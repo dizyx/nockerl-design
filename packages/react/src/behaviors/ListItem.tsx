@@ -113,7 +113,9 @@ const ARROW = 18;
 // Rows are FLAT; the card carries the depth. Feedback animates a neutral wash +
 // a subtle scale only. The fill never swaps. All values are tokens.
 export const NOCKERL_LIST_ITEM_STYLES = `
-/* The ROW is flat, with no shadow. All of it is one button or one link, and what an app puts at its end lies beside that, so no button lies in a button. */
+/* The ROW is flat, with no shadow. All of it is one button or one link, and what an app puts at its end lies beside that, so no button lies in a button.
+   Three values come from what holds the list: --nk-li-inset, the room at its sides; --nk-li-reach, how far its ground goes past them; and --nk-li-corner,
+   the corners of that ground. The row itself stays square, because the line above it is its border, and that would bend. Without them, a row is as on a card. */
 .nk-li {
   box-sizing: border-box;
   position: relative;
@@ -135,7 +137,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
   align-items: center;
   gap: var(--space-3);
   margin: 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--nk-li-inset, var(--space-4));
   background: transparent;     /* FLAT: no per-row fill or shadow */
   border: 0;
   border-radius: inherit;
@@ -145,7 +147,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 }
 /* Its ground reaches over the hairline and over what stands at the end. So one can click anywhere, and all of the row lights up. */
 :is(button, a).nk-li__main { cursor: pointer; }
-:is(button, a).nk-li__main::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; transition: background-color .12s; }
+:is(button, a).nk-li__main::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--nk-li-reach, var(--space-0))); border-radius: var(--nk-li-corner, inherit); transition: background-color .12s; }
 .nk-li + .nk-li > .nk-li__main::before { top: calc(-1 * var(--space-px)); }
 .nk-li__main:not(:disabled):hover::before { background-color: ${UNDER_THE_MOUSE}; }
 .nk-li__main:not(:disabled):active::before { background-color: ${PRESSED}; }
@@ -209,7 +211,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 .nk-li__trail { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-on-card-muted); }
 .nk-li__value { font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 /* What an app puts there comes behind the value and before the arrow, with the same room as they have. */
-.nk-li__end { flex: 0 0 auto; align-self: center; display: inline-flex; align-items: center; gap: var(--space-2); margin-inline-end: var(--space-4); color: var(--color-on-card-muted); }
+.nk-li__end { flex: 0 0 auto; align-self: center; display: inline-flex; align-items: center; gap: var(--space-2); margin-inline-end: var(--nk-li-inset, var(--space-4)); color: var(--color-on-card-muted); }
 .nk-li__main:has(+ .nk-li__end) { padding-inline-end: 0; }
 .nk-li__main:has(.nk-li__value) + .nk-li__end:not(:empty) { margin-inline-start: var(--space-2); }
 /* It lies above the button of the row. A click on a badge is one on the row, and only what one can click takes its own. A layer that opens there does so, too. */
@@ -247,6 +249,8 @@ span.nk-li__end > :where(.nk-ico)::after { content: ""; position: absolute; inse
   opacity: 0;
   visibility: hidden;
   transition: grid-template-rows .24s var(--motion-easing-standard), opacity .18s, visibility .24s;
+  margin-inline: calc(-1 * var(--nk-li-reach, var(--space-0)));
+  border-radius: var(--nk-li-corner, var(--radius-none));
   background: color-mix(in srgb, var(--color-on-card) 3%, transparent);
 }
 .nk-li__body--open { grid-template-rows: 1fr; opacity: 1; visibility: inherit; }
@@ -255,7 +259,7 @@ span.nk-li__end > :where(.nk-ico)::after { content: ""; position: absolute; inse
 .nk-li__body-inner { overflow: hidden; min-height: 0; }
 .nk-li__body-content {
   box-sizing: border-box;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-3) calc(var(--nk-li-inset, var(--space-4)) + var(--nk-li-reach, var(--space-0))) var(--space-4);
   font-size: var(--font-size-14); line-height: var(--font-line-height-20);
   color: var(--color-on-card-muted); overflow-wrap: break-word;
 }

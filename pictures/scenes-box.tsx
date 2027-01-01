@@ -14,6 +14,7 @@ import {
   type NockerlChatInputProps,
   type NockerlQuestion,
   type NockerlRunningJob,
+  type NockerlTodoItem,
 } from '../packages/react/src/index';
 
 const nothing = (): void => {};
@@ -225,4 +226,53 @@ const messageBoxNotice: Scene = {
   ),
 };
 
-export const BOX: Scene[] = [messageBox, messageBoxOpen, messageBoxStop, messageBoxQuestion, messageBoxNotice, recordingHud];
+const PLAN_FIVE: NockerlTodoItem[] = [
+  { id: 'measure', label: 'Measure the bed at the wall', state: 'done' },
+  { id: 'width', label: 'Look up how wide a rose gets', state: 'done' },
+  { id: 'count', label: 'Find out how many fit', state: 'running' },
+  { id: 'draw', label: 'Draw the three rows', state: 'pending' },
+  { id: 'order', label: 'Write the order', state: 'pending' },
+];
+const PLAN_TWENTY: NockerlTodoItem[] = Array.from({ length: 20 }, (_, i) => ({
+  id: `step-${i + 1}`,
+  label: `Check greenhouse sensor ${i + 1}`,
+  state: i < 13 ? 'done' : i === 13 ? 'running' : 'pending',
+}));
+const PLAN_DONE: NockerlTodoItem[] = PLAN_FIVE.map((step) => ({ ...step, state: 'done' }));
+const PLAN_BLOCKED: NockerlTodoItem[] = [
+  { id: 'measure', label: 'Measure the bed at the wall', state: 'done' },
+  { id: 'width', label: 'Look up how wide a rose gets', state: 'done' },
+  { id: 'count', label: 'Find out how many fit', state: 'blocked', detail: 'Waiting for the nursery list' },
+  { id: 'draw', label: 'Draw the three rows', state: 'pending' },
+  { id: 'order', label: 'Write the order', state: 'pending' },
+];
+
+/** The plan of a session on the line: closed with all four tags, open with five steps, open with twenty and the 14th running, beside a question, done, blocked, and narrow. */
+const messageBoxPlan: Scene = {
+  name: 'message-box-plan',
+  widths: [443, 850],
+  on: 'chat',
+  show: () => (
+    <div className="column" style={{ paddingTop: 16, gap: 24 }}>
+      <Box question={{ ...COMMAND, expanded: false }} plan={{ items: PLAN_FIVE }} running={RUNNING} onStop={nothing} />
+      <Below above={240}>
+        <Box plan={{ items: PLAN_FIVE, expanded: true }} onStop={nothing} />
+      </Below>
+      <Below above={265}>
+        <Box plan={{ items: PLAN_TWENTY, expanded: true }} onStop={nothing} />
+      </Below>
+      <Below above={190}>
+        <Box question={COMMAND} plan={{ items: PLAN_FIVE }} onStop={nothing} />
+      </Below>
+      <Box plan={{ items: PLAN_DONE }} />
+      <Below above={245}>
+        <Box plan={{ items: PLAN_BLOCKED, expanded: true }} />
+      </Below>
+      <div style={{ width: 240 }}>
+        <Box question={{ ...COMMAND, expanded: false }} plan={{ items: PLAN_FIVE }} running={RUNNING} onStop={nothing} />
+      </div>
+    </div>
+  ),
+};
+
+export const BOX: Scene[] = [messageBox, messageBoxOpen, messageBoxStop, messageBoxQuestion, messageBoxNotice, messageBoxPlan, recordingHud];

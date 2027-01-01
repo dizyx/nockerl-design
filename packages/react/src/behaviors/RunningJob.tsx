@@ -55,24 +55,39 @@ export const RUNNING_JOB_STYLES = `
 .nk-job__said { ${ONLY_SAID} }
 .nk-job__all ~ :is(.nk-job__sign, .nk-job__time), .nk-job__all ~ .nk-job__words .nk-job__line { pointer-events: none; }
 
-.nk-job__sign { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-pill); background: var(--color-card-surface3); color: var(--color-on-card); }
-.nk-job__sign svg { display: block; width: var(--icon-sm); height: var(--icon-sm); }
+.nk-job__sign { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: var(--space-6); height: var(--space-6); }
+.nk-job__sign:not(.nk-job__sign--bare) { border-radius: var(--radius-pill); background: var(--color-card-surface3); color: var(--color-on-card); }
+.nk-job__sign:not(.nk-job__sign--bare) svg { display: block; width: var(--icon-sm); height: var(--icon-sm); }
 .nk-job__words { position: relative; flex: 1 1 0; min-width: 0; pointer-events: none; }
-.nk-job__line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nk-job__line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .25s var(--motion-easing-standard); }
+.nk-job--muted .nk-job__line { color: var(--color-on-chrome-muted); }
 .nk-job__line--all { white-space: normal; overflow-wrap: anywhere; }
+.nk-job__detail { display: block; margin-top: var(--space-0-5); color: var(--color-on-chrome-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); overflow-wrap: anywhere; }
 .nk-job__more { all: unset; position: absolute; inset: calc(-1 * var(--space-3)) 0; width: 100%; border-radius: var(--space-1); cursor: pointer; pointer-events: auto; }
 .nk-job__time { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; gap: calc(var(--space-1) + var(--space-px)); color: var(--color-on-chrome-muted); font: var(--font-weight-regular) var(--font-size-12)/var(--font-line-height-16) var(--font-family-mono); white-space: nowrap; }
 .nk-job__time svg { display: block; width: var(--icon-xs); height: var(--icon-xs); }
 .nk-job .nk-btn--xs { height: calc(var(--space-6) + var(--space-1)); gap: calc(var(--space-1) + var(--space-0-5)); padding: 0 calc(var(--space-2) + var(--space-0-5)); border-radius: calc(var(--space-2) + var(--space-0-5)); color: var(--color-on-chrome); }
 .nk-job .nk-btn--xs::after { inset: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); }
 .nk-job .nk-btn--xs:disabled { color: var(--color-on-chrome-muted); }
-@media (prefers-reduced-motion: reduce) { .nk-job__all { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .nk-job__all, .nk-job__line { transition: none; } }
 `;
 
 // Lucide: repeat.
 const REPEATS = <NockerlIcon path="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" />;
 
-export function RunningJob({ line, icon, time, repeats = false, onStop, stopping = false, onOpen }: NockerlRunningJob) {
+/** Extra internal options shared with plan rows so both lists use one row part. */
+export interface LineRowProps extends NockerlRunningJob {
+  /** Renders the sign directly without the round gray tile (for NockerlTaskSign). */
+  bareSign?: boolean | undefined;
+  /** Mutes the main label (for done and pending plan steps). */
+  muted?: boolean | undefined;
+  /** A second quiet line below the label. */
+  detail?: string | undefined;
+  /** Spoken label for a screen reader; defaults to the running job wording. */
+  said?: string | undefined;
+}
+
+export function RunningJob({ line, icon, time, repeats = false, onStop, stopping = false, onOpen, bareSign = false, muted = false, detail, said: customSaid }: LineRowProps) {
   const [cut, setCut] = useState(false);
   const [all, setAll] = useState(false);
   const { box: words } = useUnfolds<HTMLSpanElement>(all, { can: cut, closed: (text) => linesHigh(text, 1) });
@@ -80,19 +95,32 @@ export function RunningJob({ line, icon, time, repeats = false, onStop, stopping
     const look = (): void => setCut(cutOff(words.current!));
     return watchSizes(look, words.current);
   }, [line, words]);
-  const said = unseenSaid([line, time && spokenTime(time), repeats && 'repeats'].filter(Boolean).join(', '));
+  const said = unseenSaid(customSaid ?? [line, time && spokenTime(time), repeats && 'repeats'].filter(Boolean).join(', '));
 
   return (
-    <div className="nk-job">
+    <div className={muted ? 'nk-job nk-job--muted' : 'nk-job'}>
       {onOpen ? <button type="button" className="nk-job__all" aria-label={said} onClick={onOpen} /> : <span className="nk-job__said">{said}</span>}
-      <span className="nk-job__sign" aria-hidden="true">
+      <span className={bareSign ? 'nk-job__sign nk-job__sign--bare' : 'nk-job__sign'} aria-hidden="true">
         {icon}
       </span>
       <span className="nk-job__words">
         <span ref={words} className={all ? 'nk-job__line nk-job__line--all' : 'nk-job__line'} aria-hidden="true">
           {unseen(line)}
         </span>
-        {cut && !all && <button type="button" className="nk-job__more" aria-label={unseenSaid(`Show all of: ${line}`)} onClick={() => setAll(true)} />}
+        {detail && (
+          <span className="nk-job__detail" aria-hidden="true">
+            {unseen(detail)}
+          </span>
+        )}
+        {cut && !all && (
+          <button
+            type="button"
+            className="nk-job__more"
+            aria-label={unseenSaid(`Show all of: ${line}`)}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setAll(true)}
+          />
+        )}
       </span>
       {(time || repeats) && (
         <span className="nk-job__time" aria-hidden="true">

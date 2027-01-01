@@ -26,19 +26,9 @@ import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { IS_SOLID } from '../onTriangles.js';
+import type { NockerlTodoItem, NockerlTodoState } from '../todo.js';
 
-export type NockerlTodoState = 'pending' | 'running' | 'done' | 'blocked';
-
-export interface NockerlTodoItem {
-  /** A key that stays the same. Without it, the label is the key. */
-  id?: string | undefined;
-  /** What the step is. */
-  label: string;
-  /** How far it is. */
-  state: NockerlTodoState;
-  /** A line below it: why it is blocked, or what it does right now. */
-  detail?: string | undefined;
-}
+export type { NockerlTodoItem, NockerlTodoState };
 
 export interface NockerlTodoWidgetProps {
   /** The heading of the card. */

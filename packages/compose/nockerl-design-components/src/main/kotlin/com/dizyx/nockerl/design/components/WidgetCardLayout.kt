@@ -32,6 +32,7 @@ internal class WidgetCardLayout(
     private val isOnPhone: Boolean,
     private val ghosts: List<GlideLayer> = emptyList(),
     private val onBodyPlaced: ((size: IntSize, top: Int) -> Unit)? = null,
+    private val onHeadBottom: ((Int?) -> Unit)? = null,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
@@ -95,7 +96,12 @@ internal class WidgetCardLayout(
                 else -> inside.across(insideWidth, left)
             }
             inside.at(insideX, y)
-            if (inside.isReal) onBodyPlaced?.invoke(IntSize(inside.width, inside.height), y)
+            if (inside.isReal) {
+                onBodyPlaced?.invoke(IntSize(inside.width, inside.height), y)
+                onHeadBottom?.invoke(if (insideBleeds) y else null)
+            }
+        } else if (title.isReal) {
+            onHeadBottom?.invoke(null)
         }
         for ((i, ghost) in ghostParts.withIndex()) {
             val layer = ghosts.getOrNull(i) ?: continue
