@@ -186,16 +186,28 @@ function targetScrollOf(list: HTMLElement, activeIndex: number): number | undefi
   return Math.min(Math.max(0, total - list.clientHeight), top);
 }
 
+/** Where a list stands, and how far it can scroll. */
+interface ListPlace {
+  top: number;
+  far: number;
+}
+
+const placeOf = (list: HTMLElement): ListPlace => ({ top: list.scrollTop, far: Math.max(0, list.scrollHeight - list.clientHeight) });
+
+/** Whether a hand has scrolled it since `before`. A plan that gets shorter pulls the list up by itself, and that is nobody's hand. */
+function isByHand(before: ListPlace, now: ListPlace): boolean {
+  const isPulledUp = now.far < before.far - 0.5 && now.top >= now.far - 1.5 && now.top < before.top;
+  return Math.abs(now.top - before.top) > 1.5 && !isPulledUp;
+}
+
 /**
  * Keeps the active step in view with one step above it when the plan opens and as the next step begins.
  * As soon as somebody scrolls the list, it stops following until the list closes and opens again.
- * Browser clamping when a plan gets shorter does not count as scrolling by hand.
  */
 export function usePlanScroll(host: RefObject<HTMLDivElement | null>, isOpen: boolean, activeIndex: number): void {
   const was = useRef({ open: false, active: -1 });
+  const place = useRef<ListPlace>({ top: 0, far: 0 });
   const userScrolled = useRef(false);
-  const expected = useRef(0);
-  const lastMax = useRef(0);
   const stop = useRef<(() => void) | undefined>(undefined);
 
   useEffect(() => () => stop.current?.(), []);
@@ -204,16 +216,13 @@ export function usePlanScroll(host: RefObject<HTMLDivElement | null>, isOpen: bo
     const list = host.current?.querySelector<HTMLElement>('.nk-ci-line__content[data-content="plan"]');
     if (!isOpen || !list) return;
     const onScroll = (): void => {
-      const max = Math.max(0, list.scrollHeight - list.clientHeight);
-      const clamped = max < lastMax.current - 0.5 && list.scrollTop >= max - 1.5 && list.scrollTop < expected.current;
-      lastMax.current = max;
-      if (Math.abs(list.scrollTop - expected.current) <= 1.5 || clamped) {
-        expected.current = list.scrollTop;
-        return;
+      const now = placeOf(list);
+      if (isByHand(place.current, now)) {
+        userScrolled.current = true;
+        stop.current?.();
+        stop.current = undefined;
       }
-      userScrolled.current = true;
-      stop.current?.();
-      stop.current = undefined;
+      place.current = now;
     };
     list.addEventListener('scroll', onScroll, { passive: true });
     return () => list.removeEventListener('scroll', onScroll);
@@ -231,50 +240,32 @@ export function usePlanScroll(host: RefObject<HTMLDivElement | null>, isOpen: bo
     }
     const list = host.current?.querySelector<HTMLElement>('.nk-ci-line__content[data-content="plan"]');
     if (!list) return;
+    const put = (top: number): void => {
+      list.scrollTop = top;
+      place.current = placeOf(list);
+    };
     if (!before.open) {
       userScrolled.current = false;
-      const to = targetScrollOf(list, activeIndex) ?? 0;
-      list.scrollTop = to;
-      expected.current = list.scrollTop;
-      lastMax.current = Math.max(0, list.scrollHeight - list.clientHeight);
+      put(targetScrollOf(list, activeIndex) ?? 0);
       return;
     }
     if (activeIndex === before.active || userScrolled.current) return;
     const to = targetScrollOf(list, activeIndex);
     if (to === undefined || Math.abs(to - list.scrollTop) < 1) return;
     stop.current?.();
-    if (wantsLessMotion()) {
-      list.scrollTop = to;
-      expected.current = list.scrollTop;
-      lastMax.current = Math.max(0, list.scrollHeight - list.clientHeight);
-      return;
-    }
+    stop.current = undefined;
+    if (wantsLessMotion()) return put(to);
     const moving: Moving = { at: list.scrollTop, speed: 0 };
-    expected.current = list.scrollTop;
-    lastMax.current = Math.max(0, list.scrollHeight - list.clientHeight);
+    place.current = placeOf(list);
     stop.current = play(
       () => {
         pull(moving, to, FOLLOW);
         return isStill(moving, to, 1);
       },
-      () => {
-        const max = Math.max(0, list.scrollHeight - list.clientHeight);
-        const clamped = max < lastMax.current - 0.5 && list.scrollTop >= max - 1.5 && list.scrollTop < expected.current;
-        if (Math.abs(list.scrollTop - expected.current) > 1.5 && !clamped) {
-          userScrolled.current = true;
-          stop.current?.();
-          stop.current = undefined;
-          return;
-        }
-        list.scrollTop = moving.at;
-        expected.current = list.scrollTop;
-        lastMax.current = max;
-      },
+      () => put(moving.at),
       () => {
         stop.current = undefined;
-        list.scrollTop = to;
-        expected.current = list.scrollTop;
-        lastMax.current = Math.max(0, list.scrollHeight - list.clientHeight);
+        put(to);
       },
     );
   });

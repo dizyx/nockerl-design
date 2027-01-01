@@ -371,6 +371,27 @@ test('a shorter plan takes the place of a long one, and the list still follows',
   expect(await top()).toBe(352);
 });
 
+test('somebody scrolls while the list still glides to the next step: it lets go at once, and stays where he is', async () => {
+  const top = () => page.locator('[data-content="plan"]').evaluate((el) => Math.round(el.scrollTop));
+  await show({ jobs: [], plan: { items: twenty(13), expanded: true } });
+  await hold();
+  const before = await top();
+  await change({ jobs: [], plan: { items: twenty(17), expanded: true } });
+  await each(6, () => Promise.resolve(0));
+  const onTheWay = await top();
+  expect([onTheWay > before, onTheWay < before + 4 * 44]).toEqual([true, true]);
+  // In a browser, the list hears of a hand before the next picture. With a clock that stands still, the test has to wait for that.
+  await page.locator('[data-content="plan"]').evaluate(
+    (el) =>
+      new Promise<void>((heard) => {
+        el.addEventListener('scroll', () => heard(), { once: true });
+        el.scrollTop = 100;
+      }),
+  );
+  await each(60, () => Promise.resolve(0));
+  expect(await top()).toBe(100);
+});
+
 test('less motion opens and closes at once, focus stays in the field on click, and Escape closes it', async () => {
   await show({ jobs: [], plan: { items: FIVE } });
   await page.locator('textarea').click();
