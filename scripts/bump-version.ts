@@ -9,12 +9,12 @@
  * the docs out of the bump is how the README sat at 0.6.0 across 15 releases to 1.15.0. This
  * script writes every site at once and refuses a malformed version.
  *
- *   bun run bump 0.7.0     # set every manifest + doc anchor to 0.7.0
+ *   bun run bump 0.7.0     # set every manifest + doc anchor to 0.7.0, and move the notes out of changes/ into CHANGELOG.md
  *   bun run bump           # no arg, a check: every site agrees, and CHANGELOG.md has dated notes
  *
- * After bumping: add a CHANGELOG.md section, commit, then create the `vX.Y.Z` tag. The release
- * workflow fails if a tag's version does not equal every manifest or has no dated notes, so
- * this script is the way to keep the tag publishable.
+ * After bumping: read the notes, write a few first words behind their date, commit, then create the
+ * `vX.Y.Z` tag. The release workflow fails if a tag's version does not equal every manifest or has no
+ * dated notes, so this script is the way to keep the tag publishable.
  *
  * DOC ANCHORS vs HISTORICAL MILESTONES: only anchors that state "the current version is X"
  * or hard-pin a consumer install to X are patched. Historical milestone refs ("Components
@@ -23,9 +23,10 @@
  * with a bump. Add a new doc anchor here only if it expresses the current version; milestone
  * prose stays hand-written.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { problemWith, readChangelog } from './changelog';
+import { CHANGES, readChanges, withChanges } from './changes';
 
 const ROOT = join(import.meta.dir, '..');
 
@@ -114,4 +115,9 @@ for (const s of SITES) {
 }
 
 console.log(`✓ set ${changed.length}/${SITES.length} manifests to ${target}${changed.length ? `: ${changed.join(', ')}` : ' (already current)'}`);
-console.log('Next: update CHANGELOG.md, commit, then create the vX.Y.Z tag.');
+
+const notes = readChanges();
+writeFileSync(join(ROOT, 'CHANGELOG.md'), withChanges(read('CHANGELOG.md'), target, new Date().toISOString().slice(0, 10), notes));
+for (const name of notes.keys()) rmSync(join(CHANGES, name));
+console.log(`✓ moved the notes of ${notes.size} files into CHANGELOG.md`);
+console.log('Next: read them, write a few first words behind their date, commit, then create the vX.Y.Z tag.');
