@@ -35,12 +35,16 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { cutOff } from '../oneLine.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
+import { linesHigh, useUnfolds } from '../unfolds.js';
 
 export type NockerlListItemStatus = 'success' | 'warning' | 'error' | 'info' | 'idle';
 
 export interface NockerlListItemProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'value' | 'onSelect' | 'onToggle'>, LinkAttributes {
-  /** The main text, on one line. What has no room is cut off, and the browser shows all of it under the mouse. */
+  /**
+   * The main text. On one line, and what has no room is cut off, and the browser shows all of it under the mouse. All of it
+   * stands there while the row is open, on as many lines as it needs.
+   */
   primary: string;
   /** A second line below it, smaller and gray. Words, or a few facts with a sign before each. Nothing that one can click. */
   secondary?: React.ReactNode | undefined;
@@ -205,6 +209,8 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 .nk-li__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
 .nk-li__primary { font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20); color: var(--color-on-card);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* An open row shows all of its name, on as many lines as it needs, and a long word breaks rather than reaching out. */
+.nk-li--open .nk-li__primary { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .nk-li__secondary { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* trailing slot */
@@ -319,8 +325,25 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
   const bodyId = `nk-li-body-${reactId}`;
   const primaryId = `nk-li-primary-${reactId}`;
   const all = useRef<HTMLDivElement>(null);
+  const name = useRef<HTMLSpanElement>(null);
   const isLink = href !== undefined && !expandable && !disabled;
   const isButton = !isLink && (expandable || onSelect !== undefined || onClick !== undefined || href !== undefined);
+
+  // An open row shows all of its name, so the row gets higher as its body unfolds. Both are one movement, because neither
+  // begins before the other, and the name of a row that fits on one line moves nothing.
+  // How high the row is with one line of the name: the rest of it, but no space below the name, and never below what the row
+  // is at least.
+  const oneLine = (row: HTMLElement): number => {
+    const up = name.current;
+    const least = parseFloat(getComputedStyle(row).minHeight) || 0;
+    return up ? Math.max(linesHigh(row, 1, up), least) : row.offsetHeight;
+  };
+  const { there, box } = useUnfolds<HTMLDivElement>(expandable && expanded, { can: expandable, closed: oneLine });
+  /** The row, which gets higher, and whose parts the effect above looks at. */
+  const its = (one: HTMLDivElement | null): void => {
+    all.current = one;
+    box.current = one;
+  };
 
   // A badge at the end belongs to the name of the row, and a button there has a name of its own. Only the page knows which of the two it is.
   useEffect(() => {
@@ -372,7 +395,7 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
         ) : null}
       </span>
       <span className="nk-li__text">
-        <span className="nk-li__primary" id={expandable ? primaryId : undefined}>{primary}</span>
+        <span className="nk-li__primary" id={expandable ? primaryId : undefined} ref={name}>{primary}</span>
         {secondary && <span className="nk-li__secondary">{secondary}</span>}
       </span>
       <span className="nk-li__trail">
@@ -405,13 +428,14 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
 
   const row = (
     <div
-      ref={all}
+      ref={its}
       className={[
         'nk-li',
         isLink || isButton ? '' : 'nk-li--shows',
         selected ? 'nk-li--selected' : '',
         disabled ? 'nk-li--disabled' : '',
         danger ? 'nk-li--danger' : '',
+        expandable && there ? 'nk-li--open' : '',
         className,
       ]
         .filter(Boolean)

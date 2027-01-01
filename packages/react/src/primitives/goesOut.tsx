@@ -1,0 +1,20 @@
+/**
+ * What anything that leads to another website says: the small sign behind its words, the tab that it opens, and the words
+ * that only a screen reader hears. NockerlLink has it, and the rows of a widget take it from here.
+ */
+import { NockerlIcon } from './Icon.js';
+
+/** A page of another site opens in a tab of its own, and that tab learns nothing about this one. */
+export const OUTSIDE_TAB = { target: '_blank', rel: 'noopener noreferrer' } as const;
+
+/** What a screen reader hears behind the sign. It says what the small sign says. */
+export const OUTSIDE_WORDS = '(opens in a new tab)';
+
+/** A square with an arrow that leaves it at its top right. Lucide: external-link. */
+export const OUTSIDE_SIGN = (
+  <NockerlIcon>
+    <path d="M14 5h5v5" />
+    <path d="M19 5 10 14" />
+    <path d="M19 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18V7a1.5 1.5 0 0 1 1.5-1.5H11" />
+  </NockerlIcon>
+);
