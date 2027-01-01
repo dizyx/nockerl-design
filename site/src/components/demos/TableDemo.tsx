@@ -1,58 +1,36 @@
 /**
- * TableDemo: the live, interactive island for the shipped NockerlTable composite.
- *
- * The reusable multi-COLUMN data grid now lives in the published package
- * (@dizyx/nockerl-react → NockerlTable); this file is only the showcase harness that
- * CONSUMES it. NockerlTable is the columns × rows grid (NOT `list`'s sectioned rows or
- * `key-value`'s one-record fields): typed columns with a SORTABLE header, the per-cell
- * alignment CANON (text left / numbers right + mono tabular figures / status chips centered),
- * row SELECTION via a
- * checkbox column with a select-all, a STICKY header in a scroll region, hairline row
- * separators, a footer SUMMARY row, loading (skeleton) + empty states, and a density
- * toggle. Pagination is its own composite (NockerlPagination), composed beneath the grid.
- *
- * PHASED v1 (what the package ships): columns · sort · sticky · selection · empty ·
- * loading · density · footer. Row virtualization + inline cell editing are a later slice.
- *
- * Sourced HONESTLY (never the web dashboard): neither mobile app ships a true grid.
- * Android Compose lays tabular data out as a `Row { … Modifier.weight(1f) … }` of columns
- * with `FontFamily.Monospace` numerics + `HorizontalDivider` hairlines (ClusterSheet), and
- * Voice Swift uses `LazyVGrid` + `.monospacedDigit()`; only macOS SwiftUI ships a real
- * `Table` (`TableColumn` + `KeyPathComparator`). So this web grid is designed ORIGINALLY
- * from the laws + the shared checkbox / divider / pagination / mono vocabulary. The laws
- * (card depth, flat rows, cyan-wash selection, static fills, outline focus) are ENCODED IN
- * THE PACKAGE now (packages/react/src/composites/Table.tsx). This harness supplies only the
- * session DATA + the demo layout chrome + the cell renderers.
- *
- * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token)
- * (docs/demo-token-contract.md); literals are pure geometry only.
+ * TableDemo: a live example of NockerlTable, the grid of columns and rows with the sessions of a project.
+ * Column headers sort, a checkbox in every row and one for all of them selects, and the header stays while
+ * the rows scroll. A control above it switches the rows between comfortable and compact, and between full,
+ * loading and empty. Colors, sizes and corners come from the tokens, and a literal is only a piece of
+ * geometry.
  */
 import { useMemo, useState } from 'react';
 import { NockerlPagination, NockerlSegmentedControl, NockerlTable, type NockerlTableColumn, type NockerlTableSort } from '@dizyx/nockerl-react';
 
-type Status = 'success' | 'warning' | 'error' | 'info';
+/** What a session does. Cyan runs, yellow waits for somebody, red has failed, and what rests is gray. */
+type Status = 'rests' | 'runs' | 'waits' | 'failed';
 type SortKey = 'name' | 'status' | 'tokens' | 'cost' | 'updated';
 type Density = 'comfortable' | 'compact';
 
-// Status cells reuse the warm STATUS tokens (never the brand cyan).
 const STATUS_COLOR: Record<Status, string> = {
-  success: 'var(--color-status-success)',
-  warning: 'var(--color-status-warning)',
-  error: 'var(--color-status-error)',
-  info: 'var(--color-status-info)',
+  rests: 'var(--color-on-card-muted)',
+  runs: 'var(--color-accent-primary)',
+  waits: 'var(--color-status-warning)',
+  failed: 'var(--color-status-error)',
 };
 const STATUS_LABEL: Record<Status, string> = {
-  success: 'Idle',
-  warning: 'Needs attention',
-  error: 'Failed',
-  info: 'Streaming',
+  rests: 'Idle',
+  runs: 'Streaming',
+  waits: 'Needs attention',
+  failed: 'Failed',
 };
 // Sort rank so the status column orders by severity, not alphabetically.
-const STATUS_RANK: Record<Status, number> = { info: 0, success: 1, warning: 2, error: 3 };
+const STATUS_RANK: Record<Status, number> = { runs: 0, rests: 1, waits: 2, failed: 3 };
 
 // Demo chrome only: the controls row + the cell-renderer bits (the name cell's leading dot,
 // the status pill). The grid chrome (card, header band, rows, hairlines, sticky, skeletons) is
-// the shipped NockerlTable. Every value is a token; literals are pure geometry.
+// the NockerlTable itself. Every value is a token; literals are pure geometry.
 const STYLES = `
 .nk-tb-demo { font-family: var(--font-family-sans); color: var(--color-on-canvas); }
 /* controls row (density + a live readout chip) */
@@ -68,7 +46,7 @@ const STYLES = `
 .nk-tb-name { display: flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; }
 .nk-tb-name__t { font-weight: var(--font-weight-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
 .nk-tb-name__dot { width: 7px; height: 7px; border-radius: var(--radius-pill); flex: 0 0 auto; } /* 7px: glyph geometry */
-/* STATUS cell: warm token + dot + text (never color alone, never cyan). */
+/* STATUS cell: its token + dot + text, so the color never says it alone. */
 .nk-tb-status { display: inline-flex; max-width: 100%; min-width: 0; align-items: center; gap: var(--space-2); border-radius: var(--radius-pill); padding: var(--space-0-5) var(--space-2);
   vertical-align: middle;
   font-size: var(--font-size-12); font-weight: var(--font-weight-label); line-height: var(--font-line-height-16); }
@@ -91,11 +69,11 @@ const STYLES = `
 // ── data: realistic Nockerl sessions (Name, Status, Tokens, Cost, Updated) ────
 interface Sess { id: string; name: string; status: Status; tokens: number; cost: number; updatedLabel: string; updatedSort: number; }
 const SESSIONS: Sess[] = [
-  { id: 's1', name: 'nockerl-design · docs site', status: 'info', tokens: 137730, cost: 2.41, updatedLabel: 'now', updatedSort: 0 },
-  { id: 's2', name: 'api-server · gateway refactor', status: 'success', tokens: 89210, cost: 1.58, updatedLabel: '12m', updatedSort: 12 },
-  { id: 's3', name: 'credential-store · allowlist audit', status: 'warning', tokens: 41980, cost: 0.74, updatedLabel: '1h', updatedSort: 60 },
-  { id: 's4', name: 'dueydo · failed deploy', status: 'error', tokens: 15240, cost: 0.29, updatedLabel: '3h', updatedSort: 180 },
-  { id: 's5', name: 'nockerl-cli · git proxy', status: 'success', tokens: 64550, cost: 1.12, updatedLabel: '5h', updatedSort: 300 },
+  { id: 's1', name: 'nockerl-design · docs site', status: 'runs', tokens: 137730, cost: 2.41, updatedLabel: 'now', updatedSort: 0 },
+  { id: 's2', name: 'api-server · gateway refactor', status: 'rests', tokens: 89210, cost: 1.58, updatedLabel: '12m', updatedSort: 12 },
+  { id: 's3', name: 'credential-store · allowlist audit', status: 'waits', tokens: 41980, cost: 0.74, updatedLabel: '1h', updatedSort: 60 },
+  { id: 's4', name: 'dueydo · failed deploy', status: 'failed', tokens: 15240, cost: 0.29, updatedLabel: '3h', updatedSort: 180 },
+  { id: 's5', name: 'nockerl-cli · git proxy', status: 'rests', tokens: 64550, cost: 1.12, updatedLabel: '5h', updatedSort: 300 },
 ];
 
 const COMPARE: Record<SortKey, (a: Sess, b: Sess) => number> = {
@@ -118,7 +96,7 @@ function NameCell({ row }: { row: Sess }) {
   );
 }
 
-/** The status pill cell renderer: warm token + dot + text (never color alone, never cyan). */
+/** The status pill cell renderer: its token + dot + text, so the color never says it alone. */
 function StatusCell({ status }: { status: Status }) {
   const c = STATUS_COLOR[status];
   return (
@@ -146,8 +124,8 @@ const MINI_COLUMNS: Array<NockerlTableColumn<Sess>> = [
   { key: 'cost', header: 'Cost', align: 'end', mono: true, width: '22%', render: (r) => fmtUsd(r.cost) },
 ];
 
-// The grid IS the shipped NockerlTable (which owns the compose contract now; this harness only
-// composes NockerlTable + NockerlSegmentedControl + NockerlPagination and supplies data).
+// The grid is NockerlTable itself, which owns the compose contract; this file composes it with
+// NockerlSegmentedControl and NockerlPagination and supplies the data.
 export default function TableDemo() {
   const [density, setDensity] = useState<Density>('comfortable');
   const [sort, setSort] = useState<NockerlTableSort>({ key: 'updated', dir: 'asc' });
