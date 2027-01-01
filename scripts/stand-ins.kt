@@ -289,6 +289,9 @@ fun createSession() {}
 // == prose
 val guide = "https://example.com"
 
+// == number-tiles
+var values by mutableStateOf(mapOf<String, Double>())
+
 // == radio-group
 data class Engine(val label: String, val description: String? = null)
 val engines = listOf(Engine("a"))
@@ -317,6 +320,8 @@ fun runSearch() {}
 
 // == segmented-control
 enum class TaskView(val display: String) { LIST("List"), GRID("Grid") }
+enum class Harness(val display: String) { CLOUD("Cloud agent"), NOCKERL("Nockerl AI") }
+var harness by mutableStateOf(Harness.CLOUD)
 
 // == select
 data class Provider(val name: String)

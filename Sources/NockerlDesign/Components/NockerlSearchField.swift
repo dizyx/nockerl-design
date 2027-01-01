@@ -25,6 +25,9 @@
 //     extra is omitted (the web canon has none) until a Voice use-case needs it.
 
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 /// The standardized search field: a recessed well with a leading magnifier, a
 /// trailing clear (or async spinner), in-place filtering, and Enter-to-submit. The
@@ -42,6 +45,7 @@ public struct NockerlSearchField: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.isEnabled) private var isEnabled
     @FocusState private var focused: Bool
+    @State private var isComposing = false
 
     /// Create a search field.
     /// - Parameters:
@@ -85,7 +89,7 @@ public struct NockerlSearchField: View {
             // The query: real Outfit via .nockerlType, with a token-styled
             // placeholder drawn under it (the built-in prompt can't take our face).
             ZStack(alignment: .leading) {
-                if text.isEmpty {
+                if text.isEmpty && !isComposing {
                     Text(placeholder)
                         .nockerlType(.bodyMedium)
                         .foregroundColor(palette.onCardMuted)
@@ -100,6 +104,7 @@ public struct NockerlSearchField: View {
                     .submitLabel(.search)
                     .onSubmit { onSubmit?(text) }
                     .accessibilityLabel(name)
+                    .onComposing(in: focused) { isComposing = $0 }
             }
 
             // Trailing: spinner while loading, else the clear when there's a query.
@@ -126,7 +131,7 @@ public struct NockerlSearchField: View {
         .frame(minHeight: innerMinHeight)
         .nockerlFieldWell()
         // Focus ring: the accent edge traces the well while editing (law §14).
-        .overlay {
+        .nockerlDrawnOver {
             if focused {
                 shape.strokeBorder(palette.accentPrimary, lineWidth: NockerlFloatingBorder.width)
             }
@@ -136,5 +141,23 @@ public struct NockerlSearchField: View {
         .onTapGesture { focused = true }
         .opacity(isEnabled ? 1 : 0.55)
         .animation(.nockerlStandard(NockerlMotionDuration.fast), value: focused)
+    }
+}
+
+private extension View {
+    /// Says whether somebody is in the middle of a letter: an accent that waits for its letter, or Japanese that is not
+    /// finished. That is on the screen already, and not in the text yet.
+    @ViewBuilder
+    func onComposing(in hasCursor: Bool, _ say: @escaping (Bool) -> Void) -> some View {
+        #if os(macOS)
+        onReceive(NotificationCenter.default.publisher(for: NSText.didChangeNotification)) { change in
+            // This comes a moment too early when somebody gives up. The field is empty then, and still says that it has
+            // marked text.
+            let editor = change.object as? NSTextView
+            say(hasCursor && editor?.hasMarkedText() == true && editor?.string.isEmpty == false)
+        }
+        #else
+        self
+        #endif
     }
 }

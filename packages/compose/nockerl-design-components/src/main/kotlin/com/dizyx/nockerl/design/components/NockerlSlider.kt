@@ -94,6 +94,8 @@ import kotlin.math.roundToInt
  * @param size how thick it is.
  * @param enabled when `false`, it is pale and nobody can move it.
  * @param ticks a small mark for each step, and the smallest and the largest value below.
+ * @param valueText what a value is called when its number alone does not say it, like "off" for 0. It stands above the
+ *   thumb, and a screen reader says it.
  * @param onValueChangeFinished called when somebody lets go, for something that should not happen with each step.
  */
 @Composable
@@ -108,6 +110,7 @@ fun NockerlSlider(
     size: NockerlSliderSize = NockerlSliderSize.MD,
     enabled: Boolean = true,
     ticks: Boolean = false,
+    valueText: ((Float) -> String)? = null,
     onValueChangeFinished: (() -> Unit)? = null,
 ) {
     val steps = remember(valueRange, step) { Steps(valueRange, step) }
@@ -116,7 +119,8 @@ fun NockerlSlider(
     val change by rememberUpdatedState(onValueChange)
     val finish by rememberUpdatedState(onValueChangeFinished)
     val report = { to: Float -> steps.near(to).let { if (it != now) change(it) } }
-    val said = steps.said(value) + unit
+    val inWords = { it: Float -> valueText?.invoke(it) ?: (steps.said(it) + unit) }
+    val said = inWords(value)
 
     val name = contentDescription
     val all =
@@ -146,7 +150,7 @@ fun NockerlSlider(
     val ends =
         valueRange
             .run { listOf(start, endInclusive) }
-            .map { steps.said(it) + unit }
+            .map(inWords)
             .takeIf { ticks }
             .orEmpty()
     Layout(
