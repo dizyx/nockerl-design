@@ -89,7 +89,10 @@ internal fun SessionChip(
     val colors = LocalNockerlColors.current
     val said = session.said
     val touches = remember { MutableInteractionSource() }
-    Column(
+    SessionChipContent(
+        session = session,
+        selected = selected,
+        isTight = isTight,
         modifier =
             modifier
                 .ringForKeys(touches, corner = Space.space6)
@@ -111,7 +114,22 @@ internal fun SessionChip(
                 ).nockerlHardShadow(
                     if (selected) NockerlElevation.Level2 else NockerlElevation.Level1,
                     NockerlPillShape,
-                ).chipGround(selected, colors)
+                ).chipGround(selected, colors),
+    )
+}
+
+/** Inner content of a session chip (sign, name, subagent count, context line) without its pill ground, border, or shadow. */
+@Composable
+internal fun SessionChipContent(
+    session: NockerlSession,
+    selected: Boolean,
+    isTight: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalNockerlColors.current
+    Column(
+        modifier =
+            modifier
                 .defaultMinSize(minHeight = Space.space10)
                 .padding(horizontal = if (isTight) 10.dp else Space.space3, vertical = Space.space2)
                 // The line below is as wide as the words.
@@ -131,29 +149,33 @@ internal fun SessionChip(
     }
 }
 
+/** Background and border colors of a session chip in its resting or active state. */
+internal fun chipGroundColors(
+    selected: Boolean,
+    colors: NockerlColors,
+): Pair<Color, Color> {
+    val ground =
+        if (selected) {
+            colors.accentPrimary.copy(alpha = OPEN_GROUND).compositeOver(colors.cardSurface2)
+        } else {
+            colors.cardSurface1
+        }
+    val edge =
+        if (selected) {
+            colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection)
+        } else {
+            colors.chromeHairline
+        }
+    return ground to edge
+}
+
 /** The ground and the edge of a chip, and the light at its top. */
 @Composable
 private fun Modifier.chipGround(
     selected: Boolean,
     colors: NockerlColors,
 ): Modifier {
-    val ground =
-        if (selected) {
-            colors.accentPrimary
-                .copy(
-                    alpha = OPEN_GROUND,
-                ).compositeOver(colors.cardSurface2)
-        } else {
-            colors.cardSurface1
-        }
-    val edge =
-        if (selected) {
-            colors.accentPrimary.copy(
-                alpha = NockerlBorderOpacity.selection,
-            )
-        } else {
-            colors.chromeHairline
-        }
+    val (ground, edge) = chipGroundColors(selected, colors)
     return clip(NockerlPillShape)
         .background(ground)
         .border(if (selected) NockerlBorder.widthSelection else 1.dp, edge, NockerlPillShape)

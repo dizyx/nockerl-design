@@ -74,14 +74,21 @@ internal class ComesAndGoes<T>(
         private set
     val isMoving: Boolean get() = seen.any { it.isMoving }
 
-    /** The app wants these now. */
-    fun want(items: List<T>) {
+    /** The app wants these now. Items matching [skip] start at full size (animated externally). */
+    fun want(
+        items: List<T>,
+        skip: (String) -> Boolean = { false },
+    ) {
         if (items == wanted) return
         wanted = items
         val known = seen.associateBy { it.id }
         val ids = items.mapTo(mutableSetOf(), idOf)
         val areMany = ids.count { it !in known } + seen.count { it.isWanted && it.id !in ids } > most
-        val now = items.map { known[idOf(it)] ?: RowEntry(idOf(it), it, part = if (areMany) 1f else 0f) }
+        val now =
+            items.map { item ->
+                val id = idOf(item)
+                known[id] ?: RowEntry(id, item, part = if (areMany || skip(id)) 1f else 0f)
+            }
         now.zip(items) { entry, item -> entry.item = item }
         seen = (if (areMany) now else keepsGone(seen, now) { it.id }).onEach { it.isWanted = it.id in ids }
     }
@@ -115,8 +122,9 @@ internal fun <T> keepsGone(
 internal fun <T> rememberComesAndGoes(
     wanted: List<T>,
     most: Int = Int.MAX_VALUE,
+    skip: (String) -> Boolean = { false },
     idOf: (T) -> String,
-): ComesAndGoes<T> = remember { ComesAndGoes(wanted, most, idOf) }.also { it.want(wanted) }
+): ComesAndGoes<T> = remember { ComesAndGoes(wanted, most, idOf) }.also { it.want(wanted, skip) }
 
 /** Lets one of them come or go. Each one needs it, below its key. */
 @Composable

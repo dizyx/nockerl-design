@@ -41,6 +41,12 @@ data class NockerlSession(
     val subagents: Int = 0,
     /** Which model answers there, and whose budget that uses. */
     val runsOn: NockerlRunsOn? = null,
+    /**
+     * The `id` of a panel row marked with [nockerlPanelRow] that this session came out of. When the session arrives in
+     * the same update in which the panel closes, that row flies into this session's chip. May stay on the session
+     * afterwards; it counts only in the moment the session arrives.
+     */
+    val from: String? = null,
 ) {
     /** "Primary, works, 2 subagents, context 58 percent full". */
     internal val said: String
