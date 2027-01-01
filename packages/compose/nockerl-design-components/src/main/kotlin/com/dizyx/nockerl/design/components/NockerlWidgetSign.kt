@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,9 +37,33 @@ sealed interface NockerlWidgetSign {
     data class Picture(
         val content: @Composable () -> Unit,
     ) : NockerlWidgetSign
+
+    /**
+     * A word that a server has sent, such as "rocket". The `sign` of the [NockerlWidget] around it makes one of the others
+     * out of it. A word that nobody knows is not there, and leaves no room.
+     */
+    data class Word(
+        val word: String,
+    ) : NockerlWidgetSign
 }
 
-/** @param icon how large an icon is. */
+/** Makes a sign out of a word. The [NockerlWidget] around has it from the app. */
+internal val LocalWidgetSigns = compositionLocalOf<(word: String) -> NockerlWidgetSign?> { { null } }
+
+/** What there is to draw. A word is what the app makes out of it, or nothing. */
+@Composable
+internal fun NockerlWidgetSign?.known(): NockerlWidgetSign? =
+    if (this is NockerlWidgetSign.Word) {
+        LocalWidgetSigns.current(word)?.takeUnless { it is NockerlWidgetSign.Word }
+    } else {
+        this
+    }
+
+/**
+ * Draws one that is [known].
+ *
+ * @param icon how large an icon is.
+ */
 @Composable
 internal fun WidgetSign(
     sign: NockerlWidgetSign,
@@ -55,6 +80,8 @@ internal fun WidgetSign(
         Box(Modifier.size(PICTURE.grownWith(LETTERS)), contentAlignment = Alignment.Center) {
             CompositionLocalProvider(LocalContentColor provides ink, content = sign.content)
         }
+
+    is NockerlWidgetSign.Word -> Unit
 }
 
 private val PICTURE = 22.dp

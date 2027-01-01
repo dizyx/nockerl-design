@@ -2,17 +2,15 @@
  * InboxHead is the upper end of the inbox: its name, how many are new, the magnifier and the three dots. The magnifier turns it into the field for a
  * search, and below that stands what somebody can search by. It is an inner part of `NockerlInbox`, and it is not published.
  *
- * Lucide: search, ellipsis, check-check.
+ * Lucide: ellipsis, check-check.
  */
-import { useLayoutEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { useFollows } from '../follows.js';
 import { SHOWS, type NockerlInboxFilter, type NockerlInboxShow } from '../inbox.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
-import { SLIDES } from '../slides.js';
-import { rises } from '../spring.js';
+import { HeadSearch, useHeadSearch } from './HeadSearch.js';
 import { ArchiveSign } from './InboxRow.js';
 import { NockerlMenu } from './Menu.js';
 import { OneColumn, type MenuItem } from './MenuList.js';
@@ -23,16 +21,10 @@ export const INBOX_HEAD_STYLES = `
 /* As soon as rows go below it, it has a line at its lower edge, like the ones between them. */
 .nk-ibh::after { content: ""; position: absolute; inset: auto var(--space-3) 0; height: var(--space-px); background: var(--color-card-hairline); opacity: 0; transition: opacity var(--motion-duration-fast); }
 .nk-ibh--over::after { opacity: 1; }
-.nk-ibh__bar { position: relative; height: 72px; }
+.nk-ibh__bar { position: relative; height: 72px; --nk-hs-start: var(--space-3); --nk-hs-end: 0px; --nk-hs-top: 14px; --nk-hs-ink: var(--color-on-card); --nk-hs-muted: var(--color-on-card-muted); }
 .nk-ibh__names { position: absolute; inset: 0 auto 0 var(--space-3); display: flex; align-items: center; gap: var(--space-3); white-space: nowrap; }
 .nk-ibh__name { margin: 0; color: var(--color-on-card); font: var(--font-weight-extralight) var(--font-size-32)/var(--font-line-height-36) var(--font-family-sans); letter-spacing: normal; }
 .nk-ibh__many { margin-top: var(--space-2); color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
-.nk-ibh__sign.nk-ico { position: absolute; inset-block-start: 14px; color: var(--color-on-card-muted); }
-.nk-ibh__sign.nk-ico svg { width: 22px; height: 22px; stroke-width: 1.5; }
-.nk-ibh__sign.nk-ibh__find svg { width: 21px; height: 21px; }
-.nk-ibh__field { box-sizing: border-box; position: absolute; inset-block: 0; inset-inline: calc(21px + 2 * var(--space-3)) 44px; width: auto; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; background: transparent; appearance: none;
-  color: var(--color-on-card); caret-color: var(--color-accent-primary); font: var(--font-weight-extralight) var(--font-size-24)/var(--font-line-height-28) var(--font-family-sans); letter-spacing: normal; }
-.nk-ibh__field::-webkit-search-cancel-button, .nk-ibh__field::-webkit-search-decoration { display: none; }
 .nk-ibh__by { box-sizing: border-box; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); padding: 0 var(--space-3) var(--space-3); }
 .nk-ibh__only { box-sizing: border-box; position: relative; display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; margin: 0; padding: 0; border: 0; border-radius: var(--radius-small); background: transparent; color: var(--color-on-card-muted);
   font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); letter-spacing: normal; text-transform: none; text-align: start; cursor: pointer; transition: color .12s; -webkit-tap-highlight-color: transparent; }
@@ -46,12 +38,6 @@ export const INBOX_HEAD_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-ibh::after, .nk-ibh__only { transition: none; } }
 `;
 
-const FIND = (
-  <NockerlIcon>
-    <circle cx="11" cy="11" r="8" />
-    <path d="m21 21-4.34-4.34" />
-  </NockerlIcon>
-);
 const DOTS = (
   <NockerlIcon>
     <circle cx="12" cy="12" r="1" />
@@ -115,19 +101,8 @@ function Filters({ filters, onFilter }: Pick<InboxHeadProps, 'filters' | 'onFilt
 }
 
 export function InboxHead({ count = 0, show, search, filters, canRead, canArchive, isOver, onShow, onReadAll, onArchiveRead, onSearch, onFilter, onClose }: InboxHeadProps) {
-  const isSearching = search !== undefined;
-  const { at = 0 } = useFollows({ at: { at: isSearching ? 1 : 0 } }, SLIDES, { pixels: 400 });
   const head = useRef<HTMLElement>(null);
-  const field = useRef<HTMLInputElement>(null);
-  const magnifier = useRef<HTMLButtonElement>(null);
-  const was = useRef(isSearching);
-  useLayoutEffect(() => {
-    if (was.current === isSearching) return;
-    was.current = isSearching;
-    if (isSearching) field.current?.focus({ preventScroll: true });
-    // Whoever has clicked on a row in between stays there.
-    else if (!document.activeElement || document.activeElement === document.body || head.current?.contains(document.activeElement)) magnifier.current?.focus({ preventScroll: true });
-  }, [isSearching]);
+  const move = useHeadSearch(search);
 
   const items: MenuItem[] = [
     ...(onShow ? (Object.keys(SHOWS) as NockerlInboxShow[]) : []).map((id): MenuItem => ({ id, label: SHOWS[id], kind: 'radio', group: 'show', count: id === 'new' && count ? count : undefined })),
@@ -137,50 +112,33 @@ export function InboxHead({ count = 0, show, search, filters, canRead, canArchiv
   const run = ({ id }: MenuItem): void => (id === 'readAll' ? onReadAll?.() : id === 'archiveRead' ? onArchiveRead?.() : onShow?.(id as NockerlInboxShow));
 
   const says = show !== 'open' ? SHOWS[show] : count > 0 ? `${count.toLocaleString('en-US')} new` : undefined;
-  // From the end of the head, where it has its place beside the other signs, to its beginning.
-  const beside = 44 * (1 + (items.length ? 1 : 0) + (onClose ? 1 : 0));
-  const [names, words] = [1 - rises(at, 0, 0.5), rises(at, 0.3, 1)];
-  const isThere = isSearching || at > 0;
   return (
     <header ref={head} className={isOver ? 'nk-ibh nk-ibh--over' : 'nk-ibh'}>
       <div className="nk-ibh__bar">
-        <div className="nk-ibh__names" style={{ opacity: names }} inert={isSearching}>
+        <div className="nk-ibh__names" {...move.rest}>
           <h2 className="nk-ibh__name">Inbox</h2>
           {says && <span className="nk-ibh__many">{says}</span>}
         </div>
-        {isThere && (
-          <input
-            ref={field} className="nk-ibh__field" type="search" aria-label="Search in the inbox" enterKeyHint="search" autoComplete="off" spellCheck={false}
-            value={search ?? ''} onChange={(event) => onSearch?.(event.target.value)} inert={!isSearching} style={{ opacity: words }}
-          />
-        )}
-        {onSearch && (
-          <NockerlIconButton
-            ref={magnifier} icon={FIND} label="Search in the inbox" size={44} className="nk-ibh__sign nk-ibh__find" inert={isSearching} onClick={() => onSearch('')}
-            style={{ insetInlineStart: `calc(${1 - at} * (100% - ${beside}px) + ${at / 2}px)`, color: at > 0 ? `color-mix(in srgb, var(--color-accent-primary) ${Math.round(100 * rises(at))}%, var(--color-on-card-muted))` : undefined }}
-          />
-        )}
-        {items.length > 0 && names > 0 && (
-          <OneColumn.Provider value>
-            <NockerlMenu items={items} radio={show} onActivate={run}>
-              <NockerlIconButton icon={DOTS} label="More" size={44} className="nk-ibh__sign" inert={isSearching} style={{ insetInlineEnd: onClose ? 44 : 0, opacity: names }} />
-            </NockerlMenu>
-          </OneColumn.Provider>
-        )}
-        {(onClose || isThere) && (
-          <NockerlIconButton
-            icon={<NockerlIcon name="x" />} label={isSearching ? 'Close the search' : 'Close the inbox'} size={44} className="nk-ibh__sign"
-            style={{ insetInlineEnd: 0, opacity: onClose ? undefined : words }} inert={!onClose && !isSearching} onClick={() => (isSearching ? onSearch?.(undefined) : onClose?.())}
-          />
-        )}
+        <HeadSearch
+          {...{ head, move, search, onSearch, onClose }} label="Search in the inbox" closeLabel="Close the inbox"
+          beside={44 * (1 + (items.length ? 1 : 0) + (onClose ? 1 : 0))}
+        >
+          {items.length > 0 && move.at < 0.5 && (
+            <OneColumn.Provider value>
+              <NockerlMenu items={items} radio={show} onActivate={run}>
+                <NockerlIconButton icon={DOTS} label="More" size={44} className="nk-hs__sign" {...move.rest} style={{ ...move.rest.style, insetInlineEnd: onClose ? 44 : 0 }} />
+              </NockerlMenu>
+            </OneColumn.Provider>
+          )}
+        </HeadSearch>
       </div>
-      <Unfolds open={isSearching && filters.length > 0}>{() => <Filters filters={filters} onFilter={onFilter} />}</Unfolds>
+      <Unfolds open={move.isSearching && filters.length > 0}>{() => <Filters filters={filters} onFilter={onFilter} />}</Unfolds>
       <ComponentStyles name="inbox-head" css={INBOX_HEAD_STYLES} />
     </header>
   );
 }
 
-/** LEAF: its words and its choices are data. OWNS: the field for the search, and the buttons below it, which have no edge and no ground. */
-export const compose = { tier: 'leaf', owns: ['button', 'input'] } satisfies ComposeContract;
+/** LEAF: its words and its choices are data. OWNS: the buttons below the field for the search, which have no edge and no ground. */
+export const compose = { tier: 'leaf', owns: ['button'] } satisfies ComposeContract;
 
 export default InboxHead;

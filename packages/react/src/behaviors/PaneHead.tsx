@@ -10,6 +10,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
 import { wantsLessMotion } from '../spring.js';
+import { endsSearch, HeadSearch, useHeadSearch } from './HeadSearch.js';
 
 /** A page, and the word that leads to it. */
 export interface NockerlPageWord {
@@ -34,6 +35,10 @@ export interface PaneHeadProps {
   onDismiss?: (() => void) | undefined;
   /** The head of a whole page. The word of one that has no other is its title. */
   isPage?: boolean | undefined;
+  /** What somebody searches for. Only the head of a page has a place for that. */
+  search?: string | undefined;
+  onSearch?: ((search: string | undefined) => void) | undefined;
+  searchLabel?: string | undefined;
 }
 
 /** The word of a page, for whatever it leads to. */
@@ -69,8 +74,10 @@ function showsOpen(row: HTMLElement, behavior: ScrollBehavior): void {
   if (by !== 0) row.scrollTo({ left: row.scrollLeft + by, behavior });
 }
 
-export function PaneHead({ pages, open, onOpen, bodyId, back, onBack, actions, onDismiss, isPage = false }: PaneHeadProps) {
+export function PaneHead({ pages, open, onOpen, bodyId, back, onBack, actions, onDismiss, isPage = false, search, onSearch, searchLabel = 'Search' }: PaneHeadProps) {
   const own = useId();
+  const head = useRef<HTMLDivElement>(null);
+  const move = useHeadSearch(search);
   const words = useRef<HTMLDivElement>(null);
   const isChoice = pages.length > 1 && back === undefined;
   const Title = isPage ? 'h1' : 'h2';
@@ -99,15 +106,21 @@ export function PaneHead({ pages, open, onOpen, bodyId, back, onBack, actions, o
     words.current?.querySelectorAll<HTMLElement>('button')[to]?.focus();
   };
 
+  const end = (
+    <span className="nk-pnh__end" {...move.rest}>
+      {actions}
+      {onDismiss && <NockerlIconButton icon={<NockerlIcon name="x" strokeWidth={1.5} />} label="Close" size={44} onClick={() => onDismiss()} />}
+    </span>
+  );
   return (
-    <div className="nk-pnh">
+    <div ref={head} className={onSearch || move.at > 0 ? 'nk-pnh nk-pnh--finds' : 'nk-pnh'} onKeyDown={(event) => endsSearch(event, search, onSearch)}>
       {back !== undefined ? (
-        <button type="button" className="nk-pnh__back" aria-label={`Back to ${back}`} onClick={() => onBack?.()}>
+        <button type="button" className="nk-pnh__back" aria-label={`Back to ${back}`} onClick={() => onBack?.()} {...move.rest}>
           <NockerlIcon size={20} strokeWidth={1.5} path="M19 12H5m7 7-7-7 7-7" />
           <span>{back}</span>
         </button>
       ) : isChoice ? (
-        <div className="nk-pnh__words" role="tablist" ref={words} onKeyDown={onKeyDown}>
+        <div className="nk-pnh__words" role="tablist" ref={words} onKeyDown={onKeyDown} {...move.rest}>
           {pages.map(({ id, label, count = 0 }) => {
             const isOpen = id === open;
             return (
@@ -131,7 +144,7 @@ export function PaneHead({ pages, open, onOpen, bodyId, back, onBack, actions, o
         </div>
       ) : (
         pages.map(({ id, label, count = 0 }) => (
-          <Title key={id} className="nk-pnh__words" id={wordId(bodyId ?? own, id)}>
+          <Title key={id} className="nk-pnh__words" id={wordId(bodyId ?? own, id)} {...move.rest}>
             <span className="nk-pnh__word nk-pnh__word--on">
               {label}
               {count > 0 && <small>{count}</small>}
@@ -139,10 +152,7 @@ export function PaneHead({ pages, open, onOpen, bodyId, back, onBack, actions, o
           </Title>
         ))
       )}
-      <span className="nk-pnh__end">
-        {actions}
-        {onDismiss && <NockerlIconButton icon={<NockerlIcon name="x" strokeWidth={1.5} />} label="Close" size={44} onClick={() => onDismiss()} />}
-      </span>
+      {isPage ? <HeadSearch {...{ head, move, search, onSearch }} label={searchLabel}>{end}</HeadSearch> : end}
       <ComponentStyles name="pane-head" css={PANE_HEAD_STYLES} />
     </div>
   );

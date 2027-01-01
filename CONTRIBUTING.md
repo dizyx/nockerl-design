@@ -32,7 +32,7 @@ The sole exemption is verbatim third-party legal text, which keeps its original 
 
 The docs speak like a theory: they say what something is, and what happens then. So nobody in
 them says "we" or "our", and they talk to nobody: "the app passes it", and not "you pass it".
-That goes for every page, every README, the notes in `CHANGELOG.md`, and the comments that
+That goes for every page, every README, the notes of a version, and the comments that
 become the tables of the parameters. `scripts/theory.test.ts` finds what speaks of somebody.
 
 ## Where values live
@@ -102,7 +102,8 @@ Swift and Compose build and test in their own workflows.
 ## Pull requests
 
 Keep them focused: one concern per PR. Describe what changed and why, and call out
-anything visual. For something large, open an issue first, so that its shape is
+anything visual. What an app gets from it, or has to change, stands in a file of its own in
+[`changes/`](changes/README.md), and becomes the notes of the next version. For something large, open an issue first, so that its shape is
 clear before anybody builds it.
 
 ## Versioning
