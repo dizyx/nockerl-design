@@ -77,9 +77,12 @@ test('while somebody speaks the corner fades and cannot be reached, and afterwar
   expect([hidden(), buttons()]).toEqual([false, [CROSS, MIC]]);
 });
 
-test('without a corner there is no place for one', async () => {
-  const { host } = await show({ value: 'Water it', accessory: account });
-  expect([host.querySelector('.nk-area__corner') !== null, host.querySelector('.nk-area__well--corner') !== null]).toEqual([false, false]);
+test('without a corner there is no place for one, and neither is there in a field without a microphone', async () => {
+  const { host, render } = await show({ value: 'Water it', accessory: account });
+  const places = (): number => host.querySelectorAll('.nk-area__corner, .nk-area__well--corner').length;
+  expect(places()).toBe(0);
+  await render({ value: 'Water it', onMic: undefined, corner: cross });
+  expect(places()).toBe(0);
 });
 
 test('the microphone says to which field it belongs, and is off with its field, or when the app says so', async () => {

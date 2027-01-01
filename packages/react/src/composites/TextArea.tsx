@@ -305,7 +305,7 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
         className={words(
           'nk-area__well',
           isPrompt && 'nk-area__well--prompt',
-          corner ? 'nk-area__well--corner' : undefined,
+          isPrompt && corner ? 'nk-area__well--corner' : undefined,
           recording && 'nk-area__well--records',
           recording && value === '' && 'nk-area__well--free',
           focused && !inert && !recording && 'is-focus',
@@ -350,7 +350,7 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
             onBlur?.(e);
           }}
         />
-        {corner && (
+        {isPrompt && corner && (
           <div className="nk-area__corner" inert={recording !== undefined}>
             {corner}
           </div>
