@@ -254,7 +254,9 @@ There is no such pill on Swift. The parameters of the one above are on the page
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** a session with an `href` is a link, so the middle button of the mouse opens it in a new tab. The
   right button and the menu key do the same as a long press. Behind the sessions of the list there can be
-  chips of one's own, as `children`. A `NockerlSessionChip` gets what it shows as single props.
+  chips of one's own, as `children`. Passing `panel`, `panelAbout`, `onPanelClose` and `panelFreeBelow` opens
+  a [session panel](/components/session-panel/) below the row. A `NockerlSessionChip` gets what it shows as
+  single props.
 - **Kotlin:** a `NockerlSessionChip` takes a `NockerlSession`, as it stands in the list.
 - **Swift:** has no such row.
 - **The way back to the newest message:** `NockerlJumpToLatest` on the web and on Kotlin. The web hides it with `hidden`, and
