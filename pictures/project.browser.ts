@@ -232,6 +232,34 @@ test('on a phone the pill makes room while somebody reads on, and comes back on 
   expect(await isAway()).toBe(false);
 });
 
+test('on a phone the pill stays as long as its panel is open, and a panel that opens brings it back', async () => {
+  const isAway = (): Promise<boolean> => page.locator('.nk-pp__pill--away').count().then((many) => many > 0);
+  const scrolls = async (by: number): Promise<void> => {
+    await page.mouse.move(200, 600);
+    await page.mouse.wheel(0, by);
+    await page.waitForTimeout(120);
+  };
+  await show({ long: 20 }, 411);
+  await scrolls(-600);
+  await scrolls(40);
+  expect(await isAway()).toBe(true);
+  await change({ long: 20, about: 'main' });
+  expect(await isAway()).toBe(false);
+  await rests();
+  expect([(await box('.nk-scb')).y, await page.locator('.nk-spn').getAttribute('aria-label')]).toEqual([54 + 38, 'North Hut']);
+  await scrolls(40);
+  expect(await isAway()).toBe(false);
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  expect(await heard()).toContain('closes');
+  // Afterwards it goes away only when somebody reads on again.
+  await change({ long: 20 });
+  await rests();
+  expect(await isAway()).toBe(false);
+  await scrolls(-60);
+  await scrolls(40);
+  expect(await isAway()).toBe(true);
+});
+
 test('without a line around it, it goes by its own width', async () => {
   await show({ alone: true, tool: 'files' }, 1240);
   expect([await inPane(), await sides('.nk-pp__first')]).toEqual([['Tasks, 5 false', 'Files true'], [0, 808]]);

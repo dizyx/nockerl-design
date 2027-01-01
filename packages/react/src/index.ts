@@ -77,6 +77,7 @@ export { NOCKERL_RECORDING_HUD_STYLES, NockerlRecordingHud, type NockerlRecordin
 export { NOCKERL_SELECT_STYLES, NockerlSelect, type NockerlSelectProps, type NockerlSelectOption, type NockerlSelectSize, type NockerlSelectStatus } from './composites/Select.js';
 export { NOCKERL_SESSION_CHIP_STYLES, NockerlContextChip, NockerlSessionChip, contextLineColor, type NockerlContextChipProps, type NockerlSessionChipDot, type NockerlSessionChipProps } from './composites/SessionChip.js';
 export { NOCKERL_SESSION_CHIPS_BAR_STYLES, NockerlSessionChipsBar, type NockerlSessionChipsBarProps } from './composites/SessionChipsBar.js';
+export { NOCKERL_SESSION_PANEL_STYLES, NockerlSessionPanel, type NockerlSessionPanelProps } from './composites/SessionPanel.js';
 export type { NockerlRunsOn, NockerlSession, NockerlSessionState, NockerlTool } from './sessions.js';
 export { NOCKERL_STEPPER_STYLES, NockerlStepper, type Step, type StepStatus, type NockerlStepperOrientation, type NockerlStepperProps } from './composites/Stepper.js';
 export { NOCKERL_SYSTEM_LINE_STYLES, NockerlSystemLine, type NockerlSystemLineProps } from './composites/SystemLine.js';

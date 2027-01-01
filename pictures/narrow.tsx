@@ -37,6 +37,7 @@ import {
   NockerlProse,
   NockerlRadioGroup,
   NockerlSelect,
+  NockerlSessionPanel,
   NockerlStepper,
   NockerlSubagentCall,
   NockerlSubagentCard,
@@ -95,6 +96,11 @@ const PARTS: Record<string, ReactNode> = {
   'radio cards': <NockerlRadioGroup label="x" variant="card" value="a" options={[{ value: 'a', label: LONG, description: LONG }]} />,
   'radio tiles': (
     <NockerlRadioGroup label={LONG} variant="tile" value="a" options={[{ value: 'a', label: LONG, icon, used: 0.5, description: LONG, state: 'warning', note: LONG, noteIcon: icon }, { value: 'b', label: LONG, disabledBecause: LONG }]} />
+  ),
+  'session panel': (
+    <NockerlSessionPanel title={LONG} onTitleChange={nothing} onStart={nothing}>
+      <p>{LONG}</p>
+    </NockerlSessionPanel>
   ),
   checkbox: <NockerlCheckbox checked label={LONG} description={LONG} />,
   switch: <NockerlSwitch checked label={LONG} description={LONG} />,

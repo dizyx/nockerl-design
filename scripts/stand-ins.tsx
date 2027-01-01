@@ -268,6 +268,10 @@ declare function openPm(): void;
 declare const isAtTheEnd: boolean;
 declare function toTheEnd(): void;
 
+// == session-panel
+declare function renameSession(id: string, name: string): void;
+declare function startSession(name: string, harness: string, account: string): void;
+
 // == skeleton
 interface Session { id: string }
 declare function SessionRow(props: { session: Session }): ReactNode;

@@ -4619,6 +4619,34 @@
           "description": "What can be done with a session, with its <code>id</code>: a long press on it, the right button of the mouse, or the menu key."
         },
         {
+          "name": "panel",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What opens out of the pill below its row, like a <code>NockerlSessionPanel</code>. As long as it is there, the pill is open, and stays on a phone, too."
+        },
+        {
+          "name": "panelAbout",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the session that the panel is about, or <code>'new'</code> for the plus. A small peak points there."
+        },
+        {
+          "name": "onPanelClose",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody closes the panel: a click on the x, or Escape. The app takes <code>panel</code> away."
+        },
+        {
+          "name": "panelFreeBelow",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "So much stays free in the window below the panel, for the message box. Without it, 96."
+        },
+        {
           "name": "tools",
           "type": "readonly NockerlTool[]",
           "optional": true,
@@ -5291,6 +5319,34 @@
           "description": "A click on one of them, also on the open one."
         },
         {
+          "name": "panel",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What opens below the row, like a <code>NockerlSessionPanel</code>. While it is given, the pill is open."
+        },
+        {
+          "name": "panelAbout",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the session the panel is about, or <code>'new'</code> for the plus. The peak in the divider line points there."
+        },
+        {
+          "name": "onPanelClose",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when the panel is closed with the x button or Escape. The app removes <code>panel</code>."
+        },
+        {
+          "name": "panelFreeBelow",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "Space left free below the open panel in the window, for the message box. Defaults to 96."
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "optional": true,
@@ -5317,6 +5373,97 @@
           "optional": true,
           "default": null,
           "description": "Its style, like where it stands above the chat."
+        }
+      ]
+    },
+    "NockerlSessionPanel": {
+      "file": "packages/react/src/composites/SessionPanel.tsx",
+      "propsType": "NockerlSessionPanelProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The name of the session, shown large in the head."
+        },
+        {
+          "name": "onTitleChange",
+          "type": "(title: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when the name changes. Without it, the name cannot be edited."
+        },
+        {
+          "name": "isNew",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "When true, the name is an input from the start, with the proposal selected for immediate replacement."
+        },
+        {
+          "name": "choice",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "The first choice, like the harness of a new session. Stands below the head on narrow panels and in the head from 600 on."
+        },
+        {
+          "name": "trailing",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Short content at the end of the head, like the harness of an existing session."
+        },
+        {
+          "name": "onStart",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows the round filled start button and runs when it is pressed, or on Enter in a new session name."
+        },
+        {
+          "name": "startDisabled",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Disables the start button, replacing its fill with a hairline and muting the arrow."
+        },
+        {
+          "name": "startLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Accessible name for the start button. Defaults to \"Start\" followed by the session name."
+        },
+        {
+          "name": "page",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Identifies the current page. When this changes, the frame transitions smoothly to the new content."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What stands on the current page."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Extra class on the panel section."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "optional": true,
+          "default": null,
+          "description": "Inline style on the panel section."
         }
       ]
     },
