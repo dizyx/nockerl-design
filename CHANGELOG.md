@@ -2,6 +2,25 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.20.0
+
+Released 2027-01-01. A panel opens out of the pill with the sessions, for a new one and for what one of them runs on. A list with mountains shows what has changed in the files of a project, and a file opens with its change. What an app writes into the page behind a dialog sleeps with it, and the dialog keeps the focus. All of that is for the web. On Android, the head of a page can search. Nothing has to change in an app.
+
+### React
+
+- **New: `NockerlSessionPanel`,** for a new session, or for what one of them runs on. It opens out of the pill with the sessions: a `NockerlSessionChipsBar` has a `panel` now, and a small peak in the line below its row points at the session that it is about, with `panelAbout`. The plus turns into an x, and `onPanelClose` hears it. The name stands large in the panel and can be changed, and another `page` takes the place of the one before. The chat behind it stays usable, and the message box stays free below it. A `NockerlProjectPage` takes the same options and hands them on.
+- **The open session never fades** in a `NockerlSessionChipsBar` with more sessions than have room. At some places, the end of the row faded through it.
+- **New: `NockerlChanges`,** the files that have changed in a project, the newest first. Above them stand how many files and lines that are, and a mountain for each file: the higher it is, the more has changed. The one that is being written right now is a cyan peak, and sinks into its mountain when it is done. A click on a row opens the file. Its large number has a new token, on every platform: `--font-size-40`.
+- **A `NockerlFileViewer` can begin with what has changed in a file.** `change` has the text from before and the one from now, or says why there is nothing to compare. "Change" and "Code" stand in the head of the window then, and how many lines are new and gone. A new file says so behind its folder, and one that is gone has only its change.
+- **`NockerlTree` and `NockerlFileExplorer` have `quiet`:** gray, and without a card. For all files, below the few that have changed.
+- **`NockerlDiff` has `size="page"`.** It fills the place in which it stands, without a head and without an edge.
+- **A button or a field that the app writes into the page while a dialog, a drawer or a photo is open sleeps with it.** It can no longer be clicked, take the focus by itself or be found by a screen reader, as with the browser's own dialog. And the dialog keeps the focus, so a key goes where it went before.
+- **New: `nockerlIsCovered()`,** so a shortcut of the app can do nothing while a dialog, a drawer or a photo lies above the page. The window hears its keys anyway, as it does with a dialog of the browser.
+
+### Android
+
+- **A `NockerlPageHead` can search,** with `onSearch`, as on the web. A magnifier stands in front of its buttons then, and a tap on it puts a field in the place of everything else, as in the inbox. The x, Escape and "Back" end the search.
+
 ## 2.19.0
 
 Released 2027-01-01. The letters in a list of tasks are smaller, and an epic shows and hides its tasks. Several numbers stand in tiles with one slider for all of them, and a row of fields says what is set and opens below itself. On the web, a field for a prompt can have a microphone. Android has the window for a form. In Swift, VoiceOver presses what a mouse presses. Nothing has to change in an app.
