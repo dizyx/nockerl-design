@@ -1,14 +1,14 @@
 /**
- * FilePage is what stands in the window for a file, below its head: a page to read, its code, a picture, a few words about why nothing can be shown, or gray
- * lines while it still loads. One of them goes when another one comes, and each keeps its place. It is an inner part of NockerlFileViewer, and it is not
+ * FilePage is what stands in the window for a file, below its head: what has changed in it, a page to read, its code, a picture, a few words about why nothing
+ * can be shown, or gray lines while it still loads. One of them goes when another one comes, and each keeps its place. It is an inner part of NockerlFileViewer, and it is not
  * published.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, UIEvent } from 'react';
-import type { FileView } from '../behaviors/FileHead.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { bytesSaid, lookOf, type NockerlFile, type NockerlFileContent } from '../file.js';
+import type { NockerlDiffLine } from '../diffRows.js';
+import { bytesSaid, waitsAs, type FileView, type NockerlFile, type NockerlFileContent, type Sights } from '../file.js';
 import { IF_WIDE } from '../fileWindow.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { SHEET } from '../primitives/FileSign.js';
@@ -17,6 +17,7 @@ import { NockerlSkeleton, NockerlSkeletonGroup } from '../primitives/Skeleton.js
 import { NockerlSpinner } from '../primitives/Spinner.js';
 import { useCopied } from '../useCopied.js';
 import { NockerlCodeBlock } from './CodeBlock.js';
+import { NockerlDiff } from './Diff.js';
 import { NockerlEmptyState } from './EmptyState.js';
 import { NockerlProse } from './Prose.js';
 
@@ -85,11 +86,12 @@ const FOLD = 'M14 2v5a1 1 0 0 0 1 1h5';
 /** What stands on the sheet. Lucide: file, file-exclamation-point, file-question-mark, file-x */
 const ON_THE_SHEET = { empty: FOLD, large: 'M12 9v4M12 17h.01', other: 'M12 17h.01M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3', failed: `${FOLD}M14.5 12.5l-5 5M9.5 12.5l5 5` };
 
-/** Why there is nothing to see. */
-function Nothing({ path, content }: { path: string; content: Exclude<NockerlFileContent, { kind: 'picture' }> }) {
+/** Why there is nothing to see. With `change`, somebody would like to see what has changed. */
+function Nothing({ path, content }: { path: string; content: Exclude<NockerlFileContent, { kind: 'picture' }> | { kind: 'change'; why: string } }) {
   const { kind } = content;
-  const look = { icon: <NockerlIcon path={SHEET + ON_THE_SHEET[kind === 'text' ? 'empty' : kind]} />, 'data-middle': 'both' };
+  const look = { icon: <NockerlIcon path={SHEET + ON_THE_SHEET[kind === 'text' ? 'empty' : kind === 'change' ? 'other' : kind]} />, 'data-middle': 'both' };
   const copies = useCopyPath(path);
+  if (kind === 'change') return <NockerlEmptyState {...look} title="Nothing to compare" description={content.why} actions={copies} />;
   if (kind === 'text') return <NockerlEmptyState {...look} title="Nothing in it" />;
   if (kind === 'large') return <NockerlEmptyState {...look} title="Too large to show" description={`It has ${bytesSaid(content.bytes)}. Up to ${bytesSaid(content.most)} can be shown here.`} actions={copies} />;
   if (kind === 'other') return <NockerlEmptyState {...look} title="Nothing to read" description={content.what ? `This file is ${content.what}.` : 'There is no text in this file.'} actions={copies} />;
@@ -132,37 +134,49 @@ export type FileShows = FileView | 'picture' | 'nothing' | 'waits' | 'later';
 export interface FilePageProps {
   file: NockerlFile;
   name: string;
+  sights: Sights;
+  /** The lines of its change, when somebody has compared them. */
+  lines: NockerlDiffLine[] | undefined;
   shows: FileShows;
+  isWide: boolean;
   /** Called when a page has left its beginning, or is back there. */
   onScrolled: (isScrolled: boolean) => void;
   /** Called when the picture is there, with how large it is, or without it when it can't be loaded. */
   onPicture: (size: { width: number; height: number } | undefined) => void;
 }
 
-export function FilePage({ file: { path, line, lastLine, content }, name, shows, onScrolled, onPicture }: FilePageProps) {
-  const text = content?.kind === 'text' ? content : undefined;
-  const picture = content?.kind === 'picture' ? content : undefined;
+export function FilePage({ file: { path, line, lastLine, ...file }, name, sights: { text, change, why, waits }, lines, shows, isWide, onScrolled, onPicture }: FilePageProps) {
+  const { content } = file;
+  const page = content?.kind === 'text' ? content.page : undefined;
+  const picture = !waits && content?.kind === 'picture' ? content : undefined;
   const [loaded, setLoaded] = useState<string>();
   // No more than the file has. Somebody can write any number behind its name.
   const marked = useMemo(() => {
     if (line === undefined || text === undefined) return [];
-    const last = Math.min(lastLine ?? line, text.text.split('\n').length);
+    const last = Math.min(lastLine ?? line, text.split('\n').length);
     return Array.from({ length: Math.max(1, last - line + 1) }, (_, i) => line + i);
   }, [text, line, lastLine]);
   return (
     <>
       <Pane isShown={shows === 'waits'}>
-        <Lines name={name} isPage={lookOf({ path, line }) === 'page'} />
+        <Lines name={name} isPage={waitsAs({ path, line, change: file.change }) === 'page'} />
+      </Pane>
+      <Pane isShown={shows === 'change'} stays>
+        {why !== undefined ? (
+          <Nothing path={path} content={{ kind: 'change', why }} />
+        ) : (
+          change && <NockerlDiff className="nk-fv__code" size="page" path={path} before={change.before} after={change.after} lines={lines} copyText={text ?? change.before} wrap={!isWide} />
+        )}
       </Pane>
       <Pane isShown={shows === 'preview'} stays>
         <div className="nk-fv__scroll" role="group" aria-label={name} tabIndex={0} onScroll={(event: UIEvent<HTMLElement>) => onScrolled(event.currentTarget.scrollTop > 0)}>
           <NockerlProse density="page" className="nk-fv__text" data-middle="">
-            {text?.page}
+            {page}
           </NockerlProse>
         </div>
       </Pane>
       <Pane isShown={shows === 'code'} stays>
-        {text && <NockerlCodeBlock className="nk-fv__code" size="page" code={text.text} filename={name} showLineNumbers highlightLines={marked} />}
+        {text !== undefined && <NockerlCodeBlock className="nk-fv__code" size="page" code={text} filename={name} showLineNumbers highlightLines={marked} />}
       </Pane>
       <Pane isShown={shows === 'picture'}>
         <div className="nk-fv__picture">
@@ -182,7 +196,7 @@ export function FilePage({ file: { path, line, lastLine, content }, name, shows,
           )}
         </div>
       </Pane>
-      <Pane isShown={shows === 'nothing'}>{content && content.kind !== 'picture' && <Nothing path={path} content={content} />}</Pane>
+      <Pane isShown={shows === 'nothing'}>{content?.kind !== 'picture' && <Nothing path={path} content={content ?? { kind: 'text', text: '' }} />}</Pane>
       <ComponentStyles name="file-page" css={FILE_PAGE_STYLES} />
     </>
   );

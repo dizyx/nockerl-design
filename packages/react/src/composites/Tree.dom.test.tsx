@@ -163,3 +163,14 @@ test('the files of a project: a heading, its buttons, and words when there is no
   await act(() => root!.render(<NockerlFileExplorer nodes={[]} expandedIds={new Set()} emptyMessage="Make the first one." emptyAction={<b>new</b>} />));
   expect([host.querySelectorAll('[role=tree]').length, host.querySelector('.nk-fx__body')!.textContent]).toEqual([0, 'No filesMake the first one.new']);
 });
+
+test('a quiet one stands on no card and has no colors, and does all the same', async () => {
+  const colors = (): string[] => [...document.querySelectorAll<HTMLElement>('.nk-tree__icon')].map((sign) => sign.style.color).filter(Boolean);
+  await show();
+  expect([document.querySelector('.nk-tree')!.classList.contains('nk-surface'), colors().length]).toEqual([true, 3]);
+  const { taken } = await show({ quiet: true });
+  const tree = document.querySelector('.nk-tree')!;
+  expect([tree.classList.contains('nk-surface'), colors().length, tree.getAttribute('role'), tree.getAttribute('aria-label')]).toEqual([false, 0, 'tree', 'Files']);
+  await act(() => [...document.querySelectorAll<HTMLElement>('[role=treeitem]')].find((row) => row.textContent === 'README')!.click());
+  expect(taken).toEqual(['readme']);
+});

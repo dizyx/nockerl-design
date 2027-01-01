@@ -1,41 +1,21 @@
 /**
- * NockerlTree: the Tier-3 recursive TREE-VIEW composite. ONE home for the multi-level
- * hierarchy (file tree / task subtree) the dashboard + any nested-list surface needs, so a
- * tree can never drift: recursive nesting with per-node expand/collapse, depth indentation +
- * guide-line rails, disclosure chevrons, single-select (a cyan ring + cyan ink, no fill) OR
- * multi-select tri-state checkboxes that propagate parent↔child, and the full WAI-ARIA tree
- * keyboard pattern (roving tabindex, one tab stop).
+ * NockerlTree: things in things, which somebody opens one by one, like files in folders or the steps of a task. One of them is chosen, or several with
+ * checkboxes, and a folder chooses everything in it. For things in one row below each other there is NockerlListItem, and for a few large sections the
+ * accordion.
  *
- * DISTINCT from its neighbours (do not re-derive in a demo):
- *   • list      = flat sectioned rows (NockerlListItem).
- *   • accordion = a few stacked collapsible sections.
- *   • tree      = a RECURSIVE, multi-level hierarchy with per-node expand/collapse.
- * Reach for NockerlTree only when nesting is genuinely recursive.
+ * A row is a control of its own (`role="treeitem"`), and no NockerlListItem: a button in it would be a second stop for Tab, and the arrow keys would not work.
+ * For the same reason the checkboxes are only drawn, and the row says whether it is checked.
  *
- * COMPOSITION NOTE (a11y decision, preserved from the source island): a tree `treeitem` is a
- * genuinely DISTINCT control from NockerlListItem: it is the focusable role="treeitem" carrying
- * aria-level / aria-setsize / aria-posinset in a single-tab-stop roving-tabindex tree. Nesting a
- * NockerlListItem <button> inside a role="treeitem" is a WAI-ARIA anti-pattern (double tab stop,
- * breaks tree keyboard nav), so the node row is the tree's OWN control (it owns that <button>).
- * The tri-state boxes are decorative spans (the treeitem owns aria-checked), not NockerlCheckbox
- * facsimiles (a real <input role=checkbox> nested in the treeitem would be a second control).
- * NockerlIcon supplies every glyph. This keeps the tree's a11y correct AND its visuals verbatim.
- *
- * Design laws encoded here:
- *   - the CARD lifts (neutral shadow + catch-light, never a glow); rows are FLAT (depth = card
- *     + indentation).
- *   - feedback animates a neutral wash + scale + the chevron rotation only (no fill swap).
+ * How it looks:
+ *   - the card is raised, and the rows on it are flat. A row says with its indent how deep it is.
+ *   - under the mouse there is a neutral ground, and the arrow turns. No fill changes its color.
  *   - a folder unfolds below its row, and folds up again. Rows that had to load first unfold, too.
- *   - a SELECTED node = a selection-weight cyan ring + cyan ink, with no fill (NOT a glow,
- *     NOT a left rail, per LAW 6).
- *   - guide lines + chevron + file icons ride the divider + muted tokens; file-type icons use
- *     the categorical file-type ramp (data color, never the brand cyan).
- *   - focus is an OUTLINE ring on the active row, never a colored shadow.
- *
- * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a var(--token); literals
- * remain only for pure geometry (icon boxes, the 20px indent step, hairline thickness, curves).
+ *   - the chosen row has a thin cyan line around it: no fill, no glow, and no stripe at its left.
+ *   - the sign of a file has the color of its type, and never the cyan of the brand.
+ *   - the focus is a line around the row.
  */
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { FileSign } from '../primitives/FileSign.js';
 import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { Unfolds } from '../behaviors/Unfolds.js';
@@ -158,6 +138,16 @@ export const NOCKERL_TREE_STYLES = `
   border: var(--space-0-5) solid var(--color-on-card-muted); border-top-color: transparent;
   display: inline-block; animation: nk-tree-sp .7s linear infinite; }
 @keyframes nk-tree-sp { to { transform: rotate(360deg); } }
+
+/* Quiet: gray, thin and without a card. It stands on the card of something else, below what is more important, and its rows are round as those there. A file
+   has the sign of its language. */
+.nk-tree--quiet { padding: 0; color: var(--color-on-card-muted); }
+.nk-tree--quiet .nk-tree__row { min-height: var(--space-8); padding-right: calc(var(--space-1) + var(--space-0-5)); border-radius: var(--radius-control); }
+.nk-tree--quiet :is(.nk-tree__row, .nk-tree__chev--open, .nk-tree__label) { color: inherit; }
+.nk-tree--quiet .nk-tree__label--folder { font-weight: inherit; }
+/* It begins at the edge of its rows, and the line of an open folder comes out of its arrow. */
+.nk-tree--quiet .nk-tree__indent { margin-right: calc(-1 * var(--space-2)); }
+@media (pointer: coarse) { .nk-tree--quiet .nk-tree__row { min-height: calc(var(--space-10) + var(--space-1)); } }
 @media (prefers-reduced-motion: reduce) {
   .nk-tree__row, .nk-tree__chev { transition: none; }
   .nk-tree__spin { animation-duration: 1.4s; }
@@ -234,7 +224,7 @@ const NAV_KEYS = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'En
 interface RowProps {
   node: NockerlTreeNode;
   depth: number; level: number; setSize: number; posInSet: number;   // indent + ARIA position
-  expanded: boolean; focused: boolean;
+  expanded: boolean; focused: boolean; quiet: boolean;
   selectable: NockerlTreeSelectable; selected: boolean; checkState?: 'on' | 'off' | 'mixed' | undefined;
   onToggle: (id: string) => void;
   onSelect: (id: string) => void;
@@ -248,7 +238,7 @@ interface RowProps {
  */
 function TreeRow({
   node, depth, level, setSize, posInSet, expanded, selectable, selected, checkState,
-  focused, onToggle, onSelect, registerRef,
+  focused, quiet, onToggle, onSelect, registerRef,
 }: RowProps) {
   const isFolder = node.kind === 'folder';
   const ft: NockerlTreeFileType = isFolder ? 'folder' : node.fileType ?? 'default';
@@ -296,7 +286,7 @@ function TreeRow({
         </span>
       )}
       {/* File / folder icon: folder + file-type tints from the categorical ramp. */}
-      <span className="nk-tree__icon" style={{ color: FILE_TINT[ft] }} aria-hidden="true">{icon}</span>
+      <span className="nk-tree__icon" style={quiet ? undefined : { color: FILE_TINT[ft] }} aria-hidden="true">{quiet && !isFolder ? <FileSign path={node.name} className="nk-tree__sign" /> : icon}</span>
       <span className={`nk-tree__label${isFolder ? ' nk-tree__label--folder' : ''}`}>{node.name}</span>
       {typeof node.count === 'number' && node.count > 0 && <span className="nk-tree__badge">{node.count}</span>}
     </div>
@@ -343,6 +333,8 @@ export interface NockerlTreeProps {
   checkedIds?: Set<string> | undefined;
   /** With `multi`: called with the ids of all chosen files. */
   onCheckedChange?: ((next: Set<string>) => void) | undefined;
+  /** All of it in gray and without a card, for below something that is more important, like a `NockerlChanges`. For a finger, its rows are higher then. */
+  quiet?: boolean | undefined;
 }
 
 /**
@@ -358,7 +350,7 @@ export interface NockerlTreeProps {
  */
 export function NockerlTree({
   nodes, selectable = 'single', ariaLabel, expandedIds, onToggleExpand,
-  selectedId, onSelect, checkedIds, onCheckedChange,
+  selectedId, onSelect, checkedIds, onCheckedChange, quiet = false,
 }: NockerlTreeProps) {
   const refs = useRef(new Map<string, HTMLDivElement>());
   const flat = useMemo(() => visibleIds(nodes, expandedIds), [nodes, expandedIds]);
@@ -449,7 +441,7 @@ export function NockerlTree({
         <div key={n.id} role="none">
           <TreeRow
             node={n} depth={depth} level={level} setSize={levelNodes.length} posInSet={i + 1}
-            expanded={open} focused={activeFocus === n.id} selectable={selectable}
+            expanded={open} focused={activeFocus === n.id} selectable={selectable} quiet={quiet}
             selected={selectable === 'single' && selectedId === n.id}
             checkState={selectable === 'multi' ? computeCheckState(n) : undefined}
             onToggle={toggle} onSelect={select} registerRef={registerRef}
@@ -473,12 +465,15 @@ export function NockerlTree({
       );
     });
 
-  return (
-    <NockerlSurface level={2} className="nk-tree" role="tree" aria-label={ariaLabel} aria-multiselectable={selectable === 'multi' || undefined} onKeyDown={onKeyDown}>
+  const its = { role: 'tree', 'aria-label': ariaLabel, 'aria-multiselectable': selectable === 'multi' || undefined, onKeyDown };
+  const inside = (
+    <>
       {renderLevel(nodes, 0, 1)}
       <ComponentStyles name="tree" css={NOCKERL_TREE_STYLES} />
-    </NockerlSurface>
+    </>
   );
+  if (quiet) return <div {...its} className="nk-tree nk-tree--quiet">{inside}</div>;
+  return <NockerlSurface {...its} level={2} className="nk-tree">{inside}</NockerlSurface>;
 }
 
 // CONTAINER: the recursive tree. It OWNS its node row's raw <button> chevron (a tree treeitem

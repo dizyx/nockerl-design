@@ -11,8 +11,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
 import com.dizyx.nockerl.design.components.NockerlFacetedBackground
@@ -52,6 +55,39 @@ fun GalleryPageHeadAlone() =
             NockerlPageHead(MoreWords, open = "heating")
             NockerlPageHead(MoreWords, open = "windows")
             NockerlPageHead(MoreWords, open = "power", actions = { NewOne() })
+        }
+    }
+
+/** With a search: the magnifier in front of the buttons, and the field in the place of everything else. */
+@ShowkaseComposable(name = "PageHead · Search 1280dp", group = GROUP, widthDp = TABLET)
+@Preview(widthDp = TABLET)
+@Composable
+fun GalleryPageHeadSearchTablet() = Searches()
+
+/** The same on a phone. */
+@ShowkaseComposable(name = "PageHead · Search 443dp", group = GROUP, widthDp = 443)
+@Preview(widthDp = 443)
+@Composable
+fun GalleryPageHeadSearch() = Searches()
+
+/** With larger letters, the signs keep their size, and the letters of the field get larger. */
+@ShowkaseComposable(name = "PageHead · Search, large font 443dp", group = GROUP, widthDp = 443)
+@Preview(widthDp = 443)
+@Composable
+fun GalleryPageHeadSearchLargeFont() =
+    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.3f)) {
+        Searches()
+    }
+
+@Composable
+private fun Searches() =
+    NockerlFacetedBackground(animate = false) {
+        Column(Modifier.fillMaxWidth()) {
+            val tasks = listOf(NockerlPageWord("tasks", "Tasks", count = 24))
+            NockerlPageHead(tasks, open = "tasks", onSearch = {}, actions = { NewOne() })
+            NockerlPageHead(tasks, open = "tasks", search = "tomato", onSearch = {}, actions = { NewOne() })
+            NockerlPageHead(MoreWords, open = "heating", onSearch = {}, actions = { NewOne() })
+            NockerlPageHead(PumpWords, open = "pumps", back = "Pumps", onBack = {}, onSearch = {})
         }
     }
 

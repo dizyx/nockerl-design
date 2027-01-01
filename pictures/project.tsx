@@ -4,7 +4,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { NockerlNavLine, NockerlProjectPage, type NockerlProjectPageProps, type NockerlSession } from '../packages/react/src/index';
+import { NockerlNavLine, NockerlProjectPage, NockerlSessionPanel, type NockerlProjectPageProps, type NockerlSession } from '../packages/react/src/index';
 import { fonts } from './look';
 import { GROUPS, PLACES, PROJECTS } from './scenes-navline';
 import { Talk } from './scenes-project';
@@ -31,9 +31,11 @@ export interface Shown extends Pick<NockerlProjectPageProps, 'back'> {
   tool?: string;
   long?: number;
   state?: NockerlSession['state'];
+  /** The session that a panel is about. */
+  about?: string;
 }
 
-function Page({ id, tool: first, long = 0, state, back }: Shown & { id: string }) {
+function Page({ id, tool: first, long = 0, state, back, about }: Shown & { id: string }) {
   const [open, setOpen] = useState('main');
   const [tool, setTool] = useState(first);
   return (
@@ -59,6 +61,9 @@ function Page({ id, tool: first, long = 0, state, back }: Shown & { id: string }
       )}
       back={back}
       onBack={() => void heard.push('back')}
+      panel={about && <NockerlSessionPanel title="North Hut">What it runs on</NockerlSessionPanel>}
+      panelAbout={about}
+      onPanelClose={() => void heard.push('closes')}
     >
       {(top) => (
         <div data-top={top} data-session={open} style={{ height: '100%' }}>

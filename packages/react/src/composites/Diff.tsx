@@ -44,7 +44,7 @@ export interface NockerlDiffProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   view?: 'unified' | 'split' | undefined;
   /** So many unchanged lines stay beside a change. When more than that are behind them, they fold up. `Infinity` folds nothing. */
   collapseContext?: number | undefined;
-  /** The old and the new number in front of each line, and `@@` where a place begins. By default only in the regular size. */
+  /** The old and the new number in front of each line, and `@@` where a place begins. By default in every size but the slim one. */
   showLineNumbers?: boolean | undefined;
   /** Breaks long lines. By default only in the slim size. Turn it on in a card, because nobody should have to scroll sideways there to see what has changed. */
   wrap?: boolean | undefined;
@@ -58,8 +58,8 @@ export interface NockerlDiffProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   isNew?: boolean | undefined;
   /** Something else to copy than the new text. */
   copyText?: string | undefined;
-  /** `slim` has no bar at the top and less space. */
-  size?: 'regular' | 'slim' | undefined;
+  /** `slim` has no bar at the top and less space. `page` fills the place it stands in, without a head and an edge, as in a `NockerlFileViewer`. */
+  size?: 'regular' | 'slim' | 'page' | undefined;
 }
 
 /** Up to here everything is drawn at once. */
@@ -124,6 +124,8 @@ button.nk-diff__band:focus-visible { outline: var(--space-0-5) solid var(--color
 
 /* It lies above the room around the name of the file that a finger hits. */
 @media (pointer: coarse) { button.nk-diff__band { position: relative; z-index: 2; } }
+/* Where long lines break in the window for a file, nothing runs below the button that copies, so it stands in the first row and has no ground of its own. */
+.nk-diff.nk-code--page.nk-code--wrap .nk-code__corner { z-index: 3; top: calc(-1 * var(--space-px)); background: none; }
 @media (prefers-reduced-motion: reduce) { button.nk-diff__band { transition: none; } }
 `;
 export const NOCKERL_DIFF_STYLES = CODE_FRAME_STYLES + DIFF_NAME_STYLES + DIFF_STYLES;
@@ -282,7 +284,7 @@ function rowsHigh(box: HTMLElement, most: number): number {
  * <NockerlDiff path={input.file_path} before={input.old_string} after={input.new_string} showLineNumbers={false} wrap />
  */
 export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function NockerlDiff(
-  { path, onOpen, language, before = '', after = '', lines, view = 'unified', collapseContext = 3, size = 'regular', showLineNumbers = size === 'regular', wrap = size === 'slim', maxLines, expanded, onExpandedChange, isNew = false, copyText, className, style, ...rest },
+  { path, onOpen, language, before = '', after = '', lines, view = 'unified', collapseContext = 3, size = 'regular', showLineNumbers = size !== 'slim', wrap = size === 'slim', maxLines, expanded, onExpandedChange, isNew = false, copyText, className, style, ...rest },
   ref,
 ) {
   const compared = useMemo(() => (lines ? numbered(lines) : rowsOf(before, after)), [lines, before, after]);
@@ -376,6 +378,7 @@ export const NockerlDiff = forwardRef<HTMLDivElement, NockerlDiffProps>(function
         </>
       }
       slim={size === 'slim'}
+      page={size === 'page'}
       long={long}
       columns={columns}
       copy={() => copyText ?? (lines ? rows.filter((row) => row.kind !== 'removed').map((row) => row.text).join('\n') : after)}

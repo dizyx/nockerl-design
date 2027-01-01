@@ -25,11 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -185,14 +180,8 @@ fun NockerlInbox(
         )
     val shown = view.shown
     val isGray = isLong(isEmptyYet)
-    val closesSearch =
-        Modifier.onKeyEvent {
-            val closes = search != null && it.key == Key.Escape
-            if (closes && it.type == KeyEventType.KeyDown) onSearch?.invoke(null)
-            closes
-        }
     NockerlSurface(
-        modifier = modifier.then(closesSearch),
+        modifier = modifier.endsSearch(search, onSearch),
         gradient = nockerlSurfaceGradient(),
         border = LocalNockerlColors.current.cardHairline,
     ) {

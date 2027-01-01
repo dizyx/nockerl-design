@@ -34,6 +34,8 @@ export interface NockerlFileExplorerProps {
   emptyMessage?: string | undefined;
   /** A button below that. */
   emptyAction?: ReactNode;
+  /** The tree in gray and without its card, as in a `NockerlTree`. */
+  quiet?: boolean | undefined;
   /** How high the tree gets, as a length in CSS. Then it scrolls. */
   maxBodyHeight?: string | undefined;
   /** A class for the element around all of it. */
@@ -85,6 +87,7 @@ export function NockerlFileExplorer({
   emptyTitle = 'No files',
   emptyMessage = 'Nothing to show here yet.',
   emptyAction,
+  quiet,
   maxBodyHeight,
   className,
 }: NockerlFileExplorerProps) {
@@ -104,6 +107,7 @@ export function NockerlFileExplorer({
             onToggleExpand={onToggleExpand}
             selectedId={selectedId}
             onSelect={onSelect}
+            quiet={quiet}
           />
         ) : (
           <NockerlWell layout="area" className="nk-fx__empty">
