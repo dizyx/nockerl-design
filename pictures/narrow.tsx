@@ -13,6 +13,7 @@ import {
   NockerlBottomSheet,
   NockerlButton,
   NockerlCallout,
+  NockerlChanges,
   NockerlChatInput,
   NockerlCheckbox,
   NockerlCodeBlock,
@@ -36,6 +37,7 @@ import {
   NockerlProse,
   NockerlRadioGroup,
   NockerlSelect,
+  NockerlSessionPanel,
   NockerlStepper,
   NockerlSubagentCall,
   NockerlSubagentCard,
@@ -95,6 +97,11 @@ const PARTS: Record<string, ReactNode> = {
   'radio tiles': (
     <NockerlRadioGroup label={LONG} variant="tile" value="a" options={[{ value: 'a', label: LONG, icon, used: 0.5, description: LONG, state: 'warning', note: LONG, noteIcon: icon }, { value: 'b', label: LONG, disabledBecause: LONG }]} />
   ),
+  'session panel': (
+    <NockerlSessionPanel title={LONG} onTitleChange={nothing} onStart={nothing}>
+      <p>{LONG}</p>
+    </NockerlSessionPanel>
+  ),
   checkbox: <NockerlCheckbox checked label={LONG} description={LONG} />,
   switch: <NockerlSwitch checked label={LONG} description={LONG} />,
   'list item': <NockerlListItem primary={LONG} secondary={LONG} expandable expanded details={LONG} />,
@@ -140,6 +147,7 @@ const PARTS: Record<string, ReactNode> = {
   'node cell': <NockerlNodeCell name={LONG} status="success" footer={LONG} />,
   'empty state': <NockerlEmptyState icon={icon} title={LONG} description={LONG} />,
   'empty file explorer': <NockerlFileExplorer title={LONG} nodes={[]} expandedIds={new Set()} emptyTitle={LONG} emptyMessage={LONG} />,
+  changes: <NockerlChanges files={[{ path: LONG, added: 1240, removed: 310, isWriting: true }, { path: LONG.replace('tsx', 'ts'), from: LONG, added: 12, state: 'gone' }]} onOpen={nothing} />,
   tree: <NockerlTree nodes={[{ id: 'a', kind: 'file', name: LONG }]} expandedIds={new Set()} ariaLabel="x" />,
   message: <NockerlMessage from="agent" status="failed" statusText={LONG} meta={[LONG]}>{LONG}</NockerlMessage>,
   'notice at the message box': <NockerlChatInput value={LONG} onValueChange={nothing} onSend={nothing} onMic={nothing} notice={{ line: LONG, fullText: LONG, isError: true, expanded: true, onDismiss: nothing }} />,

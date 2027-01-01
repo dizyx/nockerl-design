@@ -38,6 +38,7 @@ export type { NockerlQuestion } from './behaviors/LineQuestion.js';
 export type { NockerlNotice } from './behaviors/LineNotice.js';
 export type { NockerlRunning } from './behaviors/MessageLine.js';
 export type { NockerlRunningJob } from './behaviors/RunningJob.js';
+export { NOCKERL_CHANGES_STYLES, NockerlChanges, type NockerlChangedFile, type NockerlChangesProps } from './composites/Changes.js';
 export { NOCKERL_CLUSTER_GRID_STYLES, NockerlClusterGrid, type NockerlClusterGridProps } from './composites/ClusterGrid.js';
 export { NOCKERL_CODE_BLOCK_STYLES, NockerlCodeBlock, type NockerlCodeBlockProps, type NockerlCodeKind, type NockerlCodePiece } from './composites/CodeBlock.js';
 export { NOCKERL_DEV_STATUS_BAR_STYLES, NockerlDevStatusBar, NockerlDevStatusSegment, type NockerlDevStatusBarProps, type NockerlDevStatusSegmentProps } from './composites/DevStatusBar.js';
@@ -57,7 +58,7 @@ export { NOCKERL_PANE_STYLES, NockerlPane, type NockerlPaneProps } from './compo
 export { NOCKERL_PAGINATION_STYLES, NockerlPagination, pageTokens, type NockerlPaginationProps, type NockerlPaginationVariant } from './composites/Pagination.js';
 export { NOCKERL_DIFF_STYLES, NockerlDiff, type NockerlDiffKind, type NockerlDiffLine, type NockerlDiffProps } from './composites/Diff.js';
 export { NOCKERL_KEY_VALUE_STYLES, NockerlKeyValue, type NockerlKeyValueItem, type NockerlKeyValueProps } from './composites/KeyValue.js';
-export type { NockerlFile, NockerlFileContent } from './file.js';
+export type { NockerlFile, NockerlFileChange, NockerlFileContent } from './file.js';
 export { nockerlFileName, type NockerlFileName } from './fileName.js';
 export { NOCKERL_FILE_VIEWER_STYLES, NockerlFileViewer, type NockerlFileViewerProps } from './composites/FileViewer.js';
 export { NOCKERL_FILTER_PILL_STYLES, NockerlFilterPill, type NockerlFilterPillProps } from './composites/FilterPill.js';
@@ -77,6 +78,7 @@ export { NOCKERL_RECORDING_HUD_STYLES, NockerlRecordingHud, type NockerlRecordin
 export { NOCKERL_SELECT_STYLES, NockerlSelect, type NockerlSelectProps, type NockerlSelectOption, type NockerlSelectSize, type NockerlSelectStatus } from './composites/Select.js';
 export { NOCKERL_SESSION_CHIP_STYLES, NockerlContextChip, NockerlSessionChip, contextLineColor, type NockerlContextChipProps, type NockerlSessionChipDot, type NockerlSessionChipProps } from './composites/SessionChip.js';
 export { NOCKERL_SESSION_CHIPS_BAR_STYLES, NockerlSessionChipsBar, type NockerlSessionChipsBarProps } from './composites/SessionChipsBar.js';
+export { NOCKERL_SESSION_PANEL_STYLES, NockerlSessionPanel, type NockerlSessionPanelProps } from './composites/SessionPanel.js';
 export type { NockerlRunsOn, NockerlSession, NockerlSessionState, NockerlTool } from './sessions.js';
 export { NOCKERL_STEPPER_STYLES, NockerlStepper, type Step, type StepStatus, type NockerlStepperOrientation, type NockerlStepperProps } from './composites/Stepper.js';
 export { NOCKERL_SYSTEM_LINE_STYLES, NockerlSystemLine, type NockerlSystemLineProps } from './composites/SystemLine.js';

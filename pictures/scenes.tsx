@@ -9,6 +9,7 @@ import type { Scene } from './scene';
 import { ABOVE } from './scenes-above';
 import { ALL_TASKS } from './scenes-all-tasks';
 import { BOX } from './scenes-box';
+import { CHANGES } from './scenes-changes';
 import { CHAT } from './scenes-chat';
 import { CONSOLE } from './scenes-console';
 import { DIFFS } from './scenes-diff';
@@ -281,6 +282,7 @@ export const SCENES: Scene[] = [
   ...GRAPHS,
   ...ABOVE,
   ...WINDOWS,
+  ...CHANGES,
   ...CONSOLE,
   ...SESSION_SCENES,
   ...NAV_LINE_SCENES,
