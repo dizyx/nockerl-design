@@ -457,6 +457,12 @@ class Said(val id: String, val sentAt: Long, val from: com.dizyx.nockerl.design.
 val messages = listOf<Said>()
 fun nameOfTheDay(firstMoment: Long) = "Saturday"
 
+// == window
+class TaskToShow(val name: String, val text: String)
+val task = TaskToShow("", "")
+val onClose = {}
+val onEdit = {}
+
 // == widgets
 val cpu = Icons.Filled.Menu
 val traffic = Icons.Filled.Menu
