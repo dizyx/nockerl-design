@@ -1,9 +1,9 @@
-/** link.tsx: the page for link.browser.ts. Each of our buttons and a row, or the same ones as links, in a text that would get into a link. */
+/** link.tsx: the page for link.browser.ts. Each of our buttons and a row, or the same ones as links, in a text that would get into a link. And a link in a sentence. */
 import './page';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import type { CSSProperties, ReactNode } from 'react';
-import { NockerlButton, NockerlIcon, NockerlIconButton, NockerlListItem } from '../packages/react/src/index';
+import { NockerlButton, NockerlIcon, NockerlIconButton, NockerlLink, NockerlListItem } from '../packages/react/src/index';
 
 const plus = <NockerlIcon path="M12 5v14M5 12h14" />;
 /** A button resets all of this by itself. */
@@ -32,4 +32,16 @@ const show = (as: As): void =>
     ),
   );
 show({});
-Object.assign(globalThis, { asLinks: () => show({ href: '#there' }) });
+const inSentence = (width: number): void =>
+  flushSync(() =>
+    root.render(
+      <p data-sentence style={{ width, font: '16px/24px var(--font-family-sans)' }}>
+        The pond was full by noon (
+        <NockerlLink external href="#there">
+          the book of the pump
+        </NockerlLink>
+        ).
+      </p>,
+    ),
+  );
+Object.assign(globalThis, { asLinks: () => show({ href: '#there' }), inSentence });

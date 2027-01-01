@@ -53,3 +53,19 @@ test('it goes to its address, with the mouse and with Enter', async () => {
     await page.waitForFunction(() => location.hash === '#there');
   }
 });
+
+test('the arrow of a link that leads out stands beside its last word, and never alone in the next line', async () => {
+  const alone = await page.evaluate(() => {
+    const widths: number[] = [];
+    for (let width = 60; width <= 420; width += 1) {
+      (globalThis as unknown as { inSentence: (width: number) => void }).inSentence(width);
+      const arrow = document.querySelector('.nk-lnk__icon--ext')!.getBoundingClientRect();
+      const words = document.createRange();
+      words.selectNodeContents([...document.querySelector('.nk-lnk')!.childNodes].find((one) => one.nodeType === Node.TEXT_NODE)!);
+      const last = [...words.getClientRects()].at(-1)!;
+      if (arrow.top > last.bottom) widths.push(width);
+    }
+    return widths;
+  });
+  expect(alone).toEqual([]);
+});
