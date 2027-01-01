@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -22,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
 import com.dizyx.nockerl.design.components.NockerlDiff
@@ -33,6 +36,7 @@ import com.dizyx.nockerl.design.components.NockerlFileContent
 import com.dizyx.nockerl.design.components.NockerlFileName
 import com.dizyx.nockerl.design.components.NockerlFileViewer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -247,6 +251,24 @@ class FileChangeTest {
             val pic = screenshot()
             assertEquals(colors.canvasAlt, Color(pic.getPixel(0, 299)))
         }
+
+    @Test
+    fun `in RTL the file name in the head keeps its ending at the right`() {
+        open =
+            NockerlFile(
+                name = NockerlFileName("packages/garden/src/pump/wheel.ts"),
+                change = NockerlFileChange(ChangesFixtures.BEFORE, ChangesFixtures.AFTER),
+            )
+        showInChat(content = {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                NockerlFileViewer(file = open, onDismiss = { open = null })
+            }
+        }) {
+            val stem = onAllNodes(hasText("wheel"), useUnmergedTree = true).fetchSemanticsNodes().first().place
+            val ending = onAllNodes(hasText(".ts"), useUnmergedTree = true).fetchSemanticsNodes().first().place
+            assertTrue("stem $stem stands left of ending $ending", stem.right <= ending.left + 0.5f)
+        }
+    }
 
     private fun show(then: ComposeUiTest.() -> Unit) =
         showInChat(content = {

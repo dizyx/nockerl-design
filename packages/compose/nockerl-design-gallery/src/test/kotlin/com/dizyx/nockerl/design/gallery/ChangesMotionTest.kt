@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -193,6 +194,34 @@ class ChangesMotionTest {
             assertTrue("c.ts is above b.ts: $cTop < $bTopAfter", cTop < bTopAfter)
         }
     }
+
+    @Test
+    fun `while scrolling for 30 frames, NockerlChanges recomposes at most twice`() {
+        files = ChangesFixtures.FOUR
+        lateinit var scroll: androidx.compose.foundation.ScrollState
+        showInChat(content = {
+            scroll = rememberScrollState()
+            Column(Modifier.width(370.dp).height(300.dp).verticalScroll(scroll)) {
+                NockerlChanges(files, onOpen = { _, _ -> })
+                Box(Modifier.height(600.dp))
+            }
+        }) {
+            mainClock.autoAdvance = false
+            val before = recompositions()
+            repeat(30) { step ->
+                runOnIdle { runBlocking { scroll.scrollTo((step + 1) * 8) } }
+                mainClock.advanceTimeByFrame()
+                waitForIdle()
+            }
+            mainClock.advanceTimeBy(300)
+            mainClock.advanceTimeByFrame()
+            waitForIdle()
+            val after = recompositions() - before
+            assertTrue("recomposed at most twice while scrolling 30 frames, was $after", after <= 2L)
+        }
+    }
+
+    private fun recompositions(): Long = Recomposer.runningRecomposers.value.sumOf { it.changeCount }
 
     @Test
     fun `with animations turned off in the system, everything is in its place with the next frame`() {

@@ -19,7 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Space
@@ -95,7 +94,7 @@ fun NockerlChanges(
                             onOpen = onOpen,
                         )
                     }
-                    val indent = CHANGED_ROW_SIDE + 20.dp.grownWith(14.sp) + CHANGED_ROW_GAP
+                    val indent = CHANGED_ROW_SIDE + CHANGED_ROW_SIGN.grownWith(14.sp) + CHANGED_ROW_GAP
                     Box(
                         Modifier.padding(
                             start = indent,

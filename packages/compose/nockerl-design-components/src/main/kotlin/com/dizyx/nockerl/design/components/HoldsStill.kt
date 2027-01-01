@@ -8,13 +8,16 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.abs
 
 /**
@@ -63,13 +66,16 @@ internal class HoldsStill {
     }
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Composable
 internal fun rememberHoldsStill(): HoldsStill {
     val state = remember { HoldsStill() }
-    LaunchedEffect(state.restTurn) {
-        if (state.restTurn == 0) return@LaunchedEffect
-        delay(HoldsStill.RESTS_MS)
-        state.settle()
+    LaunchedEffect(state) {
+        snapshotFlow { state.restTurn }.collectLatest { turn ->
+            if (turn == 0) return@collectLatest
+            delay(HoldsStill.RESTS_MS)
+            state.settle()
+        }
     }
     return state
 }

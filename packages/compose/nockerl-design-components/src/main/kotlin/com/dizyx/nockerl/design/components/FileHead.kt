@@ -13,19 +13,23 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -73,6 +77,7 @@ internal fun FileHead(
     val words = remember(path) { FileWords(path) }
     val below = facts ?: words.folder
     val shownCounts = counts?.takeIf { !isNew && (it.added > 0 || it.removed > 0) }
+    val shownView = view?.takeIf { views.size > 1 }
     val extra =
         when {
             isNew -> "new file"
@@ -120,7 +125,7 @@ internal fun FileHead(
                     }
                 }
             }
-            if (view != null && views.size > 1) Views(views, view, onView, Modifier.padding(start = Space.space1))
+            if (shownView != null) Views(views, shownView, onView, Modifier.padding(start = Space.space1))
         }
         return
     }
@@ -153,11 +158,7 @@ internal fun FileHead(
                 LineCounts(shownCounts.added, shownCounts.removed, Modifier.alignByBaseline(), isSaid = true)
             }
         }
-        if (view != null &&
-            views.size > 1
-        ) {
-            Views(views, view, onView, Modifier.padding(end = Space.space5 - BESIDE_BUTTON))
-        }
+        if (shownView != null) Views(views, shownView, onView, Modifier.padding(end = Space.space5 - BESIDE_BUTTON))
         if (copyText != null) CopyTextButton(copyText, name = "Copy", colors.onCardMuted, BUTTON, iconSize = 18.dp)
         CloseButton(CloseSign, colors.onCardMuted, onDismiss)
     }
@@ -185,17 +186,22 @@ private fun CloseButton(
     onDismiss: () -> Unit,
 ) = NockerlIconButton(sign, "Close", onDismiss, tint = tint, size = BUTTON, iconSize = 22.dp)
 
-/** The name of a file. It is cut in front of its ending: `a-very-long-na….test.tsx`. */
+/** The name of a file, cut in front of its ending: `a-very-long-na….test.tsx`. Always left to right. */
 @Composable
-private fun FileName(
+internal fun FileName(
     name: String,
     style: TextStyle,
     color: Color,
     modifier: Modifier = Modifier,
-) = Row(modifier) {
-    val (stem, ending) = remember(name) { stemAndEnding(name) }
-    OneLine(stem, style, color, TextOverflow.Ellipsis, Modifier.weight(1f, fill = false).alignByBaseline())
-    if (ending.isNotEmpty()) OneLine(ending, style, color, TextOverflow.Clip, Modifier.alignByBaseline())
+) {
+    val ltr = style.copy(textDirection = TextDirection.Ltr)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(modifier) {
+            val (stem, ending) = remember(name) { stemAndEnding(name) }
+            OneLine(stem, ltr, color, TextOverflow.Ellipsis, Modifier.weight(1f, fill = false).alignByBaseline())
+            if (ending.isNotEmpty()) OneLine(ending, ltr, color, TextOverflow.Clip, Modifier.alignByBaseline())
+        }
+    }
 }
 
 /** A folder is cut at its beginning, because its end says more. */
@@ -216,7 +222,16 @@ private fun OneLine(
     modifier: Modifier,
 ) {
     val text = remember(words) { AnnotatedString(words).withLabels() }
-    Text(text, modifier, color, style = style, overflow = overflow, maxLines = 1, inlineContent = labelsIn(text))
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        style = style,
+        overflow = overflow,
+        softWrap = false,
+        maxLines = 1,
+        inlineContent = labelsIn(text),
+    )
 }
 
 /** A screen reader says both at once, and doesn't stop in front of the ending. */

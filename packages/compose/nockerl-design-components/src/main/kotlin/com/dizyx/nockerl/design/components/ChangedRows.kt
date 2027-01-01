@@ -6,7 +6,6 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -50,7 +49,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -217,7 +215,7 @@ private fun ChangedRow(
                 role = Role.Button,
                 onClick = { onOpen(place) },
             )
-    val signSize = 20.dp.grownWith(14.sp)
+    val signSize = CHANGED_ROW_SIGN.grownWith(14.sp)
     val ringSize = NockerlSpinnerSize.XS.diameter
     Layout(
         contents =
@@ -232,7 +230,7 @@ private fun ChangedRow(
                 },
                 {
                     Column(Modifier.clearAndSetSemantics {}) {
-                        ChangedName(
+                        FileName(
                             name = name,
                             style =
                                 letters(size = 14, line = 20).copy(
@@ -267,43 +265,6 @@ private fun ChangedRow(
         modifier = rowModifier,
         measurePolicy = ChangedRowLayout,
     )
-}
-
-/** The name of a file, cut in front of its ending. Always laid out left-to-right so `.ts` stays at the end in RTL. */
-@Composable
-private fun ChangedName(
-    name: String,
-    style: TextStyle,
-    color: Color,
-) {
-    val ltr = style.copy(textDirection = TextDirection.Ltr)
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row {
-            val (stem, ending) = remember(name) { stemAndEnding(name) }
-            val stemText = remember(stem) { AnnotatedString(stem).withLabels() }
-            Text(
-                text = stemText,
-                modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
-                color = color,
-                style = ltr,
-                overflow = TextOverflow.Ellipsis,
-                softWrap = false,
-                maxLines = 1,
-                inlineContent = labelsIn(stemText),
-            )
-            if (ending.isNotEmpty()) {
-                Text(
-                    text = ending,
-                    modifier = Modifier.alignByBaseline(),
-                    color = color,
-                    style = ltr,
-                    overflow = TextOverflow.Clip,
-                    softWrap = false,
-                    maxLines = 1,
-                )
-            }
-        }
-    }
 }
 
 /** The folder of a file, or where it was before. Its last part stays when there is no room for all of it. */
@@ -348,7 +309,7 @@ private fun ChangedBelow(
                     {
                         if (isMoved) {
                             Icon(
-                                imageVector = ArrowRightSign,
+                                imageVector = ThinArrowRightSign,
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp.grownWith(12.sp)),
                                 tint = color,
@@ -436,6 +397,7 @@ private object ChangedRowLayout : ArrangedLayout() {
 }
 
 internal val CHANGED_ROW_SIDE = Space.space1 + Space.space05
+internal val CHANGED_ROW_SIGN = 18.dp
 internal val CHANGED_ROW_GAP = Space.space2 + Space.space05
 private val MIN_ROW_HEIGHT = Space.space12
 private val MIN_NAME_WIDTH = 80.dp
