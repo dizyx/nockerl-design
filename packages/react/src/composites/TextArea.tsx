@@ -6,7 +6,7 @@
  * meanwhile, and grows as soon as the words are there.
  */
 import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode, TextareaHTMLAttributes } from 'react';
+import type { MouseEvent, ReactNode, TextareaHTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { useGrowsWithText } from '../growsWithText.js';
@@ -124,6 +124,10 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 /* A field for a prompt: larger words, and a line below them. What stands in it is measured by the field, and not by the window. */
 .nk-area__well.nk-area__well--prompt { position: relative; display: grid; grid-template: auto minmax(${LOWER}px, auto) / minmax(0, 1fr); padding: 0;
   container-type: inline-size; contain-intrinsic-inline-size: calc(var(--space-16) * 4); }
+/* Beside the words, the whole field takes a click, and says so. While it records or cannot be written in, it does not. */
+.nk-area__well--prompt { cursor: text; }
+.nk-area__well--prompt.nk-area__well--records { cursor: auto; }
+.nk-area__well--prompt.is-disabled { cursor: not-allowed; }
 .nk-area__well--prompt > .nk-area__input { grid-area: 1 / 1; width: calc(100% - 2 * var(--space-3)); margin: ${TOP}px var(--space-3) 0; padding: 0;
   font-size: var(--font-size-16); font-weight: var(--font-weight-light); line-height: ${LARGE}px; }
 .nk-area__with { grid-area: 2 / 1; align-self: end; justify-self: start; display: flex; align-items: center; box-sizing: border-box; max-width: calc(100% - var(--space-12)); min-height: var(--space-10); margin-bottom: var(--space-1); }
@@ -254,6 +258,20 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
 
   const mic = recording ? undefined : onMic;
   const isLive = phase === 'recording' || phase === 'paused';
+
+  // A click beside the words goes into the field, and the cursor stands behind them. What has a place of its own, the words, the microphone and what
+  // the accessory holds, does what it does. While it records, and while it is disabled, the field takes nothing.
+  const onWellDown = (e: MouseEvent<HTMLElement>): void => {
+    if (!isPrompt || recording || disabled) return;
+    const hit = e.target instanceof Element ? e.target : null;
+    if (hit?.closest('textarea, button, a, input, select, [tabindex]')) return;
+    e.preventDefault();
+    const box = field.current;
+    if (!box) return;
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+  };
+
   return (
     <div className={words('nk-area', className)} style={style}>
       {showLabel && (
@@ -268,6 +286,7 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
       )}
       <NockerlWell
         layout="area"
+        onMouseDown={isPrompt ? onWellDown : undefined}
         className={words(
           'nk-area__well',
           isPrompt && 'nk-area__well--prompt',

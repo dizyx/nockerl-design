@@ -53,6 +53,7 @@ const look = () =>
       again: boxOf('.nk-area__row > .nk-btn:last-child'),
       pill: boxOf('.nk-hud'),
       end: boxOf('.nk-area__end'),
+      account: boxOf('.nk-area__with'),
       /** How much of its words is above and below what one sees of them. */
       above: field.scrollTop,
       below: field.scrollHeight - field.scrollTop - field.clientHeight,
@@ -122,6 +123,65 @@ test('it grows little by little with the words, and at once with what somebody t
   expect([highs[0], highs.at(-1)]).toEqual([88, 88 + 5 * 22]);
   // The spring goes a hair too far. No step is larger than a third of the way.
   expect([Math.min(...steps) > -2, Math.max(...steps) < 37, steps.filter((one) => one > 0.5).length > 6]).toEqual([true, true, true]);
+});
+
+/** What has the keyboard after a click, and where the cursor of the field stands. */
+interface Where {
+  tag: string;
+  name: string;
+  /** Where the cursor is, and -1 when it is not the field. */
+  from: number;
+}
+const holding = (): Promise<Where> =>
+  page.evaluate(() => {
+    const one = document.activeElement;
+    const tag = one?.tagName ?? '';
+    return {
+      tag,
+      // The page itself has no name of its own, only all of its words.
+      name: tag === 'BODY' ? '' : (one?.getAttribute('aria-label') ?? one?.textContent?.trim() ?? ''),
+      from: one instanceof HTMLTextAreaElement ? one.selectionStart : -1,
+    };
+  });
+/** The cursor goes back to the first letter, so that its place behind the words is a place that a click went to. */
+const home = (): Promise<void> => page.evaluate(() => void document.querySelector('textarea')?.setSelectionRange(0, 0));
+const press = async ([x, y]: [number, number]): Promise<Where> => {
+  await page.mouse.click(x, y);
+  await page.clock.runFor(16);
+  return holding();
+};
+const cursor = (): Promise<string> => page.evaluate(() => getComputedStyle(document.querySelector('.nk-area__well')!).cursor);
+
+test('a click beside the words goes into the field, and what has a place of its own keeps it', async () => {
+  const TEXT = 'Water it';
+  const into: Where = { tag: 'TEXTAREA', name: 'What should it do?', from: TEXT.length };
+  const nowhere: Where = { tag: 'BODY', name: '', from: -1 };
+  await begin({ text: TEXT });
+  const { well, account, end } = await look();
+  // The lower line, between what the accessory holds and the microphone, and the thin space above the words.
+  const line: [number, number] = [(account!.right + end!.left) / 2, (middle(account!)[1] + middle(end!)[1]) / 2];
+  const above: [number, number] = [middle(well)[0], well.top + 4];
+  const reads: unknown[] = [await cursor()];
+  await home();
+  reads.push(await press(line));
+  await home();
+  reads.push(await press(above));
+  // The microphone, and what the accessory holds, are their own.
+  reads.push(await press(middle(end!)));
+  reads.push(await press(middle(account!)));
+  expect(reads).toEqual(['text', into, into, { tag: 'BUTTON', name: 'Voice input, What should it do?', from: -1 }, { tag: 'BUTTON', name: 'Personal 2', from: -1 }]);
+  // While somebody speaks, a click beside the words does nothing to the field.
+  await begin({ text: TEXT, phase: 'recording' });
+  const speaking = await look();
+  expect([await cursor(), await press(middle(speaking.pill!))]).toEqual(['auto', nowhere]);
+  // What nobody can write in takes no click either.
+  await begin({ text: TEXT, more: { disabled: true } });
+  const off = await look();
+  expect([await cursor(), await press([(off.account!.right + off.end!.left) / 2, (middle(off.account!)[1] + middle(off.end!)[1]) / 2])]).toEqual(['not-allowed', nowhere]);
+  // A field without a microphone is as it was: it takes no click of its own.
+  await begin({ text: TEXT, more: { onMic: undefined, accessory: undefined } });
+  const plain = await look();
+  expect([await cursor(), await press([middle(plain.well)[0], plain.well.top + 4])]).toEqual(['auto', nowhere]);
 });
 
 test('a finger hits the microphone on 48, and it becomes the check', async () => {
