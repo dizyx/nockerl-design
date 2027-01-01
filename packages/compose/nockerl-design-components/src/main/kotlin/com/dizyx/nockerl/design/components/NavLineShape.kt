@@ -37,7 +37,7 @@ internal enum class NavLineShape(
 internal const val NAV_PEAK_DEEP = 27.0
 internal const val NAV_PEAK_HALF = 24.0
 
-/** How far from the line a finger can reach the peak, including a small margin past its tip. */
+/** So deep a finger finds the peak across the top, with a little room below its tip. */
 internal const val NAV_PEAK_TOUCH = 33.0
 
 /** How far the feet of the peak are away from its tip, when that is pulled by so much from its place at rest. */

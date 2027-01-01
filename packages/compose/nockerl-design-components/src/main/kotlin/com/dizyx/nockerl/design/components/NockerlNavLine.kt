@@ -29,7 +29,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
 import com.dizyx.nockerl.design.tokens.NockerlCard
 import com.dizyx.nockerl.design.tokens.NockerlCardShape
 
@@ -154,7 +153,6 @@ fun NockerlNavLine(
     ) {
         NockerlFacetedBackground(Modifier.matchParentSize(), animate = animateBackground)
         OnTriangles {
-            val peakOrigins = remember { Array(2) { IntOffset.Zero } }
             Layout(
                 contents =
                     listOf(
@@ -163,19 +161,10 @@ fun NockerlNavLine(
                         { model.second.shown?.let { SecondPage(it, pages, model.second::has) } },
                         { if (model.liesAbove) TapBeside(model::clear) },
                         { NavLineSigns(model, grown) },
-                        {
-                            if (!model.isOut && !model.isAll) {
-                                NavLinePeakTouch(model) { peakOrigins[0] }
-                                if (model.second.shown != null) {
-                                    NavLinePeakTouch(model) { peakOrigins[1] }
-                                }
-                            }
-                        },
+                        { if (!model.isOut && !model.isAll) NavLinePeak(model) },
                     ),
                 measurePolicy =
-                    remember(model, all, stays, grown, insets) {
-                        NavLineFrame(model, all, stays, grown, insets, peakOrigins)
-                    },
+                    remember(model, all, stays, grown, insets) { NavLineFrame(model, all, stays, grown, insets) },
             )
         }
     }

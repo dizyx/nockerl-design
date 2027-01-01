@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlSessionState
@@ -43,8 +45,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.roundToInt
 
-/** The page of a project on a phone: the pill makes room while somebody reads on. One dp is one pixel. */
+/** The page of a project on a phone: the pill makes room while somebody reads what came before. One dp is one pixel. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -54,12 +57,16 @@ class ProjectPagePhoneTest {
     private val list = LazyListState()
     private var many by mutableIntStateOf(100)
 
+    /** The app brings the chat to this message, and one sees it move. */
+    private var goesTo by mutableStateOf<Int?>(null)
+
     @Before
     fun host() = declareHostActivity()
 
     /** As most chats: the last message stands at the lower end, and the first one is the end of the list. */
     @Composable
-    private fun Chat(top: Dp) =
+    private fun Chat(top: Dp) {
+        LaunchedEffect(goesTo) { goesTo?.let { list.animateScrollToItem(it) } }
         LazyColumn(
             modifier = Modifier.fillMaxSize().testTag("list"),
             state = list,
@@ -70,6 +77,7 @@ class ProjectPagePhoneTest {
                 if (it == 3) CodeInMessage() else Text("Message $it", Modifier.fillMaxWidth().height(40.dp))
             }
         }
+    }
 
     /** A box in a message that scrolls itself. */
     @Composable
@@ -113,23 +121,120 @@ class ProjectPagePhoneTest {
     }
 
     @Test
-    fun `it goes when somebody reads on, and comes back on his way up`() =
+    fun `it is there at the newest message, and away while somebody reads what came before`() =
         show {
-            // The peak of the line leads to it, and the first message begins below it.
-            assertEquals((38 + 65 + 16).dp, app.top)
+            // The peak of the line is 27 deep and points at its name, 6 are free, and the first message begins below it.
+            assertEquals((27 + 6 + 11 + 65 + 16).dp, app.top)
             val rest = pillAt()
-            assertEquals(54f + 38 + 14 + 1.5f, rest, 1f)
-            runBlocking { list.scrollToItem(40) }
-            waitForIdle()
-            assertEquals("the app has scrolled, and not he", rest, pillAt(), 0f)
-            drags(-10)
-            assertEquals("too little", rest, pillAt(), 0f)
-            drags(-20)
-            assertTrue("behind the line: ${pillAt()}", isAway())
+            assertEquals(54f + 44 + 14 + 1.5f, rest, 1f)
             drags(10)
-            assertTrue("too little to come back", isAway())
+            assertEquals("too little", rest, pillAt(), 0f)
             drags(20)
-            assertEquals("he goes up", rest, pillAt(), 0f)
+            assertTrue("behind the line: ${pillAt()}", isAway())
+            // He goes on up, and then he reads, piece by piece. None of them is as long as half of the chat.
+            repeat(10) { drags(250) }
+            repeat(4) {
+                drags(-300)
+                assertTrue("he reads on", isAway())
+            }
+            repeat(7) { drags(-300) }
+            assertFalse("the newest message", list.canScrollBackward)
+            assertEquals(rest, pillAt(), 0f)
+        }
+
+    @Test
+    fun `whoever goes down a long way in one go wants to get to the newest message, and it is there before he is`() =
+        show {
+            val rest = pillAt()
+            drags(300)
+            runBlocking { list.scrollToItem(60) }
+            waitForIdle()
+            assertTrue(isAway())
+            drags(-440)
+            assertTrue("not half of the chat, which is 916 high", isAway())
+            drags(-480)
+            assertTrue("far from the newest one", list.canScrollBackward)
+            assertEquals(rest, pillAt(), 0f)
+            drags(20)
+            assertTrue("up again", isAway())
+            // The list goes on by itself when his finger has pushed it. That is the same go.
+            onNodeWithTag("list").performTouchInput {
+                swipe(center, center - Offset(0f, 300f), durationMillis = 200)
+            }
+            rests()
+            assertTrue("still far from it", list.canScrollBackward)
+            assertEquals(rest, pillAt(), 0f)
+        }
+
+    @Test
+    fun `a finger that comes down again while the list still goes on begins anew`() =
+        show {
+            drags(300)
+            runBlocking { list.scrollToItem(60) }
+            waitForIdle()
+            mainClock.autoAdvance = false
+            onNodeWithTag("list").performTouchInput { swipe(center, center - Offset(0f, 200f), durationMillis = 200) }
+            repeat(4) { mainClock.advanceTimeByFrame() }
+            assertTrue("it goes on by itself", list.isScrollInProgress)
+            onNodeWithTag("list").performTouchInput {
+                down(center)
+                repeat(5) { moveBy(Offset(0f, -60f)) }
+                advanceEventTime(300)
+                up()
+            }
+            mainClock.autoAdvance = true
+            rests()
+            assertTrue("together more than half of the chat, and none of the two alone", isAway())
+        }
+
+    @Test
+    fun `only what he does himself sends it away, and the app can bring the chat to the newest message`() =
+        show {
+            val rest = pillAt()
+            goesTo = 40
+            rests()
+            assertTrue("far up", list.firstVisibleItemIndex == 40)
+            assertEquals("the app has scrolled, and not he", rest, pillAt(), 0f)
+            drags(20)
+            assertTrue(isAway())
+            goesTo = 0
+            rests()
+            assertEquals("a button of the app has brought him there", rest, pillAt(), 0f)
+        }
+
+    @Test
+    fun `one sees it go as one sees it come, and nothing of it fades`() =
+        show {
+            // All of it is above the page then, its shadow too.
+            val (rest, way) = pillAt() to 76 + 33 + 12
+
+            // Above the sessions, beside the name of the project, where only the ground of the pill is.
+            fun colors() =
+                screenshot().let { all ->
+                    List(3) { all.getPixel(300 + it * 40, (pillAt() - 8).roundToInt()) }
+                }
+            val ground = colors()
+            for ((by, goal) in listOf(30 to rest - way, -60 to rest)) {
+                mainClock.autoAdvance = false
+                onNodeWithTag("list").performTouchInput {
+                    down(center)
+                    moveBy(Offset(0f, viewConfiguration.touchSlop * if (by > 0) 1 else -1))
+                    repeat(3) { moveBy(Offset(0f, by / 3f)) }
+                }
+                val places =
+                    List(26) {
+                        mainClock.advanceTimeByFrame()
+                        waitForIdle()
+                        // Below the line, one sees it. Above that, the page is cut off.
+                        if (pillAt() - 8 > 56) assertEquals("at ${pillAt()}", ground, colors())
+                        pillAt()
+                    }
+                onNodeWithTag("list").performTouchInput { up() }
+                mainClock.autoAdvance = true
+                rests()
+                assertTrue("many places on its way: $places", places.distinct().size > 8)
+                assertEquals(goal, pillAt(), 1f)
+            }
         }
 
     @Test
@@ -139,7 +244,7 @@ class ProjectPagePhoneTest {
             val away = {
                 runBlocking { list.scrollToItem(40) }
                 waitForIdle()
-                drags(-60)
+                drags(60)
                 assertTrue(isAway())
             }
             away()
@@ -157,17 +262,13 @@ class ProjectPagePhoneTest {
         }
 
     @Test
-    fun `at the very beginning it is there, however little he has moved`() =
+    fun `at the very beginning it stays away, because he still reads there`() =
         show {
-            runBlocking { list.scrollToItem(98) }
+            runBlocking { list.scrollToItem(60) }
             waitForIdle()
-            drags(-20)
+            repeat(4) { drags(300) }
+            assertFalse("nothing came before it", list.canScrollForward)
             assertTrue(isAway())
-            // There are only a few pixels left. The rest of the way, nothing comes any more.
-            runBlocking { list.scrollToItem(99, 900) }
-            waitForIdle()
-            drags(12)
-            assertFalse("${pillAt()}", isAway())
         }
 
     @Test
@@ -175,15 +276,21 @@ class ProjectPagePhoneTest {
         show {
             val rest = pillAt()
             drags(-100, what = "code")
+            drags(60, what = "code")
             assertEquals(rest, pillAt(), 0f)
         }
 
     @Test
-    fun `without a list from the app, whatever scrolls makes it go`() {
+    fun `without a list from the app, whatever scrolls makes it go and come`() {
         app.messages = null
         showInChat(content = { Garden(443, 970).App { app.Page { _, top -> Chat(top) } } }) {
+            val rest = pillAt()
             drags(-100, what = "code")
+            drags(60, what = "code")
             assertTrue(isAway())
+            drags(40, what = "code")
+            drags(-90)
+            assertEquals("he has pulled at the newest message", rest, pillAt(), 0f)
         }
     }
 
@@ -193,9 +300,7 @@ class ProjectPagePhoneTest {
         app.messages = list
         showInChat(content = { Garden(852, 883).App { app.Page { _, top -> Chat(top) } } }) {
             val rest = pillAt()
-            runBlocking { list.scrollToItem(40) }
-            waitForIdle()
-            drags(-100)
+            drags(100)
             assertEquals(rest, pillAt(), 0f)
         }
     }
@@ -204,9 +309,7 @@ class ProjectPagePhoneTest {
     fun `a keyboard that comes to it brings it back`() =
         show {
             val rest = pillAt()
-            runBlocking { list.scrollToItem(40) }
-            waitForIdle()
-            drags(-60)
+            drags(60)
             assertTrue(isAway())
             enterByKeys(app, toolButton("Files"))
             rests()
@@ -217,7 +320,7 @@ class ProjectPagePhoneTest {
     fun `without a line around it, the pill stands below the clock`() {
         app.insets = WindowInsets(top = 24.dp)
         showInChat(content = { Box(Modifier.fillMaxSize()) { app.Page() } }) {
-            assertEquals((24 + 38 + 65 + 16).dp, app.top)
+            assertEquals((24 + 44 + 65 + 16).dp, app.top)
         }
     }
 
@@ -235,24 +338,22 @@ class ProjectPagePhoneTest {
         show {
             says(30)
             waitForIdle()
-            // The pill begins 27 below the line, with the name in its edge, and is 76 high.
-            val top = (27 + 76 + 6 + 30 + 16).dp
+            // The pill begins 33 below the line, with the name in its edge, and is 76 high.
+            val top = (33 + 76 + 6 + 30 + 16).dp
             assertEquals(top, app.top)
             val (pill, said) = pillAt() to saidAt()
-            assertEquals(54f + 27 + 76 + 6, said, 0f)
-            runBlocking { list.scrollToItem(40) }
-            waitForIdle()
+            assertEquals(54f + 33 + 76 + 6, said, 0f)
             mainClock.autoAdvance = false
             onNodeWithTag("list").performTouchInput {
                 down(center)
-                moveBy(Offset(0f, -viewConfiguration.touchSlop))
-                repeat(5) { moveBy(Offset(0f, -12f)) }
+                moveBy(Offset(0f, viewConfiguration.touchSlop))
+                repeat(5) { moveBy(Offset(0f, 12f)) }
             }
             val between =
                 List(24) {
                     mainClock.advanceTimeByFrame()
                     waitForIdle()
-                    (pill - pillAt()) / (76 + 27) to (said - saidAt()) / (76 + 6)
+                    (pill - pillAt()) / (76 + 33 + 12) to (said - saidAt()) / (76 + 6)
                 }
             for ((its, what) in between) assertEquals("one movement: $between", its, what, 0.02f)
             assertTrue("$between", between.any { it.first in 0.2f..0.8f })
@@ -260,9 +361,9 @@ class ProjectPagePhoneTest {
             mainClock.autoAdvance = true
             rests()
             assertTrue(isAway())
-            assertEquals("where the pill was", 54f + 27, saidAt(), 0f)
+            assertEquals("where the pill was", 54f + 33, saidAt(), 0f)
             assertEquals(top, app.top)
-            drags(60)
+            drags(-90)
             assertEquals(pill to said, pillAt() to saidAt())
         }
 
@@ -289,7 +390,7 @@ class ProjectPagePhoneTest {
             app.open = "pm"
             rests()
             onNodeWithTag("main 0").assertDoesNotExist()
-            assertEquals(54f + 27 + 76 + 6, saidAt("pm 0"), 0f)
+            assertEquals(54f + 33 + 76 + 6, saidAt("pm 0"), 0f)
         }
 
     @Test
@@ -303,6 +404,7 @@ class ProjectPagePhoneTest {
         showInChat(content = { Garden(443, 970).App { app.Page { _, top -> Chat(top) } } }) {
             val rest = pillAt()
             drags(-60, what = "left to do")
+            drags(40, what = "left to do")
             assertEquals(rest, pillAt(), 0f)
         }
     }
@@ -328,7 +430,7 @@ class ProjectPagePhoneTest {
             tops.clear()
             isThere = true
             waitForIdle()
-            assertEquals(listOf((27 + 76 + 6 + 30 + 16).dp), tops.distinct())
+            assertEquals(listOf((33 + 76 + 6 + 30 + 16).dp), tops.distinct())
         }
     }
 

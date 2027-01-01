@@ -30,7 +30,7 @@ internal class SessionChipsState(
     val scroll: ScrollState,
     /** So many pixels are free around the chips, for the ring of the keyboard and for their shadow. */
     val around: Int,
-    /** The narrowest a held open chip gets at an edge, in pixels. */
+    /** So many pixels the open one keeps at an edge, whatever room there is. */
     val leastHeld: Int,
 ) {
     /** Where each one would stand, if there was room for all of them. */

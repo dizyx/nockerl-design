@@ -46,16 +46,16 @@ internal fun inARow(
 /** The beginning or the end of a row, as one reads it. */
 internal enum class RowEnd { START, END }
 
-/** The largest part of the visible row that a held open chip may take. */
+/** The open one never takes more than this part of what one sees of the row, as soon as it is held at an edge. */
 private const val HELD_PART = 0.4
 
-/** How wide a held open chip may stay at an edge: forty percent of what one sees of the row, and at least [least]. */
+/** How wide the open one stays at an edge, and at least [least], so that one sees its sign and how its name begins. */
 internal fun mostHeld(
     seen: RowPiece,
     least: Int,
 ): Int = maxOf(least, (seen.wide * HELD_PART).roundToInt())
 
-/** How wide one sees the open chip: its full width at rest, and pushed narrower by the edge down to [mostHeld]. */
+/** How wide one sees the open one. The edge pushes it together, down to [mostHeld], and then the others go by behind it. */
 internal fun RowPiece.heldWide(
     seen: RowPiece,
     least: Int,
@@ -66,7 +66,7 @@ internal fun RowPiece.heldWide(
     return room.coerceIn(most, wide)
 }
 
-/** Where the open one stands, and how wide one sees it. At an edge it gets narrower down to [mostHeld], and never jumps. */
+/** Where the open one stands, and how wide one sees it. It never leaves: at the edge it stays. */
 internal fun RowPiece.staysIn(
     seen: RowPiece,
     least: Int,
@@ -105,7 +105,7 @@ internal fun RowPiece.comesInto(
  *
  * @param open the open one. When it is held at an edge, it hides whoever is behind it.
  * @param sign so much of one has to be seen, that one sees the sign in front of its name.
- * @param least the narrowest a held open chip gets at an edge.
+ * @param least how narrow the open one can get there.
  */
 internal fun RowPiece.isOutOfView(
     open: RowPiece?,

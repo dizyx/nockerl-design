@@ -97,7 +97,7 @@ internal fun SessionChips(
     val asks = sessions.filter { it.state == NockerlSessionState.ASKS && it.id != open }
     // It only changes when somebody goes out of view or comes back, and not with each step of the finger.
     val waits by remember(state, asks, open, sign) { derivedStateOf { state.outOfView(asks, open, sign) } }
-    // Only changes when the held open chip's constrained width actually changes, so scrolling does not re-measure at every step.
+    // It only changes as long as the edge pushes the open one together. So the row is not measured again with each step of the finger.
     val openMaxWidth by remember(state, open, leastHeld) {
         derivedStateOf {
             val place = state.places[open] ?: return@derivedStateOf null
@@ -455,7 +455,7 @@ private val HAND_BUTTON = 40.dp
 /** So much of a chip has to be in view that one sees the hand in it. */
 private val SEES_HAND = 28.dp
 
-/** The narrowest a held open chip gets at an edge. */
+/** How narrow the open one can get at an edge. */
 private val LEAST_HELD = 72.dp
 
 /** Around the chips, in the row: the ring of the keyboard has room there, and the shadow. */

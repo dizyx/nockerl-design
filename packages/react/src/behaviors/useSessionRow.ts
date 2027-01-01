@@ -15,7 +15,7 @@ const FADES = 30;
 const FADES_AT_HAND = 64;
 /** So much of a chip has to be in view that one sees the hand in it. */
 const SEES_HAND = 28;
-/** The narrowest a held open chip gets at an edge. */
+/** How narrow the open one can get at an edge. */
 const LEAST_HELD = 72;
 
 function clearHeld(el: HTMLElement): void {

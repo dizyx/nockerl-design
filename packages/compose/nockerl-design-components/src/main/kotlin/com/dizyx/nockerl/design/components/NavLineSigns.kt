@@ -102,30 +102,19 @@ internal fun NavLineSigns(
     )
 }
 
-/** The part of the peak that reaches past the strip into the page, so a finger there does the same as on the strip. */
+/** What the peak takes of the page across the top. A finger does the same there as on the strip. */
 @Composable
-internal fun NavLinePeakTouch(
-    model: NavLineModel,
-    origin: () -> IntOffset,
-) {
+internal fun NavLinePeak(model: NavLineModel) {
     val haptics = LocalHapticFeedback.current
     val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val isSide = model.room?.shape != NavLineShape.TOP
+
+    fun Density.begins() = model.room?.let { peakOnPage(it, model.shown).topLeft } ?: IntOffset.Zero
     Box(
         Modifier
             .pointerInput(model, isMirrored) {
-                pullsLine(model, isMirrored, onFeel = haptics::performHapticFeedback, origin = origin)
-            }.pointerInput(model, isMirrored, isSide) {
-                detectTapGestures {
-                    val at = origin()
-                    val away =
-                        when {
-                            !isSide -> at.y + it.y
-                            isMirrored -> at.x + size.width - it.x
-                            else -> at.x + it.x
-                        }
-                    model.tap(away / density.toDouble())
-                }
+                pullsLine(model, isMirrored, onFeel = haptics::performHapticFeedback) { begins() }
+            }.pointerInput(model) {
+                detectTapGestures { model.tap((begins().y + it.y) / density.toDouble()) }
             },
     )
 }

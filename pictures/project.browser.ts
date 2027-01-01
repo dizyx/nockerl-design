@@ -1,6 +1,6 @@
 // The page of a project: what stands in the pill and what in the pane, how one gets from one to the other, and what a phone changes.
 // `bun run pictures:browser`.
-import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test';
 import type { Shown } from './project';
 import { open } from './serve';
 
@@ -8,6 +8,8 @@ let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
 beforeAll(async () => void ({ page, close } = await open('project.tsx', [], { hasTouch: true })));
 afterAll(() => close());
+// Somebody who reads does that step by step.
+setDefaultTimeout(20_000);
 
 type OnPage = { show: (what: object, isNew: boolean) => Promise<void>; heard: () => string[] };
 const heard = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OnPage).heard());
@@ -189,74 +191,156 @@ test('another session changes the chat, and the pill stays where it is', async (
   expect(await page.locator('.nk-pp [data-session]').evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.session))).toEqual(['pm']);
 });
 
-test('on a phone the pill makes room while somebody reads on, and comes back on his way up', async () => {
-  const isAway = (): Promise<boolean> => page.locator('.nk-pp__pill--away').count().then((many) => many > 0);
-  const scrolls = async (by: number): Promise<void> => {
-    await page.mouse.wheel(0, by);
-    await page.waitForTimeout(120);
+/** Whether the pill has gone up behind the line. */
+const isAway = (): Promise<boolean> => page.locator('.nk-pp__pill--away').count().then((many) => many > 0);
+/** The mouse is over the chat and turns its wheel, step by step. After that it rests so long that whatever follows is another go. */
+const scrolls = async (by: number, rests = 260): Promise<void> => {
+  const steps = Math.ceil(Math.abs(by) / 100);
+  await page.mouse.move(200, 600);
+  for (const _ of Array(steps)) await page.mouse.wheel(0, by / steps);
+  await page.waitForTimeout(rests);
+};
+/** A page with a long chat, at its newest message. */
+const showChat = async (width: number, more: Partial<Shown> = {}): Promise<void> => {
+  await show({ long: 40, ...more }, width);
+  await page.locator('[data-chat]').evaluate((chat) => chat.scrollTo({ top: getComputedStyle(chat).flexDirection === 'column-reverse' ? 0 : 99_999 }));
+  await page.waitForTimeout(260);
+};
+/** So much of the chat is below what one sees. */
+const below = (): Promise<number> => page.locator('[data-chat]').evaluate((chat) => (chat.scrollTop < 0 ? -chat.scrollTop : chat.scrollHeight - chat.clientHeight - chat.scrollTop));
+
+for (const fromEnd of [false, true])
+  test(`on a phone the pill is there at the newest message, and away while somebody reads what came before${fromEnd ? ', also in a list that begins at its end' : ''}`, async () => {
+    await showChat(411, { fromEnd });
+    // The first message begins below the pill. The peak of the line is 27 deep and points at its name. The two don't touch.
+    expect([(await box('.nk-scb')).y, (await box('.nk-edge--upper')).y, await page.locator('[data-top]').getAttribute('data-top')]).toEqual([54 + 44, 54 + 27 + 5.5, `${44 + 65 + 16}`]);
+    await scrolls(-10);
+    expect([await below(), await isAway()]).toEqual([10, false]);
+    await scrolls(-10);
+    expect([await below(), await isAway()]).toEqual([20, true]);
+    await rests();
+    expect((await box('.nk-scb')).y).toBeLessThan(54 - 60);
+    // He reads on, step by step. None of them is as long as half of the chat.
+    await scrolls(-1500);
+    for (const _ of Array(4)) {
+      await scrolls(300);
+      expect(await isAway()).toBe(true);
+    }
+    expect(await below()).toBe(320);
+    await scrolls(318);
+    expect([await below(), await isAway()]).toEqual([2, false]);
+    // He wants to get down, and it is there before he is.
+    await scrolls(-2000);
+    expect(await isAway()).toBe(true);
+    await scrolls(600);
+    expect([await below(), await isAway()]).toEqual([1402, false]);
+    // Up again is up again.
+    await scrolls(-20);
+    expect(await isAway()).toBe(true);
+  });
+
+test('the pill goes as one sees it come: nothing fades, and it goes up behind the line', async () => {
+  await showChat(411);
+  const way = async (by: number): Promise<number[]> => {
+    await scrolls(by, 0);
+    return page.evaluate(async () => {
+      const pill = document.querySelector<HTMLElement>('.nk-pp__pill')!, seen: number[] = [];
+      for (let i = 0; i < 40; i++) {
+        await new Promise((done) => requestAnimationFrame(done));
+        if (getComputedStyle(pill).opacity !== '1') return [-1];
+        seen.push(Math.round(pill.getBoundingClientRect().bottom));
+      }
+      return [...new Set(seen)];
+    });
   };
-  await show({ long: 20 }, 411);
-  // The first message begins below the pill, and the peak of the line leads to it.
-  expect([(await box('.nk-scb')).y, await page.locator('[data-top]').getAttribute('data-top')]).toEqual([54 + 38, `${38 + 65 + 16}`]);
-  await page.mouse.move(200, 500);
-  await scrolls(-600);
-  expect(await isAway()).toBe(false);
-  await scrolls(10);
-  expect(await isAway()).toBe(false);
-  await scrolls(10);
-  expect(await isAway()).toBe(true);
-  await rests();
-  expect((await box('.nk-scb')).y).toBeLessThan(54 - 60); // it is behind the line now
-  await scrolls(-20);
-  expect(await isAway()).toBe(false);
-  // The keyboard brings it back, too, and so does somebody who begins to ask.
-  await scrolls(40);
-  expect(await isAway()).toBe(true);
-  await change({ long: 20, state: 'asks' });
-  expect(await isAway()).toBe(false);
-  // A chat that goes on by itself is nobody's doing.
-  await page.waitForTimeout(300);
+  const [up, down] = [await way(-400), await way(600)];
+  // It is at many places on its way, and all of it is above the page then, which begins below the line.
+  for (const one of [up, down]) expect(one.length).toBeGreaterThan(6);
+  expect(up).toEqual([...up].sort((a, b) => b - a));
+  expect(down).toEqual([...down].sort((a, b) => a - b));
+  expect([up.at(-1)! < 54, down[0]! < 54 + 60]).toEqual([true, true]);
+});
+
+test('what sends the pill away is his doing, and much else brings it back', async () => {
+  await showChat(411);
+  const leaves = async (): Promise<void> => {
+    await scrolls(-900);
+    expect(await isAway()).toBe(true);
+  };
+  // A chat that goes on by itself is nobody's doing, in no direction.
   await page.evaluate(async () => {
     const chat = document.querySelector('[data-chat]')!;
-    for (let i = 0; i < 12; i++) {
-      chat.scrollTop += 10;
+    for (let i = 0; i < 24; i++) {
+      chat.scrollTop -= 10;
       await new Promise((done) => requestAnimationFrame(done));
     }
   });
+  expect([await below(), await isAway()]).toEqual([240, false]);
+  await leaves();
+  // Somebody begins to ask. Afterwards the chat moves by itself, and the pill stays.
+  await change({ long: 40, state: 'asks' });
   expect(await isAway()).toBe(false);
-  // With room for more it always stays.
-  await show({ long: 20 }, 850);
-  await page.mouse.move(400, 500);
+  await page.waitForTimeout(260);
+  await page.evaluate(() => void (document.querySelector('[data-chat]')!.scrollTop += 30));
+  await page.waitForTimeout(60);
+  expect(await isAway()).toBe(false);
+  // It comes back in the middle of his way, and goes away only when he goes up again.
+  await leaves();
+  await scrolls(-20, 60);
+  await change({ long: 40, state: 'works' });
+  await change({ long: 40, state: 'asks' });
+  await scrolls(-10);
+  expect([await below(), await isAway()]).toEqual([2040, false]);
+  await scrolls(-10);
+  expect(await isAway()).toBe(true);
+  // The app has a button that leads to the newest message.
+  await leaves();
+  await page.evaluate(() => document.querySelector('[data-chat]')!.scrollTo({ top: 99_999 }));
+  await page.waitForTimeout(60);
+  expect([await below(), await isAway()]).toEqual([0, false]);
+  // Older messages come in above while his finger is still on its way up. He keeps his place, and the chat jumps for that.
+  await leaves();
+  await page.evaluate(async () => {
+    const chat = document.querySelector<HTMLElement>('[data-chat]')!;
+    chat.style.overflowAnchor = 'none'; // or the browser does the same once more
+    chat.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
+    chat.firstElementChild!.prepend(Object.assign(document.createElement('div'), { style: 'height: 1200px' }));
+    chat.scrollTop += 1200;
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  expect([await below(), await isAway()]).toEqual([900, true]);
+  // The chat begins anew. Nothing is left to scroll, and he could not bring it back himself.
+  await page.evaluate(() => void (document.querySelector('[data-chat]')!.scrollTop = 0));
+  await page.waitForTimeout(60);
+  expect(await isAway()).toBe(true);
+  await page.evaluate(() => void document.querySelector('[data-chat]')!.replaceChildren());
+  await page.waitForTimeout(60);
+  expect(await isAway()).toBe(false);
+});
+
+test('with room for more than a phone has, the pill always stays', async () => {
+  await showChat(850);
   await scrolls(-600);
-  await scrolls(200);
   expect(await isAway()).toBe(false);
 });
 
 test('on a phone the pill stays as long as its panel is open, and a panel that opens brings it back', async () => {
-  const isAway = (): Promise<boolean> => page.locator('.nk-pp__pill--away').count().then((many) => many > 0);
-  const scrolls = async (by: number): Promise<void> => {
-    await page.mouse.move(200, 600);
-    await page.mouse.wheel(0, by);
-    await page.waitForTimeout(120);
-  };
   await show({ long: 20 }, 411);
   await scrolls(-600);
-  await scrolls(40);
   expect(await isAway()).toBe(true);
   await change({ long: 20, about: 'main' });
   expect(await isAway()).toBe(false);
   await rests();
-  expect([(await box('.nk-scb')).y, await page.locator('.nk-spn').getAttribute('aria-label')]).toEqual([54 + 38, 'North Hut']);
-  await scrolls(40);
+  expect([(await box('.nk-scb')).y, await page.locator('.nk-spn').getAttribute('aria-label')]).toEqual([54 + 44, 'North Hut']);
+  await scrolls(-40);
   expect(await isAway()).toBe(false);
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   expect(await heard()).toContain('closes');
-  // Afterwards it goes away only when somebody reads on again.
+  // Afterwards it goes away only when somebody goes up again.
   await change({ long: 20 });
   await rests();
   expect(await isAway()).toBe(false);
-  await scrolls(-60);
-  await scrolls(40);
+  await scrolls(-40);
   expect(await isAway()).toBe(true);
 });
 

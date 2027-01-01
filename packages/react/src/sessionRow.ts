@@ -9,7 +9,7 @@ export interface RowPiece {
 /** The beginning or the end of a row, as one reads it. */
 export type RowEnd = 'start' | 'end';
 
-/** The largest part of the visible row that a held open chip may take. */
+/** The open one never takes more than this part of what one sees of the row, as soon as it is held at an edge. */
 const HELD_PART = 0.4;
 
 export const wideOf = ({ from, to }: RowPiece): number => to - from;
@@ -20,12 +20,12 @@ export function heldAt(open: RowPiece, seen: RowPiece): RowEnd | undefined {
   return open.to - seen.to >= 1 && wideOf(open) <= wideOf(seen) ? 'end' : undefined;
 }
 
-/** How wide a held open chip may stay at an edge: forty percent of what one sees of the row, and at least `least`. */
+/** How wide the open one stays at an edge, and at least `least`, so that one sees its sign and how its name begins. */
 export function mostHeld(seen: RowPiece, least: number): number {
   return Math.max(least, Math.round(wideOf(seen) * HELD_PART));
 }
 
-/** How wide one sees the open chip: its full width at rest, and pushed narrower by the edge down to `mostHeld`. */
+/** How wide one sees the open one. The edge pushes it together, down to `mostHeld`, and then the others go by behind it. */
 export function heldWide(open: RowPiece, seen: RowPiece, least: number): number {
   const wide = wideOf(open);
   const held = heldAt(open, seen);
@@ -33,19 +33,6 @@ export function heldWide(open: RowPiece, seen: RowPiece, least: number): number 
   const most = Math.min(wide, mostHeld(seen, least));
   const room = held === 'start' ? open.to - seen.from : seen.to - open.from;
   return Math.min(wide, Math.max(most, room));
-}
-
-/** Where the open chip stands, and how wide one sees it. At an edge it gets narrower down to `mostHeld`, and never jumps. */
-export function staysIn(open: RowPiece, seen: RowPiece, least: number): RowPiece {
-  const shown = heldWide(open, seen, least);
-  const held = heldAt(open, seen);
-  const at =
-    held === 'start'
-      ? seen.from
-      : held === 'end'
-        ? seen.to - shown
-        : Math.max(seen.from, Math.min(open.from, Math.max(seen.from, seen.to - shown)));
-  return { from: at, to: at + shown };
 }
 
 /** How far the row has to go, so that one sees all of this one, and `beside` of whoever stands next to it. */
