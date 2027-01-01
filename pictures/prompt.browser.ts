@@ -54,6 +54,8 @@ const look = () =>
       pill: boxOf('.nk-hud'),
       end: boxOf('.nk-area__end'),
       account: boxOf('.nk-area__with'),
+      corner: boxOf('.nk-area__corner'),
+      cross: boxOf('.nk-area__corner .nk-ico'),
       /** How much of its words is above and below what one sees of them. */
       above: field.scrollTop,
       below: field.scrollHeight - field.scrollTop - field.clientHeight,
@@ -204,6 +206,62 @@ test('the pill goes away where it stood, also while the field grows with the wor
   expect(await fade('', { text: LINES(6) }, 'words come')).toEqual(['words come', true, 0]);
   expect(await fade('', { text: '' }, 'cancelled')).toEqual(['cancelled', true, 0]);
   expect(await fade(LINES(2), { text: LINES(2) }, 'words were there')).toEqual(['words were there', true, 0]);
+});
+
+test('the words keep their width and their lines while somebody speaks, also with something in the corner', async () => {
+  const TEXT = LINES(3);
+  /** How wide the words are, and how high all of them stand. */
+  const words = (): Promise<{ width: number; lines: number }> =>
+    page.evaluate(() => {
+      const field = document.querySelector('textarea')!;
+      return { width: field.clientWidth, lines: field.scrollHeight };
+    });
+  await begin({ text: TEXT, hasCorner: true });
+  const rest = await words();
+  await begin({ text: TEXT, hasCorner: true, phase: 'recording' });
+  expect(await words()).toEqual(rest);
+  await begin({ text: TEXT, hasCorner: true, phase: 'transcribing' });
+  expect(await words()).toEqual(rest);
+});
+
+/** How often the app heard the cross of the corner. */
+const cornerClicks = (): Promise<number> => page.evaluate(() => (globalThis as unknown as { cornerClicks: () => number }).cornerClicks());
+
+test('a click on the cross calls the app once, and the field does not get the focus', async () => {
+  await begin({ text: 'Water it', hasCorner: true });
+  const { cross } = await look();
+  await home();
+  const atTheMiddle = await press(middle(cross!));
+  // Also on its lowest row, which is where the room of a finger around the microphone reaches.
+  const atItsLowestRow = await press([middle(cross!)[0], cross!.bottom - 1]);
+  // What has the keyboard is the cross itself, and not the field with its cursor at the first letter.
+  const onTheCross: Where = { tag: 'BUTTON', name: 'Take it away', from: -1 };
+  expect([await cornerClicks(), atTheMiddle, atItsLowestRow]).toEqual([2, onTheCross, onTheCross]);
+});
+
+/** How far the corner and the words stand from the inside of the edge that the layout calls its end, and the corner from the top. */
+const atTheEdge = (): Promise<{ corner: number; high: number; words: number }> =>
+  page.evaluate(() => {
+    const well = document.querySelector('.nk-area__well')!;
+    const style = getComputedStyle(well);
+    const box = well.getBoundingClientRect();
+    const isRtl = style.direction === 'rtl';
+    const end = isRtl ? box.left + parseFloat(style.borderLeftWidth) : box.right - parseFloat(style.borderRightWidth);
+    const of = (what: string): DOMRect => document.querySelector(what)!.getBoundingClientRect();
+    const away = (one: DOMRect): number => Math.round(Math.abs((isRtl ? one.left : one.right) - end) * 100) / 100;
+    return {
+      corner: away(of('.nk-area__corner')),
+      high: Math.round((of('.nk-area__corner').top - (box.top + parseFloat(style.borderTopWidth))) * 100) / 100,
+      words: away(of('textarea')),
+    };
+  });
+
+test('the corner stands on the edge of the field and the words end 40 before it, also from right to left', async () => {
+  for (const dir of ['ltr', 'rtl']) {
+    await page.evaluate((to) => void (document.documentElement.dir = to), dir);
+    await begin({ text: 'Water it', hasCorner: true });
+    expect([dir, await atTheEdge()]).toEqual([dir, { corner: 0, high: 0, words: 40 }]);
+  }
 });
 
 test('a finger hits the microphone on 48, and it becomes the check', async () => {

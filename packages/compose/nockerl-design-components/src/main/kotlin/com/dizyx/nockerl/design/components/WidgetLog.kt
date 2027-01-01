@@ -43,13 +43,22 @@ private fun LogLine(
     modifier = modifier.padding(vertical = ROW_AROUND),
     verticalArrangement = Arrangement.spacedBy(1.dp),
 ) {
-    WhoAndWhen(line.state, line.of, line.at)
+    WhoAndWhen(line.state, line.of, line.at, glideRow = line.text, glideSlot = line.id)
+    val style = cardWords().copy(lineHeight = 18.sp)
     Text(
         text = line.text,
+        modifier =
+            Modifier.glideWord(
+                "word ${line.text}",
+                row = line.text,
+                slot = "${line.id}:text",
+                fontSize = style.fontSize,
+                cut = true,
+            ),
         color = LocalNockerlColors.current.onCard,
         overflow = TextOverflow.Ellipsis,
         maxLines = 2,
-        style = cardWords().copy(lineHeight = 18.sp),
+        style = style,
     )
 }
 
@@ -60,12 +69,43 @@ internal fun WhoAndWhen(
     who: String,
     at: String? = null,
     modifier: Modifier = Modifier,
+    glideRow: String = "",
+    glideSlot: String = "",
 ) = Row(modifier, Arrangement.spacedBy(Space.space1), Alignment.CenterVertically) {
     val ink = LocalNockerlColors.current.onCardMuted
     val style = cardSmall().copy(fontWeight = NockerlLabelWeight)
-    state?.let { StateSign(it, SIGN.grownWith(style.fontSize), SignLine.PLAIN) }
-    Text(who, Modifier.weight(1f), ink, overflow = TextOverflow.Ellipsis, maxLines = 1, style = style)
-    at?.let { Text(it, color = ink, softWrap = false, maxLines = 1, style = style) }
+    state?.let {
+        Row(Modifier.glideSign("state ${it.said}", row = glideRow, slot = "$glideSlot:state")) {
+            StateSign(it, SIGN.grownWith(style.fontSize), SignLine.PLAIN)
+        }
+    }
+    Text(
+        text = who,
+        modifier =
+            Modifier
+                .weight(1f)
+                .glideWord("word $who", row = glideRow, slot = "$glideSlot:who", fontSize = style.fontSize, cut = true),
+        color = ink,
+        overflow = TextOverflow.Ellipsis,
+        maxLines = 1,
+        style = style,
+    )
+    at?.let {
+        Text(
+            text = it,
+            modifier =
+                Modifier.glideWord(
+                    "word $it",
+                    row = glideRow,
+                    slot = "$glideSlot:at",
+                    fontSize = style.fontSize,
+                ),
+            color = ink,
+            softWrap = false,
+            maxLines = 1,
+            style = style,
+        )
+    }
 }
 
 /** "mail, failed, 9:38 PM, Could not reach the server." */

@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
  * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
  * Lucide: arrow-left, file, file-text, file-exclamation-point, file-question-mark, file-x, layout-grid, layers, undo-2.
- * Lucide: refresh-cw, mic.
+ * Lucide: refresh-cw, maximize-2, minimize-2, mic.
  * Feather: message-square.
  */
 
@@ -269,6 +269,12 @@ internal val TraySign: ImageVector =
 
 /** The thinnest one closes something with a large word in its head, or what lies above the app. */
 internal val CloseSign: ImageVector = sign("Close", CROSS_PATH, thick = 1.5f)
+
+/** Makes a card larger: two arrows pointing away from each other. */
+internal val GrowSign: ImageVector = sign("Grow", "M15 3h6v6M21 3l-7 7M3 21l7-7M9 21H3v-6", thick = 1.5f)
+
+/** Makes a card small again: two arrows pointing toward each other. */
+internal val ShrinkSign: ImageVector = sign("Shrink", "M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7", thick = 1.5f)
 
 /** Everything: four squares. */
 internal val AllSign: ImageVector =

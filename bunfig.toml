@@ -17,3 +17,9 @@ preload = ["./test-setup.ts"]
 # of the binary that Astro uses, and Starlight expects a different one.
 [install]
 publicHoistPattern = ["@bruits/*"]
+
+# No version that is younger than three days, in seconds. When somebody takes over a package and
+# publishes a bad version, others notice it in the first hours, so nobody here has it by then.
+# Dependabot waits as long by itself. This line is for an install or an update by hand. A fix for a
+# known hole that cannot wait comes in with `bun update <package> --minimum-release-age 0`.
+minimumReleaseAge = 259200

@@ -19,6 +19,7 @@ const CHOICE_WIDE = 400;
 /** Size of the muted pencil icon behind an existing session's name. */
 const PENCIL_SIZE = 17;
 
+// Lucide: arrow-right, pencil.
 const ARROW_RIGHT = <NockerlIcon path="M5 12h14m-7-7 7 7-7 7" />;
 const PENCIL_ICON = (
   <NockerlIcon
