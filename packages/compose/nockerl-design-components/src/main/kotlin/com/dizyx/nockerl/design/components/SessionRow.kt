@@ -46,10 +46,39 @@ internal fun inARow(
 /** The beginning or the end of a row, as one reads it. */
 internal enum class RowEnd { START, END }
 
-/** Where the open one stands. It never leaves: at the edge it stays, and the others go by behind it. */
-internal fun RowPiece.staysIn(seen: RowPiece): RowPiece {
-    val at = from.coerceIn(seen.from, maxOf(seen.from, seen.to - wide))
-    return RowPiece(at, at + wide)
+/** The largest part of the visible row that a held open chip may take. */
+private const val HELD_PART = 0.4
+
+/** How wide a held open chip may stay at an edge: forty percent of what one sees of the row, and at least [least]. */
+internal fun mostHeld(
+    seen: RowPiece,
+    least: Int,
+): Int = maxOf(least, (seen.wide * HELD_PART).roundToInt())
+
+/** How wide one sees the open chip: its full width at rest, and pushed narrower by the edge down to [mostHeld]. */
+internal fun RowPiece.heldWide(
+    seen: RowPiece,
+    least: Int,
+): Int {
+    val held = isHeldAt(seen) ?: return wide
+    val most = minOf(wide, mostHeld(seen, least))
+    val room = if (held == RowEnd.START) to - seen.from else seen.to - from
+    return room.coerceIn(most, wide)
+}
+
+/** Where the open one stands, and how wide one sees it. At an edge it gets narrower down to [mostHeld], and never jumps. */
+internal fun RowPiece.staysIn(
+    seen: RowPiece,
+    least: Int,
+): RowPiece {
+    val shown = heldWide(seen, least)
+    val at =
+        when (isHeldAt(seen)) {
+            RowEnd.START -> seen.from
+            RowEnd.END -> seen.to - shown
+            null -> from.coerceIn(seen.from, maxOf(seen.from, seen.to - shown))
+        }
+    return RowPiece(at, at + shown)
 }
 
 /** At which edge the open one is held, or nothing when it stands where it belongs. */
@@ -76,15 +105,18 @@ internal fun RowPiece.comesInto(
  *
  * @param open the open one. When it is held at an edge, it hides whoever is behind it.
  * @param sign so much of one has to be seen, that one sees the sign in front of its name.
+ * @param least the narrowest a held open chip gets at an edge.
  */
 internal fun RowPiece.isOutOfView(
     open: RowPiece?,
     seen: RowPiece,
     sign: Int,
+    least: Int,
 ): RowEnd? {
     val held = open?.isHeldAt(seen)
-    val first = seen.from + if (held == RowEnd.START) open.wide else 0
-    val last = seen.to - if (held == RowEnd.END) open.wide else 0
+    val takes = if (held != null) open.heldWide(seen, least) else 0
+    val first = seen.from + if (held == RowEnd.START) takes else 0
+    val last = seen.to - if (held == RowEnd.END) takes else 0
     return when {
         from + sign > last -> RowEnd.END
         from + sign < first -> RowEnd.START
