@@ -51,6 +51,8 @@ export const FILE_HEAD_STYLES = `
 .nk-fv__below { display: flex; align-items: center; gap: calc(var(--space-2) + var(--space-0-5)); }
 .nk-fv__folder { direction: rtl; flex: 0 1 auto; min-width: 0; overflow: hidden; color: var(--color-on-card-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); text-align: left; text-overflow: ellipsis; white-space: pre; }
 .nk-fv__folder > bdi { direction: ltr; }
+/* A long folder ends before the numbers, and they don't touch the words to choose from. */
+.nk-fv__below > .nk-lc { margin-inline-end: var(--space-2); }
 .nk-ico.nk-fv__button { color: var(--color-on-card-muted); }
 .nk-ico.nk-fv__button svg { width: 22px; height: 22px; }
 .nk-ico.nk-fv__back { color: var(--color-accent-primary); }
