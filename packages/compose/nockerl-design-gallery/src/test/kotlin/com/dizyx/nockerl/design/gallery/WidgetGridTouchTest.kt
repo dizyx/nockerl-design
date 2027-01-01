@@ -94,7 +94,7 @@ class WidgetGridTouchTest {
     }
 
     @Test
-    fun `holding without moving opens NockerlMenu with Make larger or Make small and Take away`() {
+    fun `holding without moving opens a menu with Take away, and with nothing else on a card that grows`() {
         val h =
             WidgetGridHarness(
                 widgets = "abcd",
@@ -107,31 +107,45 @@ class WidgetGridTouchTest {
             touchHold(pt)
             onRoot().performTouchInput { up() }
             rests(300)
-            onNodeWithText("Make larger").assertExists()
             onNodeWithText("Take away").assertExists()
             onNodeWithText("Move").assertDoesNotExist()
-            onNodeWithText("Make larger").performClick()
-            rests(700)
-            assertEquals(listOf("a"), h.large)
-            assertTrue("card grew to full width", cardPlace("a").width > 400f)
-
-            // Hold again on the head of the large card: menu now offers "Make small".
-            touchHold(cardHeadPoint("a"))
-            onRoot().performTouchInput { up() }
-            rests(300)
-            onNodeWithText("Make small").assertExists()
-            onNodeWithText("Take away").assertExists()
-            onNodeWithText("Make small").performClick()
-            rests(700)
-            assertEquals(emptyList<String>(), h.large)
-
-            // On a card without grows, only "Take away" appears.
-            touchHold(cardHeadPoint("b"))
-            onRoot().performTouchInput { up() }
-            rests(300)
             onNodeWithText("Make larger").assertDoesNotExist()
-            onNodeWithText("Make small").assertDoesNotExist()
-            onNodeWithText("Take away").assertExists()
+            assertEquals(emptyList<String>(), h.large)
+            onNodeWithText("Take away").performClick()
+            rests(700)
+            assertEquals(listOf("remove a"), h.drainCalls())
+        }
+    }
+
+    @Test
+    fun `where nobody can move a card or take it away, holding it does nothing, and a tap still makes it larger`() {
+        val h =
+            WidgetGridHarness(
+                widgets = "abcd",
+                wide = 419,
+                growsIds = mapOf("a" to LARGE),
+                canOrder = false,
+                canRemove = false,
+            )
+        h.show {
+            mainClock.autoAdvance = false
+            val before = cardPlace("a")
+            touchHold(cardHeadPoint("a"))
+            rests(200)
+            assertEquals(before, cardPlace("a"))
+            assertTrue("nothing felt", h.felt.isEmpty())
+            onRoot().performTouchInput { up() }
+            rests(700)
+            onNodeWithText("Take away").assertDoesNotExist()
+            h.drainCalls()
+            h.large = emptyList()
+            rests(900)
+            onRoot().performTouchInput {
+                down(cardHeadPoint("a"))
+                up()
+            }
+            rests(900)
+            assertEquals(listOf("large a"), h.drainCalls())
         }
     }
 

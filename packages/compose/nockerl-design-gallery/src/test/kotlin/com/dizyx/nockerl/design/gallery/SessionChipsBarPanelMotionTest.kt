@@ -40,7 +40,7 @@ import kotlin.math.abs
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w443dp-h970dp-mdpi")
+@Config(sdk = [35], qualifiers = "w443dp-h970dp-mdpi")
 @OptIn(ExperimentalTestApi::class)
 class SessionChipsBarPanelMotionTest {
     @Before
@@ -469,11 +469,12 @@ class SessionChipsBarPanelMotionTest {
         val yTo = (rowBottom + 28).coerceIn(yFrom, shot.height - 1)
         val xFrom = 16
         val xTo = (shot.width - 16).coerceAtLeast(xFrom + 1)
+        // Where the slanted line lies between two pixels, each of them has only a part of its color.
+        val least = colorDist(divider, ground) / 4
         for (y in yFrom..yTo) {
             val hits =
                 (xFrom until xTo).filter { x ->
-                    val px = shot.getPixel(x, y)
-                    colorDist(px, divider) < colorDist(px, ground) && colorDist(px, ground) > 6
+                    colorDist(shot.getPixel(x, y), ground) > least
                 }
             // The peak tip is the narrowest top row of divider pixels (1..10 px wide) before the full horizontal line.
             if (hits.isNotEmpty() && hits.size <= 10) {

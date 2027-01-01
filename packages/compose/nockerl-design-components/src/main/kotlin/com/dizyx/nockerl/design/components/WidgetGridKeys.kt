@@ -17,28 +17,19 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 
 /** Menu item identifiers for a card in [NockerlWidgetGrid]. */
 internal const val WIDGET_MENU_MOVE = "move"
-internal const val WIDGET_MENU_SIZE = "size"
 internal const val WIDGET_MENU_REMOVE = "take"
 
-/** Builds the menu entries for [cell]. "Move" appears first only when opened from the keyboard. */
+/**
+ * Builds the menu of a card. "Move" appears first only when opened from the keyboard. A tap on a card makes it larger, so
+ * that is not in it.
+ */
 internal fun widgetMenuItems(
-    cell: GridCell,
     byKey: Boolean,
     canOrder: Boolean,
     canRemove: Boolean,
 ): List<NockerlMenuItem> =
     buildList {
         if (byKey && canOrder) add(NockerlMenuItem(WIDGET_MENU_MOVE, "Move", MoveSign))
-        if (cell.canGrow) {
-            val isLarge = cell.isLarge == true
-            add(
-                NockerlMenuItem(
-                    id = WIDGET_MENU_SIZE,
-                    label = if (isLarge) "Make small" else "Make larger",
-                    icon = if (isLarge) ShrinkSign else GrowSign,
-                ),
-            )
-        }
         if (canRemove) add(NockerlMenuItem(WIDGET_MENU_REMOVE, "Take away", MinusSign))
     }
 

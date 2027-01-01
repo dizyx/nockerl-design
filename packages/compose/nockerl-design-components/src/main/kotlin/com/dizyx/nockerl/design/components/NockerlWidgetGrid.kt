@@ -173,8 +173,7 @@ fun NockerlWidgetGrid(
         at: Offset,
         byKey: Boolean,
     ) {
-        val cell = motion.shownCells().find { it.id == id } ?: return
-        val items = widgetMenuItems(cell, byKey, onOrder != null, onRemove != null)
+        val items = widgetMenuItems(byKey, onOrder != null, onRemove != null)
         if (items.isEmpty()) return
         placing.isAtFinger = true
         placing.finger = at
@@ -189,9 +188,8 @@ fun NockerlWidgetGrid(
     hold.onOrder = onOrder
     hold.onOpenMenu = ::openMenu
     hold.hasMenu = { id, byKey ->
-        motion.shownCells().find { it.id == id }?.let {
-            widgetMenuItems(it, byKey, onOrder != null, onRemove != null).isNotEmpty()
-        } == true
+        widgetMenuItems(byKey, onOrder != null, onRemove != null).isNotEmpty() &&
+            motion.shownCells().any { it.id == id }
     }
     hold.isKeyMoving = keys::isMoving
     hold.onKeyClick = keys::clickToPlace
@@ -247,10 +245,6 @@ fun NockerlWidgetGrid(
             motion.menuCardId = null
             when (item.id) {
                 WIDGET_MENU_MOVE -> keys.start(was.id)
-                WIDGET_MENU_SIZE -> {
-                    changes(was.id)
-                    if (was.byKey) motion.cardById(was.id)?.requestFocus()
-                }
                 WIDGET_MENU_REMOVE -> {
                     keys.noteRemoving(was.id)
                     onRemove?.invoke(was.id)

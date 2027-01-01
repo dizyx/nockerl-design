@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
@@ -242,7 +243,7 @@ internal class WidgetGridHold(
         }
     }
 
-    private suspend fun AwaitPointerEventScope.drainUntilUp(finger: androidx.compose.ui.input.pointer.PointerId) {
+    private suspend fun AwaitPointerEventScope.drainUntilUp(finger: PointerId) {
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
             event.changes.forEach { it.consume() }

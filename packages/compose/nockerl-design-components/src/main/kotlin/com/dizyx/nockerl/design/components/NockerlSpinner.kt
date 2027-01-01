@@ -77,13 +77,14 @@ internal fun RunningSign(
     )
 }
 
-/** The ring of a button whose words say what takes a moment, so a screen reader hears nothing of it. */
+/** The ring of a button or a row whose words say what takes a moment, so a screen reader hears nothing of it. */
 @Composable
 internal fun TurningRing(
     color: Color,
     size: Dp,
+    line: Float = NockerlSpinnerSize.SM.line,
 ) = Spacer(
-    Modifier.size(size).turning(SPINNER_TURN_MS).drawBehind { ring(color, NockerlSpinnerSize.SM.line, behind = null) },
+    Modifier.size(size).turning(SPINNER_TURN_MS).drawBehind { ring(color, line, behind = null) },
 )
 
 /** As large as there is room. The [line] is so thick on a square of [GRID]. */

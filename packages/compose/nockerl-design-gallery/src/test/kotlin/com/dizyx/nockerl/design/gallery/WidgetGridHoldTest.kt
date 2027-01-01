@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.gallery
 
+import android.view.KeyEvent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -294,8 +295,7 @@ class WidgetGridHoldTest {
             onRoot().performMouseInput { rightClick(cardHeadPoint("c")) }
             waitForIdle()
             onNodeWithText("Take away").assertExists()
-            onNodeWithText("Take away").performKeyInput { pressKey(Key.Escape) }
-            waitForIdle()
+            goBack(KeyEvent.KEYCODE_ESCAPE)
             onNodeWithText("Take away").assertDoesNotExist()
             assertEquals(emptyList<String>(), h.calls)
         }

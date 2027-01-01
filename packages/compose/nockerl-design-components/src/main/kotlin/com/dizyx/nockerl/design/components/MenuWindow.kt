@@ -27,11 +27,7 @@ import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
@@ -211,7 +207,7 @@ internal fun MenuWindow(
     // While it goes away, the app already has the keyboard again.
     Popup(placing, goBack, PopupProperties(focusable = use.isThere)) {
         HearsTouchesBeside { leave() }
-        MenuPanel(items, use, placing, shown, field, goBack, entries)
+        MenuPanel(items, use, placing, shown, field, entries)
         state.GoesWhereItShould()
         LaunchedEffect(state, use.isThere) { if (use.isThere) state.begin(items, placing.isByKey, use.first) }
     }
@@ -240,7 +236,6 @@ private fun MenuPanel(
     placing: MenuPlacing,
     shown: () -> Float,
     field: Int?,
-    onBack: () -> Unit,
     entries: @Composable () -> Unit,
 ) {
     val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -253,10 +248,6 @@ private fun MenuPanel(
                 .asWideAsItsEntries(field)
                 .focusRequester(use.state.focus)
                 .onPreviewKeyEvent { event ->
-                    if (event.key == Key.Escape) {
-                        if (event.type == KeyEventType.KeyDown) onBack()
-                        return@onPreviewKeyEvent true
-                    }
                     val isOurs = use.state.hears(event, items, isMirrored, event.nativeKeyEvent.eventTime)
                     if (isOurs) inputModes.requestInputMode(InputMode.Keyboard)
                     isOurs

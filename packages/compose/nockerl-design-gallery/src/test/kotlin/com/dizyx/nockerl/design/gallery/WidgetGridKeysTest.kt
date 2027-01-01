@@ -91,7 +91,7 @@ class WidgetGridKeysTest {
             onRoot().performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.F10) } }
             waitForIdle()
             onNodeWithText("Move").assertIsFocused()
-            onNodeWithText("Make larger").assertExists()
+            onNodeWithText("Make larger").assertDoesNotExist()
             onNodeWithText("Take away").assertExists()
         }
     }

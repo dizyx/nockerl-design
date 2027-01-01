@@ -57,11 +57,11 @@ internal fun CodePage(
     firstNumber: Int,
     marked: Set<Int>,
     copyText: (() -> String)?,
-    keys: FocusRequester,
+    keys: FocusRequester?,
     modifier: Modifier = Modifier,
     below: Dp = 0.dp,
 ) {
-    val head = remember(filename) { CodeHead(filename, language = null, NockerlCodeBlockSize.REGULAR, isPage = true) }
+    val head = remember(filename) { CodeHead(filename, language = null, NockerlCodeBlockSize.PAGE) }
     val size = rememberCodeSize(head, code, firstNumber, maxLines = Int.MAX_VALUE)
     val rows = remember(size) { size.rows(width = null) }
     val shade = LocalNockerlColors.current.run { shadowTint.copy(alpha = NockerlShadowTintAlpha.sheet) }
@@ -72,6 +72,7 @@ internal fun CodePage(
         // Another line of the same file begins there again.
         val down = key(first) { rememberScrollState(maxOf(0, begins)) }
         val side = rememberScrollState()
+        val scrollsDown = if (constraints.hasBoundedHeight) Modifier.verticalScroll(down) else Modifier
         Box(
             Modifier
                 .fillMaxSize()
@@ -79,9 +80,9 @@ internal fun CodePage(
                     drawContent()
                     // The head lies above it, and its shadow falls on the lines that run below that.
                     drawRect(shade, size = Size(this.size.width, 1.dp.toPx()))
-                }.focusRequester(keys)
+                }.then(if (keys != null) Modifier.focusRequester(keys) else Modifier)
                 .scrolledByKeys(down, side, head.label)
-                .verticalScroll(down)
+                .then(scrollsDown)
                 .padding(bottom = below),
         ) {
             val lines = rows.partsOf(marked)
