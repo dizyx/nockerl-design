@@ -401,6 +401,8 @@ fun open(s: Session) {}
 
 // == task-list
 object viewModel {
+    val unfolded = listOf<String>()
+    fun keepUnfolded(ids: List<String>) {}
     fun showMenu(id: String) {}
 }
 

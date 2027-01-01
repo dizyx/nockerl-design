@@ -15,7 +15,7 @@ import { markA11y } from './Logo.js';
 export type NockerlTaskSignSize = 'sm' | 'md' | 'lg';
 
 /** How wide it is, and how thick its line is in its own box. */
-const SIZES: Record<NockerlTaskSignSize, { wide: number; line: number }> = { sm: { wide: 24, line: 2 }, md: { wide: 36, line: 1.8 }, lg: { wide: 72, line: 1.4 } };
+const SIZES: Record<NockerlTaskSignSize, { wide: number; line: number }> = { sm: { wide: 24, line: 2 }, md: { wide: 30, line: 1.8 }, lg: { wide: 72, line: 1.4 } };
 /** As fast as the peaks of the line of an app, and it goes a very little too far first. */
 export const PEAKS: Spring = { stiffness: 420, damping: 0.9 };
 
@@ -39,7 +39,7 @@ export interface NockerlTaskSignProps extends Omit<SVGAttributes<SVGSVGElement>,
   steps?: NockerlTaskSteps | undefined;
   /** The task waits for whoever sees the sign, so it is yellow. One that is done or cancelled waits for nobody. */
   waits?: boolean | undefined;
-  /** `sm` is 24 wide, for beside a word. `md` is 36, as in the list, and `lg` 72. */
+  /** `sm` is 24 wide, for beside a word. `md` is 30, as in the list, and `lg` 72. */
   size?: NockerlTaskSignSize | undefined;
   /** What a screen reader says. By default the state, such as "In progress, 3 of 5 done". `null` hides the sign, for one that stands beside these words. */
   ariaLabel?: string | null | undefined;
