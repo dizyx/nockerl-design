@@ -25,6 +25,8 @@ export interface NockerlSession {
   runsOn?: NockerlRunsOn | undefined;
   /** The address of its page. With it, the session is a link, so the middle button of the mouse opens it in a new tab. */
   href?: string | undefined;
+  /** The `id` of the `NockerlPanelRow` that this session came out of. Counts only when the session arrives as the panel closes. */
+  from?: string | undefined;
 }
 
 /** What a session runs on. */

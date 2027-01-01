@@ -258,7 +258,8 @@ There is no such pill on Swift. The parameters of the one above are on the page
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** a session with an `href` is a link, so the middle button of the mouse opens it in a new tab. The
   right button and the menu key do the same as a long press. Behind the sessions of the list there can be
-  chips of one's own, as `children`. A `NockerlSessionChip` gets what it shows as single props.
+  chips of one's own, as `children`. A `NockerlSessionChip` gets what it shows as single props. A session with
+  `from` flies out of the matching [`NockerlPanelRow`](/components/session-panel/#a-fork) when it arrives as the panel closes.
 - **Kotlin:** a `NockerlSessionChip` takes a `NockerlSession`, as it stands in the list. Both web and Kotlin
   open a [session panel](/components/session-panel/) out of the pill with `panel` and `panelAbout`.
 - **Swift:** has no such row.

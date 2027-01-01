@@ -16,6 +16,8 @@ interface Row {
   across?: boolean | undefined;
   /** Called with the `id` of one that has gone. */
   onGone?: ((id: string) => void) | undefined;
+  /** Entries whose movement is driven elsewhere (such as rows flying into the pill). */
+  skip?: ((id: string) => boolean) | undefined;
 }
 
 /** Further than any shadow reaches. */
@@ -50,7 +52,7 @@ function draw(one: HTMLElement, part: number, across: boolean): number {
  * What is to be drawn of the entries that an app wants: also what is gone, in its old place, until it has given that back. So long, nobody can click
  * on it. The entries of the beginning are simply there.
  */
-export function useComesAndGoes<T extends { id: string }>(wanted: readonly T[], { elements, across = false, onGone }: Row): readonly Kept<T>[] {
+export function useComesAndGoes<T extends { id: string }>(wanted: readonly T[], { elements, across = false, onGone, skip }: Row): readonly Kept<T>[] {
   const [state, setState] = useState(() => ({ wanted, seen: keepGone<T>([], wanted) }));
   let { seen } = state;
   if (state.wanted !== wanted) setState({ wanted, seen: (seen = keepGone(seen, wanted)) });
@@ -59,8 +61,10 @@ export function useComesAndGoes<T extends { id: string }>(wanted: readonly T[], 
   const stop = useRef<(() => void) | undefined>(undefined);
   const before = useRef(seen);
   const heard = useRef(onGone);
+  const skipRef = useRef(skip);
   useLayoutEffect(() => {
     heard.current = onGone;
+    skipRef.current = skip;
   });
   useLayoutEffect(() => {
     const [was, all, those] = [before.current, moving.current, elements() ?? []];
@@ -69,6 +73,7 @@ export function useComesAndGoes<T extends { id: string }>(wanted: readonly T[], 
       const one = those[i] as HTMLElement | undefined;
       if (!one) return [];
       one.toggleAttribute('inert', gone);
+      if (skipRef.current?.(id)) return [];
       const isNew = !was.some((other) => other.item.id === id && !other.gone);
       if (!all.has(id) && (isNew || gone)) all.set(id, { at: isNew ? 0 : 1, speed: 0 });
       const its = all.get(id);

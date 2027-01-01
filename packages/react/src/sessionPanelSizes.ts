@@ -32,6 +32,14 @@ export function closedWidth({ row, tools, onlyOpen, avail, borderX }: ClosedPill
   return Math.min(cap, CLOSED_PILL_MAX, borderX + Math.max(0, rowW) + (toolsW > 0 ? 4 + toolsW : 0));
 }
 
+/** How much horizontal room the pill's parent gives it, excluding parent padding. */
+export function availableWidth(root: HTMLElement): number {
+  const parent = root.parentElement;
+  if (!parent) return window.innerWidth;
+  const cs = getComputedStyle(parent);
+  return parent.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+}
+
 /** How high the panel may become, so that `freeBelow` stays free under it, also above a keyboard on the screen. */
 export function highestPanel(root: HTMLElement | null, frame: HTMLElement | null, freeBelow: number): number | undefined {
   if (!root || !frame || root.getClientRects().length === 0) return undefined;
