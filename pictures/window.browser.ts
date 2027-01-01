@@ -391,3 +391,181 @@ test('it stands right above a keyboard on the screen, with its buttons and the f
   expect([panel.top >= 0, panel.bottom, field.top >= panel.top, field.bottom <= panel.bottom]).toEqual([true, 213, true, true]);
   await keyboard(0);
 });
+
+interface Place {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+/** Where the window and its rows of a list stand, in its own direction. */
+async function rowsAt() {
+  return page.evaluate(() => {
+    const box = (one: Element | null): Place => {
+      const { left, right, top, bottom } = one!.getBoundingClientRect();
+      return { left, right, top, bottom };
+    };
+    const letters = (one: Element): Place => {
+      const range = document.createRange();
+      range.selectNodeContents(one);
+      const { left, right, top, bottom } = range.getBoundingClientRect();
+      return { left, right, top, bottom };
+    };
+    const one = (css: string): Element => document.querySelector(css)!;
+    return {
+      dir: getComputedStyle(one('.nk-win')).direction,
+      title: letters(one('.nk-win__title')),
+      lead: box(one('.nk-li.with-sign .nk-li__lead')),
+      sign: box(one('.nk-li.with-sign .nk-li__ico svg')),
+      words: box(one('.nk-li.with-sign .nk-li__text')),
+      noSignWords: box(one('.nk-li.no-sign .nk-li__text')),
+      row: box(one('.nk-li.with-sign')),
+      line: box(one('.nk-li.no-sign')),
+      end: box(one('.nk-li.with-sign .nk-li__end .nk-ico svg')),
+    };
+  });
+}
+
+/** What the ground of a row under the mouse says about itself: how far it goes past the row, its corners, and whether anything scrolls sideways. */
+async function groundOf(name: string) {
+  return page.evaluate((className) => {
+    const row = document.querySelector(`.nk-li.${className}`)!;
+    const its = row.querySelector('.nk-li__main')!;
+    const before = getComputedStyle(its, '::before');
+    const body = document.querySelector('.nk-win__body')!;
+    return {
+      left: parseFloat(before.left),
+      right: parseFloat(before.right),
+      radius: before.borderRadius,
+      background: before.backgroundColor,
+      rowRadius: getComputedStyle(row).borderTopLeftRadius,
+      scrollWidth: body.scrollWidth,
+      clientWidth: body.clientWidth,
+    };
+  }, name);
+}
+/** Which row the browser has under this point. */
+const rowAt = (x: number, y: number): Promise<string | null> =>
+  page.evaluate(([at, highOne]) => document.elementFromPoint(at!, highOne!)?.closest('.nk-li')?.className ?? null, [x, y] as const);
+
+test('in a window a row begins where its title begins, and its end stands at the end of the lines between the rows', async () => {
+  try {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      await page.evaluate((to) => (document.documentElement.dir = to), dir);
+      for (const size of [PHONE, [1280, 800]] as const) {
+        await show({ rows: true, title: 'Add a widget' }, size);
+        const { dir: used, title, lead, sign, words, noSignWords, row, line, end } = await rowsAt();
+        const turned = used === 'rtl';
+        const [titleStart, leadStart, signStart, wordsStart, noSignStart, rowEnd, lineEnd, endEnd] = turned
+          ? [title.right, lead.right, sign.right, words.right, noSignWords.right, row.left, line.left, end.left]
+          : [title.left, lead.left, sign.left, words.left, noSignWords.left, row.right, line.right, end.right];
+        // The row begins at the title's start, and a row without a sign keeps its words in the same column.
+        expect([dir, size[0], Math.abs(leadStart - titleStart) <= 0.5, Math.abs(wordsStart - noSignStart) <= 0.5, Math.abs(Math.abs(signStart - leadStart) - 1) <= 0.5]).toEqual([dir, size[0], true, true, true]);
+        // The sign at the end stands at the end of the row, where the lines between the rows end.
+        expect([dir, size[0], Math.abs(endEnd - rowEnd) <= 0.5, Math.abs(lineEnd - rowEnd) <= 0.5]).toEqual([dir, size[0], true, true]);
+        // And the next row begins right where this one ends, though everything else in a window has some room between it.
+        expect([dir, size[0], line.top - row.bottom]).toEqual([dir, size[0], 0]);
+      }
+    }
+  } finally {
+    await page.evaluate(() => (document.documentElement.dir = 'ltr'));
+  }
+});
+
+test('in a window the ground under the mouse reaches 12 past the row on each side, with corners of 12, and nothing scrolls sideways', async () => {
+  for (const size of [PHONE, [1280, 800]] as const) {
+    await show({ rows: true }, size);
+    await page.mouse.move(2, 2);
+    const resting = await groundOf('no-sign');
+    const { x, y, width, height } = (await page.locator('.nk-li.no-sign').boundingBox())!;
+    const middle = y + height / 2;
+    // Under the mouse it lights up, 12 past the row on both sides.
+    await page.mouse.move(x - 6, middle);
+    const fromLeft = await groundOf('no-sign');
+    const hitsLeft = [await rowAt(x - 6, middle), await rowAt(x - 13, middle)];
+    await page.mouse.move(x + width + 6, middle);
+    const fromRight = await groundOf('no-sign');
+    const hitsRight = [await rowAt(x + width + 6, middle), await rowAt(x + width + 13, middle)];
+    expect([size[0], resting.background, fromLeft.background !== resting.background, fromRight.background !== resting.background]).toEqual([size[0], 'rgba(0, 0, 0, 0)', true, true]);
+    expect([size[0], fromLeft.left, fromLeft.right, fromLeft.radius]).toEqual([size[0], -12, -12, '12px']);
+    // The row itself is square. The line above it is its border, and with round corners that would bend at both ends.
+    expect([size[0], fromLeft.rowRadius]).toEqual([size[0], '0px']);
+    expect([size[0], hitsLeft.map(Boolean), hitsRight.map(Boolean)]).toEqual([size[0], [true, false], [true, false]]);
+    // Nothing goes past the window sideways.
+    expect([size[0], resting.scrollWidth, resting.clientWidth]).toEqual([size[0], resting.clientWidth, resting.clientWidth]);
+  }
+});
+
+test('in a window a card has its rows as everywhere: 16 from its edge to the sign, and their ground ends at the card', async () => {
+  for (const size of [PHONE, [1280, 800]] as const) {
+    await show({ rows: true }, size);
+    const card = await page.evaluate(() => {
+      const box = (one: Element): { left: number; right: number } => {
+        const { left, right } = one.getBoundingClientRect();
+        return { left, right };
+      };
+      const surface = document.querySelector('.nk-win__in .nk-surface')!;
+      const row = document.querySelector('.nk-li.in-card')!;
+      const its = row.querySelector('.nk-li__main')!;
+      const before = getComputedStyle(its, '::before');
+      const opens = document.querySelector('.nk-li.card-opens')!;
+      const body = opens.parentElement!.querySelector('.nk-li__body')!;
+      const content = body.querySelector('.nk-li__body-content')!;
+      const range = document.createRange();
+      range.selectNodeContents(content.firstChild!);
+      return {
+        border: parseFloat(getComputedStyle(surface).borderLeftWidth),
+        surface: box(surface),
+        row: box(row),
+        lead: box(row.querySelector('.nk-li__lead')!),
+        beside: box(document.querySelector('.nk-li.with-sign .nk-li__lead')!),
+        words: box(row.querySelector('.nk-li__text')!),
+        ground: [parseFloat(before.left), parseFloat(before.right)],
+        corner: getComputedStyle(row).borderTopLeftRadius,
+        bodyMargins: [parseFloat(getComputedStyle(body).marginLeft), parseFloat(getComputedStyle(body).marginRight)],
+        bodyWords: { left: range.getBoundingClientRect().left },
+        bodyLead: box(opens.querySelector('.nk-li__lead')!),
+      };
+    });
+    expect([size[0], Math.round(card.lead.left - card.surface.left - card.border), Math.round(card.words.left - card.lead.left)]).toEqual([size[0], 16, 32]);
+    // And the card's own room at its sides, not the window's.
+    expect([size[0], Math.round(card.lead.left - card.beside.left)]).toEqual([size[0], 17]);
+    expect([size[0], card.ground, card.corner]).toEqual([size[0], [0, 0], '0px']);
+    expect([size[0], card.bodyMargins, Math.abs(card.bodyWords.left - card.bodyLead.left) <= 0.5]).toEqual([size[0], [0, 0], true]);
+    // And nothing of the row reaches past the card at its side.
+    const { x, y, height } = (await page.locator('.nk-li.in-card').boundingBox())!;
+    expect([size[0], await rowAt(x - 3, y + height / 2)]).toEqual([size[0], null]);
+  }
+});
+
+test('in a window a row that opens keeps its body at the row, as wide as the ground under the mouse', async () => {
+  for (const size of [PHONE, [1280, 800]] as const) {
+    await show({ rows: true }, size);
+    const open = await page.evaluate(() => {
+      const box = (one: Element): { left: number; right: number } => {
+        const { left, right } = one.getBoundingClientRect();
+        return { left, right };
+      };
+      const row = document.querySelector('.nk-li.opens')!;
+      const body = row.parentElement!.querySelector('.nk-li__body')!;
+      const content = body.querySelector('.nk-li__body-content')!;
+      const range = document.createRange();
+      range.selectNodeContents(content.firstChild!);
+      const style = getComputedStyle(body);
+      return {
+        row: box(row),
+        body: box(body),
+        words: range.getBoundingClientRect().left,
+        lead: box(row.querySelector('.nk-li__lead')!),
+        margins: [parseFloat(style.marginLeft), parseFloat(style.marginRight)],
+        room: body.getBoundingClientRect().top - row.getBoundingClientRect().bottom,
+        corner: style.borderTopLeftRadius,
+        ground: parseFloat(getComputedStyle(row.querySelector('.nk-li__main')!, '::before').left),
+      };
+    });
+    // The ground of the body is as wide as the one under the mouse, and its words begin where the row begins.
+    expect([size[0], Math.round(open.body.left - open.row.left), Math.round(open.body.right - open.row.right)]).toEqual([size[0], -12, 12]);
+    expect([size[0], open.margins, open.room, open.corner, open.ground]).toEqual([size[0], [-12, -12], 0, '12px', -12]);
+    expect([size[0], Math.abs(open.words - open.lead.left) <= 0.5]).toEqual([size[0], true]);
+  }
+});

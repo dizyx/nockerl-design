@@ -1,6 +1,6 @@
 /** scenes-window.tsx: a window for a form, on each screen, above a keyboard, and with too much in it. */
 import { useEffect, useRef, type ReactNode } from 'react';
-import { NockerlFacetedBackground, NockerlIcon, NockerlIconButton, NockerlWindow } from '../packages/react/src/index';
+import { NockerlFacetedBackground, NockerlIcon, NockerlIconButton, NockerlListItem, NockerlWindow } from '../packages/react/src/index';
 import type { Scene } from './scene';
 import { keyboard, TaskForm } from './window-form';
 
@@ -47,6 +47,21 @@ function Scrolled({ children }: { children: ReactNode }) {
 
 const scene = (name: string, widths: number[], high: number, show: () => ReactNode, waitFor = isUp): Scene => ({ name, widths, high, waitFor, show: () => <Page high={high}>{show()}</Page> });
 
+const drop = <NockerlIcon path="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9Z" />;
+const bolt = <NockerlIcon path="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" />;
+const frames = <NockerlIcon path="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6" />;
+/** A list in a window. Its rows begin where the title begins, and the one under the mouse reaches a little further. */
+const Widgets = () => {
+  const plus = <NockerlIconButton icon={<NockerlIcon name="plus" />} label="Add" size={32} onClick={nothing} />;
+  return (
+    <NockerlWindow open title="Add a widget" onDismiss={nothing}>
+      <NockerlListItem leadingIcon={drop} primary="Water in the tank" secondary="How full it is, and when it will be empty" trailing={plus} onSelect={nothing} />
+      <NockerlListItem leadingIcon={bolt} primary="Power" secondary="What the pumps have used today" trailing={plus} onSelect={nothing} />
+      <NockerlListItem leadingIcon={frames} primary="New pictures" secondary="The last six from the greenhouse" trailing={plus} onSelect={nothing} />
+    </NockerlWindow>
+  );
+};
+
 export const WINDOWS: Scene[] = [
   scene('window', [443], 970, () => <Form />),
   scene('window-keyboard', [443], 970, () => (
@@ -65,4 +80,6 @@ export const WINDOWS: Scene[] = [
       <p>When it has rained in the night, it is enough to look after the ones in the greenhouse.</p>
     </NockerlWindow>
   )),
+  // The rows of a list begin where the title begins, and the ground under the mouse reaches a little further.
+  { ...scene('window-rows', [443, 1280], 600, () => <Widgets />), mouse: '.nk-li:nth-child(2) .nk-li__main' },
 ];
