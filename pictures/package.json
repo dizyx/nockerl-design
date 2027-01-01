@@ -5,7 +5,7 @@
   "//playwright-core": "An exact version, because each one brings its own browser, and a new browser can draw every picture a little differently. pictures/README.md says how to move to a new one.",
   "dependencies": {
     "@fontsource/outfit": "^5.3.1",
-    "@fontsource/space-mono": "^5.3.1",
+    "@fontsource/space-mono": "^6.0.1",
     "playwright-core": "1.66.1",
     "pngjs": "^7.0.0",
     "react": "^19.3.1",
