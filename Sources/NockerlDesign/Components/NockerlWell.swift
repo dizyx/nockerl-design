@@ -79,7 +79,7 @@ private struct NockerlWellModifier: ViewModifier {
             .background(fill)
             // The recessed INNER top shade: FIELD ONLY (fields sink). The CONTAINER is
             // GROUND (§3): FLAT, cards lift off it. A sink shade would mistype it as input.
-            .overlay(alignment: .top) {
+            .nockerlDrawnOver(.top) {
                 if !isContainer {
                     LinearGradient(
                         colors: [palette.shadowTint.opacity(0.45), .clear],
@@ -87,12 +87,11 @@ private struct NockerlWellModifier: ViewModifier {
                         endPoint: .bottom
                     )
                     .frame(height: NockerlSpace.space05)
-                    .allowsHitTesting(false)
                 }
             }
             // Clip content (and any scroll) to the well's rounded shape.
             .clipShape(shape)
-            .overlay {
+            .nockerlDrawnOver {
                 shape.strokeBorder(palette.cardHairline, lineWidth: NockerlSpace.spacePx)
             }
         // NO outer drop shadow (fields sink, cards lift; the container is flat ground).

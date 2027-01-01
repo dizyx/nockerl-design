@@ -44,7 +44,7 @@ internal data class OpenProject(
 
     /** How many of its tasks are open, and how many of those wait. */
     val open: Int = countOf(project.tasks, project.more).open
-    val waiting: Int = project.tasks.count { it.isWaiting }
+    val waiting: Int = countWaiting(project.tasks)
 }
 
 /**
@@ -115,15 +115,13 @@ internal fun TaskProjectHead(
     room: ProjectRoom,
     onClick: () -> Unit,
 ) {
-    val (project, words) = of.project to projectWords()
+    val project = of.project
     val touches = remember { MutableInteractionSource() }
     Layout(
         contents =
             listOf(
                 { ProjectSign(of) },
-                // Which one of the two there is depends on how wide the card is.
-                { ProjectName(project.name, words.copy(fontSize = 18.sp)) },
-                { ProjectName(project.name, words) },
+                { ProjectName(project.name) },
                 { GrayWords(chartNumber(of.open)) },
                 { ProjectArrow(isOpen) },
                 { NockerlTaskRange(project.tasks, more = project.more) },
@@ -159,12 +157,9 @@ private fun GrayWords(words: String) {
 }
 
 @Composable
-private fun ProjectName(
-    name: String,
-    style: TextStyle,
-) {
+private fun ProjectName(name: String) {
     val ink = LocalNockerlColors.current.onCard
-    Text(name, style = style, color = ink, overflow = TextOverflow.Ellipsis, maxLines = 2)
+    Text(name, style = projectWords(), color = ink, overflow = TextOverflow.Ellipsis, maxLines = 2)
 }
 
 @Composable
@@ -175,13 +170,23 @@ private fun ProjectArrow(isOpen: Boolean) {
             animationSpec = tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard),
             label = "nockerlTaskProject",
         )
+    OpensArrow { turn.value }
+}
+
+/** The arrow at the end of a row that shows and hides what is below it. */
+@Composable
+internal fun OpensArrow(turn: () -> Float) {
     Icon(
         imageVector = ThinChevronSign,
         contentDescription = null,
-        modifier = Modifier.size(ICON.grownWith(16.sp)).graphicsLayer { rotationZ = turn.value },
+        modifier = Modifier.size(opensArrow()).graphicsLayer { rotationZ = turn() },
         tint = LocalNockerlColors.current.onCardMuted,
     )
 }
+
+/** So large is that arrow. */
+@Composable
+internal fun opensArrow(): Dp = ICON.grownWith(16.sp)
 
 private class ProjectLayout(
     private val room: ProjectRoom,
@@ -190,15 +195,14 @@ private class ProjectLayout(
         parts: List<List<Part>>,
         width: Int,
     ): IntSize {
-        val (sign, large, small, number, arrow) = parts.map { it.single() }
-        val range = parts.last().single()
+        val (sign, name, number, arrow, range) = parts.map { it.single() }
         val isEndless = width == Constraints.Infinity
         val sizes = room.sizesIn(if (isEndless) Dp.Infinity else width.toDp())
         val (side, column) = sizes.side.roundToPx() to sizes.sign.roundToPx()
         for (one in listOf(sign, number, arrow)) one.fit(Constraints.Infinity)
         val from = side + column + side
         val behind = side + sizes.number.roundToPx() + side + arrow.width + side
-        val name = if (sizes.isWide) large.fit(room.name.roundToPx()) else small.fit(width.without(from + behind))
+        name.fit(if (sizes.isWide) room.name.roundToPx() else width.without(from + behind))
         // Whoever asks how wide it would like to be hears it without any mountains.
         val wide = if (isEndless) from + name.width + behind else width
         val end = wide - side - arrow.width - side
@@ -238,7 +242,7 @@ internal fun projectGuess(): Dp =
 
 /** Letters, names and numbers. */
 @Composable
-private fun projectWords(): TextStyle = taskName().copy(fontSize = 16.sp)
+private fun projectWords(): TextStyle = taskName().copy(lineHeight = 24.sp)
 
 private val PICTURE = 26.dp
 private val ICON = 20.dp

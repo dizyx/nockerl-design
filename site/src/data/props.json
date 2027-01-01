@@ -6614,6 +6614,20 @@
           "optional": true,
           "default": null,
           "description": "Called with the <code>id</code> of a task on a long press, on the right button of the mouse, and on the menu key. The second value says where a menu belongs, for <code>openAt</code> of <code>NockerlMenu</code>. Without it, the browser shows its own menu."
+        },
+        {
+          "name": "firstUnfolded",
+          "type": "readonly string[]",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code>s of the tasks that show the ones below them at the beginning. Without it, none do."
+        },
+        {
+          "name": "onUnfoldedChange",
+          "type": "(ids: string[]) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code>s of all tasks that show the ones below them, whenever that changes. An app that keeps them gives them back as <code>firstUnfolded</code>."
         }
       ]
     },
@@ -6670,6 +6684,20 @@
           "optional": true,
           "default": null,
           "description": "Called with the <code>id</code> of the project that is open, or with <code>null</code> when none is: at the beginning, and whenever that changes. An app that keeps it gives it back as <code>firstOpen</code>."
+        },
+        {
+          "name": "firstUnfolded",
+          "type": "readonly string[]",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code>s of the tasks that show the ones below them at the beginning. Without it, none do."
+        },
+        {
+          "name": "onUnfoldedChange",
+          "type": "(ids: string[]) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code>s of all tasks that show the ones below them, whenever that changes. An app that keeps them gives them back as <code>firstUnfolded</code>."
         }
       ]
     },
@@ -6683,7 +6711,7 @@
           "type": "readonly NockerlTask[]",
           "optional": false,
           "default": null,
-          "description": "The tasks. Cancelled ones are not on the line."
+          "description": "The tasks, and the ones below them. Cancelled ones are not on the line."
         },
         {
           "name": "more",
@@ -6768,7 +6796,7 @@
           "type": "NockerlTaskSignSize",
           "optional": true,
           "default": "'md'",
-          "description": "<code>sm</code> is 24 wide, for beside a word. <code>md</code> is 36, as in the list, and <code>lg</code> 72."
+          "description": "<code>sm</code> is 24 wide, for beside a word. <code>md</code> is 30, as in the list, and <code>lg</code> 72."
         },
         {
           "name": "ariaLabel",
@@ -9791,7 +9819,7 @@
           "type": "NockerlTaskSteps",
           "optional": true,
           "default": null,
-          "description": "How many of its steps are done, and how many there are. The more are done, the higher its peak is."
+          "description": "How many of its steps are done, and how many there are. The more are done, the higher its peak is. Without it, the tasks below it are counted."
         },
         {
           "name": "waits",
@@ -9827,6 +9855,20 @@
           "optional": true,
           "default": null,
           "description": "Its address. With it the row is a real link, which also opens in a new tab."
+        },
+        {
+          "name": "tasks",
+          "type": "readonly NockerlTask[]",
+          "optional": true,
+          "default": null,
+          "description": "The tasks below it, in the order in which they stand. In a list, an arrow at the end of its row shows and hides them."
+        },
+        {
+          "name": "more",
+          "type": "NockerlTaskCounts",
+          "optional": true,
+          "default": null,
+          "description": "How many more there are below it that <code>tasks</code> does not have, like <code>{ done: 5 }</code>. The <code>more</code> of the list has them, too."
         }
       ]
     },
@@ -9875,7 +9917,7 @@
           "type": "readonly NockerlTask[]",
           "optional": false,
           "default": null,
-          "description": "Its tasks, in the order in which they stand. One that is done or cancelled has no row, only its place among the mountains."
+          "description": "Its tasks, in the order in which they stand. One that is done or cancelled has no row, only its place among the mountains. Whatever is still open below it stands there on its own."
         },
         {
           "name": "more",
@@ -10439,10 +10481,10 @@
         },
         {
           "name": "icon",
-          "type": "keyof typeof SEGMENT_ICONS",
+          "type": "keyof typeof SEGMENT_ICONS | ReactElement",
           "optional": true,
           "default": null,
-          "description": "An icon before the words, or alone: <code>list</code>, <code>grid</code>, <code>board</code>, <code>unified</code>, <code>split</code>, <code>sun</code>, <code>moon</code> or <code>auto</code>."
+          "description": "An icon before the words, or alone: <code>list</code>, <code>grid</code>, <code>board</code>, <code>unified</code>, <code>split</code>, <code>sun</code>, <code>moon</code> or <code>auto</code>. Or any other one, which takes the color of the words. A <code>NockerlLogo</code> keeps its colors and its <code>size</code>."
         },
         {
           "name": "title",

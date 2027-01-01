@@ -6,6 +6,7 @@
  */
 import { forwardRef, isValidElement, memo, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode, RefObject } from 'react';
+import { BETWEEN, SIGN } from '../behaviors/TaskRow.js';
 import { TaskRows } from '../behaviors/TaskRows.js';
 import { Unfolds } from '../behaviors/Unfolds.js';
 import { ComponentStyles } from '../ComponentStyles.js';
@@ -21,19 +22,20 @@ import { NockerlTaskRange } from '../primitives/TaskRange.js';
 import { useRow, useRows } from '../rows.js';
 import { Slides } from '../slides.js';
 import { HIGH } from '../taskRange.js';
-import { countOpen, isOpen, isWaiting, projectSaid, sameTask, type NockerlTask, type NockerlTaskCounts, type NockerlTaskState } from '../tasks.js';
+import { countOpen, countWaiting, projectSaid, sameCounts, sameTasks, stillOpen, type NockerlTask, type NockerlTaskCounts } from '../tasks.js';
 import { useUnfolds } from '../unfolds.js';
 import type { NockerlHoldPlace } from '../useHold.js';
+import { useUnfolded, type Unfolded } from '../useUnfolded.js';
 
 /** A project is one row from this width of the card on, without its two edges. In a narrower one, the mountains stand below its name. */
 const ONE_ROW = 600 - 2;
 /** The sign, the name, the number and the arrow, and how much is free between them. */
 const WIDE = { high: 64, above: 10, sign: 32, name: 200, number: 34, arrow: 20, between: 16 };
-const NARROW = { sign: 28, number: 28, between: 12, above: 14 };
+const NARROW = { sign: SIGN, number: 28, between: BETWEEN, above: 14 };
 /** How much is free below the mountains. */
 const [LOW, LOWER] = [2, 24];
-/** How large a photo or the sign of a product is, and how wide the sign of a task. */
-const [PICTURE, TASK] = [26, 38];
+/** How large a photo or the sign of a product is, and how far behind the sign of a task its name begins. In a narrow card, the name of a project begins there, too. */
+const [PICTURE, TASK] = [26, SIGN + BETWEEN];
 
 export const NOCKERL_TASK_PROJECTS_STYLES = `
 .nk-tp { ${IS_SOLID} box-sizing: border-box; container: nk-tp / inline-size; min-width: 0; border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card); background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1));
@@ -55,7 +57,7 @@ export const NOCKERL_TASK_PROJECTS_STYLES = `
 .nk-tp__sign img, .nk-tp__sign > span > svg { display: block; width: 100%; height: 100%; }
 .nk-tp__sign img { border-radius: var(--radius-pill); object-fit: cover; }
 .nk-tp__sign > .nk-tp__icon > svg { width: ${WIDE.arrow}px; height: ${WIDE.arrow}px; }
-.nk-tp__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; color: var(--color-on-card); font-size: var(--font-size-18); }
+.nk-tp__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; color: var(--color-on-card); }
 .nk-tp__number { grid-column: -3; text-align: end; }
 .nk-tp__button .nk-tp__arrow { grid-column: -2; display: block; width: ${WIDE.arrow}px; height: ${WIDE.arrow}px; stroke-width: 1.5; transition: transform var(--motion-duration-fast); }
 .nk-tp__button[aria-expanded="true"] .nk-tp__arrow { transform: rotate(180deg); }
@@ -73,7 +75,7 @@ export const NOCKERL_TASK_PROJECTS_STYLES = `
 /* There are only a few, and while they unfold, all of them have to be as high as they are. */
 .nk-tp__inside .nk-tl__row.nk-tl__row { content-visibility: visible; }
 /* And whatever is more begins where the names of the tasks begin. */
-.nk-tp__more { box-sizing: border-box; padding: var(--space-2) 0 var(--space-1) calc(${TASK}px + var(--space-4)); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
+.nk-tp__more { box-sizing: border-box; padding: var(--space-2) 0 var(--space-1) ${TASK}px; font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
 .nk-tp__all { position: relative; margin: 0; padding: 0; border: 0; border-radius: var(--radius-small); background: transparent; color: var(--color-on-card-muted); font: inherit; letter-spacing: normal; text-transform: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .12s; }
 /* A finger hits more than one sees. */
 .nk-tp__all::after { content: ""; position: absolute; inset: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) calc(-1 * var(--space-4)); }
@@ -86,7 +88,6 @@ export const NOCKERL_TASK_PROJECTS_STYLES = `
   .nk-tp__button, .nk-tp__range.nk-tp__range { --nk-tp-number: max(${NARROW.number}px, calc(var(--nk-tp-digits) * 1ch)); }
   .nk-tp__button { grid-template-columns: ${NARROW.sign}px minmax(0, 1fr) var(--nk-tp-number) ${WIDE.arrow}px; column-gap: ${NARROW.between}px; align-items: start; padding: ${NARROW.above}px 0 ${8 + HIGH + LOWER}px; }
   .nk-tp__sign, .nk-tp__button .nk-tp__arrow { height: var(--font-line-height-24); }
-  .nk-tp__name { font-size: var(--font-size-16); }
   .nk-tp__range.nk-tp__range { margin: 0 0 ${LOWER}px ${NARROW.sign + NARROW.between}px; }
   .nk-tp__inside { padding-inline-start: 0; }
 }
@@ -105,7 +106,7 @@ export interface NockerlTaskProject {
   icon?: ReactNode;
   /** A picture in place of letters: a photo, and that is cut round, or the sign of a product. It gets 26 large, whatever size it has. */
   picture?: ReactNode;
-  /** Its tasks, in the order in which they stand. One that is done or cancelled has no row, only its place among the mountains. */
+  /** Its tasks, in the order in which they stand. One that is done or cancelled has no row, only its place among the mountains. Whatever is still open below it stands there on its own. */
   tasks: readonly NockerlTask[];
   /** How many more there are that `tasks` does not have, like `{ done: 240, todo: 14 }`. The mountains and the number count them, too. */
   more?: NockerlTaskCounts | undefined;
@@ -126,12 +127,14 @@ export interface NockerlTaskProjectsProps extends Omit<HTMLAttributes<HTMLDivEle
   firstOpen?: string | null | undefined;
   /** Called with the `id` of the project that is open, or with `null` when none is: at the beginning, and whenever that changes. An app that keeps it gives it back as `firstOpen`. */
   onOpenChange?: ((project: string | null) => void) | undefined;
+  /** The `id`s of the tasks that show the ones below them at the beginning. Without it, none do. */
+  firstUnfolded?: readonly string[] | undefined;
+  /** Called with the `id`s of all tasks that show the ones below them, whenever that changes. An app that keeps them gives them back as `firstUnfolded`. */
+  onUnfoldedChange?: ((ids: string[]) => void) | undefined;
 }
 
 /** So many tasks stand below a project. */
 const MOST = 7;
-const STATES: readonly NockerlTaskState[] = ['backlog', 'todo', 'inProgress', 'inReview', 'done', 'cancelled'];
-const waitingIn = ({ tasks }: NockerlTaskProject): number => tasks.filter(isWaiting).length;
 
 /** Whether two signs look the same. An app often makes them anew each time, like a photo with the same address. */
 function sameSign(one: ReactNode, other: ReactNode): boolean {
@@ -142,9 +145,7 @@ function sameSign(one: ReactNode, other: ReactNode): boolean {
 }
 const sameProject = (one: NockerlTaskProject, other: NockerlTaskProject): boolean =>
   one === other ||
-  (one.id === other.id && one.name === other.name && sameSign(one.icon, other.icon) && sameSign(one.picture, other.picture) &&
-    STATES.every((state) => one.more?.[state] === other.more?.[state]) &&
-    one.tasks.length === other.tasks.length && one.tasks.every((task, i) => sameTask(task, other.tasks[i]!)));
+  (one.id === other.id && one.name === other.name && sameSign(one.icon, other.icon) && sameSign(one.picture, other.picture) && sameCounts(one.more, other.more) && sameTasks(one.tasks, other.tasks));
 
 interface Calls extends Pick<NockerlTaskProjectsProps, 'onOpen' | 'onHold' | 'onAll'>, Pick<Held, 'around'> {
   onToggle: (id: string, row: HTMLElement) => void;
@@ -157,6 +158,7 @@ interface ProjectProps {
   opens: boolean;
   holds: boolean;
   leads: boolean;
+  unfolded: Unfolded;
   comes: boolean;
   goes: boolean;
   calls: RefObject<Calls>;
@@ -164,18 +166,19 @@ interface ProjectProps {
 }
 
 /** What stands below a project: its first tasks, and then how many more there are. */
-function Inside({ project: { id, name, tasks, more }, opens, holds, leads, calls }: Pick<ProjectProps, 'project' | 'opens' | 'holds' | 'leads' | 'calls'>) {
-  const all = useMemo(() => tasks.filter(isOpen), [tasks]);
+function Inside({ project: { id, name, tasks, more }, opens, holds, leads, unfolded, calls }: Pick<ProjectProps, 'project' | 'opens' | 'holds' | 'leads' | 'unfolded' | 'calls'>) {
+  const all = useMemo(() => stillOpen(tasks), [tasks]);
   const [first, rest] = useMemo(() => [all.slice(0, MOST), all.slice(MOST)], [all]);
   const [isAll, setAll] = useState(false);
   const hasRest = !leads && rest.length > 0;
   const { there, box } = useUnfolds<HTMLDivElement>(isAll, { can: hasRest, button: (one) => one.nextElementSibling });
-  const count = leads ? countOpen(tasks, more) - first.length : rest.length;
+  const count = leads ? countOpen(tasks, more) - countOpen(first) : countOpen(rest);
   // While "1 more" folds up, it still says what it said.
   const [said, setSaid] = useState(count);
   if (count > 0 && count !== said) setSaid(count);
   const words = `${said.toLocaleString('en')} more`;
   const its = {
+    unfolded,
     onOpen: opens ? (task: string) => calls.current.onOpen?.(task, id) : undefined,
     onHold: holds ? (task: string, at: NockerlHoldPlace) => calls.current.onHold?.(task, id, at) : undefined,
   };
@@ -221,7 +224,7 @@ const Project = memo(
                 className="nk-tp__button"
                 aria-expanded={open}
                 aria-controls={open ? inside : undefined}
-                aria-label={projectSaid(name, count, waitingIn(project))}
+                aria-label={projectSaid(name, count, countWaiting(tasks))}
                 onClick={(event) => calls.current.onToggle(id, event.currentTarget)}
               >
                 <span className="nk-tp__sign">{picture ? <span>{picture}</span> : icon ? <span className="nk-tp__icon">{icon}</span> : letters}</span>
@@ -243,10 +246,12 @@ const Project = memo(
       </li>
     );
   },
-  (one, other) => sameProject(one.project, other.project) && (['letters', 'open', 'opens', 'holds', 'leads', 'comes', 'goes'] as const).every((name) => one[name] === other[name]),
+  (one, other) => sameProject(one.project, other.project) && (['letters', 'open', 'opens', 'holds', 'leads', 'comes', 'goes'] as const).every((name) => one[name] === other[name]) &&
+    // Nobody sees it in a project that is closed.
+    (!one.open || one.unfolded.shown === other.unfolded.shown),
 );
 
-interface AllProps extends Pick<ProjectProps, 'opens' | 'holds' | 'leads' | 'calls'> {
+interface AllProps extends Pick<ProjectProps, 'opens' | 'holds' | 'leads' | 'unfolded' | 'calls'> {
   label: string;
   projects: readonly NockerlTaskProject[];
   letters: ReadonlyMap<string, string>;
@@ -281,13 +286,14 @@ function useLetters(projects: readonly NockerlTaskProject[]): ReadonlyMap<string
  * @example
  * <NockerlTaskProjects label="The tasks of all projects" projects={projects} onOpen={showTask} onAll={showProject} />
  */
-export const NockerlTaskProjects = forwardRef<HTMLDivElement, NockerlTaskProjectsProps>(function NockerlTaskProjects({ label, projects, onOpen, onHold, onAll, firstOpen, onOpenChange, className, style, ...rest }, ref) {
+export const NockerlTaskProjects = forwardRef<HTMLDivElement, NockerlTaskProjectsProps>(function NockerlTaskProjects({ label, projects, onOpen, onHold, onAll, firstOpen, onOpenChange, firstUnfolded, onUnfoldedChange, className, style, ...rest }, ref) {
+  const unfolded = useUnfolded(firstUnfolded, onUnfoldedChange);
   const shown = useMemo(() => projects.filter(({ tasks, more }) => countOpen(tasks, more) > 0), [projects]);
   // The app may still be asking its server. So the beginning is when the first projects are there.
   const [view, setView] = useState<{ open: string | undefined }>();
   let now = view;
   if (!now && shown.length > 0) {
-    const first = firstOpen === null ? undefined : (shown.find(({ id }) => id === firstOpen) ?? shown.find((project) => waitingIn(project) > 0));
+    const first = firstOpen === null ? undefined : (shown.find(({ id }) => id === firstOpen) ?? shown.find(({ tasks }) => countWaiting(tasks) > 0));
     setView((now = { open: first?.id }));
   }
 
@@ -317,7 +323,7 @@ export const NockerlTaskProjects = forwardRef<HTMLDivElement, NockerlTaskProject
 
   return (
     <div {...rest} ref={ref} className={['nk-tp', className].filter(Boolean).join(' ')} style={{ '--nk-tp-digits': digits, ...style } as CSSProperties}>
-      {now && <All label={label} projects={shown} letters={letters} open={now.open} opens={Boolean(onOpen)} holds={Boolean(onHold)} leads={Boolean(onAll)} calls={calls} />}
+      {now && <All label={label} projects={shown} letters={letters} open={now.open} opens={Boolean(onOpen)} holds={Boolean(onHold)} leads={Boolean(onAll)} unfolded={unfolded} calls={calls} />}
       <ComponentStyles name="task-projects" css={NOCKERL_TASK_PROJECTS_STYLES} />
     </div>
   );

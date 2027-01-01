@@ -5,8 +5,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,11 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
@@ -136,6 +142,48 @@ class SegmentedTest {
             val edge = screenshot().middleRow().where { it.isNear(cyan) }
             assertEquals("its left end", short.left, edge.first().toFloat(), 0f)
             assertEquals("its right end", short.right, edge.last() + 1f, 0f)
+        }
+
+    @Test
+    fun `a sign keeps its colors, an icon takes those of the words, and words alone stand in the middle`() =
+        runComposeUiTest {
+            lateinit var colors: NockerlColors
+            setContent {
+                NockerlTheme(mode = ThemeMode.DARK) {
+                    colors = LocalNockerlColors.current
+                    Box(Modifier.background(colors.cardSurface1)) {
+                        NockerlSegmented(
+                            options = listOf("Own", "Icon", "None"),
+                            selected = "Icon",
+                            onSelect = {},
+                            label = { it },
+                            modifier = Modifier.width(306.dp),
+                            segmentSign = {
+                                val sign = Modifier.testTag(it).size(12.dp)
+                                if (it == "Own") Box(sign.background(Color.Magenta))
+                                if (it == "Icon") Icon(Icons.Filled.Star, contentDescription = null, sign)
+                            },
+                        )
+                    }
+                }
+            }
+            waitForIdle()
+            val picture = screenshot()
+
+            fun sign(of: String) = onNodeWithTag(of, useUnmergedTree = true).fetchSemanticsNode().place
+
+            fun words(of: String) = onNodeWithText(of, useUnmergedTree = true).fetchSemanticsNode().place
+            val middles = listOf("Own", "Icon").map { sign(it).center }
+            val inks = middles.map { picture.getPixel(it.x.toInt(), it.y.toInt()) }
+            assertEquals(listOf(Color.Magenta.toArgb(), colors.accentPrimary.toArgb()), inks)
+            assertEquals("6 dp between them", sign("Own").right + 18, words("Own").left, 1f)
+            assertEquals(
+                onNodeWithText("None")
+                    .fetchSemanticsNode()
+                    .place.center.x,
+                words("None").center.x,
+                1f,
+            )
         }
 
     private fun show(

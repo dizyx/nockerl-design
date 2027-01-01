@@ -29,7 +29,15 @@ internal const val FOUR_CARDS = 880
 internal fun WidgetCards(content: @Composable () -> Unit) =
     Box(Modifier.fillMaxSize().background(LocalNockerlColors.current.canvas).padding(16.dp)) { content() }
 
-/** One of them. It begins in the column [x] and in the row [y], and is so many squares [wide] and [high]. */
+/** From the column [x] and the row [y] on, so many squares [wide] and [high]. */
+internal fun Modifier.squares(
+    x: Int,
+    y: Int,
+    wide: Int = 1,
+    high: Int = 1,
+): Modifier = offset((x * EACH).dp, (y * EACH).dp).size((wide * EACH - BETWEEN).dp, (high * EACH - BETWEEN).dp)
+
+/** One of them, as it looks on a phone. */
 @Composable
 internal fun WidgetCard(
     x: Int,
@@ -42,8 +50,7 @@ internal fun WidgetCard(
     content: @Composable () -> Unit,
 ) {
     val colors = LocalNockerlColors.current
-    val place = Modifier.offset((x * EACH).dp, (y * EACH).dp)
-    NockerlCard(place.size((wide * EACH - BETWEEN).dp, (high * EACH - BETWEEN).dp)) {
+    NockerlCard(Modifier.squares(x, y, wide, high)) {
         Column(Modifier.fillMaxSize().padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 12.dp)) {
             Text(title, color = colors.onCard, style = letters(size = 16, high = 20, FontWeight.Light))
             number?.let {

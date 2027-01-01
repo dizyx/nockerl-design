@@ -25,6 +25,7 @@ import com.dizyx.nockerl.design.components.NockerlCheckboxSize
 import com.dizyx.nockerl.design.components.NockerlChip
 import com.dizyx.nockerl.design.components.NockerlJobRow
 import com.dizyx.nockerl.design.components.NockerlJobState
+import com.dizyx.nockerl.design.components.NockerlLogo
 import com.dizyx.nockerl.design.components.NockerlRecordingHud
 import com.dizyx.nockerl.design.components.NockerlRecordingHudPhase
 import com.dizyx.nockerl.design.components.NockerlSearchField
@@ -93,6 +94,38 @@ fun GallerySegmented() {
         )
     }
 }
+
+/** A sign in the color of its words, and a logo that keeps its own colors, in both sizes and when nobody can choose it. */
+@ShowkaseComposable(name = "Segmented · A sign of its own", group = GROUP)
+@Preview
+@Composable
+fun GallerySegmentedSigns() {
+    GalleryGroupFullWidth {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SampleHarness("Cloud agent")
+            SampleHarness("Nockerl AI")
+            SampleHarness("Neither", size = NockerlSegmentedSize.SM)
+            SampleHarness("Cloud agent", canChange = false)
+        }
+    }
+}
+
+@Composable
+internal fun SampleHarness(
+    chosen: String,
+    size: NockerlSegmentedSize = NockerlSegmentedSize.MD,
+    canChange: Boolean = true,
+) = NockerlSegmented(
+    options = listOf("Cloud agent", "Nockerl AI", "Neither"),
+    selected = chosen,
+    onSelect = {},
+    label = { it },
+    modifier = Modifier.fillMaxWidth(),
+    enabled = canChange,
+    segmentIcon = { if (it == "Cloud agent") Icons.Filled.Star else null },
+    size = size,
+    segmentSign = { if (it == "Nockerl AI") NockerlLogo(size = 13.dp, contentDescription = null) },
+)
 
 /**
  * Settings rows: a label-with-value row, a plain label row, and a disabled row

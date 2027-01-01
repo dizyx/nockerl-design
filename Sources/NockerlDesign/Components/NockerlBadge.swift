@@ -223,7 +223,7 @@ public struct NockerlBadge: View {
                     // A soft one is only a breath of a color. So on the triangles it has a ground, or their edges would go
                     // through its words.
                     .background { if onTriangles, variant == .soft { Capsule().fill(palette.chatBg) } }
-                    .overlay {
+                    .nockerlDrawnOver {
                         if variant == .outline {
                             // The Button-outline stroke weight (1pt), tone-colored.
                             Capsule().strokeBorder(hue, lineWidth: NockerlSpace.spacePx)

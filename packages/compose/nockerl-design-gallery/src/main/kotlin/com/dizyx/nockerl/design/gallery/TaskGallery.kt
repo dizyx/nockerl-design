@@ -70,6 +70,23 @@ fun GalleryTaskListLargeFont() =
         GalleryTaskList()
     }
 
+/** A task that holds others, and one in which something waits. */
+@ShowkaseComposable(name = "Tasks below another one", group = GROUP, heightDp = 640)
+@Preview(heightDp = 640)
+@Composable
+fun GalleryTasksBelow() =
+    NockerlFacetedBackground(modifier = Modifier.fillMaxWidth(), animate = false) {
+        NockerlTaskList(
+            label = "Tasks of the mountain hut",
+            tasks = HutTasks.roof,
+            modifier = Modifier.padding(20.dp),
+            more = NockerlTaskCounts(done = 17),
+            open = "51",
+            onOpen = {},
+            firstUnfolded = listOf("50", "52"),
+        )
+    }
+
 /** The sign of each state, and the three sizes. */
 @OptIn(ExperimentalLayoutApi::class)
 @ShowkaseComposable(name = "Sign of a task", group = GROUP)
