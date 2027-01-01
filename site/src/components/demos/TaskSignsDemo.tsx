@@ -27,6 +27,10 @@ export default function TaskSignsDemo() {
             {name}
           </li>
         ))}
+        <li>
+          <NockerlTaskSign size="lg" state="inProgress" steps={{ done: 3, of: 5 }} hasTasks ariaLabel={null} />
+          With tasks below it
+        </li>
       </ul>
     </div>
   );

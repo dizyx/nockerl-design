@@ -1,23 +1,42 @@
 // The sign of a task and what it says: each state has a shape of its own, one sees how much is done, and between two states nothing jumps.
 import { expect, test } from 'bun:test';
-import { drawSign, signOf, type SignShape } from './taskSign.js';
-import { allOf, countOf, countOpen, countsSaid, countWaiting, itsSteps, riseOf, sameTask, signSaid, stepsOf, stillOpen, type NockerlTask, type NockerlTaskState, type NockerlTaskSteps } from './tasks.js';
+import { drawSign, SIGN_HIGH, signOf, type SignDrawing, type SignShape } from './taskSign.js';
+import { allOf, countOf, countOpen, countsSaid, countWaiting, hasTasks, itsSteps, riseOf, sameTask, signSaid, stepsOf, stillOpen, type NockerlTask, type NockerlTaskState, type NockerlTaskSteps } from './tasks.js';
 
 const STATES: NockerlTaskState[] = ['backlog', 'todo', 'inProgress', 'inReview', 'done', 'cancelled'];
-const shape = (state: NockerlTaskState, steps?: NockerlTaskSteps): SignShape => Object.fromEntries(Object.entries(signOf(state, steps)).map(([name, { at }]) => [name, at])) as unknown as SignShape;
-const drawing = (state: NockerlTaskState, steps?: NockerlTaskSteps) => drawSign(shape(state, steps));
+const shape = (state: NockerlTaskState, steps?: NockerlTaskSteps, hasTasks?: boolean): SignShape =>
+  Object.fromEntries(Object.entries(signOf(state, steps, hasTasks)).map(([name, { at }]) => [name, at])) as unknown as SignShape;
+const drawing = (state: NockerlTaskState, steps?: NockerlTaskSteps, hasTasks?: boolean) => drawSign(shape(state, steps, hasTasks));
 
 test('at rest, each state has a shape of its own', () => {
   const flat = 'M1 24L35 24';
-  expect(drawing('todo')).toEqual({ line: { path: flat, opacity: 1, pieces: undefined }, ground: undefined, sides: undefined, dot: undefined, cross: undefined });
+  expect(drawing('todo')).toEqual({ line: { path: flat, opacity: 1, pieces: undefined }, ground: undefined, sides: undefined, dot: undefined, cross: undefined, below: undefined });
   expect(drawing('backlog').line).toEqual({ path: flat, opacity: 1, pieces: '3 3.2' });
   expect([drawing('cancelled').line.path, drawing('cancelled').cross]).toEqual([flat, 'M14 11.5L22 19.5M22 11.5L14 19.5']);
-  expect(drawing('inProgress', { done: 3, of: 5 })).toEqual({ line: { path: 'M1 24L10.87 24L18 11.6L25.13 24L35 24', opacity: 1, pieces: undefined }, ground: undefined, sides: undefined, dot: undefined, cross: undefined });
-  expect(drawing('inReview')).toEqual({ line: { path: 'M1 24L6.5 24L18 4L29.5 24L35 24', opacity: 1, pieces: undefined }, ground: undefined, sides: undefined, dot: { x: 18, y: 18, radius: 2.2 }, cross: undefined });
+  expect(drawing('inProgress', { done: 3, of: 5 })).toEqual({ line: { path: 'M1 24L10.87 24L18 11.6L25.13 24L35 24', opacity: 1, pieces: undefined }, ground: undefined, sides: undefined, dot: undefined, cross: undefined, below: undefined });
+  expect(drawing('inReview')).toEqual({ line: { path: 'M1 24L6.5 24L18 4L29.5 24L35 24', opacity: 1, pieces: undefined }, ground: undefined, sides: undefined, dot: { x: 18, y: 18, radius: 2.2 }, cross: undefined, below: undefined });
   // The line below the mountain is flat, and each side of it is a triangle up to the top.
   const { line, ground, sides } = drawing('done');
   expect([line.opacity, ground, sides]).toEqual([0, { path: flat, opacity: 1 }, ['M6.5 24L18 4L18 4L21 24Z', 'M21 24L18 4L18 4L29.5 24Z']]);
   expect(new Set(STATES.map((state) => JSON.stringify(drawing(state)))).size).toBe(STATES.length);
+});
+
+test('a task with tasks below it has two short lines below its line, and they grow out of the middle', () => {
+  const below = (at: number, state: NockerlTaskState = 'todo'): SignDrawing['below'] => drawSign({ ...shape(state), below: at }).below;
+  // Nothing at 0, and nothing that nobody would see.
+  expect([below(0), below(0.01)]).toEqual([undefined, undefined]);
+  // Halfway there, both of them lie in the middle, and one is as strong as it ever is.
+  expect(below(0.5)).toEqual([{ path: 'M12 28.4L24 28.4', opacity: 0.7 }, { path: 'M14.5 32.8L21.5 32.8', opacity: 0.45 }]);
+  expect(below(1)).toEqual([{ path: 'M6 28.4L30 28.4', opacity: 0.7 }, { path: 'M11 32.8L25 32.8', opacity: 0.45 }]);
+  // The lower one stands below the box, and in every state they are the same.
+  expect(STATES.map((state) => below(1, state))).toEqual(STATES.map(() => below(1)));
+  expect(Math.min(...[...below(1)![1]!.path.matchAll(/ ([\d.]+)/g)].map(([, y]) => Number(y)))).toBeGreaterThan(SIGN_HIGH);
+  // Without them a sign is drawn exactly as it was.
+  const rest = (one: SignDrawing): string => JSON.stringify({ ...one, below: undefined });
+  expect(STATES.map((state) => rest(drawing(state, undefined, true)))).toEqual(STATES.map((state) => rest(drawing(state))));
+  // They are there only when the task has tasks of its own.
+  expect([signOf('todo').below.at, signOf('todo', undefined, true).below.at]).toEqual([0, 1]);
+  expect(STATES.map((state) => drawing(state, { done: 3, of: 5 }, true).below)).toEqual(STATES.map((state, i) => below(1, STATES[i]!)));
 });
 
 test('one sees how much is done, and anything that has begun is no flat line', () => {
@@ -64,6 +83,16 @@ test('what it says', () => {
   expect([countsSaid(counts), counts.cancelled]).toEqual(['241 done, 1 in review, 12 in the backlog', 1]);
   expect([1, 2].map((waiting) => countsSaid(countOf([], { inProgress: 3 }), waiting))).toEqual(['3 in progress, 1 waits for you', '3 in progress, 2 wait for you']);
   expect(countsSaid(countOf([]))).toBe('');
+});
+
+test('a sign says that there are tasks below it, and a task has them when it has some or when more counts them', () => {
+  expect(signSaid({ state: 'inProgress', steps: { done: 3, of: 5 }, hasTasks: true })).toBe('In progress, 3 of 5 done, with tasks below it');
+  expect(signSaid({ state: 'done', hasTasks: true })).toBe('Done, with tasks below it');
+  expect(STATES.map((state) => signSaid({ state, hasTasks: true }))).toEqual(STATES.map((state) => `${signSaid({ state })}, with tasks below it`));
+  expect(signSaid({ state: 'todo', hasTasks: false })).toBe('To do');
+  // The last open one of them is done, and the list leaves its row away. What is left is `more`.
+  expect([{ tasks: [some('2', 'todo')] }, { tasks: [], more: { done: 2 } }, { more: { todo: 1 } }].map(hasTasks)).toEqual([true, true, true]);
+  expect([some('1', 'todo'), some('1', 'todo', { tasks: [] }), { tasks: [], more: { done: 0 } }, { tasks: [], more: { done: -3 } }].map(hasTasks)).toEqual([false, false, false, false]);
 });
 
 test('a task that an app has asked for again is still the same one, and any change makes it another one', () => {

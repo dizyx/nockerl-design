@@ -286,6 +286,28 @@ test('what an app has kept is unfolded from the beginning, and a task that loses
   expect([names(host).length, host.querySelectorAll('.nk-tl__arrow, .nk-tl__below').length, host.querySelectorAll('.nk-tr')[1] === row, row!.textContent]).toEqual([3, 0, true, 'A new roof, in progress, 5 of 5 done, #50']);
 });
 
+test('only a task with tasks below it has the two short lines under its sign', () => {
+  // Two lines of the sign, the one farther up first, and a row without any has none of them.
+  const below = (host: Element): number[] => [...host.querySelectorAll('.nk-tr')].map((row) => row.querySelectorAll('.nk-ts__below').length);
+  const without = { ...EPIC, tasks: undefined, more: undefined };
+  // The last open one below it is done, and the list leaves its row away. What is left is `more`, and the lines stay.
+  const onlyMore = { ...EPIC, tasks: [], more: { done: 5 } };
+  const { host, render } = mount(<List tasks={[TASKS[0]!, without, TASKS[2]!]} />);
+  expect(below(host)).toEqual([0, 0, 0]);
+  // It gets its first one below it, and the two lines grow out of the middle.
+  render(<List tasks={[TASKS[0]!, EPIC, TASKS[2]!]} />);
+  expect(below(host)).toEqual([0, 0, 0]);
+  pass(1000);
+  expect(below(host)).toEqual([0, 2, 0]);
+  // And they stay below it when only `more` counts the tasks.
+  render(<List tasks={[TASKS[0]!, onlyMore, TASKS[2]!]} />);
+  pass(1000);
+  expect(below(host)).toEqual([0, 2, 0]);
+  // A row alone has them, too.
+  const alone = mount(<NockerlTaskRow task={onlyMore} />);
+  expect(below(alone.host)).toEqual([2]);
+});
+
 test('the line of a sign moves from where it is, and at the end it stands as if it had always been so', () => {
   const sign = (state: NockerlTask['state']) => <NockerlTaskSign state={state} />;
   const { host, render } = mount(sign('todo'));
