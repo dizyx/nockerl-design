@@ -429,7 +429,9 @@ fun showMenu(project: String, task: String) {}
 
 // == text-area
 var prompt by mutableStateOf("")
-val limit = 10
+var task by mutableStateOf("")
+val fieldRecording: com.dizyx.nockerl.design.components.NockerlFieldRecording? = null
+fun startRecording() {}
 
 // == text-field
 var email by mutableStateOf("")
