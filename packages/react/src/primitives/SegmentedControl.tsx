@@ -199,6 +199,8 @@ export const NOCKERL_SEGMENTED_CONTROL_STYLES = `
 /* icon-only segments stay square-ish so the glyph is optically centered */
 .nk-sg--sm .nk-sg__seg--icon { padding: var(--space-1) var(--space-2); }
 .nk-sg--md .nk-sg__seg--icon { padding: var(--space-2) var(--space-3); }
+/* Equally wide ones have the words in their middle, so little beside them is enough, and three with signs fit on a narrow phone. */
+.nk-sg--full .nk-sg__seg { padding-inline: var(--space-1); }
 .nk-sg__ico { display: inline-flex; flex: 0 0 auto; }
 .nk-sg__ico svg { display: block; }
 .nk-sg--sm .nk-sg__ico svg:not(.nk-mark) { width: 15px; height: 15px; }

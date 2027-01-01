@@ -87,7 +87,7 @@ fun GalleryTasksBelow() =
         )
     }
 
-/** The sign of each state, and the three sizes. */
+/** The sign of each state, the three sizes, and the six states of a task that has tasks below it. */
 @OptIn(ExperimentalLayoutApi::class)
 @ShowkaseComposable(name = "Sign of a task", group = GROUP)
 @Preview
@@ -113,6 +113,12 @@ fun GalleryTaskSigns() =
             for (size in NockerlTaskSignSize.entries) {
                 NockerlTaskSign(NockerlTaskState.IN_REVIEW, size = size)
                 NockerlTaskSign(NockerlTaskState.IN_PROGRESS, waits = true, size = size)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            for (state in NockerlTaskState.entries) {
+                val steps = NockerlTaskSteps(3, 5).takeIf { state == NockerlTaskState.IN_PROGRESS }
+                NockerlTaskSign(state, steps = steps, hasTasks = true, contentDescription = null)
             }
         }
     }

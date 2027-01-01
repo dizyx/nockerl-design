@@ -158,6 +158,7 @@ internal fun TaskWithItsTasks(
                 isOpen = id == open,
                 onOpen = can.onOpen,
                 onHold = can.onHold,
+                hasTasks = task.hasTasks,
                 arrow = if (isEpic) ({ OpensArrow(turn = { 180 * turn.value }) }) else null,
             )
             if (isEpic) {

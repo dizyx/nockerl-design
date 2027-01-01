@@ -10,6 +10,10 @@ import type { Wishes } from './follows.js';
 export const [SIGN_WIDE, SIGN_HIGH] = [36, 28];
 const BASE = 24;
 const MIDDLE = SIGN_WIDE / 2;
+/** Where the two short lines below the line of a task with tasks of its own stand, and how strong each one is. */
+const BELOW = [{ at: 28.4, opacity: 0.7 }, { at: 32.8, opacity: 0.45 }];
+/** How far beside the middle each of them goes when the tasks below it first stand there. */
+const REACH = [12, 7];
 
 export interface SignShape {
   /** How high the line stands. */
@@ -22,14 +26,17 @@ export interface SignShape {
   cross: number;
   /** How far the mountain is filled, from the ground on. */
   filled: number;
+  /** The two short lines below the line, for a task that has tasks of its own. They grow out of the middle. */
+  below: number;
 }
 
-export const signOf = (state: NockerlTaskState, steps?: NockerlTaskSteps): Wishes & Record<keyof SignShape, { at: number }> => ({
+export const signOf = (state: NockerlTaskState, steps?: NockerlTaskSteps, hasTasks?: boolean): Wishes & Record<keyof SignShape, { at: number }> => ({
   rise: { at: riseOf(state, steps) },
   dot: { at: state === 'inReview' ? 1 : 0 },
   gaps: { at: state === 'backlog' ? 1 : 0 },
   cross: { at: state === 'cancelled' ? 1 : 0 },
   filled: { at: state === 'done' ? 1 : 0 },
+  below: { at: hasTasks ? 1 : 0 },
 });
 
 const short = (value: number): number => Math.round(value * 100) / 100;
@@ -43,10 +50,12 @@ export interface SignDrawing {
   sides: [string, string] | undefined;
   dot: { x: number; y: number; radius: number } | undefined;
   cross: string | undefined;
+  /** The two short lines below the line of a task that has tasks of its own, the one farther up first. */
+  below: { path: string; opacity: number }[] | undefined;
 }
 
 /** What there is to draw. Whatever nobody would see is left out. */
-export function drawSign({ rise, dot, gaps, cross, filled }: SignShape): SignDrawing {
+export function drawSign({ rise, dot, gaps, cross, filled, below }: SignShape): SignDrawing {
   const [high, half] = [20 * rise, 11.5 * rise];
   const flat = path([1, BASE], [SIGN_WIDE - 1, BASE]);
   const line = high < 0.05 ? flat : path([1, BASE], [MIDDLE - half, BASE], [MIDDLE, BASE - high], [MIDDLE + half, BASE], [SIGN_WIDE - 1, BASE]);
@@ -58,6 +67,8 @@ export function drawSign({ rise, dot, gaps, cross, filled }: SignShape): SignDra
   // Where the light side ends and the dark one begins, on the ground.
   const ridge = 3 * rise;
   const top = BASE - high * (1 - left);
+  // Below the line there is more room than the box has, and nothing cuts it off.
+  const reach = Math.min(1, Math.max(0, below));
   return {
     line: { path: line, opacity: short(Math.min(1, 2 * left)), pieces: gap > 0.02 ? `${short(6.2 - gap)} ${short(gap)}` : undefined },
     ground: left < 1 ? { path: flat, opacity: short(Math.min(1, 2 - 2 * left)) } : undefined,
@@ -70,5 +81,6 @@ export function drawSign({ rise, dot, gaps, cross, filled }: SignShape): SignDra
         : undefined,
     dot: radius > 0.05 ? { x: MIDDLE, y: BASE - 6, radius: short(radius) } : undefined,
     cross: arm > 0.05 ? path([MIDDLE - arm, 15.5 - arm], [MIDDLE + arm, 15.5 + arm]) + path([MIDDLE + arm, 15.5 - arm], [MIDDLE - arm, 15.5 + arm]) : undefined,
+    below: reach < 0.02 ? undefined : BELOW.map(({ at, opacity }, i) => ({ path: path([MIDDLE - REACH[i]! * reach, at], [MIDDLE + REACH[i]! * reach, at]), opacity })),
   };
 }

@@ -74,18 +74,18 @@ class SignShapeTest {
                 one.dot ?: 0f,
                 one.arm ?: 0f,
                 one.gap ?: 0f,
+                one.below?.let { (upper) -> upper.first.first().x } ?: SignDrawing.MIDDLE,
             )
 
-        fun SignShape.all() = listOf(rise, dot, gaps, cross, filled)
+        fun SignShape.all() = listOf(rise, dot, gaps, cross, filled, below)
         for (from in NockerlTaskState.entries) {
             for (to in NockerlTaskState.entries) {
-                val begin = SignShape.of(from, NockerlTaskSteps(1, 9)).all()
-                val end = SignShape.of(to, NockerlTaskSteps(8, 9)).all()
+                val begin = SignShape.of(from, NockerlTaskSteps(1, 9), hasTasks = true).all()
+                val end = SignShape.of(to, NockerlTaskSteps(8, 9), hasTasks = false).all()
                 val pictures =
                     (0..100).map { percent ->
-                        val (rise, dot, gaps, cross, filled) =
-                            begin.zip(end) { one, other -> one + (other - one) * percent / 100 }
-                        numbers(SignDrawing.of(SignShape(rise, dot, gaps, cross, filled)))
+                        val now = begin.zip(end) { one, other -> one + (other - one) * percent / 100 }
+                        numbers(SignDrawing.of(SignShape(now[0], now[1], now[2], now[3], now[4], now[5])))
                     }
                 val steps = pictures.zipWithNext { one, next -> one.zip(next) { a, b -> abs(a - b) }.max() }
                 assertTrue("$from to $to: ${steps.max()}", steps.max() <= 0.6f)

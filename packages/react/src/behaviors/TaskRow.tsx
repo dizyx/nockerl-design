@@ -13,7 +13,7 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { NockerlTaskSign, PEAKS } from '../primitives/TaskSign.js';
 import { useFollows } from '../follows.js';
-import { isWaiting, itsSteps, STATE_SAID, stepsOf, type NockerlTask } from '../tasks.js';
+import { hasTasks, isWaiting, itsSteps, STATE_SAID, stepsOf, type NockerlTask } from '../tasks.js';
 import { useHold, type NockerlHoldPlace } from '../useHold.js';
 
 /** How wide the sign is, how far behind it the words begin, and how much is free above and below them. */
@@ -100,7 +100,7 @@ export const NockerlTaskRow = forwardRef<HTMLElement, NockerlTaskRowProps>(funct
   const inside = (
     <>
       <span className="nk-tr__sign">
-        <NockerlTaskSign state={state} steps={all} waits={waits} ariaLabel={null} />
+        <NockerlTaskSign state={state} steps={all} waits={waits} hasTasks={hasTasks(task)} ariaLabel={null} />
       </span>
       <span className="nk-tr__says">
         <span className="nk-tr__name">{name}</span>

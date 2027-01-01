@@ -4,6 +4,7 @@ import { open } from './serve';
 
 interface OnPage {
   showSegment: (fullWidth: boolean) => Promise<void>;
+  showWithSigns: (wide: number) => Promise<void>;
 }
 let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
@@ -37,4 +38,23 @@ test.each([true, false])('the outline stands on the chosen segment, also when th
   const later = await apart();
   expect(later.left).toBeLessThanOrEqual(0.5);
   expect(later.wide).toBeLessThanOrEqual(0.5);
+});
+
+// As the choice in the panel of a session has it, on phones that are 390 and 360 wide.
+test.each([338, 308])('three small segments with signs share a width of %s, and nothing of them is cut off', async (wide) => {
+  await page.evaluate((to) => (globalThis as unknown as OnPage).showWithSigns(to), wide);
+  const { track, each } = await page.evaluate(() => {
+    const side = (one: Element): { left: number; right: number; width: number } => {
+      const { left, right, width } = one.getBoundingClientRect();
+      return { left, right, width };
+    };
+    const segments = [...document.querySelectorAll('.nk-sg__seg')];
+    return { track: side(document.querySelector('.nk-sg')!), each: segments.map((one) => ({ all: side(one), sign: side(one.firstElementChild!), words: side(one.lastElementChild!) })) };
+  });
+  expect(track.width).toBeCloseTo(wide, 1);
+  for (const { all, sign, words } of each) {
+    expect(sign.left).toBeGreaterThan(all.left);
+    expect(words.right).toBeLessThan(all.right);
+  }
+  expect(each[2]!.all.right).toBeLessThanOrEqual(track.right);
 });

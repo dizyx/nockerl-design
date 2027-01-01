@@ -69,6 +69,10 @@ export const stillOpen = (tasks: readonly NockerlTask[]): readonly NockerlTask[]
     return !isOpen(task) ? below : task.tasks ? { ...task, steps: itsSteps(task), tasks: below } : task;
   });
 
+/** Whether it has tasks of its own below it: some that it has, or some that `more` counts. */
+export const hasTasks = ({ tasks = [], more }: Pick<NockerlTask, 'tasks' | 'more'>): boolean =>
+  tasks.length > 0 || Object.values(countOf([], more)).some((some) => some > 0);
+
 /** Which part of the steps is done, from 0 to 1. Without any steps nobody knows. */
 export const shareOf = (steps: NockerlTaskSteps | undefined): number | undefined => (steps && steps.of > 0 ? Math.min(1, Math.max(0, steps.done / steps.of)) : undefined);
 
@@ -89,9 +93,9 @@ export function itsSteps({ steps, tasks = [], more }: Pick<NockerlTask, 'steps' 
 const capital = (words: string): string => words[0]!.toUpperCase() + words.slice(1);
 
 /** The sign alone, in words. */
-export function signSaid(task: Pick<NockerlTask, 'state' | 'steps' | 'waits'>): string {
+export function signSaid(task: Pick<NockerlTask, 'state' | 'steps' | 'waits'> & { hasTasks?: boolean | undefined }): string {
   const some = stepsOf(task);
-  return capital(STATE_SAID[task.state]) + (isWaiting(task) ? ', waits for you' : '') + (some ? `, ${some} done` : '');
+  return capital(STATE_SAID[task.state]) + (isWaiting(task) ? ', waits for you' : '') + (some ? `, ${some} done` : '') + (task.hasTasks ? ', with tasks below it' : '');
 }
 
 const IN_ORDER = ['done', 'inProgress', 'inReview', 'todo', 'backlog'] as const;

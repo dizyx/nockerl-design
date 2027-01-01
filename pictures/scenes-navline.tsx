@@ -1,7 +1,7 @@
 /**
  * scenes-navline.tsx: the frame of an app, with its projects on a line. The Android package has the same example, "Greenhouse".
  */
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import {
   NockerlChatInput,
   NockerlIcon,
@@ -110,7 +110,7 @@ type Holds = { id: string; at: string; away: number; pulls?: boolean; row?: bool
 /** The whole window. */
 function Window({ shows, holds, height = 800, children }: { shows?: keyof typeof CLICKS; holds?: Holds; height?: number; children: ReactNode }) {
   const own = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!holds) return;
     const signOf = (id: string): Element => own.current!.querySelector(`[data-sign="${id}"] .nk-ns`)!;
     if (holds.row) {

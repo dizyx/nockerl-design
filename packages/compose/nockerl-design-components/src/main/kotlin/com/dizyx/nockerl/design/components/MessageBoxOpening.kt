@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
@@ -36,23 +37,31 @@ internal fun rememberMessageBox(says: OnLine): Pair<MessageBoxState, (BoxContent
     ): Boolean = line.expanded(content) ?: (openHere == content)
     val open = BoxContent.entries.firstOrNull { says.has(it) && isWanted(it, says) }
     val state = remember { MessageBoxState(says, open) }
-    SideEffect { state.show(says, open) }
+    val lastPlan = remember { Ref<NockerlPlan>() }
+    SideEffect {
+        state.show(says, open)
+        if (says.plan != null) lastPlan.value = says.plan
+    }
 
     // An app that takes something away hears that it has closed, too.
     val last by rememberUpdatedState(
         OnLine(
             question = says.question ?: state.question.says,
+            plan = says.plan ?: lastPlan.value,
             running = says.running ?: state.running.says,
             notice = says.notice ?: state.notice.says,
         ),
     )
     val now by rememberUpdatedState(open)
-    val change = { to: BoxContent? ->
-        val before = now
-        openHere = to
-        if (before != null && before != to) last.tell(before, isOpen = false)
-        if (to != null && before != to) last.tell(to, isOpen = true)
-    }
+    val change =
+        remember(state) {
+            { to: BoxContent? ->
+                val before = now
+                openHere = to
+                if (before != null && before != to) last.tell(before, isOpen = false)
+                if (to != null && before != to) last.tell(to, isOpen = true)
+            }
+        }
 
     for (content in BoxContent.entries) {
         val isThere = says.has(content) && !(content == BoxContent.JOBS && says.notice != null)
@@ -113,6 +122,7 @@ internal fun Modifier.passesFocusOn(
 private fun OnLine.expanded(content: BoxContent): Boolean? =
     when (content) {
         BoxContent.QUESTION -> question?.expanded
+        BoxContent.PLAN -> plan?.expanded
         BoxContent.NOTICE -> notice?.expanded
         BoxContent.JOBS -> running?.expanded
     }
@@ -122,6 +132,7 @@ private fun OnLine.tell(
     isOpen: Boolean,
 ) = when (content) {
     BoxContent.QUESTION -> question?.onExpandedChange?.invoke(isOpen)
+    BoxContent.PLAN -> plan?.onExpandedChange?.invoke(isOpen)
     BoxContent.NOTICE -> notice?.onExpandedChange?.invoke(isOpen)
     BoxContent.JOBS -> running?.onExpandedChange?.invoke(isOpen)
 }
