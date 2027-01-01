@@ -72,6 +72,11 @@ export interface NockerlTextAreaProps
   /** How many lines it grows to while somebody types. After that it scrolls. */
   maxRows?: number | undefined;
   /**
+   * How many lines it shows while nobody writes in it, such as 2 in a list of prompts. The last one ends with "…", and a click shows all of them again.
+   * Only in a field with a microphone.
+   */
+  restRows?: number | undefined;
+  /**
    * Shows a microphone at the lower end, and is called when somebody clicks on it. It is for every field where somebody writes a prompt. The app records,
    * and puts the words behind the ones that are in `value`.
    */
@@ -132,6 +137,13 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__well--prompt.is-disabled { cursor: not-allowed; }
 .nk-area__well--prompt > .nk-area__input { grid-area: 1 / 1; width: calc(100% - 2 * var(--space-3)); margin: ${TOP}px var(--space-3) 0; padding: 0;
   font-size: var(--font-size-16); font-weight: var(--font-weight-light); line-height: ${LARGE}px; }
+/* At rest the first lines of a long text lie on the field, the last one with a sign that there is more. The field keeps its words for a screen reader and the search. */
+.nk-area__well--rests > .nk-area__input { color: transparent; }
+.nk-area__rest { grid-area: 1 / 1; box-sizing: border-box; width: calc(100% - 2 * var(--space-3)); margin: ${TOP}px var(--space-3) 0; padding: 0; pointer-events: none;
+  color: var(--color-on-card); font-size: var(--font-size-16); font-weight: var(--font-weight-light); line-height: ${LARGE}px;
+  white-space: pre-wrap; overflow-wrap: break-word; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; }
+.nk-area__well--corner > .nk-area__rest { width: calc(100% - var(--space-10) - var(--space-3));
+  margin-inline-start: var(--space-3); margin-inline-end: var(--space-10); }
 .nk-area__with { grid-area: 2 / 1; align-self: end; justify-self: start; display: flex; align-items: center; box-sizing: border-box; max-width: calc(100% - var(--space-12)); min-height: var(--space-10); margin-bottom: var(--space-1); }
 /* Something at the end of the first line, like a small cross that takes the field away. It stands on the edge of the field, and what is in it stands in the middle of it. */
 .nk-area__well--prompt > .nk-area__corner { position: absolute; inset-inline-end: 0; top: 0; box-sizing: border-box; display: grid; place-items: center;
@@ -208,6 +220,7 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
     maxLength,
     minRows = 3,
     maxRows = 8,
+    restRows,
     onMic,
     micDisabled = false,
     recording,
@@ -225,6 +238,10 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
   const helpId = `${id}-help`;
   const field = useRef<HTMLTextAreaElement>(null);
   const [focused, setFocused] = useState(false);
+  /** Whether anything in the field has the keyboard, also the microphone, the corner or the accessory. */
+  const [inside, setInside] = useState(false);
+  /** Whether it is small now and its words are longer than that, so that a sign lies over them. */
+  const [rests, setRests] = useState(false);
 
   // Validation ladder precedence: errorText / over-cap force 'error'; otherwise the
   // caller's `status` (warning / success) drives the treatment. Color is never the only
@@ -243,9 +260,17 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
   const sign = effectiveStatus && FIELD_SIGN[effectiveStatus];
 
   const isPrompt = Boolean(onMic || recording || accessory);
+  // While nobody is in it and nobody records, a long text shows only its first lines. A field can never be higher than its `maxRows`.
+  const restLines = isPrompt && restRows != null ? Math.min(restRows, maxRows) : undefined;
+  const restHigh = restLines !== undefined && !inside && !recording ? restLines * LARGE : undefined;
   // Whatever nobody has typed here comes from the app: words that somebody has said, for example.
   const typed = useRef<string | undefined>(undefined);
-  useGrowsWithText(field, value, { most: maxRows * (isPrompt ? LARGE : LINE), typed: isPrompt ? typed : undefined });
+  useGrowsWithText(field, value, {
+    most: maxRows * (isPrompt ? LARGE : LINE),
+    typed: isPrompt ? typed : undefined,
+    rest: restHigh,
+    onRest: setRests,
+  });
 
   // It goes away and does not vanish, so what it showed last is still needed for a moment, and where it stood: at the top of the whole field when
   // there were no words yet, and otherwise on the line below them.
@@ -302,12 +327,20 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
       <NockerlWell
         layout="area"
         onMouseDown={isPrompt ? onWellDown : undefined}
+        onFocus={() => setInside(true)}
+        onBlur={(e) => {
+          // A key that goes from one thing in the field to another leaves the focus in the field.
+          const next = e.relatedTarget;
+          if (next instanceof Node && e.currentTarget.contains(next)) return;
+          setInside(false);
+        }}
         className={words(
           'nk-area__well',
           isPrompt && 'nk-area__well--prompt',
           isPrompt && corner ? 'nk-area__well--corner' : undefined,
           recording && 'nk-area__well--records',
           recording && value === '' && 'nk-area__well--free',
+          rests && 'nk-area__well--rests',
           focused && !inert && !recording && 'is-focus',
           effectiveStatus && !recording && `is-${effectiveStatus}`,
           disabled && 'is-disabled',
@@ -350,6 +383,11 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
             onBlur?.(e);
           }}
         />
+        {rests && restLines !== undefined && (
+          <div aria-hidden="true" className="nk-area__rest" style={{ WebkitLineClamp: restLines }}>
+            {value}
+          </div>
+        )}
         {isPrompt && corner && (
           <div className="nk-area__corner" inert={recording !== undefined}>
             {corner}
