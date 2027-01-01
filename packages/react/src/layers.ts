@@ -40,6 +40,13 @@ export function lift(layer: Layer): () => void {
 /** Whether anything lies above the page. */
 export const hasLayers = (): boolean => layers.length > 0;
 
+/**
+ * Whether something lies above the page: a dialog, a drawer, a photo, a list or a menu. A shortcut of the app asks this
+ * first, so that it does nothing while the page behind them sleeps. The window hears its keys anyway, as it does with a
+ * dialog of the browser.
+ */
+export const nockerlIsCovered = (): boolean => hasLayers();
+
 /** Keeps the layer with the toasts above all the others, and awake. */
 export function keepOnTop(element: HTMLElement): () => void {
   toasts = element;

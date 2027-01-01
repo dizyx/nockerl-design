@@ -1,6 +1,6 @@
 // What sleeps and what stays awake while something is open. How that feels in a real browser is in `pictures/above-*.browser.ts`.
 import { afterEach, expect, test } from 'bun:test';
-import { lift, type Layer } from './layers.js';
+import { lift, nockerlIsCovered, type Layer } from './layers.js';
 
 const open: (() => void)[] = [];
 afterEach(() => {
@@ -88,4 +88,17 @@ test('what arrives while only a list is open stays awake', async () => {
   const other = arrive('other', document.getElementById('app')!);
   await nextMoment();
   expect([asleep(), other.hasAttribute('inert')]).toEqual([[], false]);
+});
+
+test('the app asks whether something lies above the page', () => {
+  const { button, first } = app();
+  expect(nockerlIsCovered()).toBe(false);
+  show({ element: first, button, isDialog: false });
+  expect(nockerlIsCovered()).toBe(true);
+  open.splice(0).forEach((close) => close());
+  expect(nockerlIsCovered()).toBe(false);
+  show({ element: first, isDialog: true });
+  expect(nockerlIsCovered()).toBe(true);
+  open.splice(0).forEach((close) => close());
+  expect(nockerlIsCovered()).toBe(false);
 });

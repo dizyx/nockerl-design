@@ -97,6 +97,7 @@ declare function openSearch(): void;
 
 // == dialog
 interface Props { open: boolean; name: string; onCancel: () => void; onDelete: () => void }
+declare function closeChat(): void;
 
 // == diff
 declare const before: string;

@@ -42,6 +42,7 @@ export { NOCKERL_CLUSTER_GRID_STYLES, NockerlClusterGrid, type NockerlClusterGri
 export { NOCKERL_CODE_BLOCK_STYLES, NockerlCodeBlock, type NockerlCodeBlockProps, type NockerlCodeKind, type NockerlCodePiece } from './composites/CodeBlock.js';
 export { NOCKERL_DEV_STATUS_BAR_STYLES, NockerlDevStatusBar, NockerlDevStatusSegment, type NockerlDevStatusBarProps, type NockerlDevStatusSegmentProps } from './composites/DevStatusBar.js';
 export { NOCKERL_DIALOG_STYLES, NockerlDialog, type NockerlDialogProps } from './composites/Dialog.js';
+export { nockerlIsCovered } from './layers.js';
 export { NOCKERL_EMPTY_STATE_STYLES, NockerlEmptyState, type NockerlEmptyStateProps, type NockerlEmptyStateTone } from './composites/EmptyState.js';
 export { NOCKERL_FILE_EXPLORER_STYLES, NockerlFileExplorer, type NockerlFileExplorerProps } from './composites/FileExplorer.js';
 export { NOCKERL_DRAWER_STYLES, NockerlDrawer, NockerlNavSurface, type NockerlDrawerProps, type NockerlNavSurfaceProps, type DrawerEdge, type DrawerMode, type NavSurfaceMode, type NavSurfaceSide } from './composites/Drawer.js';

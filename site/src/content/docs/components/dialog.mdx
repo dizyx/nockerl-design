@@ -101,6 +101,34 @@ NockerlButton("Rename", variant: .secondary) { asksForName = true }
 </Fragment>
 </DocTabs>
 
+## Shortcuts of the app
+
+On the web, the page behind a dialog sleeps, and the window still hears every key of the keyboard. So a shortcut of
+the app reaches what stands behind a large photo, unless the app asks first whether something is above the page.
+`nockerlIsCovered()` answers that: it is true while a dialog, a drawer, a photo, a list or a menu is open.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useEffect } from 'react';
+import { nockerlIsCovered } from '@dizyx/nockerl-react';
+
+// In the part that shows the chat. On a Mac, Alt with W writes a letter of its own, so the key counts.
+useEffect(() => {
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (!event.altKey || event.code !== 'KeyW' || nockerlIsCovered()) return;
+    event.preventDefault();
+    closeChat();
+  };
+  window.addEventListener('keydown', onKeyDown);
+  return () => window.removeEventListener('keydown', onKeyDown);
+}, []);
+```
+
+</Fragment>
+</DocTabs>
+
 ## Parameters
 
 <DocTabs surface={false}>
