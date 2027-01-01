@@ -114,16 +114,18 @@ the app reaches what stands behind a large photo, unless the app asks first whet
 import { useEffect } from 'react';
 import { nockerlIsCovered } from '@dizyx/nockerl-react';
 
-// In the part that shows the chat. On a Mac, Alt with W writes a letter of its own, so the key counts.
-useEffect(() => {
-  const onKeyDown = (event: KeyboardEvent): void => {
-    if (!event.altKey || event.code !== 'KeyW' || nockerlIsCovered()) return;
-    event.preventDefault();
-    closeChat();
-  };
-  window.addEventListener('keydown', onKeyDown);
-  return () => window.removeEventListener('keydown', onKeyDown);
-}, []);
+/** Alt with W closes the chat. On a Mac, these two write a letter of their own, so the key counts. */
+export function useShortcutToClose(onClose: () => void) {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (!event.altKey || event.code !== 'KeyW' || nockerlIsCovered()) return;
+      event.preventDefault();
+      onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+}
 ```
 
 </Fragment>
