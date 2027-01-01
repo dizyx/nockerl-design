@@ -78,7 +78,7 @@ export const MESSAGE_LINE_STYLES = `
 
 /* What stands in the box comes out behind the row where somebody writes. Nothing of it is seen below the upper edge of that row. */
 .nk-ci-line__slot { position: absolute; left: 0; right: 0; bottom: 100%; overflow: clip; pointer-events: none; }
-.nk-ci-line__content { ${IS_SOLID} box-sizing: border-box; position: absolute; left: calc(var(--space-2) + var(--space-0-5)); right: calc(var(--space-2) + var(--space-0-5)); bottom: 0; margin: 0; padding: calc(var(--space-2) + var(--space-0-5)) var(--space-2) 0; list-style: none; overflow: hidden; overscroll-behavior: contain; scrollbar-width: thin; pointer-events: auto; }
+.nk-ci-line__content { ${IS_SOLID} box-sizing: border-box; position: absolute; left: calc(var(--space-2) + var(--space-0-5)); right: calc(var(--space-2) + var(--space-0-5)); bottom: 0; margin: 0; padding: calc(var(--space-2) + var(--space-0-5)) var(--space-2) 0; list-style: none; overflow: hidden; overflow-anchor: none; overscroll-behavior: contain; scrollbar-width: thin; pointer-events: auto; }
 .nk-ci-line__row { position: relative; margin: 0; padding: 0; }
 .nk-ci-line__row::before, .nk-ci-line__above { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--space-px); background: var(--color-card-hairline); }
 .nk-ci-line__row::before { opacity: var(--nk-ci-hair, 1); }
@@ -145,11 +145,12 @@ export function MessageLine({ children, closesOnEscape = true, onOpenHeight, ...
   const { running, plan, question, notice, onStop, stopping } = props;
   const isListed = !notice && !!running && running.jobs.length > 0;
   const opensNotice = saysMore(notice);
-  // Stabilize identical steps so a parent re-rendering during a long chat draws nothing anew.
+  // Stabilize identical steps with state so a parent re-rendering during a long chat draws nothing anew,
+  // and a render that React discards leaves no side effect.
   const rawPlan = plan && plan.items.length > 0 ? plan.items : undefined;
-  const keptPlan = useRef(rawPlan);
-  if (!sameSteps(keptPlan.current, rawPlan)) keptPlan.current = rawPlan;
-  const planItems = keptPlan.current;
+  const [keptPlan, setKeptPlan] = useState(rawPlan);
+  const planItems = sameSteps(keptPlan, rawPlan) ? keptPlan : rawPlan;
+  if (planItems !== keptPlan) setKeptPlan(planItems);
   const hasPlan = !!planItems;
   const planSummary = useMemo(() => (planItems ? planSummaryOf(planItems) : undefined), [planItems]);
   const planSteps = useMemo(() => (planItems ? planStepsOf(planItems) : []), [planItems]);

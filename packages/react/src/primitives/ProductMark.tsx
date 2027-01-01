@@ -10,7 +10,8 @@ import type { SVGAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { LOGO, SIGNS } from '../marks.js';
-import { NOCKERL_LOGO_STYLES, logoShapes, markA11y, type NockerlLogoTone } from './Logo.js';
+import { markA11y } from '../markA11y.js';
+import { NOCKERL_LOGO_STYLES, logoShapes, type NockerlLogoTone } from './Logo.js';
 
 /** Nockerl itself and its products. */
 export type NockerlProduct = 'nockerl' | keyof typeof SIGNS;

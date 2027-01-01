@@ -393,3 +393,24 @@ test('updating onExpandedChange with identical steps still invokes the latest ca
   click('plan');
   expect(calls).toEqual(['second:true']);
 });
+
+test('tag peak counts the running or blocked step itself, and row peak is always 0.62 high', () => {
+  const blocked: NockerlTodoItem[] = [
+    { id: '1', label: 'Check the valve', state: 'done' },
+    { id: '2', label: 'Water the herbs', state: 'blocked' },
+    { id: '3', label: 'Close the roof', state: 'pending' },
+  ];
+  expect(planSummaryOf(FIVE).steps).toEqual({ done: 3, of: 5 });
+  expect(planSummaryOf(blocked).steps).toEqual({ done: 2, of: 3 });
+  // Step 1 of 5 running: tag peak is at 1/5 (rise 0.34 -> tip y = 17.2), while the running row stays at 0.62 (tip y = 11.6).
+  const firstRuns: NockerlTodoItem[] = FIVE.map((step, i) => ({ ...step, state: i === 0 ? 'running' : 'pending' }));
+  const { host, render, tag } = mountBox({ plan: { items: FIVE, expanded: true } });
+  const tipOf = (svg: Element): number => {
+    const d = svg.querySelector('path:not([class])')?.getAttribute('d') ?? '';
+    const ys = [...d.matchAll(/L[\d.]+ ([\d.]+)/g)].map((m) => Number(m[1]));
+    return ys.length ? Math.min(...ys) : 24;
+  };
+  expect([tipOf(tag()!.querySelector('.nk-ts')!), tipOf(host.querySelectorAll('[data-content="plan"] .nk-ts')[2]!)]).toEqual([11.6, 11.6]);
+  render({ plan: { items: firstRuns, expanded: true } });
+  expect([tipOf(tag()!.querySelector('.nk-ts')!), tipOf(host.querySelectorAll('[data-content="plan"] .nk-ts')[0]!)]).toEqual([17.2, 11.6]);
+});

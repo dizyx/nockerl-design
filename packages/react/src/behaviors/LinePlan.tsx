@@ -74,7 +74,7 @@ export function planSummaryOf(items: readonly NockerlTodoItem[]): PlanSummary {
       words: `${runningAt + 1} of ${total}`,
       said: `Plan, step ${runningAt + 1} of ${total}: ${step.label}`,
       signState: 'inProgress',
-      steps: { done, of: total },
+      steps: { done: runningAt + 1, of: total },
       waits: false,
       activeIndex: runningAt,
     };
@@ -86,7 +86,7 @@ export function planSummaryOf(items: readonly NockerlTodoItem[]): PlanSummary {
       words: `${blockedAt + 1} of ${total}`,
       said: `Plan, step ${blockedAt + 1} of ${total}, blocked: ${step.label}`,
       signState: 'inProgress',
-      steps: { done, of: total },
+      steps: { done: blockedAt + 1, of: total },
       waits: true,
       activeIndex: blockedAt,
     };
@@ -123,6 +123,9 @@ const SIGN_STATE: Record<NockerlTodoState, { state: NockerlTaskState; waits: boo
   blocked: { state: 'inProgress', waits: true },
 };
 
+/** A step has no steps of its own, so a running or blocked row always stands at 0.62 of a mountain high (0.2 + 0.7 * 3/5). */
+const STEP_PEAK: NockerlTaskSteps = { done: 3, of: 5 };
+
 const PlanRow = memo(
   function PlanRow({ id, item }: PlanStepItem) {
     const { state, waits } = SIGN_STATE[item.state];
@@ -133,7 +136,7 @@ const PlanRow = memo(
         id={id}
         line={item.label}
         detail={item.detail}
-        icon={<NockerlTaskSign state={state} waits={waits} size="sm" ariaLabel={null} />}
+        icon={<NockerlTaskSign state={state} steps={state === 'inProgress' ? STEP_PEAK : undefined} waits={waits} size="sm" ariaLabel={null} />}
         bareSign
         muted={muted}
         said={said}
@@ -171,24 +174,28 @@ export const LinePlan = memo(
 /** Smoothly glides to the next running step without overshooting. */
 const FOLLOW: Spring = { stiffness: 300, damping: 1 };
 
-/** Scroll target so the active step stands in view with one step above it. */
+/** Resting scroll target so the active step stands in view with one step above it, ignoring outgoing rows. */
 function targetScrollOf(list: HTMLElement, activeIndex: number): number | undefined {
   if (activeIndex < 0) return undefined;
   const rows = [...list.querySelectorAll<HTMLElement>('.nk-ci-line__row:not([inert])')];
-  const above = rows[Math.max(0, activeIndex - 1)];
-  if (!above) return undefined;
-  const maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
-  return Math.min(maxScroll, Math.max(0, above.offsetTop - TOP));
+  const above = Math.max(0, activeIndex - 1);
+  if (!rows[above]) return undefined;
+  const highOf = (row: HTMLElement): number => (row.firstElementChild as HTMLElement).offsetHeight;
+  const top = rows.slice(0, above).reduce((sum, row) => sum + highOf(row), 0);
+  const total = rows.reduce((sum, row) => sum + highOf(row), TOP);
+  return Math.min(Math.max(0, total - list.clientHeight), top);
 }
 
 /**
  * Keeps the active step in view with one step above it when the plan opens and as the next step begins.
  * As soon as somebody scrolls the list, it stops following until the list closes and opens again.
+ * Browser clamping when a plan gets shorter does not count as scrolling by hand.
  */
 export function usePlanScroll(host: RefObject<HTMLDivElement | null>, isOpen: boolean, activeIndex: number): void {
   const was = useRef({ open: false, active: -1 });
   const userScrolled = useRef(false);
   const expected = useRef(0);
+  const lastMax = useRef(0);
   const stop = useRef<(() => void) | undefined>(undefined);
 
   useEffect(() => () => stop.current?.(), []);
@@ -197,7 +204,13 @@ export function usePlanScroll(host: RefObject<HTMLDivElement | null>, isOpen: bo
     const list = host.current?.querySelector<HTMLElement>('.nk-ci-line__content[data-content="plan"]');
     if (!isOpen || !list) return;
     const onScroll = (): void => {
-      if (Math.abs(list.scrollTop - expected.current) <= 1.5) return;
+      const max = Math.max(0, list.scrollHeight - list.clientHeight);
+      const clamped = max < lastMax.current - 0.5 && list.scrollTop >= max - 1.5 && list.scrollTop < expected.current;
+      lastMax.current = max;
+      if (Math.abs(list.scrollTop - expected.current) <= 1.5 || clamped) {
+        expected.current = list.scrollTop;
+        return;
+      }
       userScrolled.current = true;
       stop.current?.();
       stop.current = undefined;
@@ -223,6 +236,7 @@ export function usePlanScroll(host: RefObject<HTMLDivElement | null>, isOpen: bo
       const to = targetScrollOf(list, activeIndex) ?? 0;
       list.scrollTop = to;
       expected.current = list.scrollTop;
+      lastMax.current = Math.max(0, list.scrollHeight - list.clientHeight);
       return;
     }
     if (activeIndex === before.active || userScrolled.current) return;
@@ -232,17 +246,21 @@ export function usePlanScroll(host: RefObject<HTMLDivElement | null>, isOpen: bo
     if (wantsLessMotion()) {
       list.scrollTop = to;
       expected.current = list.scrollTop;
+      lastMax.current = Math.max(0, list.scrollHeight - list.clientHeight);
       return;
     }
     const moving: Moving = { at: list.scrollTop, speed: 0 };
     expected.current = list.scrollTop;
+    lastMax.current = Math.max(0, list.scrollHeight - list.clientHeight);
     stop.current = play(
       () => {
         pull(moving, to, FOLLOW);
         return isStill(moving, to, 1);
       },
       () => {
-        if (Math.abs(list.scrollTop - expected.current) > 1.5) {
+        const max = Math.max(0, list.scrollHeight - list.clientHeight);
+        const clamped = max < lastMax.current - 0.5 && list.scrollTop >= max - 1.5 && list.scrollTop < expected.current;
+        if (Math.abs(list.scrollTop - expected.current) > 1.5 && !clamped) {
           userScrolled.current = true;
           stop.current?.();
           stop.current = undefined;
@@ -250,11 +268,13 @@ export function usePlanScroll(host: RefObject<HTMLDivElement | null>, isOpen: bo
         }
         list.scrollTop = moving.at;
         expected.current = list.scrollTop;
+        lastMax.current = max;
       },
       () => {
         stop.current = undefined;
         list.scrollTop = to;
         expected.current = list.scrollTop;
+        lastMax.current = Math.max(0, list.scrollHeight - list.clientHeight);
       },
     );
   });

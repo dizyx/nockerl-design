@@ -344,6 +344,33 @@ test('narrow rooms: at 443 all four tags fit with dot and 2; with less, longest 
   expect(at240.at(-1)!.right).toBeLessThan(240);
 });
 
+test('a shorter plan takes the place of a long one, and the list still follows', async () => {
+  const plan = (name: string, many: number, runningAt: number): NockerlTodoItem[] =>
+    Array.from({ length: many }, (_, i) => ({
+      id: `${name}${i}`,
+      label: `${name} ${i + 1}`,
+      state: i < runningAt ? 'done' : i === runningAt ? 'running' : 'pending',
+    }));
+  const top = () => page.locator('[data-content="plan"]').evaluate((el) => Math.round(el.scrollTop));
+
+  await show({ jobs: [], plan: { items: plan('a', 20, 18), expanded: true } });
+  await drawn();
+  expect(await top()).toBe(638);
+  await hold();
+  // The same plan, with the first ten steps gone: the browser pulls the list up by itself.
+  await change({ jobs: [], plan: { items: plan('a', 20, 18).slice(10), expanded: true } });
+  await each(60, () => Promise.resolve(0));
+  expect(await top()).toBe(198);
+  // A new plan with other steps, the first one runs.
+  await change({ jobs: [], plan: { items: plan('b', 14, 0), expanded: true } });
+  await each(60, () => Promise.resolve(0));
+  expect(await top()).toBe(0);
+  // Its tenth step runs: the list follows to 8 * 44 = 352.
+  await change({ jobs: [], plan: { items: plan('b', 14, 9), expanded: true } });
+  await each(60, () => Promise.resolve(0));
+  expect(await top()).toBe(352);
+});
+
 test('less motion opens and closes at once, focus stays in the field on click, and Escape closes it', async () => {
   await show({ jobs: [], plan: { items: FIVE } });
   await page.locator('textarea').click();

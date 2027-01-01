@@ -388,9 +388,9 @@ A screen reader hears "2 running, next at 15:30" for the tag, and whether the li
 
 ## The plan of a session
 
-A session can track its own steps as a `plan` on the line of the pill. Closed, the tag shows a small peak and a count such as "3 of 5". A click opens the list of steps out of the line, using the same rows and movement as `running`.
+A session can track its own steps as a `plan` on the line of the pill. Closed, the tag shows a small peak and a count such as "3 of 5". A click opens the list of steps out of the line, using the same rows and movement as `running`. Android does not have it yet.
 
-- **The part counts by itself.** While a step runs, the tag shows a cyan peak that rises as steps finish, and the number of the running step. When a step is blocked and none runs, the peak is yellow with its number. When none runs, a flat line shows how many are done. When every step is done, the tag shows the gray mountain and the full count.
+- **The part counts by itself.** While a step runs, the tag shows a cyan peak that rises with the number of the step that runs, and that number. When a step is blocked and none runs, the peak is yellow with its number. When none runs, a flat line shows how many are done. When every step is done, the tag shows the gray mountain and the full count.
 - **Each step carries a `NockerlTaskSign` at 24 wide.** Done and pending steps are muted, while the running step keeps full ink. Long labels end with "…", and a click unfolds the rest. An optional `detail` stands as a second gray line below the label.
 - **More than five and a half rows scroll** (capped at half of the window). The list opens with the running step in view and one done step above it, and follows as the next step begins until somebody scrolls in it.
 - **A step only runs while the session works.** When the reply is over, the app passes that step as `pending`.
