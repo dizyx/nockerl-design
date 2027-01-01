@@ -62,6 +62,10 @@ export default tseslint.config(
           selector: ':matches(JSXAttribute[name.name="dangerouslySetInnerHTML"], Property[key.name="dangerouslySetInnerHTML"])',
           message: 'Take a ReactNode and render it. HTML in a text would run, also a script in it.',
         },
+        {
+          selector: 'CallExpression[callee.name="useEffect"] > :function :function TSNonNullExpression[expression.property.name="current"]',
+          message: 'A part that goes has empty refs a moment before its useEffect ends. Take useLayoutEffect, or look whether there is still something in it.',
+        },
         // ReactNode and unknown have it already.
         ...['TSPropertySignature[optional=true][typeAnnotation.typeAnnotation.type!=/^TS(Union|Unknown|Any)/]:not([typeAnnotation.typeAnnotation.typeName.name="ReactNode"])', 'TSPropertySignature[optional=true] > TSTypeAnnotation > TSUnionType:not(:has(TSUndefinedKeyword, TSTypeReference[typeName.name="ReactNode"]))'].map((selector) => ({
           selector,
