@@ -111,7 +111,7 @@ public struct NockerlSegmented<T: Hashable>: View {
         // no recessed inset-shade), grouping the segments as connected peers (strip it and the
         // control degrades to Tabs). Selection reads via the cyan segment border + ink.
         .clipShape(trackShape)
-        .overlay {
+        .nockerlDrawnOver {
             trackShape.strokeBorder(palette.divider, lineWidth: NockerlSpace.spacePx)
         }
         .opacity(isEnabled ? 1 : disabledAlpha)
@@ -157,10 +157,7 @@ public struct NockerlSegmented<T: Hashable>: View {
             .opacity(live ? 1 : disabledAlpha)
         }
         .frame(maxWidth: .infinity)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            if live { onSelect(option) }
-        }
+        .nockerlOnPress(if: live) { onSelect(option) }
         .accessibilityAddTraits(active ? [.isSelected] : [])
         .accessibilityLabel(label(option))
     }

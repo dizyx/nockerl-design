@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How a NockerlWindow goes when the app closes it. By then it is no longer there, and only the system can still move its last picture. -->
+<resources>
+    <style name="NockerlWindowGoes">
+        <item name="android:windowExitAnimation">@anim/nockerl_window_goes</item>
+    </style>
+    <style name="NockerlWindowGoesDown">
+        <item name="android:windowExitAnimation">@anim/nockerl_window_goes_down</item>
+    </style>
+    <style name="NockerlWindowGoesOn">
+        <item name="android:windowExitAnimation">@anim/nockerl_window_goes_on</item>
+    </style>
+</resources>

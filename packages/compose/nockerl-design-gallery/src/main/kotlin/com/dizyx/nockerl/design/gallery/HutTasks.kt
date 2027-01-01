@@ -47,6 +47,43 @@ internal object HutTasks {
             NockerlTask("5", "A swing for the children", NockerlTaskState.CANCELLED),
         )
 
+    /** One that holds others, and in one of them there is another one. In the second one something waits. */
+    val roof =
+        listOf(
+            NockerlTask(
+                id = "50",
+                name = "A new roof for the hut, before the first snow",
+                state = NockerlTaskState.IN_PROGRESS,
+                number = "#50",
+                tasks =
+                    listOf(
+                        NockerlTask("51", "Order the shingles", NockerlTaskState.IN_REVIEW, number = "#51"),
+                        NockerlTask(
+                            id = "52",
+                            name = "Take the old roof down, and keep whatever still is good for the shed",
+                            state = NockerlTaskState.IN_PROGRESS,
+                            number = "#52",
+                            tasks =
+                                listOf(
+                                    NockerlTask("53", "A long ladder", NockerlTaskState.DONE, number = "#53"),
+                                    NockerlTask("54", "Who has a day?", NockerlTaskState.TODO, waits = true),
+                                ),
+                        ),
+                        NockerlTask("55", "A gutter", NockerlTaskState.TODO, number = "#55"),
+                    ),
+                more = NockerlTaskCounts(done = 3),
+            ),
+            NockerlTask(
+                id = "60",
+                name = "Everything for the winter",
+                state = NockerlTaskState.IN_PROGRESS,
+                number = "#60",
+                tasks = listOf(NockerlTask("61", "Which stove?", NockerlTaskState.TODO, waits = true)),
+                more = NockerlTaskCounts(done = 5),
+            ),
+            NockerlTask("9", "A bench at the lake", NockerlTaskState.IN_REVIEW, number = "#9"),
+        )
+
     /** Nine more are done. */
     val more = NockerlTaskCounts(done = 9)
 

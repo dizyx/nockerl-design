@@ -87,6 +87,43 @@ export function NewTask({ open, onClose }: { open: boolean; onClose: () => void 
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlTextField
+import com.dizyx.nockerl.design.components.NockerlWindow
+
+@Composable
+fun NewTask(isOpen: Boolean, isSaving: Boolean, onClose: () -> Unit, onCreate: (name: String, text: String) -> Unit) {
+    // The words stay here when the window closes.
+    var name by rememberSaveable { mutableStateOf("") }
+    var text by rememberSaveable { mutableStateOf("") }
+
+    if (isOpen) {
+        NockerlWindow(
+            onDismissRequest = onClose,
+            title = "New task",
+            confirmLabel = "Create task",
+            onConfirm = { onCreate(name, text) },
+            confirmEnabled = name.isNotBlank(),
+            isLoading = isSaving,
+        ) {
+            NockerlTextField(name, { name = it }, Modifier.fillMaxWidth(), label = "Name")
+            NockerlTextField(
+                value = text,
+                onValueChange = { text = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = "What it is about",
+                singleLine = false,
+            )
+        }
+    }
+}
+```
+
+In Kotlin it is open as long as it is there. It also moves on its way out, because the system does that with its last picture.
+
+</Fragment>
 </DocTabs>
 
 **Something to look at** has no `confirmLabel`, and so no buttons. What somebody can do with it stands beside its title:
@@ -114,6 +151,24 @@ export function TaskWindow({ open, task, onClose, onEdit }: Props) {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlIconButton
+import com.dizyx.nockerl.design.components.NockerlWindow
+import com.dizyx.nockerl.design.components.NockerlWindowSize
+
+NockerlWindow(
+    onDismissRequest = onClose,
+    title = task.name,
+    size = NockerlWindowSize.LG,
+    actions = { NockerlIconButton(Icons.Default.Edit, "Edit", onClick = onEdit, size = 32.dp) },
+) {
+    Text(task.text)
+}
+```
+
+</Fragment>
 </DocTabs>
 
 ## Parameters
@@ -127,6 +182,27 @@ Things in the middle stand 12 below each other.
 
 **In a stage.** For a preview, like the phone at the top of this page, give it an element with `position: relative` as its `stage`, and
 render it inside of that element. The width of that element says then where the window stands.
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlWindow"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'onDismissRequest', type: '() -> Unit', required: true, description: 'Called when somebody wants to close it: with the x, with <code>dismissLabel</code>, with "Back" or Escape, with a tap beside it, or on a phone by pulling it down at its head. The app closes it by leaving it out.' },
+    { name: 'title', type: 'String', required: true, description: 'What it is about. A screen reader says it when the window opens.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier for the window itself.' },
+    { name: 'confirmLabel', type: 'String?', default: 'null', description: 'The words on the main button. Without them there are no buttons, for something that somebody only looks at.' },
+    { name: 'onConfirm', type: '() -> Unit', default: '{}', description: 'Called when somebody says yes: with the main button, or with Enter on a keyboard. In a field with several lines that is Ctrl and Enter.' },
+    { name: 'confirmEnabled', type: 'Boolean', default: 'true', description: 'Whether somebody can say yes already.' },
+    { name: 'isLoading', type: 'Boolean', default: 'false', description: 'Shows a ring on the main button, and nobody can press it twice. The window can still be closed.' },
+    { name: 'dismissLabel', type: 'String?', default: '"Cancel"', description: 'The words on the other button. <code>null</code> leaves it out.' },
+    { name: 'size', type: 'NockerlWindowSize', default: 'MD', description: 'How wide it is in the middle: <code>MD</code> is 512dp, for a form, and <code>LG</code> 768dp. On a phone it is always as wide as the screen.' },
+    { name: 'actions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'What somebody can do with the thing in it, like an "Edit". It stands beside the title, and on a phone below one that needs the room.' },
+    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'What is in it, one thing 12dp below the other. When it has no room, it scrolls.' },
+  ]}
+/>
 
 </Fragment>
 </DocTabs>
