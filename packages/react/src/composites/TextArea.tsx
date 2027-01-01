@@ -82,6 +82,8 @@ export interface NockerlTextAreaProps
   recording?: NockerlFieldRecording | undefined;
   /** Something at the start of the line with the microphone, like a button with the account. */
   accessory?: ReactNode;
+  /** Something at the end of the first line, like a small cross that takes the field away. Only in a field with a microphone. */
+  corner?: ReactNode;
 }
 
 /** In pixels: one line of the words, and of the ones in a field for a prompt. */
@@ -131,6 +133,14 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__well--prompt > .nk-area__input { grid-area: 1 / 1; width: calc(100% - 2 * var(--space-3)); margin: ${TOP}px var(--space-3) 0; padding: 0;
   font-size: var(--font-size-16); font-weight: var(--font-weight-light); line-height: ${LARGE}px; }
 .nk-area__with { grid-area: 2 / 1; align-self: end; justify-self: start; display: flex; align-items: center; box-sizing: border-box; max-width: calc(100% - var(--space-12)); min-height: var(--space-10); margin-bottom: var(--space-1); }
+/* Something at the end of the first line, like a small cross that takes the field away. It stands on the edge of the field, and what is in it stands in the middle of it. */
+.nk-area__well--prompt > .nk-area__corner { position: absolute; inset-inline-end: 0; top: 0; box-sizing: border-box; display: grid; place-items: center;
+  width: var(--space-10); height: calc(var(--space-10) + var(--space-1)); }
+/* What stands in the corner is above the room that the microphone has for a finger, and that reaches under it. */
+.nk-area__well--prompt > .nk-area__corner > * { position: relative; z-index: 1; }
+/* With something in the corner, the words end where it begins: 40 free at their end, and not 12. */
+.nk-area__well--prompt.nk-area__well--corner > .nk-area__input { width: calc(100% - var(--space-10) - var(--space-3));
+  margin-inline-start: var(--space-3); margin-inline-end: var(--space-10); }
 .nk-area__with > * { min-width: 0; }
 /* The microphone, and the check of a recording: one button, which goes from the one place to the other. */
 .nk-area__end.nk-ico { position: absolute; inset-inline-end: var(--space-1); bottom: var(--space-1); color: var(--color-on-chrome); }
@@ -144,6 +154,8 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 /* While it records, only what belongs to the recording can be clicked on. What was written stays above it. */
 .nk-area__well--records > .nk-area__input { pointer-events: none; }
 .nk-area__well--records > .nk-area__with { opacity: 0; }
+/* It fades while somebody speaks, and its room stays, so that the words keep their lines. */
+.nk-area__well--records > .nk-area__corner { opacity: 0; }
 .nk-area__well.nk-area__well--records > .nk-area__end.nk-ico { inset-inline-end: calc(var(--space-2) - var(--space-px)); bottom: calc(var(--space-1) + var(--space-0-5)); color: var(--color-on-accent);
   box-shadow: inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-core-white) 28%, transparent); }
 .nk-area__says { grid-area: 2 / 1; display: grid; }
@@ -168,7 +180,7 @@ export const NOCKERL_TEXT_AREA_STYLES = `
   .nk-area__well.nk-area__well--free > .nk-area__end.nk-ico { bottom: calc(var(--space-1) + var(--space-0-5)); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .nk-area__well--prompt > :is(.nk-area__input, .nk-area__with, .nk-area__says) { transition: opacity ${GOES}ms; }
+  .nk-area__well--prompt > :is(.nk-area__input, .nk-area__with, .nk-area__corner, .nk-area__says) { transition: opacity ${GOES}ms; }
   .nk-area__says { animation: nk-area-comes ${COMES}; }
   .nk-area__end.nk-ico { transition: inset-inline-end ${COMES}, bottom ${COMES}, background-color ${GOES}ms, transform .12s var(--motion-easing-standard), filter .12s; }
   .nk-area__sign { transition: opacity var(--motion-duration-fast) var(--motion-easing-standard), transform var(--motion-duration-fast) var(--motion-easing-standard); }
@@ -200,6 +212,7 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
     micDisabled = false,
     recording,
     accessory,
+    corner,
     className,
     style,
     onFocus,
@@ -292,6 +305,7 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
         className={words(
           'nk-area__well',
           isPrompt && 'nk-area__well--prompt',
+          corner ? 'nk-area__well--corner' : undefined,
           recording && 'nk-area__well--records',
           recording && value === '' && 'nk-area__well--free',
           focused && !inert && !recording && 'is-focus',
@@ -336,6 +350,11 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
             onBlur?.(e);
           }}
         />
+        {corner && (
+          <div className="nk-area__corner" inert={recording !== undefined}>
+            {corner}
+          </div>
+        )}
         {accessory && (
           <div className="nk-area__with" inert={recording !== undefined}>
             {accessory}

@@ -7126,6 +7126,13 @@
           "optional": true,
           "default": null,
           "description": "Something at the start of the line with the microphone, like a button with the account."
+        },
+        {
+          "name": "corner",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Something at the end of the first line, like a small cross that takes the field away. Only in a field with a microphone."
         }
       ]
     },
