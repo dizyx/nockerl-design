@@ -175,6 +175,10 @@ One session alone, for a list or a card:
     { name: 'tools', type: 'List<NockerlTool>', default: 'emptyList()', description: 'What belongs to the whole project, like its tasks and its files. They stand at the end of the pill and don’t scroll. In a window with less than 600 dp only their signs are there.' },
     { name: 'tool', type: 'String?', default: 'null', description: 'The <code>id</code> of the one of them that is open.' },
     { name: 'onTool', type: '(String) -> Unit', default: '{}', description: 'A tap on one of them, also on the open one.' },
+    { name: 'panel', type: '(@Composable () -> Unit)?', default: 'null', description: 'What opens below the row, like a <code>NockerlSessionPanel</code>. While it is given, the pill is open.' },
+    { name: 'panelAbout', type: 'String?', default: 'null', description: 'The <code>id</code> of the session the panel is about, or <code>"new"</code> for the plus. A small peak in the divider line points there.' },
+    { name: 'onPanelClose', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody closes the panel with the x, Back, or Escape.' },
+    { name: 'panelFreeBelow', type: 'Dp', default: '96.dp', description: 'Space left free below the open panel in its room, for the message box.' },
   ]}
 />
 
@@ -254,10 +258,9 @@ There is no such pill on Swift. The parameters of the one above are on the page
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web:** a session with an `href` is a link, so the middle button of the mouse opens it in a new tab. The
   right button and the menu key do the same as a long press. Behind the sessions of the list there can be
-  chips of one's own, as `children`. With `panel`, the pill opens, and a
-  [session panel](/components/session-panel/) stands below its row. A `NockerlSessionChip` gets what it shows
-  as single props.
-- **Kotlin:** a `NockerlSessionChip` takes a `NockerlSession`, as it stands in the list.
+  chips of one's own, as `children`. A `NockerlSessionChip` gets what it shows as single props.
+- **Kotlin:** a `NockerlSessionChip` takes a `NockerlSession`, as it stands in the list. Both web and Kotlin
+  open a [session panel](/components/session-panel/) out of the pill with `panel` and `panelAbout`.
 - **Swift:** has no such row.
 - **The way back to the newest message:** `NockerlJumpToLatest` on the web and on Kotlin. The web hides it with `hidden`, and
   Kotlin with `visible = false`. On Swift, only the [transcript panel](/components/transcript-panel/) has one so far, and

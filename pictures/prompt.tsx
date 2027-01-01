@@ -13,13 +13,14 @@ export interface Given {
   error?: string;
   hasAccount?: boolean;
   hasCorner?: boolean;
+  restRows?: number;
   more?: Partial<NockerlTextAreaProps>;
 }
 let place = 0;
 /** How often somebody pressed the cross of the corner. The test reads it. */
 let cornerClicks = 0;
 /** What the app says. A new one stands there from the beginning. */
-function show({ text = '', phase, error = 'Nothing was heard', hasAccount = true, hasCorner = false, more }: Given, width = 380, isNew = false): void {
+function show({ text = '', phase, error = 'Nothing was heard', hasAccount = true, hasCorner = false, restRows, more }: Given, width = 380, isNew = false): void {
   if (isNew) {
     place++;
     cornerClicks = 0;
@@ -42,6 +43,7 @@ function show({ text = '', phase, error = 'Nothing was heard', hasAccount = true
           placeholder="What should it do?"
           value={text}
           minRows={1}
+          restRows={restRows}
           onChange={nothing}
           onMic={nothing}
           recording={recording}
