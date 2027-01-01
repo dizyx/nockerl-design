@@ -149,7 +149,7 @@ public struct NockerlStatusDisc: View {
                     .foregroundColor(hue)
             }
             .frame(width: NockerlStatusDisc.size, height: NockerlStatusDisc.size)
-            .overlay {
+            .nockerlDrawnOver {
                 Circle().strokeBorder(
                     hue.opacity(NockerlAlertMetrics.insetBorderMix),
                     lineWidth: NockerlSpace.spacePx

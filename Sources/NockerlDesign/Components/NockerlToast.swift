@@ -129,18 +129,18 @@ public struct NockerlToast: View {
             .padding(NockerlSpace.space3)
             .nockerlOnSolid()
             .background(palette.cardSurface2)
-            .overlay(alignment: .top) {
+            .nockerlDrawnOver(.top) {
                 Rectangle()
                     .fill(palette.surfaceHighlight)
                     .frame(height: NockerlSpace.spacePx)
             }
             .clipShape(shape)
-            .overlay(
+            .nockerlDrawnOver {
                 shape.strokeBorder(
                     NockerlContrast.mix(hue, into: palette.cardHairline, fraction: NockerlAlertMetrics.toastBorderMix),
                     lineWidth: NockerlSpace.spacePx
                 )
-            )
+            }
             .shadow(
                 color: palette.shadowTint.opacity(NockerlCardElevation.level4.tintAlpha),
                 radius: NockerlElevation.sheet,
