@@ -2,7 +2,6 @@ package com.dizyx.nockerl.design.components
 
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.horizontalScroll
@@ -15,8 +14,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -28,6 +27,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -45,6 +45,7 @@ import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -57,55 +58,8 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Space
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-
-/** What a row of sessions knows about itself. */
-@Stable
-internal class SessionChipsState(
-    val scroll: ScrollState,
-    /** So many pixels are free around the chips, for the ring of the keyboard and for their shadow. */
-    val around: Int,
-) {
-    /** Where each one would stand, if there was room for all of them. */
-    var places by mutableStateOf<Map<String, RowPiece>>(emptyMap())
-
-    /** The same, when everybody has come who comes, and has gone who goes. */
-    var later by mutableStateOf<Map<String, RowPiece>>(emptyMap())
-
-    /** What one sees of the row. */
-    val seen: RowPiece get() = RowPiece(scroll.value, scroll.value + scroll.viewportSize - 2 * around)
-
-    /** At which edge the [open] one is held, and how much of the row it takes there. */
-    fun heldAt(
-        end: RowEnd,
-        open: String,
-    ): Int = places[open]?.takeIf { it.isHeldAt(seen) == end }?.wide ?: 0
-
-    /** Whoever of these is out of view. When somebody is at both edges, the one further on, and of many the closest one. */
-    fun outOfView(
-        these: List<NockerlSession>,
-        open: String,
-        sign: Int,
-    ): OutOfView? {
-        val out =
-            these.mapNotNull { one ->
-                val end = places[one.id]?.isOutOfView(places[open], seen, sign) ?: return@mapNotNull null
-                OutOfView(one, end, heldAt(end, open))
-            }
-        return out.firstOrNull { it.end == RowEnd.END } ?: out.lastOrNull()
-    }
-
-    suspend fun bringsToMiddle(id: String) {
-        val place = places[id] ?: return
-        scroll.animateScrollTo(place.from + place.wide / 2 - seen.wide / 2)
-    }
-}
-
-/** A session that one does not see, at which edge it is, and how much the open one takes there. */
-internal data class OutOfView(
-    val session: NockerlSession,
-    val end: RowEnd,
-    val open: Int,
-)
+import kotlin.coroutines.coroutineContext
+import kotlin.math.roundToInt
 
 /**
  * The sessions in a row, and the plus behind the last one. When there are more than have room, they scroll. The open one
@@ -123,16 +77,34 @@ internal fun SessionChips(
     onAdd: (() -> Unit)?,
     isTight: Boolean,
     modifier: Modifier = Modifier,
+    hasPanel: Boolean = false,
+    isPanelThere: Boolean = false,
+    panelAbout: String? = null,
+    panelProgress: () -> Float = { 0f },
+    onPanelClose: (() -> Unit)? = null,
+    peakTracker: SessionPeakTracker? = null,
+    stateHolder: ((SessionChipsState) -> Unit)? = null,
 ) {
     val scroll = rememberScrollState()
     val (around, sign) = with(LocalDensity.current) { AROUND_CHIPS.roundToPx() to SEES_HAND.roundToPx() }
     val state = remember(scroll, around) { SessionChipsState(scroll, around) }
+    state.panelProgress = panelProgress
+    stateHolder?.invoke(state)
     val row = rememberComesAndGoes(sessions) { it.id }
     val gap = if (isTight) 6.dp else Space.space2
     val asks = sessions.filter { it.state == NockerlSessionState.ASKS && it.id != open }
     // It only changes when somebody goes out of view or comes back, and not with each step of the finger.
     val waits by remember(state, asks, open, sign) { derivedStateOf { state.outOfView(asks, open, sign) } }
     ComesIntoView(state, row, open)
+    BringsPanelTargetIntoView(state, open, hasPanel, panelAbout)
+    // Notify peak tracker whenever scroll changes while a panel is present.
+    if (isPanelThere && peakTracker != null) {
+        LaunchedEffect(scroll, peakTracker) {
+            snapshotFlow { scroll.value }.collect { peakTracker.bump() }
+        }
+    }
+    val hasAdd = onAdd != null
+    val showAction = hasAdd || isPanelThere
     // The hand goes as soon as he comes, so it can't be the one that brings him.
     val scope = rememberCoroutineScope()
     Box(modifier) {
@@ -142,26 +114,75 @@ internal fun SessionChips(
                 for (entry in row.seen) {
                     key(entry.id) {
                         row.Moves(entry)
+                        if (peakTracker != null) {
+                            DisposableEffect(entry.id) {
+                                onDispose { peakTracker.removeChip(entry.id) }
+                            }
+                        }
                         val isOpen = entry.id == open
                         // Whoever goes by behind the open one must not be seen at its round ends, nor beside it.
                         val place = if (isOpen) Modifier.coversWith(ground) else Modifier
-                        Box(Modifier.comesAndGoes(entry, gap, AROUND_CHIPS).then(place)) {
+                        val tracked =
+                            if (peakTracker != null) {
+                                Modifier.onGloballyPositioned { peakTracker.putChip(entry.id, it) }
+                            } else {
+                                Modifier
+                            }
+                        Box(Modifier.comesAndGoes(entry, gap, AROUND_CHIPS).then(place).then(tracked)) {
                             val hold = onHold?.let { { if (entry.isWanted) it(entry.id) } }
                             val tap = { if (entry.isWanted) onOpen(entry.id) }
                             SessionChip(entry.item, isOpen, tap, Modifier, hold, isTight)
                         }
                     }
                 }
-                if (onAdd != null) AddSession(onAdd)
+                if (showAction) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .then(
+                                    if (peakTracker != null) {
+                                        Modifier.onGloballyPositioned { peakTracker.updateAdd(it) }
+                                    } else {
+                                        Modifier
+                                    },
+                                ).drawBehind {
+                                    val p = panelProgress()
+                                    if (p > 0f && state.addStuck) {
+                                        val aroundPx = AROUND_CHIPS.toPx()
+                                        drawRect(
+                                            color = ground,
+                                            topLeft = Offset(-aroundPx * p, -aroundPx),
+                                            size = Size(size.width + aroundPx * (1f + p), size.height + 2 * aroundPx),
+                                        )
+                                    }
+                                },
+                    ) {
+                        SessionActionButton(
+                            hasAdd = hasAdd,
+                            hasPanel = hasPanel,
+                            panelProgress = panelProgress,
+                            onAdd = onAdd,
+                            onPanelClose = onPanelClose,
+                        )
+                    }
+                }
             },
             modifier =
                 Modifier
                     .selectableGroup()
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    .then(
+                        if (peakTracker != null) {
+                            Modifier.onGloballyPositioned { peakTracker.updateScroll(it) }
+                        } else {
+                            Modifier
+                        },
+                    ).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                     .drawWithContent { drawContent().also { fadesAtEnds(state, open, waits?.end) } }
                     .horizontalScroll(scroll),
             measurePolicy =
-                remember(state, row.seen, open, gap) { SessionChipsLayout(state, row.seen, open, gap) },
+                remember(state, row.seen, open, gap, hasAdd, showAction, panelProgress) {
+                    SessionChipsLayout(state, row.seen, open, gap, hasAdd, showAction, panelProgress)
+                },
         )
         waits?.let { one ->
             WaitsFurtherOn(one, state.around) { scope.launch { state.bringsToMiddle(one.session.id) } }
@@ -176,25 +197,14 @@ private fun Modifier.coversWith(ground: Color): Modifier =
         drawRect(ground, Offset(-around, -around), Size(size.width + 2 * around, size.height + 2 * around))
     }
 
-@Composable
-private fun AddSession(onAdd: () -> Unit) =
-    NockerlIconButton(
-        icon = PlusSign,
-        contentDescription = "New session",
-        onClick = onAdd,
-        // The row gives it its room, so it is as large as it looks.
-        modifier = Modifier.size(Space.space10),
-        style = NockerlIconButtonStyle.FILLED_CIRCLE,
-        accent = LocalNockerlColors.current.sessionChipActive,
-        size = Space.space10,
-        iconSize = Space.space5,
-    )
-
 private class SessionChipsLayout(
     private val state: SessionChipsState,
     private val entries: List<RowEntry<*>>,
     private val open: String,
     private val gap: Dp,
+    private val hasAdd: Boolean,
+    private val showAction: Boolean,
+    private val panelProgress: () -> Float,
 ) : MeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<Measurable>,
@@ -202,46 +212,111 @@ private class SessionChipsLayout(
     ): MeasureResult {
         val all = measurables.map { it.measure(Constraints()) }
         val high = all.maxOfOrNull { it.height } ?: 0
-        val row = rowOf(all) { it.part }
+        val gapPx = gap.roundToPx()
+        val row = rowOf(all, gapPx) { it.part }
         val places = row.places
         val around = state.around
+        val hasActionPlaceable = showAction && all.size > entries.size
+        val addW = if (hasActionPlaceable) all.last().width else 0
+        val closedLong =
+            if (!hasAdd && hasActionPlaceable) {
+                rowOf(all.dropLast(1), gapPx) { it.part }.long
+            } else {
+                row.long
+            }
+        state.addWidthPx = addW
+        state.gapPx = gapPx
+        state.naturalClosedWidthPx = closedLong + 2 * around
         return layout((row.long + 2 * around).coerceAtLeast(constraints.minWidth), high + 2 * around) {
             val now = named(places)
             if (state.places != now) state.places = now
-            val later = named(rowOf(all) { it.goal }.places)
+            val later = named(rowOf(all, gapPx) { it.goal }.places)
             if (state.later != later) state.later = later
-            // It reads how far the row is scrolled, so only this runs again while a finger scrolls.
+            // It reads how far the row is scrolled and open progress, so only placement runs while scrolling/animating.
+            val p = panelProgress().coerceIn(0f, 1f)
             val seen = state.seen
+            val view = state.effectiveView(p)
+            var foundOpenStart: Float? = null
+            var foundOpenWidth = 0f
+            var stuck = false
             for ((i, one) in all.withIndex()) {
-                val isOpen = entries.getOrNull(i)?.id == open
-                val at = if (isOpen) places[i].staysIn(seen) else places[i]
-                one.placeRelative(around + at.from, around + (high - one.height) / 2, zIndex = if (isOpen) 1f else 0f)
+                val isAction = hasActionPlaceable && i == all.lastIndex
+                if (isAction) {
+                    val natural = places[i].from
+                    val actual =
+                        if (p > 0f && state.scroll.viewportSize > 0) {
+                            val maxFrom = (seen.to + around - (addW + around) * p).roundToInt()
+                            minOf(natural, maxFrom).coerceAtLeast(seen.from)
+                        } else {
+                            natural
+                        }
+                    stuck = p > 0f && actual < natural
+                    one.placeRelative(around + actual, around + (high - one.height) / 2, zIndex = 2f)
+                } else {
+                    val isOpen = entries.getOrNull(i)?.id == open
+                    val at = if (isOpen) places[i].staysIn(view) else places[i]
+                    if (isOpen) {
+                        foundOpenStart = (around + at.from - state.scroll.value).toFloat()
+                        foundOpenWidth = one.width.toFloat()
+                    }
+                    one.placeRelative(
+                        around + at.from,
+                        around + (high - one.height) / 2,
+                        zIndex = if (isOpen) 1f else 0f,
+                    )
+                }
             }
+            if (state.addStuck != stuck) state.addStuck = stuck
+            state.openPlacedStartPx = foundOpenStart
+            state.openPlacedWidthPx = foundOpenWidth
         }
     }
 
-    /** Behind the last session stands the plus, and that one has all of its room. */
-    private fun MeasureScope.rowOf(
+    /** Behind the last session stands the plus/x, and that one has all of its room. */
+    private fun rowOf(
         all: List<Placeable>,
+        gapPx: Int,
         part: (RowEntry<*>) -> Float,
-    ) = inARow(all.map { it.width }, all.indices.map { i -> entries.getOrNull(i)?.let(part) ?: 1f }, gap.roundToPx())
+    ) = inARow(all.map { it.width }, all.indices.map { i -> entries.getOrNull(i)?.let(part) ?: 1f }, gapPx)
 
     private fun named(places: List<RowPiece>) = entries.map { it.id }.zip(places).toMap()
 }
 
-/** Where the row goes on, its end fades. Beside an open one that is held there, it begins at that one. */
+/** Where the row goes on, its end fades. Beside an open one or held x, it begins after them and never cuts through the open session. */
 private fun ContentDrawScope.fadesAtEnds(
     state: SessionChipsState,
     open: String,
     waits: RowEnd?,
 ) {
     val isMirrored = layoutDirection == LayoutDirection.Rtl
+    val p = state.panelProgress().coerceIn(0f, 1f)
+    val view = state.effectiveView(p)
+    val heldSide = state.places[open]?.isHeldAt(view)
+    val openStart = state.openPlacedStartPx
+    val openWidth = state.openPlacedWidthPx
     for (end in RowEnd.entries) {
         val goesOn = if (end == RowEnd.START) state.scroll.canScrollBackward else state.scroll.canScrollForward
         if (!goesOn) continue
-        val wide = (if (waits == end) FADES_AT_HAND else FADES).toPx()
+        var wide = (if (waits == end) FADES_AT_HAND else FADES).toPx()
         val held = state.heldAt(end, open)
-        val from = if (held > 0) (state.around + held).toFloat() else 0f
+        var from = if (held > 0) (state.around + held).toFloat() else 0f
+        if (openStart != null && openWidth > 0f && size.width > 0f) {
+            if (end == RowEnd.START) {
+                if (heldSide == RowEnd.START) {
+                    from = maxOf(from, openStart + openWidth)
+                } else if (openStart < from + wide && openStart + openWidth > from) {
+                    wide = (openStart - from).coerceAtLeast(0f)
+                }
+            } else {
+                val openEndEdge = size.width - (openStart + openWidth)
+                if (heldSide == RowEnd.END) {
+                    from = maxOf(from, openEndEdge + openWidth)
+                } else if (openEndEdge < from + wide && openEndEdge + openWidth > from) {
+                    wide = (openEndEdge - from).coerceAtLeast(0f)
+                }
+            }
+        }
+        if (wide <= 0.5f) continue
         val isLeft = (end == RowEnd.START) != isMirrored
         val left = if (isLeft) from else size.width - from - wide
         val (first, last) = if (isLeft) left to left + wide else left + wide to left
@@ -269,7 +344,7 @@ private fun ComesIntoView(
         val from = scroll.value
 
         fun ScrollScope.goes(part: Float) {
-            val to = state.later[open]?.comesInto(state.seen, beside) ?: return
+            val to = state.later[open]?.comesInto(state.effectiveView(), beside) ?: return
             scrollBy(from + (to - from) * part - scroll.value)
         }
         scroll.scroll {
@@ -278,6 +353,35 @@ private fun ComesIntoView(
             goes(part = 1f)
             // As long as somebody still grows, the row is not as long yet as it has to be for that.
             while (row.isMoving) withFrameNanos { goes(part = 1f) }
+        }
+    }
+}
+
+/**
+ * Brings the session that the panel is about into view once when the panel opens or switches to another session.
+ * Afterwards the row stays wherever the user scrolled it, including while typing inside the panel.
+ */
+@Composable
+private fun BringsPanelTargetIntoView(
+    state: SessionChipsState,
+    open: String,
+    hasPanel: Boolean,
+    panelAbout: String?,
+) {
+    val beside = with(LocalDensity.current) { FADES.roundToPx() }
+    var isFirst by remember { mutableStateOf(true) }
+    LaunchedEffect(hasPanel, panelAbout) {
+        val first = isFirst
+        isFirst = false
+        if (!hasPanel || panelAbout == null || panelAbout == "new") return@LaunchedEffect
+        val scroll = state.scroll
+        snapshotFlow { panelAbout in state.later && scroll.viewportSize > 0 }.first { it }
+        val target = state.scrollTargetFor(panelAbout, open, beside, p = 1f) ?: return@LaunchedEffect
+        val speed = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+        if (first || speed == 0f) {
+            scroll.scrollTo(target)
+        } else if (target != scroll.value) {
+            scroll.animateScrollTo(target, COMES_INTO_VIEW)
         }
     }
 }
