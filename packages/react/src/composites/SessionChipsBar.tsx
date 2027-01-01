@@ -9,6 +9,7 @@
 import { useContext, useMemo, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { EdgeLabel } from '../behaviors/EdgeLabel.js';
+import { useForkFlight } from '../behaviors/useForkFlight.js';
 import { useSessionPanelFrame } from '../behaviors/useSessionPanelFrame.js';
 import { useSessionRow } from '../behaviors/useSessionRow.js';
 import { ComponentStyles } from '../ComponentStyles.js';
@@ -56,6 +57,29 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 /* A label lies on the edge, so half of it stands out of the pill, and the other half needs room in it. */
 .nk-scb, .nk-scb__scroll { transition: padding var(--motion-duration-base) var(--motion-easing-standard), margin var(--motion-duration-base) var(--motion-easing-standard); }
 .nk-scb[data-panel-moves], .nk-scb[data-panel-moves] .nk-scb__scroll, .nk-scb[data-panel-moves] .nk-scb__panel-frame, .nk-scb[data-panel-moves] .nk-scb__add { transition: none; }
+.nk-scb[data-fork-flies] { isolation: isolate; }
+.nk-scb[data-fork-flies] .nk-scb__scroll { scroll-behavior: auto; }
+.nk-scb__row > .nk-cchip[data-nk-flying] { opacity: 0; pointer-events: none; }
+.nk-scb__flight { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: visible; user-select: none; }
+.nk-scb__flight *, .nk-scb__flight *::before, .nk-scb__flight *::after { animation: none !important; transition: none !important; pointer-events: none !important; }
+.nk-scb__fly {
+  box-sizing: border-box; position: absolute; overflow: hidden; border-style: solid;
+  background: color-mix(in srgb, var(--nk-fly-to-bg) var(--nk-fly-p, 0%), var(--nk-fly-from-bg));
+  border-color: color-mix(in srgb, var(--nk-fly-to-bd) var(--nk-fly-p, 0%), var(--nk-fly-from-bd));
+  box-shadow:
+    0 var(--elevation-level1) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * var(--nk-fly-x, 0) * 100%), transparent),
+    inset 0 var(--space-0-5) var(--space-1) color-mix(in srgb, var(--color-shadow-tint) calc(45% * (1 - var(--nk-fly-x, 0))), transparent),
+    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+}
+.nk-scb__fly--on {
+  box-shadow:
+    0 var(--elevation-level2) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * var(--nk-fly-x, 0) * 100%), transparent),
+    inset 0 var(--space-0-5) var(--space-1) color-mix(in srgb, var(--color-shadow-tint) calc(45% * (1 - var(--nk-fly-x, 0))), transparent),
+    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+}
+.nk-scb__fly-from { position: absolute; }
+.nk-scb__fly-to { position: absolute; inset-inline-start: 0; top: 50%; transform: translateY(-50%); }
+.nk-scb__flight .nk-scb__fly-to .nk-cchip__body { background: transparent; border: 0; box-shadow: none; min-height: 0; }
 .nk-scb--named { margin-top: ${LABEL_OUT}; --nk-scb-above: ${LABEL_IN}; }
 /* Its name stands beside the page, so nothing hangs into it. Its edge stays where it is. */
 .nk-scb--named-beside { margin-top: ${LABEL_OUT}; }
@@ -196,8 +220,8 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
   .nk-scb { width: 100%; --nk-scb-gap: calc(var(--space-1) + var(--space-0-5)); }
   .nk-scb--panel.nk-scb--tools { grid-template-columns: minmax(0, 1fr) auto; }
   .nk-scb__sessions { flex: 1 1 0; }
-  .nk-scb__row .nk-cchip__body { padding-left: calc(var(--space-2) + var(--space-px)); padding-right: calc(var(--space-2) + var(--space-0-5)); }
-  .nk-scb__row .nk-cchip__label { gap: calc(var(--space-1) + var(--space-0-5)); }
+  .nk-scb__row .nk-cchip__body, .nk-scb__flight .nk-cchip__body { padding-left: calc(var(--space-2) + var(--space-px)); padding-right: calc(var(--space-2) + var(--space-0-5)); }
+  .nk-scb__row .nk-cchip__label, .nk-scb__flight .nk-cchip__label { gap: calc(var(--space-1) + var(--space-0-5)); }
   .nk-scb__rule { margin-inline: calc(var(--space-1) + var(--space-0-5)) var(--space-px); }
   .nk-scb__tool { justify-content: center; width: var(--space-10); padding: 0; }
   .nk-scb__tool > :is(.nk-scb__word, .nk-scb__count) { display: none; }
@@ -276,9 +300,14 @@ export function NockerlSessionChipsBar({
   const peakPathRef = useRef<SVGPathElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const seen = useComesAndGoes(sessions, { elements: () => box.current?.firstElementChild?.children, across: true });
-  const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
   const hasPanelProp = panel !== undefined && panel !== null && panel !== false;
+  const forkFlight = useForkFlight({ rootRef, scrollRef: box, frameRef, contentRef, sessions, hasPanel: hasPanelProp });
+  const seen = useComesAndGoes(sessions, {
+    elements: () => box.current?.firstElementChild?.children,
+    across: true,
+    skip: forkFlight.isFlying,
+  });
+  const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
   const { waits, bringsToMiddle, bringsIntoView, syncHold } = useSessionRow(box, seen, open, children, hasPanelProp ? 1 : 0);
   const { hasPanel, isThere, shownPanel, onRootKeyDown } = useSessionPanelFrame({
     rootRef,
@@ -299,6 +328,7 @@ export function NockerlSessionChipsBar({
     panelFreeBelow,
     bringsIntoView,
     syncHold,
+    forkFlight,
   });
 
   const seenTools = useComesAndGoes(useMemo(() => (tools.length > 0 ? [RULE, ...tools] : NOTHING), [tools]), { elements: () => its.current?.children, across: true });

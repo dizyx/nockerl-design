@@ -22,6 +22,7 @@ import {
 import type { NockerlSession } from '../sessions.js';
 import { closedWidth, highestPanel } from '../sessionPanelSizes.js';
 import { isStill, play, pull, wantsLessMotion, type Moving } from '../spring.js';
+import type { ForkFlightHandle } from './useForkFlight.js';
 import { useSessionPanelKeys } from './useSessionPanelKeys.js';
 
 const MIN_OPEN_PIXELS = 120;
@@ -45,6 +46,7 @@ export interface SessionPanelFrameOptions {
   panelFreeBelow: number | undefined;
   bringsIntoView: (at: number, atOnce?: boolean) => void;
   syncHold: (p: number) => void;
+  forkFlight?: ForkFlightHandle | undefined;
 }
 
 export interface SessionPanelFrameState {
@@ -78,6 +80,7 @@ export function useSessionPanelFrame({
   panelFreeBelow = DEFAULT_FREE_BELOW,
   bringsIntoView,
   syncHold,
+  forkFlight,
 }: SessionPanelFrameOptions): SessionPanelFrameState {
   const hasPanel = isPresent(panel);
   const [keptPanel, setKeptPanel] = useState<ReactNode>(() => (hasPanel ? panel : null));
@@ -240,11 +243,13 @@ export function useSessionPanelFrame({
     const content = contentRef.current;
     if (!root || !frame || !lineWrap || !content) return;
 
-    // Already at rest (initial mount open, or re-render while open).
-    if (prevTarget === nextTarget && !stopOpenRef.current) {
-      applyProgress(nextTarget);
-      applyMaxHeight();
-      drawPeak();
+    // Already at rest (initial mount open, or re-render while open), or already moving toward the same target.
+    if (prevTarget === nextTarget) {
+      if (!stopOpenRef.current) {
+        applyProgress(nextTarget);
+        applyMaxHeight();
+        drawPeak();
+      }
       return;
     }
 
@@ -339,8 +344,16 @@ export function useSessionPanelFrame({
       return;
     }
 
-    const spring = nextTarget === 1 ? PANEL_OPEN : PANEL_CLOSE;
     const geom = openGeomRef.current;
+    if (nextTarget === 0 && forkFlight?.hasPending() && scrollRef.current) {
+      const started = forkFlight.startFlight({
+        root, scroll: scrollRef.current, tools: toolsRef.current, frame, lineWrap, content,
+        getSeen: () => latestRef.current.seen, openPRef, geom, maxHeightNow, closedWidthNow, applyProgress, onFinish: rest,
+      });
+      if (started) { stopOpenRef.current = () => forkFlight.cancel(false); return; }
+    }
+
+    const spring = nextTarget === 1 ? PANEL_OPEN : PANEL_CLOSE;
     const pixels = Math.max(geom.targetH, Math.abs(geom.openW - geom.closedW), MIN_OPEN_PIXELS);
 
     root.setAttribute('data-panel-moves', '');
@@ -375,7 +388,7 @@ export function useSessionPanelFrame({
       paint,
       rest,
     );
-  }, [hasPanel, isThere, applyMaxHeight, applyProgress, closedWidthNow, maxHeightNow, drawPeak, giveBack, contentRef, frameRef, lineWrapRef, rootRef]);
+  }, [hasPanel, isThere, applyMaxHeight, applyProgress, closedWidthNow, maxHeightNow, drawPeak, giveBack, contentRef, frameRef, lineWrapRef, rootRef, scrollRef, toolsRef, forkFlight]);
 
   // Stop springs on unmount.
   useEffect(() => {
