@@ -4,6 +4,7 @@
  *   - Escape closes one of them, and nothing else happens with that key.
  *   - Behind a dialog, the rest of the page is asleep: no click, no Tab, no focus, and a screen reader does not find it.
  *     The browser's own `<dialog>` does that too, but it puts the toasts to sleep as well.
+ *   - That goes for what the app writes into the page a moment later, too, and the dialog keeps the focus.
  *   - The page holds still.
  *   - The toasts lie above all of them.
  */
@@ -26,6 +27,7 @@ let toasts: HTMLElement | undefined;
 /** Puts a layer on top of the others. What it returns takes it away again. */
 export function lift(layer: Layer): () => void {
   hearEscape();
+  hearFocus();
   layers.push(layer);
   raiseToasts();
   settle();
@@ -37,6 +39,13 @@ export function lift(layer: Layer): () => void {
 
 /** Whether anything lies above the page. */
 export const hasLayers = (): boolean => layers.length > 0;
+
+/**
+ * Whether something lies above the page: a dialog, a drawer, a photo, a list or a menu. A shortcut of the app asks this
+ * first, so that it does nothing while the page behind them sleeps. The window hears its keys anyway, as it does with a
+ * dialog of the browser.
+ */
+export const nockerlIsCovered = (): boolean => hasLayers();
 
 /** Keeps the layer with the toasts above all the others, and awake. */
 export function keepOnTop(element: HTMLElement): () => void {
@@ -61,11 +70,12 @@ function raiseToasts(): void {
 
 const asleep = new Set<Element>();
 
-/** Everything below `parent`, apart from these and what leads to them. */
-function without(awake: Element[], parent: Element): Element[] {
+/** Everything below `parent`, apart from these and what leads to them. `into` gets every element on the way down. */
+function without(awake: Element[], parent: Element, into: Element[]): Element[] {
+  into.push(parent);
   return [...parent.children].flatMap((child) => {
     if (awake.includes(child)) return [];
-    return awake.some((one) => child.contains(one)) ? without(awake, child) : [child];
+    return awake.some((one) => child.contains(one)) ? without(awake, child, into) : [child];
   });
 }
 
@@ -93,24 +103,80 @@ function appOf(layer: HTMLElement): Element {
   return app && app !== layer ? app : document.body;
 }
 
-function settle(): void {
-  const dialog = layers.filter((one) => one.isDialog).at(-1);
+/** The dialog on top, if there is one. */
+const topDialog = (): Layer | undefined => layers.filter((one) => one.isDialog).at(-1);
+
+/** What may be used while the dialog is open: the layers from it on, the place for announcements, the toasts. */
+function awakeNow(dialog: Layer): Element[] {
   // What has opened since then may be used, too. "Copied" has to be read out in a dialog as well, and somebody has to be
   // able to close a toast.
-  const others = [document.getElementById(ANNOUNCEMENTS), toasts].filter((one) => !!one);
-  sleep(dialog ? without([...layers.slice(layers.indexOf(dialog)).map((one) => one.element), ...others], appOf(dialog.element)) : []);
+  const others = [document.getElementById(ANNOUNCEMENTS), toasts].filter((one): one is HTMLElement => !!one);
+  return [...layers.slice(layers.indexOf(dialog)).map((one) => one.element), ...others];
+}
+
+/** Looks for new children in the elements on the way down to the layer. One for the whole module, made when it is needed. */
+let watcher: MutationObserver | undefined;
+
+function settle(): void {
+  watcher?.disconnect();
+  const dialog = topDialog();
+  const awake = dialog ? awakeNow(dialog) : [];
+  const into: Element[] = [];
+  sleep(dialog ? without(awake, appOf(dialog.element), into) : []);
+  // What arrives in one of these is awake until the next moment. Never the <body>: what comes there belongs to somebody
+  // else, like a menu of another library, and stays awake.
+  const watch = (watcher ??= new MutationObserver(settle));
+  for (const one of into) if (one !== document.body) watch.observe(one, { childList: true });
   holdStill(layers.length > 0);
 }
+
+/** How many `awake(run)` are under way: the app may put the focus on the page on purpose meanwhile. */
+let awakeRuns = 0;
 
 /**
  * Runs something of the app that may close a layer, like its `onDismiss`. The page is awake meanwhile, so the app can
  * put the focus somewhere there. When the layer is still open afterwards, the page goes back to sleep.
  */
 export function awake(run: () => void): void {
+  awakeRuns++;
   sleep([]);
-  run();
-  // React takes the layer away in a microtask of its own, and that one comes first.
-  queueMicrotask(settle);
+  try {
+    run();
+  } finally {
+    // React takes the layer away in a microtask of its own, and that one comes first.
+    queueMicrotask(() => {
+      awakeRuns--;
+      settle();
+    });
+  }
+}
+
+// ── The focus stays in the dialog ──
+
+let hearsFocus = false;
+
+function hearFocus(): void {
+  if (hearsFocus) return;
+  hearsFocus = true;
+  document.addEventListener('focusin', keepFocus, true);
+}
+
+/**
+ * An element that has just arrived in the page can take the focus itself, like a field with `autoFocus`, in the same
+ * moment in which it arrives. The observer puts it to sleep only a moment later, so the focus goes back to where it was.
+ */
+function keepFocus(e: FocusEvent): void {
+  if (awakeRuns > 0) return;
+  const dialog = topDialog();
+  if (!dialog) return;
+  const app = appOf(dialog.element);
+  const got = e.target;
+  if (app === document.body || !(got instanceof Element) || !app.contains(got)) return;
+  const awake = awakeNow(dialog);
+  if (awake.some((one) => one.contains(got))) return;
+  const back = e.relatedTarget;
+  // Where it was may be gone. Then it stays where it is, and the newcomer is asleep a moment later.
+  if (back instanceof HTMLElement && awake.some((one) => one.contains(back))) back.focus({ preventScroll: true });
 }
 
 let letGo: (() => void) | undefined;
