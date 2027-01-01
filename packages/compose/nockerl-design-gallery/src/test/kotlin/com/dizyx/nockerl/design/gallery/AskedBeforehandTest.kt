@@ -81,6 +81,7 @@ import com.dizyx.nockerl.design.components.NockerlRadioVariant
 import com.dizyx.nockerl.design.components.NockerlRecordingHud
 import com.dizyx.nockerl.design.components.NockerlRecordingHudPhase.ERROR
 import com.dizyx.nockerl.design.components.NockerlSegmented
+import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
 import com.dizyx.nockerl.design.components.NockerlSlider
 import com.dizyx.nockerl.design.components.NockerlSpinner
 import com.dizyx.nockerl.design.components.NockerlStep
@@ -187,6 +188,21 @@ class AskedBeforehandTest {
             "something of the app that can be copied" to
                 { NockerlSystemLine("Check-in", defaultExpanded = true, onCopy = {}) { Text(SCRIPT) } },
             "the sessions of a project" to { Bar(GreenhouseSessions) },
+            "the sessions of a project with a panel" to {
+                NockerlSessionChipsBar(
+                    sessions = withLeft(0.6f).take(3),
+                    open = "main",
+                    onOpen = {},
+                    title = "Greenhouse",
+                    onAdd = {},
+                    tools = GreenhouseTools,
+                    panelAbout = "new",
+                    onPanelClose = {},
+                    panel = { SampleNewPanel() },
+                )
+            },
+            "a session panel" to { SampleNewPanel() },
+            "an existing session panel" to { SampleExistingPanel(confirm = false) },
             "a text" to { NockerlProseText(AnnotatedString(SCRIPT)) },
             "a text with the names of files" to { NamesOfFiles { _, _ -> } },
             "a heading" to { NockerlProseHeading(AnnotatedString(SCRIPT), level = 2) },
@@ -345,6 +361,19 @@ class AskedBeforehandTest {
                     tool = "tasks",
                     toolPage = { _, _ -> LazyColumn {} },
                     below = { Text(REASON) },
+                ) { _, _ -> LazyColumn {} }
+            },
+            "the page of a project with a panel" to {
+                NockerlProjectPage(
+                    name = "Greenhouse",
+                    sessions = withLeft(0.6f).take(3),
+                    open = "main",
+                    onOpen = {},
+                    onAdd = {},
+                    tools = GreenhouseTools,
+                    panelAbout = "pm",
+                    onPanelClose = {},
+                    panel = { SampleExistingPanel(confirm = false) },
                 ) { _, _ -> LazyColumn {} }
             },
             "the filter of a page" to { FilteredPage(expanded = false) },
