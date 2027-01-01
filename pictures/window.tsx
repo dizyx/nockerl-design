@@ -2,12 +2,31 @@
 import './page';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { NockerlBottomSheet, NockerlButton, NockerlIcon, NockerlIconButton, NockerlWindow, type NockerlWindowProps } from '../packages/react/src/index';
+import { NockerlBottomSheet, NockerlButton, NockerlIcon, NockerlIconButton, NockerlListItem, NockerlSurface, NockerlWindow, type NockerlWindowProps } from '../packages/react/src/index';
 import { keyboard, TaskForm } from './window-form';
 
 const asked: string[] = [];
 /** The app says nothing when somebody wants to close it. */
 let stays = false;
+
+const drop = <NockerlIcon path="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9Z" />;
+const bolt = <NockerlIcon path="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" />;
+
+/** The rows of a list in a window: with a sign, without one, one that opens below, and a card with rows of its own. */
+function Rows() {
+  const plus = <NockerlIconButton icon={<NockerlIcon name="plus" />} label="Add a widget" onClick={() => asked.push('plus')} />;
+  return (
+    <>
+      <NockerlListItem className="with-sign" leadingIcon={drop} primary="Water in the tank" secondary="How full it is, and when it will be empty" trailing={plus} onSelect={() => asked.push('tank')} />
+      <NockerlListItem className="no-sign" primary="Power" secondary="What the pumps have used today" onSelect={() => asked.push('power')} />
+      <NockerlListItem className="opens" leadingIcon={bolt} primary="New pictures" secondary="A click opens it" expandable expanded details="The last six from the greenhouse." onToggle={() => asked.push('pictures')} />
+      <NockerlSurface level={2} className="a-card">
+        <NockerlListItem className="in-card" leadingIcon={bolt} primary="The pump" secondary="Sixteen from the edge of the card" onSelect={() => asked.push('pump')} />
+        <NockerlListItem className="card-opens" leadingIcon={bolt} primary="The tank" secondary="A click opens it" expandable expanded details="A card keeps its rows as everywhere." onToggle={() => asked.push('tank2')} />
+      </NockerlSurface>
+    </>
+  );
+}
 
 interface Shows extends Partial<NockerlWindowProps> {
   /** So many more fields. */
@@ -19,10 +38,12 @@ interface Shows extends Partial<NockerlWindowProps> {
   hasActions?: boolean;
   /** Only these, and no field. */
   words?: string;
+  /** A list in the window instead of the form. */
+  rows?: boolean;
 }
 
 function Page() {
-  const [{ steps = 0, isSheet = false, inStage = false, hasActions = false, words, ...props }, setShows] = useState<Shows>({});
+  const [{ steps = 0, isSheet = false, inStage = false, hasActions = false, words, rows = false, ...props }, setShows] = useState<Shows>({});
   const [isOpen, setIsOpen] = useState(false);
   const [stage, setStage] = useState<HTMLElement | null>(null);
   Object.assign(globalThis, {
@@ -49,10 +70,10 @@ function Page() {
           </NockerlBottomSheet>
         ) : (
           <NockerlWindow
-            open={isOpen} title="New task" onDismiss={dismiss} onConfirm={() => asked.push('yes')} confirmLabel="Create task" loadingText="Creating…"
-            actions={hasActions ? edit : undefined} {...(inStage && { stage })} {...props}
+            open={isOpen} title="New task" onDismiss={dismiss} onConfirm={() => asked.push('yes')} confirmLabel={rows ? undefined : 'Create task'}
+            loadingText="Creating…" actions={hasActions ? edit : undefined} {...(inStage && { stage })} {...props}
           >
-            {words ?? <TaskForm steps={steps} />}
+            {words ?? (rows ? <Rows /> : <TaskForm steps={steps} />)}
           </NockerlWindow>
         )}
       </div>
