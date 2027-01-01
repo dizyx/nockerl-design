@@ -188,14 +188,15 @@ public struct NockerlFailedTurn<TrailingActions: View>: View {
             .padding(.vertical, NockerlSpace.space3)
             // NEUTRAL plane, never a red/pink tint (the pink-on-Light class);
             // the banner material lifts it: top catch-light + neutral L2 drop.
+            .nockerlOnSolid()
             .background(palette.cardSurface1)
-            .overlay(alignment: .top) {
+            .nockerlDrawnOver(.top) {
                 Rectangle()
                     .fill(palette.surfaceHighlight)
                     .frame(height: NockerlSpace.spacePx)
             }
             .clipShape(shape)
-            .overlay {
+            .nockerlDrawnOver {
                 // The banner's whisper-red border, the canon 22% mix.
                 shape.strokeBorder(
                     NockerlContrast.mix(

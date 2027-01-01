@@ -115,6 +115,17 @@ internal class Part(
         return this
     }
 
+    /** The same for something that may be higher or lower than it wants to be. */
+    fun across(
+        room: Int,
+        high: IntRange,
+    ): Part {
+        if (isReal) return measure(Constraints(room, room, high.first, high.last))
+        width = room
+        height = what.minIntrinsicHeight(room).coerceIn(high)
+        return this
+    }
+
     /** Makes it exactly so large. */
     fun fill(size: IntSize): Part {
         if (isReal) return measure(Constraints.fixed(size.width, size.height))

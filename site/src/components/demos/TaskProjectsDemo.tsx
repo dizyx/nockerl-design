@@ -11,7 +11,14 @@ const ALL: NockerlTaskProject[] = [
     name: 'Greenhouse',
     more: { done: 312 },
     tasks: [
-      { id: '12', name: 'The heating believes a broken sensor', state: 'inProgress', steps: { done: 3, of: 5 }, flag: 'high', number: '#12' },
+      {
+        id: '12', name: 'The heating believes a broken sensor', state: 'inProgress', flag: 'high', number: '#12', more: { done: 2 },
+        tasks: [
+          { id: '16', name: 'Two sensors, and they have to agree', state: 'inReview', number: '#16' },
+          { id: '17', name: 'A longer wire to the door', state: 'inProgress', steps: { done: 1, of: 2 }, number: '#17' },
+          { id: '18', name: 'Say it when one of them is broken', state: 'todo', number: '#18' },
+        ],
+      },
       { id: '14', name: 'Water the tomatoes by the weather', state: 'inProgress', steps: { done: 6, of: 9 }, number: '#14' },
       { id: '9', name: 'A new sensor for the door', state: 'inReview', number: '#9' },
       { id: '21', name: 'Which beans have room beside the wall in spring', state: 'todo', flag: 'urgent', number: '#21' },
@@ -45,18 +52,23 @@ const ALL: NockerlTaskProject[] = [
 ];
 
 function further(task: NockerlTask): NockerlTask {
-  const { state, steps = { done: 0, of: 3 }, waits } = task;
+  // One with others below it counts those.
+  const below = task.tasks?.length ?? 0;
+  const { state, steps = below ? { done: 1, of: 1 } : { done: 0, of: 3 }, waits } = task;
   // Somebody has answered, so the work goes on.
   if (waits) return { ...task, waits: false };
   if (state === 'backlog') return { ...task, state: 'todo' };
-  if (state === 'todo') return { ...task, state: 'inProgress', steps: { ...steps, done: 1 } };
+  if (state === 'todo') return { ...task, state: 'inProgress', ...(!below && { steps: { ...steps, done: 1 } }) };
   if (state !== 'inProgress') return { ...task, state: 'done' };
   return steps.done < steps.of ? { ...task, steps: { ...steps, done: steps.done + 1 } } : { ...task, state: 'inReview' };
 }
 
+/** Moves one of them on, also when it stands below another one. */
+const withOne = (tasks: readonly NockerlTask[], id: string): NockerlTask[] => tasks.map((task) => (task.id === id ? further(task) : task.tasks ? { ...task, tasks: withOne(task.tasks, id) } : task));
+
 export default function TaskProjectsDemo() {
   const [projects, setProjects] = useState(ALL);
   const goOn = (id: string, of: string): void =>
-    setProjects((all) => all.map((project) => (project.id === of ? { ...project, tasks: project.tasks.map((task) => (task.id === id ? further(task) : task)) } : project)));
+    setProjects((all) => all.map((project) => (project.id === of ? { ...project, tasks: withOne(project.tasks, id) } : project)));
   return <NockerlTaskProjects label="The tasks of all projects" projects={projects} onOpen={goOn} className="not-content" />;
 }

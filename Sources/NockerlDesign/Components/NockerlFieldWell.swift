@@ -15,7 +15,8 @@ import SwiftUI
 /// of a text field / input surface: `TextField(...).nockerlFieldWell()`.
 public extension View {
     /// Wrap this view in the recessed input-well chrome: sunken `canvasAlt`
-    /// plane, inner top shade, control-radius clip, neutral hairline.
+    /// plane, inner top shade, control-radius clip, neutral hairline. Right on the
+    /// triangles the plane is darker than they are (`nockerlOnTriangles`).
     func nockerlFieldWell() -> some View {
         modifier(NockerlFieldWellModifier())
     }
@@ -23,6 +24,7 @@ public extension View {
 
 private struct NockerlFieldWellModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.nockerlOnTriangles) private var onTriangles
 
     func body(content: Content) -> some View {
         let palette = NockerlPalette.resolve(colorScheme)
@@ -31,20 +33,20 @@ private struct NockerlFieldWellModifier: ViewModifier {
         content
             .padding(.horizontal, NockerlSpace.space3)
             .padding(.vertical, NockerlSpace.space2)
-            .background(palette.canvasAlt)
+            .nockerlOnSolid()
+            .background(palette.fieldGround(onTriangles: onTriangles))
             // The recessed well's INNER top shade: the shadow falls INTO the
             // plane ("fields sink"), never a drop below it.
-            .overlay(alignment: .top) {
+            .nockerlDrawnOver(.top) {
                 LinearGradient(
                     colors: [palette.shadowTint.opacity(0.45), .clear],
                     startPoint: .top,
                     endPoint: .bottom
                 )
                 .frame(height: NockerlSpace.space05)
-                .allowsHitTesting(false)
             }
             .clipShape(shape)
-            .overlay {
+            .nockerlDrawnOver {
                 shape.strokeBorder(palette.cardHairline, lineWidth: NockerlSpace.spacePx)
             }
     }

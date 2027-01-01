@@ -50,6 +50,7 @@ import NockerlDesign
 ZStack {
     NockerlFacetedBackground()     // stops by itself when Reduce Motion is on
     DashboardContent()
+        .environment(\.nockerlOnTriangles, true)
 }
 ```
 
@@ -114,21 +115,24 @@ Its gray is `--color-surface-facet-base`. The triangles always lie in the same p
 
 ## What stands on it
 
-A part of the framework knows by itself that it stands right on the triangles. So nothing shines through it there, and a field stays sunken.
-An app passes nothing for that. This is so on the web and on Android:
+No edge of a triangle goes through a word. So some parts of the framework are another one right on them: nothing shines through, and a field
+stays sunken.
 
 | What | On the triangles |
 | --- | --- |
-| A field, like `NockerlTextField` or `NockerlSelect` | It gets `--color-surface-facet-field` (`surfaceFacetField` in Kotlin), which is darker than the triangles in both themes. |
+| A field, like `NockerlTextField` or `NockerlSelect` | It gets `--color-surface-facet-field` (`surfaceFacetField` in Kotlin and Swift), which is darker than the triangles in both themes. |
 | A `NockerlButton` with an edge, and one that is `pressed` on the web | It gets the ground of a card, a thin bright line at its top and a small shadow. |
 | A soft `NockerlBadge` | It lies on one plain gray, so no edge of a triangle goes through its words. |
+
+On the web and on Android every part knows by itself where it stands, and an app passes nothing for it. In Swift the triangles are a view behind
+the others, so the app says it once for a whole page, as in the code above. Without that, everything looks there as on a card.
 
 On a card all of them look as ever, also when the card lies on the triangles. Whatever covers the triangles says so to everything in it: a
 `NockerlSurface`, a message, a dialog, a menu, a toast.
 
 A card that an app has drawn by itself has to say it, too. On the web it gets the class `nk-on-card`, or its own rule in a style sheet sets
-`--nk-on-triangles: initial`. On Android it gives `LocalNockerlOnTriangles` the value `false`. Without that, a button in it looks as if it lay
-on the triangles.
+`--nk-on-triangles: initial`. On Android it gives `LocalNockerlOnTriangles` the value `false`, and in Swift `nockerlOnTriangles`. Without that,
+a button in it looks as if it lay on the triangles.
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
@@ -152,6 +156,16 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlOnTriangles
 CompositionLocalProvider(LocalNockerlOnTriangles provides false) {
     NockerlButton(text = "New project", onClick = {}, variant = NockerlButtonVariant.TERTIARY)
 }
+```
+
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+NockerlButton("New project", variant: .tertiary) { createProject() }
+    .environment(\.nockerlOnTriangles, false)
 ```
 
 </Fragment>

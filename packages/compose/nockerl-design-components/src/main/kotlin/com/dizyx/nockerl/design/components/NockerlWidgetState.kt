@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
@@ -53,23 +54,31 @@ internal fun NockerlWidgetState.wordsInk(colors: NockerlColors): Color =
             if (colors.areDark) signInk(colors) else signInk(colors).copy(alpha = 0.8f).compositeOver(colors.onCard)
     }
 
-/**
- * The sign of a state. Words beside it say the same to a screen reader.
- *
- * @param isSmall its line is a little thicker there, or nobody would see it.
- */
+/** How thick the line of a sign is. In a small one it is thicker, or nobody would see it. */
+internal enum class SignLine {
+    /** 1.5, from a size of 18 on. */
+    FINE,
+
+    /** 1.75, for one that is alone in a table, and for the red one before a number. */
+    THIN,
+
+    /** 2, for the smallest ones. */
+    PLAIN,
+}
+
+/** The sign of a state. Words beside it say the same to a screen reader. */
 @Composable
 internal fun StateSign(
     state: NockerlWidgetState,
     size: Dp,
-    isSmall: Boolean = false,
+    line: SignLine = SignLine.FINE,
 ) {
     val sign =
         when (state) {
-            NockerlWidgetState.DONE -> if (isSmall) ThinCheckSign else FineCheckSign
+            NockerlWidgetState.DONE -> line.of(FineCheckSign, ThinCheckSign, CheckSign)
             NockerlWidgetState.RUNS -> null
-            NockerlWidgetState.WAITS -> if (isSmall) ThinHandSign else FineHandSign
-            NockerlWidgetState.FAILED -> if (isSmall) ThinCrossSign else CloseSign
+            NockerlWidgetState.WAITS -> line.of(FineHandSign, ThinHandSign, HandSign)
+            NockerlWidgetState.FAILED -> line.of(CloseSign, ThinCrossSign, CrossSign)
         }
     if (sign == null) {
         // It is a little smaller than its box, as the other signs are in theirs.
@@ -78,6 +87,17 @@ internal fun StateSign(
         Icon(sign, contentDescription = null, Modifier.size(size), tint = state.signInk(LocalNockerlColors.current))
     }
 }
+
+private fun SignLine.of(
+    fine: ImageVector,
+    thin: ImageVector,
+    plain: ImageVector,
+): ImageVector =
+    when (this) {
+        SignLine.FINE -> fine
+        SignLine.THIN -> thin
+        SignLine.PLAIN -> plain
+    }
 
 private const val RING = 0.89f
 private const val RING_LINE = 2.25f

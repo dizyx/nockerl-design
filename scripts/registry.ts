@@ -22,7 +22,7 @@ const WEBSITE: Record<string, number> = {
   // docs infrastructure
   Example: 5, PropsTable: 5, SiteTitle: 5, TypeSpecimen: 5, ComponentIndex: 5,
   // tier 1: primitives
-  ProgressBar: 1, Card: 1, TextField: 1, TextArea: 1,
+  ProgressBar: 1, Card: 1, TextField: 1,
   // tier 3: composites
   Combobox: 3, DatePicker: 3, TimePicker: 3, SearchField: 3, StatCard: 3, ContextGauge: 3, Chart: 3,
   // tier 4: patterns

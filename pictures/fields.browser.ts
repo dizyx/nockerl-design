@@ -7,6 +7,7 @@ interface OnPage {
   showCards: (howMany: number, width: number) => Promise<void>;
   showRow: (width: number) => Promise<void>;
   showTiles: (howMany: number, width: number | 'fit-content') => Promise<void>;
+  showNumbers: (width: number) => Promise<void>;
 }
 let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
@@ -90,4 +91,32 @@ test('tiles stand beside each other when each has 100. In a wide group they have
   // The room of 12, and the edge of 1.
   expect(wide[0]!.toEnd).toBeCloseTo(13, 0);
   expect(near[0]!.height - wide[0]!.height).toBe(16);
+});
+
+test('four numbers stand in a row when each has 91, and nothing moves while somebody types', async () => {
+  const places = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.nk-nt__tile, .nk-nt__slide')].map((one) => {
+        const { x, y, width, height } = one.getBoundingClientRect();
+        return [x, y, width, height];
+      }),
+    );
+  for (const [width, beside] of [[387, 3], [388, 4], [860, 4]] as const) {
+    await page.evaluate((wide) => (globalThis as unknown as OnPage).showNumbers(wide), width);
+    const tiles = (await places()).slice(0, -1);
+    expect([width, tiles.filter(([, y]) => y === tiles[0]![1]).length]).toEqual([width, beside]);
+    expect(new Set(tiles.map(([, , , height]) => height))).toEqual(new Set([62]));
+  }
+  const before = await places();
+  await page.click('.nk-nt__tile--on');
+  const marked = () => page.evaluate(() => (({ value, selectionStart, selectionEnd }) => value.slice(selectionStart!, selectionEnd!))(document.activeElement as HTMLInputElement));
+  expect(await marked()).toBe('1.00');
+  await page.keyboard.type('0.6');
+  expect(await places()).toEqual(before);
+  // A press beside it ends the typing, and "All back" is there.
+  await page.mouse.click(450, 1300);
+  expect([await page.locator('input').count(), await page.locator('[role=radio][aria-label="Temperature, 0.60, changed"]').count()]).toEqual([0, 1]);
+  await page.click('.nk-nt__back');
+  expect(await places()).toEqual(before);
+  expect(await page.evaluate(() => document.activeElement!.getAttribute('aria-label'))).toBe('Temperature, 1.00');
 });

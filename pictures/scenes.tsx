@@ -24,6 +24,7 @@ import { NOTHING } from './scenes-nothing';
 import { PHOTOS } from './scenes-photos';
 import { PAGE_SCENES } from './scenes-page';
 import { PROJECT_SCENES } from './scenes-project';
+import { PROMPT } from './scenes-prompt';
 import { SESSION_SCENES } from './scenes-sessions';
 import { SIGNS } from './scenes-signs';
 import { SUBAGENTS } from './scenes-subagents';
@@ -236,6 +237,11 @@ const VIEWS = [
   { value: 'file', label: 'File' },
   { value: 'blame', label: 'Blame', disabled: true },
 ];
+/** A sign in the color of its words, and a logo that keeps its own colors. */
+const HARNESSES = [
+  { value: 'cloud', label: 'Cloud agent', icon: <NockerlIcon path="M12 6v12M17.2 9 6.8 15M6.8 9l10.4 6" /> },
+  { value: 'nockerl', label: 'Nockerl AI', icon: <NockerlLogo size={13} ariaLabel={null} /> },
+];
 const tabs: Scene = {
   name: 'tabs',
   widths: [560],
@@ -247,6 +253,10 @@ const tabs: Scene = {
       <Row>
         <NockerlSegmentedControl segments={VIEWS} value="changes" label="View" />
         <NockerlSegmentedControl segments={VIEWS} value="file" label="View, small" size="sm" />
+      </Row>
+      <NockerlSegmentedControl segments={HARNESSES} value="cloud" label="Harness" fullWidth />
+      <Row>
+        <NockerlSegmentedControl segments={HARNESSES} value="nockerl" label="Harness, small" size="sm" />
       </Row>
     </Column>
   ),
@@ -262,6 +272,7 @@ export const SCENES: Scene[] = [
   logo,
   tabs,
   ...FIELDS,
+  ...PROMPT,
   ...SIGNS,
   ...LISTS,
   ...INBOX,

@@ -119,7 +119,7 @@ internal class FilterHands(
         change.consume()
         val pick = press.pick
         if (pick == null) {
-            press.runs(change)
+            press.finger.moves(change.position.y, change.uptimeMillis)
             if (state.isOpen) motion.pullTo((by.y / density).toDouble())
             return
         }
@@ -154,8 +154,8 @@ internal class FilterHands(
         if (pick == null) {
             if (!press.hasMoved || !state.isOpen) return
             change.consume()
-            val isFar = change.position.y - press.from.y > FAR.toPx()
-            if (isFar || press.isThrown(change, density)) state.open(false) else motion.letGo()
+            val down = change.position.y - press.from.y
+            if (press.finger.closes(down, change.uptimeMillis, density)) state.open(false) else motion.letGo()
             return
         }
         change.consume()
@@ -196,22 +196,8 @@ internal class FilterHands(
         var isLost = false
         val isTap: Boolean get() = pick == null && !hasMoved && !isLost
 
-        /** Where he was a moment ago, and how fast he is, in pixels for each thousandth of a second. */
-        private var y = from.y
-        private var then = since
-        private var speed = 0f
-
-        fun runs(change: PointerInputChange) {
-            if (change.uptimeMillis > then) speed = (change.position.y - y) / (change.uptimeMillis - then)
-            y = change.position.y
-            then = change.uptimeMillis
-        }
-
-        /** Whoever has stopped before he lets go has not thrown it. */
-        fun isThrown(
-            change: PointerInputChange,
-            density: Float,
-        ) = speed > FAST * density && change.uptimeMillis - then < RESTS
+        /** When he pulls the card down, this says whether that closes it. */
+        val finger = PullingFinger(from.y, since)
 
         fun feels(type: HapticFeedbackType) {
             if (!isMouse) this@FilterHands.feels(type)
@@ -219,11 +205,6 @@ internal class FilterHands(
     }
 
     private companion object {
-        /** The card closes after so much down, or when somebody pulls that fast. */
-        val FAR = 80.dp
-        const val FAST = 0.5f
-        const val RESTS = 80L
-
         /** Between two things, the last one still counts for so much. */
         val NEAR = 20.dp
     }

@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.gallery
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.dizyx.nockerl.design.components.NockerlBarList
 import com.dizyx.nockerl.design.components.NockerlBarRow
@@ -7,6 +8,7 @@ import com.dizyx.nockerl.design.components.NockerlMark
 import com.dizyx.nockerl.design.components.NockerlMarkLine
 import com.dizyx.nockerl.design.components.NockerlPeak
 import com.dizyx.nockerl.design.components.NockerlPeakChart
+import com.dizyx.nockerl.design.components.NockerlWidget
 import com.dizyx.nockerl.design.components.NockerlWidgetColumn
 import com.dizyx.nockerl.design.components.NockerlWidgetRow
 import com.dizyx.nockerl.design.components.NockerlWidgetRows
@@ -17,6 +19,7 @@ import com.dizyx.nockerl.design.components.NockerlWidgetState.WAITS
 import com.dizyx.nockerl.design.components.NockerlWidgetTable
 import com.dizyx.nockerl.design.components.NockerlWidgetTableRow
 import com.dizyx.nockerl.design.components.NockerlWidgetValue
+import com.dizyx.nockerl.design.components.nockerlWidgetBody
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,9 +72,41 @@ class WidgetsAskedTest {
             "mountains in a card" to { NockerlPeakChart(month, fillsHeight = true) },
         )
 
+    private val cards =
+        mapOf<String, @Composable () -> Unit>(
+            "only a title" to { NockerlWidget("Errors") },
+            "a number" to
+                { NockerlWidget("Errors", value = "3", says = "today", about = "All of them", state = FAILED) },
+            "a number in two lines" to
+                { NockerlWidget("Errors", value = "1,204,000,000,000,000,000,000", state = WAITS) },
+            "it loads" to { NockerlWidget("Errors", isLoading = true) },
+            "it could not load" to { NockerlWidget("Errors", hasFailed = true, onRetry = {}) },
+            "words of the app" to
+                { NockerlWidget("Errors", value = "3") { Text("There is nothing else to say. ".repeat(9)) } },
+        ) +
+            mapOf(
+                "marks" to WidgetSent.MARKS,
+                "a week" to WidgetSent.WEEK,
+                "two weeks" to WidgetSent.DAYS,
+                "rows in a card" to WidgetSent.WORKS,
+                "a table in a card" to WidgetSent.SERVERS,
+                "a log" to WidgetSent.LOG,
+                "a sentence" to WidgetSent.ERROR,
+                "pictures" to WidgetSent.PICTURES,
+                "something newer" to WidgetSent.NEWER,
+            ).mapValues { (_, json) ->
+                { NockerlWidget("Errors", value = "3", body = nockerlWidgetBody(json), onOpen = {}) }
+            }
+
     @Test
     fun `every part says beforehand how high it will be`() = asked(parts, 1f, 1.3f, 2f)
 
     @Test
     fun `it does so when it gets all of the room, too`() = asked(parts, 1f, takesAll = true)
+
+    @Test
+    fun `and so does a card, whatever stands in it`() = asked(cards, 1f, 2f)
+
+    @Test
+    fun `also a card that gets all of the room`() = asked(cards, 1f, takesAll = true)
 }

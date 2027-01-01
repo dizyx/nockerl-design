@@ -1,6 +1,6 @@
 ---
 title: Small graphs
-description: Two graphs for a small card. A bar below each name, and one line with a peak for each value, or with mountains for many. On the web and on Kotlin.
+description: Two graphs for a small card. A bar below each name, and one line with a peak for each value, or with mountains for many. On the web and on Kotlin, and the mountains in Swift, too.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -41,6 +41,8 @@ that change over a long time take a [chart](/components/chart/), and for a singl
   and only the highest mountain has its number. Under the mouse, a finger or the arrow keys the line rises around one of them, and its name and its number
   stand above it. When a finger has gone, they stay to be read: on the web until it touches something else, and on Android for four seconds. When the page
   scrolls, they go, too.
+- **In Swift all of them are mountains,** also a few, and the graph is as high as its place. In one that is lower than 74 there are only the line and the
+  mountains, so it fits into a row.
 - **The peaks rise out of the line** as soon as somebody sees them, and a value that changes moves. For somebody who wants less motion they simply stand
   there.
 
@@ -48,6 +50,8 @@ that change over a long time take a [chart](/components/chart/), and for a singl
 The bars are a list, and every row says its name and its number. The line is one picture that says all names and all numbers, also the ones that have no
 room. With `onOpen`, every row and every peak is a button. Mountains are one stop for the keyboard. It begins at the last one, and the arrow keys, Home and
 End go to the others.
+
+In Swift, VoiceOver goes from one mountain to the next and says its name and its number. It can also play all of them as a sound.
 </DocCallout>
 
 ## Code
@@ -141,6 +145,25 @@ fun Tasks(onShow: (state: String) -> Unit) {
 ```
 
 </Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+NockerlCard {
+    VStack(alignment: .leading, spacing: NockerlSpace.space2) {
+        Text("Messages")
+        NockerlPeakChart(
+            peaks: days.map { NockerlPeak(id: $0.id, label: $0.name, value: $0.messages) },
+            accessibilityLabel: "Messages of the last 30 days"
+        )
+        .frame(height: 130)
+    }
+    .padding(NockerlSpace.space4)
+}
+```
+
+</Fragment>
 </DocTabs>
 
 ## Parameters
@@ -212,6 +235,31 @@ fun Tasks(onShow: (state: String) -> Unit) {
     { name: 'value', type: 'Number', required: true, description: 'How high it is.' },
     { name: 'said', type: 'String?', default: 'null', description: 'What stands there in place of the number, such as "8 GB".' },
     { name: 'tone', type: 'NockerlPeakTone?', default: 'null', description: '<code>RUNS</code> is cyan, for the one that runs right now, or for today. With more than ten of them, all are gray.' },
+  ]}
+/>
+
+</Fragment>
+<Fragment slot="swift">
+
+<PropsTable
+  of="NockerlPeakChart"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'peaks', type: '[NockerlPeak]', required: true, description: 'The values, from left to right.' },
+    { name: 'accessibilityLabel', type: 'String', required: true, description: 'What it shows, for VoiceOver, such as "Messages of the last 30 days".' },
+    { name: 'max', type: 'Double?', default: 'nil', description: 'The value of a mountain that is as high as it can be. Without it, that is the largest one.' },
+    { name: 'valueFormat', type: '(Double) -> String', default: '{ $0.formatted() }', description: 'Makes the words out of a number. Without it, 2967 is "2,967".' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlPeak"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'What it is, different from all others.' },
+    { name: 'label', type: 'String', required: true, description: 'Its name.' },
+    { name: 'value', type: 'Double', required: true, description: 'How high it is.' },
+    { name: 'said', type: 'String?', default: 'nil', description: 'What stands there in place of the number, such as "8 GB".' },
   ]}
 />
 

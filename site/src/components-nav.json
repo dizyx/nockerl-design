@@ -276,6 +276,14 @@
         "slug": "components/slider"
       },
       {
+        "label": "Number tiles",
+        "slug": "components/number-tiles"
+      },
+      {
+        "label": "Opening fields",
+        "slug": "components/opening-fields"
+      },
+      {
         "label": "Date and time",
         "slug": "components/date-picker"
       },

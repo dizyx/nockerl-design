@@ -36,7 +36,7 @@ import com.dizyx.nockerl.design.tokens.NockerlColors
  *
  * From three tasks on it says something, so an app shows it from there on. [NockerlTaskList] does that by itself.
  *
- * @param tasks the tasks. Cancelled ones are not on the line.
+ * @param tasks the tasks, and the ones below them. Cancelled ones are not on the line.
  * @param modifier outer modifier.
  * @param more how many more there are that [tasks] does not have, like `NockerlTaskCounts(done = 240)`.
  */
@@ -48,7 +48,7 @@ fun NockerlTaskRange(
 ) {
     val colors = LocalNockerlColors.current
     val all = remember(tasks, more) { TasksToShow.of(tasks, more) }
-    val said = remember(tasks, more) { countOf(tasks, more).said(waiting = tasks.count { it.isWaiting }) }
+    val said = remember(tasks, more) { countOf(tasks, more).said(waiting = countWaiting(tasks)) }
     val line = remember { LineOfTasks(all) }
     LaunchedEffect(line, all) { line.goTo(all) }
     val worked =

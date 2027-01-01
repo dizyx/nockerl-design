@@ -1,0 +1,49 @@
+/** prompt.tsx: the page for prompt.browser.ts. One field for a prompt, in any width and in any state. */
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { NockerlButton, NockerlTextArea, type NockerlFieldRecording, type NockerlTextAreaProps } from '../packages/react/src/index';
+import { fonts } from './look';
+
+const nothing = (): void => undefined;
+const root = createRoot(document.getElementById('picture')!);
+
+export interface Given {
+  text?: string;
+  phase?: NockerlFieldRecording['phase'];
+  error?: string;
+  hasAccount?: boolean;
+  more?: Partial<NockerlTextAreaProps>;
+}
+let place = 0;
+/** What the app says. A new one stands there from the beginning. */
+function show({ text = '', phase, error = 'Nothing was heard', hasAccount = true, more }: Given, width = 380, isNew = false): void {
+  if (isNew) place++;
+  const recording: NockerlFieldRecording | undefined = phase && {
+    phase,
+    elapsedLabel: '0:48',
+    amplitudes: [0.02, 0.2, 0.06, 0.3, 0.1],
+    errorMessage: error,
+    onCancel: nothing,
+    onDone: nothing,
+    onRetry: nothing,
+  };
+  flushSync(() =>
+    root.render(
+      <div key={place} style={{ width }}>
+        <NockerlTextArea
+          label="What should it do?"
+          showLabel={false}
+          placeholder="What should it do?"
+          value={text}
+          minRows={1}
+          onChange={nothing}
+          onMic={nothing}
+          recording={recording}
+          accessory={hasAccount && <NockerlButton size="sm" variant="ghost" text="Personal 2" />}
+          {...more}
+        />
+      </div>,
+    ),
+  );
+}
+Object.assign(globalThis, { show, ready: fonts });

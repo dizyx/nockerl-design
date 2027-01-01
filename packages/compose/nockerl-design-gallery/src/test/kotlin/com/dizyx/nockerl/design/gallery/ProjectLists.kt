@@ -32,10 +32,14 @@ internal class ProjectsApp(
     var projects by mutableStateOf(first.map(::project))
     var canAll by mutableStateOf(false)
     var firstOpen by mutableStateOf<String?>(null)
+    var firstUnfolded = emptyList<String>()
     val asked = mutableListOf<String>()
 
     /** The project that is open, each time that it is another one. */
     val heard = mutableListOf<String?>()
+
+    /** Which tasks show the ones below them, each time that this has changed. */
+    val unfolded = mutableListOf<List<String>>()
 
     /** The app has these from now on. */
     fun has(vararg short: String) {
@@ -54,6 +58,8 @@ internal class ProjectsApp(
             onAll = all.takeIf { canAll },
             firstOpen = firstOpen,
             onOpenChange = { heard += it },
+            firstUnfolded = firstUnfolded,
+            onUnfoldedChange = { unfolded += it },
         )
     }
 

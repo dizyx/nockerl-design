@@ -366,11 +366,17 @@ export const NockerlFilterPill = forwardRef<HTMLDivElement, NockerlFilterPillPro
       <div className="nk-fp__stage" ref={stage}>
         <div className="nk-fp__box" ref={box}>
           <svg className="nk-fp__shape" aria-hidden="true">
+            <clipPath id={`${cardId}-inside`}>
+              <path data-part="outline" />
+            </clipPath>
             <path className="nk-fp__falls" data-part="outline" />
             <path className="nk-fp__ground" data-part="outline" />
-            {FILTER_TRIANGLES.map(({ corners, light }) => (
-              <path key={corners.join()} className={light > 0 ? 'nk-fp__lit' : 'nk-fp__shaded'} data-part="triangle" />
-            ))}
+            {/* Beside its peak the outline is hollow, and a triangle would go beyond it there. */}
+            <g clipPath={`url(#${cardId}-inside)`}>
+              {FILTER_TRIANGLES.map(({ corners, light }) => (
+                <path key={corners.join()} className={light > 0 ? 'nk-fp__lit' : 'nk-fp__shaded'} data-part="triangle" />
+              ))}
+            </g>
             <path className="nk-fp__edge" data-part="outline" />
           </svg>
           {room && (

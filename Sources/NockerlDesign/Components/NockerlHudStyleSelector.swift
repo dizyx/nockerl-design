@@ -177,12 +177,13 @@ struct NockerlHudStyleDrawer: View {
         }
         .padding(NockerlSpace.space1)
         // §5: SOLID chrome (same material as the pill; not frosted).
+        .nockerlOnSolid()
         .background(palette.chromeSurface)
         .clipShape(shape)
         // §2: the 1.5pt cyan floating edge on the panel container.
-        .overlay { shape.strokeBorder(palette.accentPrimary, lineWidth: NockerlFloatingBorder.width) }
+        .nockerlDrawnOver { shape.strokeBorder(palette.accentPrimary, lineWidth: NockerlFloatingBorder.width) }
         // The lit-from-above catch-light (the pill's inset highlight, reused).
-        .overlay {
+        .nockerlDrawnOver {
             shape.strokeBorder(
                 LinearGradient(colors: [palette.surfaceHighlight, .clear], startPoint: .top, endPoint: .center),
                 lineWidth: NockerlSpace.spacePx
@@ -292,7 +293,7 @@ struct NockerlHudStyleDrawer: View {
         // second, inset neutral border: a selected row plus an arrowed-over row used to put TWO
         // competing rectangles inside one small floating pill. The cursor now reads as cyan INK
         // (above), so arrowing moves ink and only COMMITTING moves this box.
-        .overlay {
+        .nockerlDrawnOver {
             rowShape.strokeBorder(
                 isSelected ? palette.accentPrimary.opacity(NockerlBorderOpacity.selection) : Color.clear,
                 lineWidth: NockerlBorder.widthSelection
@@ -306,9 +307,8 @@ struct NockerlHudStyleDrawer: View {
         // See `cursorStance`.)
         .animation(reduceMotion ? nil : .nockerlStandard(NockerlMotionDuration.fast), value: isHighlighted)
         .animation(reduceMotion ? nil : .nockerlStandard(NockerlMotionDuration.fast), value: isSelected)
-        .contentShape(Rectangle())
-        .onTapGesture { commit(style) }
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .nockerlOnPress { commit(style) }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityLabel(style.label)
     }
 

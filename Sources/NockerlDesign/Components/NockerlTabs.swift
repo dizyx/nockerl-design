@@ -214,8 +214,16 @@ public struct NockerlTabs<Panel: View>: View {
                 .onKeyPress(.end) { jump(toFirst: false); return .handled }
                 .onKeyPress(.return) { return .handled }   // selection auto-activates on move
                 .onKeyPress(.space) { return .handled }
-                .onKeyPress(.delete) { close(selection); return .handled }   // deletable-tabs pattern
-                .onKeyPress { press in typeahead(press.characters); return .handled }
+                .onKeyPress(.delete) {   // deletable-tabs pattern
+                    guard onClose != nil else { return .ignored }
+                    close(selection)
+                    return .handled
+                }
+                .onKeyPress { press in
+                    guard let letter = nockerlTypedLetter(press.characters, press.modifiers) else { return .ignored }
+                    typeahead(letter)
+                    return .handled
+                }
         } else {
             list
         }
@@ -249,15 +257,17 @@ public struct NockerlTabs<Panel: View>: View {
                 containerWidth = width
                 overflowing = contentWidth > containerWidth + 1
             }
-            .overlay(alignment: .leading) { edgeFade(palette, leading: true) }
-            .overlay(alignment: .trailing) { edgeFade(palette, leading: false) }
-            .overlay(alignment: .bottom) {
+            .nockerlDrawnOver(.leading) { edgeFade(palette, leading: true) }
+            .nockerlDrawnOver(.trailing) { edgeFade(palette, leading: false) }
+            .nockerlDrawnOver(.bottom) {
                 Rectangle().fill(palette.cardHairline).frame(height: NockerlSpace.spacePx)
             }
         case .enclosed:
-            // The SAME sliding underline row, seated inside a recessed well (reuses ``NockerlWell``).
+            // The SAME sliding underline row, seated inside a recessed well (reuses ``NockerlWell``). It is no field,
+            // so its ground is the same on the triangles, as on the web.
             tabRow(palette)
                 .nockerlWell(.field)
+                .nockerlOnSolid()
         }
     }
 
@@ -316,7 +326,7 @@ public struct NockerlTabs<Panel: View>: View {
         // half-step `widthIndicator`: clearly thinner than 2pt, still one step above the 1pt
         // selection borders because a 1pt underline risks reading as an accidental text-
         // underline hairline. It is the PRIMARY indicator: its job is to be seen.
-        .overlay(alignment: .bottom) {
+        .nockerlDrawnOver(.bottom) {
             if isSelected {
                 Capsule(style: .continuous)
                     .fill(palette.accentPrimary)
@@ -324,19 +334,12 @@ public struct NockerlTabs<Panel: View>: View {
                     .matchedGeometryEffect(id: "nockerlTabIndicator", in: indicatorNS)
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture { if !item.disabled { select(item.value) } }
-        .accessibilityElement(children: .combine)
+        .nockerlOnPress(if: !item.disabled) { select(item.value) }
         .accessibilityLabel(item.label)
-        .accessibilityAddTraits(a11yTraits(item, isSelected: isSelected))
+        // SwiftUI has no role for a tab, so its label and this carry it.
+        .accessibilityAddTraits(isSelected && !item.disabled ? .isSelected : [])
+        .modifier(CloseAction(close: onClose.map { onClose in { onClose(item.value) } }))
         .id(item.value)
-    }
-
-    /// VoiceOver traits: a disabled tab is inert (no button trait); the active tab reads as
-    /// selected. (SwiftUI has no explicit tab/tablist role, so traits + labels carry it.)
-    private func a11yTraits(_ item: NockerlTabItem, isSelected: Bool) -> AccessibilityTraits {
-        if item.disabled { return [] }
-        return isSelected ? [.isButton, .isSelected] : [.isButton]
     }
 
     private func countBadge(_ count: Int, isSelected: Bool, palette: NockerlPalette) -> some View {
@@ -364,7 +367,6 @@ public struct NockerlTabs<Panel: View>: View {
                 .padding(NockerlSpace.space05)
                 .contentShape(Rectangle())
                 .onTapGesture { close(item.value) }
-                .accessibilityLabel("Close \(item.label)")
         } else if item.dirty {
             Circle()
                 .fill(palette.onCardMuted)
@@ -382,7 +384,6 @@ public struct NockerlTabs<Panel: View>: View {
                 endPoint: .trailing
             )
             .frame(width: NockerlSpace.space8)
-            .allowsHitTesting(false)
         }
     }
 
@@ -453,17 +454,27 @@ public struct NockerlTabs<Panel: View>: View {
         onClose?(value)
     }
 
-    /// Type-ahead: jump selection to the next enabled tab whose label starts with the typed run.
-    private func typeahead(_ characters: String) {
-        let key = characters.lowercased()
-        guard key.count == 1, let scalar = key.unicodeScalars.first,
-              CharacterSet.alphanumerics.contains(scalar) else { return }
+    /// Type-ahead: jump selection to the next enabled tab whose label starts with the typed letter.
+    private func typeahead(_ key: String) {
         let enabled = tabs.filter { !$0.disabled }
         guard !enabled.isEmpty else { return }
         let start = (enabled.firstIndex { $0.value == selection } ?? -1) + 1
         for offset in 0..<enabled.count {
             let item = enabled[(start + offset) % enabled.count]
             if item.label.lowercased().hasPrefix(key) { select(item.value); break }
+        }
+    }
+}
+
+/// All of a tab is one thing for VoiceOver, so its X is an action there.
+private struct CloseAction: ViewModifier {
+    let close: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        if let close {
+            content.accessibilityAction(named: "Close", close)
+        } else {
+            content
         }
     }
 }

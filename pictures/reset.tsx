@@ -8,6 +8,7 @@ import { SCENES } from './scenes';
 import { ON_TRIANGLES } from '../packages/react/src/onTriangles';
 import {
   NockerlBottomSheet,
+  NockerlButton,
   NockerlCalendar,
   NockerlCallout,
   NockerlChatInput,
@@ -52,6 +53,8 @@ const MORE: Scene[] = [
         <NockerlTextField label="Name" value="Nockerl" helperText="As it stands in the list" />
         <NockerlTextField label="Short name" value="nockerl" maxLength={12} helperText="Without spaces" />
         <NockerlTextArea label="What it is for" value={'One line\nand a second one'} helperText="For everybody" />
+        <NockerlTextArea label="What should it do?" value="Water it" onMic={nothing} accessory={<NockerlButton size="sm" variant="ghost" text="Personal 2" />} />
+        <NockerlTextArea label="What should it do?" value="" recording={{ phase: 'recording', elapsedLabel: '0:48', onCancel: nothing, onDone: nothing }} />
         <NockerlSelect label="Model" options={[{ value: 'a', label: 'coder-small' }]} value="a" onChange={nothing} helperText="On our own machines" />
         <NockerlChatInput value="What is new?" onValueChange={nothing} onSend={nothing} onMic={nothing} onAttach={nothing} />
         <NockerlCheckbox checked label="Ask first" description="Before anything is deleted" />

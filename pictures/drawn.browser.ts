@@ -59,7 +59,7 @@ test('the more of a task is done, the higher its peak stands', async () => {
   const signs = await page.evaluate(() => [...document.querySelectorAll<SVGSVGElement>('.nk-ts')].map((sign) => [Number(sign.dataset['share']), sign.querySelector('path')!.getBBox().height, sign.getBoundingClientRect().width] as const));
   // A task that has just begun has a small peak, and only one in review reaches the top.
   expect(signs.map(([share, height]) => Math.abs(height - 20 * (0.2 + 0.7 * share)) < 0.05)).toEqual([true, true, true, true]);
-  expect(signs.map(([, , width]) => width)).toEqual([24, 24, 36, 72]);
+  expect(signs.map(([, , width]) => width)).toEqual([24, 24, 30, 72]);
   const peaks = await page.evaluate(() => [...document.querySelector('.nk-trg__worked')!.getAttribute('d')!.matchAll(/L[\d.]+ ([\d.]+)L/g)].map(([, top]) => 58 - Number(top)));
   expect(peaks.map((height) => Math.round((height / peaks[2]!) * 90))).toEqual([20, 55, 90]);
 });
