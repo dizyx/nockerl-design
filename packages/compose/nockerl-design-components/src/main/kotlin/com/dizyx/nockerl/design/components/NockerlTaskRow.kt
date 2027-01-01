@@ -70,7 +70,11 @@ fun NockerlTaskRow(
     onHold: ((id: String) -> Unit)? = null,
 ) = TaskRow(task, open, onOpen, onHold, modifier)
 
-/** The same with something at the end of its first line, in a list: the [arrow] of a task that holds others. */
+/**
+ * The same with something at the end of its first line, in a list: the [arrow] of a task that holds others.
+ *
+ * @param hasTasks it has tasks of its own below it. In a list, the task itself no longer knows them by then.
+ */
 @Composable
 internal fun TaskRow(
     task: NockerlTask,
@@ -78,6 +82,7 @@ internal fun TaskRow(
     onOpen: ((id: String) -> Unit)?,
     onHold: ((id: String) -> Unit)?,
     modifier: Modifier = Modifier,
+    hasTasks: Boolean = task.hasTasks,
     arrow: (@Composable () -> Unit)? = null,
 ) {
     val touches = remember { MutableInteractionSource() }
@@ -103,7 +108,7 @@ internal fun TaskRow(
         Layout(
             contents =
                 listOf(
-                    { TaskSign(task.state, steps, task.waits, column, SIGN_THICK) },
+                    { TaskSign(task.state, steps, task.waits, hasTasks, column, SIGN_THICK) },
                     { TaskName(task, isOpen) },
                     { TaskSmallLine(task, steps) },
                     { TaskHand(isThere = task.isWaiting) },
