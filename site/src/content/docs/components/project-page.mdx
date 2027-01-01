@@ -28,7 +28,7 @@ stands there twice.
 - **On a screen that is narrower than 600,** the pill makes room while somebody reads on. It comes back on his way up, and when a
   session waits for an answer.
 - **The chat keeps at least 480.** The pane gives way first, for example when the names of the line come out.
-- **On the web, a [panel](/components/session-panel/) opens out of the pill,** with `panel` and `panelAbout`. It lies over the chat and moves
+- **A [panel](/components/session-panel/) opens out of the pill,** with `panel` and `panelAbout`. It lies over the chat and moves
   nothing in it, and on a phone the pill stays as long as it is open.
 </DocCallout>
 
@@ -238,6 +238,10 @@ What a `NockerlSession` and a `NockerlTool` have is on the page [Sessions](/comp
     { name: 'messages', type: 'ScrollableState?', default: 'null', description: 'The list in the chat, like its <code>LazyListState</code>. Only that one makes the pill go away then, and not a box in a message that scrolls, too.' },
     { name: 'below', type: '@Composable (session: String) -> Unit', default: '{}', description: 'What stands below the pill, for the <code>id</code> of a session, like how its chat is doing. It lies above the messages, with the same room at its sides as the pill. When the pill goes away, it goes up into its place.' },
     { name: 'insets', type: 'WindowInsets', default: 'WindowInsets.systemBars.union(WindowInsets.displayCutout)', description: 'What the system needs at the edges. The pill and the pane keep that free.' },
+    { name: 'panel', type: '(@Composable () -> Unit)?', default: 'null', description: 'What opens out of the pill below its row, like a <code>NockerlSessionPanel</code>. As long as it is open, the pill stays visible on a phone too, and opening it brings the pill back.' },
+    { name: 'panelAbout', type: 'String?', default: 'null', description: 'The <code>id</code> of the session the panel is about, or <code>"new"</code> for the plus. A small peak points there.' },
+    { name: 'onPanelClose', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody closes the panel with the x, Back, or Escape.' },
+    { name: 'panelFreeBelow', type: 'Dp', default: '96.dp', description: 'Space left free below the open panel in its room, for the message box.' },
     { name: 'chat', type: '@Composable (session: String, top: Dp) -> Unit', required: true, description: 'The chat with a session, for its <code>id</code>. <code>top</code> is how much room the clock, the pill and what stands below it take, and stays the same while the pill is away. When another session opens, the old chat goes first, so for a moment this is called with the <code>id</code> of that one.' },
   ]}
 />
