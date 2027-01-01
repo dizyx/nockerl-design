@@ -1,6 +1,6 @@
 // Pure math tests for the panel out of the session pill: springs, corner, peak path and non-overlapping page fades.
 import { expect, test } from 'bun:test';
-import { clampedTipX, CORNER_CLOSED, CORNER_OPEN, lineOpacity, pageOpacities, PANEL_CLOSE, PANEL_OPEN, PANEL_SWITCH, panelCorner, panelOpacity, PEAK_HALF_W, peakPath, plusAngle } from './sessionPanelMovement.js';
+import { clampedTipX, CORNER_CLOSED, CORNER_OPEN, lineOpacity, pageOpacities, PANEL_CLOSE, PANEL_OPEN, PANEL_SWITCH, panelCorner, panelOpacity, PEAK_HALF_W, peakPath, plusAngle, runsOpacity } from './sessionPanelMovement.js';
 import { isStill, pull } from './spring.js';
 
 test('corner, opacity and plus angle follow the open progress', () => {
@@ -8,6 +8,9 @@ test('corner, opacity and plus angle follow the open progress', () => {
   expect([panelOpacity(0), panelOpacity(0.3), panelOpacity(1)]).toEqual([0, 0, 1]);
   expect(panelOpacity(0.65)).toBeGreaterThan(0.4);
   expect([lineOpacity(0), lineOpacity(0.35), lineOpacity(1)]).toEqual([0, 1, 1]);
+  expect([runsOpacity(0), runsOpacity(1 / 3), runsOpacity(1)]).toEqual([1, 0, 0]);
+  expect(runsOpacity(0.15)).toBeGreaterThan(0.3);
+  expect(runsOpacity(0.15)).toBeLessThan(0.8);
   expect([plusAngle(0), plusAngle(0.5), plusAngle(1)]).toEqual([0, 22.5, 45]);
 });
 

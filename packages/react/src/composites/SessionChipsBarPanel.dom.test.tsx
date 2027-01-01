@@ -75,13 +75,14 @@ test('without panel the rendered HTML has none of the panel elements, classes or
   const markup = html.replace(/<style[^>]*>[\s\S]*?<\/style>/g, '');
   expect(markup.includes('nk-scb--panel')).toBe(false);
   expect(markup.includes('nk-scb__panel-frame')).toBe(false);
-  expect(markup.includes('nk-scb__add')).toBe(false);
+  expect(markup.includes('nk-scb__add--open')).toBe(false);
+  expect(markup.includes('nk-scb__add-wrap--hold')).toBe(false);
   expect(markup.includes('nk-scb__line')).toBe(false);
   expect(markup.includes('Large 2.1 · Personal 2')).toBe(true);
   expect(markup.includes('aria-label="New session"')).toBe(true);
 });
 
-test('with panel: runsOn is hidden, plus turns into Close calling onPanelClose instead of onAdd, and x exists even without onAdd', () => {
+test('with panel: runsOn is hidden and inert, plus turns into Close calling onPanelClose instead of onAdd, and x exists even without onAdd', () => {
   const heard: string[] = [];
   const { host, render } = mount({
     sessions: SESSIONS,
@@ -97,8 +98,12 @@ test('with panel: runsOn is hidden, plus turns into Close calling onPanelClose i
     ),
   });
 
-  // Lower runsOn label is gone while panel is open
-  expect(host.querySelectorAll('.nk-edge--lower').length).toBe(0);
+  // Lower runsOn label stays on the edge for fading, hidden and unreachable (inert) while panel is open
+  const rootEl = host.querySelector<HTMLElement>('.nk-scb')!;
+  const lower = host.querySelector<HTMLElement>('.nk-edge--lower')!;
+  expect(rootEl.hasAttribute('data-runs-gone')).toBe(true);
+  expect(rootEl.style.getPropertyValue('--nk-scb-runs-op')).toBe('0.000');
+  expect(lower.inert).toBe(true);
   // Upper project title remains
   expect(host.querySelector('.nk-edge--upper')?.textContent).toBe('Greenhouse');
   // Plus is now Close and calls onPanelClose
@@ -120,11 +125,13 @@ test('with panel: runsOn is hidden, plus turns into Close calling onPanelClose i
   act(() => closeWithoutAdd.click());
   expect(heard).toEqual(['close', 'close2']);
 
-  // Once closed without onAdd, the x is gone and runsOn returns
+  // Once closed without onAdd, the x is gone and runsOn returns reachable
   render({ sessions: SESSIONS, open: 'main' });
   expect(host.querySelectorAll('.nk-scb__add').length).toBe(0);
   expect(host.querySelectorAll('.nk-scb__panel-frame').length).toBe(0);
   expect(host.querySelector('.nk-edge--lower')?.textContent).toBe('Large 2.1 · Personal 2');
+  expect(host.querySelector<HTMLElement>('.nk-scb')!.hasAttribute('data-runs-gone')).toBe(false);
+  expect(host.querySelector<HTMLElement>('.nk-edge--lower')!.inert).toBe(false);
 });
 
 test('while closing with motion, the last panel content stays visible and inert until settled', () => {
@@ -233,9 +240,9 @@ test('keyboard open puts focus in new session name or existing section, and clos
   const input = host.querySelector<HTMLInputElement>('.nk-spn__input')!;
   expect(document.activeElement === input).toBe(true);
 
-  // Close -> focus returns to add button
+  // Close -> focus returns to add button, and it stays the exact same button instance
   render({ sessions: SESSIONS, open: 'main', onAdd: () => {} });
-  expect(document.activeElement?.getAttribute('aria-label')).toBe('New session');
+  expect(document.activeElement === addBtn).toBe(true);
 
   // Focus PM chip and open existing session panel
   const pmChip = host.querySelector<HTMLButtonElement>('button[aria-label^="PM"]')!;

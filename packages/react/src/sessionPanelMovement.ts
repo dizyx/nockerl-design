@@ -34,6 +34,9 @@ export const panelOpacity = (p: number): number => rises(p, 0.3, 1);
 /** Opacity of the divider line while opening or closing. */
 export const lineOpacity = (p: number): number => rises(p, 0.05, 0.35);
 
+/** Opacity of the lower runsOn label: gone by a third of opening, and back on the last third of closing. */
+export const runsOpacity = (p: number): number => (p >= 1 / 3 ? 0 : 1 - rises(p, 0, 1 / 3));
+
 /** How far the plus has turned into an x, in degrees. */
 export const plusAngle = (p: number): number => 45 * Math.min(1, Math.max(0, p));
 

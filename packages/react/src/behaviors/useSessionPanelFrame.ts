@@ -17,7 +17,7 @@ import {
   panelCorner,
   panelOpacity,
   peakPath,
-  plusAngle,
+  runsOpacity,
 } from '../sessionPanelMovement.js';
 import type { NockerlSession } from '../sessions.js';
 import { isStill, play, pull, wantsLessMotion, type Moving } from '../spring.js';
@@ -38,11 +38,14 @@ export interface SessionPanelFrameOptions {
   peakPathRef: RefObject<SVGPathElement | null>;
   contentRef: RefObject<HTMLDivElement | null>;
   seen: readonly Kept<NockerlSession>[];
+  hasAdd: boolean;
+  hasRunsOn: boolean;
   panel: ReactNode;
   panelAbout: string | undefined;
   onPanelClose: (() => void) | undefined;
   panelFreeBelow: number | undefined;
   bringsIntoView: (at: number, atOnce?: boolean) => void;
+  syncHold: (p: number) => void;
 }
 
 export interface SessionPanelFrameState {
@@ -68,11 +71,14 @@ export function useSessionPanelFrame({
   peakPathRef,
   contentRef,
   seen,
+  hasAdd,
+  hasRunsOn,
   panel,
   panelAbout,
   onPanelClose,
   panelFreeBelow = DEFAULT_FREE_BELOW,
   bringsIntoView,
+  syncHold,
 }: SessionPanelFrameOptions): SessionPanelFrameState {
   const hasPanel = isPresent(panel);
   const [keptPanel, setKeptPanel] = useState<ReactNode>(() => (hasPanel ? panel : null));
@@ -85,17 +91,17 @@ export function useSessionPanelFrame({
   const activeAbout = hasPanel ? panelAbout : keptAbout;
 
   // Refs for latest callbacks and state inside RAF / event handlers.
-  const latestRef = useRef({ onPanelClose, hasPanel, activeAbout, seen, panelFreeBelow, bringsIntoView });
+  const latestRef = useRef({ onPanelClose, hasPanel, activeAbout, seen, hasAdd, panelFreeBelow, bringsIntoView, syncHold });
   useLayoutEffect(() => {
-    latestRef.current = { onPanelClose, hasPanel, activeAbout, seen, panelFreeBelow, bringsIntoView };
+    latestRef.current = { onPanelClose, hasPanel, activeAbout, seen, hasAdd, panelFreeBelow, bringsIntoView, syncHold };
   });
 
-  // Measured width of the pill while closed.
+  // Measured width of the pill while closed (used as starting width when opening).
   const closedWidthRef = useRef(0);
   // Open/close spring state (0 = closed, 1 = open). Starts at rest on initial mount.
   const openPRef = useRef<Moving>({ at: hasPanel ? 1 : 0, speed: 0 });
   const openTargetRef = useRef<0 | 1>(hasPanel ? 1 : 0);
-  const openGeomRef = useRef({ closedW: 0, openW: 0, targetH: 0, borderX: 3 });
+  const openGeomRef = useRef({ closedW: 0, openW: 0, avail: 0, targetH: 0, borderX: 3 });
   const stopOpenRef = useRef<(() => void) | undefined>(undefined);
 
   // Peak X spring state.
@@ -149,6 +155,26 @@ export function useSessionPanelFrame({
     path.setAttribute('d', peakPath(width, tip));
   }, [measurePeak, peakPathRef]);
 
+  /** Computes the live closed width of the pill from the row, tools and edges as they stand right now. */
+  const computeLiveClosedWidth = useCallback((avail: number, borderX: number): number => {
+    const cap = avail > 0 ? avail : window.innerWidth;
+    if (window.innerWidth < PANEL_WIDE) return cap;
+    const row = scrollRef.current?.firstElementChild as HTMLElement | null;
+    if (!row) return Math.min(cap, CLOSED_PILL_MAX);
+    let rowW = row.getBoundingClientRect().width;
+    if (rowW <= 0) return Math.min(cap, CLOSED_PILL_MAX);
+    if (!latestRef.current.hasAdd) {
+      const addWrap = addRef.current?.parentElement;
+      if (addWrap && addWrap.parentElement === row) {
+        const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+        rowW -= addWrap.getBoundingClientRect().width + (row.children.length > 1 ? gap : 0);
+      }
+    }
+    const toolsW = toolsRef.current?.getBoundingClientRect().width ?? 0;
+    const natural = borderX + Math.max(0, rowW) + (toolsW > 0 ? 4 + toolsW : 0);
+    return Math.min(cap, CLOSED_PILL_MAX, natural);
+  }, [addRef, scrollRef, toolsRef]);
+
   /** Computes the maximum frame height so the panel ends `panelFreeBelow` above `window.visualViewport`. */
   const computeMaxFrameHeight = useCallback((): number | undefined => {
     const root = rootRef.current;
@@ -171,33 +197,38 @@ export function useSessionPanelFrame({
     return maxH;
   }, [computeMaxFrameHeight, frameRef]);
 
-  const clearOpenInline = useCallback((): void => {
+  /** Writes the single 0..1 open progress to CSS custom properties, lower-label fade, and row sticky hold. */
+  const applyProgress = useCallback((p: number): void => {
     const root = rootRef.current;
-    const frame = frameRef.current;
-    const lineWrap = lineWrapRef.current;
-    const content = contentRef.current;
-    const addIcon = addRef.current?.firstElementChild as HTMLElement | null;
+    const clamped = Math.min(1, Math.max(0, p));
     if (root) {
-      root.style.width = '';
-      root.style.borderRadius = '';
+      root.style.setProperty('--nk-scb-open', clamped.toFixed(4));
+      const runsOp = runsOpacity(clamped);
+      root.style.setProperty('--nk-scb-runs-op', runsOp.toFixed(3));
+      if (runsOp < 0.005) root.setAttribute('data-runs-gone', '');
+      else root.removeAttribute('data-runs-gone');
     }
-    if (frame) {
-      frame.style.height = '';
-      frame.style.overflow = '';
-    }
-    if (lineWrap) lineWrap.style.opacity = '';
-    if (content) {
-      content.style.width = '';
-      content.style.opacity = '';
-    }
-    if (addIcon) addIcon.style.transform = '';
-  }, [addRef, contentRef, frameRef, lineWrapRef, rootRef]);
+    latestRef.current.syncHold(clamped);
+  }, [rootRef]);
 
-  // Measure closed pill width while closed.
+  // Keep the lower runsOn label unreachable while the panel is open.
+  useLayoutEffect(() => {
+    const runsEl = rootRef.current?.querySelector<HTMLElement>(':scope > .nk-edge--lower');
+    if (runsEl) runsEl.inert = hasPanel;
+  }, [hasPanel, hasRunsOn, isThere, rootRef]);
+
+  // Measure closed pill width while closed, and clear root inline styles synchronously once the panel unmounts.
   useLayoutEffect(() => {
     if (isThere) return;
     const root = rootRef.current;
     if (!root) return;
+    root.removeAttribute('data-panel-moves');
+    root.removeAttribute('data-runs-gone');
+    root.style.width = '';
+    root.style.borderRadius = '';
+    root.style.removeProperty('--nk-scb-open');
+    root.style.removeProperty('--nk-scb-runs-op');
+    latestRef.current.syncHold(0);
     const record = (): void => {
       const w = root.getBoundingClientRect().width;
       if (w > 0) closedWidthRef.current = w;
@@ -225,6 +256,7 @@ export function useSessionPanelFrame({
 
     // Already at rest (initial mount open, or re-render while open).
     if (prevTarget === nextTarget && !stopOpenRef.current) {
+      applyProgress(nextTarget);
       applyMaxHeight();
       drawPeak();
       return;
@@ -234,25 +266,19 @@ export function useSessionPanelFrame({
     stopOpenRef.current = undefined;
 
     const csRoot = getComputedStyle(root);
-    const borderX = (parseFloat(csRoot.borderLeftWidth) || 1.5) + (parseFloat(csRoot.borderRightWidth) || 1.5);
+    const rawBorderX = root.offsetWidth - root.clientWidth;
+    const borderX = rawBorderX > 0 ? rawBorderX : (parseFloat(csRoot.borderLeftWidth) || 1.5) + (parseFloat(csRoot.borderRightWidth) || 1.5);
     const parent = root.parentElement;
     const csParent = parent ? getComputedStyle(parent) : null;
     const avail = parent
       ? parent.clientWidth - (parseFloat(csParent!.paddingLeft) || 0) - (parseFloat(csParent!.paddingRight) || 0)
       : window.innerWidth;
     const openW = avail > 0 ? Math.min(avail, PANEL_MAX_WIDTH) : PANEL_MAX_WIDTH;
-
-    // Estimate closed width if panel started open on mount.
-    let closedW = closedWidthRef.current;
-    if (closedW <= 0) {
-      if (window.innerWidth < PANEL_WIDE) {
-        closedW = openW;
-      } else {
-        const scrollW = scrollRef.current?.scrollWidth ?? 0;
-        const toolsW = toolsRef.current?.offsetWidth ?? 0;
-        closedW = scrollW > 0 ? Math.min(openW, CLOSED_PILL_MAX, scrollW + toolsW + borderX + 4) : openW;
-      }
-    }
+    const closedW = nextTarget === 0
+      ? computeLiveClosedWidth(avail, borderX)
+      : closedWidthRef.current > 0
+        ? closedWidthRef.current
+        : computeLiveClosedWidth(avail, borderX);
 
     const maxH = applyMaxHeight();
 
@@ -287,6 +313,7 @@ export function useSessionPanelFrame({
     openGeomRef.current = {
       closedW,
       openW: nextTarget === 0 && openGeomRef.current.openW > 0 ? openGeomRef.current.openW : openW,
+      avail,
       targetH,
       borderX,
     };
@@ -294,11 +321,28 @@ export function useSessionPanelFrame({
     const rest = (): void => {
       stopOpenRef.current = undefined;
       openPRef.current = { at: nextTarget, speed: 0 };
-      clearOpenInline();
       if (nextTarget === 1) {
+        root.removeAttribute('data-panel-moves');
+        root.style.width = '';
+        root.style.borderRadius = '';
+        frame.style.height = '';
+        frame.style.overflow = '';
+        lineWrap.style.opacity = '';
+        content.style.width = '';
+        content.style.opacity = '';
+        applyProgress(1);
         applyMaxHeight();
         drawPeak();
       } else {
+        // Hold the panel collapsed until React unmounts the frame, so no single frame can flash full height.
+        frame.style.height = '0px';
+        frame.style.overflow = 'clip';
+        lineWrap.style.opacity = '0';
+        content.style.opacity = '0';
+        const finalClosedW = computeLiveClosedWidth(openGeomRef.current.avail, openGeomRef.current.borderX);
+        if (window.innerWidth >= PANEL_WIDE && finalClosedW > 0) root.style.width = `${finalClosedW.toFixed(2)}px`;
+        root.style.borderRadius = `${panelCorner(0).toFixed(2)}px`;
+        applyProgress(0);
         hasPeakRef.current = false;
         setKeptPanel(null);
       }
@@ -313,13 +357,17 @@ export function useSessionPanelFrame({
     const geom = openGeomRef.current;
     const pixels = Math.max(geom.targetH, Math.abs(geom.openW - geom.closedW), MIN_OPEN_PIXELS);
 
+    root.setAttribute('data-panel-moves', '');
     // Lock inner content width during transition so layout does not jump across 600px.
     if (geom.openW > geom.borderX) content.style.width = `${(geom.openW - geom.borderX).toFixed(2)}px`;
 
     const paint = (): void => {
       const p = Math.max(0, openPRef.current.at);
-      if (Math.abs(geom.openW - geom.closedW) > 0.5) {
-        root.style.width = `${(geom.closedW + (geom.openW - geom.closedW) * p).toFixed(2)}px`;
+      const targetClosedW = nextTarget === 0 ? computeLiveClosedWidth(geom.avail, geom.borderX) : geom.closedW;
+      if (Math.abs(geom.openW - targetClosedW) > 0.5) {
+        root.style.width = `${(targetClosedW + (geom.openW - targetClosedW) * p).toFixed(2)}px`;
+      } else if (nextTarget === 0 && window.innerWidth >= PANEL_WIDE && targetClosedW > 0) {
+        root.style.width = `${targetClosedW.toFixed(2)}px`;
       }
       root.style.borderRadius = `${panelCorner(p).toFixed(2)}px`;
       const cap = computeMaxFrameHeight();
@@ -328,8 +376,7 @@ export function useSessionPanelFrame({
       frame.style.overflow = 'clip';
       lineWrap.style.opacity = lineOpacity(p).toFixed(3);
       content.style.opacity = panelOpacity(p).toFixed(3);
-      const addIcon = addRef.current?.firstElementChild as HTMLElement | null;
-      if (addIcon) addIcon.style.transform = `rotate(${plusAngle(p).toFixed(2)}deg)`;
+      applyProgress(p);
       if (!stopPeakRef.current) drawPeak();
     };
 
@@ -342,7 +389,7 @@ export function useSessionPanelFrame({
       paint,
       rest,
     );
-  }, [hasPanel, isThere, applyMaxHeight, clearOpenInline, computeMaxFrameHeight, drawPeak, addRef, contentRef, frameRef, lineWrapRef, rootRef, scrollRef, toolsRef]);
+  }, [hasPanel, isThere, applyMaxHeight, applyProgress, computeLiveClosedWidth, computeMaxFrameHeight, drawPeak, contentRef, frameRef, lineWrapRef, rootRef]);
 
   // Stop springs on unmount.
   useEffect(() => {
@@ -432,11 +479,9 @@ export function useSessionPanelFrame({
   }, [isThere, applyMaxHeight, drawPeak, lineRef, rootRef, scrollRef]);
 
   const onRootKeyDown = useSessionPanelKeys({
-    rootRef,
     addRef,
     contentRef,
     hasPanel,
-    isThere,
     keptAbout,
     onPanelClose,
     findTarget,

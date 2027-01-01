@@ -46,27 +46,39 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
   ${IS_SOLID}
   box-sizing: border-box; position: relative; display: flex; align-items: center; width: fit-content; max-width: min(100%, ${PILL_MAX_WIDTH}px); padding: var(--nk-scb-above) var(--space-2) var(--nk-scb-below); pointer-events: auto;
   --nk-scb-above: var(--space-2); --nk-scb-below: var(--space-2);
+  --nk-scb-end-pad: var(--space-2); --nk-scb-gap: var(--space-2);
   /* Somebody pulls the line of the app down to another project, and this one belongs to the open one. */
   opacity: calc(1 - var(--nk-nl-gone, 0));
   border: var(--border-width-floating) solid var(--color-accent-primary); border-radius: var(--radius-pill);
   background: var(--color-chrome-surface); color: var(--color-on-chrome);
   box-shadow: ${dropShadow('level3')}, inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
+.nk-scb--tools { --nk-scb-end-pad: var(--space-1); }
 /* A label lies on the edge, so half of it stands out of the pill, and the other half needs room in it. */
 .nk-scb, .nk-scb__scroll { transition: padding var(--motion-duration-base) var(--motion-easing-standard), margin var(--motion-duration-base) var(--motion-easing-standard); }
+.nk-scb[data-panel-moves], .nk-scb[data-panel-moves] .nk-scb__scroll, .nk-scb[data-panel-moves] .nk-scb__panel-frame, .nk-scb[data-panel-moves] .nk-scb__add { transition: none; }
 .nk-scb--named { margin-top: ${LABEL_OUT}; --nk-scb-above: ${LABEL_IN}; }
 /* Its name stands beside the page, so nothing hangs into it. Its edge stays where it is. */
 .nk-scb--named-beside { margin-top: ${LABEL_OUT}; }
 .nk-scb--runs { margin-bottom: ${LABEL_OUT}; --nk-scb-below: ${LABEL_IN}; }
-/* Open with a panel: same edge, ground and shadow, corner 28, width up to 860, sessions + tools at the left end. */
+/* Open with a panel: keeps lower padding; panel frame mirrors --nk-scb-below above and negatively below so both ends have the exact same height. */
 .nk-scb--panel {
   display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
   width: min(100%, ${PANEL_MAX_WIDTH}px); max-width: min(100%, ${PANEL_MAX_WIDTH}px);
-  padding: var(--nk-scb-above) var(--space-2) 0;
   border-radius: ${CORNER_OPEN}px;
 }
 .nk-scb--panel.nk-scb--tools { grid-template-columns: minmax(0, max-content) auto; }
-.nk-scb--panel > .nk-scb__sessions, .nk-scb--panel > .nk-scb__tools { margin-bottom: var(--space-2); }
+.nk-scb--panel.nk-scb--runs {
+  margin-bottom: calc(${LABEL_OUT} * (1 - var(--nk-scb-open, 1)));
+  --nk-scb-below: calc(var(--space-2) + (var(--space-1) + var(--space-0-5)) * (1 - var(--nk-scb-open, 1)));
+}
+.nk-scb--panel > .nk-edge--lower {
+  opacity: var(--nk-scb-runs-op, 0);
+  transition: none;
+  pointer-events: none;
+}
+.nk-scb--panel > .nk-edge--lower .nk-edge__label { pointer-events: none; }
+.nk-scb--panel[data-runs-gone] > .nk-edge--lower { visibility: hidden; }
 /* The sessions reach to the edge of the pill and have its round end, so that nothing in them ever covers the edge. */
 .nk-scb__sessions { position: relative; box-sizing: border-box; display: flex; min-width: 0; margin: 0 calc(-1 * var(--space-2)); }
 .nk-scb--tools > .nk-scb__sessions { margin-inline-end: calc(-1 * var(--space-1)); }
@@ -83,30 +95,55 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb--panel .nk-scb__scroll { border-start-start-radius: ${CORNER_OPEN - 1}px; border-start-end-radius: ${CORNER_OPEN - 1}px; border-end-start-radius: 0; border-end-end-radius: 0; }
 .nk-scb--panel.nk-scb--tools .nk-scb__scroll { border-start-end-radius: 0; }
 .nk-scb__scroll::-webkit-scrollbar { display: none; }
-.nk-scb__row { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); width: max-content; padding: 0 var(--space-2); }
-.nk-scb--tools .nk-scb__row { padding-inline-end: var(--space-1); }
+.nk-scb__row { box-sizing: border-box; display: flex; align-items: center; gap: var(--nk-scb-gap); width: max-content; padding: 0 var(--nk-scb-end-pad) 0 var(--space-2); }
 /* The open one stays in view. Whoever goes by behind it is not seen at its round ends, and neither is the shadow. Its ground has corners, because Chrome draws
    whatever is sticky as a layer of its own. Where that is full up to every corner, a pixel at its side that it covers only by half gets the color of the
    session, and at a zoom of 1.5 that was a line beside it. */
-.nk-scb__row > .nk-cchip--on { position: sticky; z-index: 1; inset-inline: var(--space-2); }
-.nk-scb--tools .nk-scb__row > .nk-cchip--on { inset-inline-end: var(--space-1); }
-.nk-scb--panel .nk-scb__row > .nk-cchip--on { inset-inline-end: calc(var(--space-2) + var(--space-10) + var(--space-2)); }
-.nk-scb--panel.nk-scb--tools .nk-scb__row > .nk-cchip--on { inset-inline-end: calc(var(--space-1) + var(--space-10) + var(--space-2)); }
-.nk-scb__row > .nk-cchip--on::before { content: ""; position: absolute; z-index: -1; inset-block: calc(-1 * var(--space-1)); inset-inline: ${outTo('start')} ${outTo('end')}; border-radius: var(--space-px); background: var(--color-chrome-surface); }
-/* While the panel is open, the plus turns 45 deg into an x and stays held at the end of the row, with a solid rectangular ground behind its round ends. */
-.nk-scb__add-wrap {
-  position: sticky; z-index: 2; inset-inline-end: var(--space-2);
-  flex: 0 0 auto; display: flex; align-items: center;
+.nk-scb__row > .nk-cchip--on { position: sticky; z-index: 1; inset-inline: var(--space-2) var(--nk-scb-end-pad); }
+.nk-scb--panel .nk-scb__row > .nk-cchip--on {
+  inset-inline-end: calc(var(--nk-scb-end-pad) + (var(--space-10) + var(--nk-scb-gap)) * var(--nk-scb-open, 1));
 }
-.nk-scb--tools .nk-scb__add-wrap { inset-inline-end: var(--space-1); }
-.nk-scb__add-wrap::before {
+.nk-scb__row > .nk-cchip--on::before { content: ""; position: absolute; z-index: -1; inset-block: calc(-1 * var(--space-1)); inset-inline: ${outTo('start')} ${outTo('end')}; border-radius: var(--space-px); background: var(--color-chrome-surface); }
+/* The span around the plus stays in place so it never remounts. While open it slides into its held place at the end of the row and turns into a plain gray x. */
+.nk-scb__add-wrap { flex: 0 0 auto; display: flex; align-items: center; }
+.nk-scb__add-wrap--hold {
+  position: sticky; z-index: 2;
+  inset-inline-end: calc(-1 * var(--space-10) + (var(--space-10) + var(--nk-scb-end-pad)) * var(--nk-scb-open, 1));
+}
+.nk-scb__add-wrap--hold::before {
   content: ""; position: absolute; z-index: -1;
   inset-block: calc(-1 * var(--space-1));
-  inset-inline: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  inset-inline: calc(-1 * var(--space-1) * var(--nk-scb-open, 1)) calc(-1 * var(--space-2));
   border-radius: var(--space-px);
   background: var(--color-chrome-surface);
 }
-.nk-scb .nk-scb__add--open > span { transform: rotate(45deg); }
+.nk-scb--panel .nk-scb__add {
+  --nk-scb-add-bg: color-mix(in srgb, var(--color-session-chip-active) calc((1 - var(--nk-scb-open, 1)) * 100%), transparent);
+  color: color-mix(in srgb, var(--color-on-chrome-muted) calc(var(--nk-scb-open, 1) * 100%), var(--color-on-accent));
+  box-shadow:
+    0 var(--elevation-level1) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * (1 - var(--nk-scb-open, 1)) * 100%), transparent),
+    inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-surface-highlight) calc((1 - var(--nk-scb-open, 1)) * 100%), transparent);
+}
+.nk-scb--panel:not([data-panel-moves]) .nk-scb__add--open {
+  --nk-scb-add-bg: transparent;
+  color: var(--color-on-chrome-muted);
+  box-shadow: none;
+}
+.nk-scb--panel .nk-scb__add--open:hover:not(:disabled) {
+  --nk-scb-add-bg: color-mix(in srgb, var(--color-on-chrome) 7%, transparent);
+  color: var(--color-on-chrome);
+  filter: none;
+  transform: none;
+  box-shadow: none;
+}
+.nk-scb--panel .nk-scb__add--open:active:not(:disabled) {
+  --nk-scb-add-bg: color-mix(in srgb, var(--color-on-chrome) 4%, transparent);
+  color: var(--color-on-chrome);
+  filter: none;
+  transform: scale(.94);
+  box-shadow: none;
+}
+.nk-scb--panel .nk-scb__add > span { transform: rotate(calc(var(--nk-scb-open, 1) * 45deg)); }
 /* Somebody waits further on. */
 .nk-scb__waits { all: unset; position: absolute; z-index: 1; top: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; width: var(--space-10); padding: 0 calc(var(--space-1) + var(--space-0-5)); border-radius: var(--radius-pill); color: var(--color-status-warning); cursor: pointer; }
 .nk-scb__waits--start { inset-inline-start: var(--nk-scb-held-start, 0px); }
@@ -132,9 +169,10 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
   display: flex;
   flex-direction: column;
   min-height: 0;
-  margin-inline: calc(-1 * var(--space-2));
+  margin: var(--nk-scb-below) calc(-1 * var(--space-2)) calc(-1 * var(--nk-scb-below));
   border-radius: 0 0 ${CORNER_OPEN - 1}px ${CORNER_OPEN - 1}px;
   overflow: hidden;
+  transition: margin var(--motion-duration-base) var(--motion-easing-standard);
 }
 .nk-scb__line-wrap {
   box-sizing: border-box;
@@ -162,15 +200,12 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 @container nk-scb-panel (width >= ${PANEL_WIDE}px) {
   .nk-scb__line-wrap { padding-inline: var(--space-5); }
 }
-@media (prefers-reduced-motion: reduce) { .nk-scb, .nk-scb__scroll { scroll-behavior: auto; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .nk-scb, .nk-scb__scroll, .nk-scb__panel-frame { scroll-behavior: auto; transition: none; } }
 /* A phone: the pill is as wide as it can be, and tools are only signs. */
 @media (width < ${PANEL_WIDE}px) {
-  .nk-scb { width: 100%; }
+  .nk-scb { width: 100%; --nk-scb-gap: calc(var(--space-1) + var(--space-0-5)); }
   .nk-scb--panel.nk-scb--tools { grid-template-columns: minmax(0, 1fr) auto; }
   .nk-scb__sessions { flex: 1 1 0; }
-  .nk-scb__row { gap: calc(var(--space-1) + var(--space-0-5)); }
-  .nk-scb--panel .nk-scb__row > .nk-cchip--on { inset-inline-end: calc(var(--space-2) + var(--space-10) + var(--space-1) + var(--space-0-5)); }
-  .nk-scb--panel.nk-scb--tools .nk-scb__row > .nk-cchip--on { inset-inline-end: calc(var(--space-1) + var(--space-10) + var(--space-1) + var(--space-0-5)); }
   .nk-scb__row .nk-cchip__body { padding-left: calc(var(--space-2) + var(--space-px)); padding-right: calc(var(--space-2) + var(--space-0-5)); }
   .nk-scb__row .nk-cchip__label { gap: calc(var(--space-1) + var(--space-0-5)); }
   .nk-scb__rule { margin-inline: calc(var(--space-1) + var(--space-0-5)) var(--space-px); }
@@ -252,8 +287,9 @@ export function NockerlSessionChipsBar({
   const contentRef = useRef<HTMLDivElement>(null);
 
   const seen = useComesAndGoes(sessions, { elements: () => box.current?.firstElementChild?.children, across: true });
+  const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
   const hasPanelProp = panel !== undefined && panel !== null && panel !== false;
-  const { waits, bringsToMiddle, bringsIntoView } = useSessionRow(box, seen, open, children, hasPanelProp);
+  const { waits, bringsToMiddle, bringsIntoView, syncHold } = useSessionRow(box, seen, open, children, hasPanelProp ? 1 : 0);
   const { hasPanel, isThere, shownPanel, onRootKeyDown } = useSessionPanelFrame({
     rootRef,
     scrollRef: box,
@@ -265,23 +301,24 @@ export function NockerlSessionChipsBar({
     peakPathRef,
     contentRef,
     seen,
+    hasAdd: Boolean(onAdd),
+    hasRunsOn: Boolean(runsOn),
     panel,
     panelAbout,
     onPanelClose,
     panelFreeBelow,
     bringsIntoView,
+    syncHold,
   });
 
   const seenTools = useComesAndGoes(useMemo(() => (tools.length > 0 ? [RULE, ...tools] : NOTHING), [tools]), { elements: () => its.current?.children, across: true });
   const frame = useContext(NavFrameContext);
   const isBeside = !!frame?.hasNames;
-  const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
   const warning = runsOn && warningOf(runsOn);
-  const showRunsOn = !!runsOn && !isThere;
   const classes = [
     'nk-scb',
     title && (isBeside ? 'nk-scb--named-beside' : 'nk-scb--named'),
-    showRunsOn && 'nk-scb--runs',
+    runsOn && 'nk-scb--runs',
     seenTools.length > 0 && 'nk-scb--tools',
     isThere && 'nk-scb--panel',
     className,
@@ -313,31 +350,20 @@ export function NockerlSessionChipsBar({
               />
             ))}
             {children}
-            {showAddOrClose &&
-              (isThere ? (
-                <span className="nk-scb__add-wrap">
-                  <NockerlIconButton
-                    ref={addRef}
-                    className={hasPanel ? 'nk-scb__add nk-scb__add--open' : 'nk-scb__add'}
-                    variant="filled-circle"
-                    accent="var(--color-session-chip-active)"
-                    icon={<NockerlIcon name="plus" />}
-                    label={hasPanel ? 'Close' : addLabel}
-                    size={40}
-                    onClick={hasPanel ? () => onPanelClose?.() : onAdd ? () => onAdd() : undefined}
-                  />
-                </span>
-              ) : (
+            {showAddOrClose && (
+              <span className={isThere ? 'nk-scb__add-wrap nk-scb__add-wrap--hold' : 'nk-scb__add-wrap'}>
                 <NockerlIconButton
                   ref={addRef}
+                  className={hasPanel ? 'nk-scb__add nk-scb__add--open' : 'nk-scb__add'}
                   variant="filled-circle"
-                  accent="var(--color-session-chip-active)"
+                  accent={isThere ? 'var(--nk-scb-add-bg, transparent)' : 'var(--color-session-chip-active)'}
                   icon={<NockerlIcon name="plus" />}
-                  label={addLabel}
+                  label={hasPanel ? 'Close' : addLabel}
                   size={40}
-                  onClick={() => onAdd!()}
+                  onClick={hasPanel ? () => onPanelClose?.() : onAdd ? () => onAdd() : undefined}
                 />
-              ))}
+              </span>
+            )}
           </div>
         </div>
         {waiting && (
@@ -373,7 +399,7 @@ export function NockerlSessionChipsBar({
           </div>
         </div>
       )}
-      {showRunsOn && (
+      {runsOn && (
         <EdgeLabel edge="lower" quiet sign={runsOn.icon} tone={warning && TONE[warning.tone]} onClick={onHold && open !== undefined ? () => onHold(open) : undefined}>
           {[runsOn.model, runsOn.account].filter(Boolean).join(' · ')}
           {warning && (
