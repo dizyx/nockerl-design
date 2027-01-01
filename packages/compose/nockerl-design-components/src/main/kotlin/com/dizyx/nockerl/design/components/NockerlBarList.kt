@@ -124,10 +124,12 @@ fun NockerlBarList(
 ) {
     val top = topOf(bars.map { it.value }, max)
     val list = modifier.fillMaxWidth().listOf(contentDescription)
+    val isLarge = LocalWidgetIsLarge.current
     if (fillsHeight) {
+        val around = if (isLarge) LARGE_ROW_AROUND else ROW_AROUND
         CardRows(
             ids = bars.map { it.id },
-            modifier = list.fillMaxHeight(),
+            modifier = if (isLarge) list else list.fillMaxHeight(),
             more = more,
             above = Space.space1,
             below = over?.let { { OverLine(it, Modifier.padding(top = Space.space1)) } },
@@ -141,7 +143,7 @@ fun NockerlBarList(
                             bar.id,
                             onOpen,
                             said = "${bar.label}, $number",
-                        ).padding(vertical = ROW_AROUND),
+                        ).padding(vertical = around),
                 contentAlignment = Alignment.Center,
             ) {
                 NumberAndBar(bar, bar.part(top), number, inkOfNumber = LocalNockerlColors.current.onCardMuted)
@@ -163,12 +165,15 @@ fun NockerlBarList(
 private fun OverLine(
     words: String,
     modifier: Modifier,
-) = Text(
-    text = words,
-    modifier = modifier,
-    style = MaterialTheme.typography.bodyMedium,
-    color = LocalNockerlColors.current.onCardMuted,
-)
+) {
+    val style = MaterialTheme.typography.bodyMedium
+    Text(
+        text = words,
+        modifier = modifier.glideWord("word $words", slot = "over", fontSize = style.fontSize),
+        style = style,
+        color = LocalNockerlColors.current.onCardMuted,
+    )
+}
 
 /** How much of the largest one it is, from 0 to 1. */
 private fun NockerlBarRow.part(top: Double): Float =
@@ -203,17 +208,37 @@ private fun NumberAndBar(
     inkOfNumber: Color,
 ) = Column(verticalArrangement = Arrangement.spacedBy(BETWEEN)) {
     Row(horizontalArrangement = Arrangement.spacedBy(Space.space2)) {
-        bar.icon?.let { BarSign(it) }
+        bar.icon?.let { BarSign(it, bar) }
         val style = MaterialTheme.typography.bodyMedium.withFullLines()
         Text(
             text = bar.label,
-            modifier = Modifier.weight(1f),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .glideWord(
+                        "word ${bar.label}",
+                        row = bar.label,
+                        slot = "${bar.id}:label",
+                        fontSize = style.fontSize,
+                    ),
             style = style,
             color = LocalNockerlColors.current.onCard,
         )
-        Text(text = number, style = style, color = inkOfNumber, softWrap = false)
+        Text(
+            text = number,
+            modifier =
+                Modifier.glideWord(
+                    "word $number",
+                    row = bar.label,
+                    slot = "${bar.id}:val",
+                    fontSize = style.fontSize,
+                ),
+            style = style,
+            color = inkOfNumber,
+            softWrap = false,
+        )
     }
-    BarLine(bar.tone, part)
+    BarLine(bar, part)
 }
 
 /** As a button, a row has a ground. It goes as far as the middle between two rows, and that takes no room. */
@@ -239,9 +264,15 @@ private fun BarGround(
 }
 
 @Composable
-private fun BarSign(icon: @Composable () -> Unit) {
+private fun BarSign(
+    icon: @Composable () -> Unit,
+    bar: NockerlBarRow,
+) {
     val large = Space.space5.grownWith(14.sp)
-    Box(modifier = Modifier.size(large), contentAlignment = Alignment.Center) {
+    Box(
+        modifier = Modifier.size(large).glideSign("barSign ${bar.id}", row = bar.label, slot = "${bar.id}:icon"),
+        contentAlignment = Alignment.Center,
+    ) {
         Box(modifier = Modifier.sizeIn(maxWidth = large, maxHeight = large)) {
             CompositionLocalProvider(LocalContentColor provides LocalNockerlColors.current.onCardMuted, content = icon)
         }
@@ -251,12 +282,12 @@ private fun BarSign(icon: @Composable () -> Unit) {
 /** The bar on its track. When its value changes, only its length does. */
 @Composable
 private fun BarLine(
-    tone: NockerlBarTone?,
+    bar: NockerlBarRow,
     part: Float,
 ) {
     val colors = LocalNockerlColors.current
     val ink =
-        when (tone) {
+        when (bar.tone) {
             NockerlBarTone.RUNS -> colors.accentPrimary
             NockerlBarTone.WAITS -> colors.statusWarning
             NockerlBarTone.URGENT -> colors.statusError
@@ -273,13 +304,17 @@ private fun BarLine(
     val track = colors.onCard.copy(alpha = TRACK)
     Spacer(
         modifier =
-            Modifier.fillMaxWidth().height(Space.space1).drawBehind {
-                val round = CornerRadius(Radius.track.toPx())
-                drawRoundRect(color = track, cornerRadius = round)
-                val wide = maxOf(least.toPx(), long * size.width)
-                val from = if (layoutDirection == LayoutDirection.Ltr) 0f else size.width - wide
-                if (wide > 0) drawRoundRect(ink, Offset(from, 0f), Size(wide, size.height), round)
-            },
+            Modifier
+                .fillMaxWidth()
+                .height(Space.space1)
+                .glideDrawn("barTrack", row = bar.label, slot = "${bar.id}:track")
+                .drawBehind {
+                    val round = CornerRadius(Radius.track.toPx())
+                    drawRoundRect(color = track, cornerRadius = round)
+                    val wide = maxOf(least.toPx(), long * size.width)
+                    val from = if (layoutDirection == LayoutDirection.Ltr) 0f else size.width - wide
+                    if (wide > 0) drawRoundRect(ink, Offset(from, 0f), Size(wide, size.height), round)
+                },
     )
 }
 
