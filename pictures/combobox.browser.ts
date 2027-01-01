@@ -90,14 +90,25 @@ test('Home and End move the cursor inside the typed text, Tab closes without pic
   expect([await openLists(), await input.inputValue(), await heard()]).toEqual([0, 'Café mint', []]);
 });
 
-test('multi-select keeps list open after picking, allows clicking chip X while open, and each chip X has 44px touch room', async () => {
+test('multi-select keeps list open after picking, allows clicking chip X while open, has no blank line while unfocused, and each chip X has 44px touch room', async () => {
   const input = field('Tags');
+  const wellHeight = (): Promise<number> => page.evaluate(() => Math.round(document.querySelector('#multi-wrap .nk-well')!.getBoundingClientRect().height));
+  // Unfocused with two chips that nearly fill one row: no blank typing row underneath.
+  const idleHeight = await wellHeight();
+  expect(idleHeight).toBeLessThanOrEqual(48);
+
   const [wide, high] = await hitRoom('[aria-label="Remove TypeScript"]');
   expect(wide).toBeGreaterThanOrEqual(44);
   expect(high).toBeGreaterThanOrEqual(44);
+  const [chevW, chevH] = await hitRoom('#single-wrap .nk-cmb__chev');
+  expect(chevW).toBeGreaterThanOrEqual(44);
+  expect(chevH).toBeGreaterThanOrEqual(44);
 
   await input.click();
   await page.waitForSelector('.nk-cmb__pop[data-shown=true]');
+  // Focused: typing line appears below the chips when there is not enough room behind the last chip.
+  expect(await wellHeight()).toBeGreaterThan(idleHeight + 10);
+
   await page.getByRole('option', { name: 'Swift' }).click();
   expect([await openLists(), await heard()]).toEqual([1, ['Tags:ts,kt,sw']]);
 
@@ -108,6 +119,10 @@ test('multi-select keeps list open after picking, allows clicking chip X while o
   // Backspace in empty input pops the last chip.
   await page.keyboard.press('Backspace');
   expect([await openLists(), await heard()]).toEqual([1, ['Tags:kt']]);
+
+  // Leaving collapses the field back cleanly.
+  await page.keyboard.press('Tab');
+  expect(await wellHeight()).toBeLessThanOrEqual(48);
 });
 
 test('flips above at the bottom of the viewport and stays above an on-screen keyboard via visualViewport', async () => {

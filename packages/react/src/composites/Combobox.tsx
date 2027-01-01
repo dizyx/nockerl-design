@@ -17,7 +17,6 @@ import { filterOptions, indexOptions } from '../comboboxFilter.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { endsAWord } from '../composing.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { isEscape, spendEscape } from '../layers.js';
 import { useOpening } from '../opening.js';
 import { NockerlChip } from '../primitives/Chip.js';
 import { NockerlIcon } from '../primitives/Icon.js';
@@ -45,10 +44,13 @@ export const NOCKERL_COMBOBOX_STYLES = `
 .nk-cmb__icon svg { display: block; width: var(--icon-lg); height: var(--icon-lg); }
 .nk-cmb__well--sm .nk-cmb__icon svg { width: var(--icon-md); height: var(--icon-md); }
 /* Chips and input wrap together in the center column while the leading magnifier and trailing chevron stay anchored. */
-.nk-cmb__body { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.nk-cmb__body { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .nk-cmb__input { box-sizing: border-box; flex: 1 1 var(--space-16); min-width: 0; width: 0; margin: 0; background: transparent; border: 0; outline: none;
   color: var(--color-on-card); font: inherit; font-size: var(--font-size-14); line-height: var(--font-line-height-20); padding: var(--space-1) 0; }
+/* When chips are chosen and nobody is in the field, take the empty input out of flex flow so it never adds a blank row below the chips. */
+.nk-cmb__input--idle { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: text; z-index: 1; }
 .nk-cmb__well--sm .nk-cmb__input { font-size: var(--font-size-12); line-height: var(--font-line-height-16); padding: var(--space-0-5) 0; }
+.nk-cmb__well--sm .nk-cmb__input--idle { padding: 0; }
 /* Mobile browsers zoom the page when focusing an input below 16px, and touch rows need 44px height. */
 @media (pointer: coarse) {
   .nk-cmb__input, .nk-cmb__well--sm .nk-cmb__input { font-size: var(--font-size-16); }
@@ -57,7 +59,7 @@ export const NOCKERL_COMBOBOX_STYLES = `
 .nk-cmb__input::placeholder { color: color-mix(in srgb, var(--color-on-card-muted) 70%, transparent); }
 .nk-cmb__input:disabled { color: var(--color-on-card-muted); cursor: not-allowed; -webkit-text-fill-color: var(--color-on-card-muted); }
 /* Expand each chip's remove button and the chevron to a 44px touch target without changing their visual footprint. */
-.nk-cmb__well .nk-chip__x { position: relative; }
+.nk-cmb__well .nk-chip__x { position: relative; z-index: 2; }
 .nk-cmb__well .nk-chip__x::before { content: ""; position: absolute; inset: calc((100% - var(--size-min-touch)) / 2); }
 .nk-cmb__spin { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .nk-cmb__chev { position: relative; color: var(--color-on-card-muted); display: inline-flex; flex: 0 0 auto; cursor: pointer; transition: transform .16s var(--motion-easing-standard); }
@@ -264,13 +266,8 @@ export function NockerlCombobox<Multiple extends boolean = false>({
         e.preventDefault();
         if (safeActive >= 0 && navigable[safeActive]) commit(navigable[safeActive]!.option);
       }
-    } else if (isEscape(e.nativeEvent)) {
-      if (open) {
-        spendEscape(e);
-        close();
-      }
     } else if (k === 'Tab') {
-      // Tab moves on and commits nothing.
+      // Tab moves on and commits nothing; Escape is handled on the top layer by AboveAll.
       if (open) close();
     } else if (k === 'Backspace' && isMultiple && query === '' && selectedList.length > 0) {
       e.preventDefault();
@@ -316,6 +313,7 @@ export function NockerlCombobox<Multiple extends boolean = false>({
   // Closed single-select displays the chosen label; open or multi-select displays the typed query.
   const inputValue = isMultiple ? query : open ? query : (selectedOption?.label ?? '');
   const showPlaceholder = isMultiple && selectedList.length > 0 ? '' : placeholder;
+  const idleMulti = isMultiple && selectedList.length > 0 && !focused && !open && query === '';
   const helpMessage = errorText ?? helperText;
 
   return (
@@ -349,7 +347,7 @@ export function NockerlCombobox<Multiple extends boolean = false>({
             id={fieldId}
             ref={inputRef}
             type="text"
-            className="nk-cmb__input"
+            className={idleMulti ? 'nk-cmb__input nk-cmb__input--idle' : 'nk-cmb__input'}
             role="combobox"
             aria-autocomplete="list"
             aria-haspopup="listbox"
