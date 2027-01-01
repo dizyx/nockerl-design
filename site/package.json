@@ -22,7 +22,7 @@
     "@codemirror/view": "^6.44.5",
     "@dizyx/nockerl-react": "workspace:*",
     "@dizyx/nockerl-tokens": "workspace:*",
-    "@fontsource/outfit": "^5.3.1",
+    "@fontsource/outfit": "^6.0.0",
     "@fontsource/space-mono": "^5.3.1",
     "@lezer/highlight": "^1.2.5",
     "astro": "^7.5.3",
