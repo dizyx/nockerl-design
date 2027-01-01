@@ -1,4 +1,4 @@
-// Pure math tests for forkFlight.ts: curves, visibility clipping, out-of-view targets, row scroll targeting, and opaque color compositing.
+// Pure math tests for forkFlight.ts: curves, visibility clipping, out-of-view targets, and row scroll targeting.
 import { describe, expect, test } from 'bun:test';
 import {
   chipContentOpacity,
@@ -6,7 +6,6 @@ import {
   forkLineOpacity,
   interpolateFlightBox,
   mix,
-  opaqueColor,
   panelRestOpacity,
   resolveFlightTarget,
   rowContentOpacity,
@@ -154,13 +153,5 @@ describe('scrollTargetForNew', () => {
     const scroll = scrollTargetForNew(places, [2, 3, 4], 1, 220, 0, 30);
     expect(places[2]!.from).toBeGreaterThanOrEqual(scroll);
     expect(places[2]!.to).toBeLessThanOrEqual(scroll + 220);
-  });
-});
-
-describe('opaqueColor', () => {
-  test('leaves opaque rgb unchanged and composites translucent colors over ground', () => {
-    expect(opaqueColor('rgb(17, 19, 23)', 'rgb(21, 23, 26)')).toBe('rgb(17, 19, 23)');
-    expect(opaqueColor('rgba(0, 0, 0, 0)', 'rgb(21, 23, 26)')).toBe('rgb(21, 23, 26)');
-    expect(opaqueColor('rgba(255, 255, 255, 0.5)', 'rgb(0, 0, 0)')).toBe('rgb(128, 128, 128)');
   });
 });

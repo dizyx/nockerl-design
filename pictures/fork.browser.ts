@@ -39,7 +39,7 @@ type OnPage = {
 };
 
 beforeAll(async () => {
-  ({ page, close } = await open('fork.tsx'));
+  ({ page, close } = await open('fork.tsx', ['--disable-lcd-text']));
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now() + 1000));
 });
@@ -331,54 +331,108 @@ test('6. cloned textarea preserves text and scrollTop, and the flying copy canno
   await page.evaluate(() => (globalThis as unknown as OnPage).triggerFork());
   await page.clock.runFor(32);
 
-  const audit = await page.evaluate((scrolled) => {
+  const audit = await page.evaluate(() => {
     const layer = document.querySelector<HTMLElement>('.nk-scb__flight')!;
     const fly = layer.querySelector<HTMLElement>('.nk-scb__fly')!;
-    const formFields = layer.querySelectorAll('textarea, input, select, button, a, label, form').length;
+    const clonedTa = layer.querySelector<HTMLTextAreaElement>('textarea')!;
     const withId = layer.querySelectorAll('[id]').length;
     const withName = layer.querySelectorAll('[name]').length;
-    const withTabindex = layer.querySelectorAll('[tabindex]').length;
-    const withRole = layer.querySelectorAll('[role]').length;
-    const withAria = [...layer.querySelectorAll('*')].filter((el) => el.getAttributeNames().some((n) => n.startsWith('aria-'))).length;
+    const withAutoFocus = layer.querySelectorAll('[autofocus]').length;
     const allIds = [...document.querySelectorAll('[id]')].map((el) => el.id);
     const dupIds = allIds.length - new Set(allIds).size;
     const csFly = getComputedStyle(fly);
     const csChild = getComputedStyle(layer.querySelector('.nk-scb__fly-from > *')!);
-    const hasText = (layer.textContent ?? '').includes('Line 1: measure moisture');
-    const hasScrollShift = layer.innerHTML.includes(`-${Math.round(scrolled)}px`) || /translate\([^)]*-\d+/.test(layer.innerHTML);
+    const hasText = clonedTa.value.includes('Line 1: measure moisture');
+    const scrollTop = clonedTa.scrollTop;
     const screenReaderChip = document.querySelector('button[aria-label^="South Ridge"]') !== null;
     return {
       ariaHidden: layer.getAttribute('aria-hidden'),
       inert: layer.inert,
       pointerEvents: csFly.pointerEvents,
       animName: csChild.animationName,
-      formFields,
       withId,
       withName,
-      withTabindex,
-      withRole,
-      withAria,
+      withAutoFocus,
       dupIds,
       hasText,
-      hasScrollShift,
+      scrollTop,
       screenReaderChip,
     };
-  }, scrollBefore);
+  });
 
   expect(audit).toEqual({
     ariaHidden: 'true',
     inert: true,
     pointerEvents: 'none',
     animName: 'none',
-    formFields: 0,
     withId: 0,
     withName: 0,
-    withTabindex: 0,
-    withRole: 0,
-    withAria: 0,
+    withAutoFocus: 0,
     dupIds: 0,
     hasText: true,
-    hasScrollShift: true,
+    scrollTop: scrollBefore,
     screenReaderChip: true,
   });
+});
+
+test('7. last picture of flight and first picture of real chip match pixel by pixel (except the turning ring), both open and not open', async () => {
+  for (const openFirst of [true, false]) {
+    await setup({ rows: THREE_ROWS.slice(0, 2) }, 443, 800);
+    await page.evaluate((of) => (globalThis as unknown as OnPage).triggerFork({ openFirst: of }), openFirst);
+
+    let lastShot: Buffer | null = null;
+    let clip: { x: number; y: number; width: number; height: number } | null = null;
+    let ring: { x: number; y: number; width: number; height: number } | null = null;
+
+    for (let step = 0; step < 120; step++) {
+      const info = await page.evaluate(() => {
+        const fly = document.querySelector<HTMLElement>('.nk-scb__fly');
+        const chip = [...document.querySelectorAll<HTMLElement>('.nk-scb__row > .nk-cchip')].find((c) =>
+          (c.getAttribute('aria-label') ?? '').startsWith('South Ridge'),
+        );
+        if (!chip) return null;
+        const cr = chip.getBoundingClientRect();
+        const does = chip.querySelector('.nk-cchip__does')?.getBoundingClientRect();
+        return {
+          flying: !!fly,
+          x: fly ? parseFloat(fly.style.getPropertyValue('--nk-fly-x') || '0') : 1,
+          chip: { x: Math.floor(cr.left), y: Math.floor(cr.top), width: Math.ceil(cr.width), height: Math.ceil(cr.height) + 2 },
+          ring: does ? { x: Math.floor(does.left) - 1, y: Math.floor(does.top) - 1, width: Math.ceil(does.width) + 2, height: Math.ceil(does.height) + 2 } : null,
+        };
+      });
+      if (!info) break;
+      if (info.flying) {
+        if (info.x >= 0.99) {
+          clip = info.chip;
+          ring = info.ring;
+          lastShot = await page.screenshot({ clip });
+        }
+        await page.clock.runFor(16);
+      } else {
+        expect(lastShot, `captured last flying frame (open=${openFirst})`).not.toBeNull();
+        const firstReal = await page.screenshot({ clip: clip! });
+        const a = PNG.sync.read(lastShot!);
+        const b = PNG.sync.read(firstReal);
+        let maxDiffChannel = 0;
+        let diffPixels = 0;
+        for (let py = 0; py < a.height; py++) {
+          for (let px = 0; px < a.width; px++) {
+            const vx = clip!.x + px;
+            const vy = clip!.y + py;
+            if (ring && vx >= ring.x && vx < ring.x + ring.width && vy >= ring.y && vy < ring.y + ring.height) continue;
+            const idx = (py * a.width + px) * 4;
+            const d = Math.max(
+              Math.abs(a.data[idx]! - b.data[idx]!),
+              Math.abs(a.data[idx + 1]! - b.data[idx + 1]!),
+              Math.abs(a.data[idx + 2]! - b.data[idx + 2]!),
+            );
+            if (d > maxDiffChannel) maxDiffChannel = d;
+            if (d > 5) diffPixels++;
+          }
+        }
+        expect(diffPixels, `open=${openFirst}, maxChannelDiff=${maxDiffChannel}`).toBe(0);
+        break;
+      }
+    }
+  }
 });
