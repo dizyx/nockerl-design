@@ -200,7 +200,15 @@ declare function Page(props: { id: string }): ReactNode;
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
 interface Picture { id: string; address: string; words: string; width: number; height: number }
 
+// == opening-fields
+declare const models: import('@dizyx/nockerl-react').RadioOption[];
+declare function StarIcon(): ReactNode;
+declare function SlidersIcon(): ReactNode;
+declare function Sampling(): ReactNode;
+
 // == page-head
+declare const tasks: { title: string }[];
+declare function TaskList(props: { tasks: { title: string }[] }): ReactNode;
 declare function Page(props: { of: string }): ReactNode;
 declare const pumps: { name: string; litres: number }[];
 declare const pumpIcon: ReactNode;
@@ -241,6 +249,9 @@ declare function TaskGrid(): ReactNode;
 declare function TaskBoard(): ReactNode;
 declare const theme: string;
 declare function setTheme(next: string): void;
+declare const STAR: string;
+declare const harness: string;
+declare function setHarness(next: string): void;
 
 // == sessions
 declare function Chat(props: { of: string }): ReactNode;
@@ -296,6 +307,8 @@ declare function setOpenFile(path: string): void;
 declare function closeFile(path: string): void;
 
 // == task-list
+declare const kept: string[];
+declare function keep(ids: string[]): void;
 declare function showMenu(id: string, x: number, y: number): void;
 
 // == task-projects

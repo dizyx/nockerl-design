@@ -18,6 +18,28 @@ internal val NockerlTaskState.isOpen: Boolean get() = this != DONE && this != CA
 /** Whether somebody still has to do something about it. */
 internal val NockerlTask.isWaiting: Boolean get() = waits && state.isOpen
 
+/** All of them, each one with the tasks below it right behind it. */
+internal fun allOf(tasks: List<NockerlTask>): List<NockerlTask> =
+    if (tasks.all { it.tasks.isEmpty() }) tasks else tasks.flatMap { listOf(it) + allOf(it.tasks) }
+
+/** How many of them wait for whoever reads the list, and of the ones below them. */
+internal fun countWaiting(tasks: List<NockerlTask>): Int = allOf(tasks).count { it.isWaiting }
+
+/** What is still open. Whatever is open below a task that is over stands there on its own, so it can't get lost. */
+internal fun stillOpen(tasks: List<NockerlTask>): List<NockerlTask> =
+    tasks.flatMap { task ->
+        val below = stillOpen(task.tasks)
+        when {
+            !task.state.isOpen -> below
+            task.tasks.isEmpty() -> listOf(task)
+            else -> listOf(task.copy(steps = task.itsSteps, tasks = below))
+        }
+    }
+
+/** Its own steps, or the tasks right below it. Whatever is cancelled is none of them. */
+internal val NockerlTask.itsSteps: NockerlTaskSteps?
+    get() = steps ?: countOf(tasks, more, below = false).run { NockerlTaskSteps(done, all) }.takeIf { it.of > 0 }
+
 /** Which part of the steps is done, from 0 to 1. Without any steps nobody knows. */
 private val NockerlTaskSteps.share: Double?
     get() = if (of > 0) (done / of.toDouble()).coerceIn(0.0, 1.0) else null
@@ -78,17 +100,22 @@ internal fun NockerlTask.said(): String =
         state.said,
         WAITS.takeIf { isWaiting },
         flag?.let { "${it.label} priority" },
-        stepsOf(state, steps)?.let { "$it done" },
+        stepsOf(state, itsSteps)?.let { "$it done" },
         number,
         note,
     ).filter { it.isNotEmpty() }.joinToString()
 
-/** How many there are of each state, in the list and besides. Cancelled ones don't count. */
+/**
+ * How many there are of each state, in the list and besides. Cancelled ones don't count.
+ *
+ * @param below whether the tasks below others count as well.
+ */
 internal fun countOf(
     tasks: List<NockerlTask>,
     more: NockerlTaskCounts = NockerlTaskCounts(),
+    below: Boolean = true,
 ): NockerlTaskCounts {
-    val each = tasks.groupingBy { it.state }.eachCount()
+    val each = (if (below) allOf(tasks) else tasks).groupingBy { it.state }.eachCount()
 
     fun all(
         state: NockerlTaskState,

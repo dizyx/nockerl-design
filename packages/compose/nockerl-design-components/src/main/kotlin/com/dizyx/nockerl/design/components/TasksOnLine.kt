@@ -36,9 +36,9 @@ internal data class TasksToShow(
                 besides: Int,
             ): List<TaskAtWork> {
                 val isReview = state == NockerlTaskState.IN_REVIEW
-                return tasks
+                return allOf(tasks)
                     .filter { it.state == state }
-                    .map { TaskAtWork("task ${it.id}", riseOf(state, it.steps), isReview, it.isWaiting) } +
+                    .map { TaskAtWork("task ${it.id}", riseOf(state, it.itsSteps), isReview, it.isWaiting) } +
                     List(maxOf(0, besides)) { TaskAtWork("$state $it", riseOf(state), isReview) }
             }
             val counts = countOf(tasks, more)

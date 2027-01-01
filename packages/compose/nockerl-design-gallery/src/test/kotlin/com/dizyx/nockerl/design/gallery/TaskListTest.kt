@@ -196,7 +196,7 @@ class TaskListTest {
             assertEquals(listOf(20f, 78f), listOf("map", "wood").map { topOfTask(it) })
             app.change("map") { it.copy(name = "The map, " + "with every path and every spring ".repeat(9)) }
             waitForIdle()
-            assertEquals("two lines at most, and the small one", 82f, topOfTask("wood") - 20f)
+            assertEquals("two lines at most, and the small one", 80f, topOfTask("wood") - 20f)
         }
     }
 

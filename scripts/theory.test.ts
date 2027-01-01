@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { Glob } from 'bun';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readChanges } from './changes';
 
 const ROOT = join(import.meta.dir, '..');
 const PERSONAL = /\b(?:we|our|ours|ourselves|us|I|me|my|mine|you|your|yours|yourself)\b(?:'(?:m|re|ve|ll|d)\b)?/gi;
@@ -42,6 +43,7 @@ test('and nobody in the notes, from 2.7.0 on', () => {
   const [notes = ''] = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8').split('\n## 2.6.1\n');
   expect(notes).toContain('\n## 2.7.0\n');
   expect(speaksOf(notes)).toEqual([]);
+  expect([...readChanges()].flatMap(([name, source]) => speaksOf(source).map((place) => `changes/${name}:${place}`))).toEqual([]);
 });
 
 test('and nobody in the tables of the parts', () => {

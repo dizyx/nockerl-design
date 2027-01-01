@@ -10,8 +10,8 @@ import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 For a value between two ends, where it helps to see how far along one is: a volume, a temperature. For an exact number there is
-the [text field](/components/text-field/). To show how far something is, without changing it, take a
-[progress bar](/components/progress-bar/).
+the [text field](/components/text-field/), and for several numbers at once there are [number tiles](/components/number-tiles/). To
+show how far something is, without changing it, take a [progress bar](/components/progress-bar/).
 
 <Example caption="Live · web">
   <SliderDemo client:visible />
@@ -141,6 +141,7 @@ The one with two handles:
     { name: 'size', type: 'NockerlSliderSize', default: 'NockerlSliderSize.MD', description: '<code>SM</code> is thinner. A finger can hit both 48 dp high.' },
     { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the slider, and nobody can move it.' },
     { name: 'ticks', type: 'Boolean', default: 'false', description: 'A small mark for each step, and the smallest and the largest value below.' },
+    { name: 'valueText', type: '((Float) -> String)?', default: 'null', description: 'What a value is called when its number alone does not say it, like "off" for 0. It stands above the handle, and a screen reader says it.' },
     { name: 'onValueChangeFinished', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody lets go, for something that should not happen with each step.' },
   ]}
 />

@@ -61,3 +61,9 @@ test('a screen reader hears what it is about, and the name of a segment that has
   expect([group.getAttribute('role'), group.getAttribute('aria-label'), segments.map((segment) => segment.getAttribute('role'))]).toEqual(['radiogroup', 'View', ['radio', 'radio', 'radio']]);
   expect(segments.map((segment) => segment.getAttribute('aria-label') ?? segment.textContent)).toEqual(['As a list', 'grid', 'Split']);
 });
+
+test('a drawing of its own stands before the words, like one of ours', async () => {
+  const { segments } = await show({ segments: [{ value: 'cloud', label: 'Cloud', icon: <svg id="own" /> }, { value: 'list', label: 'List', icon: 'list' }] });
+  expect(segments.map((segment) => segment.querySelectorAll('.nk-sg__ico > svg').length)).toEqual([1, 1]);
+  expect(segments[0]!.querySelector('svg')!.id).toBe('own');
+});

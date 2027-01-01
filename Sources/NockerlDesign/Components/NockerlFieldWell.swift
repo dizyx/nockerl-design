@@ -37,17 +37,16 @@ private struct NockerlFieldWellModifier: ViewModifier {
             .background(palette.fieldGround(onTriangles: onTriangles))
             // The recessed well's INNER top shade: the shadow falls INTO the
             // plane ("fields sink"), never a drop below it.
-            .overlay(alignment: .top) {
+            .nockerlDrawnOver(.top) {
                 LinearGradient(
                     colors: [palette.shadowTint.opacity(0.45), .clear],
                     startPoint: .top,
                     endPoint: .bottom
                 )
                 .frame(height: NockerlSpace.space05)
-                .allowsHitTesting(false)
             }
             .clipShape(shape)
-            .overlay {
+            .nockerlDrawnOver {
                 shape.strokeBorder(palette.cardHairline, lineWidth: NockerlSpace.spacePx)
             }
     }

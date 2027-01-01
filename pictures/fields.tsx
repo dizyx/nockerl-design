@@ -1,6 +1,6 @@
 /** fields.tsx: the page for fields.browser.ts. One of each field, in a form, a dialog, a sheet and a drawer, and cards to choose from. */
 import { fonts } from './look';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import {
@@ -8,6 +8,7 @@ import {
   NockerlCheckbox,
   NockerlDialog,
   NockerlDrawer,
+  NockerlNumberTiles,
   NockerlRadioGroup,
   NockerlSelect,
   NockerlSlider,
@@ -19,6 +20,13 @@ import {
 const nothing = (): void => {};
 const root = createRoot(document.getElementById('picture')!);
 const two = [{ value: 'a', label: 'First' }, { value: 'b', label: 'Second' }];
+
+function Numbers() {
+  const [values, set] = useState<Record<string, number>>({});
+  const one = (id: string, label: string, own: number, max: number) => ({ id, label, own, value: values[id], min: 0, max, step: 0.05 });
+  const numbers = [one('temperature', 'Temperature', 1, 2), one('top_p', 'Top P', 1, 1), one('min_p', 'Min P', 0, 1), one('repetition', 'Repetition', 1, 2)];
+  return <NockerlNumberTiles label="Sampling" numbers={numbers} onChange={(id, value) => set((before) => ({ ...before, [id]: value }))} onReset={() => set({})} />;
+}
 
 const fields = [
   <NockerlTextField key="1" label="Name" value="First" />,
@@ -61,6 +69,12 @@ Object.assign(globalThis, {
     show(
       <div style={{ width }}>
         <NockerlRadioGroup label="Account" showLabel={false} variant="tile" value="0" options={Array.from({ length: howMany }, (_, i) => ({ value: `${i}`, label: 'Studio', used: 0.6, description: '40% left', note: 'until Sun' }))} />
+      </div>,
+    ),
+  showNumbers: (width: number) =>
+    show(
+      <div style={{ width }}>
+        <Numbers />
       </div>,
     ),
   showCards: (howMany: number, width: number) =>

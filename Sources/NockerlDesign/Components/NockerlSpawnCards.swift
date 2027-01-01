@@ -105,11 +105,11 @@ public struct NockerlSpawnBlockCard<Children: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .nockerlOnSolid()
         .background(palette.cardSurface1)
-        .overlay(alignment: .top) {
+        .nockerlDrawnOver(.top) {
             Rectangle().fill(palette.surfaceHighlight).frame(height: NockerlSpace.spacePx)
         }
         .clipShape(shape)
-        .overlay { shape.strokeBorder(palette.cardHairline, lineWidth: NockerlSpace.spacePx) }
+        .nockerlDrawnOver { shape.strokeBorder(palette.cardHairline, lineWidth: NockerlSpace.spacePx) }
         .shadow(
             color: palette.shadowTint.opacity(NockerlShadowTintAlpha.level1),
             radius: NockerlElevation.level1,
@@ -194,7 +194,7 @@ public struct NockerlSpawnChildCard: View {
         .nockerlOnSolid()
         .background(palette.cardSurface2)
         .clipShape(shape)
-        .overlay { shape.strokeBorder(palette.cardHairline, lineWidth: NockerlSpace.spacePx) }
+        .nockerlDrawnOver { shape.strokeBorder(palette.cardHairline, lineWidth: NockerlSpace.spacePx) }
     }
 }
 

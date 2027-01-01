@@ -244,6 +244,48 @@ test('whoever wants less motion sees the new list at once', () => {
   expect(host.querySelectorAll<SVGElement>('.nk-tr .nk-ts')[1]!.querySelectorAll('.nk-ts__light, .nk-ts__shade').length).toBe(2);
 });
 
+const EPIC: NockerlTask = {
+  id: 'e', name: 'A new roof', state: 'inProgress', number: '#50', more: { done: 2 },
+  tasks: [{ id: 'e1', name: 'Order the shingles', state: 'inReview' }, { id: 'e2', name: 'Which color?', state: 'todo', waits: true }, { id: 'e3', name: 'Take the old one down', state: 'done' }],
+};
+const Epics = (props: Partial<NockerlTaskListProps>) => <List tasks={[TASKS[0]!, EPIC, TASKS[2]!]} {...props} />;
+
+test('an arrow shows and hides the tasks below another one, and a tap on the row opens the task itself', () => {
+  const [opened, unfolded]: [string[], string[][]] = [[], []];
+  const { host, render } = mount(<Epics onOpen={(id) => void opened.push(id)} onUnfoldedChange={(ids) => void unfolded.push(ids)} />);
+  const arrow = (): HTMLElement => host.querySelector<HTMLElement>('.nk-tl__arrow')!;
+  const said = () => [arrow().getAttribute('aria-label'), arrow().getAttribute('aria-expanded'), arrow().hasAttribute('aria-controls')];
+  // Closed at first, and three of the five are done.
+  expect([names(host), host.querySelectorAll('.nk-tl__arrow').length, said()]).toEqual([['The new trail map', 'A new roof', 'Order wood'], 1, ['Tasks of A new roof, 2 open, 1 waits for you', 'false', false]]);
+  expect(host.querySelectorAll('.nk-tr')[1]!.textContent).toBe('A new roof, in progress, waits for you, 3 of 5 done, #50');
+  act(() => arrow().click());
+  pass(1000);
+  const below = host.querySelector(`#${CSS.escape(arrow().getAttribute('aria-controls')!)} ul`)!;
+  expect([below.getAttribute('aria-label'), below.closest('li')!.querySelector('.nk-tr__name')!.textContent, names(below)]).toEqual(['Tasks of A new roof', 'A new roof', ['Order the shingles', 'Which color?', 'Take the old one down']]);
+  // Now one sees who waits, so the row above has no hand any more.
+  expect([...host.querySelectorAll('.nk-tr--waits .nk-tr__name')].map((one) => one.textContent)).toEqual(['Which color?']);
+  for (const i of [1, 3]) act(() => host.querySelectorAll<HTMLElement>('.nk-tr')[i]!.click());
+  expect(opened).toEqual(['e', 'e2']);
+  // The app asks its server, and has all of them anew.
+  render(<Epics open="e2" onOpen={() => {}} onUnfoldedChange={(ids) => void unfolded.push(ids)} tasks={structuredClone([TASKS[0]!, EPIC, TASKS[2]!])} />);
+  expect([names(below).length, host.querySelector('[aria-current] .nk-tr__name')!.textContent]).toEqual([3, 'Which color?']);
+  act(() => arrow().click());
+  expect(below.closest('[inert]') !== null).toBe(true);
+  pass(1000);
+  expect([names(host).length, said()[1], unfolded, waiting.size]).toEqual([3, 'false', [['e'], []], 0]);
+});
+
+test('what an app has kept is unfolded from the beginning, and a task that loses the last one below it is a row like any other', () => {
+  const { host, render, range } = mount(<Epics firstUnfolded={['e', 'gone']} />);
+  expect([names(host).length, waiting.size]).toEqual([6, 0]);
+  // The line of the project counts every one of them.
+  expect(range()).toBe('1 done, 2 in progress, 1 in review, 2 to do, 1 waits for you');
+  const row = host.querySelectorAll('.nk-tr')[1];
+  render(<Epics firstUnfolded={['e', 'gone']} tasks={[TASKS[0]!, { ...EPIC, tasks: [], more: { done: 5 } }, TASKS[2]!]} />);
+  pass(2000);
+  expect([names(host).length, host.querySelectorAll('.nk-tl__arrow, .nk-tl__below').length, host.querySelectorAll('.nk-tr')[1] === row, row!.textContent]).toEqual([3, 0, true, 'A new roof, in progress, 5 of 5 done, #50']);
+});
+
 test('the line of a sign moves from where it is, and at the end it stands as if it had always been so', () => {
   const sign = (state: NockerlTask['state']) => <NockerlTaskSign state={state} />;
   const { host, render } = mount(sign('todo'));

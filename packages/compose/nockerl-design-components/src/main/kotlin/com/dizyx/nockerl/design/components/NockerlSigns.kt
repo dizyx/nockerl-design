@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
  * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
  * Lucide: arrow-left, file, file-text, file-exclamation-point, file-question-mark, file-x, layout-grid, layers, undo-2.
+ * Lucide: refresh-cw.
  * Feather: message-square.
  */
 
@@ -64,6 +65,15 @@ internal val CornerArrowSign: ImageVector = sign("CornerArrow", "m15 10 5 5-5 5M
 /** Back to where it was. */
 internal val UndoSign: ImageVector =
     sign("Undo", "M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11")
+
+/** All of it is as it was at the beginning. */
+internal val RefreshSign: ImageVector =
+    sign(
+        "Refresh",
+        "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5" +
+            "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5",
+        thick = 1.6f,
+    )
 
 /** It has failed. On something that can be pressed, it closes that or takes it away. */
 internal val CrossSign: ImageVector = sign("Cross", CROSS_PATH)

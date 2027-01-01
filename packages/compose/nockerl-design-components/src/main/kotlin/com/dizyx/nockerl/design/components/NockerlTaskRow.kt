@@ -53,6 +53,8 @@ import com.dizyx.nockerl.design.tokens.Space
  *
  * What lights up under a finger reaches 8 further than the row at both sides, so that the words stay where they are.
  *
+ * A row alone counts the tasks below its own, and does not show them.
+ *
  * @param task what it shows.
  * @param modifier outer modifier.
  * @param open it is open beside the list. Its name is cyan.
@@ -66,14 +68,26 @@ fun NockerlTaskRow(
     open: Boolean = false,
     onOpen: ((id: String) -> Unit)? = null,
     onHold: ((id: String) -> Unit)? = null,
+) = TaskRow(task, open, onOpen, onHold, modifier)
+
+/** The same with something at the end of its first line, in a list: the [arrow] of a task that holds others. */
+@Composable
+internal fun TaskRow(
+    task: NockerlTask,
+    isOpen: Boolean,
+    onOpen: ((id: String) -> Unit)?,
+    onHold: ((id: String) -> Unit)?,
+    modifier: Modifier = Modifier,
+    arrow: (@Composable () -> Unit)? = null,
 ) {
     val touches = remember { MutableInteractionSource() }
+    val steps = task.itsSteps
     Becomes(
         what = task,
         modifier =
             modifier
                 .feelsFinger(touches)
-                .semantics { if (open) selected = true }
+                .semantics { if (isOpen) selected = true }
                 .opensAndHolds(
                     touches = touches,
                     onOpen = onOpen?.let { { it(task.id) } },
@@ -84,15 +98,16 @@ fun NockerlTaskRow(
         spec = SLIDES,
     ) {
         val (line, smallLine) = taskName().lineInDp() to taskSmall().lineInDp()
-        val column = COLUMN.grownWith(LETTERS)
+        val column = taskSign()
         val hand = if (task.isWaiting) HAND.grownWith(LETTERS) else null
         Layout(
             contents =
                 listOf(
-                    { TaskSign(task.state, task.steps, task.waits, SIGN_WIDE.dp.grownWith(LETTERS), SIGN_THICK) },
-                    { TaskName(task, open) },
-                    { TaskSmallLine(task) },
+                    { TaskSign(task.state, steps, task.waits, column, SIGN_THICK) },
+                    { TaskName(task, isOpen) },
+                    { TaskSmallLine(task, steps) },
                     { TaskHand(isThere = task.isWaiting) },
+                    { arrow?.invoke() },
                 ),
             measurePolicy = remember(line, smallLine, column, hand) { TaskRowLayout(line, smallLine, column, hand) },
         )
@@ -108,13 +123,20 @@ fun NockerlTaskRow(
 internal fun Modifier.feelsFinger(
     touches: InteractionSource,
     beside: DrawScope.() -> Float = { TASK_LIGHT.toPx() },
+): Modifier = getsSmaller(touches, ROW_SHRINKS).lightsUp(touches, beside)
+
+/** Under a finger it gets smaller, [by] a very small part of its size. */
+@Composable
+internal fun Modifier.getsSmaller(
+    touches: InteractionSource,
+    by: Float,
 ): Modifier {
     val isPressed by touches.collectIsPressedAsState()
     val touch = animateFloatAsState(if (isPressed) 1f else 0f, ROW_FEELS, label = "nockerlTaskTouch")
     return graphicsLayer {
-        scaleX = 1f - ROW_SHRINKS * touch.value
+        scaleX = 1f - by * touch.value
         scaleY = scaleX
-    }.lightsUp(touches, beside)
+    }
 }
 
 /** Under a finger, under a mouse, and for the keyboard it lights up, and the keyboard has a ring, too. */
@@ -180,10 +202,13 @@ private fun TaskName(
 
 /** What there is to say besides its name. When it does not fit beside each other, it breaks. */
 @Composable
-private fun TaskSmallLine(task: NockerlTask) {
+private fun TaskSmallLine(
+    task: NockerlTask,
+    steps: NockerlTaskSteps?,
+) {
     val (style, ink) = taskSmall() to LocalNockerlColors.current.onCardMuted
     task.flag?.let { TaskFlag(it, style) }
-    for (words in listOfNotNull(stepsOf(task.state, task.steps), task.number, task.note)) {
+    for (words in listOfNotNull(stepsOf(task.state, steps), task.number, task.note)) {
         if (words.isNotEmpty()) Text(words, style = style, color = ink)
     }
 }
@@ -230,7 +255,7 @@ private fun TaskHand(isThere: Boolean) {
 }
 
 /**
- * Every row is at least as high as one with both lines. Both signs stay beside the first line when a name takes two.
+ * Every row is at least as high as one with both lines. All signs stay beside the first line when a name takes two.
  *
  * @param line how high one line of the name is, and [smallLine] one below it.
  * @param column so wide is the place of the sign.
@@ -246,10 +271,12 @@ private class TaskRowLayout(
         parts: List<List<Part>>,
         width: Int,
     ): IntSize {
-        val (sign, name, small, hands) = parts
-        val between = Space.space4.roundToPx()
+        val (sign, name, small, hands, arrows) = parts
+        val between = BETWEEN.roundToPx()
         val start = column.roundToPx() + between
-        val end = hand?.let { it.roundToPx() + between } ?: 0
+        val arrow = arrows.singleOrNull()?.fit(Constraints.Infinity)
+        val behind = arrow?.let { it.width + between } ?: 0
+        val end = behind + (hand?.let { it.roundToPx() + Space.space4.roundToPx() } ?: 0)
         val room = width.without(start + end)
         val words = name.single().fit(room)
         val below = Rows(small, room, gap = Space.space3.roundToPx(), betweenRows = 0)
@@ -257,16 +284,17 @@ private class TaskRowLayout(
         val both = line.roundToPx() + gap + smallLine.roundToPx()
         val (first, says) =
             if (small.isEmpty()) line.roundToPx() to words.height else both to words.height + gap + below.size.height
-        val around = Space.space3.roundToPx()
-        val high = maxOf(both, says) + around
+        val high = maxOf(both, says) + 2 * ABOVE.roundToPx()
         val top = (high - maxOf(first, says)) / 2
         words.at(start, top)
         below.at(start, top + words.height + gap)
         val wide = if (width == Constraints.Infinity) start + maxOf(words.width, below.size.width) + end else width
-        val peak = sign.single().fit(Constraints.Infinity)
-        peak.at((column.roundToPx() - peak.width) / 2, top + (first - peak.height) / 2)
-        // It lies over the end of the words. So when it goes, they have their room back at once.
-        hands.singleOrNull()?.fit(Constraints.Infinity)?.let { it.at(wide - it.width, top + (first - it.height) / 2) }
+
+        fun Part.stands(x: Int) = at(x, top + (first - height) / 2)
+        sign.single().fit(Constraints.Infinity).stands(0)
+        // The hand lies over the end of the words. So when it goes, they have their room back at once.
+        hands.singleOrNull()?.fit(Constraints.Infinity)?.let { it.stands(wide - behind - it.width) }
+        arrow?.stands(wide - arrow.width)
         return IntSize(wide, high)
     }
 }
@@ -274,21 +302,26 @@ private class TaskRowLayout(
 @Composable
 internal fun taskName(): TextStyle =
     MaterialTheme.typography.bodyLarge
-        .copy(fontSize = LETTERS, lineHeight = 24.sp, fontWeight = FontWeight.Light)
+        .copy(fontSize = LETTERS, lineHeight = 22.sp, fontWeight = FontWeight.Light)
         .withFullLines()
 
 @Composable
 private fun taskSmall(): TextStyle = inboxSmall()
 
+/** So wide is the sign of a task. */
+@Composable
+internal fun taskSign(): Dp = SIGN_WIDE.dp.grownWith(LETTERS)
+
 /** The words of a task begin so far behind the beginning of its row. */
 @Composable
-internal fun besideTaskSign(): Dp = COLUMN.grownWith(LETTERS) + Space.space4
+internal fun besideTaskSign(): Dp = taskSign() + BETWEEN
 
-private val LETTERS = 18.sp
+private val LETTERS = 16.sp
 private const val SIGN_THICK = 1.8f
 
-/** So wide is the place for the sign, which stands in the middle of it. */
-private val COLUMN = 38.dp
+/** So much is free between the sign, the words and the arrow, and so much above and below all of them. */
+private val BETWEEN = 14.dp
+private val ABOVE = 7.dp
 private val HAND = 18.dp
 private val RING = 2.dp
 
