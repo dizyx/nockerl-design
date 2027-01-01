@@ -3798,6 +3798,41 @@
         }
       ]
     },
+    "NockerlNumberTiles": {
+      "file": "packages/react/src/composites/NumberTiles.tsx",
+      "propsType": "NockerlNumberTilesProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What the numbers are, for a screen reader."
+        },
+        {
+          "name": "numbers",
+          "type": "NockerlNumber[]",
+          "optional": false,
+          "default": null,
+          "description": "The numbers, in this order."
+        },
+        {
+          "name": "onChange",
+          "type": "(id: string, value: number) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with the <code>id</code> of a number and what it is now, for each step of the slider and each key that somebody types."
+        },
+        {
+          "name": "onReset",
+          "type": "() => void",
+          "optional": false,
+          "default": null,
+          "description": "Called when somebody wants all of them as they were."
+        }
+      ]
+    },
     "NockerlOverlay": {
       "file": "packages/react/src/behaviors/Overlay.tsx",
       "propsType": "NockerlOverlayProps",
@@ -5349,6 +5384,13 @@
           "optional": true,
           "default": "''",
           "description": "What stands behind the number over the handle, like \"%\"."
+        },
+        {
+          "name": "valueText",
+          "type": "(value: number) => string",
+          "optional": true,
+          "default": "(one) => `${fmt(one, step)}${unit}`",
+          "description": "What a value is called when its number alone does not say it, like \"off\" for 0. It stands above the handle, and a screen reader says it."
         },
         {
           "name": "label",
@@ -8957,6 +8999,69 @@
           "optional": true,
           "default": null,
           "description": "Called when the box opens or closes for it, also when it closes because the notice is gone."
+        }
+      ]
+    },
+    "NockerlNumber": {
+      "file": "packages/react/src/composites/NumberTiles.tsx",
+      "propsType": "NockerlNumber",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Names the number. <code>onChange</code> is called with it."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is called, in one or two words."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "What somebody has set. Without it, the number is its <code>own</code> one."
+        },
+        {
+          "name": "own",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": "What it is as long as nobody changes it. It is gray then."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The smallest number."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The largest number. A number without both ends is not shown, because nobody could say how far its slider goes."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "optional": false,
+          "default": null,
+          "description": "How large one step of the slider is. The number has as many digits as its step."
+        },
+        {
+          "name": "off",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "The number that turns it off. The tile says \"off\" then."
         }
       ]
     },
