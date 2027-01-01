@@ -251,10 +251,12 @@ internal fun rememberDiffSize(
     text: DiffText,
     options: DiffOptions,
 ): DiffSize {
-    val type = MaterialTheme.typography.bodySmall
-    val line = if (head.isSlim) 16.sp else 20.sp
+    val type = head.letters
+    val line = head.line
     val letters = rememberCodeLetters(remember(type, line) { type.copy(lineHeight = line).nockerlMono() })
-    val small = rememberCodeLetters(remember(type) { type.copy(fontSize = 10.sp, lineHeight = 20.sp).nockerlMono() })
+    val smallType = MaterialTheme.typography.bodySmall
+    val small =
+        rememberCodeLetters(remember(smallType) { smallType.copy(fontSize = 10.sp, lineHeight = 20.sp).nockerlMono() })
     val words = bandStyle(head)
     val showAll = showAllStyle()
     val measurer = rememberTextMeasurer(cacheSize = 16)
@@ -281,9 +283,6 @@ internal fun rememberDiffSize(
 
 /** The words of a band are as high as a line of the code. */
 @Composable
-internal fun bandStyle(head: CodeHead): TextStyle {
-    val small = MaterialTheme.typography.bodySmall
-    return small.copy(lineHeight = if (head.isSlim) 16.sp else 20.sp).withFullLines()
-}
+internal fun bandStyle(head: CodeHead): TextStyle = head.letters.copy(lineHeight = head.line).withFullLines()
 
 private val DIGIT = Regex("""\d""")

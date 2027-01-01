@@ -61,16 +61,19 @@ internal object MountainLine {
     /**
      * The middles of all mountains, at the same distance from each other. The first one begins where the line begins, and
      * the last one ends where it ends. No other one goes beyond the line either: a high one beside a low first one moves
-     * all of them a little.
+     * all of them a little. With [least], the first and the last middle are at least so far from the ends.
      */
     fun middlesOf(
         highs: FloatArray,
         wide: Float,
         slope: Float,
+        least: Float = 0f,
     ): FloatArray {
+        if (highs.isEmpty()) return FloatArray(0)
         val last = highs.lastIndex
-        var left = 0f
-        var right = 0f
+        if (last == 0) return floatArrayOf(wide / 2)
+        var left = least
+        var right = least
         // Both ends depend on each other, but only a little. So after a few times nothing changes any more.
         repeat(AGAIN) {
             for ((i, high) in highs.withIndex()) {

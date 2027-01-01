@@ -79,7 +79,8 @@ enum class NockerlDiffView {
  * @param view [NockerlDiffView.SPLIT] shows the two texts side by side, where there is room for both.
  * @param collapseContext so many unchanged lines stay beside a change. When more than that are behind them, they fold
  *   up. `Int.MAX_VALUE` folds nothing.
- * @param size [NockerlCodeBlockSize.SLIM] has no bar at the top, less space, and no numbers.
+ * @param size [NockerlCodeBlockSize.SLIM] has no bar at the top, less space, and no numbers. [NockerlCodeBlockSize.PAGE]
+ *   fills its place without a bar and without an edge, and scrolls by itself.
  * @param showLineNumbers the old and the new number in front of each line, and `@@` where a place in the file begins.
  * @param wrap breaks long lines, by default only in the slim size. A line goes on below its own words, and not below
  *   its sign.
@@ -101,7 +102,7 @@ fun NockerlDiff(
     view: NockerlDiffView = NockerlDiffView.UNIFIED,
     collapseContext: Int = 3,
     size: NockerlCodeBlockSize = NockerlCodeBlockSize.REGULAR,
-    showLineNumbers: Boolean = size == NockerlCodeBlockSize.REGULAR,
+    showLineNumbers: Boolean = size != NockerlCodeBlockSize.SLIM,
     wrap: Boolean = size == NockerlCodeBlockSize.SLIM,
     maxLines: Int = Int.MAX_VALUE,
     expanded: Boolean? = null,
@@ -140,7 +141,7 @@ fun NockerlDiff(
     view: NockerlDiffView = NockerlDiffView.UNIFIED,
     collapseContext: Int = 3,
     size: NockerlCodeBlockSize = NockerlCodeBlockSize.REGULAR,
-    showLineNumbers: Boolean = size == NockerlCodeBlockSize.REGULAR,
+    showLineNumbers: Boolean = size != NockerlCodeBlockSize.SLIM,
     wrap: Boolean = size == NockerlCodeBlockSize.SLIM,
     maxLines: Int = Int.MAX_VALUE,
     expanded: Boolean? = null,
@@ -180,6 +181,21 @@ private fun DiffBox(
     onOpen: ((from: NockerlPlace) -> Unit)?,
     modifier: Modifier,
 ) {
+    val copies = { copyText ?: text.copy() }
+    if (head.size == NockerlCodeBlockSize.PAGE) {
+        DiffPage(
+            text = text,
+            path = head.filename,
+            wantsHalves = wantsHalves,
+            context = context,
+            hasNumbers = hasNumbers,
+            wrap = wrap,
+            copyText = copies,
+            keys = null,
+            modifier = modifier,
+        )
+        return
+    }
     var isOpenHere by rememberSaveable { mutableStateOf(false) }
     val isOpen = expanded ?: isOpenHere
     var opened by rememberSaveable { mutableStateOf(listOf<Int>()) }
