@@ -287,14 +287,15 @@ public struct NockerlRecordingHUD: View {
         }
         .padding(.vertical, NockerlSpace.space2)
         .padding(.horizontal, NockerlSpace.space4)
+        .nockerlOnSolid()
         .background(palette.chromeSurface)
         .clipShape(Capsule(style: .continuous))
-        .overlay {
+        .nockerlDrawnOver {
             // The §2 signature edge (accent), or statusWarning in the error phase.
             Capsule(style: .continuous)
                 .strokeBorder(borderColor, lineWidth: NockerlFloatingBorder.width)
         }
-        .overlay {
+        .nockerlDrawnOver {
             // The lit-from-above top catch-light (the web's inset highlight).
             Capsule(style: .continuous)
                 .strokeBorder(

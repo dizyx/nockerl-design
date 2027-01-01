@@ -1,0 +1,140 @@
+---
+title: Number tiles
+description: Several numbers at once, and one slider for all of them. What somebody has changed stands out, and one press takes all of it back.
+---
+
+import Example from '../../../components/Example.astro';
+import PropsTable from '../../../components/PropsTable.astro';
+import NumberTilesDemo from '../../../components/demos/NumberTilesDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+For several numbers that most people leave as they are, like the settings of a model. All of them stand there at once, and only
+one slider is needed. For a single value there is the [slider](/components/slider/), and for a number that everybody has to write
+the [text field](/components/text-field/).
+
+<Example caption="Live · web">
+  <NumberTilesDemo client:visible />
+</Example>
+
+- **A press chooses a number,** and the slider belongs to that one. With a second press somebody can type it.
+- **Gray is what the model has by itself.** A number that somebody has changed has the color of the text, and "All back" stands at
+  the end as long as there is one.
+- **At most four stand in a row,** and fewer where there is little room.
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlNumberTiles } from '@dizyx/nockerl-react';
+
+export function Sampling() {
+  const [values, setValues] = useState<Record<string, number>>({});
+  return (
+    <NockerlNumberTiles
+      label="Sampling"
+      numbers={[
+        { id: 'temperature', label: 'Temperature', value: values.temperature, own: 1, min: 0, max: 2, step: 0.05 },
+        { id: 'top_k', label: 'Top K', value: values.top_k, own: -1, min: -1, max: 200, step: 1, off: -1 },
+      ]}
+      onChange={(id, value) => setValues((before) => ({ ...before, [id]: value }))}
+      onReset={() => setValues({})}
+    />
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlNumber
+import com.dizyx.nockerl.design.components.NockerlNumberTiles
+
+NockerlNumberTiles(
+    label = "Sampling",
+    numbers =
+        listOf(
+            NockerlNumber(
+                id = "temperature",
+                label = "Temperature",
+                value = values["temperature"],   // null as long as nobody has changed it
+                own = 1.0,
+                min = 0.0,
+                max = 2.0,
+                step = 0.05,
+            ),
+            NockerlNumber(
+                id = "top_k",
+                label = "Top K",
+                value = values["top_k"],
+                own = -1.0,
+                min = -1.0,
+                max = 200.0,
+                step = 1.0,
+                off = -1.0,
+            ),
+        ),
+    onChange = { id, value -> values += id to value },
+    onReset = { values = emptyMap() },
+)
+```
+
+</Fragment>
+</DocTabs>
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlNumberTiles" of="NockerlNumberTiles" />
+
+Each number is a `NockerlNumber`:
+
+<PropsTable nameLabel="Field" component="NockerlNumber" of="NockerlNumber" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlNumberTiles"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'label', type: 'String', required: true, description: 'What the numbers are, for a screen reader.' },
+    { name: 'numbers', type: 'List<NockerlNumber>', required: true, description: 'The numbers, in this order.' },
+    { name: 'onChange', type: '(id: String, value: Double) -> Unit', required: true, description: 'Called with the <code>id</code> of a number and what it is now, for each step of the slider and each key that somebody types.' },
+    { name: 'onReset', type: '() -> Unit', required: true, description: 'Called when somebody wants all of them as they were.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+  ]}
+/>
+
+Each number is a `NockerlNumber`:
+
+<PropsTable
+  of="NockerlNumber"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'Names the number. <code>onChange</code> is called with it.' },
+    { name: 'label', type: 'String', required: true, description: 'What it is called, in one or two words.' },
+    { name: 'own', type: 'Double', required: true, description: 'What it is as long as nobody changes it. It is gray then.' },
+    { name: 'step', type: 'Double', required: true, description: 'How large one step of the slider is. The number has as many digits as its step.' },
+    { name: 'min', type: 'Double?', default: 'null', description: 'The smallest number.' },
+    { name: 'max', type: 'Double?', default: 'null', description: 'The largest number. A number without both ends is not shown, because nobody could say how far its slider goes.' },
+    { name: 'value', type: 'Double?', default: 'null', description: 'What somebody has set. Without it, the number is its <code>own</code> one.' },
+    { name: 'off', type: 'Double?', default: 'null', description: 'The number that turns it off. The tile says "off" then.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>
+
+<DocCallout tone="note" title="While somebody types">
+- **Each key counts at once,** so nothing has to be saved. A number that is too large becomes the largest one, and an empty field is
+  what stood there before.
+- **Enter** goes back to the tile. **Escape** takes back what somebody has typed, and a dialog around it stays open.
+- **A typed number may lie between two steps of the slider.** It only has no more digits than a step has.
+</DocCallout>

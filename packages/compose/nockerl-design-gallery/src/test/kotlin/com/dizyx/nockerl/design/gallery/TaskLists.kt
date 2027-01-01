@@ -16,10 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.runComposeUiTest
@@ -34,13 +34,26 @@ import com.dizyx.nockerl.design.tokens.NockerlTheme
 
 /**
  * ">map" is a task with the name "The map" that somebody works on. "=" is in review, "-" is to do, "." lies in the backlog, "+"
- * is done, and "x" is cancelled. One with "?" behind it waits.
+ * is done, and "x" is cancelled. One with "?" behind it waits. The ones in brackets stand below the one in front of them:
+ * ">roof(=tiles -color?)".
  */
-internal fun tasks(short: String): List<NockerlTask> =
-    short.split(' ').filter { it.isNotEmpty() }.map { one ->
-        val id = one.drop(1).removeSuffix("?")
-        NockerlTask(id, "The $id", STATES.getValue(one[0]), waits = one.endsWith("?"), number = "#$id")
+internal fun tasks(short: String): List<NockerlTask> = tasks(WORD.findAll(short).map { it.value }.iterator())
+
+private fun tasks(words: Iterator<String>): List<NockerlTask> =
+    buildList {
+        for (word in words) {
+            when (word) {
+                ")" -> return@buildList
+                "(" -> add(removeAt(lastIndex).copy(tasks = tasks(words)))
+                else -> {
+                    val (id, waits) = word.drop(1).removeSuffix("?") to word.endsWith("?")
+                    add(NockerlTask(id, "The $id", STATES.getValue(word[0]), waits = waits, number = "#$id"))
+                }
+            }
+        }
     }
+
+private val WORD = Regex("[()]|[^ ()]+")
 
 private val STATES =
     mapOf(
@@ -62,7 +75,11 @@ internal class TaskApp(
     var open by mutableStateOf<String?>(null)
     var canOpen by mutableStateOf(true)
     var canHold by mutableStateOf(true)
+    var firstUnfolded = emptyList<String>()
     val asked = mutableListOf<String>()
+
+    /** Which ones show the tasks below them, each time that this has changed. */
+    val heard = mutableListOf<List<String>>()
 
     /** The app has these from now on. */
     fun has(short: String) {
@@ -89,6 +106,8 @@ internal class TaskApp(
             open = open,
             onOpen = opens.takeIf { canOpen },
             onHold = holds.takeIf { canHold },
+            firstUnfolded = firstUnfolded,
+            onUnfoldedChange = { heard += it },
         )
     }
 
@@ -127,12 +146,21 @@ internal fun onGround(
 }
 
 /** The row of a task. */
-internal fun taskRow(id: String): SemanticsMatcher = hasContentDescription("The $id,", substring = true)
+internal fun taskRow(id: String): SemanticsMatcher = begins("The $id,")
+
+/** The arrow that shows and hides the tasks below this one. */
+internal fun arrowOf(id: String): SemanticsMatcher = begins("Tasks of The $id,")
+
+private fun begins(words: String) =
+    SemanticsMatcher("begins with $words") { node ->
+        val said = node.config.getOrNull(SemanticsProperties.ContentDescription)
+        said?.singleOrNull()?.startsWith(words) == true
+    }
 
 /** What a screen reader says about each row, from above to below. */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.tasksSaid(): List<String> =
-    onAllNodes(hasContentDescription("The ", substring = true))
+    onAllNodes(begins("The "))
         .fetchSemanticsNodes()
         .filter { it.layoutInfo.isPlaced }
         .sortedBy { it.positionInRoot.y }

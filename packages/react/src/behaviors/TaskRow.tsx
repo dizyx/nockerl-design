@@ -13,24 +13,27 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { NockerlTaskSign, PEAKS } from '../primitives/TaskSign.js';
 import { useFollows } from '../follows.js';
-import { isWaiting, STATE_SAID, stepsOf, type NockerlTask } from '../tasks.js';
+import { isWaiting, itsSteps, STATE_SAID, stepsOf, type NockerlTask } from '../tasks.js';
 import { useHold, type NockerlHoldPlace } from '../useHold.js';
+
+/** How wide the sign is, how far behind it the words begin, and how much is free above and below them. */
+export const [SIGN, BETWEEN, ABOVE] = [30, 14, 6];
 
 export const NOCKERL_TASK_ROW_STYLES = `
 /* Each row is as high as one with both lines. The sign and the words are one row of a grid that stands in the middle, also without a small line. */
-.nk-tr { box-sizing: border-box; position: relative; isolation: isolate; display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: var(--space-4); align-content: center; align-items: start; width: 100%; min-height: calc(var(--font-line-height-24) + var(--space-0-5) + var(--font-line-height-20) + var(--space-3)); margin: 0; padding: 6px 0;
-  border: 0; background: transparent; color: var(--color-on-card-muted); font-family: inherit; font-size: var(--font-size-14); font-weight: var(--font-weight-light); line-height: var(--font-line-height-20); text-align: start; text-decoration: none; text-transform: none; letter-spacing: normal;
+.nk-tr { box-sizing: border-box; position: relative; isolation: isolate; display: grid; grid-template-columns: ${SIGN}px minmax(0, 1fr); column-gap: ${BETWEEN}px; align-content: center; align-items: start; width: 100%; min-height: calc(var(--font-line-height-20) + var(--space-0-5) + var(--font-line-height-16) + var(--space-3)); margin: 0; padding: ${ABOVE}px 0;
+  border: 0; background: transparent; color: var(--color-on-card-muted); font-family: inherit; font-size: var(--font-size-12); font-weight: var(--font-weight-light); line-height: var(--font-line-height-16); text-align: start; text-decoration: none; text-transform: none; letter-spacing: normal;
   transition: transform .12s var(--motion-easing-standard); }
 button.nk-tr { cursor: pointer; }
 /* Both signs stay beside the first line when a name takes two. */
-.nk-tr__sign, .nk-tr__hand { display: grid; place-items: center; height: calc(var(--font-line-height-24) + var(--space-0-5) + var(--font-line-height-20)); }
-.nk-tr--bare :is(.nk-tr__sign, .nk-tr__hand) { height: var(--font-line-height-24); }
+.nk-tr__sign, .nk-tr__hand { display: grid; place-items: center; height: calc(var(--font-line-height-20) + var(--space-0-5) + var(--font-line-height-16)); }
+.nk-tr--bare :is(.nk-tr__sign, .nk-tr__hand) { height: var(--font-line-height-20); }
 /* The hand lies over the end of the words, which keep away from it as long as the task waits. So when it goes, they have their room back at once. */
 .nk-tr__says, .nk-tr__hand { grid-area: 1 / 2; min-width: 0; }
 .nk-tr--waits .nk-tr__says { box-sizing: border-box; padding-inline-end: calc(18px + var(--space-4)); }
 .nk-tr__hand { justify-self: end; color: var(--color-status-warning); }
 .nk-tr__hand svg { display: block; width: 18px; height: 18px; stroke-width: 1.7; }
-.nk-tr__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--font-size-18); line-height: var(--font-line-height-24); color: var(--color-on-card); transition: color .25s var(--motion-easing-standard); }
+.nk-tr__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--font-size-14); line-height: var(--font-line-height-20); color: var(--color-on-card); transition: color .25s var(--motion-easing-standard); }
 .nk-tr--backlog .nk-tr__name, .nk-tr--done .nk-tr__name, .nk-tr--cancelled .nk-tr__name { color: var(--color-on-card-muted); }
 .nk-tr--open .nk-tr__name.nk-tr__name { color: var(--color-accent-primary); }
 .nk-tr__small { display: flex; flex-wrap: wrap; column-gap: var(--space-3); margin-top: var(--space-0-5); }
@@ -77,14 +80,15 @@ function Hand({ waits }: { waits: boolean }) {
 }
 
 /**
- * One task. In a list, `NockerlTaskList` does this for all of them.
+ * One task. In a list, `NockerlTaskList` does this for all of them. A row alone counts the tasks below its own, and does not show them.
  *
  * @example
  * <NockerlTaskRow task={{ id: '12', name: 'Paint the shutters', state: 'inProgress', steps: { done: 3, of: 5 } }} onOpen={open} />
  */
 export const NockerlTaskRow = forwardRef<HTMLElement, NockerlTaskRowProps>(function NockerlTaskRow({ task, open = false, onOpen, onHold, className, ...rest }, ref) {
   const { id, name, state, flag, number, note, href } = task;
-  const steps = stepsOf(task);
+  const all = itsSteps(task);
+  const steps = stepsOf({ state, steps: all });
   const waits = isWaiting(task);
   const hold = useHold(onHold && ((at) => onHold(id, at)));
   const small = Boolean(flag || steps || number || note);
@@ -93,10 +97,10 @@ export const NockerlTaskRow = forwardRef<HTMLElement, NockerlTaskRowProps>(funct
     className: ['nk-tr', `nk-tr--${state}`, waits ? 'nk-tr--waits' : '', open ? 'nk-tr--open' : '', small ? '' : 'nk-tr--bare', onHold ? 'nk-tr--holds' : '', className].filter(Boolean).join(' '),
     'aria-current': open || undefined,
   };
-  const all = (
+  const inside = (
     <>
       <span className="nk-tr__sign">
-        <NockerlTaskSign state={state} steps={task.steps} waits={waits} ariaLabel={null} />
+        <NockerlTaskSign state={state} steps={all} waits={waits} ariaLabel={null} />
       </span>
       <span className="nk-tr__says">
         <span className="nk-tr__name">{name}</span>
@@ -145,15 +149,15 @@ export const NockerlTaskRow = forwardRef<HTMLElement, NockerlTaskRowProps>(funct
         onOpen(id);
       }}
     >
-      {all}
+      {inside}
     </a>
   ) : onOpen ? (
     <button {...row} ref={ref as Ref<HTMLButtonElement>} type="button" onClick={() => onOpen(id)}>
-      {all}
+      {inside}
     </button>
   ) : (
     <div {...row} ref={ref as Ref<HTMLDivElement>}>
-      {all}
+      {inside}
     </div>
   );
   return passOn(drawn, hold);

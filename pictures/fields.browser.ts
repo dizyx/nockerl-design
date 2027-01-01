@@ -6,6 +6,8 @@ interface OnPage {
   showFields: (where: string) => Promise<void>;
   showCards: (howMany: number, width: number) => Promise<void>;
   showRow: (width: number) => Promise<void>;
+  showTiles: (howMany: number, width: number | 'fit-content') => Promise<void>;
+  showNumbers: (width: number) => Promise<void>;
 }
 let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
@@ -64,4 +66,57 @@ test('cards to choose from stand beside each other when each has 160, and otherw
       // And all of them are equally wide.
       expect([what, new Set(cards.map(({ wide }) => Math.round(wide))).size]).toEqual([what, 1]);
     }
+});
+
+test('tiles stand beside each other when each has 100. In a wide group they have more room, and the note goes to the end', async () => {
+  const tiles = async (howMany: number, width: number | 'fit-content') => {
+    await page.evaluate(([many, wide]) => (globalThis as unknown as OnPage).showTiles(many, wide), [howMany, width] as const);
+    return page.evaluate(() =>
+      [...document.querySelectorAll('.nk-rt')].map((one) => {
+        const [tile, says, note] = [one, one.querySelector('.nk-rt__says')!, one.querySelector('.nk-rt__note .nk-rt__text')!].map((part) => part.getBoundingClientRect()) as [DOMRect, DOMRect, DOMRect];
+        return { top: tile.top, left: tile.left, right: tile.right, height: tile.height, isBelow: note.top >= says.bottom, toEnd: tile.right - note.right };
+      }),
+    );
+  };
+  const rows = (all: { top: number }[]): number => new Set(all.map(({ top }) => top)).size;
+  for (const [howMany, beside] of [[2, 208], [3, 316], [4, 424]] as const)
+    expect([howMany, rows(await tiles(howMany, beside - 1)), rows(await tiles(howMany, beside))]).toEqual([howMany, howMany, 1]);
+  // In a place that asks how wide they want to be, there is room for them, too.
+  expect(rows(await tiles(3, 'fit-content'))).toBe(1);
+
+  const near = await tiles(3, 559);
+  const wide = await tiles(3, 560);
+  expect([near, wide].map((all) => Math.round(all[1]!.left - all[0]!.right))).toEqual([8, 12]);
+  expect([near, wide].map((all) => all.map(({ isBelow }) => isBelow))).toEqual([[true, true, true], [false, false, false]]);
+  // The room of 12, and the edge of 1.
+  expect(wide[0]!.toEnd).toBeCloseTo(13, 0);
+  expect(near[0]!.height - wide[0]!.height).toBe(16);
+});
+
+test('four numbers stand in a row when each has 91, and nothing moves while somebody types', async () => {
+  const places = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.nk-nt__tile, .nk-nt__slide')].map((one) => {
+        const { x, y, width, height } = one.getBoundingClientRect();
+        return [x, y, width, height];
+      }),
+    );
+  for (const [width, beside] of [[387, 3], [388, 4], [860, 4]] as const) {
+    await page.evaluate((wide) => (globalThis as unknown as OnPage).showNumbers(wide), width);
+    const tiles = (await places()).slice(0, -1);
+    expect([width, tiles.filter(([, y]) => y === tiles[0]![1]).length]).toEqual([width, beside]);
+    expect(new Set(tiles.map(([, , , height]) => height))).toEqual(new Set([62]));
+  }
+  const before = await places();
+  await page.click('.nk-nt__tile--on');
+  const marked = () => page.evaluate(() => (({ value, selectionStart, selectionEnd }) => value.slice(selectionStart!, selectionEnd!))(document.activeElement as HTMLInputElement));
+  expect(await marked()).toBe('1.00');
+  await page.keyboard.type('0.6');
+  expect(await places()).toEqual(before);
+  // A press beside it ends the typing, and "All back" is there.
+  await page.mouse.click(450, 1300);
+  expect([await page.locator('input').count(), await page.locator('[role=radio][aria-label="Temperature, 0.60, changed"]').count()]).toEqual([0, 1]);
+  await page.click('.nk-nt__back');
+  expect(await places()).toEqual(before);
+  expect(await page.evaluate(() => document.activeElement!.getAttribute('aria-label'))).toBe('Temperature, 1.00');
 });

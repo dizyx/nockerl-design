@@ -32,6 +32,35 @@ const tasks: Scene = {
   ),
 };
 
+/** One that is open, with another one in it, and a closed one in which something waits. */
+const ROOF: NockerlTask[] = [
+  {
+    id: '50', name: 'A new roof for the hut, before the first snow', state: 'inProgress', number: '#50', more: { done: 3 },
+    tasks: [
+      { id: '51', name: 'Order the shingles', state: 'inReview', number: '#51' },
+      { id: '52', name: 'Take the old roof down, and keep whatever still is good for the shed', state: 'inProgress', number: '#52', tasks: [{ id: '53', name: 'A ladder that is long enough', state: 'done', number: '#53' }, { id: '54', name: 'Who has a day in October?', state: 'todo', waits: true, number: '#54' }] },
+      { id: '55', name: 'A gutter', state: 'todo', number: '#55' },
+    ],
+  },
+  { id: '60', name: 'Everything for the winter', state: 'inProgress', number: '#60', more: { done: 5 }, tasks: [{ id: '61', name: 'Which stove?', state: 'todo', waits: true }, { id: '62', name: 'Wood', state: 'todo' }, { id: '63', name: 'Candles', state: 'todo' }] },
+  { id: '9', name: 'A bench at the lake', state: 'inReview', number: '#9' },
+  { id: '30', name: 'A second room under the roof', state: 'backlog', number: '#30' },
+];
+const epics: Scene = {
+  name: 'tasks-below',
+  widths: [820],
+  show: () => (
+    <div className="row" style={{ alignItems: 'start', gap: 16 }}>
+      <NockerlSurface style={{ width: 410, padding: 20 }}>
+        <NockerlTaskList label="Tasks of the hut" tasks={ROOF} more={{ done: 41 }} firstUnfolded={['50', '52']} open="51" onOpen={nothing} />
+      </NockerlSurface>
+      <NockerlSurface style={{ width: 300, padding: 20 }}>
+        <NockerlTaskList label="Tasks of the hut, in little room" tasks={ROOF} firstUnfolded={['60']} onOpen={nothing} />
+      </NockerlSurface>
+    </div>
+  ),
+};
+
 const STATES: NockerlTaskState[] = ['backlog', 'todo', 'inProgress', 'inReview', 'done', 'cancelled'];
 const SIZES: NockerlTaskSignSize[] = ['sm', 'md', 'lg'];
 const some = (count: number, state: NockerlTaskState): NockerlTask[] => Array.from({ length: count }, (_, i) => ({ id: `${state} ${i}`, name: 'A task', state, steps: { done: (i * 5) % 9, of: 9 } }));
@@ -80,4 +109,4 @@ const signs: Scene = {
   ),
 };
 
-export const TASKS: Scene[] = [tasks, signs];
+export const TASKS: Scene[] = [tasks, epics, signs];

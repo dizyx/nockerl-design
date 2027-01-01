@@ -46,6 +46,14 @@ test('without signs there is no head, and without rows there is only an empty ta
   expect(words(mount({ rows: [] }), 'tr')).toEqual([]);
 });
 
+test('a column that goes without a sign stands as one with an empty sign', () => {
+  const rows = [{ id: 'site', name: 'website', values: ['41 %'] }];
+  const without = mount({ columns: [{ label: 'Load' }], rows });
+  const empty = mount({ columns: [{ sign: '', label: 'Load' }], rows });
+  expect(words(without, '[role="columnheader"]')).toEqual(['Load']);
+  expect(without.innerHTML).toBe(empty.innerHTML);
+});
+
 test('the name is the button or the link of its row, and a click with a key belongs to the browser', () => {
   const opened: string[] = [];
   const host = mount({ onOpen: (id) => opened.push(id), rows: [{ id: 'a', name: 'First', values: ['1'] }, { id: 'b', name: 'Second', values: ['2'], href: '/second' }] });

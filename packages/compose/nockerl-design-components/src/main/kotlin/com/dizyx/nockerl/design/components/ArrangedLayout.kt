@@ -36,12 +36,24 @@ internal abstract class ArrangedLayout : MultiContentMeasurePolicy {
         width: Int,
     ): IntSize
 
+    /**
+     * The same for one that does something with the height of its place, such as a list in a card. Most of them do not, and
+     * are as high as what is in them.
+     *
+     * @param high how high it has to be at least, and how high it may be. There can be no end to that.
+     */
+    protected open fun Density.arrangeIn(
+        parts: List<List<Part>>,
+        width: Int,
+        high: IntRange,
+    ): IntSize = arrange(parts, width)
+
     override fun MeasureScope.measure(
         measurables: List<List<Measurable>>,
         constraints: Constraints,
     ): MeasureResult {
         val parts = measurables.map { slot -> slot.map { Part(it, isReal = true) } }
-        val size = arrange(parts, constraints.maxWidth)
+        val size = arrangeIn(parts, constraints.maxWidth, constraints.minHeight..constraints.maxHeight)
         return layout(maxOf(size.width, constraints.minWidth), size.height) {
             for (slot in parts) for (part in slot) part.show(this)
         }
@@ -100,6 +112,17 @@ internal class Part(
         if (isReal) return measure(Constraints.fixedWidth(room))
         width = room
         height = what.minIntrinsicHeight(room)
+        return this
+    }
+
+    /** The same for something that may be higher or lower than it wants to be. */
+    fun across(
+        room: Int,
+        high: IntRange,
+    ): Part {
+        if (isReal) return measure(Constraints(room, room, high.first, high.last))
+        width = room
+        height = what.minIntrinsicHeight(room).coerceIn(high)
         return this
     }
 

@@ -9,12 +9,16 @@ import {
   NockerlIcon,
   NockerlIconButton,
   NockerlListItem,
+  NockerlNumberTiles,
+  NockerlOpeningFields,
   NockerlRadioGroup,
+  NockerlSegmentedControl,
   NockerlSelect,
   NockerlSurface,
   NockerlSwitch,
   NockerlTextArea,
   NockerlTextField,
+  type NockerlOpeningField,
 } from '../packages/react/src/index';
 import type { Scene } from './scene';
 
@@ -113,6 +117,83 @@ const choices: Scene = {
         </div>
       </div>
       <NockerlRadioGroup label="As cards" value="cloud" options={ENGINES} variant="card" orientation="horizontal" />
+    </div>
+  ),
+};
+
+const HOME_PC = <NockerlIcon path="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M9 8h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1M12 20v2M12 2v2M17 20v2M17 2v2M2 12h2M2 17h2M2 7h2M20 12h2M20 17h2M20 7h2M7 20v2M7 2v2" />;
+const CLOUD = <NockerlIcon path="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />;
+const AGAIN = <NockerlIcon path="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5" />;
+const ACCOUNTS = [
+  { value: 'home', label: 'Home', used: 0.96, description: '4% left', note: 'empty by 4 PM' },
+  { value: 'studio', label: 'Studio', used: 0.62, description: '38% left', note: 'until Sun 11 PM' },
+  { value: 'work', label: 'Work', disabledBecause: 'Its owner refuses the login' },
+];
+/** A model on a computer at home, as it is, while another one is loading, and when nobody answers. */
+const PLACES = [
+  { description: 'coder-small', note: '1M context, sees pictures' },
+  { description: 'coder-large', note: 'loading for 4 minutes', state: 'busy' as const },
+  { description: 'No answer', note: 'Try again', noteIcon: AGAIN, state: 'warning' as const },
+];
+const tiles: Scene = {
+  name: 'radio-tiles',
+  widths: [411, 860],
+  show: () => (
+    <div className="column">
+      <NockerlRadioGroup label="Account" variant="tile" value="studio" options={ACCOUNTS} />
+      {PLACES.map((says) => (
+        <NockerlRadioGroup key={says.description} label="Place" showLabel={false} variant="tile" value="local" options={[
+          { value: 'local', label: 'Local', icon: HOME_PC, ...says },
+          { value: 'cloud', label: 'Cloud', icon: CLOUD, description: '338 models', note: 'costs money' },
+        ]} />
+      ))}
+      <NockerlRadioGroup label="Nothing chosen" variant="tile" value="" invalid options={[{ value: 'full', label: 'Full', used: 1, description: 'Empty', note: 'until Wed 8 PM' }, { value: 'new', label: 'Nobody knows yet' }, { value: 'off', label: 'Turned off', used: 0, disabled: true }]} />
+    </div>
+  ),
+};
+
+const NUMBERS = [
+  { id: 'temperature', label: 'Temperature', own: 1, min: 0, max: 2, step: 0.05 },
+  { id: 'top_p', label: 'Top P', own: 1, min: 0, max: 1, step: 0.01 },
+  { id: 'top_k', label: 'Top K', own: -1, min: -1, max: 200, step: 1, off: -1 },
+  { id: 'min_p', label: 'Min P', own: 0, min: 0, max: 1, step: 0.01 },
+  { id: 'presence', label: 'Presence', own: 0, min: -2, max: 2, step: 0.1 },
+  { id: 'frequency', label: 'Frequency', own: 0, min: -2, max: 2, step: 0.1 },
+  { id: 'repetition', label: 'Repetition', own: 1, min: 0.5, max: 2, step: 0.05 },
+];
+/** As the model has them, and with two that somebody has changed. */
+const numbers: Scene = {
+  name: 'number-tiles',
+  widths: [411, 423, 860],
+  show: () => (
+    <div className="column">
+      <NockerlNumberTiles label="Sampling" numbers={NUMBERS} onChange={nothing} onReset={nothing} />
+      <NockerlNumberTiles label="Sampling" numbers={NUMBERS.map((one) => ({ ...one, value: { temperature: 0.6, presence: -0.5 }[one.id] }))} onChange={nothing} onReset={nothing} />
+    </div>
+  ),
+};
+
+const STAR = <NockerlIcon path="M12 5v14M18.065 8.496l-12.125 7M5.94 8.504l12.125 7" />;
+const SLIDERS = <NockerlIcon path="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3" />;
+const KNOBS = <NockerlIcon path="M10 8h4M12 21v-9M12 8V3M17 16h4M19 12V3M19 21v-5M3 14h4M5 10V3M5 21v-7" />;
+const MODEL: NockerlOpeningField = {
+  id: 'model', label: 'Model', value: 'coder-large', icon: STAR,
+  content: <NockerlRadioGroup label="Model" showLabel={false} value="large" options={[{ value: 'large', label: 'coder-large' }, { value: 'small', label: 'coder-small' }]} />,
+};
+const WORK: NockerlOpeningField = {
+  id: 'work', label: 'How it works', value: 'Max · Auto', icon: SLIDERS,
+  content: <NockerlSegmentedControl label="Tools" fullWidth value="auto" onChange={nothing} segments={[{ value: 'auto', label: 'Auto' }, { value: 'asks', label: 'Asks first' }, { value: 'none', label: 'None' }]} />,
+};
+const SAMPLING: NockerlOpeningField = { id: 'sampling', label: 'Sampling', icon: KNOBS, content: <NockerlNumberTiles label="Sampling" numbers={NUMBERS} onChange={nothing} onReset={nothing} /> };
+/** Closed, and with each of them open. Three have no room beside each other on a phone. */
+const openings: Scene = {
+  name: 'opening-fields',
+  widths: [411, 860],
+  show: () => (
+    <div className="column">
+      {([[[MODEL, WORK], null], [[MODEL, WORK], 'model'], [[MODEL, WORK], 'work'], [[WORK, SAMPLING], 'sampling'], [[MODEL, WORK, SAMPLING], 'model']] as const).map(([fields, open], i) => (
+        <NockerlOpeningFields key={i} fields={[...fields]} open={open} onOpenChange={nothing} />
+      ))}
     </div>
   ),
 };
@@ -243,4 +324,4 @@ const kinds: Scene = {
 const onRow: Scene = { ...kinds, name: 'list-item-mouse-row', mouse: '.nk-li:nth-child(3) .nk-li__main', show: () => <Kinds /> };
 const onButton: Scene = { ...onRow, name: 'list-item-mouse-button', mouse: '.nk-li .nk-ico' };
 
-export const FIELDS: Scene[] = [textField, choices, select, selectAbove, listItem, kinds, onRow, onButton];
+export const FIELDS: Scene[] = [textField, choices, tiles, numbers, openings, select, selectAbove, listItem, kinds, onRow, onButton];

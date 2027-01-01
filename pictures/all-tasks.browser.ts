@@ -69,8 +69,9 @@ test.each<[number, boolean]>([[600, false], [599, true]])('at %i, the mountains 
   const [name, range, task, sign] = [await placeOf('.nk-tp__name', 2), await placeOf('.nk-tp__range', 2), await placeOf('.nk-tp__inside .nk-tr'), await placeOf('.nk-tp__sign', 2)];
   expect(range.y >= name.y + name.height).toBe(isBelow);
   expect(range.x === name.x).toBe(isBelow);
-  // In a wide card its tasks begin where its name begins, and in a narrow one at the edge.
+  // In a wide card its tasks begin where its name begins, and in a narrow one at the edge. There, all names begin at the same place.
   expect(task.x).toBe(isBelow ? sign.x : name.x);
+  if (isBelow) expect((await placeOf('.nk-tp__inside .nk-tr__name')).x).toBe(name.x);
 });
 
 test('below the tasks stands how many more there are, there where their names begin, and a finger hits it', async () => {
@@ -114,7 +115,7 @@ test('a task that is done folds up, the next one comes, and nothing jumps', asyn
   });
   // What stood below it goes up by one row, and the project below all of it stays, because another task has unfolded at the end.
   const [first, last] = [film[0]!, film.at(-1)!];
-  expect([last[0]! - first[0]!, last[1]! - first[1]!]).toEqual([-58, 0]);
+  expect([last[0]! - first[0]!, last[1]! - first[1]!]).toEqual([-50, 0]);
   for (const at of [0, 1]) expect(Math.max(...film.slice(1).map((now, i) => Math.abs(now[at]! - film[i]![at]!)))).toBeLessThan(30);
   expect(await page.locator('.nk-tp__number').nth(1).textContent()).toBe('13');
 });

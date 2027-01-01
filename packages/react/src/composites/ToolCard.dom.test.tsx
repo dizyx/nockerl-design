@@ -8,10 +8,10 @@ import { SIGN_CHIP_STYLES } from '../primitives/SignChip.js';
 import { spokenTime } from '../spokenTime.js';
 import { NockerlToolCard, type NockerlToolCardProps, type NockerlToolStatus } from './ToolCard.js';
 
-const act = (React as unknown as { act: (run: () => void) => void }).act;
+const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
 let root: Root | undefined;
-afterEach(() => {
-  act(() => root?.unmount());
+afterEach(async () => {
+  await act(() => root?.unmount());
   document.body.replaceChildren();
 });
 
@@ -19,7 +19,7 @@ function mount(props: Partial<NockerlToolCardProps>) {
   const host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
-  const render = (next: Partial<NockerlToolCardProps>): void => act(() => root!.render(<NockerlToolCard name="Bash" icon={<svg />} {...next} />));
+  const render = (next: Partial<NockerlToolCardProps>): void => void act(() => root!.render(<NockerlToolCard name="Bash" icon={<svg />} {...next} />));
   render(props);
   return {
     render,
@@ -161,9 +161,9 @@ test('what has no room in the second line can be copied where all of it stands',
   const text = 'Which Node does it need,\nand since when?';
   const { body, render } = mount({ secondLine: text, defaultExpanded: true });
   const buttons = () => [...body()!.querySelectorAll('button')].map((one) => one.getAttribute('aria-label'));
+  // The clipboard gives its answer a moment later, so the click waits for it inside act.
   const copy = async (button = '.nk-tool__copy'): Promise<string | undefined> => {
-    act(() => body()!.querySelector<HTMLElement>(button)!.click());
-    await Promise.resolve();
+    await act(async () => body()!.querySelector<HTMLElement>(button)!.click());
     return copied.at(-1);
   };
   expect([buttons(), body()!.querySelector('p')!.textContent, await copy()]).toEqual([['Copy these words'], text, text]);

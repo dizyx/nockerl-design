@@ -101,19 +101,20 @@ public struct NockerlBanner: View {
             }
             .padding(.horizontal, NockerlSpace.space4)
             .padding(.vertical, NockerlSpace.space3)
+            .nockerlOnSolid()
             .background(palette.cardSurface1)
-            .overlay(alignment: .top) {
+            .nockerlDrawnOver(.top) {
                 Rectangle()
                     .fill(palette.surfaceHighlight)
                     .frame(height: NockerlSpace.spacePx)
             }
             .clipShape(shape)
-            .overlay(
+            .nockerlDrawnOver {
                 shape.strokeBorder(
                     NockerlContrast.mix(hue, into: palette.cardHairline, fraction: NockerlAlertMetrics.bannerBorderMix),
                     lineWidth: NockerlSpace.spacePx
                 )
-            )
+            }
             .shadow(
                 color: palette.shadowTint.opacity(NockerlCardElevation.level2.tintAlpha),
                 radius: NockerlElevation.level2,

@@ -82,6 +82,52 @@ VStack(alignment: .leading, spacing: NockerlSpace.space1) {
 </Fragment>
 </DocTabs>
 
+## A microphone
+
+Wherever somebody writes a prompt, there is a microphone at the end of the field, because a long prompt is easier to say than to type. `onMic` shows it. A search, a name and a number have none.
+
+While somebody speaks, the pill of the recording stands in the field, with "Cancel" before it and a check in the place of the microphone. The words come to the end of what stands there already, and the field grows with them.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlTextArea, type NockerlFieldRecording } from '@dizyx/nockerl-react';
+
+interface Props {
+  /** What the app records right now. */
+  recording?: NockerlFieldRecording;
+  start: () => void;
+}
+
+export function WhatToDo({ recording, start }: Props) {
+  const [task, setTask] = useState('');
+  return (
+    <NockerlTextArea
+      label="What should it do?"
+      value={task}
+      onChange={setTask}
+      minRows={1}
+      onMic={start}
+      recording={recording}
+    />
+  );
+}
+```
+
+</Fragment>
+</DocTabs>
+
+| `phase` | What stands in the field |
+|---|---|
+| `recording` | The pill with its peaks, the time and how loud it is. "Cancel" at the left, and a check at the right |
+| `paused` | The same pill, and it waits |
+| `transcribing` | The pill with its ring, until the words are there |
+| `error` | The pill with a yellow edge and what went wrong. With `onRetry` there is "Try again" at the right |
+
+The app records, and puts the words behind the ones in `value`. Only one field records at a time: `micDisabled` turns off the microphones of the other ones.
+
 ## Parameters
 
 <DocTabs surface={false}>
@@ -105,7 +151,7 @@ parameters. The number of letters is a text of the app.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** `NockerlTextArea` counts the letters by itself, with `maxLength`.
-- **Kotlin:** `NockerlTextField` with `singleLine = false`. The app counts the letters.
+- **Web:** `NockerlTextArea` counts the letters by itself, with `maxLength`. And it can have a microphone, with `onMic`.
+- **Kotlin:** `NockerlTextField` with `singleLine = false`. The app counts the letters. It has no microphone.
 - **Swift:** SwiftUI's own field, in the look of Nockerl. The app counts the letters.
 </DocCallout>

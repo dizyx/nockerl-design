@@ -165,9 +165,10 @@ public struct NockerlCallout: View {
             }
             .padding(.horizontal, NockerlSpace.space5)
             .padding(.vertical, NockerlSpace.space4)
+            .nockerlOnSolid()
             .background(framed ? palette.cardSurface1 : palette.canvasAlt)
             // The recessed well's INNER top shade (framed panels stay solid).
-            .overlay(alignment: .top) {
+            .nockerlDrawnOver(.top) {
                 if !framed {
                     LinearGradient(
                         colors: [
@@ -181,7 +182,7 @@ public struct NockerlCallout: View {
                 }
             }
             .clipShape(shape)
-            .overlay {
+            .nockerlDrawnOver {
                 if !framed {
                     shape.strokeBorder(
                         NockerlContrast.mix(
@@ -213,27 +214,27 @@ public struct NockerlCallout: View {
             let inner = RoundedRectangle(cornerRadius: NockerlRadius.control, style: .continuous)
 
             return content()
-                .overlay(
+                .nockerlDrawnOver {
                     inner.strokeBorder(
                         hue.opacity(NockerlCallout.frameMixes[2]),
                         lineWidth: NockerlSpace.spacePx
                     )
-                )
+                }
                 .padding(NockerlSpace.space1)
-                .overlay(
+                .nockerlDrawnOver {
                     mid.strokeBorder(
                         hue.opacity(NockerlCallout.frameMixes[1]),
                         lineWidth: NockerlSpace.spacePx
                     )
-                )
+                }
                 .padding(NockerlSpace.space2)
-                .overlay(
+                .nockerlDrawnOver {
                     outer.strokeBorder(
                         hue.opacity(NockerlCallout.frameMixes[0]),
                         lineWidth: NockerlSpace.spacePx
                     )
-                )
-                .overlay(alignment: .top) {
+                }
+                .nockerlDrawnOver(.top) {
                     Rectangle()
                         .fill(palette.surfaceHighlight)
                         .frame(height: NockerlSpace.spacePx)

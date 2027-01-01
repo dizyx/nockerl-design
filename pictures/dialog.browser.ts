@@ -64,6 +64,10 @@ test('Enter breaks a line in a large field, and only ends a word that is still b
   const note = page.getByRole('textbox', { name: 'Note' });
   await note.press('Enter');
   await page.waitForFunction(() => document.querySelector('textarea')!.value === '\n');
+  expect(await asked()).toEqual([]);
+  // With a second key it says yes from there, too.
+  await note.press('Control+Enter');
+  expect(await asked()).toEqual(['yes']);
   const name = page.getByRole('textbox', { name: 'Name' });
   await name.evaluate((field) => field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, isComposing: true })));
   expect(await asked()).toEqual([]);

@@ -3,12 +3,9 @@ package com.dizyx.nockerl.design.gallery
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
@@ -64,6 +61,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageStatus.WORKING
 import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlNavStop
 import com.dizyx.nockerl.design.components.NockerlNotice
+import com.dizyx.nockerl.design.components.NockerlNumberTiles
 import com.dizyx.nockerl.design.components.NockerlPageHead
 import com.dizyx.nockerl.design.components.NockerlPane
 import com.dizyx.nockerl.design.components.NockerlPeak
@@ -306,9 +304,13 @@ class AskedBeforehandTest {
                         orientation = NockerlRadioOrientation.HORIZONTAL,
                     )
                 },
+            "tiles with a line, a sign and a reason" to
+                { SampleTiles(SCRIPT, SampleAccounts + SamplePlaces[2], null, showLabel = true, invalid = true) },
             "a select that loads" to { SampleModelSelect(emptyList(), SampleModels[0], isLoading = true) },
             "a select that could not load" to
                 { SampleModelSelect(emptyList(), null, errorText = REASON, onRetry = {}) },
+            "a field that is open" to { SampleOpeningFields(SampleFields, "work") },
+            "several numbers" to { NockerlNumberTiles("Sampling", SampleNumbers, { _, _ -> }, {}) },
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
             "an error of a recording" to
                 { NockerlRecordingHud(phase = ERROR, errorMessage = SCRIPT, animate = false, showCancel = true) },
@@ -351,37 +353,15 @@ class AskedBeforehandTest {
         )
 
     @Test
-    fun `every part says beforehand how high it will be`() = asked(1f, 1.3f, 2f)
+    fun `every part says beforehand how high it will be`() = asked(parts, 1f, 1.3f, 2f)
 
     @Test
-    fun `it does so when it gets all of the room, too`() = asked(1f, takesAll = true)
+    fun `it does so when it gets all of the room, too`() = asked(parts, 1f, takesAll = true)
 
     /** Some parts are never wider than their words can be read. They have to ask for that width, and not for all the room. */
     @Test
     @Config(qualifiers = "w1280dp-h800dp-xxhdpi")
-    fun `and on a wide screen`() = asked(1f, takesAll = true)
-
-    /** @param takesAll all of the room is for the part. Without it, a row first asks how wide it wants to be. */
-    private fun asked(
-        vararg fontScales: Float,
-        takesAll: Boolean = false,
-    ) {
-        val wrong = mutableListOf<String>()
-        for ((name, part) in parts) {
-            for (fontScale in fontScales) {
-                showInChat(density = 2.625f, fontScale = fontScale, content = {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        Beside(Modifier.testTag("alone"), takesAll, part)
-                        Beside(Modifier.height(IntrinsicSize.Min).testTag("asked"), takesAll, part)
-                    }
-                }) {
-                    val (alone, asked) = listOf("alone", "asked").map { onNodeWithTag(it).fetchSemanticsNode().size }
-                    if (alone != asked) wrong += "$name, letters $fontScale times as large: $alone, but it said $asked"
-                }
-            }
-        }
-        assertEquals(emptyList<String>(), wrong)
-    }
+    fun `and on a wide screen`() = asked(parts, 1f, takesAll = true)
 
     @Test
     fun `it does so again when somebody has opened something in it`() {
@@ -478,16 +458,6 @@ class AskedBeforehandTest {
 
     @Composable
     private fun Below(end: Dp) = Text(REASON, Modifier.padding(bottom = end))
-
-    @Composable
-    private fun Beside(
-        modifier: Modifier,
-        takesAll: Boolean,
-        part: @Composable () -> Unit,
-    ) = Row(modifier) {
-        Box(Modifier.width(2.dp).fillMaxHeight())
-        Box(if (takesAll) Modifier.weight(1f) else Modifier) { part() }
-    }
 
     private companion object {
         const val SCRIPT =

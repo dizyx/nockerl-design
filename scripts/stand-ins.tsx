@@ -200,6 +200,12 @@ declare function Page(props: { id: string }): ReactNode;
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
 interface Picture { id: string; address: string; words: string; width: number; height: number }
 
+// == opening-fields
+declare const models: import('@dizyx/nockerl-react').RadioOption[];
+declare function StarIcon(): ReactNode;
+declare function SlidersIcon(): ReactNode;
+declare function Sampling(): ReactNode;
+
 // == page-head
 declare const tasks: { title: string }[];
 declare function TaskList(props: { tasks: { title: string }[] }): ReactNode;
@@ -225,6 +231,8 @@ declare const cleanHtml: string;
 declare const MODELS: { value: string; label: string; description: string }[];
 declare const model: string;
 declare function setModel(next: string): void;
+declare const account: string;
+declare function setAccount(next: string): void;
 
 // == recording-hud
 interface Recorder { isOn: boolean; phase: import('@dizyx/nockerl-react').NockerlRecordingHudPhase; time: string; levels: number[]; wasPasted: boolean; problem: string; start(): void; finish(): void; cancel(): void }
@@ -241,6 +249,9 @@ declare function TaskGrid(): ReactNode;
 declare function TaskBoard(): ReactNode;
 declare const theme: string;
 declare function setTheme(next: string): void;
+declare const STAR: string;
+declare const harness: string;
+declare function setHarness(next: string): void;
 
 // == sessions
 declare function Chat(props: { of: string }): ReactNode;
@@ -296,6 +307,8 @@ declare function setOpenFile(path: string): void;
 declare function closeFile(path: string): void;
 
 // == task-list
+declare const kept: string[];
+declare function keep(ids: string[]): void;
 declare function showMenu(id: string, x: number, y: number): void;
 
 // == task-projects
@@ -347,3 +360,8 @@ declare function useWidget(id: string): { answer?: Answer; isLoading: boolean; h
 declare function navigate(to: string): void;
 declare function CpuIcon(): ReactNode;
 declare function TrafficIcon(): ReactNode;
+
+// == window
+declare module 'lucide-react';
+declare function save(task: { name: string; text: string }): Promise<void>;
+interface Props { open: boolean; task: { name: string; text: string }; onClose: () => void; onEdit: () => void }

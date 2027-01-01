@@ -16,11 +16,18 @@ import androidx.compose.ui.unit.dp
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
  * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
  * Lucide: arrow-left, file, file-text, file-exclamation-point, file-question-mark, file-x, layout-grid, layers, undo-2.
+ * Lucide: refresh-cw.
  * Feather: message-square.
  */
 
 /** Done, arrived, or fine. */
-internal val CheckSign: ImageVector = sign("Check", "M20 6 9 17l-5-5")
+internal val CheckSign: ImageVector = sign("Check", CHECK_PATH)
+
+/** The same with a thinner line, where it is alone in a table. */
+internal val ThinCheckSign: ImageVector = sign("ThinCheck", CHECK_PATH, thick = 1.75f)
+
+/** And with the thinnest one, before a name in a widget. */
+internal val FineCheckSign: ImageVector = sign("FineCheck", CHECK_PATH, thick = 1.5f)
 
 /** Not certain, or something to be careful with. */
 internal val TriangleSign: ImageVector =
@@ -59,6 +66,15 @@ internal val CornerArrowSign: ImageVector = sign("CornerArrow", "m15 10 5 5-5 5M
 internal val UndoSign: ImageVector =
     sign("Undo", "M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11")
 
+/** All of it is as it was at the beginning. */
+internal val RefreshSign: ImageVector =
+    sign(
+        "Refresh",
+        "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5" +
+            "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5",
+        thick = 1.6f,
+    )
+
 /** It has failed. On something that can be pressed, it closes that or takes it away. */
 internal val CrossSign: ImageVector = sign("Cross", CROSS_PATH)
 
@@ -77,6 +93,9 @@ internal val HandSign: ImageVector = sign("Hand", HAND_PATH)
 
 /** The same with a thinner line, where it is alone before a name. */
 internal val ThinHandSign: ImageVector = sign("ThinHand", HAND_PATH, thick = 1.75f)
+
+/** And with the thinnest one, before a name in a widget. */
+internal val FineHandSign: ImageVector = sign("FineHand", HAND_PATH, thick = 1.5f)
 
 /** Nobody allowed it. */
 internal val BanSign: ImageVector = sign("Ban", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0ZM4.9 4.9 19.1 19.1")
@@ -276,6 +295,7 @@ private const val SQUARE = "m1 0h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-
 private const val FLAG_PATH =
     "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8" +
         "A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"
+private const val CHECK_PATH = "M20 6 9 17l-5-5"
 private const val CROSS_PATH = "M18 6 6 18M6 6l12 12"
 private const val HAND_PATH =
     "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6" +

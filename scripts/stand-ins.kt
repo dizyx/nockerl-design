@@ -292,10 +292,25 @@ fun createSession() {}
 // == prose
 val guide = "https://example.com"
 
+// == number-tiles
+var values by mutableStateOf(mapOf<String, Double>())
+
+// == opening-fields
+class SomeModel(val name: String)
+var model by mutableStateOf(SomeModel("a"))
+var open by mutableStateOf<String?>(null)
+val starIcon = Icons.Filled.Check
+val slidersIcon = Icons.Filled.Check
+@Composable fun Models(chosen: SomeModel, onChoose: (SomeModel) -> Unit) {}
+@Composable fun Sampling() {}
+
 // == radio-group
 data class Engine(val label: String, val description: String? = null)
 val engines = listOf(Engine("a"))
 var selected by mutableStateOf<Engine?>(null)
+data class Account(val name: String, val left: Int, val until: String, val problem: String? = null)
+val accounts = listOf(Account("a", 1, "a"))
+var account by mutableStateOf<Account?>(null)
 
 // == recording-hud
 val levels = listOf(0.1f)
@@ -317,6 +332,8 @@ fun runSearch() {}
 
 // == segmented-control
 enum class TaskView(val display: String) { LIST("List"), GRID("Grid") }
+enum class Harness(val display: String) { CLOUD("Cloud agent"), NOCKERL("Nockerl AI") }
+var harness by mutableStateOf(Harness.CLOUD)
 
 // == select
 data class Provider(val name: String)
@@ -396,6 +413,8 @@ fun open(s: Session) {}
 
 // == task-list
 object viewModel {
+    val unfolded = listOf<String>()
+    fun keepUnfolded(ids: List<String>) {}
     fun showMenu(id: String) {}
 }
 
@@ -440,3 +459,18 @@ fun search() {}
 class Said(val id: String, val sentAt: Long, val from: com.dizyx.nockerl.design.components.NockerlMessageFrom, val text: String)
 val messages = listOf<Said>()
 fun nameOfTheDay(firstMoment: Long) = "Saturday"
+
+// == window
+class TaskToShow(val name: String, val text: String)
+val task = TaskToShow("", "")
+val onClose = {}
+val onEdit = {}
+
+// == widgets
+val cpu = Icons.Filled.Menu
+val traffic = Icons.Filled.Menu
+val signs = mapOf("rocket" to Icons.Filled.Menu)
+@Composable fun Photo(address: String) {}
+class Answer(val title: String, val value: String?, val says: String?, val body: String)
+class AskedWidget(val answer: Answer?, val isLoading: Boolean, val hasFailed: Boolean, val at: String?) { fun ask() {} }
+@Composable fun rememberWidget(id: String) = AskedWidget(null, true, false, null)

@@ -29,7 +29,7 @@ struct NockerlRecessedDisc: ViewModifier {
             // hugging the top arc + tapering down both sides, plus a bottom RADIAL catch-light
             // tracing the bottom arc. Wraps the FULL shape (never a top-only band). Clipped
             // to the circle below.
-            .overlay {
+            .nockerlDrawnOver {
                 ZStack {
                     RadialGradient(
                         // v1.12.2 FIX 1: the upper-arc shade was too aggressive (0.45 @ 0.88
@@ -52,7 +52,7 @@ struct NockerlRecessedDisc: ViewModifier {
                 }
             }
             .clipShape(Circle())
-            .overlay {
+            .nockerlDrawnOver {
                 Circle().strokeBorder(border, lineWidth: NockerlSpace.spacePx)
             }
     }
