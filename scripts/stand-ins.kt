@@ -317,6 +317,8 @@ fun runSearch() {}
 
 // == segmented-control
 enum class TaskView(val display: String) { LIST("List"), GRID("Grid") }
+enum class Harness(val display: String) { CLOUD("Cloud agent"), NOCKERL("Nockerl AI") }
+var harness by mutableStateOf(Harness.CLOUD)
 
 // == select
 data class Provider(val name: String)
