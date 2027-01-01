@@ -78,4 +78,20 @@ async function film<What>(look: () => What): Promise<What[]> {
   }
   return all;
 }
-Object.assign(globalThis, { show, heard: () => heard.splice(0), film });
+Object.assign(globalThis, { show, heard: () => heard.splice(0), film, holdFonts, letFonts });
+
+/** A `document.fonts.ready` that a test holds and lets go when it wants the font to have come. */
+const fontsWere = document.fonts.ready;
+let held: Promise<void> | null = null;
+let release: (() => void) | null = null;
+Object.defineProperty(document.fonts, 'ready', { configurable: true, get: () => held ?? fontsWere });
+function holdFonts(): void {
+  held = new Promise<void>((done) => {
+    release = done;
+  });
+}
+function letFonts(): void {
+  release?.();
+  release = null;
+  held = null;
+}

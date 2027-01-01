@@ -223,6 +223,41 @@ class SessionChipsBarTest {
         }
 
     @Test
+    fun `a pill without sessions and without a plus is as high as one with a session`() {
+        var sessions by mutableStateOf(GreenhouseSessions.take(1))
+        var hasAdd by mutableStateOf(true)
+        var title by mutableStateOf<String?>("Greenhouse")
+        showInChat(
+            content = {
+                Box(Modifier.padding(12.dp)) {
+                    NockerlSessionChipsBar(
+                        sessions = sessions,
+                        open = "main",
+                        onOpen = {},
+                        title = title,
+                        onTitle = {},
+                        onAdd = if (hasAdd) ({}) else null,
+                        onHold = {},
+                    )
+                }
+            },
+        ) {
+            val high = { onNode(hasScrollAction()).fetchSemanticsNode().place.height }
+            val withOne = high()
+            assertEquals("as high as a chip, and the room around it", 48f, withOne, 0.1f)
+            runOnIdle { sessions = emptyList() }
+            waitForIdle()
+            assertEquals("with a plus, and nothing in it", withOne, high(), 0.1f)
+            runOnIdle { hasAdd = false }
+            waitForIdle()
+            assertEquals("without a plus, and nothing in it", withOne, high(), 0.1f)
+            runOnIdle { title = null }
+            waitForIdle()
+            assertEquals("without a name in its upper edge too", withOne, high(), 0.1f)
+        }
+    }
+
+    @Test
     fun `with letters twice as large nothing is cut off`() =
         show(fontScale = 2f) {
             assertEquals(emptyList<String>(), cutOff())

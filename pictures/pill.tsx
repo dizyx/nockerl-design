@@ -18,14 +18,16 @@ export interface Shown extends Pick<NockerlSessionChipsBarProps, 'open' | 'tool'
   only?: number;
   links?: boolean;
   bare?: boolean;
+  /** Whether the plus stands behind the last session. Without it, there is none. */
+  plus?: boolean;
 }
 let pill = 0;
 /** `isNew` starts from the beginning. Otherwise only what stands in the pill changes, as in an app. */
-async function show({ states = {}, left, only = SESSIONS.length, links = false, bare = false, ...props }: Shown, isNew: boolean): Promise<void> {
+async function show({ states = {}, left, only = SESSIONS.length, links = false, bare = false, plus = true, ...props }: Shown, isNew: boolean): Promise<void> {
   await fonts;
   if (isNew) pill += 1;
   const sessions = (left === undefined ? SESSIONS : on(left)).slice(0, only).map((one) => ({ ...one, state: states[one.id] ?? one.state, ...(links && { href: `#${one.id}` }) }));
-  const all = { title: 'Greenhouse', onTitle: hears('title'), onAdd: hears('new'), onHold: hears('holds'), tools: TOOLS, onTool: hears('tool') };
+  const all = { title: 'Greenhouse', onTitle: hears('title'), ...(plus && { onAdd: hears('new') }), onHold: hears('holds'), tools: TOOLS, onTool: hears('tool') };
   flushSync(() => root.render(<NockerlSessionChipsBar key={pill} open="main" onOpen={hears('opens')} {...(!bare && all)} {...props} sessions={sessions} />));
 }
 Object.assign(globalThis, { show, heard: () => heard.splice(0) });
