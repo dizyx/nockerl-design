@@ -70,7 +70,7 @@ class WidgetGridKeysTest {
             for (key in sequence) {
                 moveNode.performKeyInput { pressKey(key) }
                 waitForIdle()
-                announcements += said()
+                announcements += gridSays()
             }
             assertEquals(listOf("3 of 7", "7 of 7", "6 of 7", "1 of 7", "7 of 7", "3 of 7"), announcements)
             assertEquals("not committed before Enter", emptyList<String>(), h.calls)
@@ -110,7 +110,7 @@ class WidgetGridKeysTest {
             for (key in listOf(Key.DirectionRight, Key.DirectionLeft, Key.MoveHome, Key.MoveEnd)) {
                 moveNode.performKeyInput { pressKey(key) }
                 waitForIdle()
-                announcements += said()
+                announcements += gridSays()
             }
             assertEquals(listOf("4 of 4", "2 of 4", "1 of 4", "4 of 4"), announcements)
             moveNode.performKeyInput { pressKey(Key.Enter) }
@@ -139,7 +139,7 @@ class WidgetGridKeysTest {
             assertEquals(before, cardCorner("c"))
             assertEquals(emptyList<String>(), h.calls)
             cardHead("c").assertIsFocused()
-            assertEquals("Back to 3 of 4", said())
+            assertEquals("Back to 3 of 4", gridSays())
         }
     }
 
@@ -278,13 +278,13 @@ class WidgetGridKeysTest {
             runOnIdle { actionsOf("Messages").first { it.label == "Move after Servers" }.action() }
             waitForIdle()
             assertEquals(listOf("order acbdefghi"), h.drainCalls())
-            assertEquals("3 of 9", said())
+            assertEquals("3 of 9", gridSays())
 
             // Move Messages before Servers -> back to 2 of 9!
             runOnIdle { actionsOf("Messages").first { it.label == "Move before Servers" }.action() }
             waitForIdle()
             assertEquals(listOf("order abcdefghi"), h.drainCalls())
-            assertEquals("2 of 9", said())
+            assertEquals("2 of 9", gridSays())
 
             // Make larger via TalkBack action.
             runOnIdle { actionsOf("Messages").first { it.label == "Make larger" }.action() }

@@ -252,7 +252,7 @@ internal fun ComposeUiTest.rests(ms: Long = 900L) {
 }
 
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.said(): String =
+internal fun ComposeUiTest.gridSays(): String =
     onNode(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
         .fetchSemanticsNode()
         .config
