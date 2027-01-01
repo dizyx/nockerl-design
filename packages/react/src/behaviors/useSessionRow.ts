@@ -22,6 +22,15 @@ export interface Waits {
   end: RowEnd;
 }
 
+/** Snapshot of the session row's measured geometry for consumers like fork flight. */
+export interface RowMetrics {
+  places: readonly RowPiece[];
+  start: number;
+  end: number;
+  gap: number;
+  openIndex: number;
+}
+
 /** Where each session stands when there is room for all of them, how long all of it is, and how much is free in front of the first one and behind the last one. */
 interface Room {
   places: RowPiece[];
@@ -51,7 +60,7 @@ export function useSessionRow(
   initialHoldP = 0,
 ) {
   const [waits, setWaits] = useState<Waits>();
-  const room = useRef<Room & { gap: number; addW: number }>({ places: [], long: 0, start: 0, end: 0, gap: 0, addW: 0 });
+  const room = useRef<Room & { gap: number; addW: number; openIndex: number }>({ places: [], long: 0, start: 0, end: 0, gap: 0, addW: 0, openIndex: -1 });
   const holdPRef = useRef(Math.min(1, Math.max(0, initialHoldP)));
   const lookRef = useRef<(() => void) | undefined>(undefined);
   const last = useRef<Element | undefined>(undefined);
@@ -132,7 +141,7 @@ export function useSessionRow(
       });
       const lastChild = inner.lastElementChild;
       const addW = lastChild?.matches('.nk-scb__add, .nk-scb__add-wrap') ? lastChild.getBoundingClientRect().width || 40 : 0;
-      room.current = { places, long: from - gap, start: numberOf(style.paddingInlineStart), end: numberOf(style.paddingInlineEnd), gap, addW };
+      room.current = { places, long: from - gap, start: numberOf(style.paddingInlineStart), end: numberOf(style.paddingInlineEnd), gap, addW, openIndex: its };
       look();
     };
     measure();
@@ -199,5 +208,11 @@ export function useSessionRow(
     goTo(outer, Math.max(0, comesInto(place, free, FADES) - first), atOnce);
   };
 
-  return { waits, bringsToMiddle, bringsIntoView, syncHold };
+  /** Returns the latest measured row geometry (places, padding, gap, and open chip index). */
+  const rowMetrics = useCallback((): RowMetrics => {
+    const { places, start, end, gap, openIndex } = room.current;
+    return { places, start, end, gap, openIndex };
+  }, []);
+
+  return { waits, bringsToMiddle, bringsIntoView, syncHold, rowMetrics };
 }

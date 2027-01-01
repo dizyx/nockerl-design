@@ -2,14 +2,7 @@
  * forkFlightDom.ts: DOM capture, flying element construction, and edge-fade helpers for useForkFlight.
  */
 import { cloneChipContent, cloneRowVisual, findRowBox } from './cloneForFlight.js';
-import {
-  FLYING_ATTR,
-  opaqueColor,
-  PANEL_ROW_ATTR,
-  visiblePortion,
-  type FlightFrame,
-  type Rect,
-} from './forkFlight.js';
+import { FLYING_ATTR, PANEL_ROW_ATTR, visiblePortion, type FlightFrame, type Rect } from './forkFlight.js';
 import type { NockerlSession } from './sessions.js';
 
 export const EDGE_FADE_PX = 30;
@@ -28,6 +21,7 @@ export interface CapturedRow {
   fromBorderWidth: number;
   fromRadius: number;
   rowClone: HTMLElement;
+  applyScroll: () => void;
 }
 
 export interface BuiltFlightItem extends CapturedRow {
@@ -73,7 +67,6 @@ export function captureForkRows(
 ): CapturedRow[] {
   const viewport: Rect = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
   const frameClip = intersectRects(toRect(frame.getBoundingClientRect()), viewport);
-  const chromeBg = getComputedStyle(root).backgroundColor || 'rgb(21, 23, 26)';
   const rtl = getComputedStyle(root).direction === 'rtl';
   const claimed = new Set<string>();
   const captured: CapturedRow[] = [];
@@ -96,9 +89,7 @@ export function captureForkRows(
     const csRow = getComputedStyle(boxEl);
     const fromBorderWidth = cssNum(csRow.borderTopWidth) || 1;
     const fromRadius = Math.min(cssNum(csRow.borderTopLeftRadius) || 12, visRect.height / 2, visRect.width / 2);
-    const fromBg = opaqueColor(csRow.backgroundColor, chromeBg);
-    const fromBorderColor = csRow.borderTopColor || 'transparent';
-    const rowClone = cloneRowVisual(boxEl, rowRect);
+    const cloned = cloneRowVisual(boxEl, rowRect);
 
     const prevVisibility = boxEl.style.visibility;
     boxEl.style.visibility = 'hidden';
@@ -115,11 +106,12 @@ export function captureForkRows(
       },
       contentTopOffset: rowRect.top - visRect.top,
       contentStartOffset: rtl ? visRect.left + visRect.width - (rowRect.left + rowRect.width) : rowRect.left - visRect.left,
-      fromBg,
-      fromBorderColor,
+      fromBg: csRow.backgroundColor || 'transparent',
+      fromBorderColor: csRow.borderTopColor || 'transparent',
       fromBorderWidth,
       fromRadius,
-      rowClone,
+      rowClone: cloned.node,
+      applyScroll: cloned.applyScroll,
     });
   }
   return captured;
@@ -131,7 +123,6 @@ export function buildFlightItem(
   chipEl: HTMLElement,
   gap: number,
   hasGap: boolean,
-  chromeBg: string,
 ): { item: BuiltFlightItem; span: number } {
   const csChipEl = getComputedStyle(chipEl);
   const chipRect = toRect(chipEl.getBoundingClientRect());
@@ -141,7 +132,7 @@ export function buildFlightItem(
 
   const chipBody = chipEl.querySelector<HTMLElement>('.nk-cchip__body') ?? chipEl;
   const csBody = getComputedStyle(chipBody);
-  const toBg = opaqueColor(csBody.backgroundColor, chromeBg);
+  const toBg = csBody.backgroundColor || 'transparent';
   const toBorderColor = csBody.borderTopColor || 'transparent';
   const toBorderWidth = cssNum(csBody.borderTopWidth) || 1;
   const parsedRadius = cssNum(csBody.borderTopLeftRadius);

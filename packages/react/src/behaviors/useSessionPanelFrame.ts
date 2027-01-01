@@ -20,10 +20,11 @@ import {
   runsOpacity,
 } from '../sessionPanelMovement.js';
 import type { NockerlSession } from '../sessions.js';
-import { closedWidth, highestPanel } from '../sessionPanelSizes.js';
+import { availableWidth, closedWidth, highestPanel } from '../sessionPanelSizes.js';
 import { isStill, play, pull, wantsLessMotion, type Moving } from '../spring.js';
 import type { ForkFlightHandle } from './useForkFlight.js';
 import { useSessionPanelKeys } from './useSessionPanelKeys.js';
+import type { RowMetrics } from './useSessionRow.js';
 
 const MIN_OPEN_PIXELS = 120;
 
@@ -46,7 +47,8 @@ export interface SessionPanelFrameOptions {
   panelFreeBelow: number | undefined;
   bringsIntoView: (at: number, atOnce?: boolean) => void;
   syncHold: (p: number) => void;
-  forkFlight?: ForkFlightHandle | undefined;
+  rowMetrics: () => RowMetrics;
+  forkFlight: ForkFlightHandle;
 }
 
 export interface SessionPanelFrameState {
@@ -80,6 +82,7 @@ export function useSessionPanelFrame({
   panelFreeBelow = DEFAULT_FREE_BELOW,
   bringsIntoView,
   syncHold,
+  rowMetrics,
   forkFlight,
 }: SessionPanelFrameOptions): SessionPanelFrameState {
   const hasPanel = isPresent(panel);
@@ -260,11 +263,7 @@ export function useSessionPanelFrame({
     const csRoot = getComputedStyle(root);
     const rawBorderX = root.offsetWidth - root.clientWidth;
     const borderX = rawBorderX > 0 ? rawBorderX : (parseFloat(csRoot.borderLeftWidth) || 1.5) + (parseFloat(csRoot.borderRightWidth) || 1.5);
-    const parent = root.parentElement;
-    const csParent = parent ? getComputedStyle(parent) : null;
-    const avail = parent
-      ? parent.clientWidth - (parseFloat(csParent!.paddingLeft) || 0) - (parseFloat(csParent!.paddingRight) || 0)
-      : window.innerWidth;
+    const avail = availableWidth(root);
     const openW = avail > 0 ? Math.min(avail, PANEL_MAX_WIDTH) : PANEL_MAX_WIDTH;
     const closedW = nextTarget === 0
       ? closedWidthNow(avail, borderX)
@@ -345,10 +344,10 @@ export function useSessionPanelFrame({
     }
 
     const geom = openGeomRef.current;
-    if (nextTarget === 0 && forkFlight?.hasPending() && scrollRef.current) {
+    if (nextTarget === 0 && forkFlight.hasPending() && scrollRef.current) {
       const started = forkFlight.startFlight({
         root, scroll: scrollRef.current, tools: toolsRef.current, frame, lineWrap, content,
-        getSeen: () => latestRef.current.seen, openPRef, geom, maxHeightNow, closedWidthNow, applyProgress, onFinish: rest,
+        getSeen: () => latestRef.current.seen, rowMetrics, openPRef, geom, maxHeightNow, closedWidthNow, applyProgress, onFinish: rest,
       });
       if (started) { stopOpenRef.current = () => forkFlight.cancel(false); return; }
     }
@@ -388,7 +387,7 @@ export function useSessionPanelFrame({
       paint,
       rest,
     );
-  }, [hasPanel, isThere, applyMaxHeight, applyProgress, closedWidthNow, maxHeightNow, drawPeak, giveBack, contentRef, frameRef, lineWrapRef, rootRef, scrollRef, toolsRef, forkFlight]);
+  }, [hasPanel, isThere, applyMaxHeight, applyProgress, closedWidthNow, maxHeightNow, drawPeak, giveBack, contentRef, frameRef, lineWrapRef, rootRef, scrollRef, toolsRef, rowMetrics, forkFlight]);
 
   // Stop springs on unmount.
   useEffect(() => {

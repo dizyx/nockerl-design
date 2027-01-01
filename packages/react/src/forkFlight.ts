@@ -1,5 +1,5 @@
 /**
- * forkFlight.ts: pure geometry, curves, color compositing, and scroll math for rows of a closing session panel
+ * forkFlight.ts: pure geometry, curves, and scroll math for rows of a closing session panel
  * flying into their chips in the pill. No DOM and no React.
  */
 import { comesInto, heldAt, wideOf, type RowPiece } from './sessionRow.js';
@@ -171,36 +171,4 @@ export function scrollTargetForNew(
   };
 
   return solveFor(group);
-}
-
-/** Parses `rgb(r, g, b)` or `rgba(r, g, b, a)` (comma or space syntax) into 0..255 channels and 0..1 alpha. */
-export function parseRgb(input: string): [number, number, number, number] | null {
-  const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i.exec(input.trim());
-  if (!m) return null;
-  const r = Number(m[1]);
-  const g = Number(m[2]);
-  const b = Number(m[3]);
-  let a = 1;
-  if (m[4] !== undefined) {
-    a = m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
-  }
-  if (![r, g, b, a].every(Number.isFinite)) return null;
-  return [r, g, b, clamp01(a)];
-}
-
-/**
- * Guarantees a solid (alpha = 1) RGB color by compositing `color` over `under` whenever `color` is translucent.
- * Falls back to `under` when `color` is transparent or unparseable.
- */
-export function opaqueColor(color: string, under: string): string {
-  const fg = parseRgb(color);
-  const bg = parseRgb(under);
-  if (!fg) return bg ? `rgb(${Math.round(bg[0])}, ${Math.round(bg[1])}, ${Math.round(bg[2])})` : under;
-  if (fg[3] >= 0.999) return `rgb(${Math.round(fg[0])}, ${Math.round(fg[1])}, ${Math.round(fg[2])})`;
-  if (!bg) return `rgb(${Math.round(fg[0])}, ${Math.round(fg[1])}, ${Math.round(fg[2])})`;
-  const a = fg[3];
-  const r = Math.round(fg[0] * a + bg[0] * (1 - a));
-  const g = Math.round(fg[1] * a + bg[1] * (1 - a));
-  const b = Math.round(fg[2] * a + bg[2] * (1 - a));
-  return `rgb(${r}, ${g}, ${b})`;
 }

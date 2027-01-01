@@ -1,119 +1,17 @@
 /**
- * cloneForFlight.ts: builds inert, non-interactive visual copies of a panel row and a session chip for the fork flight.
- * Strips all ids, names, ARIA attributes, focusability, and form controls, copies live textarea/input text and scroll
- * offsets, and removes any own ground or border from the inner layers so the flying shell is the only pill.
+ * cloneForFlight.ts: builds inert visual copies of a panel row and a session chip for the fork flight.
+ * Uses plain `cloneNode(true)` inside an `inert` + `aria-hidden` layer, stripping only `id`, `name`, and
+ * `autofocus`, and copying live field values, choices, and scroll positions by walking both trees together.
  */
 import type { Rect } from './forkFlight.js';
 
-const STRIP_ATTRS = [
-  'id',
-  'for',
-  'name',
-  'form',
-  'tabindex',
-  'role',
-  'contenteditable',
-  'autofocus',
-  'disabled',
-  'required',
-  'readonly',
-  'title',
-  'alt',
-  'href',
-  'target',
-  'download',
-  'rel',
-  'action',
-  'method',
-  'type',
-  'value',
-  'checked',
-  'selected',
-  'placeholder',
-];
+const STRIP_ATTRS = ['id', 'name', 'autofocus'] as const;
 
-const DROP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'IFRAME', 'AUDIO', 'VIDEO', 'OBJECT', 'EMBED']);
-
-const TEXT_PROPS = [
-  'boxSizing',
-  'display',
-  'gridArea',
-  'width',
-  'height',
-  'minWidth',
-  'minHeight',
-  'maxWidth',
-  'maxHeight',
-  'marginTop',
-  'marginRight',
-  'marginBottom',
-  'marginLeft',
-  'paddingTop',
-  'paddingRight',
-  'paddingBottom',
-  'paddingLeft',
-  'borderTopWidth',
-  'borderRightWidth',
-  'borderBottomWidth',
-  'borderLeftWidth',
-  'borderTopStyle',
-  'borderRightStyle',
-  'borderBottomStyle',
-  'borderLeftStyle',
-  'borderTopColor',
-  'borderRightColor',
-  'borderBottomColor',
-  'borderLeftColor',
-  'borderRadius',
-  'backgroundColor',
-  'color',
-  'fontFamily',
-  'fontSize',
-  'fontWeight',
-  'fontStyle',
-  'lineHeight',
-  'letterSpacing',
-  'textAlign',
-  'direction',
-  'whiteSpace',
-  'wordBreak',
-  'overflowWrap',
-  'opacity',
-] as const;
-
-const CONTROL_PROPS = [
-  'boxSizing',
-  'display',
-  'alignItems',
-  'justifyContent',
-  'flexDirection',
-  'flex',
-  'gap',
-  'columnGap',
-  'rowGap',
-  'gridArea',
-  'gridColumn',
-  'gridRow',
-  'position',
-  'inset',
-  'width',
-  'height',
-  'minWidth',
-  'minHeight',
-  'margin',
-  'padding',
-  'border',
-  'borderRadius',
-  'background',
-  'boxShadow',
-  'color',
-  'font',
-  'lineHeight',
-  'letterSpacing',
-  'textAlign',
-  'whiteSpace',
-  'opacity',
-] as const;
+export interface ClonedTree {
+  node: HTMLElement;
+  /** Applies captured scroll offsets after the clone is attached to the document. */
+  applyScroll: () => void;
+}
 
 /** Finds the visual box element inside a `NockerlPanelRow` wrapper (unwrapping `display: contents` and `NockerlTextArea`). */
 export function findRowBox(rowEl: HTMLElement): HTMLElement {
@@ -129,158 +27,69 @@ export function findRowBox(rowEl: HTMLElement): HTMLElement {
   return target;
 }
 
-function stripAttributes(el: Element): void {
-  for (const attr of STRIP_ATTRS) el.removeAttribute(attr);
-  for (const name of [...el.getAttributeNames()]) {
-    if (name.startsWith('aria-') || name.startsWith('on')) el.removeAttribute(name);
-  }
-}
+function cloneSubtree(root: HTMLElement): ClonedTree {
+  const clone = root.cloneNode(true) as HTMLElement;
+  const scrolls: [Element, number, number][] = [];
 
-function copyStyles(src: Element, dst: HTMLElement, props: readonly string[]): void {
-  const cs = getComputedStyle(src);
-  for (const prop of props) {
-    const value = cs[prop as keyof CSSStyleDeclaration];
-    if (typeof value === 'string' && value.length > 0) {
-      (dst.style as unknown as Record<string, string>)[prop] = value;
+  const sync = (src: Element, dst: Element): void => {
+    for (const attr of STRIP_ATTRS) dst.removeAttribute(attr);
+    if (src instanceof HTMLTextAreaElement && dst instanceof HTMLTextAreaElement) {
+      dst.value = src.value;
+    } else if (src instanceof HTMLInputElement && dst instanceof HTMLInputElement) {
+      dst.value = src.value;
+      dst.checked = src.checked;
+    } else if (src instanceof HTMLSelectElement && dst instanceof HTMLSelectElement) {
+      dst.selectedIndex = src.selectedIndex;
     }
-  }
+    if (src.scrollTop !== 0 || src.scrollLeft !== 0) {
+      scrolls.push([dst, src.scrollTop, src.scrollLeft]);
+    }
+    const srcKids = src.children;
+    const dstKids = dst.children;
+    for (let i = 0; i < srcKids.length && i < dstKids.length; i++) {
+      sync(srcKids[i]!, dstKids[i]!);
+    }
+  };
+
+  sync(root, clone);
+  return {
+    node: clone,
+    applyScroll: () => {
+      for (const [el, top, left] of scrolls) {
+        el.scrollTop = top;
+        el.scrollLeft = left;
+      }
+    },
+  };
 }
 
-function replaceTextArea(src: HTMLTextAreaElement): HTMLElement {
-  const box = document.createElement('div');
-  copyStyles(src, box, TEXT_PROPS);
-  box.style.overflow = 'hidden';
-  box.style.whiteSpace = 'pre-wrap';
-  box.style.overflowWrap = 'break-word';
-  box.style.pointerEvents = 'none';
-
-  const inner = document.createElement('div');
-  const innerWidth = src.clientWidth - (parseFloat(box.style.paddingLeft) || 0) - (parseFloat(box.style.paddingRight) || 0);
-  if (innerWidth > 0) inner.style.width = `${innerWidth}px`;
-  inner.style.whiteSpace = 'pre-wrap';
-  inner.style.overflowWrap = 'break-word';
-  if (src.scrollTop !== 0 || src.scrollLeft !== 0) {
-    inner.style.transform = `translate(${-src.scrollLeft}px, ${-src.scrollTop}px)`;
-  }
-
-  if (src.value.length > 0) {
-    inner.textContent = src.value;
-  } else if (src.placeholder) {
-    inner.textContent = src.placeholder;
-    const phColor = getComputedStyle(src, '::placeholder').color;
-    if (phColor) inner.style.color = phColor;
-  }
-  box.appendChild(inner);
-  return box;
+/** Clones a row's visual box at its fixed starting size with its own ground, border color, and shadow stripped. */
+export function cloneRowVisual(boxEl: HTMLElement, rowRect: Rect): ClonedTree {
+  const cloned = cloneSubtree(boxEl);
+  const s = cloned.node.style;
+  s.boxSizing = 'border-box';
+  s.width = `${rowRect.width.toFixed(2)}px`;
+  s.height = `${rowRect.height.toFixed(2)}px`;
+  s.margin = '0';
+  s.background = 'transparent';
+  s.borderColor = 'transparent';
+  s.boxShadow = 'none';
+  return cloned;
 }
 
-function replaceInput(src: HTMLInputElement): HTMLElement {
-  const box = document.createElement('div');
-  copyStyles(src, box, TEXT_PROPS);
-  box.style.overflow = 'hidden';
-  box.style.whiteSpace = 'nowrap';
-  box.style.pointerEvents = 'none';
-
-  const inner = document.createElement('span');
-  if (src.scrollLeft !== 0) {
-    inner.style.display = 'inline-block';
-    inner.style.transform = `translateX(${-src.scrollLeft}px)`;
-  }
-  if (src.value.length > 0) {
-    inner.textContent = src.value;
-  } else if (src.placeholder) {
-    inner.textContent = src.placeholder;
-    const phColor = getComputedStyle(src, '::placeholder').color;
-    if (phColor) inner.style.color = phColor;
-  }
-  box.appendChild(inner);
-  return box;
-}
-
-function replaceSelect(src: HTMLSelectElement): HTMLElement {
-  const box = document.createElement('div');
-  copyStyles(src, box, TEXT_PROPS);
-  box.style.overflow = 'hidden';
-  box.style.whiteSpace = 'nowrap';
-  box.textContent = src.selectedOptions[0]?.textContent ?? '';
-  return box;
-}
-
-function sanitizeNode(node: Node): Node | null {
-  if (node.nodeType === Node.TEXT_NODE) return node.cloneNode(true);
-  if (!(node instanceof Element)) return null;
-  const tag = node.tagName.toUpperCase();
-  if (DROP_TAGS.has(tag)) return null;
-
-  if (node instanceof HTMLTextAreaElement) return replaceTextArea(node);
-  if (node instanceof HTMLInputElement) return replaceInput(node);
-  if (node instanceof HTMLSelectElement) return replaceSelect(node);
-
-  // Preserve SVG graphics intact while stripping ids and ARIA attributes inside them.
-  if (node instanceof SVGElement) {
-    const svgClone = node.cloneNode(true) as SVGElement;
-    stripAttributes(svgClone);
-    for (const child of svgClone.querySelectorAll('*')) stripAttributes(child);
-    return svgClone;
-  }
-
-  let dst: HTMLElement;
-  if (tag === 'BUTTON' || tag === 'A' || tag === 'LABEL' || tag === 'FORM' || tag === 'FIELDSET' || tag === 'SUMMARY' || tag === 'DETAILS') {
-    const cs = getComputedStyle(node);
-    const isBlock = cs.display === 'block' || cs.display === 'flex' || cs.display === 'grid';
-    dst = document.createElement(isBlock ? 'div' : 'span');
-    if (node.className && typeof node.className === 'string') dst.className = node.className;
-    const inlineStyle = node.getAttribute('style');
-    if (inlineStyle) dst.setAttribute('style', inlineStyle);
-    // For non-design controls (without an nk-* class), copy computed look so UA button/link styles stay intact.
-    if (!/\bnk-/.test(dst.className)) copyStyles(node, dst, CONTROL_PROPS);
-  } else {
-    dst = node.cloneNode(false) as HTMLElement;
-    stripAttributes(dst);
-  }
-
-  for (const child of node.childNodes) {
-    const cloned = sanitizeNode(child);
-    if (cloned) dst.appendChild(cloned);
-  }
-  return dst;
-}
-
-/**
- * Clones a row's visual box at its exact starting dimensions, removing its own ground, border color, and shadow
- * so the flying shell draws the smoothly morphing background and border instead.
- */
-export function cloneRowVisual(boxEl: HTMLElement, rowRect: Rect): HTMLElement {
-  const clone = (sanitizeNode(boxEl) as HTMLElement | null) ?? document.createElement('div');
-  clone.style.boxSizing = 'border-box';
-  clone.style.width = `${rowRect.width.toFixed(2)}px`;
-  clone.style.height = `${rowRect.height.toFixed(2)}px`;
-  clone.style.margin = '0';
-  clone.style.background = 'transparent';
-  clone.style.borderColor = 'transparent';
-  clone.style.boxShadow = 'none';
-  clone.style.animation = 'none';
-  clone.style.transition = 'none';
-  return clone;
-}
-
-/**
- * Clones a session chip's inner body (sign, name, context line) without its pill ground, border, or shadow,
- * sized to match the real chip's inner box so there is never a pill inside a pill.
- */
+/** Clones a chip's inner body (sign, name, context line) without its pill ground, border, or shadow. */
 export function cloneChipContent(chipEl: HTMLElement, innerWidth: number): HTMLElement {
   const body = chipEl.querySelector<HTMLElement>('.nk-cchip__body') ?? chipEl;
   const cs = getComputedStyle(body);
-  const clone = (sanitizeNode(body) as HTMLElement | null) ?? document.createElement('span');
-  clone.style.boxSizing = 'border-box';
-  clone.style.width = `${Math.max(0, innerWidth).toFixed(2)}px`;
-  clone.style.minHeight = '0';
-  clone.style.margin = '0';
-  clone.style.border = '0';
-  clone.style.background = 'transparent';
-  clone.style.boxShadow = 'none';
-  clone.style.color = cs.color;
-  clone.style.animation = 'none';
-  clone.style.transition = 'none';
-  return clone;
+  const { node } = cloneSubtree(body);
+  const s = node.style;
+  s.boxSizing = 'border-box';
+  s.width = `${Math.max(0, innerWidth).toFixed(2)}px`;
+  s.minHeight = '0';
+  s.margin = '0';
+  s.border = '0';
+  s.background = 'transparent';
+  s.boxShadow = 'none';
+  s.color = cs.color;
+  return node;
 }

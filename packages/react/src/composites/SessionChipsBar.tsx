@@ -64,7 +64,10 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb__flight *, .nk-scb__flight *::before, .nk-scb__flight *::after { animation: none !important; transition: none !important; pointer-events: none !important; }
 .nk-scb__fly {
   box-sizing: border-box; position: absolute; overflow: hidden; border-style: solid;
-  background: color-mix(in srgb, var(--nk-fly-to-bg) var(--nk-fly-p, 0%), var(--nk-fly-from-bg));
+  --nk-fly-bg: color-mix(in srgb, var(--nk-fly-to-bg) var(--nk-fly-p, 0%), var(--nk-fly-from-bg));
+  background-color: var(--color-chrome-surface);
+  background-image: linear-gradient(var(--nk-fly-bg), var(--nk-fly-bg));
+  background-origin: border-box;
   border-color: color-mix(in srgb, var(--nk-fly-to-bd) var(--nk-fly-p, 0%), var(--nk-fly-from-bd));
   box-shadow:
     0 var(--elevation-level1) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * var(--nk-fly-x, 0) * 100%), transparent),
@@ -78,7 +81,7 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
     inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 .nk-scb__fly-from { position: absolute; }
-.nk-scb__fly-to { position: absolute; inset-inline-start: 0; top: 50%; transform: translateY(-50%); }
+.nk-scb__fly-to { position: absolute; inset-block: 0; inset-inline-start: 0; display: flex; align-items: center; }
 .nk-scb__flight .nk-scb__fly-to .nk-cchip__body { background: transparent; border: 0; box-shadow: none; min-height: 0; }
 .nk-scb--named { margin-top: ${LABEL_OUT}; --nk-scb-above: ${LABEL_IN}; }
 /* Its name stands beside the page, so nothing hangs into it. Its edge stays where it is. */
@@ -308,7 +311,7 @@ export function NockerlSessionChipsBar({
     skip: forkFlight.isFlying,
   });
   const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
-  const { waits, bringsToMiddle, bringsIntoView, syncHold } = useSessionRow(box, seen, open, children, hasPanelProp ? 1 : 0);
+  const { waits, bringsToMiddle, bringsIntoView, syncHold, rowMetrics } = useSessionRow(box, seen, open, children, hasPanelProp ? 1 : 0);
   const { hasPanel, isThere, shownPanel, onRootKeyDown } = useSessionPanelFrame({
     rootRef,
     scrollRef: box,
@@ -328,6 +331,7 @@ export function NockerlSessionChipsBar({
     panelFreeBelow,
     bringsIntoView,
     syncHold,
+    rowMetrics,
     forkFlight,
   });
 
