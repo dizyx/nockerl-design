@@ -108,6 +108,7 @@ NockerlChatInput(
     { name: 'sendContentDescription', type: 'String', default: '"Send"', description: 'The accessible name of the round button while it sends.' },
     { name: 'micContentDescription', type: 'String', default: '"Voice input"', description: 'The accessible name of the round button while it records.' },
     { name: 'running', type: 'NockerlRunning?', default: 'null', description: 'What still runs, also after the reply: a tag in the edge of the pill, which opens a list. Without it, nothing is different.' },
+    { name: 'plan', type: 'NockerlPlan?', default: 'null', description: 'What the session has planned for itself, and how far it is: a tag on the line that opens the list of steps. Without any step, nothing is different.' },
     { name: 'onStop', type: '(() -> Unit)?', default: 'null', description: 'Shows "Stop" on the line of the pill, and is called when it is tapped. Pass it while a reply is written, and leave it out when the reply is done.' },
     { name: 'stopping', type: 'Boolean', default: 'false', description: 'Somebody has stopped the reply, and it has not answered yet. "Stop" is off then, and says "Stopping".' },
     { name: 'question', type: 'NockerlQuestion?', default: 'null', description: 'Something that Nockerl has to ask: a yellow tag on the line. When it comes, the box opens by itself with the question and its answers.' },
@@ -388,14 +389,14 @@ A screen reader hears "2 running, next at 15:30" for the tag, and whether the li
 
 ## The plan of a session
 
-A session can track its own steps as a `plan` on the line of the pill. Closed, the tag shows a small peak and a count such as "3 of 5". A click opens the list of steps out of the line, using the same rows and movement as `running`. Android does not have it yet.
+A session can track its own steps as a `plan` on the line of the pill. Closed, the tag shows a small peak and a count such as "3 of 5". A click or tap opens the list of steps out of the line, using the same rows and movement as `running`.
 
 - **The part counts by itself.** While a step runs, the tag shows a cyan peak that rises with the number of the step that runs, and that number. When a step is blocked and none runs, the peak is yellow with its number. When none runs, a flat line shows how many are done. When every step is done, the tag shows the gray mountain and the full count.
-- **Each step carries a `NockerlTaskSign` at 24 wide.** Done and pending steps are muted, while the running step keeps full ink. Long labels end with "…", and a click unfolds the rest. An optional `detail` stands as a second gray line below the label.
+- **Each step carries a `NockerlTaskSign` at 24 wide.** Rows are 44 high on web and 48 high on Android for touch. Done and pending steps are muted, while the running step keeps full ink. Long labels end with "…", and a click or tap unfolds the rest. An optional `detail` stands as a second gray line below the label.
 - **More than five and a half rows scroll** (capped at half of the window). The list opens with the running step in view and one done step above it, and follows as the next step begins until somebody scrolls in it.
 - **A step only runs while the session works.** When the reply is over, the app passes that step as `pending`.
 - **When every step is done and the reply is over,** the app leaves `plan` out.
-- **A question comes before the plan.** When a question arrives while the plan is open, the question takes its place by itself and the plan stays as a tag. Answering the question closes the box.
+- **A question comes before the plan.** When a question arrives while the plan is open, the question takes its place by itself and the plan stays as a tag. Answering the question closes the box. Escape, or "Back" on Android, closes an open list.
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
@@ -418,6 +419,32 @@ import { NockerlChatInput } from '@dizyx/nockerl-react';
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlChatInput
+import com.dizyx.nockerl.design.components.NockerlPlan
+import com.dizyx.nockerl.design.components.NockerlTodoItem
+import com.dizyx.nockerl.design.components.NockerlTodoState
+
+NockerlChatInput(
+    value = draft,
+    onValueChange = { draft = it },
+    onSend = { viewModel.send(draft) },
+    onMic = viewModel::startRecording,
+    plan = NockerlPlan(
+        items = listOf(
+            NockerlTodoItem("Measure the bed at the wall", NockerlTodoState.DONE, id = "measure"),
+            NockerlTodoItem("Look up how wide a rose gets", NockerlTodoState.DONE, id = "width"),
+            NockerlTodoItem("Find out how many fit", NockerlTodoState.RUNNING, id = "count"),
+            NockerlTodoItem("Draw the three rows", NockerlTodoState.PENDING, id = "draw"),
+            NockerlTodoItem("Write the order", NockerlTodoState.PENDING, id = "order"),
+        ),
+    ),
+)
+```
+
+</Fragment>
 </DocTabs>
 
 What `plan` takes (each entry in `items` is a `NockerlTodoItem`, as in [To-do list](/components/todo-widget/)):
@@ -426,6 +453,19 @@ What `plan` takes (each entry in `items` is a `NockerlTodoItem`, as in [To-do li
 <Fragment slot="typescript">
 
 <PropsTable nameLabel="Field" component="NockerlPlan" of="NockerlPlan" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlPlan"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'items', type: 'List<NockerlTodoItem>', required: true, description: 'The steps, from the first to the last. Without any of them, there is no tag.' },
+    { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether the list is open, when the app keeps track of it.' },
+    { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called when somebody opens or closes the list, and when it closes because the plan is gone.' },
+  ]}
+/>
 
 </Fragment>
 </DocTabs>

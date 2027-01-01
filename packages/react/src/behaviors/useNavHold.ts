@@ -83,7 +83,8 @@ export function useNavHold({ box, line, movement, room, isMirrored, projects, co
     if (held.current) movement.current?.letGo(undefined);
     letGo();
   }, [letGo, movement]);
-  useEffect(() => letGo, [letGo]);
+  // At once, because the line that he holds it on has gone already when a later effect ends.
+  useLayoutEffect(() => letGo, [letGo]);
   /** Puts back what he holds. Whether there was something. */
   const putBack = (): boolean => {
     const is = held.current !== undefined;
