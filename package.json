@@ -52,7 +52,7 @@
     "react-dom": "^19.3.1",
     "style-dictionary": "^5.8.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "8.77.0"
+    "typescript-eslint": "8.79.0"
   },
   "//overrides": "svgo 4.1 asks for older versions of these two, which have known security problems. Only Astro's SVG optimizer uses svgo, and it is off here. Remove both once svgo itself asks for css-select 7.",
   "overrides": {

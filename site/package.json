@@ -25,7 +25,7 @@
     "@fontsource/outfit": "^5.3.1",
     "@fontsource/space-mono": "^5.3.1",
     "@lezer/highlight": "^1.2.5",
-    "astro": "^7.5.3",
+    "astro": "^7.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
