@@ -21,6 +21,7 @@ import { NockerlIcon } from '../primitives/Icon.js';
 import { NockerlIconButton } from '../primitives/IconButton.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { CORNER_OPEN, LINE_HEIGHT, PANEL_MAX_WIDTH, PANEL_WIDE } from '../sessionPanelMovement.js';
+import { CLOSED_PILL_MAX } from '../sessionPanelSizes.js';
 import { warningOf, type NockerlSession, type NockerlSessionState, type NockerlTool } from '../sessions.js';
 import { NockerlSessionChip, type NockerlSessionChipDot } from './SessionChip.js';
 
@@ -38,13 +39,11 @@ const LABEL_IN = 'calc(var(--space-3) + var(--space-0-5))';
 const behindHand = (end: string): string => `max(0px, var(--nk-scb-fades-${end}, 0px) - var(--space-10))`;
 /** What the ground of the open one covers beside it, out to the edge where it is held. */
 const outTo = (end: string): string => `calc(-1 * min(var(--nk-scb-held-${end}, 0px), var(--space-2)))`;
-/** Closed pill max width from 600 on. */
-const PILL_MAX_WIDTH = 680;
 
 export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb {
   ${IS_SOLID}
-  box-sizing: border-box; position: relative; display: flex; align-items: center; width: fit-content; max-width: min(100%, ${PILL_MAX_WIDTH}px); padding: var(--nk-scb-above) var(--space-2) var(--nk-scb-below); pointer-events: auto;
+  box-sizing: border-box; position: relative; display: flex; align-items: center; width: fit-content; max-width: min(100%, ${CLOSED_PILL_MAX}px); padding: var(--nk-scb-above) var(--space-2) var(--nk-scb-below); pointer-events: auto;
   --nk-scb-above: var(--space-2); --nk-scb-below: var(--space-2);
   --nk-scb-end-pad: var(--space-2); --nk-scb-gap: var(--space-2);
   /* Somebody pulls the line of the app down to another project, and this one belongs to the open one. */
@@ -119,30 +118,21 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 }
 .nk-scb--panel .nk-scb__add {
   --nk-scb-add-bg: color-mix(in srgb, var(--color-session-chip-active) calc((1 - var(--nk-scb-open, 1)) * 100%), transparent);
-  color: color-mix(in srgb, var(--color-on-chrome-muted) calc(var(--nk-scb-open, 1) * 100%), var(--color-on-accent));
-  box-shadow:
+  --nk-scb-add-shadow:
     0 var(--elevation-level1) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * (1 - var(--nk-scb-open, 1)) * 100%), transparent),
     inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-surface-highlight) calc((1 - var(--nk-scb-open, 1)) * 100%), transparent);
+  color: color-mix(in srgb, var(--color-on-chrome-muted) calc(var(--nk-scb-open, 1) * 100%), var(--color-on-accent));
+  box-shadow: var(--nk-scb-add-shadow);
 }
-.nk-scb--panel:not([data-panel-moves]) .nk-scb__add--open {
-  --nk-scb-add-bg: transparent;
-  color: var(--color-on-chrome-muted);
-  box-shadow: none;
+/* While it turns, the mouse is still on it, and changes nothing. */
+.nk-scb--panel[data-panel-moves] .nk-scb__add:is(:hover, :active):not(:disabled) { filter: none; transform: none; box-shadow: var(--nk-scb-add-shadow); }
+.nk-scb--panel:not([data-panel-moves]) .nk-scb__add--open, .nk-scb--panel:not([data-panel-moves]) .nk-scb__add--open:is(:hover, :active):not(:disabled) {
+  --nk-scb-add-bg: transparent; color: var(--color-on-chrome-muted); filter: none; transform: none; box-shadow: none;
 }
-.nk-scb--panel .nk-scb__add--open:hover:not(:disabled) {
-  --nk-scb-add-bg: color-mix(in srgb, var(--color-on-chrome) 7%, transparent);
-  color: var(--color-on-chrome);
-  filter: none;
-  transform: none;
-  box-shadow: none;
+@media (hover: hover) {
+  .nk-scb--panel:not([data-panel-moves]) .nk-scb__add--open:hover:not(:disabled) { --nk-scb-add-bg: color-mix(in srgb, var(--color-on-chrome) 7%, transparent); color: var(--color-on-chrome); }
 }
-.nk-scb--panel .nk-scb__add--open:active:not(:disabled) {
-  --nk-scb-add-bg: color-mix(in srgb, var(--color-on-chrome) 4%, transparent);
-  color: var(--color-on-chrome);
-  filter: none;
-  transform: scale(.94);
-  box-shadow: none;
-}
+.nk-scb--panel:not([data-panel-moves]) .nk-scb__add--open:active:not(:disabled) { --nk-scb-add-bg: color-mix(in srgb, var(--color-on-chrome) 4%, transparent); color: var(--color-on-chrome); transform: scale(.94); }
 .nk-scb--panel .nk-scb__add > span { transform: rotate(calc(var(--nk-scb-open, 1) * 45deg)); }
 /* Somebody waits further on. */
 .nk-scb__waits { all: unset; position: absolute; z-index: 1; top: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; width: var(--space-10); padding: 0 calc(var(--space-1) + var(--space-0-5)); border-radius: var(--radius-pill); color: var(--color-status-warning); cursor: pointer; }

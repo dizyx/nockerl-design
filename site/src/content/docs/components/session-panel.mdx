@@ -1,6 +1,6 @@
 ---
 title: Session panel
-description: The frame that opens out of the session pill for creating or configuring a session, with a peaked divider, editable head, and animated page switches.
+description: What opens out of the pill with the sessions. A new one gets its name and what it runs on there, and an existing one gets something else to run on.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -9,17 +9,20 @@ import SessionPanelDemo from '../../../components/demos/SessionPanelDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-`NockerlSessionPanel` sits inside the `panel` slot of [`NockerlSessionChipsBar`](/components/sessions/). The pill expands downward around it, a 1 px divider separates the session row from the panel with a small upward peak pointing at the session it belongs to, and the plus button turns by 45 degrees into a close button. Use a [window](/components/window/) for standalone forms outside a chat, or a [sheet](/components/bottom-sheet/) for short action lists.
+The pill with all sessions of a project opens, and below its row stands one of them: a new one with the name that it gets, or an existing one with what it runs on. A small peak in the line between the two points at it, and the plus turns into an x. `NockerlSessionPanel` is what stands there, as the `panel` of a [`NockerlSessionChipsBar`](/components/sessions/).
+
+Something longer that belongs to no session is a [window](/components/window/), and a few actions are a [sheet](/components/bottom-sheet/).
 
 <Example caption="Live · web">
   <SessionPanelDemo client:visible />
 </Example>
 
 <DocCallout tone="tip" title="How it behaves">
-- **Not modal.** The panel is a `section` labelled by the session name. The chat behind it stays usable, and clicking outside does not close it.
-- **Responsive by container.** The panel names its own container `nk-session-panel`. Below 600 wide, `choice` spans the full width below the head; from 600 on it moves into the head at 400 wide.
-- **Bounded to the viewport.** When content exceeds the room above `panelFreeBelow` (96 by default), the page scrolls while the head stays fixed.
-- **Keyboard and escape.** Escape reverts an active rename first, then closes the panel when focus is inside the pill or nowhere, yielding to any open menu or dialog above it.
+- **The chat stays usable.** The panel stands over it, and nothing behind it is locked. A click beside the panel doesn't close it, only the x and Escape do.
+- **The first choice stands where there is room:** `choice` is below the name, and beside it as soon as the panel is 600 wide.
+- **The message box stays free.** The panel ends 96 above the lower edge of the window, or as far above it as `panelFreeBelow` says. What is longer scrolls, and the name stays.
+- **Another `page` takes the place of the one before,** and the panel becomes as high as that one. The old page is gone before the new one comes.
+- **Escape goes one step back.** While somebody changes a name, the old one comes back. After that, it closes the panel, unless a menu or a dialog stands over it.
 </DocCallout>
 
 ## Code

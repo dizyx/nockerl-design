@@ -443,7 +443,7 @@ const traceReal = (act: () => Promise<unknown>, waitMs = 750) =>
       }),
     );
 
-test('7. real-clock closing and opening never flash or reverse height (fixes 1 and 4), and lower runsOn label fades smoothly', async () => {
+test('7. on a real clock, the height only falls while it closes and only rises while it opens, and the label at the lower edge fades', async () => {
   for (const width of [411, 1280]) {
     await show({ panelOpen: true, panelAbout: 'new', isNew: true }, width, 800);
     // Close: height must never increase by more than 1 px on any frame (catches 1-frame flash & 8px end jump)
@@ -477,7 +477,7 @@ test('7. real-clock closing and opening never flash or reverse height (fixes 1 a
   }
 });
 
-test('8. with overflowing row, plus slides smoothly in and out (fix 2), and open x is plain and gray (fix 6)', async () => {
+test('8. with more sessions than have room, the plus slides in and out, and the open x is plain and gray', async () => {
   const twelve = await page.evaluate(() => (globalThis as unknown as OnPage).TWELVE_SESSIONS);
   await show({ sessions: twelve, open: 's1', panelOpen: false }, 411, 800);
 
@@ -505,7 +505,7 @@ test('8. with overflowing row, plus slides smoothly in and out (fix 2), and open
   expect(midClosePlus.length, 'plus passes through partial visibility while sliding out').toBeGreaterThan(0);
 });
 
-test('9. starting a 4th session while closing at 1280 closes smoothly to the new width without jumping (fix 8) and never fades through the open chip (fix 3)', async () => {
+test('9. a session that starts while the panel closes makes the pill wider without a jump, and the row never fades through the open one', async () => {
   // Start closed with 3 sessions so any stale closed width would reflect 3 sessions, then open, then start a 4th and close in one render.
   await show({ only: 3, open: 'main', panelOpen: false }, 1280, 800);
   await page.locator('button[aria-label="New session"]').click();

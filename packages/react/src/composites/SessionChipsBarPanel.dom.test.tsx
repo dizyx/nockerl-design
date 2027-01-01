@@ -265,3 +265,34 @@ test('keyboard open puts focus in new session name or existing section, and clos
   render({ sessions: SESSIONS, open: 'main', onAdd: () => {} });
   expect(document.activeElement === pmChip).toBe(true);
 });
+
+test('the row goes to the session of the panel once, and then stays where somebody has scrolled it', () => {
+  const same = { sessions: SESSIONS, open: 'main', onPanelClose: () => {} };
+  const { host, render } = mount({ ...same, panel: <p>R</p>, panelAbout: 'b1' });
+  let went = 0;
+  host.querySelector<HTMLElement>('.nk-scb__scroll')!.scrollTo = () => void went++;
+  // Each letter that somebody types in the panel gives the pill a new one.
+  for (const letters of ['Ra', 'Rai', 'Rain']) render({ ...same, panel: <p>{letters}</p>, panelAbout: 'b1' });
+  expect(went).toBe(0);
+  render({ ...same, panel: <p>Rain</p>, panelAbout: 'pm' });
+  expect(went).toBe(1);
+});
+
+test('the pill keeps the width and the corners that an app gives it, before, with and after a panel', () => {
+  const same = { sessions: SESSIONS, open: 'main', onPanelClose: () => {}, style: { width: 300, borderRadius: 4 } };
+  for (const less of [true, false]) {
+    lessMotion(less);
+    const { host, render } = mount(same);
+    const pill = host.querySelector<HTMLElement>('.nk-scb')!;
+    const its = (): string => `${pill.style.width} ${pill.style.borderRadius}`;
+    expect(its()).toBe('300px 4px');
+    render({ ...same, panel: <p>Rain</p>, panelAbout: 'pm' });
+    if (!less) expect(its()).not.toBe('300px 4px');
+    pass(2000);
+    expect(its()).toBe('300px 4px');
+    render(same);
+    pass(2000);
+    expect(its()).toBe('300px 4px');
+    act(() => root!.unmount());
+  }
+});

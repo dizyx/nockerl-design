@@ -1,6 +1,6 @@
 /**
- * SessionPanelDemo: three sessions in one pill above a small chat. The plus opens a new session panel, and a right
- * click or a long press on a session opens its own panel with accounts and a second confirmation page.
+ * SessionPanelDemo: three sessions in one pill above a small chat. The plus opens the panel for a new session. A right click or a long press on a session
+ * opens the one for it, where another account asks once more on a page of its own.
  */
 import { useState } from 'react';
 import {
@@ -9,16 +9,21 @@ import {
   NockerlIcon,
   NockerlLogo,
   NockerlMessage,
+  NockerlNumberTiles,
+  NockerlOpeningFields,
   NockerlRadioGroup,
   NockerlSegmentedControl,
   NockerlSessionChipsBar,
   NockerlSessionPanel,
   NockerlSwitch,
+  type NockerlNumber,
+  type NockerlOpeningField,
   type NockerlSession,
   type NockerlTool,
 } from '@dizyx/nockerl-react';
 
-const STAGE_HEIGHT = 480;
+const STAGE_HEIGHT = 600;
+const STAGE_HEIGHT_PHONE = 760;
 const STAR_SIZE = 17;
 
 const STYLES = `
@@ -29,10 +34,14 @@ const STYLES = `
 .nk-spdemo__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-inline: var(--space-1); }
 .nk-spdemo__note { margin: 0; color: var(--color-on-chrome-muted); }
 .nk-spdemo__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+@media (width < 600px) { .nk-spdemo { height: ${STAGE_HEIGHT_PHONE}px; } }
 `;
 
 const STAR = <NockerlIcon size={STAR_SIZE} strokeWidth={2} path="M12 6v12M17.2 9 6.8 15M6.8 9l10.4 6" />;
 const CLOUD = <NockerlIcon strokeWidth={1.75} path="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />;
+const CHIP = <NockerlIcon path="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M9 8h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1M12 20v2M12 2v2M17 20v2M17 2v2M2 12h2M2 17h2M2 7h2M20 12h2M20 17h2M20 7h2M7 20v2M7 2v2" />;
+const THINKS = <NockerlIcon path="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3" />;
+const SAMPLING = <NockerlIcon path="M10 8h4M12 21v-9M12 8V3M17 16h4M19 12V3M19 21v-5M3 14h4M5 10V3M5 21v-7" />;
 const TOOLS: NockerlTool[] = [
   { id: 'tasks', label: 'Tasks', count: 3, icon: <NockerlIcon strokeWidth={1.5} path="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8" /> },
   { id: 'files', label: 'Files', icon: <NockerlIcon strokeWidth={1.5} path="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /> },
@@ -55,6 +64,24 @@ const ACCOUNTS = [
   { value: 'club', label: 'Alpine Club', disabledBecause: 'Login refused' },
 ];
 
+const PLACES = [
+  { value: 'home', label: 'At home', icon: CHIP, description: 'Meadow 14B', note: '256K context' },
+  { value: 'cloud', label: 'In the cloud', icon: CLOUD, description: '338 models', note: 'costs money' },
+];
+
+const MODELS = [
+  { value: 'Large 2.1', label: 'Large 2.1', description: 'For long tasks' },
+  { value: 'Small 2.1', label: 'Small 2.1', description: 'Answers at once' },
+];
+
+const EFFORTS = ['Low', 'Medium', 'High', 'Max'].map((value) => ({ value, label: value }));
+
+const NUMBERS: NockerlNumber[] = [
+  { id: 'temperature', label: 'Temperature', own: 1, min: 0, max: 2, step: 0.05 },
+  { id: 'top_p', label: 'Top P', own: 1, min: 0, max: 1, step: 0.01 },
+  { id: 'top_k', label: 'Top K', own: -1, min: -1, max: 200, step: 1, off: -1 },
+];
+
 const MESSAGES: Record<string, ['user' | 'agent', string][]> = {
   main: [
     ['user', 'How full is the cistern after the rain?'],
@@ -70,6 +97,54 @@ const MESSAGES: Record<string, ['user' | 'agent', string][]> = {
   ],
 };
 
+/** What belongs to the harness: accounts and a model for the one, places and numbers for the other. What is set less often stands in two fields that open. */
+function RunsOn({ harness, account, onAccount }: { harness: string; account: string; onAccount: (next: string) => void }) {
+  const [field, setField] = useState<string | null>(null);
+  const [place, setPlace] = useState('home');
+  const [model, setModel] = useState('Large 2.1');
+  const [effort, setEffort] = useState('High');
+  const [numbers, setNumbers] = useState<Record<string, number>>({});
+  const chooseModel = (next: string): void => {
+    setModel(next);
+    setField(null);
+  };
+  const thinks: NockerlOpeningField = {
+    id: 'thinks',
+    label: 'How long it thinks',
+    value: `Thinks · ${effort}`,
+    icon: THINKS,
+    content: <NockerlSegmentedControl label="How long it thinks" fullWidth value={effort} onChange={setEffort} segments={EFFORTS} />,
+  };
+  if (harness === 'nockerl') {
+    const sampling: NockerlOpeningField = {
+      id: 'sampling',
+      label: 'Sampling',
+      icon: SAMPLING,
+      content: (
+        <NockerlNumberTiles
+          label="Sampling"
+          numbers={NUMBERS.map((one) => ({ ...one, value: numbers[one.id] }))}
+          onChange={(id, value) => setNumbers((before) => ({ ...before, [id]: value }))}
+          onReset={() => setNumbers({})}
+        />
+      ),
+    };
+    return (
+      <>
+        <NockerlRadioGroup variant="tile" label="Where it runs" showLabel={false} value={place} onChange={setPlace} options={PLACES} />
+        <NockerlOpeningFields open={field} onOpenChange={setField} fields={[thinks, sampling]} />
+      </>
+    );
+  }
+  const models = <NockerlRadioGroup label="Model" showLabel={false} value={model} onChange={chooseModel} options={MODELS} />;
+  return (
+    <>
+      <NockerlRadioGroup variant="tile" label="Account" showLabel={false} value={account} onChange={onAccount} options={ACCOUNTS} />
+      <NockerlOpeningFields open={field} onOpenChange={setField} fields={[{ id: 'model', label: 'Model', value: model, icon: STAR, content: models }, thinks]} />
+    </>
+  );
+}
+
 export default function SessionPanelDemo() {
   const [sessions, setSessions] = useState(INITIAL_SESSIONS);
   const [open, setOpen] = useState('main');
@@ -82,6 +157,8 @@ export default function SessionPanelDemo() {
   const [moveOthers, setMoveOthers] = useState(true);
 
   const isNew = about === 'new';
+  /** A session that is there already stays with its harness. */
+  const runsOn = isNew ? harness : 'cloud';
   const target = sessions.find((one) => one.id === about);
 
   const openNew = (): void => {
@@ -140,10 +217,10 @@ export default function SessionPanelDemo() {
       trailing={!isNew ? <span className="nk-spdemo__harness">{STAR}Cloud agent</span> : undefined}
       onStart={isNew ? startSession : undefined}
       startDisabled={isNew && draftName.trim().length === 0}
-      page={page}
+      page={page === 'main' ? runsOn : page}
     >
       {page === 'main' ? (
-        <NockerlRadioGroup variant="tile" label="Account" showLabel={false} value={account} onChange={chooseAccount} options={ACCOUNTS} />
+        <RunsOn harness={runsOn} account={account} onAccount={chooseAccount} />
       ) : (
         <>
           <NockerlRadioGroup variant="tile" label="Account" showLabel={false} value={pendingAccount} onChange={setPendingAccount} options={ACCOUNTS} />

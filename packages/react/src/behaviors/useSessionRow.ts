@@ -1,6 +1,7 @@
 /**
  * useSessionRow.ts: what a row of sessions knows about itself when there are more than have room. It says where the row fades, at which edge the open
- * one is held, and who waits for an answer out of view. It measures when something in the row changes, and while somebody scrolls it only reads how far.
+ * one is held, and who waits for an answer out of view. It measures when something in the row changes. While somebody scrolls, it only reads how far, and
+ * where the open one stands.
  */
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
