@@ -21,3 +21,12 @@ extension View {
         #endif
     }
 }
+
+/// The letter that somebody types to get to a name, in a row of tabs or in a list. Every other key is `nil` and belongs to
+/// the window: Tab leads on, Escape closes, and with Command it is for a menu.
+func nockerlTypedLetter(_ characters: String, _ modifiers: EventModifiers = []) -> String? {
+    guard modifiers.isDisjoint(with: [.command, .control, .option]) else { return nil }
+    let key = characters.lowercased()
+    guard key.count == 1, let scalar = key.unicodeScalars.first, CharacterSet.alphanumerics.contains(scalar) else { return nil }
+    return key
+}

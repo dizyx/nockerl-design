@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The curve for something that a finger has pushed away: it begins about as fast as the finger was. -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.35"
+    android:controlX2="0.75"
+    android:controlY1="0.12"
+    android:controlY2="0.4" />

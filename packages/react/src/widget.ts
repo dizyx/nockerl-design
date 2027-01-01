@@ -33,7 +33,7 @@ export type NockerlWidgetBody =
     }
   | {
       kind: 'table';
-      columns?: readonly { sign: string; label: string }[] | undefined;
+      columns?: readonly { sign?: string | undefined; label: string }[] | undefined;
       rows: readonly { id: string; name: string; says?: string | undefined; values: readonly (string | { text?: string | undefined; state: NockerlWidgetState })[] }[];
       more?: number | undefined;
     }

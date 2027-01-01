@@ -56,12 +56,17 @@ data class NockerlTaskSteps(
  * @property id `onOpen` and `onHold` are called with it.
  * @property name what there is to do. It has two lines at most in the list.
  * @property state where it stands. The sign before the name shows it.
- * @property steps how many of its steps are done, and how many there are. The more are done, the higher its peak is.
+ * @property steps how many of its steps are done, and how many there are. The more are done, the higher its peak is. Without it,
+ *   the tasks below it are counted.
  * @property waits it waits for whoever reads the list. Its line is yellow, and a yellow hand stands at the end of its row.
  *   One that is done or cancelled waits for nobody.
  * @property flag for a task that matters more than others. `URGENT` is red, and `HIGH` is orange.
  * @property number its number, as the app writes it, like "#12".
  * @property note one more short text at the end, like a day, or who works on it.
+ * @property tasks the tasks below it, in the order in which they stand. In a list, an arrow at the end of its row shows and
+ *   hides them.
+ * @property more how many more there are below it that [tasks] does not have, like `NockerlTaskCounts(done = 5)`. The `more` of
+ *   the list has them, too.
  */
 @Immutable
 data class NockerlTask(
@@ -73,6 +78,8 @@ data class NockerlTask(
     val flag: NockerlTaskFlag? = null,
     val number: String? = null,
     val note: String? = null,
+    val tasks: List<NockerlTask> = emptyList(),
+    val more: NockerlTaskCounts = NockerlTaskCounts(),
 )
 
 /**

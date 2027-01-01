@@ -1,7 +1,7 @@
 // The sign of a task and what it says: each state has a shape of its own, one sees how much is done, and between two states nothing jumps.
 import { expect, test } from 'bun:test';
 import { drawSign, signOf, type SignShape } from './taskSign.js';
-import { countOf, countsSaid, riseOf, sameTask, signSaid, stepsOf, type NockerlTask, type NockerlTaskState, type NockerlTaskSteps } from './tasks.js';
+import { allOf, countOf, countOpen, countsSaid, countWaiting, itsSteps, riseOf, sameTask, signSaid, stepsOf, stillOpen, type NockerlTask, type NockerlTaskState, type NockerlTaskSteps } from './tasks.js';
 
 const STATES: NockerlTaskState[] = ['backlog', 'todo', 'inProgress', 'inReview', 'done', 'cancelled'];
 const shape = (state: NockerlTaskState, steps?: NockerlTaskSteps): SignShape => Object.fromEntries(Object.entries(signOf(state, steps)).map(([name, { at }]) => [name, at])) as unknown as SignShape;
@@ -71,4 +71,35 @@ test('a task that an app has asked for again is still the same one, and any chan
   expect(sameTask(task, structuredClone(task))).toBe(true);
   const others: Partial<NockerlTask>[] = [{ id: '2' }, { name: 'Paint' }, { state: 'done' }, { steps: { done: 1, of: 2 } }, { steps: { done: 0, of: 3 } }, { steps: undefined }, { waits: true }, { flag: 'urgent' }, { number: undefined }, { note: '' }, { href: '/2' }];
   expect(others.filter((other) => sameTask(task, { ...task, ...other }))).toEqual([]);
+  // Also when something has changed far below it.
+  const epic: NockerlTask = { ...task, tasks: [{ id: '2', name: 'Sand it', state: 'done' }, { id: '3', name: 'Two coats', state: 'todo', tasks: [{ id: '4', name: 'The first one', state: 'todo' }] }], more: { done: 1 } };
+  const [sand, coats] = epic.tasks!;
+  const below: Partial<NockerlTask>[] = [{ tasks: undefined }, { tasks: [coats!, sand!] }, { tasks: [sand!] }, { more: { done: 2 } }, { more: undefined }, { tasks: [sand!, { ...coats!, tasks: [{ ...coats!.tasks![0]!, waits: true }] }] }];
+  expect(sameTask(epic, structuredClone(epic))).toBe(true);
+  expect(below.filter((other) => sameTask(epic, { ...epic, ...other }))).toEqual([]);
+});
+
+const some = (id: string, state: NockerlTaskState, more: Partial<NockerlTask> = {}): NockerlTask => ({ id, name: `Task ${id}`, state, ...more });
+const EPIC = some('1', 'inProgress', { tasks: [some('2', 'done'), some('3', 'inReview', { waits: true }), some('4', 'cancelled'), some('5', 'todo', { tasks: [some('6', 'todo', { waits: true })] })], more: { done: 3, cancelled: 2 } });
+
+test('the steps of a task are its own, and without any they are the tasks right below it', () => {
+  // One is done and two are open in the list, and three more are done. What is cancelled is no step.
+  expect(itsSteps(EPIC)).toEqual({ done: 4, of: 6 });
+  expect(itsSteps({ ...EPIC, steps: { done: 1, of: 2 } })).toEqual({ done: 1, of: 2 });
+  expect([some('1', 'todo'), some('1', 'todo', { tasks: [] }), some('1', 'todo', { tasks: [some('2', 'cancelled')] })].map(itsSteps)).toEqual([undefined, undefined, undefined]);
+});
+
+test('whoever counts, counts the tasks below others, too', () => {
+  const tasks = [EPIC, some('7', 'todo')];
+  expect(allOf(tasks).map(({ id }) => id)).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+  expect(countsSaid(countOf(tasks, { done: 10 }), countWaiting(tasks))).toBe('11 done, 1 in progress, 1 in review, 3 to do, 2 wait for you');
+  expect([countOpen(tasks), countOpen(tasks, { todo: 4 })]).toEqual([5, 9]);
+});
+
+test('no open task gets lost with one that is over', () => {
+  const [over, cancelled] = [some('a', 'done', { tasks: [EPIC, some('8', 'done')] }), some('b', 'cancelled', { tasks: [some('9', 'todo')] })];
+  const left = stillOpen([over, cancelled, some('7', 'todo')]);
+  expect(left.map(({ id }) => id)).toEqual(['1', '9', '7']);
+  // An epic loses the rows of whatever is over, and not its number.
+  expect([left[0]!.tasks!.map(({ id }) => id), left[0]!.steps]).toEqual([['3', '5'], { done: 4, of: 6 }]);
 });

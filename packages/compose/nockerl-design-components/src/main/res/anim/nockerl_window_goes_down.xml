@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A window that came from below goes down. All of the screen moves with it, so a low one is gone long before the end. -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="320"
+    android:fromYDelta="0"
+    android:interpolator="@interpolator/nockerl_goes"
+    android:toYDelta="100%" />

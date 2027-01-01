@@ -57,7 +57,7 @@ function assignRoot(
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
 /** How many digits a number has behind its point: 2 for 0.25. */
-function digitsOf(n: number): number {
+export function digitsOf(n: number): number {
   const [digits, exponent = 0] = String(n).split('e');
   return Math.max(0, (digits!.split('.')[1]?.length ?? 0) - Number(exponent));
 }
@@ -175,7 +175,9 @@ function keyToValue(e: React.KeyboardEvent, value: number, min: number, max: num
 }
 
 interface ThumbProps {
-  value: number; step: number; unit: string; label: string;
+  value: number; label: string;
+  /** The value in words, above the thumb and for a screen reader. */
+  said: string;
   /** Where it stands on the whole lane, from 0 to 1. */
   at: number;
   /** How far it can go. In a range, that is up to the other thumb. */
@@ -187,7 +189,7 @@ interface ThumbProps {
 }
 
 /** One draggable thumb with its own role="slider"; the bubble rides above it. */
-function Thumb({ value, at, min, max, step, unit, label, disabled, dragging, onKeyDown, onPointerDown }: ThumbProps) {
+function Thumb({ value, said, at, min, max, label, disabled, dragging, onKeyDown, onPointerDown }: ThumbProps) {
   return (
     <button
       type="button"
@@ -198,13 +200,13 @@ function Thumb({ value, at, min, max, step, unit, label, disabled, dragging, onK
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={value}
-      aria-valuetext={`${fmt(value, step)}${unit}`}
+      aria-valuetext={said}
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : 0}
       onKeyDown={disabled ? undefined : onKeyDown}
       onPointerDown={disabled ? undefined : onPointerDown}
     >
-      <span className="nk-sl__bubble" aria-hidden="true">{fmt(value, step)}{unit}</span>
+      <span className="nk-sl__bubble" aria-hidden="true">{said}</span>
     </button>
   );
 }
@@ -265,6 +267,8 @@ export interface NockerlSliderProps extends Omit<HTMLAttributes<HTMLDivElement>,
   step?: number | undefined;
   /** What stands behind the number over the handle, like "%". */
   unit?: string | undefined;
+  /** What a value is called when its number alone does not say it, like "off" for 0. It stands above the handle, and a screen reader says it. */
+  valueText?: ((value: number) => string) | undefined;
   /** What the value is, for a screen reader. Nobody sees it, so the app writes the words beside the slider. */
   label: string;
   /** `sm` is 24 high, and `md` 28. */
@@ -283,6 +287,7 @@ export const NockerlSlider = forwardRef<HTMLDivElement, NockerlSliderProps>(func
   max = 100,
   step = 1,
   unit = '',
+  valueText = (one) => `${fmt(one, step)}${unit}`,
   label,
   size = 'md',
   disabled = false,
@@ -328,8 +333,8 @@ export const NockerlSlider = forwardRef<HTMLDivElement, NockerlSliderProps>(func
         })}
       {ticks && (
         <div className="nk-sl__ticklabels" aria-hidden="true">
-          <span>{fmt(min, step)}{unit}</span>
-          <span>{fmt(max, step)}{unit}</span>
+          <span>{valueText(min)}</span>
+          <span>{valueText(max)}</span>
         </div>
       )}
       <Thumb
@@ -337,8 +342,7 @@ export const NockerlSlider = forwardRef<HTMLDivElement, NockerlSliderProps>(func
         at={ratioOf(value, min, max)}
         min={min}
         max={max}
-        step={step}
-        unit={unit}
+        said={valueText(value)}
         label={label}
         disabled={disabled}
         dragging={dragging}
@@ -448,8 +452,7 @@ export const NockerlRangeSlider = forwardRef<HTMLDivElement, NockerlRangeSliderP
           at={ratioOf(t.value, min, max)}
           min={t.lo}
           max={t.hi}
-          step={step}
-          unit={unit}
+          said={`${fmt(t.value, step)}${unit}`}
           label={`${label} ${t.name}`}
           disabled={false}
           dragging={drag === t.which}

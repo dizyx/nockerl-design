@@ -189,6 +189,26 @@ class TaskProjectsTest {
     }
 
     @Test
+    fun `a task of a project holds others, too, and nothing that is open below one gets lost`() {
+        val app = ProjectsApp("pond >pump(-hose -power? +well) +net(-knots)", "kitchen -oven(-shelf)")
+        app.firstUnfolded = listOf("oven")
+        app.shown {
+            val heads = listOf("Pond, 4 open, 1 waits for you, Expanded", "Kitchen, 2 open, Collapsed")
+            assertEquals("each one counts, and one below another one waits", heads, projectsSaid())
+            assertEquals("pump knots", taskOrder())
+            tap(arrowOf("pump"))
+            assertEquals("what is done has no row here either", "pump hose power knots", taskOrder())
+            assertEquals("The pump, in progress, 1 of 3 done, #pump", onNode(taskRow("pump")).said())
+            tap(taskRow("power"))
+            tapProject("Kitchen")
+            assertEquals("oven shelf", taskOrder())
+            tap(arrowOf("oven"))
+            assertEquals(listOf(listOf("oven", "pump"), listOf("pump")), app.unfolded)
+            assertEquals(listOf("open power in pond"), app.asked)
+        }
+    }
+
+    @Test
     fun `a tap and a long press say which task it is, and of which project`() {
         val app = ProjectsApp(*three)
         app.shown {
