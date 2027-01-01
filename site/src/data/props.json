@@ -6808,7 +6808,7 @@
       ]
     },
     "NockerlTextArea": {
-      "file": "packages/react/src/primitives/Field.tsx",
+      "file": "packages/react/src/composites/TextArea.tsx",
       "propsType": "NockerlTextAreaProps",
       "extendsClause": "Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChange'>",
       "props": [
@@ -6818,6 +6818,13 @@
           "optional": false,
           "default": null,
           "description": "What goes into the field. It stands above it."
+        },
+        {
+          "name": "showLabel",
+          "type": "boolean",
+          "optional": true,
+          "default": "true",
+          "description": "<code>false</code> leaves the label to a screen reader, for a field that says by itself what it is for."
         },
         {
           "name": "value",
@@ -6909,6 +6916,34 @@
           "optional": true,
           "default": "8",
           "description": "How many lines it grows to while somebody types. After that it scrolls."
+        },
+        {
+          "name": "onMic",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows a microphone at the lower end, and is called when somebody clicks on it. It is for every field where somebody writes a prompt. The app records, and puts the words behind the ones that are in <code>value</code>."
+        },
+        {
+          "name": "micDisabled",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Turns the microphone off, for example while another field records."
+        },
+        {
+          "name": "recording",
+          "type": "NockerlFieldRecording",
+          "optional": true,
+          "default": null,
+          "description": "How the recording is doing that somebody has begun here. As long as there is one, the field shows it, and nobody can type."
+        },
+        {
+          "name": "accessory",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Something at the start of the line with the microphone, like a button with the account."
         }
       ]
     },
@@ -8240,6 +8275,41 @@
           "optional": true,
           "default": null,
           "description": "Its number in the new text."
+        }
+      ]
+    },
+    "NockerlFieldRecording": {
+      "file": "packages/react/src/composites/TextArea.tsx",
+      "propsType": "NockerlFieldRecording",
+      "extendsClause": "Pick<NockerlRecordingHudProps, 'elapsedLabel' | 'amplitudes' | 'errorMessage' | 'transcribingLabel' | 'pausedLabel' | 'mark'>",
+      "props": [
+        {
+          "name": "phase",
+          "type": "Exclude<NockerlRecordingHudPhase, 'result'>",
+          "optional": false,
+          "default": null,
+          "description": "How it is doing. When the words are there, they are the result, and the recording is over."
+        },
+        {
+          "name": "onCancel",
+          "type": "() => void",
+          "optional": false,
+          "default": null,
+          "description": "Called when somebody clicks on \"Cancel\". The field is then as it was before."
+        },
+        {
+          "name": "onDone",
+          "type": "() => void",
+          "optional": false,
+          "default": null,
+          "description": "Called when somebody clicks on the check, because he has said everything."
+        },
+        {
+          "name": "onRetry",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Shows \"Try again\" for an <code>error</code>, and is called when somebody clicks on it."
         }
       ]
     },

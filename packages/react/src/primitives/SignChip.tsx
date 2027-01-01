@@ -30,7 +30,7 @@ export const SIGN_CHIP_STYLES = `
 .nk-sign__time { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); white-space: nowrap; }
 `;
 
-/** The signs, all from the same set of drawings. Lucide: triangle-alert, zap, corner-down-right, clock, square, hand, scissors, brain, cog, bot, git-branch, cpu, ban, alarm-clock, undo-2. */
+/** The signs, all from the same set of drawings. Lucide: triangle-alert, zap, corner-down-right, clock, square, hand, scissors, brain, cog, bot, git-branch, cpu, ban, alarm-clock, undo-2, mic. */
 export const SIGNS = {
   /** Something runs. */
   ring: <RunningSign />,
@@ -63,6 +63,12 @@ export const SIGNS = {
   /** It waits for somebody. */
   hand: (
     <NockerlIcon path="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+  ),
+  mic: (
+    <NockerlIcon>
+      <rect x="9" y="2" width="6" height="12" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+    </NockerlIcon>
   ),
   scissors: (
     <NockerlIcon>
