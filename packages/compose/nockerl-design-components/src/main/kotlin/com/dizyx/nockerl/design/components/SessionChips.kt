@@ -260,7 +260,8 @@ private class SessionChipsLayout(
         constraints: Constraints,
     ): MeasureResult {
         val all = measurables.map { it.measure(Constraints()) }
-        val high = all.maxOfOrNull { it.height } ?: 0
+        // Never lower than a chip, so that a row that holds nothing does not make the pill lower until they come.
+        val high = maxOf(all.maxOfOrNull { it.height } ?: 0, LEAST_CHIP.roundToPx())
         val gapPx = gap.roundToPx()
         val flight = forkFlight?.takeIf { it.isActive }
         val flightX = flight?.progress ?: 1f
@@ -483,3 +484,6 @@ private val SEES_HAND = 28.dp
 
 /** Around the chips, in the row: the ring of the keyboard has room there, and the shadow. */
 internal val AROUND_CHIPS = 4.dp
+
+/** The least height of a chip, and so of the row. It is the `minHeight` of `SessionChipContent`. */
+private val LEAST_CHIP = Space.space10
