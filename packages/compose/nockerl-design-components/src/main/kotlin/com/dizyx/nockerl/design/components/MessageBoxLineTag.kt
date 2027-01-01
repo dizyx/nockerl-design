@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
@@ -54,7 +56,8 @@ import kotlin.math.min
  * @param cross at its end, with the area for a finger. The arrow takes its place, too.
  * @param opens what the box opens for this tag.
  * @param isLive whether somebody can use it.
- * @param isAtEnd whether it stands at the end of the line, and grows toward the middle. It always keeps its words.
+ * @param isAtEnd whether it stands at the end of the line, and grows toward the middle.
+ * @param canEndEarly whether its words end with "…" when they have too little room. Otherwise only its sign is left.
  */
 @Composable
 internal fun LineTag(
@@ -65,13 +68,14 @@ internal fun LineTag(
     words: @Composable () -> Unit,
     edge: Color = LocalNockerlColors.current.accentPrimary,
     sign: @Composable () -> Unit = {},
-    besideSign: Dp = 6.dp,
+    besideSign: Dp = BESIDE_TAG_SIGN,
     short: @Composable () -> Unit = {},
     time: @Composable () -> Unit = {},
     cross: @Composable () -> Unit = {},
     opens: BoxContent? = null,
     isLive: Boolean = tag.isWanted,
     isAtEnd: Boolean = false,
+    canEndEarly: Boolean = true,
 ) {
     val gray = LocalNockerlColors.current.onChromeMuted
     val arrow = @Composable { if (opens != null) TagSign(ChevronSign, gray, grows = false) }
@@ -85,7 +89,7 @@ internal fun LineTag(
                 .focusRequester(tag.focus)
                 .then(modifier)
                 .shape(state, tag, touches, edge, reach, isAtEnd),
-        measurePolicy = TagLayout(state, tag, reach, besideSign, isOpen, isAtEnd),
+        measurePolicy = TagLayout(state, tag, reach, besideSign, isOpen, isAtEnd, canEndEarly),
     )
 }
 
@@ -97,6 +101,7 @@ private class TagLayout(
     private val besideSign: Dp,
     private val isOpen: Boolean,
     private val isAtEnd: Boolean,
+    private val canEndEarly: Boolean,
 ) : MultiContentMeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<List<Measurable>>,
@@ -111,16 +116,15 @@ private class TagLayout(
         val (mark, clock) = sign?.measure(free) to time?.measure(free)
         val chevron = arrow?.measure(free)
         val withSign = if (mark == null) 0 else mark.width + besideSign.roundToPx()
-        val withArrow = if (chevron == null) 0 else BEFORE_ARROW.roundToPx() + chevron.width + BEHIND_ARROW.roundToPx()
-        val plain = edge + if (cross == null) 0 else BESIDE_CROSS.roundToPx() + CROSS.roundToPx()
+        val (withArrow, plain) = withArrow(chevron?.width) to plain(hasCross = cross != null)
         val room = constraints.maxWidth - 2 * beside
-        val forWords = if (isAtEnd) Constraints.Infinity else room - edge - withSign - max(withArrow, plain)
+        val forWords = room - edge - withSign - if (isOpen && chevron != null) withArrow else plain
 
         // First all of the words, then their number, and without room for that the tag goes back into the line. Words
         // without a number end with "…", and at last only the sign is left.
         val fitting = listOfNotNull(words, short).firstOrNull { it.maxIntrinsicWidth(Constraints.Infinity) <= forWords }
         val hasRoom = fitting != null || short == null
-        val isCut = mark == null || forWords >= LEAST_WORDS.roundToPx()
+        val isCut = canEndEarly && (mark == null || forWords >= LEAST_TAG_WORDS.roundToPx())
         val label =
             (fitting ?: short)?.measure(free)
                 ?: if (isCut) words?.measure(Constraints(maxWidth = forWords.coerceAtLeast(0))) else null
@@ -131,7 +135,7 @@ private class TagLayout(
         val open = if (chevron == null) closed else before + withArrow
         tag.measured(inDp(closed), inDp(open), hasRoom)
 
-        val high = max(22.dp.roundToPx(), (label ?: mark)!!.height + 4.dp.roundToPx())
+        val high = max(22.dp.roundToPx(), max(label?.height ?: 0, mark?.height ?: 0) + 4.dp.roundToPx())
         val (above, below) = reach.above.roundToPx() to reach.below.roundToPx()
         val wide = constraints.constrainWidth((if (isOpen) open else closed) + 2 * beside)
         val whole = above + high + below
@@ -159,6 +163,36 @@ private class TagLayout(
             dismiss?.placeRelativeWithLayer(from + now + beside - dismiss.width, 0) { alpha = (gives * seen).toFloat() }
         }
     }
+
+    /** So wide it is with all of its words, and without the time. */
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<List<IntrinsicMeasurable>>,
+        height: Int,
+    ): Int = wide(measurables, hasWords = true)
+
+    /** And so wide with nothing but its sign. */
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurables: List<List<IntrinsicMeasurable>>,
+        height: Int,
+    ): Int = wide(measurables, hasWords = false)
+
+    private fun Density.wide(
+        parts: List<List<IntrinsicMeasurable>>,
+        hasWords: Boolean,
+    ): Int {
+        val (sign, words, _, _, arrow) = parts.map { it.firstOrNull()?.maxIntrinsicWidth(Constraints.Infinity) }
+        val withWords = if (!hasWords || words == null) 0 else words + if (sign == null) 0 else besideSign.roundToPx()
+        val atEnd = if (isOpen && arrow != null) withArrow(arrow) else plain(hasCross = parts[AT_END].isNotEmpty())
+        return 2 * Reach.BESIDE.roundToPx() + FROM_EDGE.roundToPx() + (sign ?: 0) + withWords + atEnd
+    }
+
+    /** What stands behind the words while the box is open for it. */
+    private fun Density.withArrow(arrow: Int?): Int =
+        if (arrow == null) 0 else BEFORE_ARROW.roundToPx() + arrow + BEHIND_ARROW.roundToPx()
+
+    /** And while it is not: the cross, when there is one. */
+    private fun Density.plain(hasCross: Boolean): Int =
+        FROM_EDGE.roundToPx() + if (hasCross) BESIDE_CROSS.roundToPx() + CROSS.roundToPx() else 0
 
     private fun Density.inDp(pixels: Int): Double = pixels / density.toDouble()
 
@@ -254,6 +288,9 @@ private const val PRESSED = 0.1f
 
 /** Inside of a tag: at both of its ends, before the time, around the arrow, and around the cross. */
 internal val FROM_EDGE = 11.dp
+
+/** Between the sign and the words. */
+internal val BESIDE_TAG_SIGN = 6.dp
 private val BEFORE_TIME = 9.dp
 private val BEFORE_ARROW = 13.dp
 private val BEHIND_ARROW = 9.dp
@@ -261,7 +298,7 @@ private val BESIDE_CROSS = 8.dp
 internal val CROSS = 11.dp
 
 /** Less than this of its words would look like a mistake. */
-private val LEAST_WORDS = 34.dp
+internal val LEAST_TAG_WORDS = 34.dp
 
 /**
  * What a finger can hit: a tag is 22 high, and this lies around it, so that it has 48. In an open box something else

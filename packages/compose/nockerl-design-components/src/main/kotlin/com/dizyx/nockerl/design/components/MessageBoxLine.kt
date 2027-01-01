@@ -11,16 +11,19 @@ import androidx.compose.ui.focus.FocusRequester
 @Immutable
 internal data class OnLine(
     val question: NockerlQuestion? = null,
+    val plan: NockerlPlan? = null,
     val running: NockerlRunning? = null,
     val notice: NockerlNotice? = null,
     val stop: StopReply? = null,
 ) {
     val jobs: List<NockerlRunningJob> get() = running?.jobs.orEmpty()
+    val steps: List<NockerlTodoItem> get() = plan?.items.orEmpty()
 
     /** Whether there is something to open for this. */
     fun has(content: BoxContent?): Boolean =
         when (content) {
             BoxContent.QUESTION -> question != null
+            BoxContent.PLAN -> steps.isNotEmpty()
             BoxContent.NOTICE -> notice?.saysMore == true
             BoxContent.JOBS -> jobs.isNotEmpty()
             null -> false
@@ -35,7 +38,7 @@ internal data class StopReply(
 )
 
 /** What the box can open for. When it should be open for several of them, the first one counts. */
-internal enum class BoxContent { QUESTION, NOTICE, JOBS }
+internal enum class BoxContent { QUESTION, PLAN, NOTICE, JOBS }
 
 /**
  * A tag on the line, and what it [says]. It grows out of the line, first as a point, and goes back into it in the same
