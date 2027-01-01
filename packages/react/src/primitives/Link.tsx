@@ -121,7 +121,10 @@ export const NOCKERL_LINK_STYLES = `
 .nk-lnk__icon { display: inline-flex; vertical-align: -0.14em; width: 1em; height: 1em; }
 .nk-lnk__icon svg { width: 1em; height: 1em; display: block; }
 .nk-lnk__icon--lead { margin-right: 0.3em; }
-.nk-lnk__icon--ext  { margin-left: 0.18em; }
+/* A word joiner in front of it ties it to the last word, so that it never stands alone in the next line. That only works in an inline box that does not wrap. */
+.nk-lnk__icon--ext  { display: inline; margin-left: 0.18em; white-space: nowrap; }
+.nk-lnk__icon--ext::before { content: "\\2060"; }
+.nk-lnk__icon--ext svg { display: inline-block; vertical-align: -0.14em; }
 .nk-lnk__said { ${ONLY_SAID} }
 /* the external glyph keeps full opacity but never underlines (it's not text) */
 .nk-lnk { text-decoration-skip-ink: auto; }
