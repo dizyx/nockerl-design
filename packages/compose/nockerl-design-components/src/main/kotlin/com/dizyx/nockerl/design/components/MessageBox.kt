@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlFloatingBorderWidth
 import com.dizyx.nockerl.design.tokens.NockerlShadowTintAlpha
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
@@ -69,10 +70,13 @@ internal fun MessageBox(
     val window = LocalWindowInfo.current
     val keyboard = WindowInsets.ime
     val isOpen = state.isOpen
-    val tap = { content: BoxContent ->
-        // A tag that is just going opens nothing any more.
-        if (state.tagOf(content).isWanted) onOpenChange(content.takeUnless(state::isOpenFor))
-    }
+    val tap =
+        remember(state, onOpenChange) {
+            { content: BoxContent ->
+                // A tag that is just going opens nothing any more.
+                if (state.tagOf(content).isWanted) onOpenChange(content.takeUnless(state::isOpenFor))
+            }
+        }
     OnSolid {
         Layout(
             contents =
@@ -80,11 +84,13 @@ internal fun MessageBox(
                     // Behind what is in the box, so that a finger beside it does not reach the chat.
                     { if (isOpen) Spacer(Modifier.pointerInput(Unit) {}) },
                     { if (state.shows(BoxContent.QUESTION)) QuestionInBox(state) },
+                    { if (state.shows(BoxContent.PLAN)) PlanRows(state) },
                     { if (state.shows(BoxContent.NOTICE)) NoticeInBox(state) },
                     { if (state.shows(BoxContent.JOBS)) JobRows(state) },
                     { row(state.hasEdge) },
                     { if (state.hasEdge) Spacer(Modifier.edge(state)) },
                     { if (state.question.exists) QuestionTag(state) { tap(BoxContent.QUESTION) } },
+                    { if (state.plan.exists) PlanTag(state) { tap(BoxContent.PLAN) } },
                     { if (state.running.exists) RunningTag(state) { tap(BoxContent.JOBS) } },
                     { if (state.notice.exists) NoticeTag(state) { tap(BoxContent.NOTICE) } },
                     { if (state.stop.exists) StopTag(state) },
@@ -154,14 +160,20 @@ private class BoxLayout(
         val box = parts[ROW]!!.measure(constraints)
         // The box is never higher than half of the window, and with a question than two thirds of it.
         val half = (window() / 2 - box.height).coerceIn(LEAST.roundToPx(), MOST.roundToPx())
+        val forPlan = (window() / 2 - box.height).coerceIn(LEAST_FOR_PLAN.roundToPx(), MOST_FOR_PLAN.roundToPx())
         val forQuestion = (window() * 2 / 3 - box.height).coerceAtLeast(LEAST_FOR_QUESTION.roundToPx())
         val contents =
             BoxContent.entries.associateWith { content ->
-                val most = if (content == BoxContent.QUESTION) forQuestion else half
+                val most =
+                    when (content) {
+                        BoxContent.QUESTION -> forQuestion
+                        BoxContent.PLAN -> forPlan
+                        else -> half
+                    }
                 parts[FIRST_CONTENT + content.ordinal]?.measure(Constraints(box.width, box.width, maxHeight = most))
             }
         val lift = heightOf(contents)
-        state.measured(IntSize(box.width, box.height), lift, mostForJobs = half, density)
+        state.measured(IntSize(box.width, box.height), lift, mostForJobs = half, mostForPlan = forPlan, density)
 
         val shield = parts[BEHIND]?.measure(Constraints.fixed(box.width, lift))
         val line = parts[EDGE_OF_BOX]?.measure(Constraints.fixed(box.width, box.height))
@@ -198,30 +210,89 @@ private class BoxLayout(
         alpha = softly(state.part(content), 0.5, 1.0).toFloat()
     }
 
-    /** "Stop" comes first and always has its word. Then a question gets its room, and what stands between them the rest. */
+    /**
+     * Allocates horizontal room across the tags on the line. Without a plan, keeps the existing greedy order so no
+     * existing layout shifts. With a plan, running yields first, then the longest truncatable tag (question or notice),
+     * then notice sign-only, plan sign-only, question sign-only, and at last Stop sign-only.
+     */
     private fun MeasureScope.measureTags(
         parts: List<Measurable?>,
         wide: Int,
     ): List<Pair<TagState<*>, Placeable>> {
-        val (question, running, notice, stop) = parts
+        val (question, plan, running, notice, stop) = parts
         val beside = 2 * Reach.BESIDE.roundToPx()
-        var room = wide - (TAG_AT + if (stop == null) TAG_AT else STOP_AT).dp.roundToPx() + beside
+        val gap = APART.dp.roundToPx()
+        val totalRoom = (wide - (TAG_AT + if (stop == null) TAG_AT else STOP_AT).dp.roundToPx()).coerceAtLeast(0)
 
-        fun take(tag: Measurable?): Placeable? {
-            val placed = tag?.measure(Constraints(maxWidth = room.coerceAtLeast(0))) ?: return null
-            room -= placed.width - beside + APART.dp.roundToPx()
-            return placed
+        if (plan == null) {
+            var room = totalRoom + beside
+
+            fun take(tag: Measurable?): Placeable? {
+                val placed = tag?.measure(Constraints(maxWidth = room.coerceAtLeast(0))) ?: return null
+                room -= placed.width - beside + gap
+                return placed
+            }
+            val stops = take(stop)
+            val asks = take(question)
+            val tags =
+                listOf(
+                    state.question to asks,
+                    state.running to running?.measure(Constraints(maxWidth = room.coerceAtLeast(0))),
+                    state.notice to notice?.measure(Constraints(maxWidth = room.coerceAtLeast(0))),
+                    state.stop to stops,
+                )
+            // One without room is not there, neither for a finger nor for a screen reader.
+            return tags.mapNotNull { (tag, placed) -> placed?.takeIf { tag.isSeen }?.let { tag to it } }
         }
-        val stops = take(stop)
-        val asks = take(question)
+
+        val kept =
+            listOfNotNull(
+                question?.let { TagSlot(state.question, it, canCut = true, beside) },
+                TagSlot(state.plan, plan, canCut = false, beside),
+                notice?.let { TagSlot(state.notice, it, canCut = true, beside) },
+                stop?.let { TagSlot(state.stop, it, canCut = false, beside) },
+            )
+        val stay = kept.filter { it.tag.isWanted }
+        val budget = stay.associateWith { it.natural }.toMutableMap()
+        val shrunk = mutableSetOf<TagSlot>()
+
+        fun overflow(): Int = budget.values.sum() + max(0, stay.size - 1) * gap - totalRoom
+        while (overflow() > 0) {
+            val left = stay.filter { it !in shrunk }
+            if (left.isEmpty()) break
+            val over = overflow()
+            val longest = left.maxBy { budget[it]!! }
+            val next = budget[longest]!! - over
+            val leastWithWords = longest.minimum + 6.dp.roundToPx() + LEAST_TAG_WORDS.roundToPx()
+            if (longest.canCut && next >= leastWithWords) {
+                budget[longest] = next
+                shrunk += longest
+            } else {
+                val cut =
+                    left.firstOrNull { it.tag === state.notice }
+                        ?: left.firstOrNull { it.tag === state.plan }
+                        ?: left.firstOrNull { it.tag !== state.stop }
+                        ?: longest
+                budget[cut] = cut.minimum
+                shrunk += cut
+            }
+        }
+        val placedKept =
+            kept.associate { slot ->
+                val maxVisual = budget[slot] ?: slot.natural
+                slot.tag to slot.measurable.measure(Constraints(maxWidth = (maxVisual + beside).coerceAtLeast(0)))
+            }
+        val used = stay.sumOf { placedKept[it.tag]!!.width - beside } + stay.size * gap
+        val roomForRunning = (totalRoom - used).coerceAtLeast(0)
+        val placedRunning = running?.measure(Constraints(maxWidth = roomForRunning + beside))
         val tags =
             listOf(
-                state.question to asks,
-                state.running to running?.measure(Constraints(maxWidth = room.coerceAtLeast(0))),
-                state.notice to notice?.measure(Constraints(maxWidth = room.coerceAtLeast(0))),
-                state.stop to stops,
+                state.question to placedKept[state.question],
+                state.plan to placedKept[state.plan],
+                state.running to placedRunning,
+                state.notice to placedKept[state.notice],
+                state.stop to placedKept[state.stop],
             )
-        // One without room is not there, neither for a finger nor for a screen reader.
         return tags.mapNotNull { (tag, placed) -> placed?.takeIf { tag.isSeen }?.let { tag to it } }
     }
 
@@ -264,10 +335,21 @@ private class BoxLayout(
     private companion object {
         const val BEHIND = 0
         const val FIRST_CONTENT = 1
-        const val ROW = 4
-        const val EDGE_OF_BOX = 5
-        const val FIRST_TAG = 6
+        val ROW = FIRST_CONTENT + BoxContent.entries.size
+        val EDGE_OF_BOX = ROW + 1
+        val FIRST_TAG = EDGE_OF_BOX + 1
     }
+}
+
+/** One non-running tag competing for room on the line alongside a plan. */
+private class TagSlot(
+    val tag: TagState<*>,
+    val measurable: Measurable,
+    val canCut: Boolean,
+    beside: Int,
+) {
+    val natural: Int = (measurable.maxIntrinsicWidth(Constraints.Infinity) - beside).coerceAtLeast(0)
+    val minimum: Int = (measurable.minIntrinsicWidth(Constraints.Infinity) - beside).coerceAtLeast(0)
 }
 
 /** Only the uppermost piece of something, so high. */
@@ -342,6 +424,10 @@ private const val SHADOW = 3.0
 /** The list has room for one row at least, and for five and a half at most. The half one shows that there are more. */
 private val LEAST = 54.dp
 private val MOST = 252.dp
+
+/** The same for the plan list, where each row is 48 high for a finger: 10 + 48 and 10 + 5.5 * 48. */
+private val LEAST_FOR_PLAN = 58.dp
+private val MOST_FOR_PLAN = 274.dp
 
 /** So much a question has at least, also above the keyboard of a small phone: its title, two lines and the answers. */
 private val LEAST_FOR_QUESTION = 160.dp

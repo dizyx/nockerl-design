@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -66,28 +69,73 @@ internal fun JobRows(state: MessageBoxState) {
                     }.verticalScroll(rememberScrollState())
                     .padding(start = BESIDE_LIST, top = FREE_ABOVE, end = BESIDE_LIST),
         ) {
-            for (row in state.rows) key(row.job.id) { JobRow(state, row, isLive) }
+            for (row in state.rows) key(row.item.id) { JobRow(state, row, isLive) }
         }
     }
 }
 
-/** A row is as high as its spring says, and the box is always as high as its rows. */
 @Composable
 private fun JobRow(
     state: MessageBoxState,
-    row: JobState,
+    row: LineRowState<NockerlRunningJob>,
     isLive: Boolean,
 ) {
-    val job = row.job
-    val colors = LocalNockerlColors.current
+    val job = row.item
     val words = remember(job.line) { AnnotatedString(job.line).asShown() }
     val said = listOfNotNull(words.said(), job.time?.let(::spokenTime), if (job.repeats) "repeats" else null)
+    BoxListRow(
+        state = state,
+        rows = state.rows,
+        row = row,
+        tag = state.running,
+        isLive = isLive,
+        minHeight = 44.dp,
+        line = job.line,
+        said = said.joinToString(),
+        onOpen = job.onOpen,
+        sign = { CardTile(job.icon) },
+        trailing = {
+            JobTime(job)
+            if (job.onStop != null) StopJob(words.said(), job.stopping, isLive, job.onStop)
+        },
+    )
+}
+
+/**
+ * One row of a list inside the open message box, shared between running jobs and plan steps. It is as high as its spring
+ * says, and the box is always as high as its rows.
+ */
+@Composable
+internal fun <T> BoxListRow(
+    state: MessageBoxState,
+    rows: List<LineRowState<T>>,
+    row: LineRowState<T>,
+    tag: TagState<*>,
+    isLive: Boolean,
+    minHeight: Dp,
+    line: String,
+    said: String,
+    detail: String? = null,
+    muted: Boolean = false,
+    onOpen: (() -> Unit)? = null,
+    sign: @Composable () -> Unit,
+    trailing: @Composable () -> Unit = {},
+) {
+    val colors = LocalNockerlColors.current
+    val words = remember(line) { AnnotatedString(line).asShown() }
+    val detailWords = remember(detail) { detail?.let { AnnotatedString(it).asShown() } }
     var hasNoRoom by remember { mutableStateOf(false) }
+    val ink =
+        animateColorAsState(
+            targetValue = if (muted) colors.onChromeMuted else colors.onChrome,
+            animationSpec = TURNS,
+            label = "boxListRowInk",
+        )
     Box(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .passesFocusOn(state, state.running, isLive && row.isThere)
+                .passesFocusOn(state, tag, isLive && row.isThere)
                 .clipToBounds()
                 .graphicsLayer {
                     state.contentFrame
@@ -99,34 +147,48 @@ private fun JobRow(
                     layout(all.width, row.height.roundToInt()) { all.place(0, 0) }
                 }.drawBehind {
                     state.contentFrame
-                    val line = Size(size.width, EDGE.roundToPx().toFloat())
-                    drawRect(colors.cardHairline, size = line, alpha = state.seenAbove(row).toFloat())
+                    val hairline = Size(size.width, EDGE.roundToPx().toFloat())
+                    drawRect(colors.cardHairline, size = hairline, alpha = seenAbove(rows, row).toFloat())
                 },
     ) {
         Row(
             modifier =
                 Modifier
-                    .onTap(row, canShowAll = hasNoRoom || row.isInFull, isLive)
-                    .semantics(mergeDescendants = true) { contentDescription = said.joinToString() }
+                    .onTap(row, onOpen, canShowAll = hasNoRoom || row.isInFull, isLive)
+                    .semantics(mergeDescendants = true) { contentDescription = said }
                     .fillMaxWidth()
-                    .heightIn(min = 44.dp)
+                    .heightIn(min = minHeight)
                     .padding(vertical = Space.space2),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CardTile(job.icon)
-            Text(
-                text = words,
-                modifier = Modifier.weight(1f).clearAndSetSemantics {},
-                style = small(13, 18),
-                color = colors.onChrome,
-                maxLines = if (row.isInFull) Int.MAX_VALUE else 1,
-                overflow = TextOverflow.Ellipsis,
-                inlineContent = labelsIn(words, 13.sp),
-                onTextLayout = { if (!row.isInFull) hasNoRoom = it.isCutOff() },
-            )
-            JobTime(job)
-            if (job.onStop != null) StopJob(words.said(), job.stopping, isLive, job.onStop)
+            sign()
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Space.space05),
+            ) {
+                BasicText(
+                    text = words,
+                    modifier = Modifier.clearAndSetSemantics {},
+                    style = small(13, 18),
+                    maxLines = if (row.isInFull) Int.MAX_VALUE else 1,
+                    overflow = TextOverflow.Ellipsis,
+                    inlineContent = labelsIn(words, 13.sp),
+                    color = { ink.value },
+                    onTextLayout = { if (!row.isInFull) hasNoRoom = it.isCutOff() },
+                )
+                if (detailWords != null) {
+                    Text(
+                        text = detailWords,
+                        modifier = Modifier.clearAndSetSemantics {},
+                        style = small(12, 16),
+                        color = colors.onChromeMuted,
+                        maxLines = Int.MAX_VALUE,
+                        inlineContent = labelsIn(detailWords, 12.sp),
+                    )
+                }
+            }
+            trailing()
         }
     }
 }
@@ -135,12 +197,12 @@ private fun JobRow(
  * The first tap shows all of the words. After that, or when they have room, it leads to where the job was started. A
  * screen reader reads all of them anyway, so there the row always leads on.
  */
-private fun Modifier.onTap(
-    row: JobState,
+private fun <T> Modifier.onTap(
+    row: LineRowState<T>,
+    open: (() -> Unit)?,
     canShowAll: Boolean,
     isLive: Boolean,
 ): Modifier {
-    val open = row.job.onOpen
     val showsAll = canShowAll && !(row.isInFull && open != null)
     val tap = if (showsAll) ({ row.isInFull = !row.isInFull }) else open ?: return this
     val label =
@@ -156,7 +218,10 @@ private fun Modifier.onTap(
 }
 
 /** How much of the rows above it one sees. The first one has no line at its top. */
-private fun MessageBoxState.seenAbove(row: JobState): Double {
+private fun <T> seenAbove(
+    rows: List<LineRowState<T>>,
+    row: LineRowState<T>,
+): Double {
     var above = 0.0
     for (other in rows) {
         if (other === row) return minOf(above, row.seen)

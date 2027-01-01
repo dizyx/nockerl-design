@@ -6,6 +6,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -22,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.nockerlMono
 import com.dizyx.nockerl.design.tokens.softInk
@@ -43,9 +45,47 @@ internal fun QuestionTag(
         sign = { TagSign(HandSign, colors.statusWarning) },
         words = { TagText(says.line, TagStyle, colors.onChrome) },
         opens = BoxContent.QUESTION,
+        reservesArrow = !state.plan.exists,
         modifier =
             Modifier
                 .tagThatOpens("${says.line}: ${says.title}", state.isOpenFor(BoxContent.QUESTION), order = 1)
+                .clickable(touches, indication = null, role = Role.Button, onClick = onClick),
+    )
+}
+
+/**
+ * The plan of a session: a small peak and how far it is ("3 of 5"). Keeps its words like a question and Stop, and only
+ * shows its sign alone when there is still no room.
+ */
+@Composable
+internal fun PlanTag(
+    state: MessageBoxState,
+    onClick: () -> Unit,
+) {
+    val says = state.plan.says ?: return
+    val colors = LocalNockerlColors.current
+    val touches = remember { MutableInteractionSource() }
+    LineTag(
+        state = state,
+        tag = state.plan,
+        touches = touches,
+        sign = {
+            TaskSign(
+                state = says.signState,
+                steps = says.steps,
+                waits = says.waits,
+                wide = 20.dp.grownWith(12.sp),
+                thick = NockerlTaskSignSize.SM.thick,
+                modifier = Modifier.offset(y = (-1).dp),
+            )
+        },
+        words = { TagText(says.words, TagStyle.copy(fontFeatureSettings = "tnum"), colors.onChrome) },
+        opens = BoxContent.PLAN,
+        canCutWords = false,
+        reservesArrow = false,
+        modifier =
+            Modifier
+                .tagThatOpens(says.said, state.isOpenFor(BoxContent.PLAN), order = 2)
                 .clickable(touches, indication = null, role = Role.Button, onClick = onClick),
     )
 }
@@ -82,9 +122,10 @@ internal fun RunningTag(
         short = { if (!onlyTime && number != null) TagText(number, TagStyle, colors.onChrome) },
         time = { if (!onlyTime && says.time != null) time() },
         opens = BoxContent.JOBS,
+        reservesArrow = !state.plan.exists,
         modifier =
             Modifier
-                .tagThatOpens(says.said(), state.isOpenFor(BoxContent.JOBS), order = 2)
+                .tagThatOpens(says.said(), state.isOpenFor(BoxContent.JOBS), order = 3)
                 .clickable(touches, indication = null, role = Role.Button, onClick = onClick),
     )
 }
@@ -115,16 +156,17 @@ internal fun NoticeTag(
         words = { TagText(says.line, TagStyle, ink) },
         cross = { if (says.onDismiss != null) TagCross(state, says.line, says.onDismiss) },
         opens = BoxContent.NOTICE.takeIf { says.saysMore },
+        reservesArrow = !state.plan.exists,
         modifier =
             if (says.saysMore) {
                 Modifier
-                    .tagThatOpens(says.line, state.isOpenFor(BoxContent.NOTICE), order = 3)
+                    .tagThatOpens(says.line, state.isOpenFor(BoxContent.NOTICE), order = 4)
                     .clickable(touches, indication = null, role = Role.Button, onClick = onClick)
             } else {
                 Modifier
                     .semantics(mergeDescendants = true) {
                         contentDescription = says.line
-                        traversalIndex = order(3)
+                        traversalIndex = order(4)
                         // A tap on the words does nothing, also not in the chat behind them.
                     }.pointerInput(Unit) {}
             },
@@ -151,7 +193,7 @@ private fun TagCross(
                 .semantics {
                     contentDescription = "Dismiss: $about"
                     // Right behind the notice that it belongs to.
-                    traversalIndex = order(3)
+                    traversalIndex = order(4)
                 }
         }
     Box(
@@ -183,11 +225,13 @@ internal fun StopTag(state: MessageBoxState) {
         words = { TagText(word, TagStyle, ink) },
         isLive = isLive,
         isAtEnd = true,
+        canCutWords = false,
+        reservesArrow = !state.plan.exists,
         modifier =
             Modifier
                 .semantics {
                     contentDescription = "$word the reply"
-                    traversalIndex = order(4)
+                    traversalIndex = order(5)
                 }.clickable(touches, indication = null, enabled = isLive, role = Role.Button, onClick = says.onStop),
     )
 }

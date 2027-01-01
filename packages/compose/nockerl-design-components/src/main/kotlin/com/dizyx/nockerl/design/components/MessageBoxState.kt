@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.focus.FocusRequester
@@ -32,16 +33,19 @@ internal class MessageBoxState(
 ) {
     /** The tags, from the start of the line to its end. A notice stands in the place of what runs. */
     val question = TagState(says.question)
+    val plan = TagState(says.steps.takeIf { it.isNotEmpty() }?.let(::planSummaryOf))
     val running = TagState(says.running?.takeIf { says.jobs.isNotEmpty() && says.notice == null })
     val notice = TagState(says.notice)
     val stop = TagState(says.stop)
-    private val tags = listOf(question, running, notice, stop)
+    private val tags = listOf(question, plan, running, notice, stop)
 
     /** The field where somebody writes. */
     val field = FocusRequester()
 
-    /** The jobs in the list, also the ones that are just going. */
-    val rows = mutableStateListOf<JobState>()
+    /** The jobs and the plan steps in their lists, also the ones that are just going. */
+    val rows = mutableStateListOf<LineRowState<NockerlRunningJob>>()
+    val planRows = mutableStateListOf<LineRowState<PlanStep>>()
+    private var lastPlanItems: List<NockerlTodoItem> = says.steps
 
     /** How high the question is, and all of the notice. The next one can be higher, or lower. */
     val asked = Measured()
@@ -73,11 +77,15 @@ internal class MessageBoxState(
         private set
     private var density = 1.0
 
-    /** How high the list can be at most, in pixels. With more in it, it scrolls. */
+    /** How high each list can be at most, in pixels. With more in it, it scrolls. */
     private var mostForJobs by mutableIntStateOf(0)
+    private var mostForPlan by mutableIntStateOf(0)
 
     /** Whether it should be open, and for what. */
     val isOpen: Boolean get() = open != null
+
+    /** Index of the active plan step (running, or first blocked when none runs), or -1. */
+    val planActiveIndex: Int get() = plan.says?.activeIndex ?: -1
 
     /**
      * How high what stands above the message row is when nothing moves any more, in pixels. `null` as long as nobody has
@@ -88,15 +96,20 @@ internal class MessageBoxState(
             when (open) {
                 null -> 0.0
                 BoxContent.QUESTION -> asked.goalFor(question.says)
+                BoxContent.PLAN -> listGoesTo(planRows, mostForPlan)
                 BoxContent.NOTICE -> told.goalFor(notice.says)
-                BoxContent.JOBS -> jobsGoTo()
+                BoxContent.JOBS -> listGoesTo(rows, mostForJobs)
             }?.roundToInt()
 
     /** A row that is just going does not count any more. */
-    private fun jobsGoTo(): Double? {
-        val high = rows.filter { it.isThere }.map { it.high.goal }
+    private fun <T> listGoesTo(
+        list: List<LineRowState<T>>,
+        most: Int,
+    ): Double? {
+        val high = list.filter { it.isThere }.map { it.high.goal }
+        if (high.isEmpty() || high.any { it <= 0 }) return null
         val all = high.sum() + FREE_ABOVE.value * density
-        return min(all, mostForJobs.toDouble()).takeIf { high.all { it > 0 } }
+        return min(all, most.toDouble())
     }
 
     fun isOpenFor(content: BoxContent): Boolean = open == content
@@ -113,7 +126,8 @@ internal class MessageBoxState(
     val tagsPart: Double get() = tags.maxOf { it.part }
 
     init {
-        for (job in says.jobs) rows += JobState(job, part = 1.0)
+        for (job in says.jobs) rows += LineRowState(job, part = 1.0)
+        for (step in planStepsOf(says.steps)) planRows += LineRowState(step, part = 1.0)
     }
 
     /** Takes over what the app says. What is gone keeps its place until it has closed up. */
@@ -122,23 +136,39 @@ internal class MessageBoxState(
         open: BoxContent?,
     ) {
         question.show(says.question)
+        showPlan(says.steps)
         running.show(says.running?.takeIf { says.jobs.isNotEmpty() }, isWanted = says.notice == null)
         notice.show(says.notice)
         stop.show(says.stop)
-        showJobs(says.jobs)
+        syncRows(rows, says.jobs, idOf = { it.id }, animateIn = shows(BoxContent.JOBS))
         go(open.takeIf(says::has))
     }
 
-    private fun showJobs(jobs: List<NockerlRunningJob>) {
-        for (row in rows) row.isThere = jobs.any { it.id == row.job.id }
+    /** Skips identical steps so a parent recomposing during a long chat draws nothing anew. */
+    private fun showPlan(steps: List<NockerlTodoItem>) {
+        if (steps == lastPlanItems) return
+        lastPlanItems = steps
+        plan.show(steps.takeIf { it.isNotEmpty() }?.let(::planSummaryOf))
+        syncRows(planRows, planStepsOf(steps), idOf = { it.key }, animateIn = shows(BoxContent.PLAN))
+    }
+
+    private fun <T> syncRows(
+        list: SnapshotStateList<LineRowState<T>>,
+        items: List<T>,
+        idOf: (T) -> String,
+        animateIn: Boolean,
+    ) {
+        for (row in list) row.isThere = items.any { idOf(it) == idOf(row.item) }
+        if (!animateIn) list.removeAll { !it.isThere }
         var place = 0
-        for (job in jobs) {
-            val now = rows.indexOfFirst { it.job.id == job.id }
+        for (item in items) {
+            val id = idOf(item)
+            val now = list.indexOfFirst { idOf(it.item) == id }
             if (now >= 0) {
-                rows[now].job = job
+                list[now].item = item
                 place = max(place, now + 1)
             } else {
-                rows.add(place++, JobState(job, part = 0.0))
+                list.add(place++, LineRowState(item, part = if (animateIn) 0.0 else 1.0))
             }
         }
     }
@@ -173,6 +203,7 @@ internal class MessageBoxState(
     fun tagOf(content: BoxContent): TagState<*> =
         when (content) {
             BoxContent.QUESTION -> question
+            BoxContent.PLAN -> plan
             BoxContent.NOTICE -> notice
             BoxContent.JOBS -> running
         }
@@ -195,11 +226,13 @@ internal class MessageBoxState(
         row: IntSize,
         lift: Int,
         mostForJobs: Int,
+        mostForPlan: Int,
         density: Float,
     ) {
         this.row = row
         this.lift = lift
         this.mostForJobs = mostForJobs
+        this.mostForPlan = mostForPlan
         this.density = density.toDouble()
     }
 
@@ -264,20 +297,23 @@ internal class MessageBoxState(
         val closes = heights.tag.at >= CLOSED
         for (tag in tags) tag.step(waits = tag === tagOf(content) && closes)
         for (row in rows) row.step(isThere = row.isThere || !hasJobs && closes)
+        for (row in planRows) row.step(isThere = row.isThere || !hasSteps && closes)
         heights.step(isOpen)
         alone.forEach { it.step() }
         change.step(1.0, COMES)
     }
 
-    /** When the last job is gone, the box closes with everything in it. */
+    /** When the last job or step is gone, the box closes with everything in it. */
     private val hasJobs: Boolean get() = rows.any { it.isThere }
+    private val hasSteps: Boolean get() = planRows.any { it.isThere }
 
     private fun isStill(): Boolean =
         heights.isStill(isOpen) &&
             change.isStill(1.0) &&
             alone.all { it.isStill(0.5) } &&
             tags.all { it.isStill() } &&
-            rows.all { it.isStill() }
+            rows.all { it.isStill() } &&
+            planRows.all { it.isStill() }
 
     /** Everything is where it has to go. */
     private fun rest() {
@@ -288,10 +324,12 @@ internal class MessageBoxState(
         tags.forEach { it.rest() }
         rows.removeAll { !it.isThere }
         rows.forEach { it.rest() }
+        planRows.removeAll { !it.isThere }
+        planRows.forEach { it.rest() }
         changed()
-        if (hasContent) return
-        alone.forEach { it.forget() }
-        rows.forEach { it.forget() }
+        if (!shows(BoxContent.JOBS)) rows.forEach { it.forget() }
+        if (!shows(BoxContent.PLAN)) planRows.forEach { it.forget() }
+        if (!hasContent) alone.forEach { it.forget() }
     }
 
     private fun changed() {
@@ -303,7 +341,8 @@ internal class MessageBoxState(
     /** Whatever can start a movement. */
     private fun goals(): List<Any?> =
         listOf(open, content) + alone.map { it.goal } + tags.map { it.goals } +
-            rows.map { Triple(it, it.isThere, it.high.goal) }
+            rows.map { Triple(it, it.isThere, it.high.goal) } +
+            planRows.map { Triple(it, it.isThere, it.high.goal) }
 
     private companion object {
         /** So low the peak is when its tag begins to go. */
@@ -321,13 +360,13 @@ internal const val STOP_AT = 70.0
 /** Between two tags. */
 internal const val APART = 8.0
 
-/** A row of the list, and how much of it is there. */
+/** A row of a list (a job or a plan step), and how much of it is there. */
 @Stable
-internal class JobState(
-    job: NockerlRunningJob,
+internal class LineRowState<T>(
+    item: T,
     part: Double,
 ) {
-    var job by mutableStateOf(job)
+    var item by mutableStateOf(item)
     var isThere by mutableStateOf(true)
 
     /** Whether it shows all of its words, also when they have no room in one line. */
