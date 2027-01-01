@@ -148,7 +148,8 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
     if (!isHisDoing.current) return;
     isHisDoing.current = false;
     if (!focusIsLost()) return;
-    const find = (what: string): HTMLElement | null => whole.current!.querySelector<HTMLElement>(what);
+    const page = whole.current!;
+    const find = (what: string): HTMLElement | null => page.querySelector<HTMLElement>(what);
     const goal = isInPane ? (find('.nk-pp__pane [role="tab"][tabindex="0"]') ?? find('.nk-pp__pane button')) : find(`[data-tool="${CSS.escape(shown ?? '')}"]`);
     goal?.focus({ preventScroll: true });
   }, [isInPane, shown]);

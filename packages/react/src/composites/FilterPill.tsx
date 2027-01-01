@@ -330,10 +330,10 @@ export const NockerlFilterPill = forwardRef<HTMLDivElement, NockerlFilterPillPro
       isOwn = !!root.current?.contains(event.target as Node);
     };
     const onClick = (event: MouseEvent): void => {
-      const target = event.target as Node;
-      if (hasLayers() || root.current?.contains(target)) return;
+      const [own, target] = [root.current, event.target as Node];
+      if (!own || hasLayers() || own.contains(target)) return;
       if (!isOwn) latest.current.setOpen(false);
-      if (!isOwn && !pageAround(root.current!).contains(target)) return;
+      if (!isOwn && !pageAround(own).contains(target)) return;
       event.preventDefault();
       event.stopPropagation();
     };
