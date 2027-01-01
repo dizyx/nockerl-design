@@ -120,13 +120,16 @@ internal fun LetGoHint(model: NavLineModel) {
  * changes in a place that was there before, so this one is always there.
  */
 @Composable
-internal fun SaysPlace(model: NavLineModel) {
-    val moved = model.hold.moved
+internal fun SaysPlace(model: NavLineModel) = SaysPlace(model.hold.moved?.says)
+
+/** Announces [said] politely to a screen reader whenever it changes. Always composed so TalkBack hears the first one. */
+@Composable
+internal fun SaysPlace(said: String?) {
     // Without any size, no screen reader would find it.
     Spacer(
         Modifier.size(1.dp).semantics {
             liveRegion = LiveRegionMode.Polite
-            if (moved != null) contentDescription = moved.says
+            if (said != null) contentDescription = said
         },
     )
 }

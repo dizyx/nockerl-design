@@ -5,6 +5,8 @@ import com.dizyx.nockerl.design.components.NockerlWidgetShape.SQUARE
 import com.dizyx.nockerl.design.components.NockerlWidgetShape.TALL
 import com.dizyx.nockerl.design.components.NockerlWidgetShape.WIDE
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.roundToInt
@@ -215,6 +217,161 @@ class WidgetGridPlacesTest {
                     assertTrue(places[i].down >= placesIn(before + small, many)[i].down)
                 }
             }
+        }
+    }
+
+    @Test
+    fun `placesAmong finds every place a card can stand among the others`() {
+        val cases =
+            listOf(
+                listOf("", "s", 2, "0 0"),
+                listOf("sss", "s", 2, "0 0, 1 0, 0 1, 1 1"),
+                listOf("Tss", "s", 2, "0 0, 1 0, 1 1, 0 2"),
+                listOf("sss", "T", 2, "0 0, 1 0, 0 1, 1 1"),
+                listOf("sss", "W", 2, "0 0, 0 1, 0 1, 0 2"),
+                listOf("ssss", "L", 4, "0 0, 1 0, 2 0, 0 1, 0 1"),
+                listOf("WW", "s", 3, "0 0, 2 0, 2 0"),
+                listOf("WW", "L", 1, "0 0, 0 1, 0 2"),
+                listOf("sss", "l", 2, "0 0, 0 0, 0 1, 0 1"),
+                listOf("l", "s", 2, "0 2, 0 2"),
+                listOf("sl", "s", 2, "0 0, 1 0, 1 2"),
+            )
+        for (case in cases) {
+            val others = case[0] as String
+            val its = case[1] as String
+            val many = case[2] as Int
+            val expected = case[3] as String
+            val all = placesAmong(shapes(others), LETTERS.getValue(its.single()), many)
+            assertEquals("$its among $others ($many)", expected, all.joinToString { "${it.across} ${it.down}" })
+            all.forEachIndexed { i, place ->
+                val placed = placesIn(shapes(others.take(i) + its + others.drop(i)), many)[i]
+                assertEquals(place, placed)
+            }
+        }
+    }
+
+    @Test
+    fun `closestAmong picks the closest place and breaks ties by staying nearest to now`() {
+        data class Case(
+            val others: String,
+            val its: Char,
+            val many: Int,
+            val across: Double,
+            val down: Double,
+            val now: Int,
+            val to: Int,
+        )
+        val cases =
+            listOf(
+                Case("", 's', 2, 1.8, 3.0, 0, 0),
+                Case("sss", 's', 2, 0.0, 0.0, 0, 0),
+                Case("sss", 's', 2, 0.4, 0.1, 0, 0),
+                Case("sss", 's', 2, 0.6, 0.1, 0, 1),
+                Case("sss", 's', 2, 0.1, 0.6, 0, 2),
+                Case("sss", 's', 2, 1.2, 1.4, 0, 3),
+                Case("sss", 's', 2, 0.2, 9.0, 0, 2),
+                Case("sss", 's', 2, 5.0, -3.0, 0, 1),
+                Case("Tss", 's', 2, 1.0, 1.0, 0, 2),
+                Case("Tss", 's', 2, 0.0, 0.9, 0, 0),
+                Case("Tss", 's', 2, 0.0, 1.2, 0, 3),
+                Case("sTsTs", 's', 3, 2.1, 1.1, 0, 4),
+                Case("sTsTs", 's', 3, 0.9, 1.9, 0, 5),
+                Case("sss", 'W', 2, 0.0, 0.8, 0, 1),
+                Case("sss", 'W', 2, 0.0, 0.8, 3, 2),
+                Case("WW", 's', 3, 1.7, 0.9, 2, 2),
+                Case("WW", 's', 3, 1.7, 0.9, 0, 1),
+                Case("ssss", 'L', 4, 1.6, 0.3, 0, 2),
+                Case("ssss", 'L', 4, 0.4, 0.8, 0, 3),
+                Case("ssss", 'l', 2, 0.0, 0.7, 1, 2),
+                Case("ssss", 'l', 2, 0.3, 1.8, 0, 4),
+            )
+        for (c in cases) {
+            val places = placesAmong(shapes(c.others), LETTERS.getValue(c.its), c.many)
+            assertEquals("$c", c.to, closestAmong(places, c.across, c.down, c.now))
+        }
+    }
+
+    @Test
+    fun `stepAmong moves across, up, down, first and last without stopping on duplicate places`() {
+        data class Case(
+            val others: String,
+            val its: Char,
+            val many: Int,
+            val now: Int,
+            val step: GridStep,
+            val to: Int,
+        )
+        val cases =
+            listOf(
+                Case("sss", 's', 2, 0, GridStep.ON, 1),
+                Case("sss", 's', 2, 1, GridStep.ON, 2),
+                Case("sss", 's', 2, 3, GridStep.ON, 3),
+                Case("sss", 's', 2, 1, GridStep.BACK, 0),
+                Case("sss", 's', 2, 0, GridStep.BACK, 0),
+                Case("sss", 's', 2, 1, GridStep.LAST, 3),
+                Case("sss", 's', 2, 2, GridStep.FIRST, 0),
+                Case("sss", 's', 2, 0, GridStep.DOWN, 2),
+                Case("sss", 's', 2, 1, GridStep.DOWN, 3),
+                Case("sss", 's', 2, 3, GridStep.UP, 1),
+                Case("sss", 's', 2, 1, GridStep.UP, 1),
+                Case("sss", 's', 2, 2, GridStep.DOWN, 2),
+                Case("ss", 's', 2, 1, GridStep.DOWN, 2),
+                Case("Tsss", 's', 2, 3, GridStep.UP, 0),
+                Case("Tsss", 's', 2, 0, GridStep.DOWN, 3),
+                Case("Tsss", 's', 2, 2, GridStep.UP, 1),
+                Case("Tsss", 's', 2, 2, GridStep.DOWN, 4),
+                Case("", 's', 2, 0, GridStep.ON, 0),
+                Case("", 's', 2, 0, GridStep.DOWN, 0),
+                Case("sss", 'W', 2, 0, GridStep.ON, 1),
+                Case("sss", 'W', 2, 1, GridStep.ON, 3),
+                Case("sss", 'W', 2, 3, GridStep.BACK, 2),
+                Case("sss", 'W', 2, 3, GridStep.UP, 2),
+                Case("sss", 'W', 2, 0, GridStep.LAST, 3),
+                Case("WW", 's', 3, 0, GridStep.ON, 1),
+                Case("WW", 's', 3, 1, GridStep.ON, 1),
+                Case("WW", 's', 3, 2, GridStep.BACK, 0),
+                Case("WW", 's', 3, 0, GridStep.DOWN, 0),
+                Case("ssss", 'L', 4, 2, GridStep.ON, 3),
+                Case("ssss", 'L', 4, 1, GridStep.DOWN, 3),
+                Case("ssss", 'L', 4, 4, GridStep.UP, 0),
+            )
+        for (c in cases) {
+            val places = placesAmong(shapes(c.others), LETTERS.getValue(c.its), c.many)
+            assertEquals("$c", c.to, stepAmong(places, c.now, c.step))
+        }
+    }
+
+    @Test
+    fun `orderAfter places a moved widget right behind the one before it while keeping hidden ones in place`() {
+        data class Case(
+            val all: String,
+            val shown: String,
+            val id: String,
+            val to: Int,
+            val after: String,
+        )
+        val cases =
+            listOf(
+                Case("abcd", "abcd", "a", 2, "bcad"),
+                Case("abcd", "abcd", "a", 3, "bcda"),
+                Case("abcd", "abcd", "d", 0, "dabc"),
+                Case("abcd", "abcd", "c", 1, "acbd"),
+                Case("aXbYcZ", "abc", "a", 1, "XbaYcZ"),
+                Case("aXbYcZ", "abc", "a", 2, "XbYcaZ"),
+                Case("aXbYcZ", "abc", "c", 1, "acXbYZ"),
+                Case("XaYbZ", "ab", "b", 0, "XbaYZ"),
+                Case("XYabZ", "ab", "b", 0, "XYbaZ"),
+                Case("abcd", "abcd", "b", 1, "abcd"),
+                Case("aXbYc", "abc", "b", 1, "aXbYc"),
+                Case("aXY", "a", "a", 0, "aXY"),
+                Case("aXb", "ab", "X", 0, "aXb"),
+                Case("ab", "ab", "q", 0, "ab"),
+            )
+        for (c in cases) {
+            val before = c.all.map { "$it" }
+            val result = orderAfter(before, c.shown.map { "$it" }, c.id, c.to)
+            assertEquals("$c", c.after, result.joinToString(""))
+            if (c.all == c.after) assertSame(before, result) else assertNotSame(before, result)
         }
     }
 

@@ -191,7 +191,7 @@ private suspend fun AwaitPointerEventScope.carries(
 }
 
 /** Another finger changes nothing meanwhile, wherever on the line it comes down. So no sign hears of that either. */
-private suspend fun AwaitPointerEventScope.awaitOnly(finger: PointerId): PointerInputChange? {
+internal suspend fun AwaitPointerEventScope.awaitOnly(finger: PointerId): PointerInputChange? {
     val (own, others) = awaitPointerEvent(PointerEventPass.Initial).changes.partition { it.id == finger }
     others.forEach { it.consume() }
     return own.firstOrNull()

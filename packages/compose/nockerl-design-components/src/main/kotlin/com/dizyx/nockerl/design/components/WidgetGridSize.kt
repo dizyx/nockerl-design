@@ -13,6 +13,7 @@ internal data class GridCell(
     val id: String,
     val takes: GridTakes,
     val canGrow: Boolean = false,
+    val name: String = "",
 ) {
     /** Whether somebody has done that. Nothing, where nobody can. */
     val isLarge: Boolean? get() = if (canGrow) takes.small != null else null
@@ -30,10 +31,10 @@ internal data class GridSize(
     val density: Float,
 ) {
     private val room = gridRoom(wide / density)
-    private val gap = room.gap * density
+    val gap = room.gap * density
 
     /** From one column to the next. */
-    private val across = room.side * density + gap
+    val across = room.side * density + gap
 
     /** From one row to the next. */
     val down = max(room.side * density, least) + gap
