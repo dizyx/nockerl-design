@@ -55,6 +55,10 @@ fun confirmDelete() {}
 fun openProject() {}
 @Composable fun SessionSettings(modifier: Modifier = Modifier) {}
 
+// == changes
+@Composable fun contentOf(path: String): com.dizyx.nockerl.design.components.NockerlFileContent? = null
+@Composable fun changeOf(path: String): com.dizyx.nockerl.design.components.NockerlFileChange? = null
+
 // == message
 val reply = ""
 val textSoFar = ""
@@ -182,6 +186,10 @@ var expanded by mutableStateOf(false)
 class Word(val text: String, val isCode: Boolean)
 fun isInTheProject(path: String): Boolean = path.isNotEmpty()
 @Composable fun contentOf(path: String): com.dizyx.nockerl.design.components.NockerlFileContent? = null
+val before = ""
+val after = ""
+val row: com.dizyx.nockerl.design.components.NockerlPlace? = null
+val close: () -> Unit = {}
 
 // == filter-pill
 val webIcon = Icons.Filled.Search
@@ -429,7 +437,9 @@ fun showMenu(project: String, task: String) {}
 
 // == text-area
 var prompt by mutableStateOf("")
-val limit = 10
+var task by mutableStateOf("")
+val fieldRecording: com.dizyx.nockerl.design.components.NockerlFieldRecording? = null
+fun startRecording() {}
 
 // == text-field
 var email by mutableStateOf("")

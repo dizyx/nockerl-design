@@ -80,7 +80,7 @@ internal class CodeHead(
     /** For a slim box that stands close to another one: a little more room between its lines. */
     private val isAiry: Boolean = false,
     /** For a whole file: what stands above it has its name already, and its letters are larger. */
-    private val isPage: Boolean = false,
+    private val isPage: Boolean = size == NockerlCodeBlockSize.PAGE,
 ) {
     /** A command is no language. Only its colors go by it, and nothing here says it. */
     private val language: String? = language?.let(::nockerlLanguageLabel)?.takeIf { it != "command" }
@@ -406,16 +406,18 @@ internal fun Corner(
     head: CodeHead,
     copyText: () -> String,
     modifier: Modifier,
+    hasGround: Boolean = true,
 ) {
     val size = copySize(head).grownWith(LETTERS)
-    Box(
-        modifier =
-            modifier
+    val ground =
+        if (hasGround) {
+            Modifier
                 .padding(top = EDGE + Space.space1, end = EDGE + 6.dp)
-                .size(size)
-                .background(LocalNockerlColors.current.canvasAlt, RoundedCornerShape(Radius.small)),
-        contentAlignment = Alignment.Center,
-    ) { CopyCode(head, copyText) }
+                .background(LocalNockerlColors.current.canvasAlt, RoundedCornerShape(Radius.small))
+        } else {
+            Modifier.padding(end = 6.dp)
+        }
+    Box(modifier = modifier.then(ground).size(size), contentAlignment = Alignment.Center) { CopyCode(head, copyText) }
 }
 
 private fun copySize(head: CodeHead): Dp = if (head.isSlim) 24.dp else 28.dp

@@ -90,7 +90,7 @@ class DiffPathTest {
 
     @Test
     fun `a finger hits 44 around the name, and nothing gets higher for that`() {
-        for (size in NockerlCodeBlockSize.entries) {
+        for (size in WithHead) {
             val heights = mutableListOf<Float>()
             for (isLink in listOf(true, false)) {
                 show(size, isLink) {
@@ -119,7 +119,7 @@ class DiffPathTest {
 
     @Test
     fun `whatever stands right above the box keeps every finger that is on it`() {
-        for (size in NockerlCodeBlockSize.entries) {
+        for (size in WithHead) {
             show(size, isClose = true) {
                 val x = name().place.center.x
                 tap(Offset(x, ABOVE - 0.5f))
@@ -256,7 +256,7 @@ class DiffPathTest {
 
     @Test
     fun `when the name fills its line, the check lies on its end and never on what is behind it`() {
-        for (size in NockerlCodeBlockSize.entries) {
+        for (size in WithHead) {
             for (letters in 1..40 step 3) {
                 show(size, path = "src/${"a".repeat(letters)}.ts", width = 300.dp) {
                     hold(name().place.center)
@@ -292,7 +292,7 @@ class DiffPathTest {
     }
 
     private fun eachKind(test: (NockerlCodeBlockSize, isLink: Boolean) -> Unit) {
-        for (size in NockerlCodeBlockSize.entries) for (isLink in listOf(true, false)) test(size, isLink)
+        for (size in WithHead) for (isLink in listOf(true, false)) test(size, isLink)
     }
 
     private fun show(
@@ -387,6 +387,9 @@ class DiffPathTest {
 
         /** Free above the box. */
         const val ABOVE = 60
+
+        /** The sizes that show a path. A whole page has no head, so there is nothing to tap on. */
+        val WithHead = NockerlCodeBlockSize.entries - NockerlCodeBlockSize.PAGE
 
         /** What a screen reader comes by for the path. */
         val Name =

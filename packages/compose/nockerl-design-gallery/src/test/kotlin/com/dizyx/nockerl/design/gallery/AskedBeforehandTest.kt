@@ -35,11 +35,15 @@ import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlBanner
 import com.dizyx.nockerl.design.components.NockerlBarList
 import com.dizyx.nockerl.design.components.NockerlBarRow
+import com.dizyx.nockerl.design.components.NockerlChangedFile
+import com.dizyx.nockerl.design.components.NockerlChanges
 import com.dizyx.nockerl.design.components.NockerlChatAside
 import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
+import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.PAGE
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
 import com.dizyx.nockerl.design.components.NockerlDiff
+import com.dizyx.nockerl.design.components.NockerlFieldRecordingPhase
 import com.dizyx.nockerl.design.components.NockerlFilterPill
 import com.dizyx.nockerl.design.components.NockerlFilterValue
 import com.dizyx.nockerl.design.components.NockerlInbox
@@ -105,6 +109,7 @@ import com.dizyx.nockerl.design.components.NockerlTaskRange
 import com.dizyx.nockerl.design.components.NockerlTaskRow
 import com.dizyx.nockerl.design.components.NockerlTaskSign
 import com.dizyx.nockerl.design.components.NockerlTaskState
+import com.dizyx.nockerl.design.components.NockerlTextArea
 import com.dizyx.nockerl.design.components.NockerlThinking
 import com.dizyx.nockerl.design.components.NockerlToolCard
 import com.dizyx.nockerl.design.components.NockerlToolSecondLine
@@ -271,6 +276,11 @@ class AskedBeforehandTest {
             "a diff with a short line" to { NockerlDiff("a", "b", wrap = true) },
             "a diff that is cut off" to { NockerlDiff("", LINES, size = SLIM, maxLines = 3) },
             "a diff that was not compared" to { NockerlDiff("", "a\n".repeat(5_001), size = SLIM, maxLines = 2) },
+            "a diff as a page" to { NockerlDiff(SCRIPT, CHANGED, path = "scripts/test.sh", size = PAGE) },
+            "what has changed in a project" to
+                { NockerlChanges(ChangesFixtures.SAMPLE, onOpen = { _, _ -> }, open = "pictures/pump.png") },
+            "what has changed in many files" to { NockerlChanges(ChangesFixtures.SIXTY, onOpen = { _, _ -> }) },
+            "what has changed in no files" to { NockerlChanges(emptyList<NockerlChangedFile>(), onOpen = { _, _ -> }) },
             "a menu around its button" to { NockerlMenu(expanded = false, {}, emptyList(), {}) { Text("More") } },
             "photos" to { NockerlPhotos(Photos.of(Photos.TEN)) },
             "one photo" to { NockerlPhotos(Photos.of(listOf(Photos.WINDOW))) },
@@ -330,6 +340,55 @@ class AskedBeforehandTest {
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
             "an error of a recording" to
                 { NockerlRecordingHud(phase = ERROR, errorMessage = SCRIPT, animate = false, showCancel = true) },
+            "a text area" to
+                { NockerlTextArea(SCRIPT, {}, label = "Instructions", helperText = REASON) },
+            "a field for a prompt" to
+                {
+                    NockerlTextArea(
+                        value = SCRIPT,
+                        onValueChange = {},
+                        label = "What should it do?",
+                        minLines = 1,
+                        onMic = {},
+                        accessory = { Text("Studio") },
+                        corner = { Text("X") },
+                    )
+                },
+            "a field that records" to
+                {
+                    NockerlTextArea(
+                        value = "",
+                        onValueChange = {},
+                        label = "What should it do?",
+                        minLines = 1,
+                        onMic = {},
+                        recording = sampleRecording(NockerlFieldRecordingPhase.RECORDING),
+                    )
+                },
+            "a field whose recording failed" to
+                {
+                    NockerlTextArea(
+                        value = SCRIPT,
+                        onValueChange = {},
+                        label = "What should it do?",
+                        minLines = 1,
+                        onMic = {},
+                        recording = sampleRecording(NockerlFieldRecordingPhase.ERROR, errorMessage = REASON),
+                    )
+                },
+            "a field at rest" to
+                {
+                    NockerlTextArea(
+                        value = LINES,
+                        onValueChange = {},
+                        label = "What should it do?",
+                        minLines = 1,
+                        restLines = 2,
+                        onMic = {},
+                        accessory = { Text("Studio") },
+                        corner = { Text("X") },
+                    )
+                },
             "the way back to the newest message" to { NockerlJumpToLatest({}, count = 3) },
             "a banner" to { NockerlBanner(SCRIPT, title = REASON, actionLabel = "Try again", onAction = {}) },
             "steps below each other" to {

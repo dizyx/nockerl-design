@@ -48,7 +48,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w443dp-h970dp-mdpi")
+@Config(sdk = [35], qualifiers = "w443dp-h970dp-mdpi")
 @OptIn(ExperimentalTestApi::class)
 class SessionChipsBarPanelTest {
     @Before
