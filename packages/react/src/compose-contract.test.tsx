@@ -2,7 +2,8 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { NockerlTextArea, NockerlTextField } from './primitives/Field.js';
+import { NockerlTextArea } from './composites/TextArea.js';
+import { NockerlTextField } from './primitives/Field.js';
 import { NockerlWell } from './primitives/Well.js';
 
 const warned = spyOn(console, 'warn').mockImplementation(() => undefined);

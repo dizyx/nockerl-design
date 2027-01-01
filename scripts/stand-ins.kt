@@ -262,6 +262,9 @@ val pumps = listOf<Pump>()
 val pumpIcon = Icons.Filled.Menu
 fun open(name: String) {}
 @Composable fun Page(id: String) {}
+data class Task(val title: String)
+val tasks = listOf<Task>()
+@Composable fun TaskList(tasks: List<Task>) {}
 
 // == pagination
 val tasks = listOf<Task>()
@@ -291,6 +294,15 @@ val guide = "https://example.com"
 
 // == number-tiles
 var values by mutableStateOf(mapOf<String, Double>())
+
+// == opening-fields
+class SomeModel(val name: String)
+var model by mutableStateOf(SomeModel("a"))
+var open by mutableStateOf<String?>(null)
+val starIcon = Icons.Filled.Check
+val slidersIcon = Icons.Filled.Check
+@Composable fun Models(chosen: SomeModel, onChoose: (SomeModel) -> Unit) {}
+@Composable fun Sampling() {}
 
 // == radio-group
 data class Engine(val label: String, val description: String? = null)
@@ -451,6 +463,12 @@ fun nameOfTheDay(firstMoment: Long) = "Saturday"
 // == widget-grid
 class DataOfWidget(val title: String, val value: String?, val body: com.dizyx.nockerl.design.components.NockerlWidgetBody?)
 @Composable fun rememberDataOf(id: String) = DataOfWidget(id, null, null)
+
+// == window
+class TaskToShow(val name: String, val text: String)
+val task = TaskToShow("", "")
+val onClose = {}
+val onEdit = {}
 
 // == widgets
 val cpu = Icons.Filled.Menu

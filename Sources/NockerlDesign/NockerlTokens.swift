@@ -414,6 +414,7 @@ public enum NockerlFontSize {
     public static let size28: CGFloat = 28
     public static let size32: CGFloat = 32
     public static let size36: CGFloat = 36
+    public static let size40: CGFloat = 40
 }
 
 /// Page-grid rhythm (pt): gutter, min outer margin, container clamps.

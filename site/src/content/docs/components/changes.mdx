@@ -1,0 +1,102 @@
+---
+title: Changes
+description: The files that have changed in a project, the newest first. A mountain for each one says how much, and a cyan peak is the one that is being written.
+---
+
+import Example from '../../../components/Example.astro';
+import PropsTable from '../../../components/PropsTable.astro';
+import ChangesDemo from '../../../components/demos/ChangesDemo.tsx';
+import DocCallout from '../../../components/DocCallout.astro';
+
+<Example caption="Live · web">
+  <ChangesDemo client:visible />
+</Example>
+
+For whatever an agent has done to the files of a project. A click opens one of them, and the window [begins with what has
+changed](/components/file-viewer/#a-file-that-has-changed).
+
+<DocCallout tone="tip" title="What there is to see">
+- **The higher a mountain, the more lines have changed.** The oldest one stands at the left. When there are more than have room, the
+  oldest ones fall off the line, and the sum above it still counts them.
+- **A cyan peak is being written right now.** When it is done, it sinks into its mountain.
+- **Each row has two numbers:** the new lines, and the old ones that are gone. A zero is left out.
+- **A file that is gone is crossed out,** and one that has moved says where it was before.
+- **Eight files are there at first.** "All 60 files" opens the others in their place.
+- **Nothing goes away below a finger.** While somebody scrolls or presses on a row, every row stays where it is, and only the numbers
+  change.
+</DocCallout>
+
+## Code
+
+```tsx
+import { useState } from 'react';
+import { NockerlChanges, NockerlFileViewer, NockerlTree, type NockerlChangedFile, type NockerlTreeNode } from '@dizyx/nockerl-react';
+
+// The newest first.
+const CHANGED: NockerlChangedFile[] = [
+  { path: 'src/pump/wheel.ts', added: 124, removed: 31, isWriting: true },
+  { path: 'src/pump/seal.ts', added: 96, state: 'new' },
+  { path: 'src/pump/lid.ts', removed: 58, state: 'gone' },
+  { path: 'src/pump/valve.ts', from: 'src/tap.ts', added: 2 },
+];
+
+export function Files({ all }: { all: NockerlTreeNode[] }) {
+  const [open, setOpen] = useState<{ path: string; from: HTMLElement }>();
+  const [folders, setFolders] = useState(new Set<string>());
+  // Nothing in it as long as it loads, and `undefined` for a file that has not changed.
+  const change = useChangeOf(open?.path);
+  const content = useContentOf(open?.path);
+  const show = (path: string, from: HTMLElement) => setOpen({ path, from });
+
+  return (
+    <>
+      <NockerlChanges files={CHANGED} open={open?.path} onOpen={show} />
+      {/* Everything else, in gray. */}
+      <NockerlTree
+        quiet
+        ariaLabel="All files"
+        nodes={all}
+        expandedIds={folders}
+        onToggleExpand={setFolders}
+        selectedId={open?.path}
+        onSelect={show}
+      />
+      <NockerlFileViewer
+        file={open && { ...open, content, change }}
+        from={open?.from}
+        onDismiss={() => setOpen(undefined)}
+      />
+    </>
+  );
+}
+```
+
+- **It has no card,** because it stands in a [pane](/components/project-page/) or in a [sheet](/components/bottom-sheet/). What
+  has not changed stands below it, in a [quiet tree](/components/tree/#below-something-else).
+- **Without files it is nothing at all,** and the first one unfolds all of it.
+- **The app says in which order they stand.** When a file changes again, it goes back to the first place.
+- **The same path in two repositories** needs an `id`. Then `open` and `onOpen` have that, and not the path.
+- **A picture has no lines.** Without `added` and `removed`, a file has only its name and the smallest mountain.
+
+There is none on Kotlin yet.
+
+## Parameters
+
+<PropsTable nameLabel="Prop" component="NockerlChanges" of="NockerlChanges" />
+
+One file:
+
+<PropsTable nameLabel="Field" component="NockerlChangedFile" of="NockerlChangedFile" />
+
+## With the keyboard, and for a screen reader
+
+- **<kbd>Tab</kbd> goes to one of the rows,** and from there the arrow keys go up and down. <kbd>Home</kbd> and <kbd>End</kbd> go to the
+  first and the last one.
+- **A row says all of it at once:** "wheel.ts, being written, 124 new lines, 31 old lines, in src/pump".
+- **The mountains are only a picture.** A screen reader hears the sum above them.
+- **With less motion,** a new file and its mountain are there at once.
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web:** `NockerlChanges`.
+- **Swift:** has none, because Nockerl Voice shows no files.
+</DocCallout>

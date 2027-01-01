@@ -9,6 +9,7 @@ import type { Scene } from './scene';
 import { ABOVE } from './scenes-above';
 import { ALL_TASKS } from './scenes-all-tasks';
 import { BOX } from './scenes-box';
+import { CHANGES } from './scenes-changes';
 import { CHAT } from './scenes-chat';
 import { CONSOLE } from './scenes-console';
 import { DIFFS } from './scenes-diff';
@@ -23,6 +24,7 @@ import { NOTHING } from './scenes-nothing';
 import { PHOTOS } from './scenes-photos';
 import { PAGE_SCENES } from './scenes-page';
 import { PROJECT_SCENES } from './scenes-project';
+import { PROMPT } from './scenes-prompt';
 import { SESSION_SCENES } from './scenes-sessions';
 import { SIGNS } from './scenes-signs';
 import { SUBAGENTS } from './scenes-subagents';
@@ -270,6 +272,7 @@ export const SCENES: Scene[] = [
   logo,
   tabs,
   ...FIELDS,
+  ...PROMPT,
   ...SIGNS,
   ...LISTS,
   ...INBOX,
@@ -279,6 +282,7 @@ export const SCENES: Scene[] = [
   ...GRAPHS,
   ...ABOVE,
   ...WINDOWS,
+  ...CHANGES,
   ...CONSOLE,
   ...SESSION_SCENES,
   ...NAV_LINE_SCENES,

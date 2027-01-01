@@ -309,6 +309,7 @@ class AskedBeforehandTest {
             "a select that loads" to { SampleModelSelect(emptyList(), SampleModels[0], isLoading = true) },
             "a select that could not load" to
                 { SampleModelSelect(emptyList(), null, errorText = REASON, onRetry = {}) },
+            "a field that is open" to { SampleOpeningFields(SampleFields, "work") },
             "several numbers" to { NockerlNumberTiles("Sampling", SampleNumbers, { _, _ -> }, {}) },
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },
             "an error of a recording" to
@@ -328,6 +329,7 @@ class AskedBeforehandTest {
             "mountains without words" to { NockerlPeakChart(MONTH, height = 24.dp) },
             "the head of a page" to { NockerlPageHead(PumpWords, open = "pumps", actions = { Text("New") }) },
             "a way back" to { NockerlPageHead(PumpWords, open = "pumps", back = "Pumps", onBack = {}) },
+            "a head with a search" to { NockerlPageHead(PumpWords, open = "pumps", search = "tap", onSearch = {}) },
             "the frame of an app" to
                 { NockerlNavLine(listOf(NockerlNavStop("pond", "Pond")), "pond", {}) { LazyColumn {} } },
             "a pane" to

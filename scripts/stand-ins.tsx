@@ -55,6 +55,10 @@ declare function refresh(): void;
 declare function reset(): void;
 declare function save(): void;
 
+// == changes
+declare function useContentOf(path: string | undefined): import('@dizyx/nockerl-react').NockerlFileContent | undefined;
+declare function useChangeOf(path: string | undefined): import('@dizyx/nockerl-react').NockerlFileChange | undefined;
+
 // == chat
 declare function TerminalIcon(): ReactNode;
 
@@ -200,6 +204,12 @@ declare function Page(props: { id: string }): ReactNode;
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
 interface Picture { id: string; address: string; words: string; width: number; height: number }
 
+// == opening-fields
+declare const models: import('@dizyx/nockerl-react').RadioOption[];
+declare function StarIcon(): ReactNode;
+declare function SlidersIcon(): ReactNode;
+declare function Sampling(): ReactNode;
+
 // == page-head
 declare const tasks: { title: string }[];
 declare function TaskList(props: { tasks: { title: string }[] }): ReactNode;
@@ -257,6 +267,10 @@ declare function showActions(id: string): void;
 declare function openPm(): void;
 declare const isAtTheEnd: boolean;
 declare function toTheEnd(): void;
+
+// == session-panel
+declare function renameSession(id: string, name: string): void;
+declare function startSession(name: string, harness: string, account: string): void;
 
 // == skeleton
 interface Session { id: string }

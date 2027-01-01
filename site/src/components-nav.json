@@ -27,6 +27,10 @@
         "slug": "components/sessions"
       },
       {
+        "label": "Session panel",
+        "slug": "components/session-panel"
+      },
+      {
         "label": "Message box",
         "slug": "components/chat-input"
       },
@@ -111,6 +115,10 @@
       {
         "label": "Row",
         "slug": "components/list-item"
+      },
+      {
+        "label": "Changes",
+        "slug": "components/changes"
       },
       {
         "label": "Tree",
@@ -274,6 +282,10 @@
       {
         "label": "Number tiles",
         "slug": "components/number-tiles"
+      },
+      {
+        "label": "Opening fields",
+        "slug": "components/opening-fields"
       },
       {
         "label": "Date and time",

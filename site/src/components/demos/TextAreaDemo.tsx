@@ -1,25 +1,18 @@
 /**
- * TextAreaDemo: the live, interactive Nockerl multi-line text area for the web.
+ * TextAreaDemo: fields for a text of several lines. One counts its letters, one has a microphone, and two can't be written in.
  *
- * Same input laws as the text field, since it is the multi-line member of the family:
- *   • fields SINK: a recessed well (darker inset surface + INNER shadow), never
- *     raised and never a colored glow
- *   • 12px control radius: a rounded rectangle, never a pill
- *   • persistent label above the well; helper / error text + char counter below
- *   • focus is an OUTLINE (focus-visible cyan ring), never a colored shadow/glow
- *   • error = red border + helper text + ⚠ icon (color is NEVER the only signal)
- *   • the counter turns to the error color and the well goes red when over the cap
- *   • auto-grow: the textarea grows with its content up to maxRows, then scrolls
- *
- * The area itself lives in the Field primitive (one home for the recipe); this
- * island only adds the demo chrome and dogfoods <NockerlTextArea /> exactly as a
- * consumer would.
+ * The recording is none: its seconds go on, and the words that come out of it are always the same.
  */
-import { useState } from 'react';
-import { NockerlTextArea, type ComposeContract } from '@dizyx/nockerl-react';
+import { useEffect, useState } from 'react';
+import { NockerlTextArea } from '@dizyx/nockerl-react';
 
-// Demo-only chrome: the island wrapper, the eyebrow labels, and the group
-// spacing. The area recipe itself ships from the Field primitive.
+import { useRecording } from './_recording';
+
+/** What somebody says into the microphone here, and how long it takes until the words are there. */
+const SPOKEN = 'Look through the log of last night, and say in two sentences what was slow. When something has failed, write down when it began and what came before it.';
+const WRITES = 1400;
+
+// Only what is around the fields: how wide the demo is, and the words above its groups.
 const STYLES = `
 .nk-area-demo { font-family: var(--font-family-sans); max-width: 460px; }
 .nk-area-demo__lbl { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
@@ -27,20 +20,24 @@ const STYLES = `
 .nk-area-demo__group + .nk-area-demo__group { margin-top: var(--space-8); }
 `;
 
-/**
- * The interactive showcase mounted on the Text area page: a live multi-line well
- * with a character counter (type past the cap to see it turn red + the well go to
- * the error treatment), plus filled / disabled / read-only examples. All are
- * recessed, none glowing.
- */
-/** LEAF: the multi-line text field; implemented in Field.tsx (which owns <textarea>). */
-export const compose = { tier: 'leaf', owns: ['textarea'] } satisfies ComposeContract;
-
 export default function TextAreaDemo() {
   const [prompt, setPrompt] = useState(
     'Summarize the open PRs in dizyx/nockerl and flag any that have failing CI.',
   );
   const [note, setNote] = useState('');
+
+  // The microphone begins a recording, and the check ends it. The words come a moment later. "Cancel" brings none.
+  const [task, setTask] = useState('');
+  const [phase, setPhase] = useState<'recording' | 'transcribing'>();
+  const { sound, again } = useRecording(phase === 'recording');
+  useEffect(() => {
+    if (phase !== 'transcribing') return;
+    const there = window.setTimeout(() => {
+      setPhase(undefined);
+      setTask((words) => [words.trim(), SPOKEN].filter(Boolean).join(' '));
+    }, WRITES);
+    return () => window.clearTimeout(there);
+  }, [phase]);
 
   return (
     <div className="nk-area-demo">
@@ -63,6 +60,22 @@ export default function TextAreaDemo() {
           placeholder="Anything else to remember?"
           helperText="It grows while you type, up to 8 lines."
           minRows={2}
+        />
+      </div>
+
+      <div className="nk-area-demo__group">
+        <p className="nk-area-demo__lbl">With a microphone, for a prompt</p>
+        <NockerlTextArea
+          label="What should it do?"
+          value={task}
+          onChange={setTask}
+          placeholder="Say it, or type it"
+          minRows={1}
+          onMic={() => {
+            again();
+            setPhase('recording');
+          }}
+          recording={phase && { ...sound, phase, onDone: () => setPhase('transcribing'), onCancel: () => setPhase(undefined) }}
         />
       </div>
 

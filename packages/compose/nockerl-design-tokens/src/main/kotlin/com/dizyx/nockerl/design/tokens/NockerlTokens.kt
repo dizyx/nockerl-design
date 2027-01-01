@@ -421,6 +421,7 @@ object FontSize {
     val size28 = 28.sp
     val size32 = 32.sp
     val size36 = 36.sp
+    val size40 = 40.sp
 }
 
 /** Page-grid rhythm (dp): gutter, min outer margin, container clamps (). */
