@@ -112,6 +112,13 @@ export const NOCKERL_FILTER_PILL_STYLES = `
 /** A letter or a number, so that it is the beginning of a name. */
 const isTyped = ({ key, ctrlKey, metaKey, altKey }: KeyboardEvent): boolean => !ctrlKey && !metaKey && !altKey && /^[\p{L}\p{N}]$/u.test(key);
 
+/** As long as the card still opens, it is cut to the shape of its mountain, and a browser gives a press on the rest of it to the page behind. */
+const isOnCut = (card: HTMLElement | null, { clientX: x, clientY: y }: PointerEvent): boolean => {
+  if (!card || card.style.clipPath === 'none') return false;
+  const { left, right, top, bottom } = card.getBoundingClientRect();
+  return x >= left && x <= right && y >= top && y <= bottom;
+};
+
 /**
  * The filter of a page, as its last child.
  * @example
@@ -326,12 +333,8 @@ export const NockerlFilterPill = forwardRef<HTMLDivElement, NockerlFilterPillPro
     };
     /** Whoever has pressed something in it and lets go beside it has not clicked there. */
     let isOwn = false;
-    /** The card is still cut to the shape of the mountain while it opens, and a press on what is cut off lands on the page behind it. Where it lies in the
-        box of the card, it is still the press of somebody who meant the card. */
     const onPress = (event: PointerEvent): void => {
-      const at = card.current?.getBoundingClientRect();
-      const isIn = !!at && event.clientX >= at.left && event.clientX <= at.right && event.clientY >= at.top && event.clientY <= at.bottom;
-      isOwn = !!root.current?.contains(event.target as Node) || isIn;
+      isOwn = !!root.current?.contains(event.target as Node) || isOnCut(card.current, event);
     };
     const onClick = (event: MouseEvent): void => {
       const [own, target] = [root.current, event.target as Node];

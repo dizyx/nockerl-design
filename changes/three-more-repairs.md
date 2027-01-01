@@ -1,7 +1,7 @@
-### React
-
-- **A press on the filter while its mountain still opens stays in the card.** A filter that somebody has just opened no longer closes when a tap comes at once where a row of the card is going to stand.
-
 ### Every platform
 
-- **A pill of sessions with nothing in it is as high as one with a chip.** Without sessions and without the plus for a new one it keeps that height, so it does not jump when they come.
+- **A `NockerlSessionChipsBar` keeps its height without a session and without a plus.** As long as an app waited for its sessions, it was a thin strip, and then it jumped.
+
+### React
+
+- **A press on a `NockerlFilterPill` that is still opening does not close it any more.** Until its mountain stands, a browser gives a press on the place of a row to the page behind.
