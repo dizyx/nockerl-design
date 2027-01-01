@@ -4,7 +4,9 @@ import com.dizyx.nockerl.design.components.NockerlWidgetShape.LARGE
 import com.dizyx.nockerl.design.components.NockerlWidgetShape.SQUARE
 import com.dizyx.nockerl.design.components.NockerlWidgetShape.TALL
 import com.dizyx.nockerl.design.components.NockerlWidgetShape.WIDE
+import kotlin.math.abs
 import kotlin.math.floor
+import kotlin.math.hypot
 
 /*
  * The places on a page with widgets: how many stand beside each other, and where each one stands. Only numbers, all of them
@@ -130,6 +132,87 @@ private val AsRead = compareBy(GridPlace::down, GridPlace::across)
  */
 internal fun seenOrder(places: List<GridPlace>): List<Int> =
     places.indices.sortedWith { one, other -> AsRead.compare(places[one], places[other]) }
+
+/** Where one more of them would stand: in front of the first one, in front of the second one, and so on, and behind the last. */
+internal fun placesAmong(
+    others: List<GridTakes>,
+    its: GridTakes,
+    many: Int,
+): List<GridPlace> =
+    (0..others.size).map { at ->
+        placesIn(others.take(at) + its + others.drop(at), many)[at]
+    }
+
+/**
+ * Which of these [places] is the closest one, for a card whose corner somebody holds at ([across], [down]). Until [now] it
+ * was at that one, and ties keep the number closest to [now] so the others move least.
+ */
+internal fun closestAmong(
+    places: List<GridPlace>,
+    across: Double,
+    down: Double,
+    now: Int,
+): Int {
+    val far = places.map { hypot(it.across - across, it.down - down) }
+    return places.indices.minWith(compareBy<Int> { far[it] }.thenBy { abs(it - now) })
+}
+
+/** A step with the keyboard. [BACK] is the one before it, on the left when a page reads from left to right. */
+internal enum class GridStep { BACK, ON, UP, DOWN, FIRST, LAST }
+
+/** Which of these [places] comes next, for a card that is at number [now] of them. At an edge, it stays. */
+internal fun stepAmong(
+    places: List<GridPlace>,
+    now: Int,
+    step: GridStep,
+): Int {
+    val from = places[now]
+    val isBack = step == GridStep.BACK || step == GridStep.UP || step == GridStep.FIRST
+    val isInColumn = step == GridStep.UP || step == GridStep.DOWN
+    val isFar = step == GridStep.FIRST || step == GridStep.LAST
+
+    fun reads(
+        one: GridPlace,
+        other: GridPlace,
+    ): Int = AsRead.compare(one, other)
+
+    fun ahead(i: Int): Int =
+        (if (isBack) -1 else 1) * if (isInColumn) places[i].down - from.down else reads(places[i], from)
+
+    fun beside(i: Int): Int = abs(places[i].across - from.across)
+
+    val next = places.indices.filter { ahead(it) > 0 }
+    val comesFirst =
+        Comparator<Int> { one, other ->
+            if (isInColumn) {
+                val b = beside(one) - beside(other)
+                if (b != 0) b else ahead(one) - ahead(other)
+            } else {
+                (if (isBack == isFar) 1 else -1) * reads(places[one], places[other])
+            }
+        }.thenBy { abs(it - now) }
+    return next.minWithOrNull(comesFirst) ?: now
+}
+
+/**
+ * All of them after this one has gone to place [to] of those that are [shown]. It stands right behind the one that is before
+ * it on the page. So whoever a filter hides stays where he is. When nothing changes, it is the same list.
+ */
+internal fun orderAfter(
+    all: List<String>,
+    shown: List<String>,
+    id: String,
+    to: Int,
+): List<String> {
+    val from = shown.indexOf(id)
+    if (from < 0 || from == to) return all
+    val others = shown.filter { it != id }
+    if (others.isEmpty()) return all
+    val rest = all.filter { it != id }
+    val before = others.getOrNull(to - 1)
+    val at = if (before == null) rest.indexOf(others.first()) else rest.indexOf(before) + 1
+    return rest.take(at) + id + rest.drop(at)
+}
 
 /** The fields of a page, and who has them. They have numbers, along the rows. */
 private class GridFields(
