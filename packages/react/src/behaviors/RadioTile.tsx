@@ -27,8 +27,10 @@ const inkOfUsed = (part: number): string =>
   part > 1 - HAIR ? 'var(--color-status-error)' : part > 0.85 - HAIR ? 'var(--color-status-warning)' : 'var(--color-accent-primary)';
 
 const RADIO_TILE_STYLES = `
-/* The group measures itself, and not the window. In a place that asks it how wide it wants to be, it says a width for each tile. */
-.nk-rts { container: nk-rts / inline-size; contain-intrinsic-inline-size: calc(var(--nk-rts-count) * ${WANTED}px); }
+/* The group says how wide it wants to be, and how narrow it can get: a line for each tile, and the rest if there is some. */
+.nk-rts { display: grid; grid-template-columns: minmax(0, calc(var(--nk-rts-count) * ${WANTED}px)) minmax(0, 1fr); }
+/* The tiles below that line measure themselves, and not the window. */
+.nk-rts__box { grid-column: 1 / -1; min-width: 0; container: nk-rts / inline-size; }
 /* Beside each other as long as each one has room. Otherwise all of them stand below each other, and never two and one: then each wants far more than there is. */
 .nk-rts__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .nk-rt { flex: 1 1 calc((var(--nk-rts-count) * (${LEAST}px + var(--space-2)) - var(--space-2) - 100%) * 999); min-width: 0; }
@@ -87,7 +89,9 @@ ${flatTile('nk-rt')}
 export function RadioTiles({ count, invalid, children }: { count: number; invalid: boolean; children: ReactNode }) {
   return (
     <div className={`nk-rts${invalid ? ' nk-rts--invalid' : ''}`} style={{ '--nk-rts-count': count } as CSSProperties}>
-      <div className="nk-rts__row">{children}</div>
+      <div className="nk-rts__box">
+        <div className="nk-rts__row">{children}</div>
+      </div>
       <ComponentStyles name="radio-tile" css={RADIO_TILE_STYLES} />
     </div>
   );
