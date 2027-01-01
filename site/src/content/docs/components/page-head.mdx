@@ -20,7 +20,7 @@ The top of a page that belongs to no project, like the machines or the settings.
 - **A page without any others has a title:** its word is large and white, and nobody can click it.
 - **Something open on the page has a way back.** With `back`, the word that leads back stands in place of all others.
 - **A page can have a search.** With `onSearch`, a magnifier stands in front of the buttons. A click on it, and a field takes the place of
-  everything in the head, as in the [inbox](/components/inbox/). The x and Escape end it.
+  everything in the head, as in the [inbox](/components/inbox/). The x and Escape end it, and "Back" on Android.
 - **On a phone, the words scroll sideways** when there is no room for all of them, and the open one is always in view.
 
 ## Code
@@ -95,11 +95,22 @@ fun Machines() {
     }
 }
 
+// A page that has no others, with a search. As long as `search` is null, nobody searches.
 @Composable
-fun Tasks() = Column {
-    // A page that has no others.
-    NockerlPageHead(listOf(NockerlPageWord("tasks", "Tasks", count = 24)), open = "tasks")
-    Page("tasks")
+fun Tasks() {
+    var search by rememberSaveable { mutableStateOf<String?>(null) }
+    val found = tasks.filter { search.orEmpty() in it.title }
+
+    Column {
+        NockerlPageHead(
+            pages = listOf(NockerlPageWord("tasks", "Tasks", count = tasks.size)),
+            open = "tasks",
+            search = search,
+            onSearch = { search = it },
+            searchLabel = "Search in all tasks",
+        )
+        TaskList(found)
+    }
 }
 ```
 
@@ -196,6 +207,9 @@ Each page is a `NockerlPageWord`:
     { name: 'onOpen', type: '(String) -> Unit', default: '{}', description: 'Somebody goes to another one, with its <code>id</code>.' },
     { name: 'back', type: 'String?', default: 'null', description: 'Something of the open page is open itself, like one machine. This word stands in place of all others then, and leads back: "Machines".' },
     { name: 'onBack', type: '(() -> Unit)?', default: 'null', description: 'A tap on that word, and "Back" of the system. Without it, the system does what it always does.' },
+    { name: 'search', type: 'String?', default: 'null', description: 'What somebody searches for on the open page. An empty text is the empty field, and without one nobody searches.' },
+    { name: 'onSearch', type: '((String?) -> Unit)?', default: 'null', description: 'Called with each letter, and with <code>null</code> when the search is over. With it, there is a magnifier before the <code>actions</code>.' },
+    { name: 'searchLabel', type: 'String', default: '"Search"', description: 'What a screen reader calls the magnifier and the field, like "Search in all tasks".' },
     { name: 'actions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'Buttons at its end, like a plus.' },
   ]}
 />

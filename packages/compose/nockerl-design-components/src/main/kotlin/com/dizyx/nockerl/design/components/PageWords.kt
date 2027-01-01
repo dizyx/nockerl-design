@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -35,7 +34,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.MultiContentMeasurePolicy
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
@@ -47,6 +52,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
@@ -57,6 +63,7 @@ import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.Radius
 import com.dizyx.nockerl.design.tokens.Space
 import kotlinx.coroutines.flow.collectLatest
+import kotlin.math.roundToInt
 
 /** A page, and the word that leads to it. */
 @Immutable
@@ -111,6 +118,7 @@ internal class HeadLook(
  * open one is large. When something of that is open itself, a way [back] stands in their place.
  *
  * @param keys for whatever the keyboard should come to first: the open word, or the way back.
+ * @param search what somebody looks for on the open page, when the app can do that.
  * @param actions buttons at its end.
  */
 @Composable
@@ -124,27 +132,88 @@ internal fun HeadOfPages(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     keys: Modifier = Modifier,
+    search: HeadSearch? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
-) = Row(
-    modifier =
-        modifier
-            .fillMaxWidth()
-            .padding(top = look.above, bottom = look.below)
-            .height(WORDS_LINE.inDp()),
-    verticalAlignment = Alignment.CenterVertically,
 ) {
-    if (back == null) {
-        PageWords(pages, open, look.words, ink, onOpen, keys, Modifier.weight(1f))
-    } else {
-        WayBack(back, look.words, ink, onBack, keys, Modifier.weight(1f))
-    }
-    if (actions != null) {
-        // A button is higher than the line of the words, and lies around its middle.
-        Row(
-            modifier = Modifier.wrapContentHeight(unbounded = true).padding(end = look.words.end - IN_BUTTON),
-            verticalAlignment = Alignment.CenterVertically,
-            content = actions,
-        )
+    val leaves = search?.run { Modifier.leaves() } ?: Modifier
+    Layout(
+        contents =
+            listOf(
+                {
+                    if (back == null) {
+                        PageWords(pages, open, look.words, ink, onOpen, keys, leaves)
+                    } else {
+                        WayBack(back, look.words, ink, onBack.takeUnless { search?.isOn == true }, keys, leaves)
+                    }
+                },
+                {
+                    if (actions != null) {
+                        Row(leaves, verticalAlignment = Alignment.CenterVertically, content = actions)
+                    }
+                },
+                { if (search?.hasField == true) search.Field(ink.title) },
+                { if (search?.onSearch != null) search.Magnifier(ink.others) },
+                { if (search?.hasField == true) search.Cross(ink.others) },
+            ),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(top = look.above, bottom = look.below)
+                .height(WORDS_LINE.inDp())
+                .then(search?.run { Modifier.holdsSearch().endsSearch(words, onSearch) } ?: Modifier),
+        measurePolicy = SearchedLayout(look.words, search),
+    )
+}
+
+/**
+ * The words have the room that the buttons at the end leave them. While somebody searches, the magnifier goes to where the
+ * words begin, and the field lies above everything else. A button is higher than the line of the words, and lies around its
+ * middle.
+ */
+private class SearchedLayout(
+    private val look: WordsLook,
+    private val search: HeadSearch?,
+) : MultiContentMeasurePolicy {
+    override fun MeasureScope.measure(
+        measurables: List<List<Measurable>>,
+        constraints: Constraints,
+    ): MeasureResult {
+        val (words, some, field, sign, cross) = measurables.map { it.firstOrNull() }
+        // They are higher than the line.
+        val free = Constraints(maxWidth = constraints.maxWidth)
+        val (actions, magnifier, x) = listOf(some, sign, cross).map { it?.measure(free) }
+        val end = (look.end - IN_BUTTON).roundToPx()
+        val taken = (actions?.width ?: 0) + (magnifier?.width ?: 0)
+        val beside = if (taken > 0) taken + end else 0
+        val isBounded = constraints.hasBoundedWidth
+        val room = if (isBounded) (constraints.maxWidth - beside).coerceAtLeast(0) else Constraints.Infinity
+        val all = constraints.copy(minWidth = if (isBounded) room else 0, maxWidth = room, minHeight = 0)
+        val open = words!!.measure(all)
+        val wide = if (isBounded) constraints.maxWidth else open.width + beside
+
+        // The sign lies in the middle of its button, and begins where the words do.
+        val first = (look.start - (HEAD_BUTTON - MAGNIFIER) / 2).roundToPx()
+        val begins = (look.start + MAGNIFIER + Space.space3).roundToPx()
+        val ends = wide - end - HEAD_BUTTON.roundToPx()
+        val text = field?.measure(Constraints.fixedWidth((ends - begins).coerceAtLeast(0)))
+        val high = if (constraints.hasBoundedHeight) constraints.maxHeight else open.height
+        return layout(wide, high) {
+            fun Placeable.at(
+                from: Int,
+                above: Float = 0f,
+            ) = placeRelative(from, (high - height) / 2, above)
+            val isOn = search?.isOn == true
+            // What has faded away is nowhere, so nobody can hit it, and a screen reader does not find it.
+            if (search == null || search.hasRest) {
+                val above = if (isOn) 0f else 1f
+                open.at(0, above)
+                actions?.at(wide - end - actions.width, above)
+            }
+            text?.at(begins, above = if (isOn) 1f else 0f)
+            val rest = wide - beside
+            magnifier?.at(rest + ((first - rest) * (search?.part ?: 0f)).roundToInt(), above = 2f)
+            x?.at(ends, above = 2f)
+        }
     }
 }
 

@@ -262,6 +262,9 @@ val pumps = listOf<Pump>()
 val pumpIcon = Icons.Filled.Menu
 fun open(name: String) {}
 @Composable fun Page(id: String) {}
+data class Task(val title: String)
+val tasks = listOf<Task>()
+@Composable fun TaskList(tasks: List<Task>) {}
 
 // == pagination
 val tasks = listOf<Task>()
