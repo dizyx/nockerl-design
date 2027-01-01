@@ -221,6 +221,60 @@ class WidgetGridMotionTest {
             assertEquals(listOf("a", "c", "d"), made())
         }
 
+    @Test
+    fun `holding lifts a card to 1_03, follows the pointer smoothly, and lets others make room`() =
+        lives { passes ->
+            goes("abcd")
+            motion.hold("a", listOf("b", "a", "c", "d"), Offset(20f, 10f))
+            assertTrue("held card is above others", card("a").isAbove)
+            assertEquals("no jump on first frame", Offset(0f, 0f), at("a"))
+            passes(90)
+            assertTrue("lifted partway", card("a").lifted in 0.2..0.8)
+            assertTrue("scale rising toward 1.03", card("a").large in 1.005..1.028)
+            passes(500)
+            assertEquals("fully lifted", 1.0, card("a").lifted, 0.001)
+            assertEquals("1.03x scale", 1.03, card("a").large, 0.001)
+            assertEquals("caught up to pointer", Offset(20f, 10f), at("a"))
+            assertEquals("b moved to first place", Offset(0f, 0f), at("b"))
+            motion.letGo(listOf("b", "a", "c", "d"))
+            assertTrue("still above while sinking", card("a").isAbove)
+            goes("bacd")
+            passes(600)
+            assertEquals("settled in second place", Offset(212f, 0f), at("a"))
+            assertEquals("back to 1.0 scale", 1.0, card("a").large, 0.001)
+            assertFalse("no longer above at rest", card("a").isAbove)
+        }
+
+    @Test
+    fun `when the app does not take the order, cards spring back cleanly after settling`() =
+        lives { passes ->
+            goes("abcd")
+            motion.hold("a", listOf("b", "c", "d", "a"), Offset(212f, 212f))
+            passes(400)
+            motion.letGo(listOf("b", "c", "d", "a"))
+            passes(600)
+            // After settling in the wanted order with no app update, motion springs back to abcd.
+            passes(800)
+            assertEquals(Offset(0f, 0f), at("a"))
+            assertEquals(Offset(212f, 0f), at("b"))
+            assertFalse(motion.isMoving)
+        }
+
+    @Test
+    fun `with reduced motion, holding and releasing snap immediately`() =
+        lives {
+            motion.reducedMotion = true
+            goes("abcd")
+            motion.hold("a", listOf("b", "a", "c", "d"), Offset(180f, 10f))
+            assertEquals(Offset(180f, 10f), at("a"))
+            assertEquals(1.03, card("a").large, 0.001)
+            assertEquals(Offset(0f, 0f), at("b"))
+            motion.letGo(listOf("b", "a", "c", "d"))
+            goes("bacd")
+            assertEquals(Offset(212f, 0f), at("a"))
+            assertEquals(1.0, card("a").large, 0.001)
+        }
+
     /** A page as a word: small letters are squares, and large ones are tall. */
     private fun goes(page: String) {
         motion.show(page.map { GridCell("$it", GridTakes(if (it.isUpperCase()) TALL else SQUARE)) })
