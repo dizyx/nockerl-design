@@ -178,6 +178,6 @@ One file:
 - **With less motion,** a new file and its mountain are there at once.
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web and Kotlin:** ship the same `NockerlChanges`, with the same mountains and rows. On Kotlin, `onOpen` hands over a `NockerlPlace`, and the tree of all files is not there yet.
+- **Web and Kotlin:** ship the same `NockerlChanges`, with the same mountains and rows. On Kotlin, `onOpen` hands over a `NockerlPlace`, and the tree of all files is not there yet. A pane does not scroll there by itself, so the list stands in a `Column` with `verticalScroll`.
 - **Swift:** has none, because Nockerl Voice shows no files.
 </DocCallout>

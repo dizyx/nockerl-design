@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -90,7 +92,10 @@ private fun ChangesPane(
     open = "files",
     modifier = modifier,
     onDismiss = {},
-) { _, _ -> Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) { content() } }
+) { _, _ ->
+    // Whatever stands in a pane scrolls by itself.
+    Box(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) { content() }
+}
 
 internal object GardenChanges {
     val first = NockerlChangedFile("packages/garden/src/pump/wheel.ts", added = 124, removed = 31)
