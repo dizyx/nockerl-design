@@ -19,9 +19,12 @@ import com.dizyx.nockerl.design.components.NockerlChip
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize
 import com.dizyx.nockerl.design.components.NockerlNotice
+import com.dizyx.nockerl.design.components.NockerlPlan
 import com.dizyx.nockerl.design.components.NockerlQuestion
 import com.dizyx.nockerl.design.components.NockerlRunning
 import com.dizyx.nockerl.design.components.NockerlRunningJob
+import com.dizyx.nockerl.design.components.NockerlTodoItem
+import com.dizyx.nockerl.design.components.NockerlTodoState
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /** What stands on the line of the message box: what still runs, and "Stop" while a reply is written. */
@@ -197,12 +200,50 @@ private fun BoxesThatTell() {
     }
 }
 
+/** The plan of a session on the line: closed with all four tags, open with five and twenty steps, beside a question, done, blocked, and narrow. */
+@ShowkaseComposable(name = "ChatInput · The plan", group = GROUP, widthDp = 443, heightDp = 1700)
+@Preview(widthDp = 443, heightDp = 1700)
+@Composable
+fun GalleryChatInputPlan() = BoxesWithPlan()
+
+@ShowkaseComposable(name = "ChatInput · The plan 850dp", group = GROUP, widthDp = FOLDABLE)
+@Preview(widthDp = FOLDABLE)
+@Composable
+fun GalleryChatInputPlanFoldable() = BoxesWithPlan()
+
+@Composable
+private fun BoxesWithPlan() {
+    ChatStage {
+        Box(
+            above = 16,
+            question = Command.copy(expanded = false),
+            plan = NockerlPlan(PlanFive),
+            running = Running,
+            stops = true,
+        )
+        Box(above = 288, plan = NockerlPlan(PlanFive, expanded = true), stops = true)
+        Box(above = 312, plan = NockerlPlan(PlanTwenty, expanded = true), stops = true)
+        Box(above = 216, question = Command, plan = NockerlPlan(PlanFive), stops = true)
+        Box(plan = NockerlPlan(PlanDone))
+        Box(above = 304, plan = NockerlPlan(PlanBlocked, expanded = true))
+        Column(Modifier.width(240.dp)) {
+            Box(
+                question = Command.copy(expanded = false),
+                plan = NockerlPlan(PlanFive),
+                running = Running,
+                stops = true,
+            )
+        }
+    }
+}
+
 /** @param above how much is free above it. What opens has no room of its own. */
 @Composable
 private fun Box(
     above: Int = 24,
     text: String = "",
     running: NockerlRunning? = null,
+    plan: NockerlPlan? = null,
     stops: Boolean = false,
     stopping: Boolean = false,
     photos: Int = 0,
@@ -225,6 +266,7 @@ private fun Box(
         attachments = listOf(colors.accentTertiary, colors.accentQuaternary).take(photos).map { ColorPainter(it) },
         contextAccessory = if (chip == null) null else ({ NockerlChip(chip, onClick = {}) }),
         running = running,
+        plan = plan,
         onStop = if (stops) ({}) else null,
         stopping = stopping,
         question = question,
@@ -257,6 +299,37 @@ private val Jobs =
     )
 
 private val Running = NockerlRunning(Jobs, line = "2 running", time = "15:30")
+
+private val PlanFive =
+    listOf(
+        NockerlTodoItem("Measure the bed at the wall", NockerlTodoState.DONE, id = "measure"),
+        NockerlTodoItem("Look up how wide a rose gets", NockerlTodoState.DONE, id = "width"),
+        NockerlTodoItem("Find out how many fit", NockerlTodoState.RUNNING, id = "count"),
+        NockerlTodoItem("Draw the three rows", NockerlTodoState.PENDING, id = "draw"),
+        NockerlTodoItem("Write the order", NockerlTodoState.PENDING, id = "order"),
+    )
+
+private val PlanTwenty =
+    List(20) { i ->
+        val state =
+            when {
+                i < 13 -> NockerlTodoState.DONE
+                i == 13 -> NockerlTodoState.RUNNING
+                else -> NockerlTodoState.PENDING
+            }
+        NockerlTodoItem("Check greenhouse sensor ${i + 1}", state, id = "step-${i + 1}")
+    }
+
+private val PlanDone = PlanFive.map { it.copy(state = NockerlTodoState.DONE) }
+
+private val PlanBlocked =
+    PlanFive.map {
+        if (it.id == "count") {
+            it.copy(state = NockerlTodoState.BLOCKED, detail = "Waiting for the nursery list")
+        } else {
+            it
+        }
+    }
 
 private val Command =
     NockerlQuestion(

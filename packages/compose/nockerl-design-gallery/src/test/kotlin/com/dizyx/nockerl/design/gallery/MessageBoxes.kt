@@ -32,6 +32,7 @@ import com.dizyx.nockerl.design.components.NockerlChatAction
 import com.dizyx.nockerl.design.components.NockerlChatAside
 import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlNotice
+import com.dizyx.nockerl.design.components.NockerlPlan
 import com.dizyx.nockerl.design.components.NockerlQuestion
 import com.dizyx.nockerl.design.components.NockerlRunning
 import com.dizyx.nockerl.design.components.NockerlRunningJob
@@ -45,6 +46,7 @@ internal class BoxOverChat {
     val search = job("search", "Find all uses")
 
     var running by mutableStateOf<NockerlRunning?>(NockerlRunning(listOf(tests, search, timer), "2 running", "3:30 PM"))
+    var plan by mutableStateOf<NockerlPlan?>(null)
     var stops by mutableStateOf(false)
     var stopping by mutableStateOf(false)
     var text by mutableStateOf("")
@@ -91,6 +93,7 @@ internal class BoxOverChat {
                     enabled = enabled,
                     attachments = attachments,
                     running = running,
+                    plan = plan,
                     action = action,
                     keyboardSends = keyboardSends,
                     aside = aside,
@@ -107,6 +110,7 @@ internal class BoxOverChat {
                 attachments = attachments,
                 contextAccessory = above ?: if (chip) ({ Spacer(Modifier.size(60.dp, 20.dp).testTag(CHIP)) }) else null,
                 running = running,
+                plan = plan,
                 onStop = if (stops) ({ said += "stop the reply" }) else null,
                 stopping = stopping,
                 question = question,
@@ -152,8 +156,11 @@ internal class BoxOverChat {
 
 private val OpensSomething = SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription)
 
-/** The tag for what runs, and the one for a question. */
-internal val RunningTag = OpensSomething and !hasContentDescription("question", substring = true)
+/** The tag for what runs, the one for a plan, and the one for a question. */
+internal val RunningTag =
+    OpensSomething and !hasContentDescription("question", substring = true) and
+        !hasContentDescription("Plan,", substring = true)
+internal val PlanTag = OpensSomething and hasContentDescription("Plan,", substring = true)
 internal val QuestionTag = OpensSomething and hasContentDescription("question", substring = true)
 
 /** A notice that only has its words. */
@@ -178,6 +185,9 @@ internal fun ComposeUiTest.pill(tag: SemanticsMatcher): Rect {
 
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.runningTag(): SemanticsNodeInteraction = onNode(RunningTag)
+
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.planTag(): SemanticsNodeInteraction = onNode(PlanTag)
 
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.stopTag(): SemanticsNodeInteraction = onNode(StopTag)
