@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -109,7 +110,7 @@ fun NockerlSessionPanel(
     var draft by remember { mutableStateOf(TextFieldValue(title, TextRange(0, title.length))) }
     var cancelled by remember { mutableStateOf(false) }
     var fieldBounds by remember { mutableStateOf<Rect?>(null) }
-    var rootOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    var rootOffset by remember { mutableStateOf(Offset.Zero) }
 
     if (isNew && editing) editing = false
 
@@ -258,7 +259,8 @@ private fun NewSessionNameField(
             .copy(color = colors.onChrome)
             .withFullLines()
     var tfv by remember { mutableStateOf(TextFieldValue(title, TextRange(title.length))) }
-    if (tfv.text != title) tfv = TextFieldValue(title, TextRange(title.length))
+    // The name belongs to the app. When it hands it back a picture later, the cursor stays where somebody types.
+    if (tfv.text != title) tfv = tfv.copy(text = title)
 
     var selectedOnFirstTap by remember { mutableStateOf(false) }
     var holdSelectAll by remember { mutableStateOf(false) }

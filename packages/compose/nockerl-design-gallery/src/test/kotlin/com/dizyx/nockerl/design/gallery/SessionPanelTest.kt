@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
@@ -29,6 +31,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.TextRange
@@ -55,52 +58,75 @@ class SessionPanelTest {
     fun host() = declareHostActivity()
 
     @Test
-    fun `new session name gets no focus by itself, selects all on first tap, and starts on Done`() =
+    fun `new session name gets no focus by itself, selects all on first tap, and starts on Done`() {
+        var name by mutableStateOf("Rain Gauge")
+        var started = 0
+        var enabled by mutableStateOf(true)
         showInChat(
-            content = {},
-            then = {},
-        ).let {
-            var name by mutableStateOf("Rain Gauge")
-            var started = 0
-            var enabled by mutableStateOf(true)
-            showInChat(
-                content = {
-                    NockerlSessionPanel(
-                        title = name,
-                        onTitleChange = { name = it },
-                        isNew = true,
-                        onStart = { started++ },
-                        startEnabled = enabled,
-                    ) { Text("Body") }
-                },
-            ) {
-                val field = onNodeWithContentDescription("Session name")
-                field.assertIsNotFocused()
+            content = {
+                NockerlSessionPanel(
+                    title = name,
+                    onTitleChange = { name = it },
+                    isNew = true,
+                    onStart = { started++ },
+                    startEnabled = enabled,
+                ) { Text("Body") }
+            },
+        ) {
+            val field = onNodeWithContentDescription("Session name")
+            field.assertIsNotFocused()
 
-                // First tap focuses and selects the whole proposal.
-                field.performClick()
-                waitForIdle()
-                field.assertIsFocused()
-                val sel = field.fetchSemanticsNode().config.getOrNull(SemanticsProperties.TextSelectionRange)
-                assertEquals(TextRange(0, "Rain Gauge".length), sel)
+            // First tap focuses and selects the whole proposal.
+            field.performClick()
+            waitForIdle()
+            field.assertIsFocused()
+            val sel = field.fetchSemanticsNode().config.getOrNull(SemanticsProperties.TextSelectionRange)
+            assertEquals(TextRange(0, "Rain Gauge".length), sel)
 
-                field.performTextClearance()
-                field.performTextInput("Wind Vane")
-                waitForIdle()
-                assertEquals("Wind Vane", name)
+            field.performTextClearance()
+            field.performTextInput("Wind Vane")
+            waitForIdle()
+            assertEquals("Wind Vane", name)
 
-                field.performImeAction()
-                waitForIdle()
-                assertEquals(1, started)
+            field.performImeAction()
+            waitForIdle()
+            assertEquals(1, started)
 
-                // Disabled start button ignores Done too.
-                enabled = false
-                waitForIdle()
-                field.performImeAction()
-                waitForIdle()
-                assertEquals(1, started)
-            }
+            // Disabled start button ignores Done too.
+            enabled = false
+            waitForIdle()
+            field.performImeAction()
+            waitForIdle()
+            assertEquals(1, started)
         }
+    }
+
+    @Test
+    fun `the cursor stays where somebody types, also when the app hands the name back a picture later`() {
+        var typed by mutableStateOf("Rain Gauge")
+        showInChat(
+            content = {
+                var title by remember { mutableStateOf(typed) }
+                LaunchedEffect(typed) {
+                    withFrameNanos {}
+                    title = typed
+                }
+                NockerlSessionPanel(title = title, onTitleChange = { typed = it }, isNew = true) { Text("Body") }
+            },
+        ) {
+            val field = onNodeWithContentDescription("Session name")
+            field.performClick()
+            waitForIdle()
+            field.performTextInputSelection(TextRange(4))
+            field.performTextInput("y")
+            waitForIdle()
+            assertEquals("Rainy Gauge", typed)
+            assertEquals(
+                TextRange(5),
+                field.fetchSemanticsNode().config.getOrNull(SemanticsProperties.TextSelectionRange),
+            )
+        }
+    }
 
     @Test
     fun `existing session renames on tap, keeps trimmed non-empty name, rejects empty, and cancels on Escape`() {
