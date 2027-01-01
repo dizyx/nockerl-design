@@ -32,6 +32,7 @@ import {
   NockerlRecordingHud,
   type NockerlAttachment,
   type NockerlRunningJob,
+  type NockerlTodoItem,
 } from '@dizyx/nockerl-react';
 import { useRecording } from './_recording';
 import { useStaysAtTheEnd } from './_staysAtTheEnd';
@@ -66,6 +67,13 @@ const JOBS: NockerlRunningJob[] = [
   { id: 'tests', line: 'Run all tests of the app', icon: terminal, time: '4m 12s' },
   { id: 'storage', line: 'Find all uses of the storage', icon: bot, time: '1m 5s' },
   { id: 'timer', line: 'Goes on at 15:30', icon: clock, time: 'in 10 min' },
+];
+const PLAN: NockerlTodoItem[] = [
+  { id: 'measure', label: 'Measure the bed at the wall', state: 'done' },
+  { id: 'width', label: 'Look up how wide a rose gets', state: 'done' },
+  { id: 'count', label: 'Find out how many fit', state: 'running' },
+  { id: 'draw', label: 'Draw the three rows', state: 'pending' },
+  { id: 'order', label: 'Write the order', state: 'pending' },
 ];
 const isTimer = (job: NockerlRunningJob): boolean => job.id === 'timer';
 
@@ -292,6 +300,7 @@ export default function ChatInputDemo() {
             onOpenHeight={setHigher}
             onStop={sent.some(isWritten) ? stopReply : undefined}
             stopping={sent.some(({ reply }) => reply === 'stopping')}
+            plan={{ items: PLAN }}
             running={{
               line: running > 0 ? `${running} running` : undefined,
               time: jobs.some(isTimer) ? '15:30' : undefined,

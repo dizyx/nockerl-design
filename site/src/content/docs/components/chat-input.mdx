@@ -386,6 +386,52 @@ What `running` takes, and each job in it:
 
 A screen reader hears "2 running, next at 15:30" for the tag, and whether the list is open. That a job comes or goes is not read out.
 
+## The plan of a session
+
+A session can track its own steps as a `plan` on the line of the pill. Closed, the tag shows a small peak and a count such as "3 of 5". A click opens the list of steps out of the line, using the same rows and movement as `running`.
+
+- **The part counts by itself.** While a step runs, the tag shows a cyan peak that rises as steps finish, and the number of the running step. When a step is blocked and none runs, the peak is yellow with its number. When none runs, a flat line shows how many are done. When every step is done, the tag shows the gray mountain and the full count.
+- **Each step carries a `NockerlTaskSign` at 24 wide.** Done and pending steps are muted, while the running step keeps full ink. Long labels end with "…", and a click unfolds the rest. An optional `detail` stands as a second gray line below the label.
+- **More than five and a half rows scroll** (capped at half of the window). The list opens with the running step in view and one done step above it, and follows as the next step begins until somebody scrolls in it.
+- **A step only runs while the session works.** When the reply is over, the app passes that step as `pending`.
+- **When every step is done and the reply is over,** the app leaves `plan` out.
+- **A question comes before the plan.** When a question arrives while the plan is open, the question takes its place by itself and the plan stays as a tag. Answering the question closes the box.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlChatInput } from '@dizyx/nockerl-react';
+
+<NockerlChatInput
+  {...composer}
+  plan={{
+    items: [
+      { id: 'measure', label: 'Measure the bed at the wall', state: 'done' },
+      { id: 'width', label: 'Look up how wide a rose gets', state: 'done' },
+      { id: 'count', label: 'Find out how many fit', state: 'running' },
+      { id: 'draw', label: 'Draw the three rows', state: 'pending' },
+      { id: 'order', label: 'Write the order', state: 'pending' },
+    ],
+  }}
+/>
+```
+
+</Fragment>
+</DocTabs>
+
+What `plan` takes (each entry in `items` is a `NockerlTodoItem`, as in [To-do list](/components/todo-widget/)):
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Field" component="NockerlPlan" of="NockerlPlan" />
+
+</Fragment>
+</DocTabs>
+
+A screen reader hears "Plan, step 3 of 5: Find out how many fit" while a step runs, or "Plan, 2 of 5 done" when none runs. The list is named "Plan", each row speaks its state before its label, and a step that finishes is not announced.
+
 ## Stop a reply
 
 While a reply is written, `onStop` puts "Stop" on the line, left of the round button. So that button stays what it is, and
@@ -396,8 +442,7 @@ somebody can write or speak meanwhile. Send something in the example to see it.
   can press it twice.
 - **It is only for the reply.** What still runs has a "Stop" of its own in each row of the list.
 - **Send works meanwhile.** What somebody sends waits below the reply, and says [when it will be read](/components/message/#while-a-reply-is-written).
-- **With little room,** the tag beside it leaves out its time first, and then all words but the number. "Stop" always keeps its word,
-  and a screen reader hears everything.
+- **With little room,** `running` gives way first: its time goes, then all words but the number, and then the tag itself. The plan keeps its words like a question and "Stop". With even less room, the longest tag ends with "…", and only when there is still no room does the plan show nothing but its sign. A screen reader always hears everything.
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
@@ -631,7 +676,7 @@ Box {
   example with a transition of `--motion-duration-slow`, and with none for somebody who wants less motion. Compose leaves it out by itself then.
 - **It is called again when something else changes the height:** another question, one job more in the list, or a narrower window. And right at the
   beginning, when a question is there from the start.
-- **It says the same for a list and for a notice.** Somebody has opened those himself, so an app can leave them out.
+- **It says the same for a plan, a list and a notice.** Somebody has opened those himself, so an app can leave them out.
 
 ## A notice, and another action
 
@@ -833,7 +878,7 @@ NockerlChatInput(
 The example shows all of it at once. It lies over the messages, from the bottom to the top:
 
 1. **The pill.** It is always there.
-2. **The tags on its line:** a question, what still runs, and "Stop". What a tag opens stands right above the pill, and everything else goes
+2. **The tags on its line:** a question, the plan, what still runs (or a notice in its place), and "Stop". What a tag opens stands right above the pill, and everything else goes
    up with it. Only one of them is open at a time.
 3. **The [recording](/components/recording-hud/),** only while somebody records: the logo, a dot that pulses, the time, how
    loud it is, and "Cancel".
