@@ -22,6 +22,7 @@ internal class WidgetTableLayout(
     private val more: Int,
     private val values: Int,
     private val letters: TextUnit,
+    private val isLarge: Boolean = false,
 ) : ArrangedLayout() {
     /** What stands beside each other: the ground below it, the name, and the values. */
     private class Line(
@@ -43,6 +44,7 @@ internal class WidgetTableLayout(
         width: Int,
         high: IntRange,
     ): IntSize {
+        if (isLarge) return arrangeLarge(parts, width, high)
         val (heads, grounds, names, all, last) = parts
         val rows = names.mapIndexed { i, name -> Line(grounds[i], name, all.subList(i * values, (i + 1) * values)) }
         val head = if (heads.isEmpty()) emptyList() else listOf(Line(null, null, heads))
@@ -79,6 +81,59 @@ internal class WidgetTableLayout(
             }
         }
         if (hasLine) line.fill(IntSize(wide, places[shown.size + 1] - places[shown.size])).at(0, places[shown.size])
+        return IntSize(wide, tall)
+    }
+
+    /** In a large card all rows are shown, with generous padding, and extra room is shared equally across rows. */
+    private fun Density.arrangeLarge(
+        parts: List<List<Part>>,
+        width: Int,
+        high: IntRange,
+    ): IntSize {
+        val (heads, grounds, names, all, last) = parts
+        val rows = names.mapIndexed { i, name -> Line(grounds[i], name, all.subList(i * values, (i + 1) * values)) }
+        val head = if (heads.isEmpty()) emptyList() else listOf(Line(null, null, heads))
+        val headHigh = LARGE_HEAD.roundToPx()
+        val rowMin = LARGE_ROW_MIN.roundToPx()
+        val pad = LARGE_ROW_AROUND.roundToPx()
+        val each = rows.map { maxOf(rowMin, it.high + 2 * pad) }
+        val top = ABOVE.roundToPx()
+        val hasLine = more > 0
+        val line = last.single()
+        if (line.isReal) there.haveRoom(rows.size, many, hasEnd = false)
+
+        val lineHigh = if (hasLine) maxOf(rowMin, line.heightIn(width)) else 0
+        val natural = top + head.size * headHigh + each.sum() + lineHigh
+        val tall = natural.coerceIn(high)
+        val wide = if (width == Constraints.Infinity) widthOf(head + rows) else width
+        val rowRoom = maxOf(0f, (tall - top - head.size * headHigh).toFloat())
+        val rowHighs = (each + if (hasLine) listOf(lineHigh) else emptyList()).map(Int::toFloat)
+        val rowPlaces = RowPlaces.equal(rowHighs, rowRoom).map { top + head.size * headHigh + it.roundToInt() }
+
+        val gap = gapIn(wide)
+        val shown = head + rows
+        val columns = columnsOf(shown, wide, gap)
+        if (head.isNotEmpty()) {
+            val from = top
+            val to = top + headHigh
+            for ((part, column) in head[0].values.zip(columns)) {
+                part.fit(column.last - column.first)
+                part.at(column.last - part.width, (from + to - part.height) / 2)
+            }
+        }
+        for ((i, one) in rows.withIndex()) {
+            val (from, to) = rowPlaces[i] to rowPlaces[i + 1]
+            one.ground?.fill(IntSize(wide, to - from))?.at(0, from)
+            one.name?.fit(columns.first().first.without(gap))?.let { it.at(0, (from + to - it.height) / 2) }
+            for ((part, column) in one.values.zip(columns)) {
+                part.fit(column.last - column.first)
+                part.at(column.last - part.width, (from + to - part.height) / 2)
+            }
+        }
+        if (hasLine) {
+            val at = rows.size
+            line.fill(IntSize(wide, rowPlaces[at + 1] - rowPlaces[at])).at(0, rowPlaces[at])
+        }
         return IntSize(wide, tall)
     }
 
@@ -130,5 +185,9 @@ internal class WidgetTableLayout(
 
         /** So many letters of a name and its values have room in the smallest card. */
         const val NAME_LETTERS = 9.9f
+
+        /** Head height and minimum row height inside a large card. */
+        val LARGE_HEAD = 28.dp
+        val LARGE_ROW_MIN = 34.dp
     }
 }

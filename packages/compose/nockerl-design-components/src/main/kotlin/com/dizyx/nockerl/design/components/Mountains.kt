@@ -46,6 +46,7 @@ internal fun Mountains(
     val highs = chart.movingTo(plan.highs)
     val colors = LocalNockerlColors.current
     val pointed = remember { Pointed() }
+    val endsPx = LocalGlideEndsPx.current
     val opens: ((Int) -> Unit)? = onOpen?.let { open -> { i -> open(chart.peaks[i].id) } }
     pointed.Rises(plan.highs)
     ChartFrame(
@@ -64,7 +65,8 @@ internal fun Mountains(
             }
         },
     ) {
-        with(plan) { draw(FloatArray(highs.size) { highs[it].value }, risen.value, pointed, colors) }
+        val endsWide = endsPx?.invoke()?.let { it / density }
+        with(plan) { draw(FloatArray(highs.size) { highs[it].value }, risen.value, pointed, colors, endsWide) }
     }
 }
 
@@ -213,6 +215,7 @@ internal class MountainsPlan(
         risen: Float,
         pointed: Pointed,
         colors: NockerlColors,
+        endsWide: Float? = null,
     ) {
         if (size.isEmpty()) return
         val wide = size.width / density
@@ -247,7 +250,16 @@ internal class MountainsPlan(
             with(said.name) { draw(left, top + said.number.feet - feet, colors.onCardMuted) }
             with(said.number) { draw(left + said.name.wide + BEFORE_NUMBER, top, colors.onCard) }
         }
+        val visibleNames =
+            if (endsWide != null && endsWide < wide) {
+                val endSlope = MountainLine.slopeOf(places.place.height, endsWide, highs.size, places.place.hasWords)
+                val endMiddles = MountainLine.middlesOf(highs, endsWide, endSlope)
+                namesIn(endsWide, endMiddles).map { it.first }.toSet()
+            } else {
+                null
+            }
         for ((i, name) in places.names) {
+            if (visibleNames != null && i !in visibleNames) continue
             val left =
                 when (i) {
                     0 -> 0f

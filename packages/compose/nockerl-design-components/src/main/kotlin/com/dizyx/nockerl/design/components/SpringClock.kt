@@ -35,6 +35,9 @@ internal abstract class SpringClock(
     /** One thousandth of a second further. */
     protected abstract fun step()
 
+    /** What goes along with all of this does it here, such as the page around it. Once for each picture, after its last step. */
+    protected open fun takesAlong() = Unit
+
     /** Whether nobody can see it move any more. */
     protected abstract fun isStill(): Boolean
 
@@ -67,6 +70,7 @@ internal abstract class SpringClock(
                     if (isThere) {
                         rest()
                         moves = false
+                        takesAlong()
                         draw()
                     } else {
                         advance(min(64.0, (now - (last ?: now)) / 1_000_000.0 / speed))
@@ -84,6 +88,7 @@ internal abstract class SpringClock(
             step()
             left -= 1
         }
+        takesAlong()
         draw()
     }
 }

@@ -9,6 +9,7 @@ import com.dizyx.nockerl.design.components.NockerlWidgetBody
 import com.dizyx.nockerl.design.components.NockerlWidgetBody.Log.Line
 import com.dizyx.nockerl.design.components.NockerlWidgetBody.Pictures.Picture
 import com.dizyx.nockerl.design.components.NockerlWidgetColumn
+import com.dizyx.nockerl.design.components.NockerlWidgetLargeBody
 import com.dizyx.nockerl.design.components.NockerlWidgetRow
 import com.dizyx.nockerl.design.components.NockerlWidgetSign.Word
 import com.dizyx.nockerl.design.components.NockerlWidgetState
@@ -18,6 +19,7 @@ import com.dizyx.nockerl.design.components.NockerlWidgetState.WAITS
 import com.dizyx.nockerl.design.components.NockerlWidgetTableRow
 import com.dizyx.nockerl.design.components.NockerlWidgetValue
 import com.dizyx.nockerl.design.components.nockerlWidgetBody
+import com.dizyx.nockerl.design.components.nockerlWidgetLargeBody
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -198,5 +200,47 @@ class WidgetBodyReaderTest {
             """{ "kind": "pictures", "pictures": [{ "id": "a", "src": "$long" }] }""" to
                 NockerlWidgetBody.Pictures(listOf(Picture("a", long, "", ""))),
         )
+    }
+
+    @Test
+    fun `a large card reads up to four bodies with optional titles and never throws`() {
+        val many =
+            listOf(
+                NockerlWidgetLargeBody(NockerlWidgetBody.Words("One"), title = "First"),
+                NockerlWidgetLargeBody(rows(NockerlWidgetRow("a", "Shop"))),
+                NockerlWidgetLargeBody(NockerlWidgetBody.Words("Three"), title = "7"),
+                NockerlWidgetLargeBody(NockerlWidgetBody.Words("Four")),
+            )
+        assertEquals(
+            many,
+            nockerlWidgetLargeBody(
+                """[
+                    { "kind": "words", "title": "First", "text": "One" },
+                    null,
+                    { "kind": "unknown" },
+                    { "kind": "rows", "title": { "en": "Ignored" }, "rows": [{ "id": "a", "name": "Shop" }] },
+                    { "kind": "words", "title": 7, "text": "Three" },
+                    { "kind": "words", "title": "", "text": "Four" },
+                    { "kind": "words", "title": "Fifth", "text": "Dropped" }
+                ]""",
+            ),
+        )
+        assertEquals(
+            listOf(NockerlWidgetLargeBody(NockerlWidgetBody.Words("Alone"), title = "One")),
+            nockerlWidgetLargeBody("""{ "kind": "words", "title": "One", "text": "Alone" }"""),
+        )
+        for (bad in listOf(
+            "",
+            "null",
+            "[]",
+            "42",
+            "\"words\"",
+            "[null, 4, \"x\"]",
+            "{ \"kind\": \"map\" }",
+            "{",
+            "[".repeat(100_000),
+        )) {
+            assertEquals(bad.take(20), emptyList<NockerlWidgetLargeBody>(), nockerlWidgetLargeBody(bad))
+        }
     }
 }

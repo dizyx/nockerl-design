@@ -137,3 +137,16 @@ sealed interface NockerlWidgetBody {
         )
     }
 }
+
+/**
+ * One of the things that stand below each other in a [NockerlWidget] that somebody has made larger. With a [title], that
+ * stands above it.
+ *
+ * @property body what it draws.
+ * @property title a heading above it, such as "Backups".
+ */
+@Immutable
+data class NockerlWidgetLargeBody(
+    val body: NockerlWidgetBody,
+    val title: String? = null,
+)

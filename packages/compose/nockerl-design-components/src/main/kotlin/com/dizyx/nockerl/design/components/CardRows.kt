@@ -90,16 +90,23 @@ internal fun CardRows(
     look: RowsLook = RowsLook.Words,
     below: (@Composable () -> Unit)? = null,
     there: RowsThere = remember { RowsThere() },
+    isLarge: Boolean = LocalWidgetIsLarge.current,
     row: @Composable (i: Int, modifier: Modifier) -> Unit,
 ) = Layout(
     contents =
         listOf(
-            { for (i in 0 until minOf(ids.size, there.made)) key(ids[i]) { row(i, there.modifierOf(i)) } },
-            { MoreLine(there, ids.size, more) },
+            {
+                val limit = if (isLarge) ids.size else minOf(ids.size, there.made)
+                for (i in 0 until limit) key(ids[i]) { row(i, if (isLarge) Modifier else there.modifierOf(i)) }
+            },
+            { MoreLine(there, ids.size, more, isLarge = isLarge) },
             { below?.invoke() },
         ),
     modifier = modifier,
-    measurePolicy = remember(ids.size, more, above, look) { CardRowsLayout(there, ids.size, more, above, look) },
+    measurePolicy =
+        remember(ids.size, more, above, look, isLarge) {
+            CardRowsLayout(there, ids.size, more, above, look, isLarge)
+        },
 )
 
 /** The last line of a list in a card, for the rows that have no room there. */
@@ -109,20 +116,37 @@ internal fun MoreLine(
     many: Int,
     more: Int,
     modifier: Modifier = Modifier,
-) = Box(modifier = modifier.padding(vertical = ROW_AROUND), contentAlignment = Alignment.CenterStart) {
-    MoreWords(more + maxOf(0, many - there.shown))
+    isLarge: Boolean = LocalWidgetIsLarge.current,
+) = Box(
+    modifier = modifier.padding(vertical = if (isLarge) LARGE_ROW_AROUND else ROW_AROUND),
+    contentAlignment = Alignment.CenterStart,
+) {
+    val hidden = if (isLarge) 0 else maxOf(0, many - there.shown)
+    MoreWords(more + hidden)
 }
 
 /** "and 1,194 more" */
 @Composable
-internal fun MoreWords(more: Int) =
+internal fun MoreWords(more: Int) {
+    val words = if (more > 0) "and ${chartNumber(more)} more" else ""
     Text(
-        text = if (more > 0) "and ${chartNumber(more)} more" else "",
+        text = words,
+        modifier =
+            if (words.isNotEmpty()) {
+                Modifier.glideWord(
+                    "word $words",
+                    slot = "more",
+                    fontSize = cardSmall().fontSize,
+                )
+            } else {
+                Modifier
+            },
         color = LocalNockerlColors.current.onCardMuted,
         overflow = TextOverflow.Ellipsis,
         maxLines = 1,
         style = cardSmall().copy(fontWeight = NockerlLabelWeight),
     )
+}
 
 /** How the rows of a list in a card share its height. */
 internal sealed interface RowsLook {
@@ -163,6 +187,7 @@ private class CardRowsLayout(
     private val more: Int,
     private val above: Dp,
     private val look: RowsLook,
+    private val isLarge: Boolean,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
@@ -174,6 +199,7 @@ private class CardRowsLayout(
         width: Int,
         high: IntRange,
     ): IntSize {
+        if (isLarge) return arrangeLarge(parts, width, high)
         val (rows, lines, last) = parts
         val wide = if (width == Constraints.Infinity) parts.flatten().maxOf { it.wanted } else width
         val below = last.singleOrNull()?.across(wide)
@@ -200,6 +226,61 @@ private class CardRowsLayout(
         for ((i, part) in shown.withIndex()) {
             val its = if (look == RowsLook.Apart) highs[i].toInt() else tops[i + 1] - tops[i]
             part.fill(IntSize(wide, maxOf(0, its - if (part === line) beyond else 0))).at(0, tops[i])
+        }
+        below?.at(0, all - foot)
+        return IntSize(wide, all)
+    }
+
+    /** In a large card every row is shown; the scroll area around it scrolls when there are more than fit. */
+    private fun Density.arrangeLarge(
+        parts: List<List<Part>>,
+        width: Int,
+        high: IntRange,
+    ): IntSize {
+        val (rows, lines, last) = parts
+        val wide = if (width == Constraints.Infinity) parts.flatten().maxOf { it.wanted } else width
+        val below = last.singleOrNull()?.across(wide)
+        val (top, foot) = above.roundToPx() to (below?.height ?: 0)
+        val line = lines.single()
+        val hasLine = more > 0
+        if (line.isReal) there.haveRoom(rows.size, many, hasEnd = false)
+        val minRow = if (look is RowsLook.Grows) LARGE_GROWS_MIN.roundToPx() else 0
+        val each = rows.map { maxOf(minRow, it.heightIn(wide)) }
+        val lineHigh = if (hasLine) line.heightIn(wide) else 0
+        val shown = rows + if (hasLine) listOf(line) else emptyList()
+        val highs = (each + if (hasLine) listOf(lineHigh) else emptyList()).map(Int::toFloat)
+
+        if (look == RowsLook.Apart) {
+            val gap = LARGE_LOG_GAP.roundToPx()
+            val wanted = top + each.sum() + lineHigh + gap * maxOf(0, shown.size - 1) + foot
+            val all = wanted.coerceIn(high)
+            var y = top
+            for ((i, part) in shown.withIndex()) {
+                part.fill(IntSize(wide, highs[i].toInt())).at(0, y)
+                y += highs[i].toInt() + gap
+            }
+            below?.at(0, all - foot)
+            return IntSize(wide, all)
+        }
+
+        val natural = top + each.sum() + lineHigh + foot
+        val all = natural.coerceIn(high)
+        val room = maxOf(highs.sum(), (all - top - foot).toFloat())
+        val tops =
+            when (look) {
+                is RowsLook.Grows ->
+                    RowPlaces.growing(
+                        highs,
+                        room,
+                        look.most.map { it.toPx() } + if (hasLine) listOf(lineHigh.toFloat()) else emptyList(),
+                    )
+                else -> {
+                    val extra = if (shown.isEmpty()) 0f else maxOf(0f, room - highs.sum()) / shown.size
+                    highs.runningFold(0f) { at, h -> at + h + extra }
+                }
+            }.map { top + it.roundToInt() }
+        for ((i, part) in shown.withIndex()) {
+            part.fill(IntSize(wide, maxOf(0, tops[i + 1] - tops[i]))).at(0, tops[i])
         }
         below?.at(0, all - foot)
         return IntSize(wide, all)
@@ -237,3 +318,12 @@ internal fun cardWords(): TextStyle = MaterialTheme.typography.bodyMedium.withFu
 
 /** So much is free above and below the words of a row, however little room there is. */
 internal val ROW_AROUND = Space.space05
+
+/** Vertical padding around a row inside a large card. */
+internal val LARGE_ROW_AROUND = 6.dp
+
+/** Gap between log lines inside a large card. */
+private val LARGE_LOG_GAP = 18.dp
+
+/** Minimum height of a row with small mountains inside a large card. */
+private val LARGE_GROWS_MIN = 50.dp
