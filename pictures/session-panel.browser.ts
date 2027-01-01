@@ -16,6 +16,7 @@ type OnPage = {
   show: (what?: Shown) => Promise<void>;
   patch: (partial: Partial<Shown>) => void;
   prependSession: (id: string, name: string) => void;
+  startNewAndClose: (id: string, name: string) => void;
   heard: () => string[];
   TWELVE_SESSIONS: Shown['sessions'];
 };
@@ -361,4 +362,176 @@ test('6. Escape in an existing session rename reverts the name first, and a seco
     expect(await page.locator('.nk-scb__panel-frame').count()).toBe(0);
     expect(await heard()).toEqual(['close']);
   }
+});
+
+/** Records per-rAF real-clock geometry of the pill, plus button, lower edge label, and active chip fade. */
+const traceReal = (act: () => Promise<unknown>, waitMs = 750) =>
+  page
+    .evaluate(() => {
+      const w = globalThis as unknown as {
+        frames: {
+          t: number;
+          w: number;
+          h: number;
+          plusVis: number | null;
+          runsOp: number | null;
+          fadesEnd: number;
+          openLeft: number | null;
+          openRight: number | null;
+          fadeStartX: number | null;
+          fadeEndX: number | null;
+        }[];
+        raf: number;
+        t0: number;
+      };
+      w.frames = [];
+      w.t0 = performance.now();
+      const tick = (): void => {
+        const scb = document.querySelector<HTMLElement>('.nk-scb');
+        const plus = document.querySelector<HTMLElement>('button[aria-label="New session"], button[aria-label="Close"]');
+        const runs = document.querySelector<HTMLElement>('.nk-edge--lower');
+        const scroll = document.querySelector<HTMLElement>('.nk-scb__scroll');
+        const sessions = document.querySelector<HTMLElement>('.nk-scb__sessions');
+        const activeChip = document.querySelector<HTMLElement>('.nk-cchip--on');
+        if (scb) {
+          const r = scb.getBoundingClientRect();
+          const pr = plus?.getBoundingClientRect();
+          const sr = scroll?.getBoundingClientRect();
+          const ar = activeChip?.getBoundingClientRect();
+          const heldEnd = sessions ? parseFloat(sessions.style.getPropertyValue('--nk-scb-held-end')) || 0 : 0;
+          const fadesEnd = sessions ? parseFloat(sessions.style.getPropertyValue('--nk-scb-fades-end')) || 0 : 0;
+          const plusVis =
+            pr && sr ? Math.max(0, Math.min(sr.right, pr.right) - Math.max(sr.left, pr.left)) : null;
+          w.frames.push({
+            t: performance.now() - w.t0,
+            w: r.width,
+            h: r.height,
+            plusVis,
+            runsOp: runs ? parseFloat(getComputedStyle(runs).opacity) : null,
+            fadesEnd,
+            openLeft: ar ? ar.left : null,
+            openRight: ar ? ar.right : null,
+            fadeStartX: sr && fadesEnd > 0 ? sr.right - heldEnd - fadesEnd : null,
+            fadeEndX: sr && fadesEnd > 0 ? sr.right - heldEnd : null,
+          });
+        }
+        w.raf = requestAnimationFrame(tick);
+      };
+      w.raf = requestAnimationFrame(tick);
+    })
+    .then(act)
+    .then(() => page.waitForTimeout(waitMs))
+    .then(() =>
+      page.evaluate(() => {
+        const w = globalThis as unknown as {
+          frames: {
+            t: number;
+            w: number;
+            h: number;
+            plusVis: number | null;
+            runsOp: number | null;
+            fadesEnd: number;
+            openLeft: number | null;
+            openRight: number | null;
+            fadeStartX: number | null;
+            fadeEndX: number | null;
+          }[];
+          raf: number;
+        };
+        cancelAnimationFrame(w.raf);
+        return w.frames;
+      }),
+    );
+
+test('7. real-clock closing and opening never flash or reverse height (fixes 1 and 4), and lower runsOn label fades smoothly', async () => {
+  for (const width of [411, 1280]) {
+    await show({ panelOpen: true, panelAbout: 'new', isNew: true }, width, 800);
+    // Close: height must never increase by more than 1 px on any frame (catches 1-frame flash & 8px end jump)
+    const closeFrames = await traceReal(() => page.locator('button[aria-label="Close"]').click(), 850);
+    let maxRise = 0;
+    for (let i = 1; i < closeFrames.length; i++) {
+      maxRise = Math.max(maxRise, closeFrames[i]!.h - closeFrames[i - 1]!.h);
+    }
+    expect(maxRise, `close height rise at ${width}`).toBeLessThanOrEqual(1);
+    // Lower edge label should have intermediate opacity during the last third of closing (not pop 0 -> 1)
+    const midRuns = closeFrames.filter((f) => f.runsOp !== null && f.runsOp > 0.05 && f.runsOp < 0.95);
+    expect(midRuns.length, `fading runsOn frames at ${width}`).toBeGreaterThan(0);
+
+    // Open: height must never decrease by more than 1.5 px on any frame
+    const openFrames = await traceReal(() => page.locator('button[aria-label="New session"]').click(), 850);
+    let maxDrop = 0;
+    for (let i = 1; i < openFrames.length; i++) {
+      maxDrop = Math.max(maxDrop, openFrames[i - 1]!.h - openFrames[i]!.h);
+    }
+    expect(maxDrop, `open height drop at ${width}`).toBeLessThanOrEqual(1.5);
+
+    // Closing that turns around mid-flight: no height spike above the opening start height
+    const turnFrames = await traceReal(async () => {
+      await page.locator('button[aria-label="Close"]').click();
+      await page.waitForTimeout(80);
+      await page.evaluate(() => (globalThis as unknown as OnPage).patch({ panelOpen: true, panelAbout: 'pm', isNew: false }));
+    }, 850);
+    expect(turnFrames.length).toBeGreaterThan(15);
+    const maxStep = Math.max(...turnFrames.slice(1).map((f, i) => Math.abs(f.h - turnFrames[i]!.h)));
+    expect(maxStep, `turnaround height step at ${width}`).toBeLessThan(80);
+  }
+});
+
+test('8. with overflowing row, plus slides smoothly in and out (fix 2), and open x is plain and gray (fix 6)', async () => {
+  const twelve = await page.evaluate(() => (globalThis as unknown as OnPage).TWELVE_SESSIONS);
+  await show({ sessions: twelve, open: 's1', panelOpen: false }, 411, 800);
+
+  // Open: plus slides smoothly from outside right into held place (never jumping 0 -> 40 in a single frame)
+  const openFrames = await traceReal(() => page.evaluate(() => (globalThis as unknown as OnPage).patch({ panelOpen: true, panelAbout: 's1', isNew: false })), 750);
+  const plusSteps = openFrames.slice(1).map((f, i) => (f.plusVis !== null && openFrames[i]!.plusVis !== null ? Math.abs(f.plusVis - openFrames[i]!.plusVis!) : 0));
+  expect(Math.max(...plusSteps), 'max single-frame plus visibility jump on open').toBeLessThan(20);
+  const midOpenPlus = openFrames.filter((f) => f.plusVis !== null && f.plusVis > 3 && f.plusVis < 37);
+  expect(midOpenPlus.length, 'plus passes through partial visibility while sliding in').toBeGreaterThan(0);
+
+  // Open x button is plain and gray (transparent background, muted color)
+  const xStyle = await page.evaluate(() => {
+    const btn = document.querySelector<HTMLElement>('button[aria-label="Close"]')!;
+    const cs = getComputedStyle(btn);
+    return { bg: cs.backgroundColor, color: cs.color, boxShadow: cs.boxShadow };
+  });
+  expect(xStyle.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(xStyle.boxShadow).toBe('none');
+
+  // Close: plus slides smoothly back out without jumping
+  const closeFrames = await traceReal(() => page.locator('button[aria-label="Close"]').click(), 750);
+  const closePlusSteps = closeFrames.slice(1).map((f, i) => (f.plusVis !== null && closeFrames[i]!.plusVis !== null ? Math.abs(f.plusVis - closeFrames[i]!.plusVis!) : 0));
+  expect(Math.max(...closePlusSteps), 'max single-frame plus visibility jump on close').toBeLessThan(20);
+  const midClosePlus = closeFrames.filter((f) => f.plusVis !== null && f.plusVis > 3 && f.plusVis < 37);
+  expect(midClosePlus.length, 'plus passes through partial visibility while sliding out').toBeGreaterThan(0);
+});
+
+test('9. starting a 4th session while closing at 1280 closes smoothly to the new width without jumping (fix 8) and never fades through the open chip (fix 3)', async () => {
+  // Start closed with 3 sessions so any stale closed width would reflect 3 sessions, then open, then start a 4th and close in one render.
+  await show({ only: 3, open: 'main', panelOpen: false }, 1280, 800);
+  await page.locator('button[aria-label="New session"]').click();
+  await rests();
+
+  const frames = await traceReal(() => page.evaluate(() => (globalThis as unknown as OnPage).startNewAndClose('rain', 'Rain')), 900);
+  // Width must move smoothly with the spring on every frame and never jump back up at the end of closing
+  const widthSteps = frames.slice(1).map((f, i) => Math.abs(f.w - frames[i]!.w));
+  const maxWidthRise = Math.max(...frames.slice(1).map((f, i) => f.w - frames[i]!.w));
+  expect(maxWidthRise, 'no width jump upward when closing with a newly added 4th session').toBeLessThanOrEqual(2);
+  expect(Math.max(...widthSteps), 'no width jump during close').toBeLessThan(110);
+
+  // Overflowing row at 411: start a new session while closing; the end fade must never cut through the active growing chip ("Rain")
+  await show({ only: 3, open: 'main', panelOpen: false }, 411, 800);
+  await page.locator('button[aria-label="New session"]').click();
+  await rests();
+  const narrowFrames = await traceReal(() => page.evaluate(() => (globalThis as unknown as OnPage).startNewAndClose('rain', 'Rain')), 900);
+  const fadeViolations = [...frames, ...narrowFrames].filter(
+    (f) =>
+      f.fadesEnd > 1 &&
+      f.openLeft !== null &&
+      f.openRight !== null &&
+      f.fadeStartX !== null &&
+      f.fadeEndX !== null &&
+      f.openRight > f.fadeStartX + 1.5 &&
+      f.openLeft < f.fadeEndX - 1.5,
+  );
+  expect(fadeViolations, 'fade never cuts through active chip').toEqual([]);
 });

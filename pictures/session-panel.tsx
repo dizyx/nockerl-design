@@ -41,6 +41,7 @@ export const TWELVE_SESSIONS: NockerlSession[] = Array.from({ length: 12 }, (_, 
 
 export interface Shown {
   sessions?: NockerlSession[] | undefined;
+  only?: number | undefined;
   open?: string | undefined;
   panelOpen?: boolean | undefined;
   panelAbout?: string | undefined;
@@ -64,7 +65,8 @@ function Stage({ initial }: { initial: Shown }) {
   setExternal = setState;
 
   const {
-    sessions = BASE_SESSIONS,
+    only,
+    sessions = only !== undefined ? BASE_SESSIONS.slice(0, only) : BASE_SESSIONS,
     open = sessions[0]?.id ?? 'main',
     panelOpen = false,
     panelAbout = 'new',
@@ -209,4 +211,14 @@ function prependSession(id: string, name: string): void {
   patch({ sessions: [{ id, name, state: 'rests', context: 0.4 }, ...prev] });
 }
 
-Object.assign(globalThis, { show, patch, prependSession, heard: () => heard.splice(0), TWELVE_SESSIONS, BASE_SESSIONS });
+function startNewAndClose(id: string, name: string): void {
+  const prev = currentState.sessions ?? (currentState.only !== undefined ? BASE_SESSIONS.slice(0, currentState.only) : BASE_SESSIONS);
+  patch({
+    only: undefined,
+    sessions: [...prev, { id, name, state: 'rests', context: 0.1, runsOn: { model: 'Large 2.1', account: 'Personal 2', icon: CLOUD, left: 0.6 } }],
+    open: id,
+    panelOpen: false,
+  });
+}
+
+Object.assign(globalThis, { show, patch, prependSession, startNewAndClose, heard: () => heard.splice(0), TWELVE_SESSIONS, BASE_SESSIONS });
