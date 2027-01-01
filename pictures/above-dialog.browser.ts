@@ -7,7 +7,7 @@ import { open } from './serve';
 
 let page: Awaited<ReturnType<typeof open>>['page'];
 let close: () => Promise<void>;
-type OnPage = { show: (what: string, inStage?: boolean) => void; heard: () => string[] };
+type OnPage = { show: (what: string, inStage?: boolean) => void; heard: () => string[]; addField: () => void };
 
 beforeAll(async () => void ({ page, close } = await open('above-dialog.tsx', [], { viewport: { width: 1000, height: 700 }, reducedMotion: 'reduce' })));
 afterAll(() => close());
@@ -177,6 +177,23 @@ test('the focus goes in, and back to where it was, or stays where the app has pu
   await page.getByRole('button', { name: 'Close' }).click();
   await page.waitForFunction(() => !document.querySelector('[role=dialog]'));
   expect(await focused()).toBe('page-field');
+});
+
+test('a field that arrives on the page while a dialog is open sleeps, and the focus stays in the dialog', async () => {
+  await page.evaluate(() => (globalThis as unknown as OnPage).show('high'));
+  await arrived('New task');
+  expect(await focused()).toBe('field-1');
+  // A field of the page, with `autoFocus`, written there while the dialog is open.
+  await page.evaluate(() => (globalThis as unknown as OnPage).addField());
+  await page.waitForSelector('[name=late-field]');
+  expect(await focused()).toBe('field-1');
+  await page.keyboard.type('a');
+  expect(await heard()).toEqual(['typed in field-1']);
+  await page.waitForFunction(() => !!document.querySelector('[name=late-field]')?.closest('[inert]'));
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('[role=dialog]'));
+  await page.evaluate(() => document.querySelector<HTMLElement>('[name=late-field]')!.focus());
+  expect(await focused()).toBe('late-field');
 });
 
 test('one that is open from its first moment on takes the focus as well, but not when the page has just begun with it', async () => {

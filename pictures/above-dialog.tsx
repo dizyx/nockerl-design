@@ -8,6 +8,8 @@ const heard: string[] = [];
 const hear = (what: string) => (): void => void heard.push(what);
 const nothing = (): void => {};
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) heard.push('the page heard Escape'); });
+// Which field a letter went into.
+document.addEventListener('input', (e) => heard.push(`typed in ${(e.target as HTMLElement).getAttribute('name')}`), true);
 // Some libraries listen on the way down, and would close a dialog of theirs around ours.
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') heard.push('a library heard Escape'); }, true);
 
@@ -26,9 +28,11 @@ function Page() {
   const [asks, setAsks] = useState(false);
   const [stage, setStage] = useState<HTMLElement | null>(null);
   const [staged, setStaged] = useState(false);
+  const [late, setLate] = useState(false);
   Object.assign(globalThis, {
     show: (what: string, inStage = false) => { setStaged(inStage); setOpen(what); },
     heard: () => heard.splice(0),
+    addField: () => setLate(true),
   });
   const close = (): void => setOpen('');
   const where = staged ? { stage } : {};
@@ -46,6 +50,7 @@ function Page() {
       <NockerlButton id="below" text="Below" onClick={hear('below')} />
       <NockerlCopyButton onCopy={nothing} />
       <NockerlTextField name="page-field" label="A field of the page" value="" onChange={nothing} />
+      {late && <NockerlTextField name="late-field" label="A field that arrives late" value="" onChange={nothing} autoFocus />}
       <div style={AWKWARD} onClick={hear('the row')} onPointerDown={hear('the row, down')}>
         <NockerlDialog open={open === 'row'} title="In a row" onDismiss={() => setAsks(true)} onConfirm={close} confirmLabel="Save">
           <p id="words">Some words.</p>
