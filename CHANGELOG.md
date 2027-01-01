@@ -2,6 +2,20 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.21.3
+
+Released 2027-01-01. Four repairs: one for the web and Android, and three for the web alone. Nothing has to change in an app, and for Swift nothing is different.
+
+### Every platform
+
+- **A `NockerlSessionChipsBar` keeps its height without a session and without a plus.** As long as an app waited for its sessions, it was a thin strip, and then it jumped.
+
+### React
+
+- **The tiles of a `NockerlRadioGroup` stay inside a narrow grid or flex row.** In there, the group never got narrower than 180 for each tile, so three of them reached out of a phone.
+- **The words at the head of a page stand at the edge, also when the font comes late.** The letters that stand there until then are wider. The row had moved to the side for them and stayed there, so the first word was cut.
+- **A press on a `NockerlFilterPill` that is still opening does not close it any more.** Until its mountain stands, a browser gives a press on the place of a row to the page behind.
+
 ## 2.21.2
 
 Released 2027-01-01. Two repairs: one for the web and Android, and one for the web alone. Nothing has to change in an app, and for Swift nothing is different.
