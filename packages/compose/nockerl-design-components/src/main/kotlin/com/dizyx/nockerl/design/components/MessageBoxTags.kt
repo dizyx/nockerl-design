@@ -45,7 +45,6 @@ internal fun QuestionTag(
         sign = { TagSign(HandSign, colors.statusWarning) },
         words = { TagText(says.line, TagStyle, colors.onChrome) },
         opens = BoxContent.QUESTION,
-        reservesArrow = !state.plan.exists,
         modifier =
             Modifier
                 .tagThatOpens("${says.line}: ${says.title}", state.isOpenFor(BoxContent.QUESTION), order = 1)
@@ -81,8 +80,7 @@ internal fun PlanTag(
         },
         words = { TagText(says.words, TagStyle.copy(fontFeatureSettings = "tnum"), colors.onChrome) },
         opens = BoxContent.PLAN,
-        canCutWords = false,
-        reservesArrow = false,
+        canEndEarly = false,
         modifier =
             Modifier
                 .tagThatOpens(says.said, state.isOpenFor(BoxContent.PLAN), order = 2)
@@ -122,7 +120,6 @@ internal fun RunningTag(
         short = { if (!onlyTime && number != null) TagText(number, TagStyle, colors.onChrome) },
         time = { if (!onlyTime && says.time != null) time() },
         opens = BoxContent.JOBS,
-        reservesArrow = !state.plan.exists,
         modifier =
             Modifier
                 .tagThatOpens(says.said(), state.isOpenFor(BoxContent.JOBS), order = 3)
@@ -156,7 +153,6 @@ internal fun NoticeTag(
         words = { TagText(says.line, TagStyle, ink) },
         cross = { if (says.onDismiss != null) TagCross(state, says.line, says.onDismiss) },
         opens = BoxContent.NOTICE.takeIf { says.saysMore },
-        reservesArrow = !state.plan.exists,
         modifier =
             if (says.saysMore) {
                 Modifier
@@ -225,8 +221,7 @@ internal fun StopTag(state: MessageBoxState) {
         words = { TagText(word, TagStyle, ink) },
         isLive = isLive,
         isAtEnd = true,
-        canCutWords = false,
-        reservesArrow = !state.plan.exists,
+        canEndEarly = false,
         modifier =
             Modifier
                 .semantics {

@@ -265,7 +265,7 @@ class MessageBoxTest {
                 val (all, words, number) = listOf(tag(), tag(time = null), tag(line = "2", time = null))
                 assertTrue("$letters: $all, $words, $number", all > words + 50 && words > number + 40)
                 val expected = if (letters == 1f) listOf(all, words, number) else listOf(words, number, 0f)
-                assertEquals("$letters", expected, listOf(387, 300, 270).map { tag(it) })
+                assertEquals("$letters", expected, listOf(387, 300, 250).map { tag(it) })
                 // Other words end with dots.
                 val cut = tag(if (letters == 1f) 300 else 340, line = "Something that still runs")
                 assertTrue("$letters: $cut", cut > number + 10)

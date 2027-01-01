@@ -90,7 +90,7 @@ private fun JobRow(
         tag = state.running,
         isLive = isLive,
         minHeight = 44.dp,
-        line = job.line,
+        words = words,
         said = said.joinToString(),
         onOpen = job.onOpen,
         sign = { CardTile(job.icon) },
@@ -113,17 +113,15 @@ internal fun <T> BoxListRow(
     tag: TagState<*>,
     isLive: Boolean,
     minHeight: Dp,
-    line: String,
+    words: AnnotatedString,
     said: String,
-    detail: String? = null,
+    detail: AnnotatedString? = null,
     muted: Boolean = false,
     onOpen: (() -> Unit)? = null,
     sign: @Composable () -> Unit,
     trailing: @Composable () -> Unit = {},
 ) {
     val colors = LocalNockerlColors.current
-    val words = remember(line) { AnnotatedString(line).asShown() }
-    val detailWords = remember(detail) { detail?.let { AnnotatedString(it).asShown() } }
     var hasNoRoom by remember { mutableStateOf(false) }
     val ink =
         animateColorAsState(
@@ -177,14 +175,14 @@ internal fun <T> BoxListRow(
                     color = { ink.value },
                     onTextLayout = { if (!row.isInFull) hasNoRoom = it.isCutOff() },
                 )
-                if (detailWords != null) {
+                if (detail != null) {
                     Text(
-                        text = detailWords,
+                        text = detail,
                         modifier = Modifier.clearAndSetSemantics {},
                         style = small(12, 16),
                         color = colors.onChromeMuted,
                         maxLines = Int.MAX_VALUE,
-                        inlineContent = labelsIn(detailWords, 12.sp),
+                        inlineContent = labelsIn(detail, 12.sp),
                     )
                 }
             }

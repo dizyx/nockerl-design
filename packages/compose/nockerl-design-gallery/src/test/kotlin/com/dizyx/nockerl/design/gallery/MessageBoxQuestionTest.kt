@@ -590,7 +590,7 @@ class MessageBoxQuestionTest {
                 assertEquals("$letters", 22 + 14 * letters + 19, seen.last(), 1f)
                 box.notice = null
                 box.question = box.asks("one").copy(expanded = false)
-                val asks = listOf(800, if (letters == 1f) 300 else 387).map { widthOf(QuestionTag, it) }
+                val asks = listOf(800, if (letters == 1f) 280 else 387).map { widthOf(QuestionTag, it) }
                 assertTrue("$letters: $asks", asks[1] < asks[0] - 5 && asks[1] > 22 + 12 * letters + 30)
             }
         }

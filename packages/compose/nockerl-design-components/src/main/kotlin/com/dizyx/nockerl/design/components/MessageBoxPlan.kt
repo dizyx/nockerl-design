@@ -37,11 +37,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -133,9 +133,8 @@ internal fun planSummaryOf(items: List<NockerlTodoItem>): PlanSummary {
 internal fun PlanRows(state: MessageBoxState) {
     val isLive = state.isOpenFor(BoxContent.PLAN)
     val scrollState = rememberScrollState()
-    val hold = remember { PlanScrollHold() }
-    val freeAbovePx = with(LocalDensity.current) { FREE_ABOVE.toPx() }
-    FollowPlan(state, scrollState, hold, isLive, freeAbovePx)
+    val hold = remember(scrollState) { PlanScroll(scrollState) }
+    FollowPlan(state, scrollState, hold, isLive)
 
     val liveCount = state.planRows.count { it.isThere }
     val quiet = if (isLive) Modifier else Modifier.clearAndSetSemantics {}
@@ -188,9 +187,9 @@ private fun PlanRow(
     val step = row.item.item
     val (signState, waits) = step.state.sign()
     val muted = step.state == NockerlTodoState.DONE || step.state == NockerlTodoState.PENDING
-    val labelWords = remember(step.label) { AnnotatedString(step.label).asShown() }
-    val detailWords = remember(step.detail) { step.detail?.let { AnnotatedString(it).asShown() } }
-    val said = listOfNotNull("${step.state.word()}: ${labelWords.said()}", detailWords?.said()).joinToString()
+    val words = remember(step.label) { AnnotatedString(step.label).asShown() }
+    val detail = remember(step.detail) { step.detail?.let { AnnotatedString(it).asShown() } }
+    val said = listOfNotNull("${step.state.word()}: ${words.said()}", detail?.said()).joinToString()
     BoxListRow(
         state = state,
         rows = state.planRows,
@@ -198,9 +197,9 @@ private fun PlanRow(
         tag = state.plan,
         isLive = isLive,
         minHeight = PLAN_ROW_MIN,
-        line = step.label,
+        words = words,
         said = said,
-        detail = step.detail,
+        detail = detail,
         muted = muted,
         sign = {
             NockerlTaskSign(
@@ -219,128 +218,98 @@ private fun PlanRow(
 private fun FollowPlan(
     state: MessageBoxState,
     scrollState: ScrollState,
-    hold: PlanScrollHold,
+    hold: PlanScroll,
     isOpen: Boolean,
-    freeAbovePx: Float,
 ) {
-    LaunchedEffect(scrollState, isOpen) {
+    val above = with(LocalDensity.current) { FREE_ABOVE.toPx() }
+    LaunchedEffect(hold, isOpen) {
         if (!isOpen) return@LaunchedEffect
         scrollState.interactionSource.interactions.collect { interaction ->
             if (interaction is DragInteraction.Start) hold.takeByHand()
         }
     }
-
-    LaunchedEffect(scrollState, isOpen) {
-        if (!isOpen) return@LaunchedEffect
-        hold.beforeValue = scrollState.value
-        hold.beforeMax = scrollState.maxValue
-        snapshotFlow { scrollState.value to scrollState.maxValue }.collect { (nowValue, nowMax) ->
-            if (!hold.isProgrammatic && isByHand(hold.beforeValue, hold.beforeMax, nowValue, nowMax)) {
-                hold.takeByHand()
-            }
-            hold.beforeValue = nowValue
-            hold.beforeMax = nowMax
-        }
+    // A screen reader scrolls without a finger, a wheel or a key.
+    LaunchedEffect(hold, isOpen) {
+        if (isOpen) snapshotFlow { scrollState.value to scrollState.maxValue }.collect { hold.sees(it) }
     }
-
-    LaunchedEffect(isOpen) {
-        if (!isOpen) {
-            hold.reset()
-            return@LaunchedEffect
-        }
+    LaunchedEffect(hold, isOpen) {
         hold.reset()
-        val initial =
-            snapshotFlow {
-                val index = state.planActiveIndex
-                if (index < 0) 0 else targetScrollOf(state, scrollState, index, freeAbovePx)
-            }.filterNotNull().first()
-        hold.scrollNow(scrollState, initial)
+        if (!isOpen) return@LaunchedEffect
 
-        var lastActive = state.planActiveIndex
-        snapshotFlow { state.planActiveIndex to state.planRows.count { it.isThere } }
-            .collect { (active, _) ->
-                if (active == lastActive) return@collect
-                lastActive = active
-                if (hold.userScrolled || active < 0) return@collect
-                val target =
-                    snapshotFlow { targetScrollOf(state, scrollState, active, freeAbovePx) }
-                        .filterNotNull()
-                        .first()
-                if (hold.userScrolled || abs(target - scrollState.value) < 1) return@collect
-                hold.followJob?.cancel()
-                hold.followJob =
-                    launch {
-                        // When a short plan is replaced by a long one, wait until rows have room for the target.
-                        if (scrollState.maxValue < target) {
-                            snapshotFlow { scrollState.maxValue }.first { it >= target || hold.userScrolled }
-                        }
-                        if (hold.userScrolled) return@launch
-                        val speed = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-                        hold.isProgrammatic = true
-                        try {
-                            if (speed == 0f) {
-                                scrollState.scrollTo(target)
-                            } else {
-                                val start = scrollState.value
-                                scrollState.scroll {
-                                    animate(
-                                        initialValue = start.toFloat(),
-                                        targetValue = target.toFloat(),
-                                        animationSpec = FOLLOW,
-                                    ) { current, _ ->
-                                        val goal = current.roundToInt()
-                                        val clamped =
-                                            if (target < start) {
-                                                goal.coerceIn(target, max(target, scrollState.value))
-                                            } else {
-                                                goal.coerceIn(min(target, scrollState.value), target)
-                                            }
-                                        val delta = clamped - scrollState.value
-                                        if (delta != 0) scrollBy(delta.toFloat())
-                                    }
-                                }
-                            }
-                            hold.beforeValue = scrollState.value
-                            hold.beforeMax = scrollState.maxValue
-                        } finally {
-                            hold.isProgrammatic = false
-                        }
-                    }
-            }
+        suspend fun targetOf(index: Int) =
+            snapshotFlow { targetScrollOf(state, scrollState, index, above) }.filterNotNull().first()
+
+        var last = state.planActiveIndex
+        hold.goTo(if (last < 0) 0 else targetOf(last))
+        snapshotFlow { state.planActiveIndex }.collect { active ->
+            if (active == last) return@collect
+            last = active
+            if (active >= 0 && !hold.isHeld) hold.follow(this, targetOf(active))
+        }
     }
 }
 
-/** Mutable holder outside snapshot state so scroll updates never cause recompositions. */
-private class PlanScrollHold {
-    var userScrolled = false
-    var isProgrammatic = false
-    var beforeValue = 0
-    var beforeMax = 0
-    var followJob: Job? = null
+/** Who scrolls the list: the plan, or somebody by hand. It is no state, so scrolling draws nothing anew. */
+private class PlanScroll(
+    private val list: ScrollState,
+) {
+    /** Somebody has scrolled, so the list stays where it is until it opens again. */
+    var isHeld = false
+        private set
+    private var isFollowing = false
+    private var before = 0 to 0
+    private var glide: Job? = null
 
     fun takeByHand() {
-        userScrolled = true
-        followJob?.cancel()
-        followJob = null
+        isHeld = true
+        glide?.cancel()
     }
 
     fun reset() {
-        followJob?.cancel()
-        followJob = null
-        userScrolled = false
+        glide?.cancel()
+        isHeld = false
+        before = list.value to list.maxValue
     }
 
-    suspend fun scrollNow(
-        scrollState: ScrollState,
+    /** Whatever moves the list while the plan does not is somebody's hand. */
+    fun sees(now: Pair<Int, Int>) {
+        if (!isFollowing && isByHand(before.first, before.second, now.first, now.second)) takeByHand()
+        before = now
+    }
+
+    suspend fun goTo(target: Int) = byItself { list.scrollTo(target) }
+
+    /** Glides there, as soon as a plan that became longer has room for it. */
+    fun follow(
+        scope: CoroutineScope,
         target: Int,
     ) {
-        isProgrammatic = true
+        glide?.cancel()
+        glide =
+            scope.launch {
+                snapshotFlow { list.maxValue }.first { it >= target }
+                if (list.value == target) return@launch
+                if ((coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f) == 0f) return@launch goTo(target)
+                byItself {
+                    val start = list.value
+                    list.scroll {
+                        animate(start.toFloat(), target.toFloat(), animationSpec = FOLLOW) { at, _ ->
+                            // The list may become shorter on the way. It never goes back for that.
+                            val by = at.roundToInt() - list.value
+                            if (if (target < start) by < 0 else by > 0) scrollBy(by.toFloat())
+                        }
+                    }
+                }
+            }
+    }
+
+    private inline fun byItself(scroll: () -> Unit) {
+        isFollowing = true
         try {
-            scrollState.scrollTo(target)
-            beforeValue = scrollState.value
-            beforeMax = scrollState.maxValue
+            scroll()
         } finally {
-            isProgrammatic = false
+            before = list.value to list.maxValue
+            isFollowing = false
         }
     }
 }
@@ -350,7 +319,7 @@ private fun targetScrollOf(
     state: MessageBoxState,
     scrollState: ScrollState,
     activeIndex: Int,
-    freeAbovePx: Float,
+    free: Float,
 ): Int? {
     if (activeIndex < 0) return null
     val viewport = scrollState.viewportSize
@@ -359,7 +328,7 @@ private fun targetScrollOf(
     val above = max(0, activeIndex - 1)
     if (above >= stay.size || stay.any { it.high.goal <= 0.0 }) return null
     val top = stay.take(above).sumOf { it.high.goal }.roundToInt()
-    val total = (freeAbovePx + stay.sumOf { it.high.goal }).roundToInt()
+    val total = (free + stay.sumOf { it.high.goal }).roundToInt()
     return min(max(0, total - viewport), top)
 }
 
