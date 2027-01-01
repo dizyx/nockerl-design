@@ -95,4 +95,3 @@ function letFonts(): void {
   release = null;
   held = null;
 }
-

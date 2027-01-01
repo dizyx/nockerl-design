@@ -9,7 +9,8 @@ import StatCardDemo from '../../../components/demos/StatCardDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-The web package does not have this part yet. The example shows what the Swift part draws.
+The web package does not have this part yet. The example shows what the Swift part draws. On the web and on Android, it is two lines of text on a
+surface today, as in the code below.
 
 For one number that somebody wants to see at once, like the tokens of today. Elsewhere it is called a metric. Several of them stand side by
 side. To compare numbers, take a [chart](/components/chart/), and for how full something is a [context gauge](/components/context-gauge/).
@@ -26,6 +27,43 @@ side. To compare numbers, take a [chart](/components/chart/), and for how full s
 ## Code
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { NockerlSurface } from '@dizyx/nockerl-react';
+
+export function TokensCard() {
+  return (
+    <NockerlSurface level={2} style={{ display: 'grid', gap: 'var(--space-3)', padding: 'var(--space-4)' }}>
+      <span style={{ color: 'var(--color-on-card-muted)', fontSize: 'var(--font-size-12)' }}>TOKENS TODAY</span>
+      <span style={{ font: '300 var(--font-size-28)/var(--font-line-height-36) var(--font-family-sans)' }}>1.2M</span>
+    </NockerlSurface>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+// There is no NockerlStatCard on Kotlin yet. This is a
+// NockerlCard with two lines of text.
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
+import com.dizyx.nockerl.design.tokens.NockerlCard
+
+NockerlCard {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = "TRANSCRIPTIONS",
+            style = MaterialTheme.typography.labelMedium,
+            color = LocalNockerlColors.current.onCardMuted,
+        )
+        Text(text = "1,204", style = MaterialTheme.typography.displaySmall)
+    }
+}
+```
+
+</Fragment>
 <Fragment slot="swift">
 
 ```swift
@@ -51,15 +89,14 @@ NockerlStatCard(
     delta: NockerlStatDelta(value: "14%", trend: .up, goodWhenDown: true)
 )
 
-// Compact, green, and the glyph sunk into a disc.
+// Smaller, for many of them, with the icon in a sunken disc.
 NockerlStatCard(
-    label: "Uptime",
-    value: "99.9%",
+    label: "Sessions",
+    value: "42",
     density: .compact,
-    tint: .success,
     iconMode: .inset
 ) {
-    Image(systemName: "checkmark")
+    Image(systemName: "rectangle.stack")
 }
 ```
 
@@ -81,7 +118,7 @@ NockerlStatCard(
     { name: 'value', type: 'String', required: true, description: 'The number, ready to read. When there is none yet, pass a single long dash (U+2014), and it is gray. A 0 would be wrong.' },
     { name: 'delta', type: 'NockerlStatDelta?', default: 'nil', description: 'How it has changed: a <code>NockerlStatDelta</code> with a <code>value</code>, a <code>trend</code>, which is <code>.up</code> or <code>.down</code>, and <code>goodWhenDown</code> for a cost.' },
     { name: 'density', type: 'NockerlControlDensity', default: '.comfortable', description: '<code>.compact</code> is smaller, for many of them.' },
-    { name: 'tint', type: 'NockerlStatTint?', default: 'nil', description: 'The color of the glyph on a flat icon, or of the disc on an inset one: <code>.accent</code> is cyan, <code>.success</code> green, <code>.warning</code> yellow and <code>.danger</code> red. Without one it is cyan on a flat icon, and neutral on a disc.' },
+    { name: 'tint', type: 'NockerlStatTint?', default: 'nil', description: 'The color of the icon, and of its disc: <code>.accent</code> is cyan, <code>.success</code> green, <code>.warning</code> yellow and <code>.danger</code> red. Without one, the icon is cyan, and gray in a disc.' },
     { name: 'iconMode', type: 'NockerlStatIconMode', default: '.flat', description: '<code>.flat</code> is only the icon. <code>.inset</code> sinks it into its ground.' },
     { name: 'icon', type: '() -> IconContent', required: true, description: 'The icon.' },
   ]}

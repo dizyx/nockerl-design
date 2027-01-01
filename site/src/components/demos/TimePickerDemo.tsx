@@ -350,7 +350,7 @@ function Clock({ h24, minute, use24, minuteStep, inBounds, onPick }: ClockProps)
               disabled={!n.reachable}
               aria-label={n.aria}
               aria-pressed={n.on}
-              onClick={() => n.reachable && n.onClick()}>
+              onClick={n.onClick}>
               {n.label}
             </button>
           );

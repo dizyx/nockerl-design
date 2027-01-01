@@ -63,7 +63,14 @@ button.nk-pnh__word { cursor: pointer; }
 /** Some room beside the open word, so that one sees that there are more. */
 const BESIDE = 16;
 
-/** Brings the open word into view. Only the row of words moves, and never the page around it. Returns where the row stands then. */
+/** The same place, or the nearest one that the row can scroll to. */
+function within(row: HTMLElement, at: number): number {
+  const room = row.scrollWidth - row.clientWidth;
+  const [least, most] = getComputedStyle(row).direction === 'rtl' ? [-room, 0] : [0, room];
+  return Math.min(Math.max(at, least), most);
+}
+
+/** Brings the open word into view, and says where the row stands then. Only the row of words moves, and never the page around it. */
 function showsOpen(row: HTMLElement, behavior: ScrollBehavior): number {
   const open = row.querySelector('[aria-selected="true"]');
   if (!open || row.scrollWidth <= row.clientWidth) return row.scrollLeft;
@@ -71,9 +78,7 @@ function showsOpen(row: HTMLElement, behavior: ScrollBehavior): number {
   const [before, behind] = [one.left - BESIDE - all.left, one.right + BESIDE - all.right];
   // One that is wider than the row shows its beginning.
   const by = before < 0 ? before : Math.min(Math.max(behind, 0), before);
-  const room = row.scrollWidth - row.clientWidth;
-  const [least, most] = getComputedStyle(row).direction === 'rtl' ? [-room, 0] : [0, room];
-  const there = Math.min(Math.max(row.scrollLeft + by, least), most);
+  const there = within(row, row.scrollLeft + by);
   if (by !== 0) row.scrollTo({ left: there, behavior });
   return there;
 }
@@ -87,35 +92,29 @@ export function PaneHead({ pages, open, onOpen, bodyId, back, onBack, actions, o
   const Title = isPage ? 'h1' : 'h2';
 
   const isNew = useRef(true);
-  /** Where the row of words was put, so that a font that came later can put it right again. */
-  const placed = useRef<number | null>(null);
+  /** Where the row was put. When it stands somewhere else, somebody has moved it. */
+  const put = useRef(0);
   useLayoutEffect(() => {
-    const row = words.current;
-    if (!row) return;
-    placed.current = showsOpen(row, isNew.current || wantsLessMotion() ? 'instant' : 'smooth');
+    if (words.current) put.current = showsOpen(words.current, isNew.current || wantsLessMotion() ? 'instant' : 'smooth');
     isNew.current = false;
-    const fonts = document.fonts;
-    if (!fonts?.ready) return;
-    let live = true;
-    void fonts.ready.then(() => {
-      if (!live || words.current !== row || !row.isConnected || placed.current === null) return;
-      // Somebody moved the row by hand: it stays where it is.
-      if (Math.abs(row.scrollLeft - placed.current) >= 0.5) return;
-      row.scrollLeft = 0;
-      placed.current = showsOpen(row, 'instant');
-    });
-    return () => {
-      live = false;
-    };
   }, [open]);
   useLayoutEffect(() => {
     const row = words.current;
     if (!isChoice || !row) return;
-    const sizes = new ResizeObserver(() => {
-      placed.current = showsOpen(row, 'instant');
-    });
+    const shows = (): void => void (put.current = showsOpen(row, 'instant'));
+    const sizes = new ResizeObserver(shows);
     sizes.observe(row);
-    return () => sizes.disconnect();
+    let isThere = true;
+    // Until their font comes, the words are wider or narrower. So the row begins anew then, unless somebody has moved it.
+    void document.fonts?.ready.then(() => {
+      if (!isThere || Math.abs(row.scrollLeft - within(row, put.current)) > 1) return;
+      row.scrollLeft = 0;
+      shows();
+    });
+    return () => {
+      isThere = false;
+      sizes.disconnect();
+    };
   }, [isChoice]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {

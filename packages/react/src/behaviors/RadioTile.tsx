@@ -27,9 +27,9 @@ const inkOfUsed = (part: number): string =>
   part > 1 - HAIR ? 'var(--color-status-error)' : part > 0.85 - HAIR ? 'var(--color-status-warning)' : 'var(--color-accent-primary)';
 
 const RADIO_TILE_STYLES = `
-/* The group says how wide it wants to be, and how narrow it can get: a line for each tile, and the rest if there is some. */
+/* The group wants ${WANTED} for each tile, and gets along with less: its first column shrinks to nothing, and the second one takes what is left. */
 .nk-rts { display: grid; grid-template-columns: minmax(0, calc(var(--nk-rts-count) * ${WANTED}px)) minmax(0, 1fr); }
-/* The tiles below that line measure themselves, and not the window. */
+/* The tiles lie across both. They ask this box how much room there is, and not the window. */
 .nk-rts__box { grid-column: 1 / -1; min-width: 0; container: nk-rts / inline-size; }
 /* Beside each other as long as each one has room. Otherwise all of them stand below each other, and never two and one: then each wants far more than there is. */
 .nk-rts__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }

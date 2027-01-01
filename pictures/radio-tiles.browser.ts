@@ -28,7 +28,7 @@ const place = (where: string) =>
     };
   }, where);
 
-test('three tiles in a grid, a flex row or a box in a cell of 337 take 337 and reach out of nothing', async () => {
+test('three tiles in a grid, a flex row or a cell of 337 take 337, and none reaches out', async () => {
   for (const where of ['grid', 'flex', 'cell']) {
     await page.evaluate((at) => (globalThis as unknown as OnPage).show(at), where);
     expect(await place(where)).toEqual({ where, wide: 337, place: 337, reaches: 337, apart: 1 });
