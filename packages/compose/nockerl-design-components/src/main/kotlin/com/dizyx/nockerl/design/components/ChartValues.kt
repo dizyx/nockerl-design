@@ -204,7 +204,7 @@ internal class Seen(
 
 @Composable
 internal fun rememberSeen(): Seen {
-    val isPreview = LocalInspectionMode.current
+    val isPreview = LocalInspectionMode.current || LocalChartAlreadySeen.current
     return rememberSaveable(saver = Seen.KEPT) { Seen(isPreview) }
 }
 

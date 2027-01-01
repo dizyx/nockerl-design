@@ -127,6 +127,24 @@ class WidgetGridPlacesTest {
     }
 
     @Test
+    fun `the larger of two shapes keeps the larger side of each`() {
+        val cases =
+            listOf(
+                Triple(SQUARE, TALL, TALL),
+                Triple(SQUARE, WIDE, WIDE),
+                Triple(SQUARE, LARGE, LARGE),
+                Triple(TALL, TALL, TALL),
+                Triple(TALL, WIDE, LARGE),
+                Triple(WIDE, TALL, LARGE),
+                Triple(WIDE, LARGE, LARGE),
+                Triple(LARGE, WIDE, LARGE),
+            )
+        for ((one, other, both) in cases) {
+            assertEquals("$one and $other", listOf(both, both), listOf(largerOf(one, other), largerOf(other, one)))
+        }
+    }
+
+    @Test
     fun `the order that one sees`() {
         fun seen(
             page: String,

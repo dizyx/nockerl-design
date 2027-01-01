@@ -33,7 +33,10 @@ internal class WidgetGridLayout(
     ): MeasureResult {
         val wide = if (constraints.hasBoundedWidth) constraints.maxWidth else wanted()
         val isSeen = motion.fit(GridSize(wide, least, density), isOnPhone)
-        val real = cards.mapIndexed { i, card -> measurables[i].measure(card.box.run { Constraints.fixed(width, height) }) }
+        val real =
+            cards.mapIndexed { i, card ->
+                measurables[i].measure(Constraints.fixed(card.box.width, card.box.height))
+            }
         val column = measurables.last().measure(Constraints.fixed(1, WidgetGridScroll.FAR))
         return layout(wide, constraints.constrainHeight(motion.highNow())) {
             if (isSeen) cards.forEachIndexed { i, card -> put(real[i], card, layoutDirection) }
@@ -45,7 +48,16 @@ internal class WidgetGridLayout(
         real: Placeable,
         card: GridCard,
         direction: LayoutDirection,
-    ) = real.placeRelativeWithLayer(card.box.left, card.box.top, zIndex = if (card.isAbove) 1f else 0f) {
+    ) = real.placeRelativeWithLayer(
+        x = card.box.left,
+        y = card.box.top,
+        zIndex =
+            when {
+                card.isGone -> -1f
+                card.isAbove -> 1f
+                else -> 0f
+            },
+    ) {
         motion.frame
         translationX = card.x.at.toFloat() * if (direction == LayoutDirection.Rtl) -1 else 1
         translationY = card.y.at.toFloat()

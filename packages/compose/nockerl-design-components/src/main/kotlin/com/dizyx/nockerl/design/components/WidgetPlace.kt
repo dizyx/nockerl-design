@@ -6,6 +6,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.flow.first
 
 /**
@@ -30,7 +31,15 @@ internal class WidgetPlace(
     val ofFrame: Modifier =
         Modifier.layout { measurable, constraints ->
             if (card.isAbove) motion.frame
-            val its = measurable.measure(card.sizeNow().run { Constraints.fixed(width, height) })
+            val size =
+                if (card.size ==
+                    IntSize.Zero
+                ) {
+                    constraints
+                } else {
+                    card.sizeNow().run { Constraints.fixed(width, height) }
+                }
+            val its = measurable.measure(size)
             layout(constraints.maxWidth, constraints.maxHeight) { its.placeRelative(0, 0) }
         }
 
@@ -40,8 +49,11 @@ internal class WidgetPlace(
      */
     val ofContent: Modifier =
         Modifier.layout { measurable, constraints ->
-            val its = measurable.measure(card.size.run { Constraints.fixed(width, height) })
-            layout(constraints.maxWidth, constraints.maxHeight) { its.placeRelative(0, 0) }
+            val target = card.size.takeIf { card.isAbove && it != IntSize.Zero }
+            val its = measurable.measure(target?.run { Constraints.fixed(width, height) } ?: constraints)
+            val width = if (target != null) constraints.maxWidth else its.width
+            val height = if (target != null) constraints.maxHeight else its.height
+            layout(width, height) { its.placeRelative(0, 0) }
         }
 }
 

@@ -94,36 +94,40 @@ fun NockerlWidgetTable(
     contentDescription: String? = null,
 ) {
     val there = remember { RowsThere() }
-    val made = rows.take(there.made)
+    val isLarge = LocalWidgetIsLarge.current
+    val made = if (isLarge) rows else rows.take(there.made)
     val values = maxOf(1, columns.size, made.maxOfOrNull { it.values.size } ?: 0)
     val hasHead = columns.isNotEmpty()
     val words = widgetWords()
     val letters = words.fontSize
-    val lineAbove = Modifier.line(LocalNockerlColors.current.cardHairline, atTop = true)
+    val lineAbove = Modifier.glideFadeOnly().line(LocalNockerlColors.current.cardHairline, atTop = true)
     Layout(
         contents =
             listOf(
-                { if (hasHead) for (i in 0 until values) HeadCell(columns.getOrNull(i)) },
+                { if (hasHead) for (i in 0 until values) HeadCell(columns.getOrNull(i), i) },
                 {
                     for ((i, row) in made.withIndex()) {
                         key(row.id) {
                             val line = if (i > 0 || hasHead) lineAbove else Modifier
                             val opens = onOpen?.takeIf { row.canOpen }
-                            Spacer(there.modifierOf(i).then(line).opensWhole(row.id, opens, row.said(columns)))
+                            val focusMod = if (isLarge) Modifier else there.modifierOf(i)
+                            Spacer(focusMod.then(line).opensWhole(row.id, opens, row.said(columns)))
                         }
                     }
                 },
                 { for (row in made) key(row.id) { NameCell(row, words) } },
                 {
                     for (row in made) {
-                        key(row.id) { for (i in 0 until values) ValueCell(row.values.getOrNull(i), words) }
+                        key(row.id) { for (i in 0 until values) ValueCell(row, i, row.values.getOrNull(i), words) }
                     }
                 },
-                { MoreLine(there, rows.size, more, lineAbove) },
+                { MoreLine(there, rows.size, more, lineAbove, isLarge = isLarge) },
             ),
         modifier = modifier.listOf(contentDescription),
         measurePolicy =
-            remember(rows.size, more, values, letters) { WidgetTableLayout(there, rows.size, more, values, letters) },
+            remember(rows.size, more, values, letters, isLarge) {
+                WidgetTableLayout(there, rows.size, more, values, letters, isLarge)
+            },
     )
 }
 
@@ -139,22 +143,29 @@ private fun NockerlWidgetTableRow.said(columns: List<NockerlWidgetColumn>): Stri
 }
 
 @Composable
-private fun HeadCell(column: NockerlWidgetColumn?) =
-    Row(modifier = Unsaid) {
-        val ink = LocalNockerlColors.current.onCardMuted
-        val sign = column?.sign.known()
-        if (sign != null) {
+private fun HeadCell(
+    column: NockerlWidgetColumn?,
+    index: Int,
+) = Row(modifier = Unsaid) {
+    val ink = LocalNockerlColors.current.onCardMuted
+    val sign = column?.sign.known()
+    val label = column?.label.orEmpty()
+    if (sign != null) {
+        Row(Modifier.glideSign("head $label ${sign.glideKey()}", slot = "head:$index")) {
             WidgetSign(sign, ink, icon = 16.dp)
-        } else {
-            Text(
-                text = column?.label.orEmpty(),
-                color = ink,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1,
-                style = cardSmall().copy(fontWeight = NockerlLabelWeight),
-            )
         }
+    } else if (label.isNotEmpty()) {
+        val style = cardSmall().copy(fontWeight = NockerlLabelWeight)
+        Text(
+            text = label,
+            modifier = Modifier.glideWord("word $label", slot = "head:$index", fontSize = style.fontSize, cut = true),
+            color = ink,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+            style = style,
+        )
     }
+}
 
 @Composable
 private fun NameCell(
@@ -162,14 +173,45 @@ private fun NameCell(
     words: TextStyle,
 ) = Column(modifier = Unsaid) {
     val colors = LocalNockerlColors.current
-    Text(row.name, color = colors.onCard, overflow = TextOverflow.Ellipsis, maxLines = 1, style = words)
+    Text(
+        text = row.name,
+        modifier =
+            Modifier.glideWord(
+                "word ${row.name}",
+                row = row.name,
+                slot = "${row.id}:name",
+                fontSize = words.fontSize,
+                cut = true,
+            ),
+        color = colors.onCard,
+        overflow = TextOverflow.Ellipsis,
+        maxLines = 1,
+        style = words,
+    )
     row.says?.let {
-        Text(it, color = colors.onCardMuted, overflow = TextOverflow.Ellipsis, maxLines = 1, style = cardSmall())
+        val small = cardSmall()
+        Text(
+            text = it,
+            modifier =
+                Modifier.glideWord(
+                    "word $it",
+                    row = row.name,
+                    slot = "${row.id}:says",
+                    fontSize = small.fontSize,
+                    cut = true,
+                ),
+            color = colors.onCardMuted,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+            style = small,
+        )
     }
 }
 
 @Composable
 private fun ValueCell(
+    row: NockerlWidgetTableRow,
+    colIndex: Int,
     value: NockerlWidgetValue?,
     words: TextStyle,
 ) = Row(
@@ -179,11 +221,24 @@ private fun ValueCell(
 ) {
     val colors = LocalNockerlColors.current
     val text = value?.text?.takeIf { it.isNotEmpty() }
-    value?.state?.let { StateSign(it, (if (text == null) 16.dp else 14.dp).grownWith(words.fontSize), SignLine.THIN) }
+    value?.state?.let { state ->
+        Row(Modifier.glideSign("state ${state.said}", row = row.name, slot = "${row.id}:v$colIndex:state")) {
+            StateSign(state, (if (text == null) 16.dp else 14.dp).grownWith(words.fontSize), SignLine.THIN)
+        }
+    }
     if (text != null) {
         Text(
             text = text,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier =
+                Modifier
+                    .weight(1f, fill = false)
+                    .glideWord(
+                        "word $text",
+                        row = row.name,
+                        slot = "${row.id}:v$colIndex",
+                        fontSize = words.fontSize,
+                        cut = true,
+                    ),
             color = value.state?.wordsInk(colors) ?: colors.onCardMuted,
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,

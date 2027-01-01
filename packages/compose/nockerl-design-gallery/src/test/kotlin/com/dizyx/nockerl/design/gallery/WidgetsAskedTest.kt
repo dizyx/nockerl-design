@@ -12,6 +12,7 @@ import com.dizyx.nockerl.design.components.NockerlWidget
 import com.dizyx.nockerl.design.components.NockerlWidgetColumn
 import com.dizyx.nockerl.design.components.NockerlWidgetGrid
 import com.dizyx.nockerl.design.components.NockerlWidgetGridItem
+import com.dizyx.nockerl.design.components.NockerlWidgetLargeBody
 import com.dizyx.nockerl.design.components.NockerlWidgetRow
 import com.dizyx.nockerl.design.components.NockerlWidgetRows
 import com.dizyx.nockerl.design.components.NockerlWidgetShape
@@ -27,6 +28,7 @@ import com.dizyx.nockerl.design.components.NockerlWidgetTable
 import com.dizyx.nockerl.design.components.NockerlWidgetTableRow
 import com.dizyx.nockerl.design.components.NockerlWidgetValue
 import com.dizyx.nockerl.design.components.nockerlWidgetBody
+import com.dizyx.nockerl.design.components.nockerlWidgetLargeBody
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -103,22 +105,50 @@ class WidgetsAskedTest {
                 "something newer" to WidgetSent.NEWER,
             ).mapValues { (_, json) ->
                 { NockerlWidget("Errors", value = "3", body = nockerlWidgetBody(json), onOpen = {}) }
-            }
+            } +
+            mapOf<String, @Composable () -> Unit>(
+                "a large card with graph and rows" to {
+                    NockerlWidget(
+                        "Errors",
+                        value = "3",
+                        body = nockerlWidgetBody(WidgetSent.MARKS),
+                        largeBody =
+                            nockerlWidgetLargeBody(
+                                """[${WidgetSent.MARKS}, ${WidgetSent.WORKS}, ${WidgetSent.ERROR}]""",
+                            ),
+                    )
+                },
+            )
 
     @Composable
     private fun Page(
         vararg shapes: NockerlWidgetShape,
         onAdd: (() -> Unit)? = null,
+        grows: NockerlWidgetShape? = null,
+        large: List<String> = emptyList(),
     ) = NockerlWidgetGrid(
-        widgets = shapes.mapIndexed { i, shape -> NockerlWidgetGridItem("$i", "Errors", shape) },
+        widgets = shapes.mapIndexed { i, shape -> NockerlWidgetGridItem("$i", "Errors", shape, grows = grows) },
+        large = large,
         onAdd = onAdd,
-    ) { _, _ -> NockerlWidget("Errors", value = "3") }
+    ) { _, _ ->
+        NockerlWidget(
+            "Errors",
+            value = "3",
+            body = nockerlWidgetBody(WidgetSent.MARKS),
+            largeBody =
+                listOf(
+                    NockerlWidgetLargeBody(nockerlWidgetBody(WidgetSent.MARKS)!!),
+                    NockerlWidgetLargeBody(nockerlWidgetBody(WidgetSent.WORKS)!!, title = "Latest"),
+                ),
+        )
+    }
 
     private val pages =
         mapOf<String, @Composable () -> Unit>(
             "nobody on it" to { Page() },
             "only the plus" to { Page(onAdd = {}) },
             "each shape" to { Page(TALL, SQUARE, LARGE, WIDE, SQUARE, onAdd = {}) },
+            "with a card that has grown" to { Page(SQUARE, SQUARE, TALL, grows = LARGE, large = listOf("1")) },
         )
 
     @Test

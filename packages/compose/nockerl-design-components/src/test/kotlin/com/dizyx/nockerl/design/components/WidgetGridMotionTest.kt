@@ -3,6 +3,8 @@ package com.dizyx.nockerl.design.components
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.IntSize
+import com.dizyx.nockerl.design.components.NockerlWidgetShape.LARGE
 import com.dizyx.nockerl.design.components.NockerlWidgetShape.SQUARE
 import com.dizyx.nockerl.design.components.NockerlWidgetShape.TALL
 import kotlinx.coroutines.launch
@@ -145,9 +147,99 @@ class WidgetGridMotionTest {
         }
     }
 
+    @Test
+    fun `a card that grows stays above its neighbors and changes its size smoothly`() =
+        lives { passes ->
+            goes("abcd")
+            assertEquals(Offset(212f, 0f), at("b"))
+            assertEquals(IntSize(200, 200), card("b").sizeNow())
+            goesGrowing("abcd", large = setOf("b"))
+            assertTrue("growing card rises above neighbors", card("b").isAbove)
+            assertEquals("no jump on frame 0: position", Offset(212f, 0f), at("b"))
+            assertEquals("no jump on frame 0: size", IntSize(200, 200), card("b").sizeNow())
+            passes(120)
+            val midAt = at("b")
+            val midSize = card("b").sizeNow()
+            assertTrue("moves to the left while growing: x=${midAt.x}", midAt.x in 5f..205f)
+            assertTrue("width grows smoothly: w=${midSize.width}", midSize.width in 220..405)
+            assertTrue("height grows smoothly: h=${midSize.height}", midSize.height in 220..405)
+            assertTrue("neighbor a glides down out of the way: y=${at("a").y}", at("a").y in 10f..420f)
+            passes(600)
+            assertEquals(Offset(0f, 0f), at("b"))
+            assertEquals(IntSize(412, 412), card("b").sizeNow())
+            assertEquals(Offset(0f, 424f), at("a"))
+            assertFalse("settled, no longer above", card("b").isAbove)
+            assertFalse(motion.isMoving)
+        }
+
+    @Test
+    fun `a growing card that turns around mid-way changes size without jumping`() =
+        lives { passes ->
+            goes("abcd")
+            goesGrowing("abcd", large = setOf("b"))
+            var prevAt = at("b")
+            var prevSize = card("b").sizeNow()
+            repeat(20) {
+                passes(4)
+                val curAt = at("b")
+                val curSize = card("b").sizeNow()
+                assertTrue("x step small", kotlin.math.abs(curAt.x - prevAt.x) <= 25f)
+                assertTrue("w step small", kotlin.math.abs(curSize.width - prevSize.width) <= 25)
+                prevAt = curAt
+                prevSize = curSize
+            }
+            // Turn around back to small mid-growth.
+            goesGrowing("abcd", large = emptySet())
+            assertEquals("no jump on reversal: x", prevAt.x, at("b").x, 0.5f)
+            assertEquals("no jump on reversal: size", prevSize, card("b").sizeNow())
+            repeat(20) {
+                passes(4)
+                val curAt = at("b")
+                val curSize = card("b").sizeNow()
+                assertTrue("reverse x step small", kotlin.math.abs(curAt.x - prevAt.x) <= 25f)
+                assertTrue("reverse w step small", kotlin.math.abs(curSize.width - prevSize.width) <= 25)
+                prevAt = curAt
+                prevSize = curSize
+            }
+            passes(600)
+            assertEquals(Offset(212f, 0f), at("b"))
+            assertEquals(IntSize(200, 200), card("b").sizeNow())
+            assertFalse(motion.isMoving)
+        }
+
+    @Test
+    fun `filtering a growing card away lets it fade below the others`() =
+        lives { passes ->
+            goes("abcd")
+            goesGrowing("abcd", large = setOf("b"))
+            passes(80)
+            assertTrue(card("b").isAbove)
+            goes("acd")
+            assertFalse("gone card is never above live cards", card("b").isAbove)
+            assertTrue(card("b").isGone)
+            passes(600)
+            assertEquals(listOf("a", "c", "d"), made())
+        }
+
     /** A page as a word: small letters are squares, and large ones are tall. */
     private fun goes(page: String) {
         motion.show(page.map { GridCell("$it", GridTakes(if (it.isUpperCase()) TALL else SQUARE)) })
+        motion.fit(size, isForPhone = true)
+        motion.made()
+    }
+
+    private fun goesGrowing(
+        page: String,
+        large: Set<String>,
+    ) {
+        motion.show(
+            page.map { ch ->
+                val id = "$ch"
+                val base = if (ch.isUpperCase()) TALL else SQUARE
+                val takes = if (id in large) GridTakes(LARGE, small = base) else GridTakes(base)
+                GridCell(id, takes)
+            },
+        )
         motion.fit(size, isForPhone = true)
         motion.made()
     }

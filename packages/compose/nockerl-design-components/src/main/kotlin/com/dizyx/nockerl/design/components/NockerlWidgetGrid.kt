@@ -21,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -149,11 +150,14 @@ fun NockerlWidgetGrid(
     val density = LocalDensity.current.density
     val motion = remember { WidgetGridMotion(GridSize(window.width, least, density), window.height) }
     motion.scroll.over = LocalLiesOverPage.current
-    LaunchedEffect(motion) { motion.live() }
+    LaunchedEffect(motion) {
+        motion.reducedMotion = (coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f) == 0f
+        motion.live()
+    }
 
     val changes by rememberUpdatedState { id: String ->
         val isLarge = id !in larger
-        val next = if (isLarge) larger + id else larger - id
+        val next = if (isLarge) larger.toList() + id else larger.filter { it != id }
         motion.taps(id, isLarge)
         if (large == null) kept = next
         onLarge?.invoke(next)

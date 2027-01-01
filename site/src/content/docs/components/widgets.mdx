@@ -59,8 +59,8 @@ can be sent as JSON: no functions, no HTML, and no addresses. On Kotlin, `nocker
 - **Where something leads knows only the app.** `onOpen` and `hrefOf` get the `id` of a row, of a line or of a picture, and nothing for the whole card. With `hrefOf`,
   whatever gets no address leads nowhere. On Kotlin, `canOpen` says what does.
 - **A picture is loaded by the app,** with `picture`, when its address needs a login.
-- **On the web, a card that somebody makes larger says more,** with `largeBody`: a list of up to four of them, one below the other. One with a `title` has that above it, such as "Backups"
-  below the servers. The second line of a row in a table, `says`, stands only there.
+- **A card that somebody makes larger says more,** with `largeBody`: a list of up to four of them, one below the other. One with a `title` has that above it, such as "Backups"
+  below the servers. On Kotlin, `nockerlWidgetLargeBody(json)` reads the same JSON list. The second line of a row in a table, `says`, stands only there.
 
 <DocCallout tone="tip" title="What a server sends can be wrong">
 A list can be missing, a number can be a text, and a newer server can send a `kind` that an older app has never heard of. Then the card shows what is left, and at least its
@@ -327,6 +327,7 @@ fun ServerWidget(id: String, modifier: Modifier = Modifier, onOpen: (row: String
     { name: 'about', type: 'String?', default: 'null', description: 'One quiet line above what stands in it, such as "The last 30 days".' },
     { name: 'state', type: 'NockerlWidgetState?', default: 'null', description: 'With <code>FAILED</code> a red x stands in front of the number, and with <code>WAITS</code> a yellow hand. The other two have no sign, and neither has a 0.' },
     { name: 'body', type: 'NockerlWidgetBody?', default: 'null', description: 'What stands in it, as plain data. <code>nockerlWidgetBody(json)</code> reads it out of what a server has sent.' },
+    { name: 'largeBody', type: 'List<NockerlWidgetLargeBody>', default: 'emptyList()', description: 'What stands in it after somebody has made it larger: up to four bodies below each other, each with an optional heading. <code>nockerlWidgetLargeBody(json)</code> reads them out of JSON.' },
     { name: 'sign', type: '(word: String) -> NockerlWidgetSign?', default: '{ null }', description: 'Makes a sign out of a word of the <code>body</code>, such as "rocket". For a word that it does not know, it returns nothing, and there is no sign.' },
     { name: 'picture', type: '(@Composable (src: String) -> Unit)?', default: 'null', description: 'Loads a picture of the <code>body</code>. It gets the whole room, and is only asked for the ones that have some.' },
     { name: 'isLoading', type: 'Boolean', default: 'false', description: 'The app is asking. As long as nothing is known, there are quiet lines.' },
@@ -340,6 +341,15 @@ fun ServerWidget(id: String, modifier: Modifier = Modifier, onOpen: (row: String
 />
 
 Each `kind` of the table above is a type in `NockerlWidgetBody`, with the same names in it: `Peaks`, `Marks`, `Bars`, `Rows`, `Table`, `Log`, `Words` and `Pictures`.
+
+<PropsTable
+  of="NockerlWidgetLargeBody"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'body', type: 'NockerlWidgetBody', required: true, description: 'One of the bodies in a large card.' },
+    { name: 'title', type: 'String?', default: 'null', description: 'An optional heading above this body, such as "Backups".' },
+  ]}
+/>
 
 <PropsTable
   of="NockerlWidgetRows"

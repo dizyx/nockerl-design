@@ -3,8 +3,10 @@ package com.dizyx.nockerl.design.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -39,6 +41,8 @@ internal fun WidgetRow(
     lines: Int,
     hasValues: Boolean,
     isWide: Boolean,
+    isLarge: Boolean = false,
+    hasHairline: Boolean = false,
     onOpen: ((String) -> Unit)?,
     modifier: Modifier,
 ) {
@@ -54,13 +58,34 @@ internal fun WidgetRow(
     val column = if (isSigned || stateBefore != null) COLUMN.grownWith(LETTERS) else null
     val least = if (column != null) LEAST.grownWith(LETTERS) else 0.dp
     val gap = if (isWide) Space.space3 else BETWEEN
+    val around =
+        if (hasValues) {
+            VALUES_AROUND
+        } else if (isLarge) {
+            LARGE_ROW_AROUND
+        } else {
+            ROW_AROUND
+        }
     Layout(
         contents =
             listOf(
                 {
+                    if (hasHairline) {
+                        Spacer(Modifier.glideFadeOnly().line(colors.cardHairline, atTop = true))
+                    }
+                },
+                {
                     val ink = row.state?.takeIf { isTinted }?.signInk(colors) ?: colors.onCardMuted
-                    row.sign?.let { WidgetSign(it, ink) }
-                    stateBefore?.let { StateSign(it, STATE.grownWith(LETTERS)) }
+                    row.sign?.let { sign ->
+                        Box(Modifier.glideSign(sign.glideKey(), row = row.name, slot = "${row.id}:sign")) {
+                            WidgetSign(sign, ink)
+                        }
+                    }
+                    stateBefore?.let { state ->
+                        Box(Modifier.glideSign("state ${state.said}", row = row.name, slot = "${row.id}:stateBefore")) {
+                            StateSign(state, STATE.grownWith(LETTERS))
+                        }
+                    }
                 },
                 {
                     val isRed = !isSigned && row.state == NockerlWidgetState.FAILED
@@ -69,13 +94,37 @@ internal fun WidgetRow(
                 {
                     if (stateAtEnd != null || row.end != null) {
                         val ink = row.state?.takeIf { isTinted }?.wordsInk(colors) ?: colors.onCardMuted
-                        RowEnd(row.end, ink) { stateAtEnd?.let { StateSign(it, small.grownWith(LETTERS)) } }
+                        RowEnd(row.id, row.name, row.end, ink, isLarge) {
+                            stateAtEnd?.let { state ->
+                                Box(
+                                    Modifier.glideSign(
+                                        "state ${state.said}",
+                                        row = row.name,
+                                        slot = "${row.id}:stateEnd",
+                                    ),
+                                ) {
+                                    StateSign(state, small.grownWith(LETTERS))
+                                }
+                            }
+                        }
                     }
                 },
-                { row.values?.let { SmallMountains(it) } },
+                {
+                    row.values?.let { values ->
+                        Box(
+                            Modifier.glideDrawn("smallMountains", row = row.name, slot = "${row.id}:values"),
+                            propagateMinConstraints = true,
+                        ) {
+                            SmallMountains(values)
+                        }
+                    }
+                },
             ),
         modifier = modifier.opensWhole(row.id, onOpen, row.said()),
-        measurePolicy = remember(column, least, gap, hasValues) { WidgetRowLayout(column, least, gap, hasValues) },
+        measurePolicy =
+            remember(column, least, gap, hasValues, around) {
+                WidgetRowLayout(column, least, gap, hasValues, around)
+            },
     )
 }
 
@@ -106,40 +155,73 @@ private fun RowWords(
     val style = cardWords()
     Text(
         text = row.name,
+        modifier =
+            Modifier.glideWord(
+                "word ${row.name}",
+                row = row.name,
+                slot = "${row.id}:name",
+                fontSize = style.fontSize,
+                cut = true,
+            ),
         color = if (isRed) colors.onCardError else colors.onCard,
         overflow = TextOverflow.Ellipsis,
         maxLines = lines,
         style = if (lines > 1) style.copy(lineHeight = 18.sp) else style,
     )
     if (row.says != null && row.values == null) {
+        val small = cardSmall()
         Text(
             text = row.says,
+            modifier =
+                Modifier.glideWord(
+                    "word ${row.says}",
+                    row = row.name,
+                    slot = "${row.id}:says",
+                    fontSize = small.fontSize,
+                    cut = true,
+                ),
             color = colors.onCardMuted,
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
-            style = cardSmall(),
+            style = small,
         )
     }
 }
 
 @Composable
 private fun RowEnd(
+    id: String,
+    rowName: String,
     words: String?,
     ink: Color,
+    isLarge: Boolean,
     sign: @Composable () -> Unit,
 ) = Row(horizontalArrangement = Arrangement.spacedBy(Space.space1), verticalAlignment = Alignment.CenterVertically) {
     sign()
     words?.let {
+        val style = if (isLarge) cardWords() else cardSmall().copy(fontWeight = NockerlLabelWeight)
         Text(
             text = it,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier =
+                Modifier
+                    .weight(1f, fill = false)
+                    .glideWord("word $it", row = rowName, slot = "$id:end", fontSize = style.fontSize, cut = true),
             color = ink,
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
-            style = cardSmall().copy(fontWeight = NockerlLabelWeight),
+            style = style,
         )
     }
 }
+
+/** Stable glide key for a widget sign so the same sign glides across sizes. */
+internal fun NockerlWidgetSign.glideKey(): String =
+    when (this) {
+        is NockerlWidgetSign.Letters -> "word $letters"
+        is NockerlWidgetSign.Icon -> "sign ${icon.name}"
+        is NockerlWidgetSign.Picture -> "sign picture"
+        is NockerlWidgetSign.Word -> "sign $word"
+    }
 
 /** "Website, done, 5 hours" */
 internal fun NockerlWidgetRow.said(): String {
@@ -172,6 +254,7 @@ private class WidgetRowLayout(
     private val least: Dp,
     private val gap: Dp,
     private val hasValues: Boolean,
+    private val aroundDp: Dp,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
@@ -183,9 +266,9 @@ private class WidgetRowLayout(
         width: Int,
         high: IntRange,
     ): IntSize {
-        val (sign, words, its, values) = parts.map { it.singleOrNull() }
+        val (hairline, sign, words, its, values) = parts.map { it.singleOrNull() }
         val between = gap.roundToPx()
-        val around = (if (hasValues) VALUES_AROUND else ROW_AROUND).roundToPx()
+        val around = aroundDp.roundToPx()
         its?.fit(if (width == Constraints.Infinity) width else width / 2)
         sign?.fit(column?.roundToPx() ?: 0)
         val start = column?.let { it.roundToPx() + between } ?: 0
@@ -193,13 +276,18 @@ private class WidgetRowLayout(
         val behind = end?.let { it.width + between } ?: 0
         words?.fit(width.without(start + behind))
         val wide = if (width == Constraints.Infinity) start + (words?.width ?: 0) + behind else width
-        if (values != null && words != null) return below(values, words, end, wide, around, high)
+        if (values != null && words != null) {
+            val size = below(values, words, end, wide, around, high)
+            hairline?.fill(size)?.at(0, 0)
+            return size
+        }
 
         val each = listOfNotNull(sign, words, end).maxOfOrNull { it.height } ?: 0
         val needed = maxOf(each, least.roundToPx(), if (values == null) 0 else BESIDE.roundToPx())
         val all = (needed + 2 * around).coerceIn(high)
 
         fun Part.stand(x: Int) = at(x, if (hasValues) all - around - height else (all - height) / 2)
+        hairline?.fill(IntSize(wide, all))?.at(0, 0)
         sign?.let { it.stand((column!!.roundToPx() - it.width).coerceAtLeast(0) / 2) }
         words?.stand(start)
         end?.stand(wide - end.width)

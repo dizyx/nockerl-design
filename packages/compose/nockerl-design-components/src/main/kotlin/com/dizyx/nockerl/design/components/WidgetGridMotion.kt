@@ -43,6 +43,9 @@ internal class WidgetGridMotion(
     /** The page scrolls along with a card that grows. */
     val scroll = WidgetGridScroll()
 
+    /** Somebody wants less motion: every change settles immediately without gliding. */
+    var reducedMotion = false
+
     /** Somebody has tapped on this one, and wants it to be large, or small again. */
     private var tapped: Pair<String, Boolean>? = null
 
@@ -79,13 +82,23 @@ internal class WidgetGridMotion(
         val before = (here + gone).associateBy { it.id }
         here = next.map { (id) -> before[id]?.apply { stays() } ?: GridCard(id, isThere = isFirst) }
         // Nobody has seen what is far away from the window, or what has not begun to come.
-        gone = (before.values - here.toSet()).filter { it.isMade && it.seen > 0 }.onEach(GridCard::goes)
+        gone =
+            if (reducedMotion) {
+                emptyList()
+            } else {
+                (before.values - here.toSet()).filter { it.isMade && it.seen > 0 }.onEach(GridCard::goes)
+            }
         aim(glides = !isFirst)
         changes++
         val its = tapped?.let { (id, isLarge) -> here.find { it.id == id && it.isLarge == isLarge } } ?: return
         tapped = null
         scroll.begins(its.box, size.density)
-        if (!scroll.isStill()) moves = true
+        if (reducedMotion) {
+            scroll.rest()
+            takesAlong()
+        } else if (!scroll.isStill()) {
+            moves = true
+        }
     }
 
     /** Somebody has tapped on this one. As soon as the app gives it that size, the page goes along until one sees all of it. */
@@ -160,6 +173,7 @@ internal class WidgetGridMotion(
 
     /** Where everybody belongs now. */
     private fun aim(glides: Boolean) {
+        val movesNow = glides && !reducedMotion
         val takes = cells.orEmpty().map(GridCell::takes)
         val places = placesIn(takes, size.many)
         val order = seenOrder(places)
@@ -167,14 +181,15 @@ internal class WidgetGridMotion(
         for ((number, i) in order.withIndex()) {
             val (place, span) = places[i] to spanOf(takes[i].shape, size.many)
             val its = place.down until place.down + span.down
-            here[i].belongsTo(size.boxOf(place, span), its, number, cells!![i], glides)
+            here[i].belongsTo(size.boxOf(place, span), its, number, cells!![i], movesNow)
+            if (reducedMotion) here[i].rest()
             rows = max(rows, its.last + 1)
         }
         inOrder = order.map(here::get)
         val to = size.highOf(rows)
-        if (glides) higher.at += high - to
+        if (movesNow) higher.at += high - to else higher.rest(0.0)
         high = to
-        if (!isStill()) moves = true
+        if (!reducedMotion && !isStill()) moves = true
     }
 
     /** How high the page is right now, for whoever measures it. */

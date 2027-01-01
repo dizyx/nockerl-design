@@ -105,6 +105,7 @@ internal class GridCard(
     /** It goes away, and stands still while it does. */
     fun goes() {
         isGone = true
+        isAbove = false
         for (one in all) one.speed = 0.0
     }
 

@@ -10,7 +10,7 @@ import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 An overview that somebody arranges for himself: `NockerlWidgetGrid` puts [widgets](/components/widgets/) beside and below each other, makes them larger, and takes them to
-another place. The app says what stands in each one. On Android, the cards do not grow yet, and nobody can move them.
+another place. The app says what stands in each one. On Android, nobody can move them yet.
 
 <Example caption="Live · web">
   <WidgetGridDemo client:visible />
@@ -157,13 +157,54 @@ fun Overview(onlyErrors: Boolean, onAdd: () -> Unit, onOpen: (place: String) -> 
             ),
             shown = if (onlyErrors) setOf("errors", "log") else null,
             onAdd = onAdd,
-        ) { id ->
+        ) { id, _ ->
             val data = rememberDataOf(id)
             NockerlWidget(
                 title = data.title,
                 value = data.value,
                 body = data.body,
                 onOpen = { onOpen(id) },
+            )
+        }
+    }
+}
+```
+
+Cards that grow. What stands in a large one is asked for only when somebody wants to see it.
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlWidget
+import com.dizyx.nockerl.design.components.NockerlWidgetGrid
+import com.dizyx.nockerl.design.components.NockerlWidgetGridItem
+import com.dizyx.nockerl.design.components.NockerlWidgetLargeBody
+import com.dizyx.nockerl.design.components.NockerlWidgetShape
+
+@Composable
+fun Services(
+    saved: List<String>,
+    saveLarge: (List<String>) -> Unit,
+    moreOf: @Composable (id: String) -> List<NockerlWidgetLargeBody>,
+) {
+    var large by remember { mutableStateOf(saved) }
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+        NockerlWidgetGrid(
+            widgets = listOf(
+                NockerlWidgetGridItem("errors", "Errors", grows = NockerlWidgetShape.LARGE),
+                NockerlWidgetGridItem("keys", "Keys", grows = NockerlWidgetShape.TALL),
+                NockerlWidgetGridItem("newest", "The newest error"),
+            ),
+            large = large,
+            onLarge = { ids ->
+                large = ids
+                saveLarge(ids)
+            },
+        ) { id, isLarge ->
+            val data = rememberDataOf(id)
+            NockerlWidget(
+                title = data.title,
+                value = data.value,
+                body = data.body,
+                largeBody = if (isLarge) moreOf(id) else emptyList(),
             )
         }
     }
@@ -192,9 +233,11 @@ fun Overview(onlyErrors: Boolean, onAdd: () -> Unit, onOpen: (place: String) -> 
     { name: 'widgets', type: 'List<NockerlWidgetGridItem>', required: true, description: 'All of them, in their order, also those that a filter hides.' },
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'For the page with the cards. It is as wide as its place, and as high as its cards.' },
     { name: 'shown', type: 'Collection<String>?', default: 'null', description: 'The <code>id</code>s that a filter lets through. Without it, all of them are there.' },
+    { name: 'large', type: 'Collection<String>?', default: 'null', description: 'The <code>id</code>s of those that somebody has made larger. Without it, the page keeps that by itself.' },
+    { name: 'onLarge', type: '((ids: List<String>) -> Unit)?', default: 'null', description: 'Called with the <code>id</code>s of all that are large, after somebody has made one larger or small again.' },
     { name: 'onAdd', type: '(() -> Unit)?', default: 'null', description: 'Shows the last place, with a plus, and is called with a tap on it.' },
     { name: 'contentDescription', type: 'String', default: '"Widgets"', description: 'What TalkBack calls all of them.' },
-    { name: 'widget', type: '@Composable (id: String) -> Unit', required: true, description: 'Draws one, by its <code>id</code>. Most of them are a <code>NockerlWidget</code>. It gets the size of its card.' },
+    { name: 'widget', type: '@Composable (id: String, isLarge: Boolean) -> Unit', required: true, description: 'Draws one, by its <code>id</code>, and with whether it is large now. Most of them are a <code>NockerlWidget</code>. It gets the size of its card.' },
   ]}
 />
 
@@ -205,6 +248,7 @@ fun Overview(onlyErrors: Boolean, onAdd: () -> Unit, onOpen: (place: String) -> 
     { name: 'id', type: 'String', required: true, description: 'What it is, different from all others.' },
     { name: 'name', type: 'String', required: true, description: 'What it is called, such as "Errors".' },
     { name: 'shape', type: 'NockerlWidgetShape', default: 'NockerlWidgetShape.SQUARE', description: 'How much of the page it takes: <code>SQUARE</code>, <code>TALL</code>, <code>WIDE</code> or <code>LARGE</code>.' },
+    { name: 'grows', type: 'NockerlWidgetShape?', default: 'null', description: 'What it becomes with a tap, because it has more to say. Without it, nobody can make it larger.' },
   ]}
 />
 
