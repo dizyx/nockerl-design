@@ -3,7 +3,7 @@
  * cyan peak. A click on a row opens the file with its change. What is in the files is made up.
  */
 import { useEffect, useState } from 'react';
-import { NockerlButton, NockerlChanges, NockerlFileViewer, NockerlSurface, NockerlTree, type NockerlChangedFile, type NockerlFile, type NockerlFileChange, type NockerlTreeNode } from '@dizyx/nockerl-react';
+import { NockerlButton, NockerlChanges, NockerlFileViewer, NockerlSurface, NockerlTree, type NockerlChangedFile, type NockerlFile, type NockerlTreeNode } from '@dizyx/nockerl-react';
 
 const STYLES = `
 .nk-chgd { display: grid; gap: var(--space-4); justify-items: start; }
@@ -13,7 +13,7 @@ const STYLES = `
 `;
 
 /** A file with so many lines that are new, and so many that are gone. Nothing else in it is different. */
-function written(name: string, added: number, removed: number): Required<Pick<NockerlFileChange, 'before' | 'after'>> {
+function written(name: string, added: number, removed: number): { before: string; after: string } {
   const line = (i: number, each: number): string => `export const ${name}${i} = { liters: ${i * each}, days: ${(i % 7) + 1} };`;
   const lines = (count: number, from: number, each: number): string[] => Array.from({ length: count }, (_, i) => line(from + i, each));
   const text = (rest: string[]): string => `${[...lines(12, 1, 2), ...rest].join('\n')}\n`;

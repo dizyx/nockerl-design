@@ -46,6 +46,7 @@ internal fun WidgetPictures(
     canOpen: (id: String) -> Boolean,
 ) {
     val there = remember { RowsThere() }
+    val isLarge = LocalWidgetIsLarge.current
     CardRows(
         ids = body.pictures.map { it.id },
         more = body.more,
@@ -55,7 +56,7 @@ internal fun WidgetPictures(
     ) { i, place ->
         val its = body.pictures[i]
         val opens = onOpen?.takeIf { canOpen(its.id) }?.let { open -> { open(its.id) } }
-        OnePicture(its, opens, place) { if (there.hasRoom(i)) picture?.invoke(its.src) }
+        OnePicture(its, opens, isLarge, place) { if (isLarge || there.hasRoom(i)) picture?.invoke(its.src) }
     }
 }
 
@@ -63,12 +64,14 @@ internal fun WidgetPictures(
 private fun OnePicture(
     its: NockerlWidgetBody.Pictures.Picture,
     onOpen: (() -> Unit)?,
+    isLarge: Boolean,
     modifier: Modifier,
     picture: @Composable () -> Unit,
 ) {
     val touches = remember { MutableInteractionSource() }
     val isPressed by touches.collectIsPressedAsState()
     val isReached by touches.collectIsFocusedAsState()
+    val rowKey = "${its.of}, ${its.at}"
     val said = listOf(its.of, its.at).filter { it.isNotEmpty() }.joinToString()
     val button =
         if (onOpen == null) {
@@ -92,6 +95,7 @@ private fun OnePicture(
                     Box(
                         modifier =
                             Modifier
+                                .glideDrawn("picture", row = rowKey, slot = "${its.id}:pic")
                                 .alpha(if (isPressed) PRESSED else 1f)
                                 .clip(shape)
                                 .background(colors.onCard.copy(alpha = GROUND_INK))
@@ -105,23 +109,45 @@ private fun OnePicture(
                         val ink = colors.onCardMuted
                         Text(
                             its.of,
-                            Modifier.weight(1f),
+                            Modifier
+                                .weight(1f)
+                                .glideWord(
+                                    "word ${its.of}",
+                                    row = rowKey,
+                                    slot = "${its.id}:of",
+                                    fontSize = style.fontSize,
+                                    cut = true,
+                                ),
                             ink,
                             overflow = TextOverflow.Ellipsis,
                             maxLines = 1,
                             style = style,
                         )
-                        Text(its.at, color = ink, softWrap = false, maxLines = 1, style = style)
+                        Text(
+                            its.at,
+                            Modifier.glideWord(
+                                "word ${its.at}",
+                                row = rowKey,
+                                slot = "${its.id}:at",
+                                fontSize = style.fontSize,
+                            ),
+                            color = ink,
+                            softWrap = false,
+                            maxLines = 1,
+                            style = style,
+                        )
                     }
                 },
             ),
         modifier = modifier.then(button).clearAndSetSemantics { contentDescription = said },
-        measurePolicy = remember { PictureLayout() },
+        measurePolicy = remember(isLarge) { PictureLayout(isLarge) },
     )
 }
 
-/** The picture has all of the height that its words leave. */
-private class PictureLayout : ArrangedLayout() {
+/** The picture has all of the height that its words leave, or a 16:10 frame in a large card. */
+private class PictureLayout(
+    private val isLarge: Boolean,
+) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
         width: Int,
@@ -137,7 +163,8 @@ private class PictureLayout : ArrangedLayout() {
         val wide = if (width == Constraints.Infinity) maxOf(words.wanted, WIDE.roundToPx()) else width
         words.across(wide)
         val besides = 2 * around + between + words.height
-        val all = (besides + LEAST.roundToPx()).coerceIn(high)
+        val picWanted = if (isLarge) (wide * 10f / 16f).toInt() else LEAST.roundToPx()
+        val all = (besides + picWanted).coerceIn(high)
         picture.fill(IntSize(wide, all.without(besides))).at(0, around)
         words.at(0, all - around - words.height)
         return IntSize(wide, all)

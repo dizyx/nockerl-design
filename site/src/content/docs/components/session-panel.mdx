@@ -129,6 +129,121 @@ export function WeatherChat() {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlButton
+import com.dizyx.nockerl.design.components.NockerlButtonVariant
+import com.dizyx.nockerl.design.components.NockerlRadioGroup
+import com.dizyx.nockerl.design.components.NockerlRadioTile
+import com.dizyx.nockerl.design.components.NockerlRadioVariant
+import com.dizyx.nockerl.design.components.NockerlSegmented
+import com.dizyx.nockerl.design.components.NockerlSession
+import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
+import com.dizyx.nockerl.design.components.NockerlSessionPanel
+import com.dizyx.nockerl.design.components.NockerlSessionState
+
+data class AccountChoice(
+    val id: String,
+    val label: String,
+    val description: String? = null,
+    val tile: NockerlRadioTile = NockerlRadioTile(),
+)
+
+val accounts = listOf(
+    AccountChoice("p1", "Personal 1", "4% left", NockerlRadioTile(used = 0.96f, note = "empty by 4 PM")),
+    AccountChoice("p2", "Personal 2", "38% left", NockerlRadioTile(used = 0.62f, note = "until Sun 11 PM")),
+    AccountChoice("club", "Alpine Club", tile = NockerlRadioTile(disabledBecause = "Login refused")),
+)
+
+@Composable
+fun WeatherChat() {
+    val sessions = listOf(
+        NockerlSession("main", "Main", NockerlSessionState.WORKS, context = 0.34f),
+        NockerlSession("meadow", "Meadow", NockerlSessionState.NEW, context = 0.72f),
+        NockerlSession("hut", "North Hut", NockerlSessionState.RESTS, context = 0.22f),
+    )
+    var open by remember { mutableStateOf("main") }
+    var about by remember { mutableStateOf<String?>(null) }
+    var page by remember { mutableStateOf("main") }
+    var name by remember { mutableStateOf("Rain Gauge") }
+    var harness by remember { mutableStateOf("Cloud agent") }
+    var account by remember { mutableStateOf(accounts[1]) }
+
+    val isNew = about == "new"
+
+    NockerlSessionChipsBar(
+        sessions = sessions,
+        open = open,
+        onOpen = { open = it },
+        title = "Greenhouse",
+        onAdd = {
+            page = "main"
+            about = "new"
+        },
+        onHold = { id ->
+            page = "main"
+            about = id
+        },
+        panelAbout = about,
+        onPanelClose = { about = null },
+        panel = about?.let { id ->
+            {
+                NockerlSessionPanel(
+                    title = if (isNew) name else sessions.firstOrNull { it.id == id }?.name.orEmpty(),
+                    onTitleChange = if (isNew) ({ name = it }) else ({ next -> renameSession(id, next) }),
+                    isNew = isNew,
+                    choice = if (isNew) {
+                        {
+                            NockerlSegmented(
+                                options = listOf("Cloud agent", "Local"),
+                                selected = harness,
+                                onSelect = { harness = it },
+                                label = { it },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    trailing = if (!isNew) ({ Text("Cloud agent") }) else null,
+                    onStart = if (isNew) ({ startSession(name, harness, account.id) }) else null,
+                    startEnabled = !isNew || name.trim().isNotEmpty(),
+                    page = page,
+                ) {
+                    if (page == "main") {
+                        NockerlRadioGroup(
+                            label = "Account",
+                            options = accounts,
+                            selected = account,
+                            onSelect = { next ->
+                                account = next
+                                if (!isNew) page = "confirm"
+                            },
+                            optionLabel = { it.label },
+                            optionDescription = { it.description },
+                            variant = NockerlRadioVariant.TILE,
+                            optionTile = { it.tile },
+                            showLabel = false,
+                        )
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            NockerlButton("Back", onClick = { page = "main" }, variant = NockerlButtonVariant.GHOST)
+                            NockerlButton(
+                                "Switch and go on",
+                                onClick = { page = "main" },
+                                variant = NockerlButtonVariant.PRIMARY,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+    )
+}
+```
+
+</Fragment>
 </DocTabs>
 
 ## Parameters
@@ -139,4 +254,32 @@ export function WeatherChat() {
 <PropsTable nameLabel="Prop" component="NockerlSessionPanel" of="NockerlSessionPanel" />
 
 </Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlSessionPanel"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'title', type: 'String', required: true, description: 'The name of the session, shown large in the head.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'onTitleChange', type: '((String) -> Unit)?', default: 'null', description: 'Called when the name changes. Without it, the name cannot be edited.' },
+    { name: 'isNew', type: 'Boolean', default: 'false', description: 'When <code>true</code>, the name is a field from the start without auto-focus, and the first tap selects all of it. When <code>false</code>, a tap on the name or its pencil edits it in place.' },
+    { name: 'choice', type: '(@Composable () -> Unit)?', default: 'null', description: 'The first choice, like the harness of a new session. Stands below the head, and inside it from 600 dp on.' },
+    { name: 'trailing', type: '(@Composable () -> Unit)?', default: 'null', description: 'Short content at the end of the head, like the harness of an existing session.' },
+    { name: 'onStart', type: '(() -> Unit)?', default: 'null', description: 'Shows the round filled start button and runs when pressed, or on Done in a new session name.' },
+    { name: 'startEnabled', type: 'Boolean', default: 'true', description: 'Whether the start button is enabled. When <code>false</code>, a hairline replaces its fill and the arrow is muted.' },
+    { name: 'startLabel', type: 'String?', default: 'null', description: 'Accessible name for the start button. Defaults to "Start" followed by the session name.' },
+    { name: 'page', type: 'String?', default: 'null', description: 'Identifies the current page. When this changes, the height glides with the spring and the old page fades out before the new one enters.' },
+    { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'What stands on the current page.' },
+  ]}
+/>
+
+</Fragment>
 </DocTabs>
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Enabling start:** the web takes `startDisabled` (default `false`); Kotlin takes `startEnabled` (default `true`).
+- **Back and Escape:** on Kotlin, the system Back button cancels an in-place rename first, then invokes any page `BackHandler` inside `content`, and finally closes the panel.
+- **Keyboard:** on Kotlin, the open panel also shortens to end above the software keyboard when that rises higher than `panelFreeBelow`.
+- **Swift:** has no session panel.
+</DocCallout>

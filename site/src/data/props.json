@@ -7100,6 +7100,13 @@
           "description": "How many lines it grows to while somebody types. After that it scrolls."
         },
         {
+          "name": "restRows",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many lines it shows while nobody writes in it, such as 2 in a list of prompts. The last one ends with \"…\", and a click shows all of them again. Only in a field with a microphone."
+        },
+        {
           "name": "onMic",
           "type": "() => void",
           "optional": true,
@@ -7126,6 +7133,13 @@
           "optional": true,
           "default": null,
           "description": "Something at the start of the line with the microphone, like a button with the account."
+        },
+        {
+          "name": "corner",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Something at the end of the first line, like a small cross that takes the field away. Only in a field with a microphone."
         }
       ]
     },

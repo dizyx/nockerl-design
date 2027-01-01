@@ -33,6 +33,40 @@ fun nockerlWidgetBody(json: String): NockerlWidgetBody? =
         null
     }
 
+/**
+ * Reads what stands below each other in a [NockerlWidget] that somebody has made larger: a JSON array of up to four bodies,
+ * or one body alone. Each can have a `title` that stands above it. Whatever is wrong is left out, the rest stays, and this
+ * never throws.
+ *
+ * ```
+ * NockerlWidget("Servers", body = nockerlWidgetBody(small), largeBody = nockerlWidgetLargeBody(large))
+ * ```
+ */
+fun nockerlWidgetLargeBody(json: String): List<NockerlWidgetLargeBody> =
+    try {
+        when (val value = JSONTokener(json).nextValue()) {
+            is JSONArray ->
+                value
+                    .all()
+                    .asSequence()
+                    .mapNotNull(::largeBodyOf)
+                    .take(BELOW)
+                    .toList()
+            is JSONObject -> listOfNotNull(largeBodyOf(value))
+            else -> emptyList()
+        }
+    } catch (_: JSONException) {
+        emptyList()
+    } catch (_: StackOverflowError) {
+        emptyList()
+    }
+
+private fun largeBodyOf(one: Any?): NockerlWidgetLargeBody? {
+    val json = one as? JSONObject ?: return null
+    val body = bodyOf(json) ?: return null
+    return NockerlWidgetLargeBody(body, title = json.text("title"))
+}
+
 private fun bodyOf(body: JSONObject): NockerlWidgetBody? =
     when (body.text("kind")) {
         "peaks" -> peaksOf(body)
@@ -211,6 +245,9 @@ private const val MOST = 400
 
 /** So many columns has a table at most. */
 private const val WIDE = 8
+
+/** So many bodies stand below each other in a large card at most. */
+private const val BELOW = 4
 
 /** So long is a text at most. */
 private const val LONG = 2000

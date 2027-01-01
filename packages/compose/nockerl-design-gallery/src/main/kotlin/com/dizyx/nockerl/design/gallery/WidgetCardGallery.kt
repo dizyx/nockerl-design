@@ -31,6 +31,8 @@ internal fun widgetSign(word: String): NockerlWidgetSign? =
     when (word) {
         "project:design" -> WidgetSigns.design
         "project:shop" -> Letters("Sh")
+        "project:website" -> Letters("We")
+        "project:mail" -> Letters("Ma")
         "cpu" -> WidgetSigns.load
         else -> null
     }
@@ -106,6 +108,16 @@ internal object WidgetSent {
         """{"kind": "table", "columns": [{"sign": "cpu", "label": "Load"}, {"sign": "nobody knows it", "label": "Mail"}],
             "rows": [{"id": "a", "name": "website", "values": ["41 %", 18]},
                      {"id": "b", "name": "shop", "values": ["62 %", {"text": "7", "state": "failed"}]}]}"""
+    const val LOAD =
+        """{"kind": "table", "columns": [{"sign": "cpu", "label": "Load"}, {"label": "Mail"}],
+            "rows": [{"id": "a", "name": "website", "values": ["41 %", "118"]},
+                     {"id": "b", "name": "shop", "values": ["100 %", "7"]}]}"""
+    private val hours =
+        listOf("Shop", "Mail", "Website", "Photos", "Search", "Backup").mapIndexed { i, name ->
+            val state = if (i == 1) "runs" else "done"
+            """{"id": "$name", "name": "$name", "state": "$state", "end": "${i + 2} hours"}"""
+        }
+    val SERVICES = """{"kind": "rows", "rows": $hours}"""
     const val PICTURES =
         """{"kind": "pictures", "pictures": [
             {"id": "a", "src": "a", "of": "Website", "at": "8:06 PM"},

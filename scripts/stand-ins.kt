@@ -356,6 +356,10 @@ val isLoading = false
 val error: String? = null
 fun load() {}
 
+// == session-panel
+fun renameSession(id: String, name: String) {}
+fun startSession(name: String, harness: String, account: String) {}
+
 // == sessions
 @Composable fun Chat(session: String) {}
 val tasksIcon = Icons.Filled.Check
@@ -467,6 +471,10 @@ fun search() {}
 class Said(val id: String, val sentAt: Long, val from: com.dizyx.nockerl.design.components.NockerlMessageFrom, val text: String)
 val messages = listOf<Said>()
 fun nameOfTheDay(firstMoment: Long) = "Saturday"
+
+// == widget-grid
+class DataOfWidget(val title: String, val value: String?, val body: com.dizyx.nockerl.design.components.NockerlWidgetBody?)
+@Composable fun rememberDataOf(id: String) = DataOfWidget(id, null, null)
 
 // == window
 class TaskToShow(val name: String, val text: String)
