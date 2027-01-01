@@ -109,7 +109,7 @@ fun NockerlProjectPage(
     panel: (@Composable () -> Unit)? = null,
     panelAbout: String? = null,
     onPanelClose: (() -> Unit)? = null,
-    panelFreeBelow: Dp = DEFAULT_PANEL_FREE_BELOW,
+    panelFreeBelow: Dp = 96.dp,
     chat: @Composable (session: String, top: Dp) -> Unit,
 ) {
     val frame = LocalNavFrame.current

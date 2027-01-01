@@ -1,7 +1,5 @@
 package com.dizyx.nockerl.design.components
 
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -30,9 +28,6 @@ internal const val LINE_HEIGHT = 12.0
 /** Width of the panel from 600 on, and the threshold itself. */
 internal const val PANEL_WIDE = 600.0
 internal const val PANEL_MAX_WIDTH = 860.0
-
-/** Default space left below the panel in its room, for the message box. */
-internal val DEFAULT_PANEL_FREE_BELOW: Dp = 96.dp
 
 /** Minimum pixel scale so short panels and equal-height page switches still move through the full spring. */
 internal const val PANEL_MIN_PIXELS = 120.0

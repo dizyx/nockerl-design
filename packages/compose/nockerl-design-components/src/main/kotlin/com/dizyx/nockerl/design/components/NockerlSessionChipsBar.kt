@@ -101,7 +101,7 @@ fun NockerlSessionChipsBar(
     panel: (@Composable () -> Unit)? = null,
     panelAbout: String? = null,
     onPanelClose: (() -> Unit)? = null,
-    panelFreeBelow: Dp = DEFAULT_PANEL_FREE_BELOW,
+    panelFreeBelow: Dp = 96.dp,
 ) {
     val colors = LocalNockerlColors.current
     val density = LocalDensity.current
