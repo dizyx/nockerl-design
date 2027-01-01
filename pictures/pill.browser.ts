@@ -162,6 +162,23 @@ test('what the open one runs on stands in the lower edge, and the sessions are i
   expect((await page.locator('.nk-scb').boundingBox())!.height).toBe(bare!);
 });
 
+test('a pill without sessions and without a plus is as high as one with a session', async () => {
+  // Nothing else stands in it, so only what it holds decides how high it is.
+  const height = async (what: Shown): Promise<number> => {
+    await show({ tools: [], ...what });
+    return Math.round((await page.locator('.nk-scb').boundingBox())!.height);
+  };
+  const withOne = await height({ only: 1 });
+  expect(withOne).toBe(64);
+  expect(await height({ only: 0 })).toBe(withOne);
+  // Without the plus it was a strip of 24, and it jumped when the sessions came.
+  expect(await height({ only: 0, plus: false })).toBe(withOne);
+  // Without the name in its upper edge it loses 6, and nothing else.
+  const withoutName = await height({ only: 1, title: undefined });
+  expect(withoutName).toBe(withOne - 6);
+  expect(await height({ only: 0, plus: false, title: undefined })).toBe(withoutName);
+});
+
 test('with one short session, what stands on both edges is still there to the last letter, in the middle of the pill', async () => {
   const labels = (): Promise<{ cut: boolean; off: number; left: number; right: number }[]> =>
     page.evaluate(() => {

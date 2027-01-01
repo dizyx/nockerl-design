@@ -584,6 +584,57 @@ test('a tap beside it, a pull down and a second tap close it, and nothing else h
   expect([await isOpen(), await boxOf('.nk-fp__card')]).toEqual([true, before]);
 });
 
+test('a press on an upper row while the mountain still opens stays in the card, and a press beside it closes it', async () => {
+  await show();
+  // Where an upper row stands once the card is open.
+  await page.locator(PILL).click();
+  await rests();
+  const [x, y] = await middleOf(thing('group:boat'));
+  const [pillX, pillY] = await middleOf(PILL);
+  await page.locator(PILL).click();
+  await rests();
+  // What the page behind hears, and what the last press met.
+  await page.evaluate(() => {
+    const its = globalThis as unknown as { behind: number; met: string };
+    [its.behind, its.met] = [0, ''];
+    document.getElementById('picture')!.addEventListener('click', () => void (its.behind += 1), true);
+    window.addEventListener(
+      'pointerdown',
+      (event) => {
+        const card = document.querySelector('.nk-fp__card')!;
+        its.met = `${getComputedStyle(card).clipPath === 'none' ? 'plain' : 'cut'} ${card.contains(event.target as Node) ? 'in' : 'beside'}`;
+      },
+      true,
+    );
+  });
+  const met = (): Promise<[number, string]> =>
+    page.evaluate(() => {
+      const its = globalThis as unknown as { behind: number; met: string };
+      return [its.behind, its.met];
+    });
+  /** A tap on the pill, and at once a real press where that row will stand, before the card is its own shape again. */
+  const presses = async (atX: number, atY: number): Promise<void> => {
+    await page.mouse.click(pillX, pillY);
+    await page.evaluate(() => void ((globalThis as unknown as { behind: number }).behind = 0));
+    await page.mouse.move(atX, atY);
+    await page.mouse.down();
+    await page.mouse.up();
+  };
+  await heard();
+  await presses(x, y);
+  await rests();
+  expect(await met()).toEqual([0, 'cut beside']);
+  expect([await isOpen(), await heard(), await said()]).toEqual([true, ['opened'], 'Filter, 24 widgets']);
+  // The same moment, a press beside the card.
+  await page.locator(PILL).click();
+  await rests();
+  await heard();
+  await presses(20, 300);
+  await rests();
+  expect(await met()).toEqual([0, 'cut beside']);
+  expect([await isOpen(), await heard()]).toEqual([false, ['opened', 'closed']]);
+});
+
 test('for something new the page goes to its top, and without a filter back to where it was', async () => {
   await show();
   await scrollTo(900);
