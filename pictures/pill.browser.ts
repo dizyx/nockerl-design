@@ -162,6 +162,26 @@ test('what the open one runs on stands in the lower edge, and the sessions are i
   expect((await page.locator('.nk-scb').boundingBox())!.height).toBe(bare!);
 });
 
+test('with one short session, what stands on both edges is still there to the last letter, in the middle of the pill', async () => {
+  const labels = (): Promise<{ cut: boolean; off: number; left: number; right: number }[]> =>
+    page.evaluate(() => {
+      const pill = document.querySelector('.nk-scb')!.getBoundingClientRect();
+      return [...document.querySelectorAll('.nk-edge__label')].map((label) => {
+        const [{ left, right }, words] = [label.getBoundingClientRect(), label.querySelector('.nk-edge__words')!];
+        return { cut: words.scrollWidth > words.clientWidth, off: Math.abs(left + right - pill.left - pill.right) / 2, left, right };
+      });
+    });
+  for (const width of [600, 850]) {
+    await show({ only: 1, left: 0.12, title: 'The greenhouse behind the house', tools: [] }, width);
+    expect((await page.locator('.nk-scb').boundingBox())!.width, `${width}`).toBeLessThan(200);
+    const both = await labels();
+    expect(both.map(({ cut, off }) => [cut, off < 1]), `${width}`).toEqual([[false, true], [false, true]]);
+  }
+  await show({ only: 1, left: 0.12, title: 'The greenhouse behind the house that is right next to the old mill', tools: [] }, 320);
+  const [long] = await labels();
+  expect([long!.cut, long!.left > 34, long!.right < 320 - 34], 'a narrow window ends it').toEqual([true, true, true]);
+});
+
 test('the right button of the mouse and the menu key ask what can be done with a session, and do not open it', async () => {
   await show();
   await heard();
