@@ -2,7 +2,7 @@
  * forkFlight.ts: pure geometry, curves, and scroll math for rows of a closing session panel
  * flying into their chips in the pill. No DOM and no React.
  */
-import { comesInto, heldAt, wideOf, type RowPiece } from './sessionRow.js';
+import { comesInto, heldAt, heldWide, type RowPiece } from './sessionRow.js';
 import type { Spring } from './spring.js';
 
 /** The single spring for the whole fork flight: rows, slots, and panel closing together. */
@@ -131,7 +131,8 @@ export function interpolateFlightBox(from: Rect, target: FlightTarget, x: number
 
 /**
  * Computes the target scroll offset (non-negative magnitude along reading direction) that brings all newly
- * forked chips into view, or at least the first one when all of them together do not fit.
+ * forked chips into view, or at least the first one when all of them together do not fit. At an edge the open
+ * chip gets narrower, but never less than `leastHeld`.
  */
 export function scrollTargetForNew(
   places: readonly RowPiece[],
@@ -140,6 +141,7 @@ export function scrollTargetForNew(
   viewWidth: number,
   currentScroll: number,
   fade: number,
+  leastHeld: number,
 ): number {
   if (newIndices.length === 0 || viewWidth <= 0) return currentScroll;
   const firstIdx = newIndices[0]!;
@@ -151,24 +153,14 @@ export function scrollTargetForNew(
   const openOne = openIndex >= 0 ? places[openIndex] : undefined;
   const group: RowPiece = { from: Math.min(first.from, last.from), to: Math.max(first.to, last.to) };
 
-  const solveFor = (piece: RowPiece): number => {
-    const seen: RowPiece = { from: currentScroll, to: currentScroll + viewWidth };
-    const held = openOne && openIndex !== firstIdx ? heldAt(openOne, seen) : undefined;
-    const openW = openOne ? wideOf(openOne) : 0;
-    const startHeld = held === 'start' ? openW : 0;
-    const endHeld = held === 'end' ? openW : 0;
-    const free: RowPiece = { from: seen.from + startHeld, to: seen.to - endHeld };
-    let next = Math.max(0, comesInto(piece, free, fade) - startHeld);
-    // Re-check whether scrolling to `next` causes the open chip to stick at start and cover the target.
-    if (openOne && openIndex < firstIdx) {
-      const afterSeen: RowPiece = { from: next, to: next + viewWidth };
-      if (heldAt(openOne, afterSeen) === 'start') {
-        const maxWithoutCover = Math.max(0, piece.from - openW);
-        if (next > maxWithoutCover) next = maxWithoutCover;
-      }
-    }
-    return next;
-  };
-
-  return solveFor(group);
+  const seen: RowPiece = { from: currentScroll, to: currentScroll + viewWidth };
+  const held = openOne && openIndex !== firstIdx ? heldAt(openOne, seen) : undefined;
+  const takes = held ? heldWide(openOne!, seen, leastHeld) : 0;
+  const startHeld = held === 'start' ? takes : 0;
+  const free: RowPiece = { from: seen.from + startHeld, to: seen.to - takes + startHeld };
+  const next = Math.max(0, comesInto(group, free, fade) - startHeld);
+  // Re-check whether scrolling to `next` causes the open chip to stick at start and cover the target.
+  const afterSeen: RowPiece = { from: next, to: next + viewWidth };
+  const covers = openOne && openIndex < firstIdx && heldAt(openOne, afterSeen) === 'start';
+  return covers ? Math.min(next, Math.max(0, group.from - heldWide(openOne, afterSeen, leastHeld))) : next;
 }

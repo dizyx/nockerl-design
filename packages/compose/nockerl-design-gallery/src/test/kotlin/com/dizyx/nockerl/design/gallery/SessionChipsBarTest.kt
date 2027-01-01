@@ -23,6 +23,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -366,6 +368,201 @@ class SessionChipsBarTest {
                         .place.center.x
                 }
             assertEquals("both in the middle", name, runsOn, 1f)
+        }
+    }
+
+    @Test
+    fun `a long open session narrows at both edges, moves no sibling, keeps signs whole, and frees taps`() {
+        sessions =
+            listOf(
+                NockerlSession("s1", "North Hut"),
+                NockerlSession("s2", "East Shed"),
+                NockerlSession("lake", "The long way around the lake", WORKS, context = 0.65f, subagents = 2),
+                NockerlSession("s4", "West Mill"),
+                NockerlSession("s5", "South Pond"),
+            )
+        open = "lake"
+        show {
+            val view = row()
+            val most = maxOf(72f, view.width * 0.4f)
+            val fullW = placeOf("The long way").width
+            val subFullW = onNodeWithText("2", useUnmergedTree = true).fetchSemanticsNode().place.width
+            assertTrue("long open chip starts wider than most ($fullW > $most)", fullW > most + 20f)
+            assertTrue("subagents starts with real width ($subFullW)", subFullW > 4f)
+            val gap12 = placeOf("East Shed").left - placeOf("North Hut").left
+            val gap14 = placeOf("West Mill").left - placeOf("North Hut").left
+            val gap15 = placeOf("South Pond").left - placeOf("North Hut").left
+
+            fun assertSiblingsUnmoved(why: String) {
+                assertEquals("$why: s2", gap12, placeOf("East Shed").left - placeOf("North Hut").left, 1.5f)
+                assertEquals("$why: s4", gap14, placeOf("West Mill").left - placeOf("North Hut").left, 1.5f)
+                assertEquals("$why: s5", gap15, placeOf("South Pond").left - placeOf("North Hut").left, 1.5f)
+            }
+
+            // Half pushed at start edge: width is between most and fullW.
+            val beforeStart = placeOf("The long way").left
+            pull(by = -(beforeStart - view.left + 40f))
+            val halfStart = placeOf("The long way")
+            assertEquals("half at start edge", view.left, halfStart.left, 1.5f)
+            assertTrue(
+                "narrower than full and wider than most ($halfStart)",
+                halfStart.width < fullW - 5f && halfStart.width > most + 5f,
+            )
+            assertSiblingsUnmoved("half start")
+
+            // Fully held at start edge: narrowed to most, subagents stay inside chip, freed space taps sibling behind it.
+            pull(by = -350f)
+            val atStart = placeOf("The long way")
+            assertEquals("pinned at start edge", view.left, atStart.left, 1.5f)
+            assertEquals("narrowed to most at start", most, atStart.width, 1.5f)
+            assertSiblingsUnmoved("full start")
+            val subStart = onNodeWithText("2", useUnmergedTree = true).fetchSemanticsNode().place
+            assertEquals("subagents keeps its full width at start", subFullW, subStart.width, 0.5f)
+            assertTrue(
+                "subagents stays whole inside chip ($subStart in $atStart)",
+                subStart.left >= atStart.left && subStart.right <= atStart.right + 1f,
+            )
+
+            heard.clear()
+            onRoot().performTouchInput { click(atStart.center) }
+            waitForIdle()
+            assertEquals(listOf("opens lake"), heard)
+
+            // Find a sibling whose box sits inside the freed room [atStart.right, atStart.left + fullW] and tap there.
+            val freedStartFrom = atStart.right + 2f
+            val freedStartTo = atStart.left + fullW - 2f
+            val behindStart =
+                listOf("West Mill", "South Pond").firstNotNullOf { name ->
+                    val r = placeOf(name)
+                    val l = maxOf(r.left, freedStartFrom)
+                    val ri = minOf(r.right, freedStartTo)
+                    if (ri - l >= 4f) (l + ri) / 2f else null
+                }
+            heard.clear()
+            onRoot().performTouchInput { click(Offset(behindStart, atStart.center.y)) }
+            waitForIdle()
+            assertTrue(
+                "tap in freed room at start hits sibling behind it: $heard",
+                heard.size == 1 && heard.single() != "opens lake",
+            )
+
+            // Restore open = lake and scroll back to beginning so lake is held at the end edge.
+            runOnIdle { open = "lake" }
+            waitForIdle()
+            pull(by = 500f)
+            val atEnd = placeOf("The long way")
+            assertEquals("pinned at end edge", view.right, atEnd.right, 1.5f)
+            assertEquals("narrowed to most at end", most, atEnd.width, 1.5f)
+            assertSiblingsUnmoved("full end")
+            val subEnd = onNodeWithText("2", useUnmergedTree = true).fetchSemanticsNode().place
+            assertEquals("subagents keeps its full width at end", subFullW, subEnd.width, 0.5f)
+            assertTrue(
+                "subagents stays whole at end ($subEnd in $atEnd)",
+                subEnd.left >= atEnd.left && subEnd.right <= atEnd.right + 1f,
+            )
+
+            val freedEndFrom = atEnd.right - fullW + 2f
+            val freedEndTo = atEnd.left - 2f
+            val behindEnd =
+                listOf("North Hut", "East Shed").firstNotNullOf { name ->
+                    val r = placeOf(name)
+                    val l = maxOf(r.left, freedEndFrom)
+                    val ri = minOf(r.right, freedEndTo)
+                    if (ri - l >= 4f) (l + ri) / 2f else null
+                }
+            heard.clear()
+            onRoot().performTouchInput { click(Offset(behindEnd, atEnd.center.y)) }
+            waitForIdle()
+            assertTrue(
+                "tap in freed room at end hits sibling behind it: $heard",
+                heard.size == 1 && heard.single() != "opens lake",
+            )
+        }
+    }
+
+    @Test
+    fun `waiting hand uses the narrowed width of the held open session`() {
+        sessions =
+            listOf(
+                NockerlSession("s1", "North Hut", ASKS),
+                NockerlSession("s2", "East Shed"),
+                NockerlSession("lake", "The long way around the lake", WORKS, subagents = 2),
+                NockerlSession("s4", "West Mill"),
+                NockerlSession("s5", "South Pond"),
+            )
+        open = "lake"
+        show {
+            pull(by = -400f)
+            val openRect = placeOf("The long way")
+            val handRect = onNodeWithContentDescription("North Hut waits for an answer").fetchSemanticsNode().place
+            assertEquals("hand sits beside narrowed chip", openRect.right, handRect.left, 2f)
+        }
+    }
+
+    @Test
+    fun `from right to left a long open session narrows from the mirrored edge and frees room for taps`() {
+        sessions =
+            listOf(
+                NockerlSession("s1", "North Hut"),
+                NockerlSession("s2", "East Shed"),
+                NockerlSession("lake", "The long way around the lake", WORKS, subagents = 2),
+                NockerlSession("s4", "West Mill"),
+                NockerlSession("s5", "South Pond"),
+            )
+        open = "lake"
+        show(direction = LayoutDirection.Rtl) {
+            val view = row()
+            val most = maxOf(72f, view.width * 0.4f)
+            val fullW = placeOf("The long way").width
+            pull(by = 400f)
+            val atStart = placeOf("The long way")
+            assertEquals("pinned at right edge in RTL", view.right, atStart.right, 1.5f)
+            assertEquals("narrowed to most in RTL", most, atStart.width, 1.5f)
+            val freedFrom = atStart.right - fullW + 2f
+            val freedTo = atStart.left - 2f
+            val freedX =
+                listOf("West Mill", "South Pond").firstNotNullOf { name ->
+                    val r = placeOf(name)
+                    val l = maxOf(r.left, freedFrom)
+                    val ri = minOf(r.right, freedTo)
+                    if (ri - l >= 4f) (l + ri) / 2f else null
+                }
+            heard.clear()
+            onRoot().performTouchInput { click(Offset(freedX, atStart.center.y)) }
+            waitForIdle()
+            assertTrue(
+                "tap in freed room hits sibling behind it in RTL: $heard",
+                heard.size == 1 && heard.single() != "opens lake",
+            )
+        }
+    }
+
+    @Test
+    fun `a long open session narrows cleanly with larger letters too`() {
+        sessions =
+            listOf(
+                NockerlSession("s1", "North Hut"),
+                NockerlSession("s2", "East Shed"),
+                NockerlSession("lake", "The long way around the lake", WORKS, context = 0.65f, subagents = 2),
+                NockerlSession("s4", "West Mill"),
+                NockerlSession("s5", "South Pond"),
+            )
+        open = "lake"
+        show(fontScale = 1.3f) {
+            val view = row()
+            val most = maxOf(72f, view.width * 0.4f)
+            val subFullW = onNodeWithText("2", useUnmergedTree = true).fetchSemanticsNode().place.width
+            assertTrue("subagents starts with real width at 1.3x ($subFullW)", subFullW > 4f)
+            pull(by = -400f)
+            val atStart = placeOf("The long way")
+            assertEquals(view.left, atStart.left, 1.5f)
+            assertEquals(most, atStart.width, 1.5f)
+            val sub = onNodeWithText("2", useUnmergedTree = true).fetchSemanticsNode().place
+            assertEquals("subagents keeps its full width at 1.3x", subFullW, sub.width, 0.5f)
+            assertTrue(
+                "subagents fits inside narrowed chip at 1.3x ($sub in $atStart)",
+                sub.left >= atStart.left && sub.right <= atStart.right + 1f,
+            )
         }
     }
 }

@@ -2,6 +2,26 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.21.4
+
+Released 2027-01-01. Seven repairs for the web and Android, most of them for a phone. Nothing has to change in an app, and for Swift nothing is different.
+
+### Every platform
+
+- **The open session leaves room for the others at the edge of a `NockerlSessionChipsBar`.** One with a long name took all of a narrow row, and nobody could get to whoever was behind it. Now the edge pushes it together, down to 40 percent of what one sees of the row.
+- **On a phone, the pill of a `NockerlProjectPage` is there at the newest message, and away while somebody reads what came before.** Until now it was the other way round. It comes back at the newest message, already on the way there when somebody goes down a long way at once, and when a session waits for an answer.
+- **It goes the same way as it comes:** up behind the line, and out from there. Before, it only faded.
+- **The peak of a line across the top no longer touches the name of the pill.** 6 are free between the two.
+
+### React
+
+- **What scrolls in a `NockerlPane` cannot be moved sideways any more.** The ground of a row reached beyond its edge, so a finger or a trackpad could move the whole list to and fro by 8.
+
+### Android
+
+- **The peak of a `NockerlNavLine` across the top takes a finger, too.** Until now only the strip above it did, and a pull that began on the peak went to the page.
+- **The pill also comes back when the app itself brings the chat to the newest message,** when a `NockerlProjectPage` has its list in `messages`.
+
 ## 2.21.3
 
 Released 2027-01-01. Four repairs: one for the web and Android, and three for the web alone. Nothing has to change in an app, and for Swift nothing is different.

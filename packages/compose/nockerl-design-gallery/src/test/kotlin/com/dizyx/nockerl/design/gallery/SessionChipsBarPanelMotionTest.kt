@@ -333,6 +333,49 @@ class SessionChipsBarPanelMotionTest {
         }
 
     @Test
+    fun `panel peak points at the middle of what one sees of a narrowed held open chip`() =
+        runComposeUiTest {
+            val sessions =
+                listOf(
+                    NockerlSession("s1", "North Hut"),
+                    NockerlSession("s2", "East Shed"),
+                    NockerlSession("lake", "The long way around the lake", subagents = 2),
+                    NockerlSession("s4", "West Mill"),
+                    NockerlSession("s5", "South Pond"),
+                )
+            lateinit var colors: NockerlColors
+            setContent {
+                NockerlTheme(mode = ThemeMode.DARK) {
+                    colors = LocalNockerlColors.current
+                    NockerlSessionChipsBar(
+                        sessions = sessions,
+                        open = "lake",
+                        onOpen = {},
+                        onAdd = {},
+                        tools = GreenhouseTools,
+                        modifier = Modifier.testTag("bar"),
+                        panelAbout = "lake",
+                        onPanelClose = {},
+                        panel = {
+                            NockerlSessionPanel("Details", isNew = false) {
+                                Box(Modifier.fillMaxWidth().height(120.dp)) { Text("Body") }
+                            }
+                        },
+                    )
+                }
+            }
+            waitForIdle()
+            val fullW = onNodeWithText("The long way around the lake").fetchSemanticsNode().place.width
+            // Swipe left so the open chip is held and narrowed at the start edge.
+            onNodeWithText("The long way around the lake").performTouchInput { swipeLeft() }
+            waitForIdle()
+            val narrowed = onNodeWithText("The long way around the lake").fetchSemanticsNode().place
+            assertTrue("open chip narrowed (${narrowed.width} < $fullW - 20)", narrowed.width < fullW - 20f)
+            val tip = findPeakTipX(screenshot(), colors, rowBottom = narrowed.bottom.toInt())
+            assertEquals("peak points at middle of narrowed chip", narrowed.center.x, tip, 2f)
+        }
+
+    @Test
     fun `plus cyan ground fades to a plain gray x when open, and open session chip is never faded`() =
         runComposeUiTest {
             var sessions by mutableStateOf(withLeft(0.6f).take(3))

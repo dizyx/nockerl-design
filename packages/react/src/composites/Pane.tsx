@@ -38,7 +38,8 @@ export interface NockerlPaneProps {
 
 export const NOCKERL_PANE_STYLES = `
 .nk-pane.nk-surface { box-sizing: border-box; display: flex; flex-direction: column; width: 100%; max-height: 100%; min-height: 0; padding-inline: var(--space-3); overflow: hidden; background: linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1)); color: var(--color-on-card); }
-.nk-pane__body { box-sizing: border-box; flex: 0 1 auto; min-height: 0; padding-bottom: var(--space-3); overflow-y: auto; overscroll-behavior: contain; }
+/* It reaches to both edges of the card, and has the room at its sides inside. What lights up beside a row lies in there, so nothing is cut off, and nothing can be moved sideways. */
+.nk-pane__body { box-sizing: border-box; flex: 0 1 auto; min-height: 0; margin-inline: calc(-1 * var(--space-3)); padding: 0 var(--space-3) var(--space-3); overflow-y: auto; overscroll-behavior: contain; }
 `;
 
 const LONG = 240;

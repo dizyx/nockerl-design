@@ -28,7 +28,7 @@ import kotlin.math.roundToInt
 internal enum class PageRoom(
     val pane: Dp?,
 ) {
-    /** A phone. The pill is as wide as it can be, and goes away while somebody reads on. */
+    /** A phone. The pill is as wide as it can be, and goes away while somebody reads what came before. */
     SMALL(null),
     MIDDLE(null),
     WIDE(PANE),

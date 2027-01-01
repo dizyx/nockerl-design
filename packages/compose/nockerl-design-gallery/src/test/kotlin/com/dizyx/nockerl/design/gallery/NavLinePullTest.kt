@@ -2,7 +2,12 @@ package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
@@ -15,9 +20,14 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.TouchInjectionScope
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -295,11 +305,214 @@ class NavLinePullTest {
             assertEquals(listOf("seeds"), garden.tapped)
         }
 
+    @Test
+    fun `across the top, a finger on the tip or middle of the peak pulls, slides, and taps without jumping`() {
+        garden.size = 411 to 860
+        show { colors ->
+            val openX = signs().getValue("Greenhouse").x
+            val weatherX = signs().getValue("Weather").x
+            val pondX = signs().getValue("Pond").x
+
+            // Pull down from the tip (openX, 81) without jumping.
+            finger { down(Offset(openX, 81f)) }
+            finger { moveTo(Offset(openX, 95f)) }
+            finger { moveTo(Offset(weatherX, 210f)) }
+            val ways = List(30) { frame().tip(colors, isSide = false).y }
+            assertTrue(
+                "starts smoothly from peak without jump: $ways",
+                (listOf(81f) + ways).zipWithNext { a, b -> b - a }.all {
+                    it <
+                        60
+                },
+            )
+            assertEquals(Offset(weatherX, 210f), tip(colors, isSide = false), 2f)
+            finger { up() }
+            assertEquals(listOf("weather"), garden.tapped)
+            repeat(60) { frame() }
+            assertEquals(Offset(weatherX, 81f), tip(colors, isSide = false), 2f)
+
+            // Peak moved to Weather: pull from the middle of Weather's peak (weatherX, 68) to Pond.
+            garden.tapped.clear()
+            pull((weatherX to 68), (weatherX to 180), (pondX to 210))
+            finger { up() }
+            assertEquals(listOf("pond"), garden.tapped)
+            repeat(60) { frame() }
+            assertEquals(Offset(pondX, 81f), tip(colors, isSide = false), 2f)
+
+            // Slide along from the tip of Pond's peak (pondX, 81) back to Weather.
+            garden.tapped.clear()
+            pull((pondX to 81), (weatherX to 81))
+            assertEquals(
+                "tip comes out by itself when sliding from peak",
+                Offset(weatherX, 212f),
+                tip(colors, isSide = false),
+                2f,
+            )
+            finger { up() }
+            assertEquals(listOf("weather"), garden.tapped)
+            repeat(60) { frame() }
+
+            // Tap on the tip of Weather's peak brings all names (Files is only in the list across the top).
+            assertEquals(0, onAllNodes(hasContentDescription("Files")).fetchSemanticsNodes().size)
+            finger { click(Offset(weatherX, 81f)) }
+            repeat(60) { frame() }
+            assertEquals(1, onAllNodes(hasContentDescription("Files")).fetchSemanticsNodes().size)
+        }
+    }
+
+    @Test
+    fun `across the top, the page and pill title below the peak get nothing while 40 beside it belongs to the page`() {
+        garden.size = 443 to 970
+        garden.open = "weather"
+        var pageTaps = 0
+        var titleTaps = 0
+        var scrolled = 0
+        show(page = {
+            val scroll = rememberScrollState()
+            SideEffect { scrolled = scroll.value }
+            Box(Modifier.fillMaxSize().clickable { pageTaps++ }) {
+                Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+                    Box(Modifier.padding(top = 12.dp, start = 12.dp, end = 12.dp)) {
+                        NockerlSessionChipsBar(
+                            sessions = GreenhouseSessions,
+                            open = "main",
+                            onOpen = {},
+                            title = "Greenhouse",
+                            onTitle = { titleTaps++ },
+                            tools = GreenhouseTools,
+                        )
+                    }
+                    repeat(40) { Text("Line $it", Modifier.padding(20.dp)) }
+                }
+            }
+        }) {
+            val weatherX = signs().getValue("Weather").x
+            val pondX = signs().getValue("Pond").x
+
+            // Pull down from the peak tip right above the pill title: opens Pond, page/title untouched.
+            pull((weatherX to 81), (weatherX to 180), (pondX to 210))
+            finger { up() }
+            repeat(60) { frame() }
+            assertEquals(listOf("pond"), garden.tapped)
+            assertEquals(0, pageTaps)
+            assertEquals(0, titleTaps)
+            assertEquals(0, scrolled)
+
+            // Tap on Pond's peak tip: opens names (Inbox is only in the list), page/title untouched.
+            assertEquals(0, onAllNodes(hasContentDescription("Inbox")).fetchSemanticsNodes().size)
+            finger { click(Offset(pondX, 81f)) }
+            repeat(60) { frame() }
+            assertEquals(1, onAllNodes(hasContentDescription("Inbox")).fetchSemanticsNodes().size)
+            assertEquals(0, pageTaps)
+            assertEquals(0, titleTaps)
+
+            // Close names by tapping below them, then tap 40 beside Pond's peak tip: lands on the pill title on the page.
+            finger { click(Offset(200f, 850f)) }
+            repeat(60) { frame() }
+            assertEquals(0, onAllNodes(hasContentDescription("Inbox")).fetchSemanticsNodes().size)
+            finger { click(Offset(pondX + 40f, 81f)) }
+            repeat(20) { frame() }
+            assertEquals("40 beside tip hits the pill title on the page", 1, titleTaps)
+            assertEquals(
+                "and does not open names",
+                0,
+                onAllNodes(hasContentDescription("Inbox")).fetchSemanticsNodes().size,
+            )
+        }
+    }
+
+    @Test
+    fun `across the top, the peak touch area moves on reorder and grows with large letters`() {
+        garden.size = 443 to 970
+        var pageTaps = 0
+        show(fontScale = 1.3f, page = { Box(Modifier.fillMaxSize().clickable { pageTaps++ }) }) {
+            val openBefore = signs().getValue("Greenhouse").x
+            val weatherX = signs().getValue("Weather").x
+            // At fontScale 1.3, base = 70.2, peak tip = 97.2, half-width = 31.2 (> 24).
+            // Starting 28 beside the tip works because it grew with grown.
+            pull((openBefore + 28f to 97f), (openBefore + 28f to 200f), (weatherX to 220f))
+            finger { up() }
+            repeat(60) { frame() }
+            assertEquals(listOf("weather"), garden.tapped)
+            assertEquals(0, pageTaps)
+
+            // Reorder projects so Weather moves to the first spot; its old spot now belongs to the page.
+            val weatherOld = signs().getValue("Weather").x
+            garden.projects = listOf(garden.projects[2]) + garden.projects.filterIndexed { i, _ -> i != 2 }
+            repeat(60) { frame() }
+            val weatherNew = signs().getValue("Weather").x
+            assertTrue("Weather moved ($weatherNew != $weatherOld)", abs(weatherNew - weatherOld) > 50f)
+            finger { click(Offset(weatherOld, 97f)) }
+            repeat(20) { frame() }
+            assertEquals("old peak place now hits the page", 1, pageTaps)
+            assertEquals(0, onAllNodes(hasContentDescription("Files")).fetchSemanticsNodes().size)
+            finger { click(Offset(weatherNew, 97f)) }
+            repeat(60) { frame() }
+            assertEquals(
+                "new peak place opens names",
+                1,
+                onAllNodes(hasContentDescription("Files")).fetchSemanticsNodes().size,
+            )
+        }
+    }
+
+    @Test
+    fun `across the top from right to left, a finger on the peak pulls and taps`() {
+        garden.size = 411 to 860
+        show(LayoutDirection.Rtl) {
+            val openX = signs().getValue("Greenhouse").x
+            val weatherX = signs().getValue("Weather").x
+            pull((openX to 81), (openX to 180), (weatherX to 210))
+            finger { up() }
+            assertEquals(listOf("weather"), garden.tapped)
+            repeat(60) { frame() }
+            val nextX = signs().getValue("Weather").x
+            finger { click(Offset(nextX, 81f)) }
+            repeat(60) { frame() }
+            assertEquals(1, onAllNodes(hasContentDescription("Files")).fetchSemanticsNodes().size)
+        }
+    }
+
+    @Test
+    fun `at the side, a finger on the peak tip pulls, slides, and taps like the strip, including for a second page`() {
+        garden.size = 1280 to 800
+        garden.standBeside = setOf("files")
+        garden.beside = "files"
+        show {
+            // Pull from primary peak tip (71, 84) to Seeds (276).
+            pull((71 to 84), (200 to 84), (330 to 276))
+            finger { up() }
+            assertEquals(listOf("seeds"), garden.tapped)
+            repeat(60) { frame() }
+
+            // Slide along from Seeds peak tip (71, 276) to Compost (324).
+            garden.tapped.clear()
+            pull((71 to 276), (71 to 328))
+            finger { up() }
+            assertEquals(listOf("compost"), garden.tapped)
+            repeat(60) { frame() }
+
+            // Pull from second page peak tip (71, 766) to Pond (228).
+            garden.tapped.clear()
+            pull((71 to 766), (200 to 766), (330 to 228))
+            finger { up() }
+            assertEquals(listOf("pond"), garden.tapped)
+            repeat(60) { frame() }
+
+            // Tap on peak tip brings names (Nockerl head appears only when names are out).
+            assertEquals(0, onAllNodes(hasText("Nockerl")).fetchSemanticsNodes().size)
+            finger { click(Offset(71f, 228f)) }
+            repeat(60) { frame() }
+            assertEquals(1, onAllNodes(hasText("Nockerl")).fetchSemanticsNodes().size)
+        }
+    }
+
     private fun show(
         direction: LayoutDirection = LayoutDirection.Ltr,
+        fontScale: Float = 1f,
         page: @androidx.compose.runtime.Composable (String) -> Unit = {},
         then: ComposeUiTest.(NockerlColors) -> Unit,
-    ) = showInChat(content = {
+    ) = showInChat(fontScale = fontScale, content = {
         val hand =
             object : HapticFeedback {
                 override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {

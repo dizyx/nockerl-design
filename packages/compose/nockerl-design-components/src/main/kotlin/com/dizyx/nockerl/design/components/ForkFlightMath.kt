@@ -170,7 +170,8 @@ internal fun interpolateFlightBox(
 
 /**
  * Computes the target scroll offset (non-negative magnitude along reading direction) that brings all newly
- * forked chips into view, or at least the first one when all of them together do not fit.
+ * forked chips into view, or at least the first one when all of them together do not fit. At an edge the open
+ * chip gets narrower, but never less than [leastHeld].
  */
 internal fun scrollTargetForNew(
     places: List<RowPiece>,
@@ -179,6 +180,7 @@ internal fun scrollTargetForNew(
     viewWidth: Int,
     currentScroll: Int,
     fade: Int,
+    leastHeld: Int,
 ): Int {
     if (newIndices.isEmpty() || viewWidth <= 0) return currentScroll
     val firstIdx = newIndices.first()
@@ -191,18 +193,12 @@ internal fun scrollTargetForNew(
 
     val seen = RowPiece(currentScroll, currentScroll + viewWidth)
     val held = if (openOne != null && openIndex != firstIdx) openOne.isHeldAt(seen) else null
-    val openW = openOne?.wide ?: 0
-    val startHeld = if (held == RowEnd.START) openW else 0
-    val endHeld = if (held == RowEnd.END) openW else 0
-    val free = RowPiece(seen.from + startHeld, max(seen.from + startHeld, seen.to - endHeld))
-    var next = max(0, group.comesInto(free, fade) - startHeld)
+    val takes = if (held != null) openOne!!.heldWide(seen, leastHeld) else 0
+    val startHeld = if (held == RowEnd.START) takes else 0
+    val free = RowPiece(seen.from + startHeld, max(seen.from + startHeld, seen.to - takes + startHeld))
+    val next = max(0, group.comesInto(free, fade) - startHeld)
     // Re-check whether scrolling to `next` causes the open chip to stick at start and cover the target.
-    if (openOne != null && openIndex < firstIdx) {
-        val afterSeen = RowPiece(next, next + viewWidth)
-        if (openOne.isHeldAt(afterSeen) == RowEnd.START) {
-            val maxWithoutCover = max(0, group.from - openW)
-            if (next > maxWithoutCover) next = maxWithoutCover
-        }
-    }
-    return next
+    val afterSeen = RowPiece(next, next + viewWidth)
+    val covers = openOne != null && openIndex < firstIdx && openOne.isHeldAt(afterSeen) == RowEnd.START
+    return if (covers) min(next, max(0, group.from - openOne.heldWide(afterSeen, leastHeld))) else next
 }
