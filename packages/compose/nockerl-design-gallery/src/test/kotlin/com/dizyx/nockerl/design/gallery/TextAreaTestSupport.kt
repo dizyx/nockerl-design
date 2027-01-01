@@ -1,7 +1,10 @@
 package com.dizyx.nockerl.design.gallery
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -16,12 +19,15 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlButton
@@ -63,10 +69,12 @@ internal class AreaHost {
     var readOnly by mutableStateOf(false)
     var minLines by mutableStateOf(1)
     var maxLines by mutableStateOf(8)
+    var restLines by mutableStateOf<Int?>(null)
     var hasMic by mutableStateOf(true)
     var micEnabled by mutableStateOf(true)
     var recording by mutableStateOf<NockerlFieldRecording?>(null)
     var hasAccessory by mutableStateOf(false)
+    var accessoryHeight by mutableStateOf<Dp?>(null)
     var hasCorner by mutableStateOf(false)
     var wide by mutableStateOf(380.dp)
     var direction by mutableStateOf(LayoutDirection.Ltr)
@@ -120,18 +128,26 @@ internal class AreaHost {
                     readOnly = readOnly,
                     minLines = minLines,
                     maxLines = maxLines,
+                    restLines = restLines,
                     onMic = if (hasMic) ({ heard += "mic" }) else null,
                     micEnabled = micEnabled,
                     recording = recording,
                     accessory =
                         if (hasAccessory) {
                             {
+                                val tall = accessoryHeight
+                                val accMod =
+                                    if (tall != null) {
+                                        Modifier.height(tall).testTag("accessory")
+                                    } else {
+                                        Modifier.testTag("accessory")
+                                    }
                                 NockerlButton(
                                     text = "Studio",
                                     onClick = { heard += "accessory" },
                                     variant = NockerlButtonVariant.GHOST,
                                     size = NockerlButtonSize.SM,
-                                    modifier = Modifier.testTag("accessory"),
+                                    modifier = accMod,
                                 )
                             }
                         } else {
@@ -189,5 +205,27 @@ internal fun ComposeUiTest.areaRect(): Rect = onNodeWithTag("area").fetchSemanti
 
 internal fun hasEditableText() = SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)
 
+internal fun hasLiveRegion() = SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)
+
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.fieldNode() = onNode(hasEditableText())
+
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.pillNode(description: String) =
+    onNode(hasContentDescription(description) and !hasLiveRegion())
+
+/** Draws the Compose root view itself, avoiding multi-window overlays like the cursor handle popup. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.rootBitmap(): Bitmap {
+    val view = (fieldNode().fetchSemanticsNode().root as ViewRootForTest).view
+    val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+    view.draw(Canvas(bmp))
+    return bmp
+}
+
+internal data class HeightRun(
+    val name: String,
+    val heights: List<Int>,
+    val from: Int,
+    val to: Int,
+)

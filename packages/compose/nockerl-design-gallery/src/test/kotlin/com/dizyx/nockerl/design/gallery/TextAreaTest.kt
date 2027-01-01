@@ -1,10 +1,15 @@
 package com.dizyx.nockerl.design.gallery
 
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -28,6 +33,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlFieldRecordingPhase.ERROR
@@ -47,6 +53,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowInstrumentation
+import kotlin.math.abs
 
 /**
  * Behavioral tests for [NockerlTextArea]: plain mode, prompt mode with microphone, accessory, corner,
@@ -158,10 +165,29 @@ class TextAreaTest {
                 focusedCyan > beforeCyan + 10,
             )
 
-            // Accessory button works.
+            // Accessory button shares the microphone's line and keeps an 88dp field at 48dp height.
+            val accBox = onNodeWithTag("accessory").fetchSemanticsNode().place
+            assertEquals("field stays 88dp (176px at 2x) with 48dp accessory", 176f, areaRect().height, 1.5f)
+            assertTrue(
+                "accessory and mic share vertical center: acc=${accBox.center.y} mic=${micBox.center.y}",
+                abs(accBox.center.y - micBox.center.y) <= 1f,
+            )
             onNodeWithText("Studio").performClick()
             waitForIdle()
             assertEquals(listOf("mic", "accessory"), host.heard)
+
+            // An accessory taller than 48dp makes the field taller while staying aligned with the microphone.
+            host.accessoryHeight = 64.dp
+            waitForIdle()
+            val tallAcc = onNodeWithTag("accessory").fetchSemanticsNode().place
+            val tallMic = mic.fetchSemanticsNode().place
+            assertTrue("taller accessory grows field: ${areaRect().height}", areaRect().height > 190f)
+            assertTrue(
+                "tall accessory and mic still share vertical center: ${tallAcc.center.y} vs ${tallMic.center.y}",
+                abs(tallAcc.center.y - tallMic.center.y) <= 1f,
+            )
+            host.accessoryHeight = null
+            waitForIdle()
 
             // micEnabled = false, enabled = false, readOnly = true all disable mic.
             host.micEnabled = false
@@ -266,14 +292,14 @@ class TextAreaTest {
             // TRANSCRIBING: Cancel only, no Done.
             host.recording = host.says(TRANSCRIBING)
             waitForIdle()
-            onNodeWithContentDescription("Transcribing…").assertExists()
+            pillNode("Transcribing…").assertExists()
             onNodeWithText("Cancel").assertExists()
             assertEquals(0, onAllNodes(hasContentDescription("Done")).fetchSemanticsNodes().size)
 
             // ERROR with retry: Cancel + Try again.
             host.recording = host.says(ERROR, error = "No sound", withRetry = true)
             waitForIdle()
-            onNodeWithContentDescription("No sound").assertExists()
+            pillNode("No sound").assertExists()
             onNodeWithText("Try again").performClick()
             waitForIdle()
             assertEquals(listOf("cancel", "done", "retry"), host.heard)
@@ -325,7 +351,15 @@ class TextAreaTest {
     @Test
     fun `phone keyboard hides on recording, stays hidden after, and returns on tap`() {
         val host = AreaHost().apply { value = "Water it" }
-        showInChat(content = { host.Content() }) {
+        var pageScroll: androidx.compose.foundation.ScrollState? = null
+        showInChat(content = {
+            val scroll = rememberScrollState().also { pageScroll = it }
+            Column(Modifier.verticalScroll(scroll)) {
+                Spacer(Modifier.height(700.dp))
+                host.Content()
+                Spacer(Modifier.height(900.dp))
+            }
+        }) {
             fieldNode().requestFocus()
             waitForIdle()
             val hiddenBefore = host.keyboard.hidden
@@ -341,8 +375,19 @@ class TextAreaTest {
             fieldNode().assertIsFocused()
             assertEquals("keyboard does not come back by itself", shownBeforeEnd, host.keyboard.shown)
 
+            // Dragging 200 dp starting inside the field (scrolling the page) must not bring the keyboard.
+            val fieldBefore = fieldNode().fetchSemanticsNode().place
+            onRoot().performTouchInput {
+                swipe(start = fieldBefore.center, end = fieldBefore.center + Offset(0f, -200f), durationMillis = 300L)
+            }
+            waitForIdle()
+            assertTrue("page actually scrolled: ${pageScroll?.value}", (pageScroll?.value ?: 0) > 100)
+            val fieldAfter = fieldNode().fetchSemanticsNode().place
+            assertTrue("field still visible after scroll: $fieldAfter", fieldAfter.top > 0f && fieldAfter.bottom < 900f)
+            assertEquals("drag does not bring keyboard", shownBeforeEnd, host.keyboard.shown)
+
             // A tap into the field brings the keyboard.
-            fieldNode().performClick()
+            onRoot().performTouchInput { click(fieldAfter.center) }
             waitForIdle()
             assertTrue("tap brings keyboard", host.keyboard.shown > shownBeforeEnd)
         }
@@ -459,7 +504,7 @@ class TextAreaTest {
     }
 
     @Test
-    fun `talkback binds label without replacing words, describes pill, and announces new words`() {
+    fun `talkback binds label without replacing words, describes pill, and announces via persistent 1dp live region`() {
         turnScreenReaderOn()
         val host =
             AreaHost().apply {
@@ -480,18 +525,44 @@ class TextAreaTest {
                     .orEmpty()
             assertTrue("label belongs to field: $mergedTexts", "What should it do?" in mergedTexts)
 
-            // Recording pill describes its status and phase live region exists.
+            // The live region already exists BEFORE recording starts, with non-zero screen bounds so TalkBack finds it.
+            val liveId = onNode(hasLiveRegion()).fetchSemanticsNode().id
+            val beforeInfo = provider.createAccessibilityNodeInfo(liveId)!!
+            val bounds = android.graphics.Rect()
+            beforeInfo.getBoundsInScreen(bounds)
+            assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, beforeInfo.liveRegion)
+            assertTrue("live region has non-zero bounds: $bounds", bounds.width() > 0 && bounds.height() > 0)
+            assertNull("silent before recording", beforeInfo.contentDescription)
+
+            // Starting recording updates the EXACT SAME live region node so TalkBack announces it.
             host.recording = host.says(RECORDING)
             waitForIdle()
-            onNodeWithContentDescription("Recording, 0:48").assertExists()
-            onNodeWithContentDescription("Recording started").assertExists()
+            pillNode("Recording, 0:48").assertExists()
+            val recInfo = provider.createAccessibilityNodeInfo(liveId)!!
+            assertEquals("Recording started", recInfo.contentDescription?.toString())
+            assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, recInfo.liveRegion)
 
-            // Finishing recording with new words exposes a polite live region with the added words.
+            // Transcribing updates the same live region node.
+            host.recording = host.says(TRANSCRIBING)
+            waitForIdle()
+            val transInfo = provider.createAccessibilityNodeInfo(liveId)!!
+            assertEquals("Transcribing…", transInfo.contentDescription?.toString())
+
+            // Finishing recording with new words updates the same live region node with the added words.
             host.recording = null
             host.value = "Water it every morning"
             waitForIdle()
-            val announced = onNodeWithContentDescription("every morning").fetchSemanticsNode()
-            assertTrue(SemanticsProperties.LiveRegion in announced.config)
+            val wordsInfo = provider.createAccessibilityNodeInfo(liveId)!!
+            assertEquals("every morning", wordsInfo.contentDescription?.toString())
+            assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, wordsInfo.liveRegion)
+
+            // At rest with restLines = 2, TalkBack still hears ALL of the words.
+            host.restLines = 2
+            host.value = manyLines(6)
+            waitForIdle()
+            val restedField = fieldNode().fetchSemanticsNode()
+            val restedInfo = provider.createAccessibilityNodeInfo(restedField.id)!!
+            assertEquals(manyLines(6), restedInfo.text.toString())
         }
     }
 

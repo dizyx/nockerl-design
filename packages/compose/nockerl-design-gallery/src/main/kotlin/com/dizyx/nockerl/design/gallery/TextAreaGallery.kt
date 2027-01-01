@@ -226,6 +226,20 @@ private fun PromptStates(twoColumns: Boolean) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
+            {
+                NockerlTextArea(
+                    value = LONG_PROMPT,
+                    onValueChange = {},
+                    label = "At rest",
+                    showLabel = false,
+                    minLines = 1,
+                    restLines = 2,
+                    onMic = {},
+                    accessory = { AccountAccessory() },
+                    corner = { RemoveCorner() },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
         )
 
     GalleryGroupFullWidth {
@@ -253,8 +267,8 @@ private fun PromptStates(twoColumns: Boolean) {
 }
 
 /** Prompt text area with microphone in every recording phase, on a phone. */
-@ShowkaseComposable(name = "TextArea · Prompt", group = GROUP, heightDp = 1350)
-@Preview(heightDp = 1350)
+@ShowkaseComposable(name = "TextArea · Prompt", group = GROUP, heightDp = 1480)
+@Preview(heightDp = 1480)
 @Composable
 fun GalleryTextAreaPrompt() = PromptStates(twoColumns = false)
 

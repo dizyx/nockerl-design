@@ -352,6 +352,19 @@ class AskedBeforehandTest {
                         recording = sampleRecording(NockerlFieldRecordingPhase.ERROR, errorMessage = REASON),
                     )
                 },
+            "a field at rest" to
+                {
+                    NockerlTextArea(
+                        value = LINES,
+                        onValueChange = {},
+                        label = "What should it do?",
+                        minLines = 1,
+                        restLines = 2,
+                        onMic = {},
+                        accessory = { Text("Studio") },
+                        corner = { Text("X") },
+                    )
+                },
             "the way back to the newest message" to { NockerlJumpToLatest({}, count = 3) },
             "a banner" to { NockerlBanner(SCRIPT, title = REASON, actionLabel = "Try again", onAction = {}) },
             "steps below each other" to {

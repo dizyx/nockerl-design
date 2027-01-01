@@ -5,14 +5,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.Density
@@ -71,7 +78,7 @@ class TextAreaLayoutAndMotionTest {
                             TRANSCRIBING -> "Transcribing…"
                             ERROR -> "No sound"
                         }
-                    val pill = onNodeWithContentDescription(pillName).fetchSemanticsNode().place
+                    val pill = pillNode(pillName).fetchSemanticsNode().place
 
                     assertEquals("$text / $phase height", expectedH, well.height, 1.5f)
                     val tolX = if (phase == ERROR) 9f else 1.5f
@@ -260,7 +267,7 @@ class TextAreaLayoutAndMotionTest {
                                     ERROR -> longError
                                 }
                             val cancel = onNodeWithText("Cancel").fetchSemanticsNode().place
-                            val pill = onNodeWithContentDescription(pillName).fetchSemanticsNode().place
+                            val pill = pillNode(pillName).fetchSemanticsNode().place
                             val again =
                                 if (phase == ERROR) onNodeWithText("Try again").fetchSemanticsNode().place else null
                             val done =
@@ -320,7 +327,7 @@ class TextAreaLayoutAndMotionTest {
                             TRANSCRIBING -> "Transcribing…"
                             else -> "No sound"
                         }
-                    val pill = onNodeWithContentDescription(pillName).fetchSemanticsNode().place
+                    val pill = pillNode(pillName).fetchSemanticsNode().place
                     assertTrue("$dir 380dp $phase stacked", pill.bottom <= cancel.top + 1f)
                     assertEquals("$dir 380dp $phase cutOff", emptyList<String>(), cutOff())
                 }
@@ -332,7 +339,7 @@ class TextAreaLayoutAndMotionTest {
                     waitForIdle()
                     val cancel = onNodeWithText("Cancel").fetchSemanticsNode().place
                     val pillName = if (phase == RECORDING) "Recording, 0:48" else "No sound"
-                    val pill = onNodeWithContentDescription(pillName).fetchSemanticsNode().place
+                    val pill = pillNode(pillName).fetchSemanticsNode().place
                     assertTrue("$dir 230dp $phase stacked", pill.bottom <= cancel.top + 1f)
                     assertEquals("$dir 230dp $phase cutOff", emptyList<String>(), cutOff())
                 }
@@ -375,6 +382,212 @@ class TextAreaLayoutAndMotionTest {
                 "pill gone immediately",
                 0,
                 onAllNodes(hasContentDescription("Recording, 0:48")).fetchSemanticsNodes().size,
+            )
+        }
+    }
+
+    @Test
+    fun `restLines keeps long text small with ellipsis, tap opens at cursor, focus on mic holds, blur rests`() {
+        val host =
+            AreaHost().apply {
+                value = manyLines(6)
+                restLines = 2
+                showOther = true
+            }
+        showInChat(content = { host.Content() }) {
+            val fieldAtRest = onAllNodes(hasEditableText())[0].fetchSemanticsNode().place
+            assertEquals("rests at 2 lines = 44dp", 44f, fieldAtRest.height, 1.5f)
+            assertEquals("well = 12 + 44 + 54 = 110dp", 110f, areaRect().height, 1.5f)
+            val line2AtRest =
+                screenshot().colors(
+                    Rect(fieldAtRest.left, fieldAtRest.top + 22f, fieldAtRest.right, fieldAtRest.top + 44f),
+                )
+
+            // Tap on the second line opens all 6 lines, keeps top (scroll = 0), and puts cursor on line 2.
+            onRoot().performTouchInput { click(Offset(fieldAtRest.left + 12f, fieldAtRest.top + 22f + 11f)) }
+            waitForIdle()
+            val openNode = onAllNodes(hasEditableText())[0].fetchSemanticsNode()
+            assertEquals("opens to 6 lines = 132dp", 132f, openNode.place.height, 1.5f)
+            val line2Open =
+                screenshot().colors(
+                    Rect(
+                        openNode.place.left,
+                        openNode.place.top + 22f,
+                        openNode.place.right,
+                        openNode.place.top + 44f,
+                    ),
+                )
+            assertTrue("ellipsis changed line 2 pixels between rest and open", line2AtRest != line2Open)
+            val sel = openNode.config.getOrNull(SemanticsProperties.TextSelectionRange)!!
+            val cursorLine = host.value.substring(0, sel.start).count { it == '\n' } + 1
+            assertEquals("cursor on line 2", 2, cursorLine)
+            val scroll = openNode.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)
+            assertTrue("scroll stayed at top", scroll == null || scroll.value() < 1f)
+
+            // Focus on microphone keeps it open; focus on another field rests it again.
+            onNodeWithContentDescription("Voice input, What should it do?").requestFocus()
+            waitForIdle()
+            assertEquals(
+                "mic focus holds 132dp",
+                132f,
+                onAllNodes(hasEditableText())[0].fetchSemanticsNode().place.height,
+                1.5f,
+            )
+
+            onNodeWithTag("other").requestFocus()
+            waitForIdle()
+            assertEquals(
+                "blur rests back to 44dp",
+                44f,
+                onAllNodes(hasEditableText())[0].fetchSemanticsNode().place.height,
+                1.5f,
+            )
+
+            // Short text stays 1 line (22dp), and without restLines long text opens at once.
+            host.value = "Water it"
+            waitForIdle()
+            assertEquals(
+                "short text stays 22dp",
+                22f,
+                onAllNodes(hasEditableText())[0].fetchSemanticsNode().place.height,
+                1.5f,
+            )
+
+            host.value = manyLines(6)
+            host.restLines = null
+            waitForIdle()
+            assertEquals(
+                "without restLines stays 132dp",
+                132f,
+                onAllNodes(hasEditableText())[0].fetchSemanticsNode().place.height,
+                1.5f,
+            )
+        }
+    }
+
+    @Test
+    fun `tapping a resting field moves no word on its first line in LTR, RTL, and with corner`() {
+        val text =
+            "Water the tomatoes when it is warmer than 30 degrees outside, and open a window there\n${manyLines(3)}"
+        val cases =
+            listOf(
+                Triple(LayoutDirection.Ltr, 380.dp, false),
+                Triple(LayoutDirection.Ltr, 300.dp, true),
+                Triple(LayoutDirection.Rtl, 380.dp, true),
+            )
+        for ((dir, w, corner) in cases) {
+            val host =
+                AreaHost().apply {
+                    value = text
+                    restLines = 2
+                    direction = dir
+                    wide = w
+                    hasCorner = corner
+                }
+            showInChat(content = { host.Content() }) {
+                val field = fieldNode().fetchSemanticsNode().place
+                val strip = Rect(field.left, field.top, field.right, field.top + 20f)
+                val before = rootBitmap().colors(strip)
+                onRoot().performTouchInput { click(Offset(field.left + 60f, field.top + 33f)) }
+                waitForIdle()
+                val after = rootBitmap().colors(strip)
+                val diff = before.indices.filter { before[it] != after[it] }
+                val wPx = strip.width.toInt().coerceAtLeast(1)
+                val sample =
+                    diff.take(5).map { idx ->
+                        val a = Integer.toHexString(before[idx])
+                        val b = Integer.toHexString(after[idx])
+                        "(${idx % wPx},${idx / wPx}): $a->$b"
+                    }
+                assertEquals(
+                    "$dir $w corner=$corner first line pixel-identical (${diff.size} diff: $sample)",
+                    0,
+                    diff.size,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `restLines opens and closes with monotonic spring and snaps with reduced motion`() {
+        val host =
+            AreaHost().apply {
+                value = manyLines(6)
+                restLines = 2
+                showOther = true
+            }
+        showInChat(content = { host.Content() }) {
+            fun trace(move: () -> Unit): List<Int> {
+                mainClock.autoAdvance = false
+                move()
+                val seen =
+                    List(45) {
+                        mainClock.advanceTimeByFrame()
+                        val box = onAllNodes(hasEditableText())[0].fetchSemanticsNode().place
+                        box.height.toInt()
+                    }
+                mainClock.autoAdvance = true
+                waitForIdle()
+                return seen
+            }
+            val field = onAllNodes(hasEditableText())[0].fetchSemanticsNode().place
+            val up = trace { onRoot().performTouchInput { click(Offset(field.left + 12f, field.top + 33f)) } }
+            val down = trace { onNodeWithTag("other").requestFocus() }
+            for ((name, heights, from, to) in listOf(HeightRun("up", up, 44, 132), HeightRun("down", down, 132, 44))) {
+                val lo = minOf(from, to)
+                val hi = maxOf(from, to)
+                val steps = heights.zipWithNext { a, b -> abs(b - a) }
+                assertEquals("$name starts near $from: $heights", from.toFloat(), heights.first().toFloat(), 2f)
+                assertEquals("$name ends at $to: $heights", to.toFloat(), heights.last().toFloat(), 2f)
+                assertTrue("$name stays within [$lo, $hi]: $heights", heights.all { it in (lo - 1)..(hi + 1) })
+                assertTrue("$name max step <= 40: ${steps.max()}", steps.max() <= 40)
+                assertTrue("$name animates across multiple frames: $steps", steps.count { it > 0 } > 5)
+            }
+        }
+
+        // Reduced motion: opens and closes with zero intermediate heights.
+        val stillHost =
+            AreaHost().apply {
+                value = manyLines(6)
+                restLines = 2
+                showOther = true
+            }
+        runComposeUiTest(effectContext = AnimationScale(0f)) {
+            setContent {
+                NockerlTheme(mode = ThemeMode.DARK) {
+                    val colors = LocalNockerlColors.current
+                    CompositionLocalProvider(LocalDensity provides Density(1f, 1f)) {
+                        Column(modifier = Modifier.fillMaxSize().background(colors.chatBg)) { stillHost.Content() }
+                    }
+                }
+            }
+            waitForIdle()
+            val field = onAllNodes(hasEditableText())[0].fetchSemanticsNode().place
+            assertEquals(44f, field.height, 1.5f)
+            mainClock.autoAdvance = false
+            onRoot().performTouchInput { click(Offset(field.left + 12f, field.top + 33f)) }
+            val opened =
+                List(6) {
+                    mainClock.advanceTimeByFrame()
+                    onAllNodes(hasEditableText())[0].fetchSemanticsNode().place.height
+                }
+            assertEquals("reduced motion opens at once: $opened", 132f, opened.last(), 2f)
+            assertEquals(
+                "no intermediate heights opening: $opened",
+                emptyList<Float>(),
+                opened.filter { it > 46f && it < 130f },
+            )
+            onNodeWithTag("other").requestFocus()
+            val closed =
+                List(6) {
+                    mainClock.advanceTimeByFrame()
+                    onAllNodes(hasEditableText())[0].fetchSemanticsNode().place.height
+                }
+            assertEquals("reduced motion closes at once: $closed", 44f, closed.last(), 2f)
+            assertEquals(
+                "no intermediate heights closing: $closed",
+                emptyList<Float>(),
+                closed.filter { it > 46f && it < 130f },
             )
         }
     }
