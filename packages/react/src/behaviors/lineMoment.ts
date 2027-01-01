@@ -16,6 +16,8 @@ export interface Wanted {
   contents: Kept<{ id: string }>[];
   /** What they consist of. `of` says to which of them it belongs. */
   rows: Kept<{ id: string; of: string }>[];
+  /** Changes only when open content that does not change tag words or row ids needs a fresh measurement. */
+  watch?: unknown;
 }
 
 /** How much of its height a row has. One that comes or goes fades, and one that only gets higher does not. */
