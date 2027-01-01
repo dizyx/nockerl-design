@@ -101,7 +101,8 @@ internal class BarLayout(
         val most = if (isNarrow) constraints.maxWidth else minOf(constraints.maxWidth, BAR_WIDEST.roundToPx())
         val least = if (isNarrow && constraints.hasBoundedWidth) most else 0
         val pill = measurables.first().measure(Constraints(minWidth = least, maxWidth = most))
-        val free = Constraints(maxWidth = (pill.width - 2 * BAR_SHOULDER.roundToPx()).coerceAtLeast(0))
+        // Around a single short session the pill is narrower than these words. Then they reach out of it at both ends.
+        val free = Constraints(maxWidth = most.without(2 * BAR_SHOULDER.roundToPx()))
         val (upper, lower) =
             BarEdge.entries.map { edge ->
                 measurables.firstOrNull { it.layoutId == edge }?.measure(free)
@@ -196,5 +197,5 @@ internal val BAR_WIDEST = 680.dp
 internal val BAR_INSIDE = Space.space2 + NockerlFloatingBorderWidth
 internal val BAR_AT_LABEL = 14.dp + NockerlFloatingBorderWidth
 
-/** A label stays on the straight part of the edge. */
+/** So much of the edge is round at each end. A label in a pill of full width stays on the straight part between them. */
 internal val BAR_SHOULDER = 34.dp
