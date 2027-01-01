@@ -21,7 +21,7 @@ const ALL: NockerlTaskProject[] = [
     tasks: [
       { id: '12', name: 'The heating believes a broken sensor', state: 'inProgress', steps: { done: 3, of: 5 }, flag: 'high', number: '#12' },
       { id: '14', name: 'Water the tomatoes by the weather', state: 'inProgress', steps: { done: 6, of: 9 }, number: '#14' },
-      { id: '9', name: 'A new sensor for the door', state: 'inReview', number: '#9' },
+      { id: '9', name: 'A new sensor for the door', state: 'inReview', number: '#9', more: { done: 2 }, tasks: [{ id: '10', name: 'A hole in the frame', state: 'inProgress', number: '#10' }, { id: '11', name: 'A longer wire', state: 'todo', number: '#11' }] },
       { id: '21', name: 'Which beans have room beside the wall in spring', state: 'todo', flag: 'urgent', number: '#21' },
       { id: '30', name: 'A second pane of glass', state: 'todo', number: '#30', note: 'in May' },
       { id: '31', name: 'Seeds for the summer', state: 'todo', number: '#31' },
@@ -52,7 +52,7 @@ const page: Scene = {
       <NockerlNavLine projects={PROJECTS} places={PLACES} groups={GROUPS} open="tasks" onOpen={nothing} onAdd={nothing} onClose={nothing} animateBackground={false}>
         {() => (
           <div style={{ boxSizing: 'border-box', maxWidth: 948, padding: innerWidth < 600 ? '96px 12px 12px' : '112px 32px 32px 24px' }}>
-            <NockerlTaskProjects label="The tasks of all projects" projects={ALL} firstOpen={innerWidth < 600 ? undefined : 'greenhouse'} onOpen={nothing} onAll={nothing} />
+            <NockerlTaskProjects label="The tasks of all projects" projects={ALL} firstOpen={innerWidth < 600 ? undefined : 'greenhouse'} firstUnfolded={['9']} onOpen={nothing} onAll={nothing} />
           </div>
         )}
       </NockerlNavLine>

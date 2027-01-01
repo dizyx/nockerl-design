@@ -9,7 +9,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { useFollows, type Wish } from '../follows.js';
 import { rises } from '../spring.js';
 import { HIGH, MOUNTAIN, PEAK, rangeOf, type Running } from '../taskRange.js';
-import { countOf, countsSaid, isWaiting, riseOf, type NockerlTask, type NockerlTaskCounts, type NockerlTaskState } from '../tasks.js';
+import { allOf, countOf, countsSaid, countWaiting, isWaiting, itsSteps, riseOf, type NockerlTask, type NockerlTaskCounts, type NockerlTaskState } from '../tasks.js';
 import { useWide } from '../useWide.js';
 import { PEAKS } from './TaskSign.js';
 
@@ -33,7 +33,7 @@ export const NOCKERL_TASK_RANGE_STYLES = `
 `;
 
 export interface NockerlTaskRangeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** The tasks. Cancelled ones are not on the line. */
+  /** The tasks, and the ones below them. Cancelled ones are not on the line. */
   tasks: readonly NockerlTask[];
   /** How many more there are that `tasks` does not have, like `{ done: 240 }`. */
   more?: NockerlTaskCounts | undefined;
@@ -42,7 +42,7 @@ export interface NockerlTaskRangeProps extends Omit<HTMLAttributes<HTMLDivElemen
 /** Whoever works on something, and then whatever waits for a look. The ones that nobody has listed come last. */
 function runningOf(tasks: readonly NockerlTask[], more: NockerlTaskCounts): Running[] {
   const running = (state: NockerlTaskState): Running[] => [
-    ...tasks.filter((task) => task.state === state).map((task) => ({ id: `task ${task.id}`, rise: riseOf(state, task.steps), review: state === 'inReview', waits: isWaiting(task) })),
+    ...allOf(tasks).filter((task) => task.state === state).map((task) => ({ id: `task ${task.id}`, rise: riseOf(state, itsSteps(task)), review: state === 'inReview', waits: isWaiting(task) })),
     ...Array.from({ length: Math.max(0, Math.trunc(more[state] ?? 0)) }, (_, i) => ({ id: `${state} ${i}`, rise: riseOf(state), review: state === 'inReview' })),
   ];
   return [...running('inProgress'), ...running('inReview')];
@@ -83,7 +83,7 @@ export const NockerlTaskRange = forwardRef<HTMLDivElement, NockerlTaskRangeProps
   return (
     <div {...rest} ref={ref} className={['nk-trg', className].filter(Boolean).join(' ')}>
       <div ref={box}>
-        <svg role="img" aria-label={countsSaid(counts, tasks.filter(isWaiting).length)} width={width} height={HIGH} viewBox={`0 0 ${width} ${HIGH}`}>
+        <svg role="img" aria-label={countsSaid(counts, countWaiting(tasks))} width={width} height={HIGH} viewBox={`0 0 ${width} ${HIGH}`}>
           {standing('mountain').map(({ key, x, high }) => (
             <g key={key}>
               <path className="nk-trg__light" d={`M${short(x - MOUNTAIN * high)} ${BASE}L${short(x)} ${short(BASE - high)}L${short(x + 0.26 * MOUNTAIN * high)} ${BASE}Z`} />

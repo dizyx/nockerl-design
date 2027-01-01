@@ -40,7 +40,7 @@
  */
 import { forwardRef, useLayoutEffect, useRef, useState } from 'react';
 import { NockerlIcon } from './Icon.js';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, ReactElement } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { watchSizes } from '../watchSizes.js';
@@ -52,8 +52,8 @@ export interface Segment {
   value: string;
   /** The words. A segment that is only an icon goes without them. */
   label?: string | undefined;
-  /** An icon before the words, or alone: `list`, `grid`, `board`, `unified`, `split`, `sun`, `moon` or `auto`. */
-  icon?: keyof typeof SEGMENT_ICONS | undefined;
+  /** An icon before the words, or alone: `list`, `grid`, `board`, `unified`, `split`, `sun`, `moon` or `auto`. Or any other one, which takes the color of the words. A `NockerlLogo` keeps its colors and its `size`. */
+  icon?: keyof typeof SEGMENT_ICONS | ReactElement | undefined;
   /** What it is, for a screen reader, when it is only an icon. */
   title?: string | undefined;
   /** Shows the segment, but nobody can choose it. */
@@ -200,8 +200,9 @@ export const NOCKERL_SEGMENTED_CONTROL_STYLES = `
 .nk-sg--sm .nk-sg__seg--icon { padding: var(--space-1) var(--space-2); }
 .nk-sg--md .nk-sg__seg--icon { padding: var(--space-2) var(--space-3); }
 .nk-sg__ico { display: inline-flex; flex: 0 0 auto; }
-.nk-sg--sm .nk-sg__ico svg { width: 15px; height: 15px; display: block; }
-.nk-sg--md .nk-sg__ico svg { width: 17px; height: 17px; display: block; }
+.nk-sg__ico svg { display: block; }
+.nk-sg--sm .nk-sg__ico svg:not(.nk-mark) { width: 15px; height: 15px; }
+.nk-sg--md .nk-sg__ico svg:not(.nk-mark) { width: 17px; height: 17px; }
 .nk-sg__txt { display: inline-flex; line-height: 1; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -350,7 +351,7 @@ export const NockerlSegmentedControl = forwardRef<HTMLDivElement, NockerlSegment
             onClick={inert ? undefined : () => onChange?.(s.value)}
             onKeyDown={inert ? undefined : (e) => onKeyDown(e, i)}
           >
-            {s.icon && <span className="nk-sg__ico">{SEGMENT_ICONS[s.icon]}</span>}
+            {s.icon && <span className="nk-sg__ico">{typeof s.icon === 'string' ? SEGMENT_ICONS[s.icon] : s.icon}</span>}
             {s.label && <span className="nk-sg__txt">{s.label}</span>}
           </button>
         );
