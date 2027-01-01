@@ -115,9 +115,9 @@ private val growingPage by lazy {
         """[
             ${WidgetSent.MARKS},
             {"kind": "rows", "rows": [
-                {"id": "c", "sign": "project:shop", "name": "The answer took longer than 30 seconds", "says": "Website", "end": "7:54 PM"},
-                {"id": "b", "name": "A page has not been found", "says": "Mail", "end": "1:55 PM"},
-                {"id": "a", "name": "The connection was lost", "says": "Shop", "end": "5:10 AM"}
+                {"id": "c", "sign": "project:website", "name": "The answer took longer than 30 seconds", "says": "Website", "end": "7:54 PM"},
+                {"id": "b", "sign": "project:mail", "name": "A page has not been found", "says": "Mail", "end": "1:55 PM"},
+                {"id": "a", "sign": "project:shop", "name": "The connection was lost", "says": "Shop", "end": "5:10 AM"}
             ]}
         ]"""
     val serversLargeJson =

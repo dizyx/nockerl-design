@@ -31,6 +31,8 @@ internal fun widgetSign(word: String): NockerlWidgetSign? =
     when (word) {
         "project:design" -> WidgetSigns.design
         "project:shop" -> Letters("Sh")
+        "project:website" -> Letters("We")
+        "project:mail" -> Letters("Ma")
         "cpu" -> WidgetSigns.load
         else -> null
     }
