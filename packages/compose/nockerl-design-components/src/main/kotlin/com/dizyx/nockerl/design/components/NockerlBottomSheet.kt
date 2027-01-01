@@ -38,6 +38,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
@@ -210,13 +211,19 @@ internal fun SheetShell(
  * [NockerlBottomSheet] hosts it.
  */
 @Composable
-fun NockerlSheetGrip() {
-    val colors = LocalNockerlColors.current
+fun NockerlSheetGrip() = Grip(LocalNockerlColors.current.onCardAltMuted, above = 10.dp)
+
+/** The same bar for any ground. [ink] is the color of the quiet words there. */
+@Composable
+internal fun Grip(
+    ink: Color,
+    above: Dp,
+) {
     Box(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(top = 10.dp, bottom = 8.dp),
+                .padding(top = above, bottom = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -224,7 +231,7 @@ fun NockerlSheetGrip() {
                 Modifier
                     .size(width = 42.dp, height = 5.dp)
                     .clip(RoundedCornerShape(3.dp))
-                    .background(colors.onCardAltMuted.copy(alpha = 0.4f)),
+                    .background(ink.copy(alpha = 0.4f)),
         )
     }
 }

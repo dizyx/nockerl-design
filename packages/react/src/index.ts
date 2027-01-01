@@ -68,6 +68,7 @@ export { NockerlPhotos, type NockerlPhotosProps } from './composites/Photos.js';
 export { NockerlPhotoViewer, type NockerlPhotoViewerProps } from './composites/PhotoViewer.js';
 export { NOCKERL_PROJECT_PAGE_STYLES, NockerlProjectPage, type NockerlProjectPageProps } from './composites/ProjectPage.js';
 export { NOCKERL_PROSE_STYLES, NockerlProse, NockerlProseTable, type NockerlProseDensity, type NockerlProseProps, type NockerlProseTableProps } from './composites/Prose.js';
+export { NOCKERL_OPENING_FIELDS_STYLES, NockerlOpeningFields, type NockerlOpeningField, type NockerlOpeningFieldsProps } from './composites/OpeningFields.js';
 export { NOCKERL_NUMBER_TILES_STYLES, NockerlNumberTiles, type NockerlNumber, type NockerlNumberTilesProps } from './composites/NumberTiles.js';
 export { NOCKERL_RADIO_GROUP_STYLES, NockerlRadioGroup, type NockerlRadioGroupProps, type RadioSize } from './composites/RadioGroup.js';
 export type { RadioOption } from './radioOption.js';
@@ -86,6 +87,7 @@ export { NOCKERL_TASK_LIST_STYLES, NockerlTaskList, type NockerlTaskListProps } 
 export { NOCKERL_TASK_PROJECTS_STYLES, NockerlTaskProjects, type NockerlTaskProject, type NockerlTaskProjectsProps } from './composites/TaskProjects.js';
 export type { NockerlTask, NockerlTaskCounts, NockerlTaskState, NockerlTaskSteps } from './tasks.js';
 export type { NockerlHoldPlace } from './useHold.js';
+export { NOCKERL_TEXT_AREA_STYLES, NockerlTextArea, type NockerlFieldRecording, type NockerlTextAreaProps } from './composites/TextArea.js';
 export { NOCKERL_TOAST_STYLES, NockerlToast, type NockerlToastProps, type NockerlToastIntent, type NockerlToastOptions, type NockerlToastPlace } from './composites/Toast.js';
 export { NOCKERL_TOAST_HOST_STYLES, NockerlToastHost, type NockerlToastHostProps } from './composites/ToastHost.js';
 export { nockerlToast } from './composites/toasts.js';
@@ -116,7 +118,7 @@ export { NOCKERL_COPY_BUTTON_STYLES, NockerlCopyButton, type NockerlCopyButtonPr
 export { NOCKERL_DEFINITION_TRIGGER_STYLES, NockerlDefinitionTrigger, type NockerlDefinitionTriggerProps } from './primitives/DefinitionTrigger.js';
 export { NOCKERL_DIVIDER_STYLES, NockerlDivider, type NockerlDividerOrientation, type NockerlDividerProps, type NockerlDividerTone } from './primitives/Divider.js';
 export { NOCKERL_FACETED_BACKGROUND_STYLES, NockerlFacetedBackground, type NockerlFacetedBackgroundProps } from './primitives/FacetedBackground.js';
-export { NOCKERL_TEXT_AREA_STYLES, NOCKERL_TEXT_FIELD_STYLES, NockerlTextArea, NockerlTextField, type FieldState, type FieldStatus, type NockerlTextAreaProps, type NockerlTextFieldProps } from './primitives/Field.js';
+export { NOCKERL_TEXT_FIELD_STYLES, NockerlTextField, type FieldState, type FieldStatus, type NockerlTextFieldProps } from './primitives/Field.js';
 export { GAUGE_BAND_FILL, GAUGE_BAND_WORD, GAUGE_HIGH, GAUGE_LOW, NOCKERL_GAUGE_STYLES, NockerlGauge, gaugeBand, type GaugeBand, type NockerlGaugeProps, type NockerlGaugeShape } from './primitives/Gauge.js';
 export { ICONS, ICON_SIZE, NockerlIcon, type IconName, type NockerlIconProps, type IconSizeToken } from './primitives/Icon.js';
 export { NOCKERL_ICON_BUTTON_STYLES, NockerlIconButton, type NockerlIconButtonProps, type NockerlIconButtonStyle } from './primitives/IconButton.js';

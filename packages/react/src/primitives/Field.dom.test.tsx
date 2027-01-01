@@ -3,7 +3,8 @@ import { afterEach, expect, test } from 'bun:test';
 import * as React from 'react';
 import type { ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { NockerlTextArea, NockerlTextField, type FieldStatus } from './Field.js';
+import { NockerlTextArea } from '../composites/TextArea.js';
+import { NockerlTextField, type FieldStatus } from './Field.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
 let root: Root | undefined;

@@ -78,7 +78,7 @@ type Elem = ts.JsxElement | ts.JsxSelfClosingElement;
 
 const files = listComponentFiles();
 const known = new Set(files.map(nameOf));
-for (const k of Object.keys(TIER)) known.add(k); // TIER-registered names without their own file (TextField/TextArea live in Field.tsx)
+for (const k of Object.keys(TIER)) known.add(k); // TIER-registered names without their own file (TextField lives in Field.tsx)
 const isDesign = (n: string): boolean => known.has(n) && (TIER[n] ?? 0) >= 1 && (TIER[n] ?? 0) <= 4;
 
 // ── tiny static evaluator for the contract object literal ────────────────────
