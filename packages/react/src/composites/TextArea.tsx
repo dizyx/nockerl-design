@@ -148,6 +148,9 @@ export const NOCKERL_TEXT_AREA_STYLES = `
   box-shadow: inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-core-white) 28%, transparent); }
 .nk-area__says { grid-area: 2 / 1; display: grid; }
 .nk-area__says[inert] { opacity: 0; }
+/* On its way out it keeps the place it had, at the top of the whole field, and as high as an empty one, so the pill fades where it stood. */
+.nk-area__says--free { grid-area: 1 / 1 / -1; }
+.nk-area__says--free[inert] { align-self: start; }
 /* "Cancel", the pill, and the room for the check. The pill stands in the middle of the field, and not of what the other two leave. */
 .nk-area__row { box-sizing: border-box; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; align-content: center; gap: var(--space-0-5);
   padding-block: calc(var(--space-1) + var(--space-px)); padding-inline: calc(var(--space-1) + var(--space-0-5)) calc(var(--space-2) - var(--space-px)); }
@@ -158,7 +161,6 @@ export const NOCKERL_TEXT_AREA_STYLES = `
 .nk-area__row > span { width: var(--space-10); height: var(--space-10); }
 /* Nothing is written yet, so the recording has all of the field. */
 .nk-area__well--free > .nk-area__input { opacity: 0; }
-.nk-area__well--free > .nk-area__says { grid-area: 1 / 1 / -1; }
 .nk-area__well.nk-area__well--free > .nk-area__end.nk-ico { bottom: calc(50% - var(--space-5)); }
 @container (max-width: ${NARROW}px) {
   .nk-area__row { grid-template-columns: 1fr auto; align-content: end; }
@@ -232,9 +234,10 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
   const typed = useRef<string | undefined>(undefined);
   useGrowsWithText(field, value, { most: maxRows * (isPrompt ? LARGE : LINE), typed: isPrompt ? typed : undefined });
 
-  // It goes away and does not vanish, so what it showed last is still needed for a moment.
-  const [last, setLast] = useState(recording);
-  if (recording && recording !== last) setLast(recording);
+  // It goes away and does not vanish, so what it showed last is still needed for a moment, and where it stood: at the top of the whole field when
+  // there were no words yet, and otherwise on the line below them.
+  const [last, setLast] = useState<{ recording: NockerlFieldRecording; isFree: boolean }>();
+  if (recording && recording !== last?.recording) setLast({ recording, isFree: value === '' });
   const isOver = last !== undefined && !recording;
   useEffect(() => {
     if (!isOver) return;
@@ -339,7 +342,7 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
             {accessory}
           </div>
         )}
-        {last && <Says recording={last} isOver={isOver} />}
+        {last && <Says recording={last.recording} isFree={last.isFree} isOver={isOver} freeHigh={TOP + minRows * LARGE + LOWER} />}
         {(mic || isLive) && (
           <NockerlIconButton
             ref={end}
@@ -379,10 +382,30 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
   );
 });
 
-/** What stands in the field while it records: "Cancel", the pill in the middle, and room for the check, or "Try again". */
-function Says({ recording: { onCancel, onDone: _, onRetry, ...pill }, isOver }: { recording: NockerlFieldRecording; isOver: boolean }) {
+/**
+ * What stands in the field while it records: "Cancel", the pill in the middle, and room for the check, or "Try again".
+ * `isFree` is whether there were no words, so the pill stood in the middle of the whole field. On its way out it keeps that place, and stays as
+ * high as an empty field however much the field grows, so the pill fades where it stood.
+ */
+function Says({
+  recording: { onCancel, onDone: _, onRetry, ...pill },
+  isFree,
+  isOver,
+  freeHigh,
+}: {
+  /** The recording, and its words, as long as it is to be seen. */
+  recording: NockerlFieldRecording;
+  isFree: boolean;
+  isOver: boolean;
+  /** How high an empty field is, in pixels. */
+  freeHigh: number;
+}) {
   return (
-    <div className="nk-area__says" inert={isOver}>
+    <div
+      className={words('nk-area__says', isFree && 'nk-area__says--free')}
+      inert={isOver}
+      style={isOver && isFree ? { minHeight: freeHigh } : undefined}
+    >
       <div className="nk-area__row">
         <NockerlButton variant="ghost" text="Cancel" onClick={onCancel} />
         <NockerlRecordingHud {...pill} />

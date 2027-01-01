@@ -184,6 +184,25 @@ test('a click beside the words goes into the field, and what has a place of its 
   expect([await cursor(), await press([middle(plain.well)[0], plain.well.top + 4])]).toEqual(['auto', nowhere]);
 });
 
+test('the pill goes away where it stood, also while the field grows with the words', async () => {
+  const fade = async (was: string, to: Given, name: string): Promise<[string, boolean, number]> => {
+    await begin({ text: was, phase: 'recording' });
+    const stood = (await look()).pill!.top;
+    await show(to);
+    let far = 0;
+    // Nine steps of 16 ms, through the 160 ms in which it goes away.
+    for (let i = 0; i < 9; i++) {
+      await page.clock.runFor(16);
+      const pill = (await look()).pill;
+      far = Math.max(far, pill ? Math.abs(pill.top - stood) : Infinity);
+    }
+    return [name, far < 1, Math.round(far)];
+  };
+  expect(await fade('', { text: LINES(6) }, 'words come')).toEqual(['words come', true, 0]);
+  expect(await fade('', { text: '' }, 'cancelled')).toEqual(['cancelled', true, 0]);
+  expect(await fade(LINES(2), { text: LINES(2) }, 'words were there')).toEqual(['words were there', true, 0]);
+});
+
 test('a finger hits the microphone on 48, and it becomes the check', async () => {
   await begin({ hasAccount: false });
   const { end } = await look();
