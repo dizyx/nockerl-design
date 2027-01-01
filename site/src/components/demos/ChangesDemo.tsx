@@ -7,7 +7,7 @@ import { NockerlButton, NockerlChanges, NockerlFileViewer, NockerlSurface, Nocke
 
 const STYLES = `
 .nk-chgd { display: grid; gap: var(--space-4); justify-items: start; }
-.nk-chgd__card { box-sizing: border-box; width: min(400px, 100%); padding: var(--space-4) var(--space-3); }
+.nk-chgd__card { box-sizing: border-box; width: min(calc(var(--space-16) * 6), 100%); padding: var(--space-4) var(--space-3); }
 .nk-chgd__all { margin: calc(var(--space-3) + var(--space-0-5)) calc(var(--space-1) + var(--space-0-5)) var(--space-0-5); color: var(--color-on-card-muted);
   font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
 `;
