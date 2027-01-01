@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -105,6 +106,8 @@ data class NockerlFieldRecording(
  * @param readOnly when `true`, the text can be read but not changed, and the microphone is off.
  * @param minLines how many lines the field starts with.
  * @param maxLines how many lines it grows to before it scrolls.
+ * @param restLines how many lines it shows while nobody writes in it, such as 2 in a list of prompts. The last one ends
+ *   with "…", and a tap opens all of the lines again. Only in a field with a microphone.
  * @param onMic shows the microphone at the lower end and is called when tapped.
  * @param micEnabled `false` turns the microphone off, for example while another field records.
  * @param recording active recording state shown inside the field. While non-null, nobody can type.
@@ -126,6 +129,7 @@ fun NockerlTextArea(
     readOnly: Boolean = false,
     minLines: Int = 3,
     maxLines: Int = 8,
+    restLines: Int? = null,
     onMic: (() -> Unit)? = null,
     micEnabled: Boolean = true,
     recording: NockerlFieldRecording? = null,
@@ -136,6 +140,7 @@ fun NockerlTextArea(
     val min = minLines.coerceAtLeast(1)
     val max = maxLines.coerceAtLeast(min)
     val isPrompt = onMic != null || recording != null || accessory != null || corner != null
+    val restLimit = if (isPrompt && restLines != null) restLines.coerceIn(1, max) else null
     val sync = remember { TextSync(value) }
     sync.fromApp(value)
 
@@ -167,6 +172,11 @@ fun NockerlTextArea(
     var endHasFocus by remember { mutableStateOf(false) }
     var containerHasFocus by remember { mutableStateOf(false) }
     var wantsKeyboard by remember { mutableStateOf(true) }
+    val isAtRest = restLimit != null && !containerHasFocus && recording == null
+
+    LaunchedEffect(isAtRest) {
+        if (isAtRest) scrollState.scrollTo(0)
+    }
 
     var beforeRecording by remember { mutableStateOf(value) }
     var announcedWords by remember { mutableStateOf("") }
@@ -250,6 +260,8 @@ fun NockerlTextArea(
                 readOnly = readOnly,
                 minLines = min,
                 maxLines = max,
+                restLimit = restLimit,
+                isAtRest = isAtRest,
                 isPrompt = isPrompt,
                 onMic = onMic,
                 micEnabled = micEnabled,
@@ -324,31 +336,22 @@ private fun LiveAnnouncements(
     announcedWords: String,
     announceCount: Int,
 ) {
-    // Announce start/pause once without duplicating the ticking timer pill or transcribing/error live regions.
-    val phaseAnnouncement =
+    // TalkBack only reads changes in a live region that was already there with non-zero size.
+    val isError = recording?.phase == NockerlFieldRecordingPhase.ERROR
+    val announcement =
         when (recording?.phase) {
             NockerlFieldRecordingPhase.RECORDING -> "Recording started"
             NockerlFieldRecordingPhase.PAUSED -> "Recording paused"
-            else -> ""
+            NockerlFieldRecordingPhase.TRANSCRIBING -> recording.transcribingLabel
+            NockerlFieldRecordingPhase.ERROR -> recording.errorMessage.ifBlank { "Recording failed" }
+            null -> if (announceCount > 0) announcedWords else ""
         }
-    if (phaseAnnouncement.isNotEmpty()) {
-        Box(
-            modifier =
-                Modifier.size(0.dp).semantics {
-                    liveRegion = LiveRegionMode.Polite
-                    contentDescription = phaseAnnouncement
-                },
-        )
-    }
-    if (announcedWords.isNotEmpty() && announceCount > 0) {
-        Box(
-            modifier =
-                Modifier.size(0.dp).semantics {
-                    liveRegion = LiveRegionMode.Polite
-                    contentDescription = announcedWords
-                },
-        )
-    }
+    Spacer(
+        Modifier.size(1.dp).semantics {
+            liveRegion = if (isError) LiveRegionMode.Assertive else LiveRegionMode.Polite
+            if (announcement.isNotEmpty()) contentDescription = announcement
+        },
+    )
 }
 
 internal fun NockerlFieldRecordingPhase.toHud(): NockerlRecordingHudPhase =

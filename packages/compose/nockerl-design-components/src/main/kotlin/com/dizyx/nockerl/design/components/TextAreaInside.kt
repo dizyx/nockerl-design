@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -17,40 +18,38 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.verticalScrollAxisRange
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 
-private data class HeldRecording(
-    val recording: NockerlFieldRecording,
-    val isFree: Boolean,
-)
+private class LastRecording {
+    var recording: NockerlFieldRecording? = null
+    var isFree: Boolean = false
+}
 
 @Composable
 internal fun TextAreaWell(
@@ -62,6 +61,8 @@ internal fun TextAreaWell(
     readOnly: Boolean,
     minLines: Int,
     maxLines: Int,
+    restLimit: Int?,
+    isAtRest: Boolean,
     isPrompt: Boolean,
     onMic: (() -> Unit)?,
     micEnabled: Boolean,
@@ -85,17 +86,16 @@ internal fun TextAreaWell(
     val isLive = recording?.phase?.isLive() == true
     val textNow = sync.state.text.toString()
 
-    // Keep the last recording while it fades out over 160 ms so the pill vanishes where it stood.
-    var held by remember { mutableStateOf<HeldRecording?>(null) }
-    var wasRecording by remember { mutableStateOf(isRecording) }
+    // Keep the last recording in a plain holder so meter ticks never compose twice; only fade completion triggers state.
+    val last = remember { LastRecording() }
+    var fadeTick by remember { mutableIntStateOf(0) }
     if (recording != null) {
-        val isFree = textNow.isEmpty()
-        if (held?.recording != recording || held?.isFree != isFree || !wasRecording) {
-            held = HeldRecording(recording, isFree)
-        }
+        last.recording = recording
+        last.isFree = textNow.isEmpty()
     }
-    wasRecording = isRecording
-    val isOver = held != null && recording == null
+    val shownRecording = if (fadeTick >= 0) last.recording else null
+    val shownIsFree = last.isFree
+    val isOver = shownRecording != null && recording == null
 
     val saysAlpha = remember { Animatable(if (recording != null) 1f else 0f) }
     LaunchedEffect(isRecording, isStill) {
@@ -108,20 +108,21 @@ internal fun TextAreaWell(
                     animationSpec = tween(durationMillis = COMES_MS, delayMillis = COMES_DELAY_MS),
                 )
             }
-        } else if (held != null) {
+        } else if (last.recording != null) {
             if (isStill) {
                 saysAlpha.snapTo(0f)
             } else {
                 saysAlpha.animateTo(0f, tween(durationMillis = AREA_GOES_MS))
             }
-            held = null
+            last.recording = null
+            fadeTick++
         }
     }
 
     val fadeSpec = tween<Float>(durationMillis = if (isStill) 0 else AREA_GOES_MS)
     val contentAlpha by animateFloatAsState(if (isRecording) 0f else 1f, fadeSpec, label = "areaChromeAlpha")
     val fieldAlpha by animateFloatAsState(
-        if (isRecording && held?.isFree == true) 0f else 1f,
+        if (isRecording && shownIsFree) 0f else 1f,
         fadeSpec,
         label = "areaFieldAlpha",
     )
@@ -132,9 +133,12 @@ internal fun TextAreaWell(
     )
 
     val anchor = remember { RecordingAnchor() }
-    val clipBox = remember { TextClipBox() }
-    val shownRecording = held
+    val restDisplay = remember { RestDisplay() }
     val showEnd = (recording == null && onMic != null) || isLive
+    val textStyle =
+        (if (isPrompt) lightStyle(16.sp, 22.sp) else MaterialTheme.typography.bodyMedium)
+            .withFullLines()
+            .copy(color = if (enabled) colors.onCard else colors.onCardMuted.copy(alpha = DISABLED_ALPHA))
 
     val chromeSlot: @Composable () -> Unit = {
         WellChrome(
@@ -153,39 +157,46 @@ internal fun TextAreaWell(
     }
 
     val fieldSlot: @Composable () -> Unit = {
-        val textStyle =
-            (if (isPrompt) lightStyle(16.sp, 22.sp) else MaterialTheme.typography.bodyMedium)
-                .withFullLines()
-                .copy(color = if (enabled) colors.onCard else colors.onCardMuted.copy(alpha = DISABLED_ALPHA))
         val hintColor =
             colors.onCardMuted.copy(
                 alpha = if (enabled) PLACEHOLDER_ALPHA else PLACEHOLDER_ALPHA * DISABLED_ALPHA,
             )
 
+        val latestWantsKeyboard by rememberUpdatedState(wantsKeyboard)
+        val latestRequestKeyboard by rememberUpdatedState(onRequestKeyboard)
         Box(
             modifier =
                 Modifier
-                    .graphicsLayer { alpha = fieldAlpha }
-                    .drawWithContent {
-                        if (clipBox.maxHeight < size.height) {
-                            clipRect(0f, 0f, size.width, clipBox.maxHeight.toFloat()) {
-                                this@drawWithContent.drawContent()
-                            }
-                        } else {
-                            drawContent()
-                        }
-                    }.pointerInput(isRecording, enabled, readOnly) {
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                            if (isRecording) {
-                                down.consume()
+                    .graphicsLayer { alpha = if (restDisplay.showRest) 0f else fieldAlpha }
+                    .pointerInput(isRecording, enabled, readOnly) {
+                        if (isRecording) {
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).consume()
                                 do {
                                     val event = awaitPointerEvent(PointerEventPass.Initial)
                                     event.changes.forEach { it.consume() }
                                 } while (event.changes.any { it.pressed })
-                            } else if (enabled && !readOnly) {
-                                onRequestKeyboard()
                             }
+                            return@pointerInput
+                        }
+                        if (!enabled || readOnly) return@pointerInput
+                        val slop = viewConfiguration.touchSlop
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            var moved = false
+                            var lifted = false
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (event.changes.size > 1 || (change.position - down.position).getDistance() > slop) {
+                                    moved = true
+                                }
+                                if (!change.pressed) {
+                                    lifted = true
+                                    break
+                                }
+                            }
+                            if (lifted && !moved && !latestWantsKeyboard) latestRequestKeyboard()
                         }
                     },
         ) {
@@ -234,6 +245,21 @@ internal fun TextAreaWell(
         }
     }
 
+    val restSlot: @Composable () -> Unit = {
+        if (restLimit != null && textNow.isNotEmpty()) {
+            BasicText(
+                text = textNow,
+                style = textStyle,
+                maxLines = restLimit,
+                overflow = TextOverflow.Ellipsis,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clearAndSetSemantics {},
+            )
+        }
+    }
+
     val cornerSlot: @Composable () -> Unit = {
         if (corner != null) {
             InertWhileRecording(isRecording = isRecording, alpha = contentAlpha) { corner() }
@@ -258,7 +284,7 @@ internal fun TextAreaWell(
             ) {
                 NockerlButton(
                     text = "Cancel",
-                    onClick = { if (active) shownRecording.recording.onCancel() },
+                    onClick = { if (active) shownRecording.onCancel() },
                     variant = NockerlButtonVariant.GHOST,
                     enabled = active,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -270,30 +296,22 @@ internal fun TextAreaWell(
 
     val pillSlot: @Composable () -> Unit = {
         if (shownRecording != null) {
-            val rec = shownRecording.recording
-            val description = pillDescription(rec)
+            val description = pillDescription(shownRecording)
             Box(
                 modifier =
                     Modifier
                         .graphicsLayer { alpha = saysAlpha.value }
                         .clearAndSetSemantics {
-                            if (!isOver) {
-                                contentDescription = description
-                                if (rec.phase == NockerlFieldRecordingPhase.TRANSCRIBING) {
-                                    liveRegion = LiveRegionMode.Polite
-                                } else if (rec.phase == NockerlFieldRecordingPhase.ERROR) {
-                                    liveRegion = LiveRegionMode.Assertive
-                                }
-                            }
+                            if (!isOver) contentDescription = description
                         },
             ) {
                 NockerlRecordingHud(
-                    phase = rec.phase.toHud(),
-                    elapsedLabel = rec.elapsedLabel,
-                    amplitudes = rec.amplitudes,
-                    errorMessage = rec.errorMessage,
-                    transcribingLabel = rec.transcribingLabel,
-                    pausedLabel = rec.pausedLabel,
+                    phase = shownRecording.phase.toHud(),
+                    elapsedLabel = shownRecording.elapsedLabel,
+                    amplitudes = shownRecording.amplitudes,
+                    errorMessage = shownRecording.errorMessage,
+                    transcribingLabel = shownRecording.transcribingLabel,
+                    pausedLabel = shownRecording.pausedLabel,
                     animate = !isStill,
                 )
             }
@@ -301,7 +319,7 @@ internal fun TextAreaWell(
     }
 
     val againSlot: @Composable () -> Unit = {
-        val retry = shownRecording?.recording?.takeIf { it.phase == NockerlFieldRecordingPhase.ERROR }?.onRetry
+        val retry = shownRecording?.takeIf { it.phase == NockerlFieldRecordingPhase.ERROR }?.onRetry
         if (retry != null) {
             val active = !isOver
             Box(
@@ -344,27 +362,29 @@ internal fun TextAreaWell(
         remember(
             isPrompt,
             corner != null,
+            isAtRest,
             isRecording,
             isOver,
-            shownRecording?.isFree,
-            shownRecording?.recording?.phase,
+            shownIsFree,
+            shownRecording?.phase,
             livePart,
             isStill,
         ) {
             TextAreaLayout(
                 isPrompt = isPrompt,
                 hasCorner = corner != null,
+                isAtRest = isAtRest,
                 isRecording = isRecording,
                 isOver = isOver,
-                saysIsFree = shownRecording?.isFree == true,
-                saysIsLive = shownRecording?.recording?.phase?.isLive() == true,
-                saysIsError = shownRecording?.recording?.phase == NockerlFieldRecordingPhase.ERROR,
+                saysIsFree = shownIsFree,
+                saysIsLive = shownRecording?.phase?.isLive() == true,
+                saysIsError = shownRecording?.phase == NockerlFieldRecordingPhase.ERROR,
                 livePart = livePart,
                 isStill = isStill,
                 sync = sync,
                 areaHeight = areaHeight,
                 anchor = anchor,
-                clipBox = clipBox,
+                restDisplay = restDisplay,
             )
         }
 
@@ -374,6 +394,7 @@ internal fun TextAreaWell(
                 listOf(
                     chromeSlot,
                     fieldSlot,
+                    restSlot,
                     cornerSlot,
                     accessorySlot,
                     cancelSlot,

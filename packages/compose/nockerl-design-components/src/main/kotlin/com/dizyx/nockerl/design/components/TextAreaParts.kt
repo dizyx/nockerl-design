@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -104,9 +105,10 @@ internal fun WellChrome(
         }
     val isDashed = readOnly && !isRecording && !hasError && enabled
 
+    val latestTap by rememberUpdatedState(onTapBeside)
     val tapModifier =
         if (isPrompt && enabled && !isRecording) {
-            Modifier.pointerInput(onTapBeside) { detectTapGestures { onTapBeside() } }
+            Modifier.pointerInput(Unit) { detectTapGestures { latestTap() } }
         } else {
             Modifier
         }
@@ -134,12 +136,13 @@ internal fun WellChrome(
                         Modifier.drawBehind {
                             val stroke = AREA_BORDER.toPx()
                             val inset = stroke / 2f
+                            val dashes = PathEffect.dashPathEffect(floatArrayOf(3 * stroke, 2 * stroke))
                             drawRoundRect(
                                 color = borderColor,
                                 topLeft = Offset(inset, inset),
                                 size = Size(size.width - stroke, size.height - stroke),
                                 cornerRadius = CornerRadius(NockerlButtonRadius.toPx() - inset),
-                                style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f))),
+                                style = Stroke(stroke, pathEffect = dashes),
                             )
                         }
                     } else {

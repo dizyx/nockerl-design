@@ -4,6 +4,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.text.TextRange
@@ -99,24 +100,31 @@ internal class TextSync(
     }
 }
 
-/** Pulls the well's height with the 380/0.9 spring on app updates and recording changes, or snaps while typing. */
+/** Pulls the well's height with the 380/0.9 spring on app updates, recording, and rest changes; snaps while typing. */
 @Stable
 internal class AreaHeight : SpringClock(moves = false) {
     private val high = Moving(0.0)
     private var goal = 0.0
     private var lastWidth = -1
+    private var lastAtRest: Boolean? = null
     private var isReady = false
+
+    val isMoving: Boolean get() = moves
 
     fun heightFor(
         wanted: Int,
         wide: Int,
         softly: Boolean,
+        isAtRest: Boolean,
         isStillSystem: Boolean,
     ): Int {
         val target = wanted.toDouble()
         val widthChanged = lastWidth != -1 && lastWidth != wide
+        val restTurn = lastAtRest != null && lastAtRest != isAtRest
         lastWidth = wide
-        if (!isReady || widthChanged || !softly) {
+        lastAtRest = isAtRest
+        val animate = softly || restTurn || (moves && target == goal)
+        if (!isReady || widthChanged || !animate) {
             isReady = true
             goal = target
             high.rest(target)
@@ -149,14 +157,15 @@ internal class RecordingAnchor {
     var height = 0
 }
 
-/** Clip height for the text input while the well animates between heights. */
-internal class TextClipBox {
-    var maxHeight = Int.MAX_VALUE
+/** Draw-only switch so the ellipsized rest copy replaces the field only when settled small. */
+internal class RestDisplay {
+    var showRest by mutableStateOf(false)
 }
 
 internal class TextAreaLayout(
     private val isPrompt: Boolean,
     private val hasCorner: Boolean,
+    private val isAtRest: Boolean,
     private val isRecording: Boolean,
     private val isOver: Boolean,
     private val saysIsFree: Boolean,
@@ -167,7 +176,7 @@ internal class TextAreaLayout(
     private val sync: TextSync,
     private val areaHeight: AreaHeight,
     private val anchor: RecordingAnchor,
-    private val clipBox: TextClipBox,
+    private val restDisplay: RestDisplay,
 ) : ArrangedLayout() {
     private fun shouldAnimateHeight(): Boolean =
         isPrompt && (isRecording || isOver || (sync.softGrowth && sync.state.text.toString() == sync.appText))
@@ -178,12 +187,13 @@ internal class TextAreaLayout(
     ): IntSize {
         val chrome = parts[0].single()
         val field = parts[1].single()
-        val corner = parts[2].singleOrNull()
-        val accessory = parts[3].singleOrNull()
-        val cancel = parts[4].singleOrNull()
-        val pill = parts[5].singleOrNull()
-        val again = parts[6].singleOrNull()
-        val end = parts[7].singleOrNull()
+        val rest = parts[2].singleOrNull()
+        val corner = parts[3].singleOrNull()
+        val accessory = parts[4].singleOrNull()
+        val cancel = parts[5].singleOrNull()
+        val pill = parts[6].singleOrNull()
+        val again = parts[7].singleOrNull()
+        val end = parts[8].singleOrNull()
 
         val b = AREA_BORDER.roundToPx()
         val padSide = PROMPT_SIDE.roundToPx()
@@ -223,7 +233,14 @@ internal class TextAreaLayout(
             val w = maxOf(wordsW, saysW)
             val h =
                 if (isPrompt) {
-                    val wordsH = PROMPT_TOP.roundToPx() + field.heightIn(Constraints.Infinity)
+                    val fullWordsH = field.heightIn(Constraints.Infinity)
+                    val shownWordsH =
+                        if (isAtRest && rest != null) {
+                            minOf(fullWordsH, rest.heightIn(Constraints.Infinity))
+                        } else {
+                            fullWordsH
+                        }
+                    val wordsH = PROMPT_TOP.roundToPx() + shownWordsH
                     val base = wordsH + LOWER.roundToPx()
                     val says =
                         if (hasSays) {
@@ -253,13 +270,17 @@ internal class TextAreaLayout(
             val targetH = b + padTop + field.height + padBottom + b
             val shownH =
                 if (field.isReal) {
-                    areaHeight.heightFor(targetH, width, softly = shouldAnimateHeight(), isStillSystem = isStill)
+                    areaHeight.heightFor(
+                        targetH,
+                        width,
+                        softly = shouldAnimateHeight(),
+                        isAtRest = false,
+                        isStillSystem = isStill,
+                    )
                 } else {
                     targetH
                 }
-            if (field.isReal) {
-                Snapshot.withoutReadObservation { clipBox.maxHeight = maxOf(0, shownH - b - padBottom - (b + padTop)) }
-            }
+            if (field.isReal) Snapshot.withoutReadObservation { restDisplay.showRest = false }
             chrome.fill(IntSize(width, shownH)).at(0, 0)
             field.at(b + padSide, b + padTop)
             return IntSize(width, shownH)
@@ -269,7 +290,17 @@ internal class TextAreaLayout(
         val lowerMin = LOWER.roundToPx()
         val wordsEndInset = if (hasCorner) cornerW else padSide
         val wordsW = maxOf(0, innerW - padSide - wordsEndInset)
-        field.across(wordsW)
+        val hasRest = rest != null
+        val fullFieldH = field.heightIn(wordsW)
+        val restH =
+            if (hasRest) {
+                rest.across(wordsW)
+                rest.height
+            } else {
+                fullFieldH
+            }
+        val targetFieldH = if (isAtRest && hasRest) minOf(fullFieldH, restH) else fullFieldH
+        val clipsAtRest = isAtRest && hasRest && fullFieldH > restH
 
         if (corner != null) {
             corner.fit(maxOf(cornerW, END_TOUCH.roundToPx()))
@@ -277,8 +308,9 @@ internal class TextAreaLayout(
         }
 
         if (accessory != null) accessory.fit(maxOf(0, innerW - END_TOUCH.roundToPx()))
-        val baseLowerH = maxOf(lowerMin, (accessory?.height ?: 0) + 8.dp.roundToPx())
-        val baseInnerH = padTop + field.height + baseLowerH
+        val accExtra = maxOf(0, (accessory?.height ?: 0) - END_TOUCH.roundToPx())
+        val baseLowerH = lowerMin + accExtra
+        val baseInnerH = padTop + targetFieldH + baseLowerH
 
         var isStacked = false
         var buttonsWrap = false
@@ -331,41 +363,52 @@ internal class TextAreaLayout(
 
         val targetInnerH =
             if (isRecording && hasSays) {
-                if (saysIsFree) maxOf(baseInnerH, saysH) else padTop + field.height + maxOf(baseLowerH, saysH)
+                if (saysIsFree) maxOf(baseInnerH, saysH) else padTop + targetFieldH + maxOf(baseLowerH, saysH)
             } else {
                 baseInnerH
             }
         val targetH = b + targetInnerH + b
         val shownH =
             if (field.isReal) {
-                areaHeight.heightFor(targetH, width, softly = shouldAnimateHeight(), isStillSystem = isStill)
+                areaHeight.heightFor(
+                    targetH,
+                    width,
+                    softly = shouldAnimateHeight(),
+                    isAtRest = isAtRest,
+                    isStillSystem = isStill,
+                )
             } else {
                 targetH
             }
         val shownInnerH = maxOf(0, shownH - 2 * b)
+        val shownFieldH =
+            if (isRecording) targetFieldH else maxOf(0, shownInnerH - padTop - baseLowerH).coerceAtMost(fullFieldH)
+        field.across(wordsW, 0..shownFieldH)
 
+        val showRestNow = clipsAtRest && !areaHeight.isMoving
         if (field.isReal) {
             Snapshot.withoutReadObservation {
-                clipBox.maxHeight = if (isRecording) field.height else maxOf(0, shownInnerH - padTop - baseLowerH)
+                restDisplay.showRest = showRestNow
             }
         }
 
         chrome.fill(IntSize(width, shownH)).at(0, 0)
         field.at(b + padSide, b + padTop)
+        if (rest != null && showRestNow) rest.at(b + padSide, b + padTop)
 
+        val micFromBottom = maxOf(MIC_CENTER.roundToPx(), (accessory?.height ?: 0) / 2)
+        val micY = b + shownInnerH - micFromBottom
         if (accessory != null) {
-            val accBandH = maxOf(endVisual, accessory.height)
-            val accY = b + shownInnerH - 4.dp.roundToPx() - accBandH + (accBandH - accessory.height) / 2
-            accessory.at(b, accY)
+            accessory.at(b, micY - accessory.height / 2)
         }
 
-        var checkCenterY = b + shownInnerH - MIC_CENTER.roundToPx()
+        var checkCenterY = micY
         if (hasSays) {
             val bandTop: Int
             val bandH: Int
             if (isRecording) {
-                bandTop = if (saysIsFree) b else b + padTop + field.height
-                bandH = if (saysIsFree) shownInnerH else maxOf(0, shownInnerH - padTop - field.height)
+                bandTop = if (saysIsFree) b else b + padTop + targetFieldH
+                bandH = if (saysIsFree) shownInnerH else maxOf(0, shownInnerH - padTop - targetFieldH)
                 if (field.isReal) {
                     Snapshot.withoutReadObservation {
                         anchor.top = bandTop
@@ -408,7 +451,6 @@ internal class TextAreaLayout(
         if (end != null) {
             end.fit(END_TOUCH.roundToPx())
             val micX = b + innerW - MIC_CENTER.roundToPx()
-            val micY = b + shownInnerH - MIC_CENTER.roundToPx()
             val checkX = b + innerW - CHECK_CENTER_X.roundToPx()
             val endX = (micX + (checkX - micX) * livePart).roundToInt()
             val endY = (micY + (checkCenterY - micY) * livePart).roundToInt()
