@@ -121,7 +121,8 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb--panel .nk-scb__scroll { border-start-start-radius: ${CORNER_OPEN - 1}px; border-start-end-radius: ${CORNER_OPEN - 1}px; border-end-start-radius: 0; border-end-end-radius: 0; }
 .nk-scb--panel.nk-scb--tools .nk-scb__scroll { border-start-end-radius: 0; }
 .nk-scb__scroll::-webkit-scrollbar { display: none; }
-.nk-scb__row { box-sizing: border-box; display: flex; align-items: center; gap: var(--nk-scb-gap); width: max-content; padding: 0 var(--nk-scb-end-pad) 0 var(--space-2); }
+/* As high as a chip, also when no session and no plus stands in it, so the pill does not change its height when they come. */
+.nk-scb__row { box-sizing: border-box; display: flex; align-items: center; gap: var(--nk-scb-gap); width: max-content; min-height: var(--space-10); padding: 0 var(--nk-scb-end-pad) 0 var(--space-2); }
 /* The open one stays in view. Whoever goes by behind it is not seen at its round ends, and neither is the shadow. Its ground has corners, because Chrome draws
    whatever is sticky as a layer of its own. Where that is full up to every corner, a pixel at its side that it covers only by half gets the color of the
    session, and at a zoom of 1.5 that was a line beside it. */

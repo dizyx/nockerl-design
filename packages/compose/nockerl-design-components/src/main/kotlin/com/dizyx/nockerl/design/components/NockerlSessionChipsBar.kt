@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -31,6 +33,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalGraphicsContext
@@ -114,10 +117,25 @@ fun NockerlSessionChipsBar(
     val name = rememberNameInEdge(title, isAway = hasNames)
 
     val hasPanel = panel != null
+    val animationsOff = animationsAreOff()
+    val windowSize = LocalWindowInfo.current.containerSize
+    val windowWidthPx = windowSize.width
+    val windowHeightPx = windowSize.height
     val motion = remember { SessionPanelMotion(initialOpen = hasPanel, initialAbout = panelAbout) }
+    val forkFlight = remember(motion, graphicsContext) { ForkFlightController(motion, graphicsContext) }
     val peakTracker = remember { SessionPeakTracker() }
     val peakHalfWPx = with(density) { PEAK_HALF_W.dp.toPx() }
     motion.peakTarget = { peakTracker.measureTipX(motion.activeAbout, peakHalfWPx) }
+    forkFlight.sync(
+        sessions = sessions,
+        hasPanel = hasPanel,
+        title = title,
+        animationsOff = animationsOff,
+        colors = colors,
+        density = density,
+        windowWidthPx = windowWidthPx,
+        windowHeightPx = windowHeightPx,
+    )
     motion.want(hasPanel = hasPanel, about = panelAbout)
 
     val isThere = motion.isThere
@@ -131,13 +149,13 @@ fun NockerlSessionChipsBar(
     LaunchedEffect(motion) { motion.live() }
     DisposableEffect(Unit) {
         onDispose {
+            forkFlight.dispose()
             motion.contentLayer?.let { graphicsContext.releaseGraphicsLayer(it) }
             motion.contentLayer = null
         }
     }
 
     var barTopInWindowPx by remember { mutableIntStateOf(-1) }
-    val windowHeightPx = LocalWindowInfo.current.containerSize.height
     val imeBottomPx = WindowInsets.ime.getBottom(density)
     val chipsStateRef = remember { arrayOfNulls<SessionChipsState>(1) }
     val toolsWidthRef = remember { IntArray(1) }
@@ -184,17 +202,19 @@ fun NockerlSessionChipsBar(
         }
 
     val surfacePolicy =
-        remember(isNarrow, isThere, hasPanel, motion, chipsStateRef, density.density) {
+        remember(isNarrow, isThere, hasPanel, runsOn != null, motion, forkFlight, chipsStateRef, density.density) {
             BarSurfaceLayout(
                 isNarrow = isNarrow,
                 isThere = isThere,
                 hasPanel = hasPanel,
+                hasRunsOn = runsOn != null,
                 motion = motion,
                 closedRowWidthPx = { chipsStateRef[0]?.naturalClosedWidthPx ?: 0 },
                 toolsWidthPx = { toolsWidthRef[0] },
                 widestClosed = BAR_WIDEST,
                 sideInset = BAR_INSIDE - AROUND_CHIPS,
                 density = density.density,
+                onFinalViewWidthPx = { forkFlight.finalViewWidthPx = it },
             )
         }
 
@@ -256,6 +276,7 @@ fun NockerlSessionChipsBar(
                                             panelProgress = if (isThere) progressProvider else ZERO_PROGRESS,
                                             onPanelClose = onPanelClose,
                                             peakTracker = if (isThere) peakTracker else null,
+                                            forkFlight = forkFlight,
                                             stateHolder = { chipsStateRef[0] = it },
                                         )
                                     }
@@ -283,9 +304,15 @@ fun NockerlSessionChipsBar(
                                                 .semantics {
                                                     isTraversalGroup = true
                                                     traversalIndex = 1f
-                                                }.clipToBounds()
+                                                }.onGloballyPositioned { forkFlight.contentCoords = it }
+                                                .clipToBounds()
                                                 .drawWithContent {
-                                                    val alpha = panelOpacity(motion.progress).toFloat()
+                                                    val alpha =
+                                                        if (motion.isForkFlying) {
+                                                            panelRestOpacity(motion.forkProgress).toFloat()
+                                                        } else {
+                                                            panelOpacity(motion.progress).toFloat()
+                                                        }
                                                     if (hasPanel) {
                                                         val layer =
                                                             motion.contentLayer
@@ -302,12 +329,44 @@ fun NockerlSessionChipsBar(
                                                     } else if (motion.hasRecordedContent && alpha > 0.001f) {
                                                         motion.contentLayer?.let { layer ->
                                                             layer.alpha = alpha
-                                                            drawLayer(layer)
+                                                            val holes =
+                                                                if (motion.isForkFlying) {
+                                                                    forkFlight.items
+                                                                } else {
+                                                                    emptyList()
+                                                                }
+                                                            if (holes.isEmpty()) {
+                                                                drawLayer(layer)
+                                                            } else {
+                                                                val canvas = drawContext.canvas
+                                                                canvas.save()
+                                                                try {
+                                                                    for (item in holes) {
+                                                                        val c = item.clipOutInContent
+                                                                        if (c.width > 0f && c.height > 0f) {
+                                                                            canvas.clipRect(
+                                                                                c.left,
+                                                                                c.top,
+                                                                                c.right,
+                                                                                c.bottom,
+                                                                                ClipOp.Difference,
+                                                                            )
+                                                                        }
+                                                                    }
+                                                                    drawLayer(layer)
+                                                                } finally {
+                                                                    canvas.restore()
+                                                                }
+                                                            }
                                                         }
                                                     }
                                                 },
                                     ) {
-                                        if (hasPanel) panel()
+                                        if (hasPanel) {
+                                            CompositionLocalProvider(LocalForkFlightRegistry provides forkFlight) {
+                                                panel()
+                                            }
+                                        }
                                     }
                                 }
                             },
@@ -347,12 +406,25 @@ fun NockerlSessionChipsBar(
                     modifier = lowerMod,
                 )
             }
+            if (forkFlight.isActive) {
+                ForkFlightOverlay(
+                    controller = forkFlight,
+                    sessions = sessions,
+                    open = open,
+                    isTight = isNarrow,
+                    modifier = Modifier.layoutId(FlightOverlayId),
+                )
+            }
         },
         modifier =
             modifier
                 .semantics { isTraversalGroup = true }
-                .onGloballyPositioned { barTopInWindowPx = it.positionInWindow().y.roundToInt() }
-                .then(escapeCloses),
+                .onPlaced { coords ->
+                    forkFlight.barCoords = coords
+                }.onGloballyPositioned { coords ->
+                    forkFlight.barCoords = coords
+                    barTopInWindowPx = coords.positionInWindow().y.roundToInt()
+                }.then(escapeCloses),
         measurePolicy = outerPolicy,
     )
 }

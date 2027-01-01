@@ -117,6 +117,7 @@ internal class SessionPanelMotion(
 ) : SpringClock(moves = false) {
     private val open = Moving(if (initialOpen) 1.0 else 0.0)
     private val peak = Moving(0.0)
+    private val forkX = Moving(0.0)
 
     /** True while the panel is open or animating closed. */
     var isThere by mutableStateOf(initialOpen)
@@ -130,11 +131,18 @@ internal class SessionPanelMotion(
     var activeAbout by mutableStateOf(initialAbout)
         private set
 
+    /** True while closing is driven by the fork-flight spring (95 / 0.95) rather than [PANEL_CLOSE]. */
+    var isForkFlying by mutableStateOf(false)
+        private set
+
     /** Whether the panel is currently moving (opening, closing, or peak gliding). */
     val isMoving: Boolean get() = moves
 
     /** Pixel scale for deciding when the open/close spring has settled. */
     var scalePixels: Double = PANEL_MIN_PIXELS
+
+    /** Extra pixel span of flying rows, kept separate from panel layout scale so layout passes do not erase it. */
+    var flightSpanDp: Double = 0.0
 
     /** Captured frame height when closing begins, so height only falls smoothly to zero. */
     var closingFrameHeightPx: Int = 0
@@ -155,6 +163,53 @@ internal class SessionPanelMotion(
     private var hasPeak = false
     private var peakGlides = false
     private var lastOpenAbout: String? = if (initialOpen) initialAbout else null
+    private var forkStartOpenP: Double = 1.0
+    private var onForkBegin: (() -> Unit)? = null
+    private var onForkStep: ((Double) -> Unit)? = null
+    private var onForkRest: (() -> Unit)? = null
+
+    private val effectiveScale: Double get() = max(scalePixels, flightSpanDp)
+
+    /** Begins a fork flight on this clock, driving panel close and all flying rows from one 95/0.95 spring. */
+    fun startForkFlight(
+        onBegin: () -> Unit,
+        onStep: (Double) -> Unit,
+        onRest: () -> Unit,
+    ) {
+        isForkFlying = true
+        targetOpen = false
+        isThere = true
+        peakGlides = false
+        forkStartOpenP = open.at.coerceIn(0.0, 1.0)
+        forkX.rest(0.0)
+        flightSpanDp = PANEL_MIN_PIXELS
+        onForkBegin = onBegin
+        onForkStep = onStep
+        onForkRest = onRest
+        moves = true
+        draw()
+    }
+
+    /** Ends an active fork flight immediately (e.g., panel reopened or flying session removed mid-flight). */
+    fun cancelForkFlight(finishClose: Boolean) {
+        if (!isForkFlying) return
+        isForkFlying = false
+        flightSpanDp = 0.0
+        onForkBegin = null
+        onForkStep = null
+        onForkRest = null
+        if (finishClose) {
+            targetOpen = false
+            moves = false
+            open.rest(0.0)
+            isThere = false
+            hasPeak = false
+            lastOpenAbout = null
+            closingFrameHeightPx = 0
+            closingOpenWidthPx = 0
+            draw()
+        }
+    }
 
     /** Updates desired open state and peak target. */
     fun want(
@@ -192,6 +247,13 @@ internal class SessionPanelMotion(
             return open.at.coerceIn(0.0, 1.0)
         }
 
+    /** Current fork-flight progress x (0 = at row, 1 = at chip). Reading this subscribes layout/draw to [frame]. */
+    val forkProgress: Double
+        get() {
+            frame
+            return forkX.at.coerceIn(0.0, 1.0)
+        }
+
     /** Current peak tip X along the divider line, in pixels. Reading this subscribes draw to [frame]. */
     fun tipX(live: Float?): Float? {
         frame
@@ -211,7 +273,22 @@ internal class SessionPanelMotion(
         scalePixels = max(max(targetHeightDp, abs(widthDeltaDp)), PANEL_MIN_PIXELS)
     }
 
+    override fun begin() {
+        if (isForkFlying) onForkBegin?.invoke()
+    }
+
     override fun step() {
+        if (isForkFlying) {
+            if (!isPanelStill(forkX, 1.0, effectiveScale)) {
+                forkX.step(1.0, FORK_FLIGHT)
+            } else {
+                forkX.rest(1.0)
+            }
+            val x = forkX.at.coerceIn(0.0, 1.0)
+            open.at = forkStartOpenP * (1.0 - x)
+            open.speed = -forkStartOpenP * forkX.speed
+            return
+        }
         val target = if (targetOpen) 1.0 else 0.0
         if (!isPanelStill(open, target, scalePixels)) {
             open.step(target, if (targetOpen) PANEL_OPEN else PANEL_CLOSE)
@@ -232,12 +309,34 @@ internal class SessionPanelMotion(
         }
     }
 
+    override fun takesAlong() {
+        if (isForkFlying) onForkStep?.invoke(forkX.at.coerceIn(0.0, 1.0))
+    }
+
     override fun isStill(): Boolean {
+        if (isForkFlying) return isPanelStill(forkX, 1.0, effectiveScale)
         val target = if (targetOpen) 1.0 else 0.0
         return isPanelStill(open, target, scalePixels) && !peakGlides
     }
 
     override fun rest() {
+        if (isForkFlying) {
+            forkX.rest(1.0)
+            open.rest(0.0)
+            isForkFlying = false
+            flightSpanDp = 0.0
+            val done = onForkRest
+            onForkBegin = null
+            onForkStep = null
+            onForkRest = null
+            isThere = false
+            hasPeak = false
+            lastOpenAbout = null
+            closingFrameHeightPx = 0
+            closingOpenWidthPx = 0
+            done?.invoke()
+            return
+        }
         val target = if (targetOpen) 1.0 else 0.0
         open.rest(target)
         if (peakGlides) {

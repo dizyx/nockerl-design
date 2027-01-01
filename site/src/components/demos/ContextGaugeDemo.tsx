@@ -44,12 +44,7 @@ import { formatTokenCount } from './format';
 // CONTEXT_LOW/HIGH_THRESHOLD) now live in the NockerlGauge primitive; we reuse its exports so
 // our chrome (readout dot/word, legend, slider value) stays in lock-step with the meter.
 
-// Compact token count comes from the shared `./format` util (one canonical impl; see
-// docs/audit-2-code.md). Called with one arg here, so it uses the default
-// decimals = 0 = Android-exact integer buckets via floor: 82_000 -> "82K",
-// 200_000 -> "200K", 1_240_000 -> "1M", identical to the prior local copy.
-
-/** The canonical readout: "82K / 200K · 41%" (formatTokenCount + utilization). */
+/** How full it is in words, as the Android app writes it: "82K / 200K · 41%". */
 function readout(used: number, total: number): string {
   const pct = total > 0 ? Math.round((used / total) * 100) : 0;
   return `${formatTokenCount(used)} / ${formatTokenCount(total)} · ${pct}%`;

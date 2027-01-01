@@ -10,7 +10,7 @@ let close: () => Promise<void>;
 beforeAll(async () => void ({ page, close } = await open('page-head.tsx', [], { reducedMotion: 'reduce' })));
 afterAll(() => close());
 
-type OnPage = { show: (what: Shown) => Promise<void>; opens: (id: string) => void; heard: () => string[]; film: <What>(look: () => What) => Promise<What[]> };
+type OnPage = { show: (what: Shown) => Promise<void>; opens: (id: string) => void; heard: () => string[]; film: <What>(look: () => What) => Promise<What[]>; holdFonts: () => void; letFonts: () => void };
 const heard = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OnPage).heard());
 async function show(what: Shown, width = 1440): Promise<void> {
   await page.setViewportSize({ width, height: 800 });
@@ -232,4 +232,56 @@ test('it goes to the beginning in one movement, can turn around on its way, and 
   const still = await film('.nk-pgh');
   expect([still.at(-1)!.from, await page.evaluate(() => document.activeElement!.tagName)]).toEqual([36 - 12, 'INPUT']);
   await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
+/** How far the row has moved, and how far it can. */
+const moved = (): Promise<[at: number, most: number]> =>
+  page.evaluate(() => {
+    const { scrollLeft, scrollWidth, clientWidth } = document.querySelector('.nk-pnh__words')!;
+    return [Math.round(scrollLeft), scrollWidth - clientWidth];
+  });
+const settles = (): Promise<void> => page.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => setTimeout(drawn))));
+
+test('a word that is in view already moves nothing when somebody goes to it', async () => {
+  await show({ open: 'weather', many: true }, 411);
+  await page.getByRole('tab', { name: 'Water' }).click();
+  await settles();
+  const [at, most] = await moved();
+  expect([await heard(), most > 0, at]).toEqual([['water'], true, most]);
+});
+
+/** The head with wider letters, as long as its font is not there. Then somebody does something, and the font comes. */
+async function late(what: Shown, before: () => void = () => undefined): Promise<void> {
+  await page.evaluate(() => {
+    (globalThis as unknown as OnPage).holdFonts();
+    document.documentElement.style.letterSpacing = '3px';
+  });
+  await show(what, 411);
+  await page.evaluate(before);
+  await page.evaluate(() => {
+    document.documentElement.style.letterSpacing = '';
+    (globalThis as unknown as OnPage).letFonts();
+  });
+  await settles();
+}
+
+test('when the font comes after the head, the words stand where they would stand without all that', async () => {
+  const gone: string[] = [];
+  for (const mirrored of [false, true]) {
+    for (const open of ['heating', 'light', 'windows', 'water', 'weather']) {
+      const what = { open, many: true, mirrored };
+      await show(what, 411);
+      const [there, far] = [await words(), await moved()];
+      await late(what);
+      expect([open, mirrored, await words(), await moved()]).toEqual([open, mirrored, there, far]);
+      if (far[0] !== 0 && Math.abs(far[0]) < far[1]) gone.push(open);
+    }
+  }
+  // Some of them stand in the middle of the way, so it is not only the two ends that are right.
+  expect(new Set(gone).size).toBeGreaterThan(1);
+});
+
+test('a row that somebody has moved stays where it is when the font comes', async () => {
+  await late({ open: 'windows', many: true }, () => void (document.querySelector('.nk-pnh__words')!.scrollLeft = 7));
+  expect((await moved())[0]).toBe(7);
 });
