@@ -192,6 +192,7 @@ One session alone, for a list or a card:
     { name: 'context', type: 'Float?', default: 'null', description: 'How full its context is, from 0 to 1. The line below the name is cyan, yellow from 0.6 on and red from 0.85 on. Without a number it stays empty.' },
     { name: 'subagents', type: 'Int', default: '0', description: 'How many subagents run for it.' },
     { name: 'runsOn', type: 'NockerlRunsOn?', default: 'null', description: 'Which model answers there, and whose budget that uses. For the open session it stands in the lower edge of the pill.' },
+    { name: 'from', type: 'String?', default: 'null', description: 'The <code>id</code> of a panel row marked with <code>Modifier.nockerlPanelRow</code> that this session came out of. When the session arrives in the same update in which the panel closes, that row flies into this chip.' },
   ]}
 />
 
@@ -261,7 +262,9 @@ There is no such pill on Swift. The parameters of the one above are on the page
   chips of one's own, as `children`. A `NockerlSessionChip` gets what it shows as single props. A session with
   `from` flies out of the matching [`NockerlPanelRow`](/components/session-panel/#a-fork) when it arrives as the panel closes.
 - **Kotlin:** a `NockerlSessionChip` takes a `NockerlSession`, as it stands in the list. Both web and Kotlin
-  open a [session panel](/components/session-panel/) out of the pill with `panel` and `panelAbout`.
+  open a [session panel](/components/session-panel/) out of the pill with `panel` and `panelAbout`, and a session
+  with `from` flies out of the matching [`Modifier.nockerlPanelRow`](/components/session-panel/#a-fork) when it arrives
+  as the panel closes.
 - **Swift:** has no such row.
 - **The way back to the newest message:** `NockerlJumpToLatest` on the web and on Kotlin. The web hides it with `hidden`, and
   Kotlin with `visible = false`. On Swift, only the [transcript panel](/components/transcript-panel/) has one so far, and
