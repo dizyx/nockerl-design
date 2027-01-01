@@ -348,6 +348,10 @@ val isLoading = false
 val error: String? = null
 fun load() {}
 
+// == session-panel
+fun renameSession(id: String, name: String) {}
+fun startSession(name: String, harness: String, account: String) {}
+
 // == sessions
 @Composable fun Chat(session: String) {}
 val tasksIcon = Icons.Filled.Check

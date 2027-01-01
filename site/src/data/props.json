@@ -7100,6 +7100,13 @@
           "description": "How many lines it grows to while somebody types. After that it scrolls."
         },
         {
+          "name": "restRows",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "How many lines it shows while nobody writes in it, such as 2 in a list of prompts. The last one ends with \"…\", and a click shows all of them again. Only in a field with a microphone."
+        },
+        {
           "name": "onMic",
           "type": "() => void",
           "optional": true,

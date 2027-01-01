@@ -162,3 +162,37 @@ test('without a microphone it is the field that it always was, and its label can
   await render({ onMic: undefined, showLabel: false });
   expect([around(), host.querySelector('label')?.textContent, field().getAttribute('aria-label')]).toEqual([0, undefined, 'What should it do?']);
 });
+
+/** Without a browser a field has no height. One of several lines is as high as its lines. */
+const area = HTMLTextAreaElement.prototype as unknown as Record<string, unknown>;
+const ownScrollHeight = Object.getOwnPropertyDescriptor(area, 'scrollHeight');
+const manyLines = (): void => {
+  Object.defineProperty(area, 'scrollHeight', {
+    configurable: true,
+    get(this: HTMLTextAreaElement) {
+      return this.value.split('\n').length * 22;
+    },
+  });
+};
+const TEXT = Array.from({ length: 6 }, (_, i) => `Line ${i + 1}`).join('\n');
+afterEach(() => {
+  if (ownScrollHeight) Object.defineProperty(area, 'scrollHeight', ownScrollHeight);
+  else Reflect.deleteProperty(area, 'scrollHeight');
+});
+
+test('without restRows there is no sign over the field, also with a long text', async () => {
+  manyLines();
+  const { host } = await show({ value: TEXT });
+  expect(host.querySelector('.nk-area__rest') !== null).toBe(false);
+});
+
+test('with restRows it lies over long words only while nobody is in the field and nobody records', async () => {
+  manyLines();
+  const { host, render, field } = await show({ value: TEXT, restRows: 2 });
+  const rests = (): boolean => host.querySelector('.nk-area__rest') !== null;
+  expect(rests()).toBe(true);
+  await act(() => field().focus());
+  expect(rests()).toBe(false);
+  await render({ value: TEXT, restRows: 2, recording: says('recording') });
+  expect(rests()).toBe(false);
+});
