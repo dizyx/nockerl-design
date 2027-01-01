@@ -326,8 +326,12 @@ export const NockerlFilterPill = forwardRef<HTMLDivElement, NockerlFilterPillPro
     };
     /** Whoever has pressed something in it and lets go beside it has not clicked there. */
     let isOwn = false;
+    /** The card is still cut to the shape of the mountain while it opens, and a press on what is cut off lands on the page behind it. Where it lies in the
+        box of the card, it is still the press of somebody who meant the card. */
     const onPress = (event: PointerEvent): void => {
-      isOwn = !!root.current?.contains(event.target as Node);
+      const at = card.current?.getBoundingClientRect();
+      const isIn = !!at && event.clientX >= at.left && event.clientX <= at.right && event.clientY >= at.top && event.clientY <= at.bottom;
+      isOwn = !!root.current?.contains(event.target as Node) || isIn;
     };
     const onClick = (event: MouseEvent): void => {
       const [own, target] = [root.current, event.target as Node];
@@ -345,7 +349,7 @@ export const NockerlFilterPill = forwardRef<HTMLDivElement, NockerlFilterPillPro
       window.removeEventListener('keydown', onEscape, true);
       window.removeEventListener('click', onClick, true);
     };
-  }, [root, isOpen, words]);
+  }, [root, isOpen, words, card]);
 
   // The new number, for a screen reader.
   const chosen = textOf(value);
