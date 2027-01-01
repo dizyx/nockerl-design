@@ -243,6 +243,9 @@ declare function TaskGrid(): ReactNode;
 declare function TaskBoard(): ReactNode;
 declare const theme: string;
 declare function setTheme(next: string): void;
+declare const STAR: string;
+declare const harness: string;
+declare function setHarness(next: string): void;
 
 // == sessions
 declare function Chat(props: { of: string }): ReactNode;

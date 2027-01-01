@@ -4,27 +4,27 @@ What changed in each version, for somebody upgrading. Every platform shares one 
 
 ## 2.18.0
 
-A choice between two or three things can be a row of small tiles, and each one says how it is doing. Several numbers can stand in tiles, too, with one slider for all of them. On Android, too, there is everything that stands in the small cards of an overview: a short list, a small table, and the line of a day. In Swift, too, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles.
+Released 2026-12-31. A segment of a switch can have any sign, and a choice between two or three things can be a row of small tiles that say how each one is doing. On the web there is a window for a form, the head of a page can search, and a sheet can be pulled down. On Android there are the small cards of an overview, with everything that stands in them. In Swift, many values are the mountains of the logo, and nothing shines through a field or a button on the triangles. Nothing has to change in an app.
 
 ### React
 
-- **New: `NockerlNumberTiles`,** several numbers at once, and one slider for all of them. It is for settings that most people leave alone, like the ones of a model. A press chooses a number, and with a second one somebody can type it. What nobody has changed is gray, and as soon as one is changed, "All back" stands at the end.
-- **`NockerlSlider` can say a value in words,** with `valueText`: "off" instead of 0.
-- **`NockerlRadioGroup` has a third form, `variant="tile"`:** two or three small tiles beside each other, and each one says something about its option. With `used`, a line shows how much of it is gone, cyan, yellow or red. `note` is a second short line, `state` puts a ring or a yellow triangle before the description, and `disabledBecause` says in words why nobody can choose it. With `showLabel={false}` only a screen reader hears the name of the group.
+- **A segment of a `NockerlSegmentedControl` takes any sign as its `icon`,** and not only the eight that it knows by name. The sign gets the color of the words, and a `NockerlLogo` keeps its own colors.
+- **A `NockerlPageHead` can search,** with `onSearch`. A magnifier stands in front of its buttons then. A click on it, and it goes to the beginning of the head, and a field takes the place of everything else, as in the inbox. The x and Escape end the search, and the keyboard is at the magnifier again.
 - **Nothing of a `NockerlFilterPill` is seen beside its mountain while that opens or closes.** For a moment, the lines between the rows, the magnifier, and a sliver of light stood beside the peak.
 - **New: `NockerlWindow`,** for something longer than a question: a form, a task to look at, a list to choose from. On a wide screen it stands in the middle, and on a phone it comes from below and can be pulled down. Its head and its buttons stay while the middle scrolls, and it stands right above a keyboard on the screen. Whoever unfolds his phone meanwhile keeps every word. Its numbers are new tokens, on every platform: `--size-window-md`, `--size-window-lg` and `--font-size-22`.
 - **A `NockerlBottomSheet` can be pulled down,** at its small bar or at its title, and that calls `onDismiss`. When the app leaves it open, it goes back to its place. Until now nobody could pull it on the web.
 - **Ctrl and Enter says yes in a field with several lines** of a `NockerlDialog`, or Command and Enter. Enter alone breaks the line there, as before.
 - **Tab goes round in a dialog, a sheet and a drawer, also when the app hides a button in it with CSS.** It left them there.
-- **A `NockerlPageHead` can search,** with `onSearch`. A magnifier stands in front of its buttons then. A click on it, and it goes to the beginning of the head, and a field takes the place of everything else, as in the inbox. The x and Escape end the search, and the keyboard is at the magnifier again.
+- **`NockerlRadioGroup` has a third form, `variant="tile"`:** two or three small tiles beside each other, and each one says something about its option. With `used`, a line shows how much of it is gone, cyan, yellow or red. `note` is a second short line, `state` puts a ring or a yellow triangle before the description, and `disabledBecause` says in words why nobody can choose it. With `showLabel={false}` only a screen reader hears the name of the group.
 
 ### Android
 
-- **New: `NockerlNumberTiles`,** as on the web: a tile for each `NockerlNumber`, and one slider for all of them.
-- **`NockerlSlider` can say a value in words,** with `valueText`, as on the web.
-- **`NockerlRadioGroup` has a third form, `NockerlRadioVariant.TILE`,** as on the web: small tiles that say something about their option. `optionTile` gives each one its `NockerlRadioTile`, with a line for how much is gone, a second line, a sign, or the reason why nobody can choose it. With `showLabel = false` only a screen reader hears the name of the group.
+- **A segment of a `NockerlSegmented` can have a sign in colors of its own,** with `segmentSign`: a `NockerlLogo` before the words, for example. `segmentIcon` still paints an icon in the color of the words.
+- **New: `NockerlWidget`,** a small card of an overview, as on the web: a title, one large number with a sign when something is wrong, and what stands in it. A tap anywhere on it opens it, and a row in it opens a place of its own. While it loads for the first time there are quiet lines, and an old number stays with the time that it is from.
+- **A server can say what stands in a `NockerlWidget`,** as a `NockerlWidgetBody`. `nockerlWidgetBody(json)` reads the same JSON as the web and leaves out whatever is wrong in it, so a new widget needs no new version of the app. A log, a sentence and the newest pictures are there only this way.
 - **New: `NockerlWidgetRows`, `NockerlWidgetTable` and `NockerlMarkLine`,** what stands in the small cards of an overview, as on the web: a short list, a small table, and the line of a day with a red peak at each time when something was wrong. The rows share the height of their card. When there are more than have room, the last line says how many, so none is ever cut off.
 - **A `NockerlBarList` and a `NockerlPeakChart` take the height of their card** with `fillsHeight = true`. The rows share it, and a chart stands at the lower edge with everything a little closer. `more` counts the bars that are not in the list.
+- **`NockerlRadioGroup` has a third form, `NockerlRadioVariant.TILE`,** as on the web: small tiles that say something about their option. `optionTile` gives each one its `NockerlRadioTile`, with a line for how much is gone, a second line, a sign, or the reason why nobody can choose it. With `showLabel = false` only a screen reader hears the name of the group.
 
 ### Swift
 

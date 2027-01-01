@@ -24,7 +24,7 @@ and when there are more of them, a [select](/components/select/).
 
 ```tsx
 import { useState } from 'react';
-import { NockerlSegmentedControl } from '@dizyx/nockerl-react';
+import { NockerlIcon, NockerlLogo, NockerlSegmentedControl } from '@dizyx/nockerl-react';
 
 export function TaskViewSwitch() {
   const [view, setView] = useState('list');
@@ -53,12 +53,21 @@ export function TaskViewSwitch() {
     { value: 'dark', icon: 'moon', title: 'Dark' },
     { value: 'auto', icon: 'auto', title: 'Auto' },
   ]} />
+
+// Any other sign. It takes the color of the words, and a logo
+// keeps its own.
+<NockerlSegmentedControl label="Harness" value={harness} onChange={setHarness}
+  segments={[
+    { value: 'cloud', label: 'Cloud agent', icon: <NockerlIcon path={STAR} /> },
+    { value: 'nockerl', label: 'Nockerl AI', icon: <NockerlLogo size={13} ariaLabel={null} /> },
+  ]} />
 ```
 
 </Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
+import com.dizyx.nockerl.design.components.NockerlLogo
 import com.dizyx.nockerl.design.components.NockerlSegmented
 
 var view by remember { mutableStateOf(TaskView.LIST) }
@@ -69,6 +78,15 @@ NockerlSegmented(
     onSelect = { view = it },
     label = { it.display },
     modifier = Modifier.fillMaxWidth(),
+)
+
+// A logo before the words keeps its own colors.
+NockerlSegmented(
+    options = Harness.entries,
+    selected = harness,
+    onSelect = { harness = it },
+    label = { it.display },
+    segmentSign = { if (it == Harness.NOCKERL) NockerlLogo(size = 13.dp, contentDescription = null) },
 )
 ```
 
@@ -118,6 +136,7 @@ Each segment is a `Segment`:
     { name: 'segmentIcon', type: '((T) -> ImageVector?)?', default: 'null', description: 'An icon before the words of a segment.' },
     { name: 'segmentEnabled', type: '(T) -> Boolean', default: '{ true }', description: 'Turns single segments off.' },
     { name: 'size', type: 'NockerlSegmentedSize', default: 'MD', description: '<code>MD</code>, or <code>SM</code> for a narrow row of settings.' },
+    { name: 'segmentSign', type: '(@Composable (T) -> Unit)?', default: 'null', description: 'A sign in colors of its own before the words, like a <code>NockerlLogo</code>, for an option without a <code>segmentIcon</code>.' },
   ]}
 />
 

@@ -102,7 +102,7 @@ public struct NockerlSurfaceModifier: ViewModifier {
             // never the lightness).
             .background(fill ?? AnyShapeStyle(palette.cardSurface1))
             // The 1pt top catch-light, lit from above (token alpha baked in).
-            .overlay(alignment: .top) {
+            .nockerlDrawnOver(.top) {
                 Rectangle()
                     .fill(palette.surfaceHighlight)
                     .frame(height: NockerlSpace.spacePx)
@@ -111,7 +111,7 @@ public struct NockerlSurfaceModifier: ViewModifier {
             // The edge: neutral `cardHairline` by default (cards + content panels); a
             // floating-over-content panel may pass an accent (the §2 cyan floating edge, e.g.
             // the HUD drawer). A shape on the plane (law §6), no wash.
-            .overlay(shape.strokeBorder(borderColor ?? palette.cardHairline, lineWidth: borderWidth))
+            .nockerlDrawnOver { shape.strokeBorder(borderColor ?? palette.cardHairline, lineWidth: borderWidth) }
             // NEUTRAL drop straight DOWN, the HARD-OFFSET shadow (v1.17.0): blur 0
             // (`NockerlElevation.blur`), x 0, y = the rung's down-offset, at the canon tint
             // mix. A crisp shadow that never spills sideways or above the top edge.

@@ -10369,10 +10369,10 @@
         },
         {
           "name": "icon",
-          "type": "keyof typeof SEGMENT_ICONS",
+          "type": "keyof typeof SEGMENT_ICONS | ReactElement",
           "optional": true,
           "default": null,
-          "description": "An icon before the words, or alone: <code>list</code>, <code>grid</code>, <code>board</code>, <code>unified</code>, <code>split</code>, <code>sun</code>, <code>moon</code> or <code>auto</code>."
+          "description": "An icon before the words, or alone: <code>list</code>, <code>grid</code>, <code>board</code>, <code>unified</code>, <code>split</code>, <code>sun</code>, <code>moon</code> or <code>auto</code>. Or any other one, which takes the color of the words. A <code>NockerlLogo</code> keeps its colors and its <code>size</code>."
         },
         {
           "name": "title",
