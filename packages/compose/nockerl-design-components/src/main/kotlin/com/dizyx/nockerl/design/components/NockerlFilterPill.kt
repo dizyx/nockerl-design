@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -133,8 +134,11 @@ fun NockerlFilterPill(
     val below by remember(edges, density) { derivedStateOf { edges.getBottom(density) } }
     val room = roomFor(with(density) { ((wide ?: window) - sides).toDp() })
     val number = "$count $says"
+    around.high = with(density) { (room.pill + room.foot).toPx() } + below
     Box(modifier.then(around.closes()).nestedScroll(around)) {
-        page(ABOVE + room.pill + room.foot + with(density) { below.toDp() })
+        CompositionLocalProvider(LocalLiesOverPage provides around) {
+            page(ABOVE + room.pill + room.foot + with(density) { below.toDp() })
+        }
         // Whatever is in here is only measured when it gets its place, and would never hear of a new size. So nothing is.
         Spacer(Modifier.matchParentSize().recalculateWindowInsets().onConsumedWindowInsetsChanged { taken = it })
         OnSolid {

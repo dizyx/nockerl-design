@@ -35,7 +35,8 @@ import kotlin.math.max
 internal class FilterAround(
     private val state: FilterState,
     private val motion: FilterMotion,
-) : NestedScrollConnection {
+) : NestedScrollConnection,
+    LiesOverPage {
     /** It has fallen off the page. */
     var isAway by mutableStateOf(false)
         private set
@@ -50,11 +51,24 @@ internal class FilterAround(
     var card: LayoutCoordinates? = null
     var pill: LayoutCoordinates? = null
 
+    override var high = 0f
+    private var movesItself = false
+
+    override fun <T> whileItMoves(scroll: () -> T): T {
+        movesItself = true
+        return try {
+            scroll()
+        } finally {
+            movesItself = false
+        }
+    }
+
     override fun onPostScroll(
         consumed: Offset,
         available: Offset,
         source: NestedScrollSource,
     ): Offset {
+        if (movesItself) return Offset.Zero
         // At the top nothing moves any more, and somebody still says that he wants to go up.
         val down = -consumed.y - max(0f, available.y)
         val goes = falls.by((down / density).toDouble())

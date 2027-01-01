@@ -1,5 +1,7 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -7,23 +9,32 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -34,11 +45,15 @@ import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCardShape
 import com.dizyx.nockerl.design.tokens.NockerlElevation
+import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.Radius
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
 import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 import kotlinx.coroutines.withTimeoutOrNull
+
+/** Two cards beside each other on a phone. There is a little less room in them, and some letters are a little smaller. */
+internal val LocalWidgetIsOnPhone = staticCompositionLocalOf { false }
 
 /** The ground of a card, its edge, the light from above, and the hard shadow below it. */
 @Composable
@@ -60,18 +75,62 @@ internal fun Modifier.saysAndOpens(
     said: String,
     touches: MutableInteractionSource,
     onOpen: (() -> Unit)?,
+    isLarge: Boolean? = null,
+    focusRequester: FocusRequester? = null,
 ): Modifier {
+    val label =
+        when (isLarge) {
+            true -> "Make small"
+            false -> "Make larger"
+            null -> null
+        }
+    val focused = if (focusRequester != null) focusRequester(focusRequester) else this
     val button =
         if (onOpen == null) {
-            this
+            focused
         } else {
-            lightsUp(touches, beside = { 0f }, round = Radius.card)
-                .clickable(touches, indication = null, role = Role.Button, onClick = onOpen)
+            focused
+                .lightsUp(touches, beside = { 0f }, round = Radius.card)
+                .clickable(touches, indication = null, onClickLabel = label, role = Role.Button, onClick = onOpen)
         }
     return button.semantics {
         contentDescription = said
+        isLarge?.let { stateDescription = if (it) "Expanded" else "Collapsed" }
         heading()
         traversalIndex = -1f
+    }
+}
+
+/** Two arrows at the upper right of a card that can grow: pointing inward when large, outward under a mouse. */
+@Composable
+internal fun WidgetArrows(
+    isLarge: Boolean,
+    shown: Boolean,
+) {
+    val glide = LocalCardGlide.current
+    val hoverAlpha by animateFloatAsState(
+        targetValue = if (shown) 1f else 0f,
+        animationSpec = tween(NockerlMotionDuration.fastMs),
+        label = "widgetArrows",
+    )
+    Box(
+        modifier =
+            Unsaid.graphicsLayer {
+                alpha =
+                    when {
+                        glide != null && glide.isGliding && isLarge -> glide.layerAlpha(glide.liveLayer)
+                        glide != null && glide.isGliding && !shown -> 0f
+                        else -> hoverAlpha
+                    }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = if (isLarge) ShrinkSign else GrowSign,
+            contentDescription = null,
+            modifier = Modifier.size(if (isLarge) 18.dp else 16.dp),
+            tint = LocalNockerlColors.current.onCardMuted,
+        )
     }
 }
 
@@ -132,6 +191,11 @@ internal fun largeNumber(): TextStyle =
         lineHeightStyle =
             LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both, LineHeightStyle.Mode.Tight),
     )
+
+/** The words beside the large number, the ones of a table, and the numbers of a graph. */
+@Composable
+internal fun widgetWords(): TextStyle =
+    if (LocalWidgetIsOnPhone.current) cardWords().copy(fontSize = 13.sp) else cardWords()
 
 /** The one line above what stands in a card. */
 @Composable

@@ -159,7 +159,7 @@ internal class ChartWords(
 @Composable
 internal fun rememberWordsOf(chart: ChartValues): ChartWords =
     rememberChartWords(
-        if (chart.fits == ChartFits.AS_SAID) MaterialTheme.typography.bodyMedium.withFullLines() else cardWords(),
+        if (chart.fits == ChartFits.AS_SAID) MaterialTheme.typography.bodyMedium.withFullLines() else widgetWords(),
     )
 
 /** @param number the letters of a number. */
@@ -204,7 +204,7 @@ internal class Seen(
 
 @Composable
 internal fun rememberSeen(): Seen {
-    val isPreview = LocalInspectionMode.current
+    val isPreview = LocalInspectionMode.current || LocalChartAlreadySeen.current
     return rememberSaveable(saver = Seen.KEPT) { Seen(isPreview) }
 }
 
