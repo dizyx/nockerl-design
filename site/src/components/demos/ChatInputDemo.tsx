@@ -32,6 +32,7 @@ import {
   NockerlRecordingHud,
   type NockerlAttachment,
   type NockerlRunningJob,
+  type NockerlTodoItem,
 } from '@dizyx/nockerl-react';
 import { useRecording } from './_recording';
 import { useStaysAtTheEnd } from './_staysAtTheEnd';
@@ -67,6 +68,14 @@ const JOBS: NockerlRunningJob[] = [
   { id: 'storage', line: 'Find all uses of the storage', icon: bot, time: '1m 5s' },
   { id: 'timer', line: 'Goes on at 15:30', icon: clock, time: 'in 10 min' },
 ];
+const PLAN_PAUSED: NockerlTodoItem[] = [
+  { id: 'measure', label: 'Measure the bed at the wall', state: 'done' },
+  { id: 'width', label: 'Look up how wide a rose gets', state: 'done' },
+  { id: 'count', label: 'Find out how many fit', state: 'pending' },
+  { id: 'draw', label: 'Draw the three rows', state: 'pending' },
+  { id: 'order', label: 'Write the order', state: 'pending' },
+];
+const PLAN_WORKING: NockerlTodoItem[] = PLAN_PAUSED.map((step, i) => (i === 2 ? { ...step, state: 'running' } : step));
 const isTimer = (job: NockerlRunningJob): boolean => job.id === 'timer';
 
 /** What somebody has sent, and how far the reply to it is. In the middle of each, the agent asks for a command. */
@@ -292,6 +301,7 @@ export default function ChatInputDemo() {
             onOpenHeight={setHigher}
             onStop={sent.some(isWritten) ? stopReply : undefined}
             stopping={sent.some(({ reply }) => reply === 'stopping')}
+            plan={{ items: sent.some(isWritten) ? PLAN_WORKING : PLAN_PAUSED }}
             running={{
               line: running > 0 ? `${running} running` : undefined,
               time: jobs.some(isTimer) ? '15:30' : undefined,
