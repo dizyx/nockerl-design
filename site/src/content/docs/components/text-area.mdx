@@ -46,16 +46,16 @@ export function TaskPrompt() {
 <Fragment slot="kotlin">
 
 ```kotlin
-import com.dizyx.nockerl.design.components.NockerlTextField
+import com.dizyx.nockerl.design.components.NockerlTextArea
 
-NockerlTextField(
+NockerlTextArea(
     value = prompt,
     onValueChange = { prompt = it },
     label = "Task instructions",
-    singleLine = false,
-    maxLines = 12,                   // grows up to this, then scrolls
-    helperText = "${prompt.length} / $limit",
-    errorText = if (prompt.length > limit) "Too long by ${prompt.length - limit}" else null,
+    placeholder = "Describe what the agent should do…",
+    helperText = "The agent runs with these instructions.",
+    minLines = 3,
+    maxLines = 12,
     modifier = Modifier.fillMaxWidth(),
 )
 ```
@@ -117,6 +117,24 @@ export function WhatToDo({ recording, start }: Props) {
 ```
 
 </Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlFieldRecording
+import com.dizyx.nockerl.design.components.NockerlTextArea
+
+NockerlTextArea(
+    value = task,
+    onValueChange = { task = it },
+    label = "What should it do?",
+    minLines = 1,
+    onMic = { startRecording() },
+    recording = fieldRecording,
+    modifier = Modifier.fillMaxWidth(),
+)
+```
+
+</Fragment>
 </DocTabs>
 
 | `phase` | What stands in the field |
@@ -126,7 +144,7 @@ export function WhatToDo({ recording, start }: Props) {
 | `transcribing` | The pill with its ring, until the words are there |
 | `error` | The pill with a yellow edge and what went wrong. With `onRetry` there is "Try again" at the right |
 
-The app records, and puts the words behind the ones in `value`. Only one field records at a time: `micDisabled` turns off the microphones of the other ones.
+The app records, and puts the words behind the ones in `value`. Only one field records at a time: `micDisabled` on the web (`micEnabled = false` on Kotlin) turns off the microphones of the other ones.
 
 ## Parameters
 
@@ -138,8 +156,47 @@ The app records, and puts the words behind the ones in `value`. Only one field r
 </Fragment>
 <Fragment slot="kotlin">
 
-There is no separate text area on Kotlin. [`NockerlTextField`](/components/text-field/) does both: pass
-`singleLine = false`, and `maxLines` for how far it grows.
+<PropsTable
+  of="NockerlTextArea"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'value', type: 'String', required: true, description: 'The text in the field. The app owns it: any change or refusal from the app wins.' },
+    { name: 'onValueChange', type: '(String) -> Unit', required: true, description: 'Called with the new text when somebody types.' },
+    { name: 'label', type: 'String', required: true, description: 'What goes into the field. Stands above it unless <code>showLabel</code> is <code>false</code>, and always belongs to the field for TalkBack.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'showLabel', type: 'Boolean', default: 'true', description: '<code>false</code> hides the visible label and leaves it to TalkBack.' },
+    { name: 'placeholder', type: 'String?', default: 'null', description: 'Hint shown while the field is empty.' },
+    { name: 'helperText', type: 'String?', default: 'null', description: 'Supporting line below the field. <code>errorText</code> takes its place when present.' },
+    { name: 'errorText', type: 'String?', default: 'null', description: 'What is wrong. Turns the edge red and shows a cross with these words below the field.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: 'When <code>false</code>, the field is dimmed and cannot be edited or recorded into.' },
+    { name: 'readOnly', type: 'Boolean', default: 'false', description: 'When <code>true</code>, the text can be read but not changed, and the microphone is off.' },
+    { name: 'minLines', type: 'Int', default: '3', description: 'How many lines the field starts with.' },
+    { name: 'maxLines', type: 'Int', default: '8', description: 'How many lines it grows to before it scrolls.' },
+    { name: 'onMic', type: '(() -> Unit)?', default: 'null', description: 'Shows the microphone at the lower end and is called when tapped.' },
+    { name: 'micEnabled', type: 'Boolean', default: 'true', description: '<code>false</code> turns the microphone off, for example while another field records.' },
+    { name: 'recording', type: 'NockerlFieldRecording?', default: 'null', description: 'Active recording state shown inside the field. While non-null, nobody can type.' },
+    { name: 'accessory', type: '(@Composable () -> Unit)?', default: 'null', description: 'Optional content at the start of the lower line, such as an account button.' },
+    { name: 'corner', type: '(@Composable () -> Unit)?', default: 'null', description: 'Optional content at the end of the first line, such as a cross that removes the field. Its room stays while the field records.' },
+  ]}
+/>
+
+The recording state is a `NockerlFieldRecording`:
+
+<PropsTable
+  of="NockerlFieldRecording"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'phase', type: 'NockerlFieldRecordingPhase', required: true, description: 'How the recording is doing: <code>RECORDING</code>, <code>PAUSED</code>, <code>TRANSCRIBING</code>, or <code>ERROR</code>.' },
+    { name: 'onCancel', type: '() -> Unit', required: true, description: 'Called when somebody taps "Cancel".' },
+    { name: 'onDone', type: '() -> Unit', required: true, description: 'Called when somebody taps the check.' },
+    { name: 'elapsedLabel', type: 'String', default: '""', description: 'Formatted elapsed time while recording or paused.' },
+    { name: 'amplitudes', type: 'List<Float>', default: 'emptyList()', description: 'Per-bar levels from 0 to 1 for the meter.' },
+    { name: 'errorMessage', type: 'String', default: '""', description: 'What went wrong in the <code>ERROR</code> phase.' },
+    { name: 'transcribingLabel', type: 'String', default: '"Transcribing…"', description: 'Words shown while turning speech into text.' },
+    { name: 'pausedLabel', type: 'String', default: '"Paused"', description: 'Word shown while paused.' },
+    { name: 'onRetry', type: '(() -> Unit)?', default: 'null', description: 'Shows "Try again" on an error, and is called when tapped.' },
+  ]}
+/>
 
 </Fragment>
 <Fragment slot="swift">
@@ -151,7 +208,7 @@ parameters. The number of letters is a text of the app.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** `NockerlTextArea` counts the letters by itself, with `maxLength`. And it can have a microphone, with `onMic`.
-- **Kotlin:** `NockerlTextField` with `singleLine = false`. The app counts the letters. It has no microphone.
+- **Web:** `NockerlTextArea` counts the letters by itself with `maxLength`, supports `status` (`warning`, `success`), and takes `micDisabled`.
+- **Kotlin:** `NockerlTextArea` takes `minLines`, `maxLines`, `micEnabled`, `accessory`, and `corner`, and leaves character counting to the app.
 - **Swift:** SwiftUI's own field, in the look of Nockerl. The app counts the letters.
 </DocCallout>
