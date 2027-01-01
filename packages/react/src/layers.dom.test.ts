@@ -1,6 +1,6 @@
 // What sleeps and what stays awake while something is open. How that feels in a real browser is in `pictures/above-*.browser.ts`.
 import { afterEach, expect, test } from 'bun:test';
-import { lift, nockerlIsCovered, type Layer } from './layers.js';
+import { awake, lift, nockerlIsCovered, type Layer } from './layers.js';
 
 const open: (() => void)[] = [];
 afterEach(() => {
@@ -88,6 +88,18 @@ test('what arrives while only a list is open stays awake', async () => {
   const other = arrive('other', document.getElementById('app')!);
   await nextMoment();
   expect([asleep(), other.hasAttribute('inert')]).toEqual([[], false]);
+});
+
+test('a dialog that stays open puts the page back to sleep, also when the app throws', async () => {
+  const { first, asleep } = app();
+  show({ element: first, isDialog: true });
+  const fails = (): never => {
+    throw new Error('the app could not save');
+  };
+  expect(() => awake(fails)).toThrow('the app could not save');
+  expect(asleep()).toEqual([]);
+  await nextMoment();
+  expect(asleep()).toEqual(['button', 'second']);
 });
 
 test('the app asks whether something lies above the page', () => {

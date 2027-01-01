@@ -140,12 +140,15 @@ let awakeRuns = 0;
 export function awake(run: () => void): void {
   awakeRuns++;
   sleep([]);
-  run();
-  // React takes the layer away in a microtask of its own, and that one comes first.
-  queueMicrotask(() => {
-    awakeRuns--;
-    settle();
-  });
+  try {
+    run();
+  } finally {
+    // React takes the layer away in a microtask of its own, and that one comes first.
+    queueMicrotask(() => {
+      awakeRuns--;
+      settle();
+    });
+  }
 }
 
 // ── The focus stays in the dialog ──
