@@ -174,6 +174,7 @@ export const NOCKERL_SESSION_PANEL_STYLES = `
   gap: calc(var(--space-3) + var(--space-0-5));
   padding: calc(var(--space-3) + var(--space-0-5));
 }
+.nk-spn__page:focus { outline: none; }
 .nk-spn__page > p { margin: 0; }
 .nk-spn__page--leaving {
   position: absolute;
@@ -354,7 +355,7 @@ export function NockerlSessionPanel({
     }
   };
 
-  const { leavingNode, isTransitioning } = useSessionPanelPages({
+  const { visitId, leaving, isTransitioning } = useSessionPanelPages({
     page,
     children,
     bodyRef,
@@ -427,13 +428,15 @@ export function NockerlSessionPanel({
       </div>
       <div ref={bodyRef} className="nk-spn__body">
         <div ref={stageRef} className="nk-spn__stage">
-          {isTransitioning && (
-            <div ref={leavingRef} className="nk-spn__page nk-spn__page--leaving" data-page-state="leaving" inert>
-              {leavingNode}
+          {leaving && (
+            <div key={leaving.id} ref={leavingRef} className="nk-spn__page nk-spn__page--leaving" data-page-state="leaving" inert>
+              {leaving.node}
             </div>
           )}
           <div
+            key={visitId}
             ref={currentRef}
+            tabIndex={-1}
             className={isTransitioning ? 'nk-spn__page nk-spn__page--entering' : 'nk-spn__page'}
             data-page-state={isTransitioning ? 'entering' : 'shown'}
           >

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { NockerlButton } from '../primitives/Button.js';
 import { NockerlSessionPanel, type NockerlSessionPanelProps } from './SessionPanel.js';
 
 const act = (React as unknown as { act: (run: () => void) => void }).act;
@@ -284,4 +285,50 @@ test('with reduced motion a page switch happens immediately with no leaving page
   expect(host.querySelectorAll('[data-page-state="leaving"]').length).toBe(0);
   expect(host.querySelector('[data-p="confirm"]')?.textContent).toBe('Confirm');
   expect(waiting.length).toBe(0);
+});
+
+test('7. each page visit gets fresh state (even A -> B -> A) and hands focus to the new page or its autoFocus element', () => {
+  setMedia({ reduced: false });
+  function Stateful({ label, auto }: { label: string; auto?: boolean | undefined }) {
+    const [count, setCount] = React.useState(0);
+    return (
+      <div>
+        <NockerlButton data-state-btn={label} autoFocus={auto} text={`${label}:${count}`} onClick={() => setCount((n) => n + 1)} />
+      </div>
+    );
+  }
+  const { host, render } = mount({
+    title: 'Primary',
+    page: 'a',
+    children: <Stateful label="a" />,
+  });
+
+  // Interact with page A and focus it
+  const btnA = host.querySelector<HTMLButtonElement>('[data-state-btn="a"]')!;
+  act(() => btnA.focus());
+  act(() => btnA.click());
+  expect(btnA.textContent).toBe('a:1');
+
+  // Switch A -> B (no autoFocus): focus moves to new page wrapper (not BODY), old page keeps its state while fading
+  render({
+    title: 'Primary',
+    page: 'b',
+    children: <Stateful label="b" />,
+  });
+  const leavingA = host.querySelector<HTMLButtonElement>('[data-page-state="leaving"] [data-state-btn="a"]')!;
+  const enteringB = host.querySelector<HTMLButtonElement>('[data-page-state="entering"] [data-state-btn="b"]')!;
+  expect([leavingA.textContent, enteringB.textContent]).toEqual(['a:1', 'b:0']);
+  expect(document.activeElement?.getAttribute('data-page-state')).toBe('entering');
+
+  // Switch B -> A mid-flight with autoFocus: new visit of A starts fresh and focuses its autoFocus button
+  render({
+    title: 'Primary',
+    page: 'a',
+    children: <Stateful label="a" auto />,
+  });
+  const freshA = host.querySelector<HTMLButtonElement>('[data-page-state="entering"] [data-state-btn="a"]')!;
+  expect(freshA.textContent).toBe('a:0');
+  expect(document.activeElement === freshA).toBe(true);
+  pass(1000);
+  expect(host.querySelectorAll('[data-page-state="leaving"]').length).toBe(0);
 });
