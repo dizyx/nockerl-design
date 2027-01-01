@@ -1391,6 +1391,104 @@
         }
       ]
     },
+    "NockerlCombobox": {
+      "file": "packages/react/src/composites/Combobox.tsx",
+      "propsType": "NockerlComboboxProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What there is to choose. It stands above the field."
+        },
+        {
+          "name": "options",
+          "type": "readonly NockerlComboboxOption[]",
+          "optional": false,
+          "default": null,
+          "description": "What there is to choose from, in this order."
+        },
+        {
+          "name": "multiple",
+          "type": "Multiple",
+          "optional": true,
+          "default": null,
+          "description": "Allows choosing several entries, shown as removable chips in the field."
+        },
+        {
+          "name": "value",
+          "type": "Multiple extends true ? readonly string[] : string | null",
+          "optional": false,
+          "default": null,
+          "description": "The <code>value</code> of the chosen entry (or <code>null</code>), or a list of values when <code>multiple</code> is <code>true</code>."
+        },
+        {
+          "name": "onChange",
+          "type": "Multiple extends true ? (value: string[]) => void : (value: string) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with the new choice, or the new list of values when <code>multiple</code> is <code>true</code>."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "optional": true,
+          "default": "'Search…'",
+          "description": "Stands in the field while it is empty."
+        },
+        {
+          "name": "helperText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A line below the field. An error takes its place."
+        },
+        {
+          "name": "errorText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What is wrong. The edge of the field turns red, and these words stand below it."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Puts a red star behind the label."
+        },
+        {
+          "name": "size",
+          "type": "NockerlComboboxSize",
+          "optional": true,
+          "default": "'md'",
+          "description": "<code>md</code> is 44 high. <code>sm</code> is 34, with smaller letters."
+        },
+        {
+          "name": "grouped",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Shows the <code>group</code> of the entries as a heading above them, keeping groups in their order."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Shows a turning ring in the field and says so in the list while entries are on their way."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Dims the field, and nobody can open or edit it."
+        }
+      ]
+    },
     "NockerlContextChip": {
       "file": "packages/react/src/composites/SessionChip.tsx",
       "propsType": "NockerlContextChipProps",
@@ -5016,6 +5114,83 @@
           "optional": true,
           "default": "'Cancel'",
           "description": "The word on that button."
+        }
+      ]
+    },
+    "NockerlSearchField": {
+      "file": "packages/react/src/composites/SearchField.tsx",
+      "propsType": "NockerlSearchFieldProps",
+      "extendsClause": "Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'type' | 'onChange' | 'size'>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What the field searches, for a screen reader. Nothing of it is shown on screen."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The text in the field."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with the new text when it changes."
+        },
+        {
+          "name": "onSearch",
+          "type": "(value: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the text when somebody presses Enter."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "optional": true,
+          "default": "'Search'",
+          "description": "Stands in the field while it is empty."
+        },
+        {
+          "name": "size",
+          "type": "NockerlSearchFieldSize",
+          "optional": true,
+          "default": "'md'",
+          "description": "<code>md</code> is 44 high. <code>sm</code> is 36, for a bar with tools."
+        },
+        {
+          "name": "shape",
+          "type": "NockerlSearchFieldShape",
+          "optional": true,
+          "default": "'control'",
+          "description": "<code>control</code> has corners of 12. <code>pill</code> is for a bar with tools."
+        },
+        {
+          "name": "shortcut",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A key hint at the end, such as <code>\"/\"</code> or <code>\"⌘K\"</code>. Shown only while the field is empty."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Shows a turning ring where the x is while the app searches."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Dims the field, and nobody can write in it."
         }
       ]
     },
