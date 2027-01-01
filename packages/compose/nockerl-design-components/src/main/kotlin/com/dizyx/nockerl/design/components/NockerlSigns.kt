@@ -16,12 +16,15 @@ import androidx.compose.ui.unit.dp
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
  * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
  * Lucide: arrow-left, arrow-right, file, file-text, file-exclamation-point, file-question-mark, file-x, layout-grid, layers, undo-2.
- * Lucide: refresh-cw, maximize-2, minimize-2, pencil.
+ * Lucide: refresh-cw, maximize-2, minimize-2, pencil, mic.
  * Feather: message-square.
  */
 
 /** Done, arrived, or fine. */
 internal val CheckSign: ImageVector = sign("Check", CHECK_PATH)
+
+/** The same with a thicker line, on a filled cyan circle. */
+internal val BoldCheckSign: ImageVector = sign("BoldCheck", CHECK_PATH, thick = 2.2f)
 
 /** The same with a thinner line, where it is alone in a table. */
 internal val ThinCheckSign: ImageVector = sign("ThinCheck", CHECK_PATH, thick = 1.75f)
@@ -107,6 +110,14 @@ internal val BrainSign: ImageVector =
         "M12 18V5M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4M17.7 6.3A3 3 0 1 0 12 5a3 3 0 1 0-5.7 1.3" +
             "M18 5.1a4 4 0 0 1 2.5 5.8M18 18a4 4 0 0 0 2-7.5M20 17.5a4 4 0 1 1-8 .5 4 4 0 1 1-8-.5" +
             "M6 18a4 4 0 0 1-2-7.5M6 5.1a4 4 0 0 0-2.5 5.8",
+    )
+
+/** A microphone, for voice input in a field for a prompt. */
+internal val MicSign: ImageVector =
+    sign(
+        "Mic",
+        "M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3",
+        thick = 1.6f,
     )
 
 /** It says something. */
