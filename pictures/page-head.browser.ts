@@ -10,7 +10,7 @@ let close: () => Promise<void>;
 beforeAll(async () => void ({ page, close } = await open('page-head.tsx', [], { reducedMotion: 'reduce' })));
 afterAll(() => close());
 
-type OnPage = { show: (what: Shown) => Promise<void>; opens: (id: string) => void; heard: () => string[]; film: <What>(look: () => What) => Promise<What[]> };
+type OnPage = { show: (what: Shown) => Promise<void>; opens: (id: string) => void; heard: () => string[]; film: <What>(look: () => What) => Promise<What[]>; holdFonts: () => void; letFonts: () => void };
 const heard = (): Promise<string[]> => page.evaluate(() => (globalThis as unknown as OnPage).heard());
 async function show(what: Shown, width = 1440): Promise<void> {
   await page.setViewportSize({ width, height: 800 });
@@ -232,4 +232,43 @@ test('it goes to the beginning in one movement, can turn around on its way, and 
   const still = await film('.nk-pgh');
   expect([still.at(-1)!.from, await page.evaluate(() => document.activeElement!.tagName)]).toEqual([36 - 12, 'INPUT']);
   await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
+const settle = (): Promise<void> => page.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => setTimeout(drawn))));
+
+test('when the font comes after the head, the words stand where they stand with it, and a row that somebody moved stays', async () => {
+  await show({ open: 'windows', many: true, alone: 379 }, 379);
+  const real = (await words())[0]!.left;
+  // Wider letters while the head comes, and a font that is not there yet.
+  await page.evaluate(() => {
+    (globalThis as unknown as OnPage).holdFonts();
+    document.documentElement.style.letterSpacing = '3px';
+  });
+  await show({ open: 'windows', many: true, alone: 379 }, 379);
+  const wide = (await words())[0]!.left;
+  expect(wide).toBeLessThan(real);
+  // Now the font comes, and the row begins at the edge again.
+  await page.evaluate(() => {
+    document.documentElement.style.letterSpacing = '';
+    (globalThis as unknown as OnPage).letFonts();
+  });
+  for (let i = 0; i < 4; i++) await settle();
+  expect((await words())[0]!.left).toBe(real);
+
+  // The same, but somebody has moved the row by hand in between: it stays.
+  await page.evaluate(() => {
+    (globalThis as unknown as OnPage).holdFonts();
+    document.documentElement.style.letterSpacing = '3px';
+  });
+  await show({ open: 'windows', many: true, alone: 379 }, 379);
+  const moved = await page.evaluate(() => {
+    const row = document.querySelector<HTMLElement>('.nk-pnh__words')!;
+    row.scrollLeft = 7;
+    document.documentElement.style.letterSpacing = '';
+    (globalThis as unknown as OnPage).letFonts();
+    return row.scrollLeft;
+  });
+  for (let i = 0; i < 4; i++) await settle();
+  const stayed = await page.evaluate(() => document.querySelector<HTMLElement>('.nk-pnh__words')!.scrollLeft);
+  expect([moved, stayed]).toEqual([7, 7]);
 });
