@@ -46,8 +46,8 @@ export const NOCKERL_SESSION_CHIP_STYLES = `
   box-shadow: ${dropShadow('level1')}, inset 0 var(--space-px) 0 var(--color-surface-highlight);
   transition: transform .14s var(--motion-easing-standard), filter .14s, box-shadow .14s;
 }
-.nk-cchip__label { display: flex; align-items: center; gap: var(--space-2); }
-.nk-cchip__name { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.nk-cchip__label { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.nk-cchip__name { flex: 0 1 auto; min-width: 0; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
 /* What it does always has the same room, so that its name stays where it is when that changes. */
 .nk-cchip__does { flex: 0 0 auto; display: grid; place-items: center; width: var(--icon-sm); height: var(--icon-sm); }
 .nk-cchip__does svg { display: block; width: var(--icon-sm); height: var(--icon-sm); }

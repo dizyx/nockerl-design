@@ -144,7 +144,8 @@ export function useSessionPanelFrame({
     if (width <= 0) return { width: 0, tipX: undefined };
     const target = findTarget(about);
     if (!target) return { width, tipX: undefined };
-    const targetRect = target.getBoundingClientRect();
+    const shown = target.querySelector('.nk-cchip__body') ?? target;
+    const targetRect = shown.getBoundingClientRect();
     const scrollRect = scroll.getBoundingClientRect();
     const center = targetRect.left + targetRect.width / 2;
     return { width, tipX: clampedTipX(center, scrollRect.left, scrollRect.right, lineRect.left, width) };
