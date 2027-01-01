@@ -2,6 +2,18 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.21.2
+
+Released 2027-01-01. Two repairs: one for the web and Android, and one for the web alone. Nothing has to change in an app, and for Swift nothing is different.
+
+### Every platform
+
+- **What stands on the edge of the sessions is there to the last letter,** also around a single one with a short name. From a width of 600 on, the model and the account in the lower edge of a `NockerlSessionChipsBar` could be cut down to "O…" there. Now a label reaches out of such a short pill at both ends.
+
+### React
+
+- **The arrow of a link that leads out never stands alone in the next line.** It stays beside the last word of the `NockerlLink`, and goes to the next line together with it.
+
 ## 2.21.1
 
 Released 2027-01-01. Only repairs, nothing new: three of them, all on the web. Nothing has to change in an app, and for Android and Swift nothing is different.
