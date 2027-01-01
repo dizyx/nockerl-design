@@ -6,7 +6,9 @@
 // BEFORE anything imports react (this preload is the first module bun test evaluates).
 process.env['NODE_ENV'] = 'test';
 
+import { afterEach } from 'bun:test';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
+import { isWarningOfReact, withValues } from './scripts/test-warnings.ts';
 
 GlobalRegistrator.register();
 (globalThis as Record<string, unknown>)['IS_REACT_ACT_ENVIRONMENT'] = true;
@@ -24,3 +26,24 @@ for (const name of ['scroll', 'scrollTo', 'scrollBy', 'scrollIntoView'] as const
     },
   });
 }
+
+// A warning of React makes the test red. On the console nobody reads it, and a new one that matters would go under
+// there. Everything else is printed as before.
+const printed: string[] = [];
+const error = console.error.bind(console);
+console.error = (...args: unknown[]): void => {
+  const [first, ...values] = args;
+  const said = typeof first === 'string' ? withValues(first, values) : '';
+  if (isWarningOfReact(said)) {
+    printed.push(said);
+    return;
+  }
+  error(...args);
+};
+
+afterEach(() => {
+  const warned = printed.splice(0);
+  if (warned.length > 0) {
+    throw new Error(`React printed ${warned.length} warning(s) in this test:\n\n${warned.join('\n\n')}`);
+  }
+});
