@@ -1,6 +1,6 @@
 ---
 title: Card
-description: Lies on the page and holds one thing, like a session or a project. Not on the web yet.
+description: Lies on the page and holds one thing, or a whole area with a head and a foot.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -10,12 +10,11 @@ import CardWithHeadDemo from '../../../components/demos/CardWithHeadDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, take its ground,
-`NockerlSurface`, and put the content on it, as in the code below.
-
-For one thing that stands for itself, like a session, a project or a number. A whole area of the page has a
+For one thing that stands for itself, like a session, a project, or a number. A whole area of the page has a
 [head and a foot](#with-a-head-and-a-foot) as well. Many things of the same kind are [rows](/components/list-item/), and all of them
 lie on one card.
+
+Without a `title`, a card has corners of 16 and no head. With one, its corners are 12, and the head has room for a sign, a number, a smaller line and buttons.
 
 <Example caption="Live · web">
   <CardDemo client:visible />
@@ -27,30 +26,20 @@ lie on one card.
 <Fragment slot="typescript">
 
 ```tsx
-import { NockerlSurface } from '@dizyx/nockerl-react';
+import { NockerlCard } from '@dizyx/nockerl-react';
 
 export function ProjectCards({ openProject }: { openProject: () => void }) {
   return (
     <>
-      {/* It has no space around its content by itself. */}
-      <NockerlSurface level={2} style={{ padding: 'var(--space-4)' }}>
+      <NockerlCard level={2}>
         <h3>nockerl-design</h3>
         <p>12 sessions, and 3 of them are running.</p>
-      </NockerlSurface>
+      </NockerlCard>
 
-      {/* The whole card is one button. */}
-      <NockerlSurface
-        as="button"
-        type="button"
-        level={2}
-        onClick={openProject}
-        style={{
-          width: '100%', padding: 'var(--space-4)', textAlign: 'left',
-          font: 'inherit', color: 'inherit', cursor: 'pointer',
-        }}
-      >
+      {/* With onSelect or href, the whole card acts as one button or link. */}
+      <NockerlCard level={2} ariaLabel="Open session nockerl-cli" onSelect={openProject}>
         nockerl-cli
-      </NockerlSurface>
+      </NockerlCard>
     </>
   );
 }
@@ -110,9 +99,8 @@ NockerlCard(selected: plan == .team, onTap: { plan = .team }) {
 
 ## With a head and a foot
 
-For an area of the page that stays where it is and has a heading of its own, like the settings of a session or the details of a file.
-The head says what it is, sometimes with buttons beside it. The foot has the buttons that count for all of it. No platform has this as
-a part yet. So it is put together on the ground of a card, with corners of 12 in place of 16.
+For an area of the page that stays where it is and has a heading of its own, like session settings or file details.
+The head has its name on one line, a round sunken sign in front of it, a number behind it, a smaller line below it, and buttons at the end. The foot is a row at the bottom, one step lighter. It stays there when the card is stretched beside a higher one. With `expandable`, the whole head opens and closes the card, and what stands in `actions` is still pressed on its own.
 
 <Example caption="Live · web">
   <CardWithHeadDemo client:visible />
@@ -123,37 +111,28 @@ a part yet. So it is put together on the ground of a card, with corners of 12 in
 
 ```tsx
 import {
-  NockerlButton, NockerlDivider, NockerlIconButton, NockerlSurface,
+  NockerlButton, NockerlCard, NockerlIconButton,
 } from '@dizyx/nockerl-react';
-import { RotateCw } from 'lucide-react';
-
-const row = {
-  display: 'flex', alignItems: 'center', gap: 'var(--space-2)',
-  padding: 'var(--space-3) var(--space-4)',
-};
+import { RefreshCw, Settings } from 'lucide-react';
 
 export function SettingsCard() {
   return (
-    <NockerlSurface variant="panel" level={2}>
-      <div style={row}>
-        <h3 style={{ flex: 1 }}>Session settings</h3>
-        <NockerlIconButton
-          icon={<RotateCw />}
-          label="Refresh"
-          size={32}
-          onClick={refresh}
-        />
-      </div>
-      <NockerlDivider />
-      <div style={{ padding: 'var(--space-4)' }}>
-        <SessionSettings />
-      </div>
-      <NockerlDivider />
-      <div style={{ ...row, justifyContent: 'flex-end' }}>
-        <NockerlButton text="Reset" variant="ghost" onClick={reset} />
-        <NockerlButton text="Save" onClick={save} />
-      </div>
-    </NockerlSurface>
+    <NockerlCard
+      title="Session settings"
+      note="garden · main"
+      icon={<Settings />}
+      count={3}
+      actions={<NockerlIconButton icon={<RefreshCw />} label="Refresh" size={32} variant="plain" onClick={refresh} />}
+      foot={(
+        <>
+          <span>Unsaved changes</span>
+          <NockerlButton text="Reset" variant="ghost" size="sm" onClick={reset} />
+          <NockerlButton text="Save" size="sm" onClick={save} />
+        </>
+      )}
+    >
+      <SessionSettings />
+    </NockerlCard>
   );
 }
 ```
@@ -162,30 +141,36 @@ export function SettingsCard() {
 <Fragment slot="kotlin">
 
 ```kotlin
-// The head opens and closes it.
-import com.dizyx.nockerl.design.tokens.NockerlCard
-import com.dizyx.nockerl.design.tokens.NockerlElevation
-import com.dizyx.nockerl.design.tokens.NockerlPanelShape
-
-var expanded by remember { mutableStateOf(true) }
+import com.dizyx.nockerl.design.components.NockerlButton
+import com.dizyx.nockerl.design.components.NockerlButtonSize
+import com.dizyx.nockerl.design.components.NockerlButtonVariant
+import com.dizyx.nockerl.design.components.NockerlCard
+import com.dizyx.nockerl.design.components.NockerlIconButton
 
 NockerlCard(
-    modifier = Modifier.fillMaxWidth(),
-    shape = NockerlPanelShape,
-    elevation = NockerlElevation.Level1,
+    title = "Session settings",
+    note = "garden · main",
+    icon = Icons.Filled.Settings,
+    count = 3,
+    actions = {
+        NockerlIconButton(Icons.Filled.Refresh, "Refresh", onClick = ::refresh, size = 32.dp)
+    },
+    foot = {
+        Text("Unsaved changes", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        NockerlButton("Reset", onClick = ::reset, variant = NockerlButtonVariant.GHOST, size = NockerlButtonSize.SM)
+        NockerlButton("Save", onClick = ::save, size = NockerlButtonSize.SM)
+    },
 ) {
-    Column {
-        Row(
-            modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("Session settings", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = if (expanded) "Collapse" else "Expand")
-        }
-        AnimatedVisibility(visible = expanded) {
-            SessionSettings(Modifier.padding(12.dp))
-        }
-    }
+    SessionSettings()
+}
+
+// With expandable, the whole head toggles the body and foot.
+NockerlCard(
+    title = "Context window",
+    expandable = true,
+    defaultExpanded = true,
+) {
+    SessionSettings()
 }
 ```
 
@@ -195,6 +180,7 @@ NockerlCard(
 ```swift
 import NockerlDesign
 
+// The card for Swift has no head of its own. This one stands on the same ground.
 VStack(alignment: .leading, spacing: NockerlSpace.space3) {
     Text("Session settings").nockerlType(.titleSmall)
     SessionSettings()
@@ -214,30 +200,56 @@ A group of settings with a heading is a [part of a form](/components/form-layout
 <DocTabs surface={false}>
 <Fragment slot="typescript">
 
-<PropsTable nameLabel="Prop" component="NockerlSurface" of="NockerlSurface" />
+<PropsTable nameLabel="Prop" component="NockerlCard" of="NockerlCard" />
 
-A card in the example moves when somebody points at it or presses it. `NockerlSurface` doesn't, so that is up to the app.
+`NockerlSurface` is only the ground of a card: its color, the thin line around it, the shadow and the corners.
 
 </Fragment>
 <Fragment slot="kotlin">
+
+The one with a head, in `com.dizyx.nockerl.design.components`:
 
 <PropsTable
   of="NockerlCard"
   nameLabel="Parameter"
   rows={[
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for the size and the place.' },
-    { name: 'shape', type: 'Shape', default: 'NockerlCardShape', description: 'Its outline, which the shadow follows. By itself, the corners are 16 dp.' },
-    { name: 'color', type: 'Color', default: 'LocalNockerlColors.current.cardSurface1', description: 'Its color. With a <code>gradient</code>, it does nothing.' },
+    { name: 'title', type: 'String', required: true, description: 'Heading of the card, cut off on one line with an ellipsis when narrow.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for size and placement.' },
+    { name: 'note', type: 'String?', default: 'null', description: 'Smaller, muted line below the title.' },
+    { name: 'icon', type: 'ImageVector?', default: 'null', description: 'Informational sign drawn in a 32dp round sunken well.' },
+    { name: 'count', type: 'Int?', default: 'null', description: 'A number right behind the title, as a gray badge.' },
+    { name: 'actions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'Trailing controls in the head. Still tappable on their own when expandable.' },
+    { name: 'foot', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'Bottom row, one step lighter, pinned to the lower edge when stretched.' },
+    { name: 'flush', type: 'Boolean', default: 'false', description: 'Removes the 16dp content padding so rows, tables, or images reach the clipped edges.' },
+    { name: 'expandable', type: 'Boolean', default: 'false', description: 'The whole head opens and closes the card, with an arrow at its end.' },
+    { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Controlled expansion state; overrides internal state when non-null.' },
+    { name: 'defaultExpanded', type: 'Boolean', default: 'false', description: 'Initial expansion state when uncontrolled.' },
+    { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called with the next expansion state when the head is tapped.' },
+    { name: 'onClick', type: '(() -> Unit)?', default: 'null', description: 'Makes the whole card tappable when non-null and not expandable.' },
+    { name: 'elevation', type: 'Dp', default: 'NockerlElevation.Level2', description: 'How high it lies: <code>Level1</code> to <code>Level4</code> of <code>NockerlElevation</code>.' },
+    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'What stands on the card, in letters of 14 unless a text says something else. It has 16dp of room around it, or none with <code>flush</code>.' },
+  ]}
+/>
+
+The one without a head, in `com.dizyx.nockerl.design.tokens`:
+
+<PropsTable
+  of="NockerlCard"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for size and placement.' },
+    { name: 'shape', type: 'Shape', default: 'NockerlCardShape', description: 'Its outline, which the shadow follows. By default, corners are 16 dp.' },
+    { name: 'color', type: 'Color', default: 'LocalNockerlColors.current.cardSurface1', description: 'Solid fill. Ignored when <code>gradient</code> is set.' },
     { name: 'gradient', type: 'Brush?', default: 'null', description: 'Two colors that run into each other, instead of one.' },
     { name: 'elevation', type: 'Dp', default: 'NockerlElevation.Level2', description: 'How high it lies: <code>Level1</code> to <code>Level4</code> of <code>NockerlElevation</code>. The higher, the longer its shadow.' },
     { name: 'border', type: 'Color?', default: 'LocalNockerlColors.current.cardHairline', description: 'The color of the thin line around it. With <code>null</code>, there is none.' },
     { name: 'borderWidth', type: 'Dp', default: '1.dp', description: 'How thick that line is.' },
     { name: 'onClick', type: '(() -> Unit)?', default: 'null', description: 'Makes the whole card one button.' },
-    { name: 'content', type: '@Composable BoxScope.() -> Unit', required: true, description: 'What stands on it. By itself, there is no space around it.' },
+    { name: 'content', type: '@Composable BoxScope.() -> Unit', required: true, description: 'What stands on it. By default, there is no space around it.' },
   ]}
 />
 
-`NockerlSurface` takes the same parameters, and has no line around it by itself. It is for something else that lies on the page.
+`NockerlSurface` takes the same parameters, and has no line around it by default.
 
 </Fragment>
 <Fragment slot="swift">
@@ -250,7 +262,7 @@ A card in the example moves when somebody points at it or presses it. `NockerlSu
     { name: 'selected', type: 'Bool', default: 'false', description: 'The card is chosen. The line around it turns cyan, and nothing else changes.' },
     { name: 'onTap', type: '(() -> Void)?', default: 'nil', description: 'Makes the whole card one button.' },
     { name: 'gradient', type: 'Bool', default: 'false', description: 'An experiment: two colors that run into each other, instead of one.' },
-    { name: 'content', type: '() -> Content', required: true, description: 'What stands on it. By itself, there is no space around it.' },
+    { name: 'content', type: '() -> Content', required: true, description: 'What stands on it. By default, there is no space around it.' },
   ]}
 />
 
@@ -266,7 +278,7 @@ A card in the example moves when somebody points at it or presses it. `NockerlSu
     { name: 'fill', type: 'AnyShapeStyle?', default: 'nil', description: 'Another color than the one of a card.' },
     { name: 'borderColor', type: 'Color?', default: 'nil', description: 'The color of the line around it. With <code>nil</code>, it is the thin gray one of a card.' },
     { name: 'borderWidth', type: 'CGFloat', default: 'NockerlSpace.spacePx', description: 'How thick that line is.' },
-    { name: 'content', type: '() -> Content', required: true, description: 'What stands on it. By itself, there is no space around it.' },
+    { name: 'content', type: '() -> Content', required: true, description: 'What stands on it. By default, there is no space around it.' },
   ]}
 />
 
@@ -274,8 +286,7 @@ A card in the example moves when somebody points at it or presses it. `NockerlSu
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **The part:** Kotlin and Swift have `NockerlCard`. The web has only the ground of it, with the same four heights.
-- **To choose one of several cards:** Swift has `selected`. On Kotlin, the cyan goes into `border`. On the web, a
-  [radio group](/components/radio-group/) can look like cards.
-- **Another color or another line:** a parameter on Kotlin, and `style` on the web. On Swift, take `NockerlSurface`.
+- **A head and a foot:** React and Android have them, and there a card can open and close. The one for Swift has neither.
+- **One of several cards that somebody can choose:** Swift has `selected`. On Android, cyan goes into `border`. On the web, a [radio group](/components/radio-group/) can look like cards.
+- **A card that leads somewhere:** on the web it is a real link with `href`, and together with `onSelect` it works with a router. On Android it is `onClick`, and for Swift `onTap`.
 </DocCallout>

@@ -27,8 +27,10 @@ export interface Param {
 
 export interface Entry {
   name: string;
-  /** Kotlin package or Swift module. */
+  /** Kotlin package or Swift module where the name was first seen. */
   pkg: string;
+  /** Every package/module declaring an overload of this name. */
+  pkgs: Set<string>;
   file: string;
   /** Enum entries, static members, properties and functions reachable as `Name.member`. */
   members: Set<string>;
@@ -162,8 +164,11 @@ function depths(text: string): { brace: Int32Array; paren: Int32Array } {
 
 const entryIn = (api: NativeApi, name: string, pkg: string, file: string): Entry => {
   const known = api.get(name);
-  if (known) return known;
-  const fresh: Entry = { name, pkg, file, members: new Set(), signatures: [] };
+  if (known) {
+    known.pkgs.add(pkg);
+    return known;
+  }
+  const fresh: Entry = { name, pkg, pkgs: new Set([pkg]), file, members: new Set(), signatures: [] };
   api.set(name, fresh);
   return fresh;
 };

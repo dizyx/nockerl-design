@@ -17,6 +17,8 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sync
@@ -30,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
@@ -48,11 +51,13 @@ import com.dizyx.nockerl.design.components.NockerlDialogTone
 import com.dizyx.nockerl.design.components.NockerlEmptyState
 import com.dizyx.nockerl.design.components.NockerlFacetedBackground
 import com.dizyx.nockerl.design.components.NockerlFormSection
+import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.components.NockerlInfoTip
 import com.dizyx.nockerl.design.components.NockerlInfoTipPanel
 import com.dizyx.nockerl.design.components.NockerlInsetIcon
 import com.dizyx.nockerl.design.components.NockerlInsetIconTone
 import com.dizyx.nockerl.design.components.NockerlLeadingStatusMark
+import com.dizyx.nockerl.design.components.NockerlListItem
 import com.dizyx.nockerl.design.components.NockerlListItemRow
 import com.dizyx.nockerl.design.components.NockerlNavSurface
 import com.dizyx.nockerl.design.components.NockerlNavSurfaceMode
@@ -65,6 +70,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCard
 import com.dizyx.nockerl.design.tokens.NockerlSurface
 import com.dizyx.nockerl.design.tokens.nockerlSurfaceGradient
+import com.dizyx.nockerl.design.components.NockerlCard as NockerlHeadCard
 
 /**
  * Gallery entries for the **surface + list family**: the lifted card
@@ -97,6 +103,109 @@ fun GalleryCard() {
             ) {
                 Text(text = "Nockerl design system")
                 Text(text = "A lifted card: tinted drop shadow below, catch-light on top.")
+            }
+        }
+    }
+}
+
+/** Card with a head (inset icon, title, count, note, actions) and a foot. */
+@ShowkaseComposable(name = "Card · Head and foot", group = GROUP)
+@Preview
+@Composable
+fun GalleryCardWithHead() {
+    GalleryGroupFullWidth {
+        val colors = LocalNockerlColors.current
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            NockerlHeadCard(
+                title = "Session settings",
+                note = "garden · main",
+                icon = Icons.Filled.Settings,
+                count = 3,
+                actions = {
+                    NockerlIconButton(Icons.Filled.Refresh, "Refresh", onClick = {}, size = 32.dp)
+                    NockerlIconButton(Icons.Filled.MoreVert, "More actions", onClick = {}, size = 32.dp)
+                },
+                foot = {
+                    Text(
+                        text = "Unsaved changes",
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    NockerlButton(
+                        "Reset",
+                        onClick = {},
+                        variant = NockerlButtonVariant.GHOST,
+                        size = NockerlButtonSize.SM,
+                    )
+                    NockerlButton("Save", onClick = {}, size = NockerlButtonSize.SM)
+                },
+            ) {
+                Text(
+                    text =
+                        "The head holds an inset icon, title, count, note, and actions. " +
+                            "The foot sits at the bottom.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onCardMuted,
+                )
+            }
+            NockerlHeadCard(
+                title = "Irrigation schedule",
+                note = "Two beds",
+                flush = true,
+                foot = {
+                    Text("Updated today", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    NockerlButton(
+                        "Edit",
+                        onClick = {},
+                        variant = NockerlButtonVariant.TERTIARY,
+                        size = NockerlButtonSize.SM,
+                    )
+                },
+            ) {
+                NockerlListItem(primary = "Tomatoes", secondary = "6:00 AM daily", chevron = true, onClick = {})
+                NockerlListItem(
+                    primary = "Basil",
+                    secondary = "6:30 AM every second day",
+                    chevron = true,
+                    divider = true,
+                    onClick = {},
+                )
+            }
+        }
+    }
+}
+
+/** Expandable cards: one open with its body, and one closed with no hairline below the head. */
+@ShowkaseComposable(name = "Card · Expandable", group = GROUP)
+@Preview
+@Composable
+fun GalleryCardExpandable() {
+    GalleryGroupFullWidth {
+        val colors = LocalNockerlColors.current
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            NockerlHeadCard(
+                title = "Context window",
+                note = "Open",
+                expandable = true,
+                defaultExpanded = true,
+            ) {
+                Text(
+                    text = "A tap on the head closes the card and opens it again. The arrow turns with it.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onCardMuted,
+                )
+            }
+            NockerlHeadCard(
+                title = "Closed details",
+                note = "Closed",
+                icon = Icons.Filled.Settings,
+                count = 12,
+                expandable = true,
+                defaultExpanded = false,
+                foot = { Text("Hidden when closed") },
+            ) {
+                Text("Not rendered while closed.")
             }
         }
     }

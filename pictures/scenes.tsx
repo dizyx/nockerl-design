@@ -9,6 +9,7 @@ import type { Scene } from './scene';
 import { ABOVE } from './scenes-above';
 import { ALL_TASKS } from './scenes-all-tasks';
 import { BOX } from './scenes-box';
+import { CARD_SCENES } from './scenes-card';
 import { CHANGES } from './scenes-changes';
 import { CHAT } from './scenes-chat';
 import { CONSOLE } from './scenes-console';
@@ -273,6 +274,7 @@ export const SCENES: Scene[] = [
   pagination,
   chip,
   card,
+  ...CARD_SCENES,
   logo,
   tabs,
   ...FIELDS,

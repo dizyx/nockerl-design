@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -237,6 +238,17 @@ private fun ButtonWithLook(
     val border =
         v.border?.let { if (enabled) it else it.copy(alpha = DISABLED_ALPHA) }
 
+    val inCard = isInCardChrome()
+    val touchModifier =
+        if (inCard && size.height < CARD_TOUCH_FLOOR) {
+            modifier
+                .bleedTouchVertically(size.height)
+                .pointerInput(Unit) {}
+                .minimumInteractiveComponentSize()
+        } else {
+            modifier.minimumInteractiveComponentSize()
+        }
+
     NockerlControlContainer(
         onClick = onClick,
         enabled = enabled,
@@ -251,7 +263,7 @@ private fun ButtonWithLook(
         isSolid = v.border != null,
         // Touch floor: the visual box may be 32dp (SM); the interactive area keeps
         // the platform minimum (48dp on Android).
-        modifier = modifier.minimumInteractiveComponentSize(),
+        modifier = touchModifier,
     ) {
         CompositionLocalProvider(LocalContentColor provides content) {
             Row(

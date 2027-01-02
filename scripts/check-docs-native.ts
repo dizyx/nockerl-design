@@ -127,13 +127,13 @@ export function checkNames(code: string, lang: Lang, api: NativeApi): string[] {
     for (const m of text.matchAll(/^\s*import\s+(com\.dizyx\.nockerl\.design(?:\.\w+)*)\.(\w+|\*)/gm)) {
       const [, pkg, name] = m as unknown as [string, string, string];
       if (name === '*') {
-        for (const e of api.values()) if (e.pkg === pkg) imported.add(e.name);
+        for (const e of api.values()) if (e.pkgs.has(pkg)) imported.add(e.name);
         continue;
       }
       imported.add(name);
       const entry = api.get(name);
       if (!entry) wrong.push(`imports ${pkg}.${name}, which does not exist`);
-      else if (entry.pkg !== pkg) wrong.push(`imports ${name} from ${pkg}, but it lives in ${entry.pkg}`);
+      else if (!entry.pkgs.has(pkg)) wrong.push(`imports ${name} from ${pkg}, but it lives in ${[...entry.pkgs].join(' or ')}`);
     }
   }
   for (const m of text.matchAll(/^\s*import\s+(com\.nockerl\.[\w.]+)/gm)) wrong.push(`imports ${m[1]}, which is private code of ours`);
