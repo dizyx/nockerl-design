@@ -84,9 +84,7 @@ import com.dizyx.nockerl.design.tokens.Space
  * @param panelAbout the `id` of the session the panel is about, or `"new"` for the plus. A small peak points there.
  * @param onPanelClose called when somebody closes the panel with the x, Back, or Escape.
  * @param panelFreeBelow space left free below the open panel in its room, for the message box. Defaults to 96dp.
- * @param defaultToolSheet opens [tool] in the sheet right away in a window without room for the pane, such as when an
- *   address leads directly to a tool. Without it, a tool that is already set at the beginning stays closed there until
- *   somebody asks for it.
+ * @param defaultToolOpen opens [tool] in the beginning also where it comes from below, as for an address that leads right to a tool.
  * @param chat the chat with a session, for its `id`. When another one opens, the old one goes first, and the new one comes
  *   after it. `top` is how much room the clock, the pill and what stands [below] it take, so that the first message can begin
  *   there. It stays the same while the pill is away, so no message jumps.
@@ -114,7 +112,7 @@ fun NockerlProjectPage(
     panelAbout: String? = null,
     onPanelClose: (() -> Unit)? = null,
     panelFreeBelow: Dp = 96.dp,
-    defaultToolSheet: Boolean = false,
+    defaultToolOpen: Boolean = false,
     chat: @Composable (session: String, top: Dp) -> Unit,
 ) {
     val frame = LocalNavFrame.current
@@ -122,7 +120,7 @@ fun NockerlProjectPage(
     val room = PageRoom.of(frame?.width ?: windowWidth(), isAcross)
     val hasPane = room.pane != null
     val its = tools.firstOrNull { it.id == tool }?.id
-    val fromBelow = rememberToolFromBelow(its, hasPane, defaultToolSheet)
+    val fromBelow = rememberToolFromBelow(its, hasPane, defaultToolOpen)
     val isInPane = hasPane && its != null
     val isInSheet = !hasPane && its != null && fromBelow.isAsked
     // What says what the project is. It has no sign in the pill: a tap on the name opens it.

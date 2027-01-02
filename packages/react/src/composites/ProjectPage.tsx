@@ -50,10 +50,9 @@ export interface NockerlProjectPageProps {
    */
   tool?: string | undefined;
   /**
-   * Opens `tool` in the sheet right away in a window below 1240, such as when an address leads directly to a tool. Without it, a tool that is already set
-   * at the beginning stays closed there until somebody asks for it.
+   * Opens `tool` in the beginning also where it comes from below, as for an address that leads right to a tool.
    */
-  defaultToolSheet?: boolean | undefined;
+  defaultToolOpen?: boolean | undefined;
   /** Somebody wants to see this one. Without an `id` he has put it away. */
   onTool?: ((id: string | undefined) => void) | undefined;
   /** What stands in the pane, for the `id` of a tool. */
@@ -102,7 +101,7 @@ type Size = 'small' | 'middle' | 'wide' | 'widest';
 const sizeOf = (width: number): Size => (width < 600 ? 'small' : width < 1240 ? 'middle' : width < 1440 ? 'wide' : 'widest');
 const NO_TOOLS: readonly NockerlTool[] = [];
 
-export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold, panel, panelAbout, onPanelClose, panelFreeBelow, tools = NO_TOOLS, tool, defaultToolSheet = false, onTool, toolPage, back, onBack, actions, children, className, style }: NockerlProjectPageProps) {
+export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold, panel, panelAbout, onPanelClose, panelFreeBelow, tools = NO_TOOLS, tool, defaultToolOpen = false, onTool, toolPage, back, onBack, actions, children, className, style }: NockerlProjectPageProps) {
   const whole = useRef<HTMLDivElement>(null);
   const place = useRef<HTMLDivElement>(null);
   const frame = useContext(NavFrameContext);
@@ -126,8 +125,8 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
   const its = tools.find(({ id }) => id === tool);
   const [shown, setShown] = useState(its?.id);
   if (its && its.id !== shown) setShown(its.id);
-  // From below it only comes when somebody asks for it, or right away when `defaultToolSheet` is set.
-  const [asked, setAsked] = useState(() => ({ tool, hasPane, is: defaultToolSheet && tool !== undefined }));
+  // From below it only comes when somebody asks for it, or right away when `defaultToolOpen` is set.
+  const [asked, setAsked] = useState(() => ({ tool, hasPane, is: defaultToolOpen && tool !== undefined }));
   // What says what the project is. It has no sign in the pill: a click on the name opens it.
   const about = tools.find((one) => one.isAbout);
   const aboutId = about?.id;

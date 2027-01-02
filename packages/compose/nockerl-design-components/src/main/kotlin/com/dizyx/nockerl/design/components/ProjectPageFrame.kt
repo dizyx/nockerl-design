@@ -127,10 +127,10 @@ internal class ToolFromBelow(
 internal fun rememberToolFromBelow(
     tool: String?,
     hasPane: Boolean,
-    defaultToolSheet: Boolean = false,
+    defaultToolOpen: Boolean = false,
 ): ToolFromBelow =
     rememberSaveable(saver = ToolFromBelow.Saved) {
-        ToolFromBelow(tool, hasPane, isAsked = defaultToolSheet && !hasPane && tool != null)
+        ToolFromBelow(tool, hasPane, isAsked = defaultToolOpen && !hasPane && tool != null)
     }.also { it.look(tool, hasPane) }
 
 /**

@@ -328,7 +328,7 @@ What a `NockerlSession` and a `NockerlTool` have is on the page [Sessions](/comp
     { name: 'panelAbout', type: 'String?', default: 'null', description: 'The <code>id</code> of the session the panel is about, or <code>"new"</code> for the plus. A small peak points there.' },
     { name: 'onPanelClose', type: '(() -> Unit)?', default: 'null', description: 'Called when somebody closes the panel with the x, Back, or Escape.' },
     { name: 'panelFreeBelow', type: 'Dp', default: '96.dp', description: 'Space left free below the open panel in its room, for the message box.' },
-    { name: 'defaultToolSheet', type: 'Boolean', default: 'false', description: 'Opens <code>tool</code> in the sheet right away in a window without room for the pane, such as when an address leads directly to a tool. Without it, an initial tool stays closed there until somebody asks for it.' },
+    { name: 'defaultToolOpen', type: 'Boolean', default: 'false', description: 'Opens <code>tool</code> in the beginning also where it comes from below, as for an address that leads right to a tool.' },
     { name: 'chat', type: '@Composable (session: String, top: Dp) -> Unit', required: true, description: 'The chat with a session, for its <code>id</code>. <code>top</code> is how much room the clock, the pill and what stands below it take, and stays the same while the pill is away. When another session opens, the old chat goes first, so for a moment this is called with the <code>id</code> of that one.' },
   ]}
 />
@@ -359,8 +359,8 @@ What a `NockerlSession` and a `NockerlTool` have is on the page [Sessions](/comp
 - **The pane comes from the edge of the window,** and the chat makes room for it. Nothing lies above anything else, and nothing in it
   breaks into other lines on the way.
 - **From below it only comes when somebody asks for it.** A tool that is open in the beginning is only seen where it has room, and a
-  window that gets smaller puts it away. Pass `defaultToolSheet` to open an initial tool in the sheet right away when an address
-  leads directly to it.
+  window that gets smaller puts it away. Pass `defaultToolOpen` to open `tool` in the beginning also where it comes from below, as for
+  an address that leads right to a tool.
 - **Another session** changes the chat, and the pill stays where it is.
 - **With a keyboard,** a tool in the pill leads to its word in the pane, and the x leads back to the pill. Between the words of the
   pane, left and right go from one to the next.
