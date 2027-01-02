@@ -10,7 +10,7 @@ import { basename, extname, join } from 'node:path';
 const ROOT = join(import.meta.dir, '..');
 
 /** The folders this test reads, and the files that stand at the top of the repository. */
-const WATCHED = ['packages/react', 'packages/tokens', 'site', 'scripts', 'tokens', 'pictures', '.github'];
+const WATCHED = ['packages/react', 'packages/tokens', 'packages/compose', 'Sources', 'Tests', 'site', 'scripts', 'tokens', 'pictures', '.github'];
 
 /** What is no text to read: pictures, fonts, third-party legal text and lockfiles. */
 const SKIP_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.svg', '.ttf', '.otf', '.woff', '.woff2', '.lock']);
@@ -25,7 +25,7 @@ const ALL = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' })
 
 /** All that this test reads. */
 const FILES = ALL.filter((name) => WATCHED.some((folder) => name.startsWith(`${folder}/`)) || !name.includes('/'))
-  .filter((name) => name !== ITSELF && name !== 'CHANGELOG.md' && name !== 'Package.swift')
+  .filter((name) => name !== ITSELF && name !== 'CHANGELOG.md')
   .filter((name) => !SKIP_EXT.has(extname(name).toLowerCase()))
   .filter((name) => !/(^|\/)(licenses?\/|LICEN[SC]E|OFL-)/.test(name))
   .sort();
@@ -41,6 +41,14 @@ const STAYS = [
   { file: 'packages/react/src/composites/Diff.tsx', words: ['src/net/backoff.ts'], why: 'a path that an example makes up' },
   { file: 'packages/react/src/codeColors.test.ts', words: ['src/lib/wait.ts', 'wait.ts'], why: 'names that a test makes up, to see which color a file name gets' },
   { file: 'scripts/pack-tokens.ts', words: ['index.d.ts'], why: 'a file that the package it builds holds' },
+  { file: 'packages/compose/gradlew', words: ['applicable law'], why: 'the license header that the Gradle wrapper script ships with' },
+  { file: 'packages/compose/gradlew.bat', words: ['applicable law'], why: 'the license header that the Gradle wrapper script ships with' },
+  { file: 'packages/compose/nockerl-design-components/src/main/resources/META-INF/nockerl-design/Apache-Material-Icons.txt', words: ['applicable law'], why: 'the license text of the Material icons the package ships' },
+  { file: 'packages/compose/nockerl-design-components/src/main/kotlin/com/dizyx/nockerl/design/components/ChangedFiles.kt', words: ['packages/compose/src/Line.kt'], why: 'a path that an example shows the shape of' },
+  { file: 'packages/compose/nockerl-design-components/src/main/kotlin/com/dizyx/nockerl/design/components/NockerlFileName.kt', words: ['src/main/kotlin/Peak.kt', 'Peak.kt:31-40', 'keyboard.ts', 'reset-password.tsx'], why: 'a path and file names that an example shows the shape of' },
+  { file: 'packages/compose/nockerl-design-components/src/test/kotlin/com/dizyx/nockerl/design/components/FileTest.kt', words: ['docs/start.MDX'], why: 'a name that a test makes up, to see what the look of a file is from it' },
+  { file: 'packages/compose/nockerl-design-gallery/src/test/kotlin/com/dizyx/nockerl/design/gallery/ChangesMotionTest.kt', words: ['a.ts', 'b.ts', 'c.ts'], why: 'names that a test makes up, for the files its example changes' },
+  { file: 'packages/compose/nockerl-design-gallery/src/test/kotlin/com/dizyx/nockerl/design/gallery/ChangesTest.kt', words: ['b.ts'], why: 'names that a test makes up, for the files its example changes' },
 ];
 
 /** What the words say, when they point at something only a few people can open. */

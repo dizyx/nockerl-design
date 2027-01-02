@@ -1,6 +1,6 @@
 // NockerlCard: the lifted-card surface for SwiftUI, with the L1 to L4 elevation ladder.
 //
-// The canonical lifted-card recipe (card.mdx / design-laws §1 to §3), previously composed
+// The lifted-card recipe (card.mdx), previously composed
 // inline at every Voice call site: solid `cardSurface1` fill on the 16pt card radius, a
 // hairline border, a NEUTRAL `shadowTint` drop below (never colored, never a glow), and
 // the 1pt `surfaceHighlight` top catch-light above, lit from a single overhead source.
@@ -12,14 +12,14 @@
 // (`NockerlElevation.blur`), x 0. A crisp shadow cast straight down.
 //
 // Selectable variant (v1.9.0): pass `selected` for the selectable-canvas-card treatment.
-// The neutral hairline is replaced by a thin `accentPrimary` edge (law §6: a shape on the
+// The neutral hairline is replaced by a thin `accentPrimary` edge (a shape on the
 // card plane, not a halo/stripe). NO fill wash (a soft wash reads
 // poorly on white cards); selection reads via the accent border + the app's radio dot +
 // the accent title ink (tinted at the call site).
 //
 // Tappable cards: pass `onTap`, the ONE tappable-card affordance. The card becomes a
 // plain `Button` carrying the shared `NockerlPressFeedback` (opacity/brightness/scale:
-// interpolatable only, law §7), so cards press exactly like every other Nockerl control
+// interpolatable only), so cards press exactly like every other Nockerl control
 // while macOS keeps its native hover feel.
 
 import SwiftUI
@@ -37,7 +37,7 @@ public enum NockerlCardElevation: Equatable {
 
     /// The shared surface rung, where `NockerlCardElevation` and ``NockerlSurfaceLevel`` are 1:1
     /// (v1.15.0). The blur + shadow-tint mapping lives ONCE, on `NockerlSurfaceLevel`, so the
-    /// card and every other Nockerl surface (the tab panel, sheets) can never drift on depth.
+    /// card and every other Nockerl surface (the tab panel, sheets) can never differ in depth.
     var surfaceLevel: NockerlSurfaceLevel {
         switch self {
         case .level1: return .level1
@@ -52,7 +52,7 @@ public enum NockerlCardElevation: Equatable {
     var offset: CGFloat { surfaceLevel.offset }
 
     /// Shadow-tint mix from the generated `NockerlShadowTintAlpha` ladder (v1.8.0: tokenized +
-    /// HALVED to 28/30/33/35%, the ratified lighter lift-shadow), via ``NockerlSurfaceLevel``.
+    /// HALVED to 28/30/33/35%, the lighter lift-shadow), via ``NockerlSurfaceLevel``.
     /// Restored after a v1.9.1-fold regression reintroduced the old hardcoded 55/60/65/70%.
     var tintAlpha: Double { surfaceLevel.tintAlpha }
 }
@@ -71,17 +71,17 @@ public struct NockerlCard<Content: View>: View {
     /// - Parameters:
     ///   - elevation: the ladder rung (defaults to ``NockerlCardElevation/level2``).
     ///   - selected: the SELECTABLE-card variant (v1.9.0). When `true`, the neutral
-    ///     `cardHairline` border is replaced by a thin `accentPrimary` edge (law §6: a
+    ///     `cardHairline` border is replaced by a thin `accentPrimary` edge (a
     ///     shape on the card plane, never a rail/stripe). NO fill wash (a
     ///     soft wash reads poorly on white cards); selection reads via the accent
     ///     border + the app's radio dot + the accent title ink. Tint the active name ink
     ///     to `accentPrimary` at the call site; you already hold `selected` there (the
-    ///     NavRow ink pattern). Default `false` = the ratified neutral card (byte-identical).
+    ///     NavRow ink pattern). Default `false` = the neutral card (byte-identical).
     ///   - onTap: when non-nil, the card is the ONE tappable-card affordance (a plain
     ///     button with the shared Nockerl press feedback).
     ///   - gradient: EXPERIMENTAL opt-in, a subtle theme-following
     ///     diagonal surface gradient instead of the flat fill. Default `false` =
-    ///     the ratified flat `cardSurface1` (byte-identical). NOT ratified canon.
+    ///     the flat `cardSurface1` (byte-identical).
     ///   - content: the card body.
     public init(
         elevation: NockerlCardElevation = .level2,
@@ -124,8 +124,8 @@ private struct CardChrome<Content: View>: View {
 
         // Refactored onto the shared ``NockerlSurface`` recipe (v1.15.0): the card plane
         // (fill + top catch-light + neutral shadow + edge) is now the ONE shared treatment,
-        // so it can't drift from the tab panel / future surfaces (the NockerlRecessedDisc
-        // lesson). The card keeps its own axes: the elevation rung, the selectable accent
+        // so it cannot differ from the tab panel or another surface. The card keeps its
+        // own axes: the elevation rung, the selectable accent
         // edge, and the gradient fill. All are passed INTO the shared modifier, never inlined.
         content()
             .nockerlSurface(
@@ -144,13 +144,13 @@ private struct CardChrome<Content: View>: View {
                     )
                     : nil,
                 // Selected → thin accentPrimary@0.45 edge (mirror NavRow); else `cardHairline`.
-                // A shape on the card plane (law §6), no wash. Selection reads via the edge.
+                // A shape on the card plane, no wash. Selection reads via the edge.
                 borderColor: selected
                     ? palette.accentPrimary.opacity(NockerlBorderOpacity.selection)
                     : palette.cardHairline,
                 borderWidth: NockerlBorder.widthSelection
             )
-            // Cross-fade the border on selection (interpolatable, law §7).
+            // Cross-fade the border on selection (an interpolatable value).
             .animation(
                 reduceMotion ? nil : .nockerlStandard(NockerlMotionDuration.fast),
                 value: selected

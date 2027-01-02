@@ -4,7 +4,7 @@ import XCTest
 @testable import NockerlDesign
 
 /// v1.9.0 co-dev cluster, item 5: NockerlIconButton `.outline` style (the
-/// reduce-fills conversion of the retired pre-law `.tonal` soft-fill). CI is the compiler
+/// reduce-fills conversion of the retired `.tonal` soft-fill). CI is the compiler
 /// (no renderer): exercise every style so an API/type regression fails the build.
 /// `.outline` keeps the 3-way slot: `.plain` / `.filledCircle` are byte-identical.
 final class V190IconButtonTests: XCTestCase {

@@ -106,7 +106,7 @@ final class V115TabsTests: XCTestCase {
     }
 
     /// NockerlCard now DELEGATES its depth to the shared NockerlSurfaceLevel. The ladder must
-    /// still bind to the SAME tokens (no drift from the refactor).
+    /// still bind to the SAME tokens as before the refactor.
     func testCardElevationStillBindsTokensViaSharedLevel() {
         XCTAssertEqual(NockerlCardElevation.level1.surfaceLevel, .level1)
         XCTAssertEqual(NockerlCardElevation.level4.surfaceLevel, .level4)

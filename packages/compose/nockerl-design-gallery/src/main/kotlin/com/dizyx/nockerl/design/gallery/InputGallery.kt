@@ -28,7 +28,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 /**
  * Gallery entries for the **input-well family**: the text field
  * ([NockerlTextField]) and the search field ([NockerlSearchField]), both on the
- * shared recessed-well treatment ("fields sink", design-laws §2).
+ * shared recessed-well treatment ("fields sink").
  *
  * The search field while it looks for something is in [GalleryWhateverRuns].
  *
@@ -199,8 +199,8 @@ fun GalleryRecordingHud() {
 
 /**
  * Recording HUD · Error: the failed phase, a warn triangle + error text
- * (color + icon + text, never color alone), and the §2 border rides statusWarning
- * (the web canon: warning, not error-red). No dot / timer / meter in this phase.
+ * (color + icon + text, never color alone), and the floating border rides statusWarning
+ * (the web: warning, not error-red). No dot / timer / meter in this phase.
  * A long one breaks, and "Cancel" keeps its room beside it.
  */
 @ShowkaseComposable(name = "RecordingHud · Error", group = GROUP)
@@ -282,7 +282,7 @@ fun GalleryRecordingHudPhaseHeights() {
 
 /**
  * Recording HUD · Result: the SUCCESS phase, a cyan checkmark + "Pasted" (or
- * "Copied"), dropping the dot/timer/meter (like transcribing); the §2 accent
+ * "Copied"), dropping the dot/timer/meter (like transcribing); the accent
  * edge stays. Constant-height band; only width differs.
  */
 @ShowkaseComposable(name = "RecordingHud · Result", group = GROUP)

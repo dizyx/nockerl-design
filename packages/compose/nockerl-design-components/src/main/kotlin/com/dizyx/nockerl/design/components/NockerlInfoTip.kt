@@ -43,7 +43,7 @@ import kotlinx.coroutines.flow.first
  * this is the fresh-spec'd system piece:
  *
  * - **Trigger:** a flat ⓘ glyph [NockerlIconButton], INTERACTIVE, so it wears
- *   the plain interactive treatment (the icon-interactivity canon: inset styling
+ *   the plain interactive treatment (the icon-interactivity rule: inset styling
  *   is reserved for informational, non-interactive marks, never a trigger).
  * - **Panel:** a lifted popover card on the `cardSurface2` plane (L3, the
  *   popover rung of the elevation ladder), panel radius, hairline edge, clamped

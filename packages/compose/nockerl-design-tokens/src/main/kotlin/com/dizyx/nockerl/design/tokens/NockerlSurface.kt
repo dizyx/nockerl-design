@@ -57,16 +57,16 @@ object NockerlElevation {
 }
 
 /**
- * The **signature floating-over-content border width** (design-laws §2). Any fixed
+ * The **signature floating-over-content border width**. Any fixed
  * element that floats over a scrollable / other-content area carries the signature
  * THICK cyan (`accentPrimary`) border on its floating PARENT container, training
  * the eye that *a thick cyan border = a layer hovering above content*. This is the
- * ratified "thick" weight, matched to the native Kotlin chat-input pill
+ * "thick" weight, matched to the native Kotlin chat-input pill
  * (`ChatInputBar`), a step up from the 1dp hairline. The border rides the floating
  * container ONLY. Controls inside keep their own treatment.
  *
  * v1.17.0: now an ALIAS onto the generated [NockerlBorder.widthFloating] token rather than a
- * hand-authored 1.5.dp (the drift the `border.width` token set exists to prevent). Kept as a
+ * hand-authored 1.5.dp (which is what the `border.width` token set exists to prevent). Kept as a
  * named symbol because consumers already call it, and because the NAME carries the intent:
  * it says "this element floats", which `widthFloating` alone at a call site does not.
  */
@@ -141,7 +141,7 @@ private fun offsetFor(elevation: Dp): Dp =
     }
 
 /**
- * Apply the **HARD-OFFSET** lifted-surface shadow (v1.17.0, ratified), a crisp drop
+ * Apply the **HARD-OFFSET** lifted-surface shadow (v1.17.0): a crisp drop
  * cast straight DOWN: blur 0 ([Elevation.blur]), x 0, y = the rung's [offsetFor] y-offset,
  * tinted at the rung's [shadowTintAlphaFor] opacity. Nothing spills sideways or above the top
  * edge, so the lift agrees with the recessed well's inner-top-shade (ONE top-down source).
@@ -233,19 +233,19 @@ fun Modifier.nockerlLitSurface(
 private val RecessDepth: Dp = 2.dp
 
 /**
- * The default strength of the recessed inner shadow: the canonical 45% mix of
- * the shadow tint (the callout well's ratified `inset 0 1px level1` treatment).
+ * The default strength of the recessed inner shadow: a mix of 45% of the shadow
+ * tint, as the callout well uses it (`inset 0 1px level1`).
  */
 private const val RECESS_TINT_ALPHA = 0.45f
 
 /**
  * Draw the **recessed-well inner shadow**, the INVERSE of [nockerlLitSurface]:
  * a faint shadow falling from the surface's TOP edge inward, so the plane reads
- * SUNKEN into the page ("cards lift, fields sink", design-laws §2). This is the
+ * SUNKEN into the page ("cards lift, fields sink"). This is the
  * callout / input-well material: no outer drop shadow, an inner top shade only.
  *
- * The shade color derives from [NockerlColors.shadowTint] at a fixed mix (law
- * §5: tints come from tokens at fixed alphas), painted as a thin top→transparent
+ * The shade color derives from [NockerlColors.shadowTint] at a fixed mix (a tint
+ * that comes from a token, at a fixed alpha), painted as a thin top→transparent
  * gradient clipped to [shape].
  *
  * @param shape the silhouette the shade is clipped to.
@@ -279,8 +279,8 @@ fun Modifier.nockerlRecessedSurface(
 /**
  * The **shape-following recessed taper**: the recessed inner shadow that
  * WRAPS the full [shape] (arc / rounded corners), for CIRCULAR / pill inset wells
- * (the EmptyState icon, the status coin) where a top-only band looks abrupt. Aligns
- * to the web canon's inset-shadow: a top-weighted RADIAL shade that follows the top
+ * (the EmptyState icon, the status coin) where a top-only band looks abrupt. It
+ * matches the web's inset shadow: a top-weighted RADIAL shade that follows the top
  * arc and tapers down both sides + a bottom RADIAL catch-light tracing the bottom
  * arc ("fields sink"). Both are clipped to [shape]. Rectangular wells keep
  * [nockerlRecessedSurface] (a top band reads fine on a flat edge).
@@ -341,8 +341,8 @@ fun nockerlSurfaceGradient(
  * sheen for `nockerlSurface(gradient = nockerlCardGradient())`. Mirrors the react
  * `gradient` opt-in: 160° (top-trailing → bottom-leading) between two adjacent
  * NEUTRAL surface levels ([NockerlColors.cardSurface2] → [NockerlColors.cardSurface1]),
- * a ~1-step delta (a gentle sheen, NOT the loud featured cyan). NOT ratified canon;
- * default (no gradient) stays the flat surface, byte-identical.
+ * a ~1-step delta (a gentle sheen, NOT the loud featured cyan). It is not part of
+ * the approved look; default (no gradient) stays the flat surface, byte-identical.
  */
 @Composable
 fun nockerlCardGradient(
@@ -377,7 +377,7 @@ fun nockerlCardGradient(
  * @param border optional hairline border color.
  * @param onClick when non-null, the surface is the ONE tappable-card affordance:
  *   a [clickable] composed INSIDE the clip so the platform press indication
- *   (ripple on Android; design-laws §9, feedback is platform-native) stays
+ *   (ripple on Android; feedback is platform-native) stays
  *   bounded by the silhouette. `null` (default) keeps the surface a pure visual.
  * @param content composable content, laid out inside the surface.
  */

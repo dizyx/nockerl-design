@@ -1,5 +1,5 @@
 // NockerlSpawnCards: the agent-spawn surfaces on Swift (mirror, to
-// the Compose canon): tool-card-family siblings. The family TILE leads, the
+// the Compose component): tool-card-family siblings. The family TILE leads, the
 // lifecycle chip (dot + label + elapsed) trails, children stack at the card
 // rhythm. Lifecycle: RUNNING = info-cyan pulsing dot, SUCCESS / ERROR = warm
 // status; `animate: false` freezes the pulse.
@@ -229,7 +229,7 @@ struct NockerlSpawnStatusChip: View {
 }
 
 /// The agent-family TILE: the spawn glyph knocked out of the filled
-/// `familyAgent` control-radius square (law §6; the tool-card tile idiom).
+/// `familyAgent` control-radius square (the tool-card tile idiom).
 private struct SpawnFamilyTile: View {
     @Environment(\.colorScheme) private var colorScheme
 

@@ -1,7 +1,7 @@
-// NockerlFormSection: the ratified lifted-card treatment for grouped fields.
+// NockerlFormSection: the lifted-card treatment for grouped fields.
 //
-// A form section = an uppercase eyebrow title (the sanctioned overline exception,
-// law §11) + optional description, with the fields on a ``NockerlCard`` at the shared
+// A form section = an uppercase eyebrow title (the sanctioned overline exception)
+// + optional description, with the fields on a ``NockerlCard`` at the shared
 // 12pt interior rhythm. This settles the Android flat-divider vs Voice lifted-card
 // split: the CARD wins on every platform (form-layout.mdx).
 //
@@ -28,7 +28,7 @@ public struct NockerlFormSection<Content: View>: View {
     ///   - description: optional supporting line under the title.
     ///   - elevation: the wrapped ``NockerlCard``'s ladder rung, which lets a consumer place
     ///     the section at any rung (e.g. `.level3` when it floats over other content).
-    ///     Default ``NockerlCardElevation/level2`` preserves the ratified lifted-card lift.
+    ///     Default ``NockerlCardElevation/level2`` preserves the lifted-card lift.
     ///   - headerAccessory: optional trailing header slot (e.g. an info tip).
     ///   - footer: optional card footer under a hairline (hint text / actions).
     ///   - content: the section's fields.

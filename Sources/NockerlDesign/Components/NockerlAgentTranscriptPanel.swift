@@ -1,5 +1,5 @@
 // NockerlAgentTranscriptPanel: the transcript composition SHELL on Swift (a mirror
-// of the Compose canon): keyed lazy rows, UTC day markers,
+// of the Compose one): keyed lazy rows, UTC day markers,
 // auto-follow while at the bottom, and the floating jump-to-latest affordance
 // (the solid accent circle, the cyan floating-layer identity).
 
@@ -119,8 +119,8 @@ public struct NockerlAgentTranscriptPanel: View {
                     }
                 }
 
-                // The floating jump-back affordance: solid accent circle (§2
-                // floating-layer identity), shown only while scrolled away.
+                // The floating jump-back affordance: a solid accent circle, the
+                // floating-layer identity, shown only while scrolled away.
                 if !atBottom, !allRows.isEmpty {
                     Button {
                         withAnimation(.nockerlStandard(NockerlMotionDuration.base)) {

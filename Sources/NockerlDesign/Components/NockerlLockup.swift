@@ -1,5 +1,5 @@
-// NockerlLockup: the canonical brand lockup `[mark] Nockerl` (+ optional product
-// word), the ONE lockup for every surface (law §11). "Nockerl" runs EXTRALIGHT (thin
+// NockerlLockup: the brand lockup `[mark] Nockerl` (+ optional product
+// word), the ONE lockup for every surface. "Nockerl" runs EXTRALIGHT (thin
 // / 200) in the surface ink; the product word runs REGULAR (400) in the cyan accent;
 // both SENTENCE CASE (never uppercase), tight (-0.03em) with a tight gap; the mark is
 // slightly taller than the text. The product word is a PARAMETER, and one of our products
@@ -112,7 +112,7 @@ public struct NockerlLockup: View {
 
         var body: some View {
             let palette = NockerlPalette.resolve(scheme)
-            let wordmarkSize = size * 0.9 // law §11: wordmark is 0.9× the mark
+            let wordmarkSize = size * 0.9 // the wordmark is 0.9× the mark
             let wordGap = wordmarkSize * 0.14 // inter-word gap 0.14em
             let markGap = size * 0.34 // mark→wordmark gap 0.34×
 
@@ -147,7 +147,7 @@ public struct NockerlLockup: View {
 }
 
 private extension View {
-    /// The ratified -0.03em brand tracking, guarded for the macOS-12 / iOS-15 floor
+    /// The -0.03em brand tracking, guarded for the macOS-12 / iOS-15 floor
     /// (`.tracking` is macOS 13 / iOS 16). No-op below the floor.
     @ViewBuilder
     func brandTracked(fontSize: CGFloat) -> some View {

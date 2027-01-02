@@ -31,7 +31,7 @@ import com.dizyx.nockerl.design.components.NockerlTextField
 
 /**
  * Gallery entries for the **action + form-scaffold family**: the FAB ramp
- * ([NockerlFab] / [NockerlExtendedFab], ratified solid accent), the lifted
+ * ([NockerlFab] / [NockerlExtendedFab], solid accent), the lifted
  * form section ([NockerlFormSection]), and the select trigger
  * ([NockerlSelect]: the open menu is a popup and cannot be statically
  * captured; the trigger states are).
@@ -39,7 +39,7 @@ import com.dizyx.nockerl.design.components.NockerlTextField
  * @see GalleryGroup
  */
 
-/** The FAB ramp (small/standard/large + extended) on the ratified solid accent. */
+/** The FAB ramp (small/standard/large + extended) on the solid accent. */
 @Suppress("DEPRECATION") // they stay in the gallery until they go with 3.0
 @ShowkaseComposable(name = "Fab · Sizes + extended", group = GROUP)
 @Preview

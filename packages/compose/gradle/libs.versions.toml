@@ -2,7 +2,7 @@
 # library modules need. Kept in lockstep with android-native/gradle/libs.versions.toml,
 # apart from Kotlin, so extracted components compile unchanged. NO hilt/room/ktor/
 # icons-extended here: Bucket-A design code is DI-free and takes icons as ImageVector
-# params (inventory §4).
+# params.
 [versions]
 agp = "9.1.0"
 # Ahead of the app (android-native) on purpose, so don't set it back to match. Before 2.4.20,

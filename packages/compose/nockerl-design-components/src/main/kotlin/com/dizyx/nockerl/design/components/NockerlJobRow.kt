@@ -38,7 +38,7 @@ import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
  *   optional unread [count] badge, then the open [trailing] slot.
  * - **READ vs UNREAD**: unread keeps the row's full voice (+ badge); read rows
  *   DIM their content (muted ink, regular weight). Emphasis lives in the INK,
- *   never a rail or a wash (law §6 keeps status in the leading mark).
+ *   never a rail or a wash (status stays in the leading mark).
  *
  * The catalog's "JobCard" is a VIEW of this row (hosted on a lifted card).
  *

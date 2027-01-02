@@ -77,7 +77,7 @@ class ContractTests {
 
     @Test
     fun checkboxCycleContractMatchesWebAndSwift() {
-        // off -> on, on -> off, mixed resolves to ON (the ratified family rule).
+        // off -> on, on -> off, mixed resolves to ON (the family rule).
         assertEquals(ToggleableState.On, nockerlCheckboxNext(ToggleableState.Off))
         assertEquals(ToggleableState.Off, nockerlCheckboxNext(ToggleableState.On))
         assertEquals(ToggleableState.On, nockerlCheckboxNext(ToggleableState.Indeterminate))
@@ -87,7 +87,7 @@ class ContractTests {
 
     @Test
     fun minuteSnappingContract() {
-        // Mirrors Swift testMinuteSnappingContract (5-minute step canon).
+        // Mirrors Swift testMinuteSnappingContract (the 5-minute step).
         assertEquals(30, nockerlSnapMinutes(minute = 32, step = 5))
         assertEquals(35, nockerlSnapMinutes(minute = 33, step = 5))
         assertEquals(0, nockerlSnapMinutes(minute = 58, step = 5)) // 60 wraps to 0
@@ -228,7 +228,7 @@ class ContractTests {
         assertEquals(NockerlGround.PLATES, NockerlGround.of("future-ground"))
     }
 
-    // ── Motion: token bindings + the ratified set ─────────────
+    // ── Motion: token bindings + the set ─────────────
 
     @Test
     fun motionDurationTokensMatchTheRatifiedSet() {

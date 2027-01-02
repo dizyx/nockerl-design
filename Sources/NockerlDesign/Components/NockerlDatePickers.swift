@@ -1,6 +1,6 @@
 // NockerlDatePickers: the shared date/time picker CONTRACT on SwiftUI.
 //
-// Wraps the platform `DatePicker` (law §9, native interaction; the CONTRACT unifies):
+// Wraps the platform `DatePicker` (native interaction; the CONTRACT unifies):
 //   - `weekStartsOn` (0=Sunday…6=Saturday): DEFAULTS to the device locale; the explicit
 //     override IS honored here. SwiftUI derives its calendar from the environment, so a
 //     custom `Calendar.firstWeekday` flows in (Apple's firstWeekday is 1-based).
@@ -53,7 +53,7 @@ public struct NockerlDatePicker: View {
 
     /// Create a picker.
     /// - Parameters:
-    ///   - label: the REQUIRED persistent label (law §14).
+    ///   - label: the REQUIRED persistent label.
     ///   - selection: the bound date.
     ///   - displayedComponents: `.date`, `.hourAndMinute`, or both.
     ///   - weekStartsOn: 0=Sunday…6=Saturday; `nil` follows the device locale
@@ -187,8 +187,8 @@ public struct NockerlDatePicker: View {
 /// The **range MODE** of the date-picker family: a start→end
 /// date range on the ONE contract, so a standalone range picker is unnecessary.
 ///
-/// SwiftUI ships NO graphical contiguous-range picker, so honor-the-platform
-/// (law §9) renders the range as two coordinated ``NockerlDatePicker``s: the
+/// SwiftUI ships NO graphical contiguous-range picker, so this
+/// renders the range as two coordinated ``NockerlDatePicker``s: the
 /// end is floored at the start and the start capped at the end, so the pair can
 /// never invert. This is the Apple-idiomatic range affordance; the Compose half
 /// uses M3's `DateRangePicker`. Same contract, platform-appropriate interaction.

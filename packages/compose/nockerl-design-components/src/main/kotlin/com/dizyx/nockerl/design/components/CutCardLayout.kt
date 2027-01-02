@@ -38,7 +38,7 @@ internal class CutCardPlan(
  *
  * One function ([computePlan]) calculates measured name heights, head heights, closed floors, content
  * height, strip sizes, and head poses, so `measure` and `minIntrinsicHeight`/`maxIntrinsicHeight`
- * never drift. It writes nothing down, because a parent may ask for another width than the one it gives.
+ * never disagree. It writes nothing down, because a parent may ask for another width than the one it gives.
  */
 internal class CutCardPageMeasurePolicy(
     private val parts: List<NockerlCutPart>,

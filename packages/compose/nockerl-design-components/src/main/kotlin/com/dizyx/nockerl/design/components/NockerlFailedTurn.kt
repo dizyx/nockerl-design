@@ -22,14 +22,14 @@ import com.dizyx.nockerl.design.tokens.NockerlSurface
  * The **failed turn**: the ONE calm failure-state grammar for chat surfaces. It
  * replaces the old all-red filled failure cards (ChatBubble delivery-failed,
  * AgentMessage stream-failed, ToolCallCard error) with a single quiet treatment
- * derived from the alert-family canon:
+ * derived from the alert family:
  *
  * - **The Banner inline-alert anatomy, which supersedes the earlier recessed well
  *   AND the tinted lift.** A NEUTRAL
  *   `cardSurface1` plane, never a red/pink tint fill (the 5-7% tint read
  *   PINK on Light), LIFTED by the banner material (neutral drop shadow + top
- *   catch-light, law §1/§2), traced by the banner's whisper-red border (the
- *   canon 22% mix).
+ *   catch-light), traced by the banner's whisper-red border (the
+ *   22% mix).
  * - **The INSET error disc** ([NockerlStatusDisc] `inset`) leads: it is sunk,
  *   informational and non-interactive, TOP-aligned to the first text line.
  * - **Just "failed" + retry.** A short [title] in the error hue (sentence case,
@@ -66,7 +66,7 @@ fun NockerlFailedTurn(
         // the lift: neutral drop shadow + top catch-light.
         color = colors.cardSurface1,
         elevation = NockerlElevation.Level2,
-        // The banner's whisper-red border: the canon 22% mix, same as Banner DANGER.
+        // The banner's whisper-red border: the 22% mix, same as Banner DANGER.
         border = lerp(colors.cardHairline, danger, FAILED_BORDER_MIX),
     ) {
         Row(
@@ -114,5 +114,5 @@ fun NockerlFailedTurn(
     }
 }
 
-/** Hairline→danger border mix: the Banner inline-alert's canon 22% whisper. */
+/** Hairline→danger border mix: the Banner inline-alert's 22% whisper. */
 private const val FAILED_BORDER_MIX = 0.22f

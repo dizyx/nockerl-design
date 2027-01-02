@@ -35,12 +35,12 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
  * - a raw palette color (the session-dot idiom: pass [NockerlColors.dotStreaming],
  *   [NockerlColors.dotUnread], …, but never a literal).
  *
- * Pulse (design-laws §7): animates ALPHA only (1.0 ↔ 0.3) at the RATIFIED 800ms
- * motion value ([tween] + [RepeatMode.Reverse]). The web-only "ping" ring
- * is DROPPED by the same ruling. No platform implements it. When somebody turned
+ * Pulse: animates ALPHA only (1.0 ↔ 0.3) at 800ms
+ * ([tween] + [RepeatMode.Reverse]). There is no "ping" ring around it: no
+ * platform draws one. When somebody turned
  * animations off in the system settings, the dot stands still in its full color.
  *
- * A11y (law §13): state is never color-alone; pass a [contentDescription] (or use
+ * A11y: state is never color-alone; pass a [contentDescription] (or use
  * the semantic overload, which derives one from the status name).
  */
 @Composable
@@ -164,7 +164,7 @@ object NockerlStatusDotDefaults {
     /** Quiet 6dp disc: idle / ambient states. */
     val QuietSize: Dp = 6.dp
 
-    /** Pulse alpha floor (1.0 → 0.3, interpolatable only, law §7). */
+    /** Pulse alpha floor (1.0 → 0.3, an alpha that can interpolate). */
     const val PULSE_FLOOR_ALPHA = 0.3f
 
     /** Pulse half-period: the `motion.duration.pulse` TOKEN. */

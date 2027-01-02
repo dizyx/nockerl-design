@@ -1,7 +1,7 @@
 // NockerlControlFeedback: the shared, platform-honoring press/hover feedback for the
 // Nockerl control family (button, icon button, chip).
 //
-// Design-laws §7: feedback animates ONLY interpolatable properties (opacity, brightness,
+// Feedback animates ONLY interpolatable properties (opacity, brightness,
 // scale), never a fill/gradient swap (a `Brush`/`LinearGradient` hard-cuts and flashes).
 // The resting fill is therefore STATIC; this modifier layers a subtle NATIVE press on top.
 // It deliberately avoids the web idiom (shadow-lift / translateY), which fights AppKit's

@@ -1,7 +1,7 @@
 // NockerlTree: the recursive hierarchy (file tree / subtree) for SwiftUI.
 //
-// Mirrors the ratified tree (tree.mdx). Per the page's Swift column AND law §9
-// (honor the platform), this rides SwiftUI's native hierarchical `List`, so
+// Mirrors the tree (tree.mdx). Per the page's Swift column, this rides
+// SwiftUI's native hierarchical `List`, so
 // platform disclosure chevrons, indentation, and keyboard/VoiceOver behavior come
 // from the system. It brands the rows: folder/file glyphs, single-select with
 // the soft-accent wash + cyan ink (never a bespoke gesture layer).
@@ -74,7 +74,7 @@ public struct NockerlTree: View {
     ) {
         assert(
             NockerlA11y.accessibleName(from: label) != nil,
-            "NockerlTree requires a non-empty accessible label (design-laws §13)."
+            "NockerlTree requires a non-empty accessible label."
         )
         self.nodes = nodes
         self.selected = selected
@@ -132,7 +132,7 @@ public struct NockerlTree: View {
                 }
                 .padding(.vertical, NockerlSpace.space05)
                 .padding(.horizontal, NockerlSpace.space1)
-                // Reduce-fills (law §6): selection reads via a thin cyan BORDER + the cyan
+                // Reduce-fills: selection reads via a thin cyan BORDER + the cyan
                 // glyph/label ink, never a wash.
                 .overlay(
                     RoundedRectangle(cornerRadius: NockerlRadius.control, style: .continuous)

@@ -1,16 +1,16 @@
-// NockerlAlert: the canonical alert-intent map + the StatusDisc coin (SwiftUI).
+// NockerlAlert: the alert-intent map + the StatusDisc coin (SwiftUI).
 //
 // The ONE home for the alert family's color bindings (mirror of the web's
 // `ALERT_INTENT` and Compose's `NockerlAlertIntent`, single-sourced so Banner /
 // Toast / Callout can never diverge):
-//   - Cyan is reserved for `.info` ONLY (design-laws §10). The canonized info
+//   - Cyan is reserved for `.info` ONLY. The info
 //     mapping on every platform is `accentPrimary`. Voice uses the same accent
 //     slot; there is no separate info-status token by design.
 //   - `.notice` is the sanctioned warm accent (`accentWarm`), decorative not status.
 //   - Everything else is a status signal (success / warning / danger).
 //
 // The StatusDisc is the signature "filled status-color icon disc" every alert
-// leads with (law §6: status lives in a coin, never a left rail): a 24pt circle
+// leads with (status lives in a coin, never a left rail): a 24pt circle
 // of the intent hue, an SF-glyph knocked out in the CANVAS ink, a whisper of
 // neutral drop below and a stronger top rim-light above. Decorative: the host
 // alert carries the semantic text.
@@ -42,7 +42,7 @@ public enum NockerlAlertIntent: Equatable, CaseIterable {
     }
 
     /// The intent's soft wash: dedicated soft tokens where they exist
-    /// (info/notice), otherwise the hue at the canonical 16% alert wash (law §5).
+    /// (info/notice), otherwise the hue at a 16% alert wash.
     func softColor(in palette: NockerlPalette) -> Color {
         switch self {
         case .info: return palette.accentPrimarySoft
@@ -66,25 +66,25 @@ public enum NockerlAlertIntent: Equatable, CaseIterable {
     }
 }
 
-/// Shared alert-family constants (the canon mixes).
+/// Shared alert-family constants (the mixes).
 enum NockerlAlertMetrics {
-    /// Soft wash for intents without a dedicated soft token (canon 16%).
+    /// Soft wash for intents without a dedicated soft token (16%).
     static let softWashAlpha: Double = 0.16
-    /// Banner hairline→intent mix (canon 22%).
+    /// Banner hairline→intent mix (22%).
     static let bannerBorderMix: Double = 0.22
 
-    /// Inset-well wash alpha (the canon 16% soft rule).
+    /// Inset-well wash alpha (the 16% soft rule).
     static let insetWashMix: Double = 0.16
 
     /// Inset-well whisper border alpha (mirrors the web/Compose 30%).
     static let insetBorderMix: Double = 0.30
-    /// Toast hairline→intent mix (canon 20%).
+    /// Toast hairline→intent mix (20%).
     static let toastBorderMix: Double = 0.20
-    /// Callout hairline→tone mix (canon 18%).
+    /// Callout hairline→tone mix (18%).
     static let calloutBorderMix: Double = 0.18
-    /// Disc drop mix of the shadow tint (canon 40%).
+    /// Disc drop mix of the shadow tint (40%).
     static let discShadowMix: Double = 0.40
-    /// Disc top rim-light mix of core white (canon 28%).
+    /// Disc top rim-light mix of core white (28%).
     static let discHighlightMix: Double = 0.28
 }
 
@@ -169,8 +169,8 @@ public struct NockerlStatusDisc: View {
 
             ZStack {
                 Circle().fill(hue)
-                // Top rim-light: core white at the canon 28%, fading to nothing by
-                // mid-coin, the coin's stronger catch-light (law §1, no glow).
+                // Top rim-light: core white at 28%, fading to nothing by
+                // mid-coin, the coin's stronger catch-light (no glow).
                 Circle()
                     .strokeBorder(
                         LinearGradient(

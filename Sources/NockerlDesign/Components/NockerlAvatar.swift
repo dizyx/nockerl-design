@@ -1,11 +1,11 @@
 // NockerlAvatar: person/session identity as a clipped disc (the compose/react
-// canon, avatar.mdx). A strict image → initials fallback ladder, the ratified
+// one, avatar.mdx). A strict image → initials fallback ladder, one
 // size ramp, and an optional presence dot notched into the host surface.
 // Replaces the interim initials disc the Swift AgentWidget shipped with.
 
 import SwiftUI
 
-/// The ratified avatar diameter ramp (avatar.mdx).
+/// The avatar diameter ramp (avatar.mdx).
 public enum NockerlAvatarSize {
     /// 24pt: dense rows, stacks.
     case xs
@@ -41,7 +41,7 @@ public enum NockerlAvatarSize {
 
 /// The identity disc: image → initials on the soft accent wash; optional
 /// bottom-right presence dot notched by a host-surface ring. The dot is
-/// decorative. Fold the state into the accessibility label (law §13).
+/// decorative. Fold the state into the accessibility label.
 public struct NockerlAvatar: View {
     private let name: String
     private let image: Image?
@@ -56,7 +56,7 @@ public struct NockerlAvatar: View {
     /// - Parameters:
     ///   - name: the person/session name (drives initials + the a11y default).
     ///   - image: optional avatar image; initials render when `nil`.
-    ///   - size: the ratified ramp (default `.sm`, 32pt).
+    ///   - size: the size ramp (default `.sm`, 32pt).
     ///   - presence: optional presence-dot color (a `dot*` palette token).
     ///   - presenceRing: the notch ring; match the HOST surface (defaults to
     ///     `cardSurface1`).

@@ -4,7 +4,7 @@
 // UPPERCASE muted caps label heading a settings group / list section, with an OPTIONAL
 // trailing slot (a count badge, a small "See all" action) pinned to the far edge.
 //
-// Laws honored:
+// What it keeps to:
 //   - The label has the `eyebrow` type role, the same as every other small heading in capitals,
 //     with the EYEBROW tracking (`font-tracking-eyebrow` = 0em): small caps are neither spread
 //     nor tightened, because tightening over-condenses them. Ink is `onCanvasMuted`. A header is

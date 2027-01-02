@@ -2,12 +2,12 @@
 //
 // Replaces the old all-red filled failure cards (ChatBubble delivery-failed,
 // AgentMessage stream-failed, ToolCallCard error) with a single quiet treatment
-// derived from the alert-family canon:
+// derived from the alert family:
 //
 //   - The Banner inline-alert anatomy, which supersedes the recessed well:
 //     a NEUTRAL cardSurface1 plane (never a
 //     red/pink tint fill), LIFTED (neutral L2 drop + top catch-light), traced by
-//     the banner's whisper-red border (the canon 22% mix). The INSET error disc
+//     the banner's whisper-red border (the 22% mix). The INSET error disc
 //     leads; red rides border + disc glyph + title only.
 //   - The DANGER coin (NockerlStatusDisc) leads, TOP-aligned to the first text
 //     line: the disc side of the old mis-alignment (complaint (b)).
@@ -30,11 +30,11 @@ import SwiftUI
 
 /// The shared calm failure card (see the file header). Pass `onRetry: nil` for a
 /// display-only failure with no action. The slots are ADDITIVE and stay
-/// inside the ratified banner grammar: [timestamp]/[duration] are a quiet
+/// inside the banner grammar: [timestamp]/[duration] are a quiet
 /// metadata line in the existing text column; [trailingActions] joins the
 /// existing quiet action area; [isRetrying] swaps the retry icon for the small
-/// accent busy spinner (busy = accent, the live canon: the control-busy
-/// treatment, not a new grammar element).
+/// accent busy spinner (busy = accent, the control-busy treatment that the
+/// other controls use, not a new grammar element).
 @available(*, deprecated, message: "A message that has failed says so by itself on web and Android. Swift has none, and this one goes with 3.0.")
 public struct NockerlFailedTurn<TrailingActions: View>: View {
     private let title: String
@@ -57,7 +57,7 @@ public struct NockerlFailedTurn<TrailingActions: View>: View {
     ///     formats. Joined to [duration] with the dot separator.
     ///   - duration: optional pre-formatted length ("0:41").
     ///   - isRetrying: `true` shows the small accent busy spinner in place of the
-    ///     retry ghost (you can't retry mid-retry), the control-busy canon.
+    ///     retry ghost (you can't retry mid-retry), the control-busy treatment.
     ///   - retryingLabel: the spinner's a11y name (default "Retrying"; strings stance).
     ///   - trailingActions: quiet extra actions (reveal, delete: ghost/compact
     ///     icon buttons) joining the trailing action area BEFORE the retry icon.
@@ -158,7 +158,7 @@ public struct NockerlFailedTurn<TrailingActions: View>: View {
                             // busy-spinner swap never resizes or reflows the row.
                             ZStack {
                                 if isRetrying {
-                                    // Busy = the small ACCENT spinner (the live canon) riding the
+                                    // Busy = the small ACCENT spinner riding the
                                     // slot, the control-busy treatment (the switch's in-thumb
                                     // spinner precedent), never a new grammar element.
                                     ProgressView()
@@ -197,7 +197,7 @@ public struct NockerlFailedTurn<TrailingActions: View>: View {
             }
             .clipShape(shape)
             .nockerlDrawnOver {
-                // The banner's whisper-red border, the canon 22% mix.
+                // The banner's whisper-red border, the 22% mix.
                 shape.strokeBorder(
                     NockerlContrast.mix(
                         danger,

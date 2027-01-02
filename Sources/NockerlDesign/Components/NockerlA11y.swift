@@ -1,5 +1,5 @@
-// NockerlA11y: shared accessibility plumbing for the component family (design-laws §13:
-// state and icon-only controls are never unnamed).
+// NockerlA11y: shared accessibility plumbing for the component family (state and
+// icon-only controls are never unnamed).
 //
 // Extracted from the retired `NockerlControlMetrics` (v1.15.0): that file mirrored
 // `size.minTouch` before the Swift build emitted `NockerlSize`; now that `NockerlSize.minTouch`
@@ -9,7 +9,7 @@
 
 import SwiftUI
 
-/// Shared accessibility plumbing for the component family (design-laws §13: state and
+/// Shared accessibility plumbing for the component family (state and
 /// icon-only controls are never unnamed).
 enum NockerlA11y {
     /// Normalize a caller-supplied accessible name: trims whitespace/newlines and

@@ -26,8 +26,8 @@ import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 /**
  * The standardized **avatar**: person/session identity as a clipped disc with a
  * strict fallback ladder (avatar.mdx): image → initials. Unifies the raw
- * `Image(...).clip(CircleShape)` pattern client #1 re-derives (32dp in the top
- * bar, 40dp in the settings sheet) into one wrapper with the ratified size ramp.
+ * `Image(...).clip(CircleShape)` pattern the apps re-derive (32dp in the top
+ * bar, 40dp in the settings sheet) into one wrapper with one size ramp.
  *
  * - **Image**: pass a [painter] (the library takes a [Painter], never an image
  *   loader dependency. Hand it `painterResource(...)` or a Coil painter).
@@ -36,14 +36,14 @@ import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
  * - **Presence**: an optional bottom-right dot ([presence], pass a palette dot
  *   token), notched into the host surface via a [presenceRing] ring so the dot
  *   reads anchored, not floating. The dot is decorative here. Fold the state
- *   into [contentDescription] ("Ada Lovelace, active"), never color alone (law §13).
+ *   into [contentDescription] ("Ada Lovelace, active"), never color alone.
  *
  * @param name the person/session name (drives initials + the default a11y name).
  * @param modifier outer modifier.
  * @param painter optional avatar image; initials render when `null`.
- * @param size the ratified diameter ramp (default [NockerlAvatarSize.SM], 32dp).
+ * @param size the diameter ramp (default [NockerlAvatarSize.SM], 32dp).
  * @param shape [CircleShape] (default): the rounded-square variant is a proposed
- *   alternative; pass the control shape once that ratifies.
+ *   alternative; pass the control shape once that is settled.
  * @param presence optional presence-dot color (a `dot*` palette token).
  * @param presenceRing the notch ring color: match the HOST surface the avatar
  *   sits on (defaults to `cardSurface1`).
@@ -114,7 +114,7 @@ fun NockerlAvatar(
     }
 }
 
-/** The ratified avatar diameter ramp (avatar.mdx). */
+/** The avatar diameter ramp (avatar.mdx). */
 enum class NockerlAvatarSize(
     /** The disc diameter. */
     val diameter: Dp,

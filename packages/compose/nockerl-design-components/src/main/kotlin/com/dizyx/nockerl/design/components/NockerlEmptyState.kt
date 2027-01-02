@@ -15,11 +15,11 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /**
  * The **empty state** is the centered placeholder for an otherwise-empty region
- * (a whole list / sheet / thread): the ratified INSET-icon mark ([NockerlInsetIcon])
+ * (a whole list / sheet / thread): the INSET-icon mark ([NockerlInsetIcon])
  * over a title over an optional description over an optional action. The FIRST
- * host of the inset-icon canon.
+ * host of the inset-icon treatment.
  *
- * The mark SINKS: it is informational (law), never a lifted glowing badge. The
+ * The mark SINKS: it is informational, never a lifted glowing badge. The
  * title carries the meaning, so the mark itself is decorative (no a11y name).
  * Copy is centered on the token vertical rhythm.
  *
@@ -47,7 +47,7 @@ fun NockerlEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Decorative: the title carries the accessible meaning (law §13).
+        // Decorative: the title carries the accessible meaning.
         NockerlInsetIcon(icon = icon, contentDescription = null, tone = tone)
 
         Text(

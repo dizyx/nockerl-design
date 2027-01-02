@@ -6,9 +6,9 @@
 //
 //   - The RING: Ø18, a 1.5pt stroke. HOLLOW `onCanvasMuted` when unselected,
 //     `accentPrimary` when selected (the ring lights up, like the checkbox box).
-//   - The DOT: Ø8 `accentPrimary`, centered; it SCALES IN on select (a transform,
-//     law §7) on the ratified `nockerlStandard` curve, freezing under Reduce Motion.
-//   - A ≥44pt hit target around the ring (Apple HIG, law §14). The whole row taps.
+//   - The DOT: Ø8 `accentPrimary`, centered; it SCALES IN on select (a transform)
+//     on the `nockerlStandard` curve, freezing under Reduce Motion.
+//   - A ≥44pt hit target around the ring (Apple HIG). The whole row taps.
 //
 // A radio is a MEMBER of a group: the host owns the selection (one `selected` at a
 // time) and passes `selected` + `onSelect` per option, exactly like the web/compose
@@ -95,7 +95,7 @@ public struct NockerlRadio: View {
                     Circle()
                         .strokeBorder(ringColor, lineWidth: NockerlRadio.ringStroke)
                         .frame(width: NockerlRadio.ring, height: NockerlRadio.ring)
-                    // The dot SCALES IN on select (transform only, law §7).
+                    // The dot SCALES IN on select (a transform only).
                     Circle()
                         .fill(palette.accentPrimary)
                         .frame(width: NockerlRadio.dot, height: NockerlRadio.dot)
@@ -107,7 +107,7 @@ public struct NockerlRadio: View {
                     reduceMotion ? nil : .nockerlStandard(NockerlMotionDuration.fast),
                     value: selected
                 )
-                // The ≥44pt hit target (law §14). The ring never shrinks to 18.
+                // The ≥44pt hit target. The ring never shrinks to 18.
                 .frame(minWidth: NockerlSize.minTouch, minHeight: NockerlSize.minTouch)
 
                 if label != nil || description != nil {

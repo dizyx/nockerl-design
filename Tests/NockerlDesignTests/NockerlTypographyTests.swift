@@ -34,7 +34,7 @@ final class NockerlTypographyTests: XCTestCase {
         XCTAssertTrue(NockerlFonts.registerIfNeeded(), "CTFontManager failed to register the bundled faces")
     }
 
-    /// Each §11 ramp weight resolves to its EXACT bundled Outfit face. A fallback to
+    /// Each ramp weight resolves to its EXACT bundled Outfit face. A fallback to
     /// SF would surface a `.SFNS…` PostScript name / a non-"Outfit" family, so this is
     /// the direct RESOLVING=YES assertion.
     func testEveryRampWeightResolvesToTheBundledOutfitFace() {
@@ -73,7 +73,7 @@ final class NockerlTypographyTests: XCTestCase {
         for role in NockerlTypeRole.allCases {
             let style = role.textStyle
             XCTAssertGreaterThan(style.fontSize, 0, "role \(role) has no size")
-            XCTAssertLessThanOrEqual(style.fontWeight, 500, "role \(role) exceeds the 500 weight cap (law §11)")
+            XCTAssertLessThanOrEqual(style.fontWeight, 500, "role \(role) exceeds the 500 weight cap")
             let ps = NockerlFonts.postScriptName(family: style.fontFamily, weight: style.fontWeight)
             let ct = CTFontCreateWithName(ps as CFString, style.fontSize, nil)
             let family = CTFontCopyFamilyName(ct) as String
@@ -95,7 +95,7 @@ final class NockerlTypographyTests: XCTestCase {
 
     // MARK: Sized sans + mono accessors (the self-adoption sweep)
 
-    /// rampWeight maps SwiftUI weights to the §11 ramp (500 cap), and the sized
+    /// rampWeight maps SwiftUI weights to the ramp (500 cap), and the sized
     /// accessors resolve to the bundled families: the machinery the framework's
     /// own components use to adopt the face at their computed metrics.
     func testSizedAccessorsResolveBundledFamilies() {

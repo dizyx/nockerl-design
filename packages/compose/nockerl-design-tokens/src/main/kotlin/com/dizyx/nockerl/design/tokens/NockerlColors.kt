@@ -104,8 +104,8 @@ data class NockerlColors(
      */
     val chromeSurface: Color,
     /**
-     * The sidebar / nav-rail's ONE ratified TRANSLUCENT surface (LAW-5
-     * carve-out): [chromeSurface] at a FIXED ~0.88 translucency (never a slider)
+     * The sidebar / nav-rail's ONE TRANSLUCENT surface (the one place that lets
+     * the ground through): [chromeSurface] at a FIXED ~0.88 translucency (never a slider)
      * so the [NockerlFacetedBackground] whispers through. The SOLE sanctioned
      * translucency surface. One-translucent-layer-max still holds (the facet is
      * the opaque ground; this is the single translucent layer above it).
@@ -335,8 +335,8 @@ data class FamilyColors(
 
 /**
  * Cluster-panel model-type accents. A dense node+model grid reads as a cohesive
- * mosaic instead of a wall of identical chips. Mirrors the web frontend's
- * `ClusterStatusPanel.tsx`.
+ * mosaic instead of a wall of identical chips. It has the same accents as the web
+ * frontend's cluster status panel.
  *
  * @property gpu GPU / hardware rows.
  * @property llm Large language models.

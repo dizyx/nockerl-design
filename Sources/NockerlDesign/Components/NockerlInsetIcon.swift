@@ -1,11 +1,11 @@
-// NockerlInsetIcon: the ratified INFORMATIONAL icon treatment. A glyph that
+// NockerlInsetIcon: the INFORMATIONAL icon treatment. A glyph that
 // SINKS into a recessed disc well ("fields sink") rather than
 // sitting on a raised filled-circle, first on
-// the EmptyState mark and now canon for any purely informational icon.
+// the EmptyState mark and now the rule for any purely informational icon.
 //
 // NEVER clickable: flat/plain + filled-circle icons signal interactive;
 // the inset treatment signals informational. This view exposes NO action. An inset
-// icon with a tap handler is a law violation by construction, so the type forbids it.
+// icon with a tap handler breaks that rule, so the type forbids it.
 //
 // The well is the recessed grammar shared with the callout/checkbox (canvasAlt +
 // inner top shade + hairline), circular, with a MUTED SF Symbol. Three tones mirror

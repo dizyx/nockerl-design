@@ -11,7 +11,7 @@
 // Tones map 1:1 onto semantic palette slots, never a raw hue. The count/dot default
 // tone is `.danger`: what is unread is red. `.agent` is there for categorical uses.
 //
-// A11y (law §13): a bare dot carries no text, so its accessible name is REQUIRED; the
+// A11y: a bare dot carries no text, so its accessible name is REQUIRED; the
 // count form names itself from the count when no label is given. Never color alone.
 
 import SwiftUI
@@ -58,7 +58,7 @@ public enum NockerlBadgeVariant: Equatable {
     case solid
     /// The Button-outline grammar mapped onto the badge: a 1pt tone
     /// stroke on a TRANSPARENT fill with the full-hue label, same paddings.
-    /// The lightest form for dense rows (law §5's outline emphasis class; a
+    /// The lightest form for dense rows (the outline emphasis class; a
     /// passive marker, so no fill to spend).
     case outline
 }
@@ -80,13 +80,13 @@ public struct NockerlBadge: View {
     private let tone: NockerlBadgeTone
     private let accessibleName: String
 
-    // Geometry: the dot is the ratified 8pt disc; the count pill rides a minimum
+    // Geometry: the dot is the 8pt disc; the count pill rides a minimum
     // square of 16pt (2 × space2) so single digits stay circular; label pills use the
     // compact keycap padding.
     private static let dotSize: CGFloat = NockerlSpace.space2
     private static let countMinSize: CGFloat = NockerlSpace.space4
-    // The fixed tonal wash alpha is the same 0.15 wash client #1's source pills use
-    // (design-laws §5: tints come from tokens at fixed alphas). Internal so tests can
+    // The fixed tonal wash alpha is the same 0.15 wash an app's source pills use
+    // (a tint that comes from a token, at a fixed alpha). Internal so tests can
     // compute the contrast on it.
     static let softWashAlpha: Double = 0.15
 
@@ -94,7 +94,7 @@ public struct NockerlBadge: View {
     /// - Parameters:
     ///   - count: the count to display.
     ///   - tone: the semantic hue (defaults to ``NockerlBadgeTone/danger``, the
-    ///     ratified unread hue).
+    ///     unread hue).
     ///   - label: optional accessible name; defaults to the rendered count text.
     public init(count: Int, tone: NockerlBadgeTone = .danger, label: String? = nil) {
         self.content = .count(count)
@@ -141,7 +141,7 @@ public struct NockerlBadge: View {
 
     /// A bare dot: unseen-but-uncounted activity.
     /// - Parameters:
-    ///   - tone: the semantic hue (defaults to the ratified danger-red unread hue).
+    ///   - tone: the semantic hue (defaults to the danger-red unread hue).
     ///   - label: the REQUIRED accessible name (a dot has no text; shipping it unnamed
     ///     is the a11y breach the icon-button fix already outlawed).
     public static func dot(tone: NockerlBadgeTone = .danger, label: String) -> NockerlBadge {
@@ -151,7 +151,7 @@ public struct NockerlBadge: View {
     private init(dotTone: NockerlBadgeTone, label: String) {
         assert(
             !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-            "NockerlBadge.dot requires a non-empty accessible name. A bare dot has no text (design-laws §13)."
+            "NockerlBadge.dot requires a non-empty accessible name. A bare dot has no text."
         )
         self.content = .dot
         self.tone = dotTone

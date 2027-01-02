@@ -31,7 +31,7 @@ import com.dizyx.nockerl.design.tokens.softInk
 /**
  * The standardized **badge**: a PASSIVE state marker, never a control
  * (badge.mdx). Replaces the recolored M3 `Badge` + hand-rolled source pills
- * client #1 re-derives per call site. Three forms, mirroring the shipped Swift
+ * an app re-derives per call site. Three forms, mirroring the shipped Swift
  * `NockerlBadge`:
  * - [NockerlBadge] (count): a solid pill carrying an unread count, capped "99+".
  * - [NockerlBadgeDot]: a bare 8dp disc for unseen-but-uncounted activity.
@@ -40,8 +40,7 @@ import com.dizyx.nockerl.design.tokens.softInk
  *
  * Tones map 1:1 onto semantic palette slots via [NockerlBadgeTone]. Something that has a
  * color of its own passes that instead. Count/dot default to [NockerlBadgeTone.DANGER]: the unread hue is
- * RATIFIED danger-red. Client #1's agent-orange inbox badge conforms
- * at swap time ([NockerlBadgeTone.AGENT] stays available for categorical uses).
+ * danger-red. [NockerlBadgeTone.AGENT] stays available for categorical uses.
  *
  * Anchoring: pin to a host with a plain `Box` overlay at the call site. This
  * library deliberately ships the badge itself, not a `BadgedBox` clone.
@@ -180,9 +179,9 @@ private fun LabelPill(
  * The bare **dot** form marks unseen-but-uncounted activity.
  *
  * @param contentDescription the REQUIRED accessible name (a bare dot has no text;
- *   an unnamed dot is the a11y breach, design-laws §13).
+ *   an unnamed dot is the a11y breach).
  * @param modifier outer modifier.
- * @param tone the semantic hue (defaults to the ratified danger-red unread hue).
+ * @param tone the semantic hue (defaults to the danger-red unread hue).
  */
 @Deprecated("Use NockerlStatusDot. This one goes with 3.0.")
 @Suppress("DEPRECATION") // both of them go together
@@ -202,7 +201,7 @@ fun NockerlBadgeDot(
     modifier: Modifier = Modifier,
 ) {
     require(contentDescription.isNotBlank()) {
-        "NockerlBadgeDot requires a non-empty accessible name: a bare dot has no text (design-laws §13)."
+        "NockerlBadgeDot requires a non-empty accessible name: a bare dot has no text."
     }
     // Distinct local: see the count overload. The receiver property shadows the param.
     val accessibleName = contentDescription
@@ -329,13 +328,13 @@ fun nockerlLanguageLabel(raw: String): String? {
 /** Render text for a count: the raw number through 99, then the "99+" cap. */
 internal fun nockerlBadgeCountText(count: Int): String = if (count > 99) "99+" else count.toString()
 
-/** Bare-dot diameter (the ratified 8dp disc). */
+/** Bare-dot diameter (the 8dp disc). */
 private val BADGE_DOT_SIZE = 8.dp
 
 /** Minimum count-pill square so single digits stay circular. */
 private val BADGE_MIN_SIZE = 16.dp
 
-/** The fixed tonal wash: the same 0.15 wash client #1's source pills use (law §5). */
+/** The tonal wash at a fixed alpha: the same 0.15 wash the app's source pills use. */
 private const val BADGE_SOFT_WASH_ALPHA = 0.15f
 
 /** The edge of a pill in the letters for code. */

@@ -79,7 +79,7 @@ data class NockerlNodeMetric(
  * NEUTRAL role badge in the head; metric rows (mono values; sparkline trends or
  * gauge-band pressure bars) in the middle; an open [footer] slot.
  *
- * Laws: cards lift; status lives in the DOT, never a rail or a tinted card;
+ * What it keeps to: cards lift; status lives in the DOT, never a rail or a tinted card;
  * values read mono so a scanning wall of nodes doesn't jitter.
  *
  * @param name the node name ("node-1 · GB10").
