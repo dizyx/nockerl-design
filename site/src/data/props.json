@@ -1975,6 +1975,13 @@
       "extendsClause": "HTMLAttributes<HTMLDivElement>",
       "props": [
         {
+          "name": "ground",
+          "type": "NockerlGround",
+          "optional": true,
+          "default": null,
+          "description": "Which of the eight grounds to draw. Without it, reads <code>data-ground</code> from the nearest ancestor and defaults to <code>plates</code>."
+        },
+        {
           "name": "reduced",
           "type": "boolean",
           "optional": true,
@@ -1986,7 +1993,7 @@
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Only the triangles, without the edge, the round corners and the shadow of a card. It fills the element around it, and that one needs a <code>position</code>."
+          "description": "Only the ground, without the edge, the round corners and the shadow of a card. It fills the element around it, and that one needs a <code>position</code>."
         },
         {
           "name": "children",

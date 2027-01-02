@@ -124,6 +124,8 @@ export { NOCKERL_COPY_BUTTON_STYLES, NockerlCopyButton, type NockerlCopyButtonPr
 export { NOCKERL_DEFINITION_TRIGGER_STYLES, NockerlDefinitionTrigger, type NockerlDefinitionTriggerProps } from './primitives/DefinitionTrigger.js';
 export { NOCKERL_DIVIDER_STYLES, NockerlDivider, type NockerlDividerOrientation, type NockerlDividerProps, type NockerlDividerTone } from './primitives/Divider.js';
 export { NOCKERL_FACETED_BACKGROUND_STYLES, NockerlFacetedBackground, type NockerlFacetedBackgroundProps } from './primitives/FacetedBackground.js';
+export { NOCKERL_GROUNDS, type NockerlGround } from './ground/grounds.js';
+export { nockerlWave, type NockerlWaveKind, type NockerlWavePoint } from './ground/clock.js';
 export { NOCKERL_TEXT_FIELD_STYLES, NockerlTextField, type FieldState, type FieldStatus, type NockerlTextFieldProps } from './primitives/Field.js';
 export { GAUGE_BAND_FILL, GAUGE_BAND_WORD, GAUGE_HIGH, GAUGE_LOW, NOCKERL_GAUGE_STYLES, NockerlGauge, gaugeBand, type GaugeBand, type NockerlGaugeProps, type NockerlGaugeShape } from './primitives/Gauge.js';
 export { ICONS, ICON_SIZE, NockerlIcon, type IconName, type NockerlIconProps, type IconSizeToken } from './primitives/Icon.js';
