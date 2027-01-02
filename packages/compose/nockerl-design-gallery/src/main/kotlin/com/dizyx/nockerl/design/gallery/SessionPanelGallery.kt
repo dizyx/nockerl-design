@@ -3,6 +3,7 @@ package com.dizyx.nockerl.design.gallery
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -18,11 +23,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
 import com.dizyx.nockerl.design.components.NockerlButton
-import com.dizyx.nockerl.design.components.NockerlButtonSize
 import com.dizyx.nockerl.design.components.NockerlButtonVariant
 import com.dizyx.nockerl.design.components.NockerlFacetedBackground
 import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.components.NockerlSegmented
+import com.dizyx.nockerl.design.components.NockerlSelect
+import com.dizyx.nockerl.design.components.NockerlSelectChosen
 import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
 import com.dizyx.nockerl.design.components.NockerlSessionPanel
 import com.dizyx.nockerl.design.components.NockerlSwitch
@@ -244,7 +250,7 @@ internal fun SampleForkPanel(
                 text = "Another one",
                 onClick = {},
                 variant = NockerlButtonVariant.GHOST,
-                size = NockerlButtonSize.SM,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 leadingContent = { Icon(PanelPlus, contentDescription = null, Modifier.size(16.dp)) },
             )
         },
@@ -262,13 +268,13 @@ internal fun SampleForkPanel(
                 SampleForkRow(
                     id = "south",
                     text = "Check the rain gauge along the south ridge",
-                    account = "Personal 2",
+                    account = SampleForkAccounts[0],
                     modifier = Modifier.weight(1f),
                 )
                 SampleForkRow(
                     id = "east",
                     text = "Read the soil sensors by the east fence",
-                    account = "Alpine Club",
+                    account = SampleForkAccounts[2],
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -280,13 +286,13 @@ internal fun SampleForkPanel(
                 SampleForkRow(
                     id = "south",
                     text = "Check the rain gauge along the south ridge",
-                    account = "Personal 2",
+                    account = SampleForkAccounts[0],
                     modifier = Modifier.fillMaxWidth(),
                 )
                 SampleForkRow(
                     id = "east",
                     text = "Read the soil sensors by the east fence",
-                    account = "Alpine Club",
+                    account = SampleForkAccounts[2],
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -294,13 +300,28 @@ internal fun SampleForkPanel(
     }
 }
 
+internal data class SampleForkAccount(
+    val id: String,
+    val name: String,
+    val note: String,
+    val secondary: String,
+)
+
+internal val SampleForkAccounts =
+    listOf(
+        SampleForkAccount("p2", "Personal 2", "38% left", "38% left"),
+        SampleForkAccount("p1", "Personal 1", "26% left", "26% left, reads the whole chat once"),
+        SampleForkAccount("club", "Alpine Club", "100% left", "100% left, reads the whole chat once"),
+    )
+
 @Composable
 private fun SampleForkRow(
     id: String,
     text: String,
-    account: String,
+    account: SampleForkAccount,
     modifier: Modifier = Modifier,
 ) {
+    var chosen by remember(account) { mutableStateOf(account) }
     NockerlTextArea(
         value = text,
         onValueChange = {},
@@ -320,12 +341,15 @@ private fun SampleForkRow(
             )
         },
         accessory = {
-            NockerlButton(
-                text = account,
-                onClick = {},
-                variant = NockerlButtonVariant.GHOST,
-                size = NockerlButtonSize.SM,
-                trailingContent = { Icon(PanelDown, contentDescription = null, Modifier.size(12.dp)) },
+            NockerlSelect(
+                label = "Account for $id",
+                options = SampleForkAccounts,
+                selected = chosen,
+                onSelect = { chosen = it },
+                optionLabel = { it.name },
+                optionSecondary = { it.secondary },
+                optionWhenChosen = { NockerlSelectChosen(it.name, it.note) },
+                quiet = true,
             )
         },
     )
@@ -334,6 +358,5 @@ private fun SampleForkRow(
 private val PanelStar = drawing("M12 6v12M17.2 9 6.8 15M6.8 9l10.4 6")
 private val PanelCross = drawing("M18 6 6 18M6 6l12 12", thick = 1.75f)
 private val PanelPlus = drawing("M12 5v14M5 12h14", thick = 1.75f)
-private val PanelDown = drawing("m6 9 6 6 6-6", thick = 2f)
 private const val PANEL_PHONE = 443
 private const val PANEL_FOLD = 852

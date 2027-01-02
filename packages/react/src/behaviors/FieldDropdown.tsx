@@ -4,7 +4,7 @@
  * stays clear of on-screen keyboards via visualViewport, flips above its field when room below
  * runs out, and keeps the active option scrolled into view. Internal; not published.
  */
-import { memo, useEffect, useLayoutEffect, useRef } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import type { MatchRange } from '../comboboxFilter.js';
 import { ComponentStyles } from '../ComponentStyles.js';
@@ -56,7 +56,12 @@ export interface FieldDropdownProps {
   /** Called on Escape, outside click (when live), or when the anchor leaves the document. */
   onDismiss: () => void;
   listId: string;
-  labelledBy: string;
+  labelledBy?: string | undefined;
+  ariaLabel?: string | undefined;
+  /** Gap between the anchor and the list, in pixels. Defaults to DROPDOWN_GAP (4). */
+  gap?: number | undefined;
+  /** Whether the list is at least as wide as its anchor ('anchor', default) or sized to its options ('content'). */
+  minWidth?: 'anchor' | 'content' | undefined;
   multiselectable?: boolean | undefined;
   /** DOM id of the active option row to keep scrolled into view. */
   activeId?: string | undefined;
@@ -79,6 +84,9 @@ export function FieldDropdown({
   onDismiss,
   listId,
   labelledBy,
+  ariaLabel,
+  gap = DROPDOWN_GAP,
+  minWidth = 'anchor',
   multiselectable = false,
   activeId,
   measureKey,
@@ -91,11 +99,29 @@ export function FieldDropdown({
   const innerPopRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const popRef = externalPopRef ?? innerPopRef;
+  const [vanished, setVanished] = useState(false);
+
+  useEffect(() => {
+    if (!isThere) setVanished(false);
+  }, [isThere]);
 
   useLayoutEffect(() => {
     const [anchor, layer, pop, list] = [anchorRef.current, layerRef.current, popRef.current, listRef.current];
-    if (!isThere || !anchor || !layer || !pop || !list) return;
+    if (!isThere || (vanished && !open) || !anchor || !layer || !pop || !list) return;
+    const vanish = (): void => {
+      layer.hidePopover?.();
+      setVanished(true);
+      onDismiss();
+    };
+    if (anchor.closest('[inert]') !== null) {
+      vanish();
+      return;
+    }
     const put = (): void => {
+      if (anchor.closest('[inert]') !== null) {
+        vanish();
+        return;
+      }
       const field = anchor.getBoundingClientRect();
       const room = layer.getBoundingClientRect();
       // Account for an on-screen keyboard so the list flips above or shrinks instead of hiding behind it.
@@ -103,23 +129,40 @@ export function FieldDropdown({
       const bottomCut = keyboardOver(room.bottom);
       const visibleHeight = Math.max(0, room.height - topCut - bottomCut);
       // Width comes first because wrapped labels affect scrollHeight.
-      pop.style.minWidth = `${field.width}px`;
-      pop.style.maxWidth = `${Math.max(field.width, Math.min(DROPDOWN_WIDE, room.width - 2 * DROPDOWN_EDGE))}px`;
+      if (minWidth === 'anchor') {
+        pop.style.minWidth = `${field.width}px`;
+        pop.style.maxWidth = `${Math.max(field.width, Math.min(DROPDOWN_WIDE, room.width - 2 * DROPDOWN_EDGE))}px`;
+      } else {
+        pop.style.minWidth = '';
+        pop.style.maxWidth = `${Math.min(DROPDOWN_WIDE, room.width - 2 * DROPDOWN_EDGE)}px`;
+      }
       const edges = pop.offsetHeight - list.offsetHeight;
       const { side, from, high } = dropdown(
         { top: field.top - topCut, height: field.height },
         Math.min(list.scrollHeight, DROPDOWN_HIGH) + edges,
         visibleHeight,
-        { gap: DROPDOWN_GAP, edge: DROPDOWN_EDGE },
+        { gap, edge: DROPDOWN_EDGE },
       );
       const actualFrom = from + topCut;
-      const left = pop.offsetWidth > Math.ceil(field.width) ? alongside(field, pop.offsetWidth, room.width, DROPDOWN_EDGE, false) : field.left;
+      const left = minWidth === 'anchor' && pop.offsetWidth <= Math.ceil(field.width)
+        ? field.left
+        : alongside(field, pop.offsetWidth, room.width, DROPDOWN_EDGE, false);
       pop.dataset['side'] = side;
       pop.style.inset = side === 'bottom' ? `${actualFrom}px auto auto ${left}px` : `auto auto ${room.height - actualFrom}px ${left}px`;
       list.style.maxHeight = `${Math.max(0, Math.min(DROPDOWN_HIGH, high - edges))}px`;
     };
     put();
     const stopFollow = follow(anchor, pop, put, onDismiss);
+    const mo = typeof MutationObserver === 'function'
+      ? new MutationObserver(() => {
+          if (anchor.closest('[inert]') !== null) vanish();
+        })
+      : undefined;
+    if (mo) {
+      for (let el: Element | null = anchor; el && el !== document.documentElement; el = el.parentElement) {
+        mo.observe(el, { attributes: true, attributeFilter: ['inert'] });
+      }
+    }
     const vv = window.visualViewport;
     if (vv) {
       vv.addEventListener('resize', put);
@@ -127,12 +170,13 @@ export function FieldDropdown({
     }
     return () => {
       stopFollow();
+      mo?.disconnect();
       if (vv) {
         vv.removeEventListener('resize', put);
         vv.removeEventListener('scroll', put);
       }
     };
-  }, [isThere, measureKey, onDismiss, anchorRef, popRef]);
+  }, [isThere, open, vanished, measureKey, onDismiss, anchorRef, popRef, gap, minWidth]);
 
   // The active row is always in view: when the keyboard goes on, and when the list around it gets longer or shorter.
   useEffect(() => {
@@ -140,7 +184,7 @@ export function FieldDropdown({
     listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(activeId)}`)?.scrollIntoView({ block: 'nearest' });
   }, [activeId, open, measureKey]);
 
-  if (!isThere) return null;
+  if (!isThere || (vanished && !open)) return null;
 
   return (
     <AboveAll layerRef={layerRef} buttonRef={buttonRef} open={open} live={live} onDismiss={onDismiss}>
@@ -159,6 +203,7 @@ export function FieldDropdown({
           id={listId}
           role="listbox"
           aria-labelledby={labelledBy}
+          aria-label={labelledBy ? undefined : ariaLabel}
           aria-multiselectable={multiselectable || undefined}
         >
           {children}

@@ -5387,6 +5387,13 @@
           "optional": true,
           "default": "false",
           "description": "Dims the field, and nobody can open it."
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "For a place that already has a ground of its own. Closed, it is only words, an optional <code>note</code>, and a small arrow, with no ground, edge, visible label, or line below."
         }
       ]
     },
@@ -10309,6 +10316,13 @@
           "optional": true,
           "default": null,
           "description": "A smaller line below them."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Gray words behind the name in the closed field, such as \"38% left\". When room runs out, these are cut off first."
         },
         {
           "name": "status",
