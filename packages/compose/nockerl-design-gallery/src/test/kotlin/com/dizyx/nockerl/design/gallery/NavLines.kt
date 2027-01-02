@@ -91,6 +91,10 @@ internal class Garden(
     var places by mutableStateOf(stops("Inbox", "Files"))
     var groups by mutableStateOf(emptyList<NockerlNavGroup>())
 
+    /** Whether somebody can change an organization, and the names that the app has heard. */
+    var editsGroups by mutableStateOf(false)
+    val editedGroups = mutableListOf<String>()
+
     /** Whether the names stand beside the page in the beginning, and what the app has heard about that since then. */
     var defaultOut = false
     val heard = mutableListOf<Boolean>()
@@ -110,6 +114,7 @@ internal class Garden(
             onAdd = ::add.takeIf { changes },
             onClose = ::close.takeIf { changes },
             onMove = ::move.takeIf { moves },
+            onEditGroup = { name: String -> editedGroups += name }.takeIf { editsGroups },
             beside = beside,
             defaultOut = defaultOut,
             onOutChange = { heard += it },

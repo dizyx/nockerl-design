@@ -35,11 +35,14 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlProjectPage
+import com.dizyx.nockerl.design.components.NockerlTool
 
 /** An app with a project that is open, and with what somebody has done there. */
 internal class GreenhousePage {
+    var name by mutableStateOf("Greenhouse")
     var sessions by mutableStateOf(GreenhouseSessions)
     var open by mutableStateOf("main")
+    var tools by mutableStateOf<List<NockerlTool>>(GreenhouseTools)
     var tool by mutableStateOf<String?>(null)
     var back by mutableStateOf<String?>(null)
     var insets by mutableStateOf(WindowInsets(0))
@@ -61,14 +64,14 @@ internal class GreenhousePage {
     fun Page(chat: @Composable (session: String, top: Dp) -> Unit = { _, _ -> }) {
         inputs = LocalInputModeManager.current
         NockerlProjectPage(
-            name = "Greenhouse",
+            name = name,
             sessions = sessions,
             open = open,
             onOpen = {
                 heard += "opens $it"
                 open = it
             },
-            tools = GreenhouseTools,
+            tools = tools,
             tool = tool,
             onTool = {
                 heard += "tool $it"
@@ -124,8 +127,8 @@ internal fun ComposeUiTest.enterByKeys(
 
 /** The tools that stand in the pill, behind its sessions. */
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.inPill(): List<String> =
-    GreenhouseTools.map { it.label }.filter { name ->
+internal fun ComposeUiTest.inPill(tools: List<NockerlTool> = GreenhouseTools): List<String> =
+    tools.map { it.label }.filter { name ->
         onAllNodes(
             SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button) and
                 hasContentDescription(name, substring = true),
@@ -133,8 +136,8 @@ internal fun ComposeUiTest.inPill(): List<String> =
     }
 
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.isPaneThere(): Boolean =
-    onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Tasks, Files"))
+internal fun ComposeUiTest.isPaneThere(title: String = "Tasks, Files"): Boolean =
+    onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, title))
         .fetchSemanticsNodes()
         .isNotEmpty()
 
@@ -144,5 +147,5 @@ internal fun ComposeUiTest.chatPlace(session: String = "main"): Rect =
 
 /** The pane is an area of its own for a screen reader, with the names of all of its pages. */
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.paneNode() =
-    onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Tasks, Files")).fetchSemanticsNode()
+internal fun ComposeUiTest.paneNode(title: String = "Tasks, Files") =
+    onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, title)).fetchSemanticsNode()

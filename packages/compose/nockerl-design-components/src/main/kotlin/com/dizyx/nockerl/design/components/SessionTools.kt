@@ -160,6 +160,9 @@ private fun WideTool(
 internal class ToolKeys {
     private val all = mutableMapOf<String, FocusRequester>()
 
+    /** The name of the project in the pill, where the keyboard goes when the tool that says what it is closes. */
+    val title = FocusRequester()
+
     fun of(id: String): FocusRequester = all.getOrPut(id) { FocusRequester() }
 }
 

@@ -6,6 +6,7 @@ import {
   NockerlChatInput,
   NockerlIcon,
   NockerlIconButton,
+  NockerlListItem,
   NockerlMessage,
   NockerlNavLine,
   NockerlPane,
@@ -15,6 +16,7 @@ import {
   NockerlTree,
   type NockerlProjectPageProps,
   type NockerlTask,
+  type NockerlTool,
   type NockerlTreeNode,
 } from '../packages/react/src/index';
 import type { Scene } from './scene';
@@ -37,9 +39,55 @@ const FILES: NockerlTreeNode[] = [
   { id: 'heating', name: 'heating', kind: 'folder', children: [] },
   { id: 'README.md', name: 'README.md', kind: 'file' },
 ];
+const pencil = <NockerlIconButton icon={<NockerlIcon size={18} strokeWidth={1.6} path="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4" />} label="Edit Greenhouse" size={44} onClick={nothing} />;
+const CodeIcon = <NockerlIcon size={18} strokeWidth={1.5} path="m16 18 6-6-6-6M8 6l-6 6 6 6" />;
+const GlobeIcon = (
+  <NockerlIcon size={18} strokeWidth={1.5}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" />
+  </NockerlIcon>
+);
+const ServerIcon = (
+  <NockerlIcon size={18} strokeWidth={1.5}>
+    <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+    <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+    <line x1="6" x2="6.01" y1="6" y2="6" />
+    <line x1="6" x2="6.01" y1="18" y2="18" />
+  </NockerlIcon>
+);
+const InfoIcon = (
+  <NockerlIcon strokeWidth={1.5}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 16v-4M12 8h.01" />
+  </NockerlIcon>
+);
+/** What says what the project is. It has no sign in the pill: a click on the name opens it. */
+export const ABOUT_TOOL: NockerlTool = { id: 'about', label: 'About', icon: InfoIcon, isAbout: true };
+export const PAGE_TOOLS: NockerlTool[] = [...TOOLS, ABOUT_TOOL];
+
+/** What a project is. It comes from the app, here as the house beside the greenhouse. */
+const About = () => (
+  <div style={{ padding: '0 12px 12px', display: 'grid', gap: 12 }}>
+    <p style={{ margin: 0, font: 'var(--font-weight-light) var(--font-size-16)/var(--font-line-height-24) var(--font-family-sans)' }}>
+      Waters, heats and airs the greenhouse behind the house, and says when something is wrong.
+    </p>
+    <div>
+      <NockerlListItem primary="Code" secondary="garden/greenhouse" leadingIcon={CodeIcon} href="https://greenhouse.example/code" target="_blank" onSelect={nothing} />
+      <NockerlListItem primary="Website" secondary="greenhouse.example" leadingIcon={GlobeIcon} href="https://greenhouse.example" target="_blank" onSelect={nothing} />
+      <NockerlListItem primary="Shed" secondary="Runs for 41 days" leadingIcon={ServerIcon} chevron onSelect={nothing} />
+    </div>
+  </div>
+);
+
 /** What stands in the pane. */
 export const toolPage = (id: string): ReactNode =>
-  id === 'tasks' ? <NockerlTaskList label="Tasks of the greenhouse" tasks={TASKS} onOpen={nothing} /> : <NockerlTree nodes={FILES} expandedIds={new Set(['sensors'])} ariaLabel="Files of the greenhouse" onSelect={nothing} />;
+  id === 'tasks' ? (
+    <NockerlTaskList label="Tasks of the greenhouse" tasks={TASKS} onOpen={nothing} />
+  ) : id === 'about' ? (
+    <About />
+  ) : (
+    <NockerlTree nodes={FILES} expandedIds={new Set(['sensors'])} ariaLabel="Files of the greenhouse" onSelect={nothing} />
+  );
 
 /** A chat that begins below the pill, and stands at its end. */
 export const Talk = ({ top, long = 0, fromEnd = false }: { top: number; long?: number; fromEnd?: boolean }) => {
@@ -75,17 +123,18 @@ export const Talk = ({ top, long = 0, fromEnd = false }: { top: number; long?: n
 };
 
 const Greenhouse = (props: Partial<NockerlProjectPageProps>) => (
-  <NockerlProjectPage name="Greenhouse" sessions={SESSIONS} open="main" onOpen={nothing} onAdd={nothing} tools={TOOLS} onTool={nothing} toolPage={toolPage} actions={plus} {...props}>
+  <NockerlProjectPage name="Greenhouse" sessions={SESSIONS} open="main" onOpen={nothing} onAdd={nothing} tools={PAGE_TOOLS} onTool={nothing} toolPage={toolPage} actions={plus} {...props}>
     {(top) => <Talk top={top} />}
   </NockerlProjectPage>
 );
 
 /** The whole window of an app. With `asks`, somebody has clicked on the tasks in the pill. The keyboard goes along with a click, but nobody has touched one here. */
-function Window({ asks = false, children }: { asks?: boolean; children: ReactNode }) {
+function Window({ asks = false, press, children }: { asks?: boolean; press?: string | undefined; children: ReactNode }) {
   const own = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (asks) requestAnimationFrame(() => own.current?.querySelector<HTMLElement>('[data-tool="tasks"]')?.click());
-  }, [asks]);
+    if (press) requestAnimationFrame(() => own.current?.querySelector<HTMLElement>(press)?.click());
+  }, [asks, press]);
   return (
     <div ref={own} style={{ height: 800, margin: -16 }} onFocusCapture={({ target }) => target.blur()}>
       <NockerlNavLine projects={PROJECTS} groups={GROUPS} places={PLACES} open="greenhouse" onOpen={nothing} onAdd={nothing} onClose={nothing} animateBackground={false}>
@@ -121,5 +170,11 @@ const pane: Scene = {
 export const PROJECT_SCENES: Scene[] = [
   { name: 'project-page', widths: [411, 850, 1280, 1680], show: () => <Window><Greenhouse tool="tasks" sessions={on(0.62)} /></Window> },
   { name: 'project-page-sheet', widths: [411, 850], waitFor: '.nk-bs-panel[data-shown="true"]', show: () => <Window asks><Greenhouse tool="tasks" /></Window> },
+  {
+    name: 'project-page-about',
+    widths: [443, 1440],
+    waitFor: '.nk-pp__pane, .nk-bs-panel[data-shown="true"]',
+    show: () => <Window press={innerWidth < 600 ? '.nk-edge--upper button' : undefined}><Greenhouse tool="about" actions={pencil} /></Window>,
+  },
   pane,
 ];

@@ -124,6 +124,8 @@ export interface NockerlNavLineProps {
    * the line. The app then opens another one. Without this, nobody can. The last one has no x.
    */
   onClose?: ((id: string) => void) | undefined;
+  /** Somebody wants to change an organization. A pencil stands behind the name of the open one then, in the list with all projects. */
+  onEditGroup?: ((name: string) => void) | undefined;
   /**
    * Somebody has put a project at another place: he has held its sign, or its row while the names stand beside it, or pressed Alt with up or down. It hears
    * the `id` of every project in the new order, and the app keeps that. Without this, nobody can.
@@ -155,7 +157,7 @@ export interface NockerlNavLineProps {
   style?: CSSProperties | undefined;
 }
 
-export function NockerlNavLine({ projects, open: main, beside, onOpen, places = NOBODY, groups = NO_GROUPS, onAdd, onClose, onMove, defaultOut, onOutChange, isAdding, onAddingChange, animateBackground = true, ariaLabel = 'Projects', children, className, style }: NockerlNavLineProps) {
+export function NockerlNavLine({ projects, open: main, beside, onOpen, places = NOBODY, groups = NO_GROUPS, onAdd, onClose, onMove, onEditGroup, defaultOut, onOutChange, isAdding, onAddingChange, animateBackground = true, ariaLabel = 'Projects', children, className, style }: NockerlNavLineProps) {
   const { refs, now, go, choose, close, toggle, pushBack, open, second, frames, isReached, heldId, isPulled, said, hears } = useNavLine({ projects, places, groups, open: main, beside, onOpen, onAdd, onClose, onMove, defaultOut, onOutChange, isAdding, onAddingChange });
   /** The row with the mouse on it. */
   const [pointed, setPointed] = useState<string>();
@@ -194,7 +196,7 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
             )}
             {now.hasAll && (
               <div className="nk-nl__all" data-part="all" inert={!isAll}>
-                <NavAll on={now.on} room={now.room} open={open} isAll={isAll} onChoose={choose} />
+                <NavAll on={now.on} room={now.room} open={open} isAll={isAll} onChoose={choose} onEditGroup={onEditGroup} />
               </div>
             )}
             <svg aria-hidden="true">
@@ -207,6 +209,10 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
               {now.seen.map(({ item, gone }) => {
                 const { id, kind, stop } = item;
                 const leadsToList = kind === 'plus' || (kind === 'dots' && now.room.isSide);
+                // With the names beside it, a click on the open one opens what the page says the project is, or puts it away.
+                const aboutHere = now.about !== undefined && kind === 'project' && id === open && isOut && !isAll && now.room.isBeside;
+                const name = kind === 'logo' ? 'Nockerl, all names' : aboutHere ? `${saidOfSign(item)}, ${now.about!.label}` : saidOfSign(item);
+                const expanded = aboutHere ? now.about!.isOpen : kind !== 'project' && kind !== 'place' ? (leadsToList ? isAll : isOut) : undefined;
                 return (
                   <li key={id} data-sign={id} data-held={id === heldId ? (hasNames ? 'row' : 'sign') : undefined} inert={gone} onPointerEnter={({ pointerType }) => pointerType === 'mouse' && setPointed(id)} onPointerLeave={() => setPointed(undefined)}>
                     {id === now.raised && <NavRowUp sign={item} isOpen={isOpen(id)} room={now.room} isCrossed={wantsCross(item)} />}
@@ -216,8 +222,8 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
                         isOpen={isOpen(id)}
                         onGo={go}
                         tabIndex={isReached(id) ? 0 : -1}
-                        aria-label={kind === 'logo' ? 'Nockerl, all names' : saidOfSign(item)}
-                        {...(kind !== 'project' && kind !== 'place' && { 'aria-expanded': leadsToList ? isAll : isOut })}
+                        aria-label={name}
+                        {...(expanded !== undefined && { 'aria-expanded': expanded })}
                       >
                         {/* The peak of the open one is where its mark would be. */}
                         <NavSign sign={item} isOpen={hasPeak(id)} hasRing={hasRing(item, { room: now.room, open, second, isOut, isAll })} isMarkAtStart={hasPeak(id) && now.room.isSide} isLast={kind === 'dots' && !now.room.isSide} />

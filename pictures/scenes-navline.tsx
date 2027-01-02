@@ -80,7 +80,7 @@ const Chat = () => (
 );
 
 export const Greenhouse = (props: Partial<NockerlNavLineProps>) => (
-  <NockerlNavLine projects={PROJECTS} groups={GROUPS} places={PLACES} open="greenhouse" onOpen={nothing} animateBackground={false} {...props}>
+  <NockerlNavLine projects={PROJECTS} groups={GROUPS} places={PLACES} open="greenhouse" onOpen={nothing} onEditGroup={nothing} animateBackground={false} {...props}>
     {(id) => (id === 'inbox' ? <Letters /> : <Chat />)}
   </NockerlNavLine>
 );

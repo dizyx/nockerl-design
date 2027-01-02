@@ -3839,6 +3839,13 @@
           "description": "Somebody takes this project off the line, with the x at the end of its row, with the Delete key, or by holding its sign and letting it go far away from the line. The app then opens another one. Without this, nobody can. The last one has no x."
         },
         {
+          "name": "onEditGroup",
+          "type": "(name: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Somebody wants to change an organization. A pencil stands behind the name of the open one then, in the list with all projects."
+        },
+        {
           "name": "onMove",
           "type": "(ids: string[]) => void",
           "optional": true,
@@ -10750,6 +10757,13 @@
           "optional": true,
           "default": null,
           "description": "A number behind its name, like how many tasks are open."
+        },
+        {
+          "name": "isAbout",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It says what the project is. A click on the name of the project opens it, and it has no sign in the pill. There is one of them at most."
         }
       ]
     },

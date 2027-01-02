@@ -530,6 +530,37 @@ test('a sign with an address is a link, and a click for a new tab belongs to the
   expect([await click({}), await heard()]).toEqual([true, ['opens weather']]);
 });
 
+test('the open organization has a pencil behind its name, and the words keep their line while it comes and goes', async () => {
+  const tops = (): Promise<Record<string, number>> =>
+    page.locator('.nk-na__group').evaluateAll((all) => Object.fromEntries(all.map((one) => [one.textContent!, one.getBoundingClientRect().top])));
+  await show({ adds: true, edits: true }, 1280, 800);
+  await sign('Add a project').click();
+  await rests();
+  expect(await areAll()).toBe(true);
+  const edit = page.getByRole('button', { name: /^Edit / });
+  expect(await edit.getAttribute('aria-label')).toBe('Edit Garden');
+  const withPencil = await tops();
+  // Without the pencil, the words stand exactly where they stood with it.
+  await show({ adds: true, edits: false }, 1280, 800);
+  await sign('Add a project').click();
+  await rests();
+  expect(await tops()).toEqual(withPencil);
+  expect(await page.getByRole('button', { name: /^Edit / }).count()).toBe(0);
+  // The pencil goes with the open organization, and a search puts it away, because none of them is the open one then.
+  await show({ adds: true, edits: true }, 1280, 800);
+  await sign('Add a project').click();
+  await rests();
+  await page.getByRole('button', { name: 'House', exact: true }).click();
+  await rests();
+  expect(await edit.getAttribute('aria-label')).toBe('Edit House');
+  await edit.click();
+  await rests();
+  expect(await heard()).toEqual(['edits House']);
+  await page.getByLabel('Find a project').fill('green');
+  await rests();
+  expect([await page.getByRole('button', { name: /^Edit / }).count(), await page.locator('.nk-na__group[aria-pressed="true"]').count()]).toEqual([0, 0]);
+});
+
 test('a screen reader hears in one sentence what goes on, and which page is open', async () => {
   await show();
   const said = await page.locator('.nk-nl__signs .nk-nl-stop').evaluateAll((all) => all.slice(0, 6).map((one) => `${one.getAttribute('aria-label')} ${one.getAttribute('aria-current')}`));

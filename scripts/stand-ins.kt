@@ -265,6 +265,7 @@ val pond = NockerlNavStop("pond", "Pond")
 val inboxIcon = Icons.Filled.Email
 val folderIcon = Icons.Filled.Menu
 @Composable fun Page(id: String) {}
+fun editGroup(name: String) {}
 
 // == page-head
 data class Pump(val name: String, val litres: Int)
@@ -293,11 +294,13 @@ val total = 2
 // == project-page
 val tasksIcon = Icons.Filled.Check
 val filesIcon = Icons.Filled.Check
+val aboutIcon = Icons.Filled.Check
 fun createSession() {}
 @Composable fun Chat(session: String, messages: LazyListState, around: PaddingValues) {}
 @Composable fun Tasks(end: Dp, onOpen: (String) -> Unit = {}) {}
 @Composable fun TaskPage(id: String, end: Dp) {}
 @Composable fun Files(end: Dp) {}
+@Composable fun About(end: Dp) {}
 
 // == prose
 val guide = "https://example.com"
