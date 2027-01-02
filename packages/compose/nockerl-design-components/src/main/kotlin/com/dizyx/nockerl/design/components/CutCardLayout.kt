@@ -96,7 +96,9 @@ internal class CutCardPageMeasurePolicy(
                         layoutDirection = layoutDirection,
                     ).size.height
                     .toFloat()
-            headHeights[i] = max(baseHeadPx, nameH + (if (isBeside) 44f else 32f) * density)
+            headHeights[i] =
+                max(baseHeadPx, nameH + (if (isBeside) 44f else 32f) * density) +
+                cutCardHeadLowerPx(i, cutPx, isBeside, density)
             leastStacks[i] = max(baseLeastPx, nameH + 24f * density)
         }
 
