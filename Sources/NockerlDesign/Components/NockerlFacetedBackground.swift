@@ -578,18 +578,9 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
             (NSApplication.didUnhideNotification, NSApp),
         ]
         windowObservers = names.map { name, obj in
-            nc.addObserver(forName: name, object: obj, queue: .main) { [weak self] note in
-                let isClosing = note.name == NSWindow.willCloseNotification
-                Task { @MainActor [weak self] in
-                    guard let self else { return }
-                    if isClosing {
-                        if let id = self.clockId {
-                            GroundHostClock.shared.setVisible(id, false)
-                        }
-                    } else {
-                        self.updateVisibility()
-                    }
-                }
+            nc.addObserver(forName: name, object: obj, queue: .main) { [weak self] _ in
+                // One step later, because a window that closes still says that it is visible. And when it opens again in the same moment, that counts.
+                Task { @MainActor [weak self] in self?.updateVisibility() }
             }
         }
     }
