@@ -133,3 +133,17 @@ test('a row can open a menu', async () => {
   await act(() => button.click());
   expect([button.getAttribute('aria-expanded'), document.querySelectorAll('[role=menuitem]').length]).toEqual(['true', 1]);
 });
+
+test('an open row shows all of its name, on as many lines as it needs', async () => {
+  // How its name is cut, or not, is its style: a closed row keeps it on one line, and a row that is not open never gives way.
+  // Every row is drawn anew, because a browser here keeps the style of one that it has read once.
+  const look = async (props: Partial<NockerlListItemProps>): Promise<(string | null)[]> => {
+    const of = await row(props);
+    const style = getComputedStyle(of.querySelector('.nk-li__primary')!);
+    return [of.closest('.nk-li')!.className.includes('nk-li--open') ? 'open' : 'closed', style.whiteSpace, style.overflowWrap, style.textOverflow];
+  };
+  expect(await look({ expandable: true, details: 'More' })).toEqual(['closed', 'nowrap', '', 'ellipsis']);
+  // A row that does not open keeps its one line, whatever `expanded` says.
+  expect(await look({ expanded: true, details: 'More' })).toEqual(['closed', 'nowrap', '', 'ellipsis']);
+  expect(await look({ expandable: true, expanded: true, details: 'More' })).toEqual(['open', 'normal', 'anywhere', 'clip']);
+});

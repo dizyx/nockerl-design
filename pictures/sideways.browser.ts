@@ -14,8 +14,9 @@ type OnPage = { scenes: Pick<Scene, 'name' | 'widths' | 'high' | 'waitFor'>[]; s
 /** Whoever wants to see all of a long line of code, or the last one in a row, moves it. */
 const MOVES = '.nk-code__scroll, .nk-scb__scroll, .nk-tb__list';
 
-test('what scrolls up and down stays still sideways', async () => {
+test('what scrolls up and down stays still sideways, and no size is missing', async () => {
   const moves = new Set<string>();
+  const unknown = new Set<string>();
   let boxes = 0;
   for (const { name, widths, high = 800, waitFor } of await page.evaluate(() => (globalThis as unknown as OnPage).scenes)) {
     for (const width of widths) {
@@ -28,12 +29,16 @@ test('what scrolls up and down stays still sideways', async () => {
           const { overflowX, overflowY } = getComputedStyle(one);
           return [overflowX, overflowY].every((way) => /auto|scroll/.test(way)) && !one.matches(meant);
         });
-        return { many: all.length, moving: all.filter((one) => one.scrollWidth > one.clientWidth).map((one) => `${one.className} by ${one.scrollWidth - one.clientWidth}`) };
+        // A size that nobody knows yet is left out. As `undefinedpx` the browser would have to read it, and everybody who looks at the page with its tools finds it.
+        const missing = [...document.body.querySelectorAll('[style*="undefined"], [style*="NaN"]')].map((one) => `${one.className}: ${one.getAttribute('style')}`);
+        return { missing, many: all.length, moving: all.filter((one) => one.scrollWidth > one.clientWidth).map((one) => `${one.className} by ${one.scrollWidth - one.clientWidth}`) };
       }, MOVES);
       boxes += found.many;
       for (const one of found.moving) moves.add(`${name} ${width}: ${one}`);
+      for (const one of found.missing) unknown.add(`${name} ${width}: ${one}`);
     }
   }
   expect(boxes).toBeGreaterThan(40);
   expect([...moves]).toEqual([]);
+  expect([...unknown]).toEqual([]);
 }, 120_000);

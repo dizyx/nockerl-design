@@ -1,6 +1,8 @@
 package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.ComposeUiTest
@@ -9,6 +11,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import com.dizyx.nockerl.design.components.NockerlWidgetColumn
@@ -17,7 +20,9 @@ import com.dizyx.nockerl.design.components.NockerlWidgetState.WAITS
 import com.dizyx.nockerl.design.components.NockerlWidgetTable
 import com.dizyx.nockerl.design.components.NockerlWidgetTableRow
 import com.dizyx.nockerl.design.components.NockerlWidgetValue
+import com.dizyx.nockerl.design.tokens.NockerlColors
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,18 +59,19 @@ class WidgetTableTest {
         columns: List<NockerlWidgetColumn> = emptyList(),
         high: Int? = null,
         more: Int = 0,
-        then: ComposeUiTest.() -> Unit,
+        opens: Boolean = true,
+        then: ComposeUiTest.(NockerlColors) -> Unit,
     ) = showInChat(content = {
         InCard(high) {
             NockerlWidgetTable(
                 rows,
                 columns = columns,
                 more = more,
-                onOpen = { opened += it },
+                onOpen = if (opens) ({ opened += it }) else null,
                 contentDescription = "Servers",
             )
         }
-    }) { then() }
+    }, then = then)
 
     /** The words that somebody sees, and where they are. */
     private fun ComposeUiTest.seen(): Map<String, SemanticsNode> =
@@ -201,5 +207,57 @@ class WidgetTableTest {
             assertEquals(listOf(true, true, true), seen.values.map { it.lines.isLineEllipsized(0) })
             assertEquals("the names keep some room", true, seen.getValue("Internationalizations").place.width >= 38)
         }
+    }
+
+    @Test
+    fun `a row that leads to another website says so, and only when it opens`() {
+        val rows =
+            listOf(
+                NockerlWidgetTableRow("a", "garden.example", listOf(NockerlWidgetValue("41 GB")), external = true),
+                NockerlWidgetTableRow("b", "pond.example", listOf(NockerlWidgetValue("12 GB"))),
+            )
+        shown(rows) {
+            assertEquals(
+                listOf("garden.example, 41 GB, leads to another website", "pond.example, 12 GB"),
+                readingOrder(),
+            )
+        }
+        // Without anything that opens, there is no other page.
+        shown(rows, opens = false) {
+            assertEquals(listOf("garden.example, 41 GB", "pond.example, 12 GB"), readingOrder())
+        }
+    }
+
+    @Test
+    fun `the sign of a row that leads out stands behind its name, and the name gives way`() {
+        /** How wide the name is, and whether something stands right behind it. */
+        fun seen(
+            name: String,
+            external: Boolean,
+            opens: Boolean = true,
+        ): Pair<Float, Boolean> {
+            var its = 0f to false
+            shown(
+                listOf(NockerlWidgetTableRow("a", name, listOf(NockerlWidgetValue("41 GB")), external = external)),
+                opens = opens,
+            ) { colors ->
+                val word = onNode(hasText(name), useUnmergedTree = true).fetchSemanticsNode().place
+                val ground = colors.chatBg.toArgb()
+                // Where the sign stands: 7 of room behind the name, and then it, 14 wide.
+                val behind = screenshot().colors(Rect(word.right + 9f, word.top, word.right + 19f, word.bottom))
+                its = word.width to behind.any { it != ground }
+            }
+            return its
+        }
+        val (shortWithout, signWithout) = seen("Pond", false)
+        val (shortWith, signWith) = seen("Pond", true)
+        assertEquals("the name is as wide as before", shortWithout, shortWith, 0.5f)
+        assertEquals("the sign stands behind the name", false to true, signWithout to signWith)
+        // Without anything that opens, the sign is not there.
+        assertEquals("and not when the row opens nothing", false, seen("Pond", true, opens = false).second)
+        val long = "The heating of the greenhouse in winter"
+        val (longWith, _) = seen(long, true)
+        val (longWithout, _) = seen(long, false)
+        assertTrue("the name gives way to the sign", longWith < longWithout)
     }
 }

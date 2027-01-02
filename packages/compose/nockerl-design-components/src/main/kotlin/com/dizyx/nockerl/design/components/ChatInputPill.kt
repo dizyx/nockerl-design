@@ -100,6 +100,7 @@ private data class ByHand(
  * The row in which somebody writes: a button for files, the field, and the round button.
  *
  * @param keyboardSends whether the key of the keyboard says "Send" and does that.
+ * @param focus each of them puts the cursor into the field.
  * @param isBare whether somebody else draws the ground, the edge and the shadow.
  */
 @Composable
@@ -121,7 +122,7 @@ internal fun ChatInputPill(
     micContentDescription: String,
     action: NockerlChatAction?,
     keyboardSends: Boolean,
-    focus: FocusRequester,
+    focus: List<FocusRequester>,
     isBare: Boolean,
 ) {
     val colors = LocalNockerlColors.current
@@ -216,9 +217,8 @@ internal fun ChatInputPill(
                             waves.markUsed(boxId)
                         },
                         modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focus)
+                            focus
+                                .fold(Modifier.fillMaxWidth()) { field, one -> field.focusRequester(one) }
                                 .onFocusChanged { if (it.hasFocus) waves.markUsed(boxId) },
                     )
                     if (aside != null) AsideOverField(aside, isSeen = words.isEmpty(), enabled)

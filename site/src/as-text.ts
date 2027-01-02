@@ -12,7 +12,7 @@
  * What comes out must not have a tag in it. So a component that is new on a page stops the build here, until it
  * is clear what a text says in its place.
  */
-import { NOCKERL_GROUND_LIST } from '@dizyx/nockerl-react';
+import { NOCKERL_GROUND_LIST } from '../../packages/react/src/ground/names';
 import components from './components-nav.json';
 import { menu } from './menu';
 import { nativeTagOf, oneOf, rowsOf, type PropRow } from './props';

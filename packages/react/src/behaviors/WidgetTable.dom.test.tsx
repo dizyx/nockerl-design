@@ -77,3 +77,23 @@ test('as many rows as have room below the head, and the last line says how many 
   const host = mount({ rows: many(200), more: 50 });
   expect([there(host), host.querySelector<HTMLTableCellElement>('[data-more] > td')!.colSpan]).toEqual([[4, 'and 246 more'], 2]);
 });
+
+test('a row that leads to another website has a small sign behind its name, and opens a tab of its own', () => {
+  const host = mount({
+    onOpen: () => undefined,
+    rows: [
+      { id: 'a', name: 'garden.example', values: ['41 GB'], href: 'https://garden.example', external: true },
+      { id: 'b', name: 'pond.example', values: ['12 GB'], external: true },
+      { id: 'c', name: 'kitchen.example', values: ['6 GB'], href: 'https://kitchen.example' },
+    ],
+  });
+  // Without an address there is no other page, so `pond.example` has nothing to say.
+  expect(words(host, '[role="rowheader"]')).toEqual(['garden.example(opens in a new tab)', 'pond.example', 'kitchen.example']);
+  expect([...host.querySelectorAll('a')].map((one) => [one.getAttribute('target'), one.getAttribute('rel')])).toEqual([
+    ['_blank', 'noopener noreferrer'],
+    [null, null],
+  ]);
+  // The sign stands behind the name, and a screen reader does not read it, only what it means.
+  const signs = [...host.querySelectorAll('.nk-wt__out')];
+  expect([signs.length, signs.every((one) => one.getAttribute('aria-hidden') === 'true' && one.previousElementSibling!.classList.contains('nk-wt__text')), signs.every((one) => one.querySelector('svg') !== null)]).toEqual([1, true, true]);
+});

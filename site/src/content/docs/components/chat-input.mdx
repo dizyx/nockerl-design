@@ -118,6 +118,7 @@ NockerlChatInput(
     { name: 'keyboardSends', type: 'Boolean', default: 'false', description: 'Whether the key of the keyboard on the screen says "Send" and does that. As long as there is nothing to send, it does nothing. Without it, that key begins a new line.' },
     { name: 'onOpenHeight', type: '((Dp) -> Unit)?', default: 'null', description: 'Called with how much higher the box gets, once at the beginning of each movement, and with 0 as soon as it closes. So the chat can get as much more room at its end.' },
     { name: 'aside', type: 'NockerlChatAside?', default: 'null', description: 'A few quiet words at the end of the empty field, such as "No ZDR".' },
+    { name: 'focusRequester', type: 'FocusRequester?', default: 'null', description: 'Puts the cursor into the field, and the keyboard comes with it. At the <code>modifier</code> it would reach whatever takes the focus first, like a tag on the line.' },
   ]}
 />
 
@@ -134,13 +135,17 @@ because he wants to change it. Everything else is the same.
 <Fragment slot="kotlin">
 
 ```kotlin
+import androidx.compose.ui.focus.FocusRequester
 import com.dizyx.nockerl.design.components.NockerlChatInput
+
+val cursor = remember { FocusRequester() }
 
 NockerlChatInput(
     state = viewModel.text,             // a TextFieldState
     onSend = viewModel::sendText,       // takes the text out of it
     onMic = viewModel::startRecording,
     keyboardSends = true,               // the key of the keyboard says "Send"
+    focusRequester = cursor,            // cursor.requestFocus(), and the keyboard comes, too
 )
 ```
 
