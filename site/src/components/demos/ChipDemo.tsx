@@ -3,7 +3,7 @@
  *
  * The chip is one of the two surfaces that deliberately keep the fully-rounded
  * PILL silhouette (the other is the input bar); every other control uses the
- * 12px control radius. Implements the design laws verbatim:
+ * 12px control radius. What it keeps to:
  *   • pill (RoundedCornerShape ~50%): chips are the one place the pill is allowed
  *   • selected → solid cyan (#0CC0DF) fill + contrast label;
  *     unselected → soft cyan tint + cyan label (a cohesive chip strip)

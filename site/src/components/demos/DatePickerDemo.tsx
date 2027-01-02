@@ -7,11 +7,11 @@
  * time-ago in NotificationRow.kt); Voice formats a chart axis with
  * `.dateTime`/`NockerlCalendar.current`. So Kotlin/Swift document the STOCK pickers
  * (Material3 `DatePicker`, SwiftUI `.datePickerStyle(.graphical)`), and this web
- * island is designed ORIGINALLY from the design laws using the shared control
+ * island is designed ORIGINALLY here, from the shared control
  * vocabulary (the recessed field-trigger from NockerlTextField, the prev/next idiom
  * from NockerlIconButton, 12px control radius, 16px card).
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • the panel is a CARD that LIFTS (lighter + neutral drop shadow + top
  *     catch-light); the trigger FIELD SINKS (recessed well + inner shadow).
  *   • a SELECTED day is the cyan accent fill (static) with on-accent text, the
@@ -23,8 +23,8 @@
  *   • disabled (out-of-bounds / past) days stay legible (≥3:1) but inert.
  *   • prefers-reduced-motion freezes the month transition.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)` (see
- * docs/demo-token-contract.md). Literals remain only for pure geometry (ring
+ * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)`.
+ * Literals remain only for pure geometry (ring
  * width, the 7-col grid, transition curves). To stay deterministic, "today" is
  * pinned to a FIXED demo date, not the real clock.
  */

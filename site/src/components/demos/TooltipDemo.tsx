@@ -9,7 +9,7 @@
  * tooltip names or clarifies a control: a few words, no controls, no focus of
  * its own.
  *
- * Sourced from the REAL apps (read-only). Voice (canonical, macOS): the native
+ * Sourced from the REAL apps (read-only). Voice, macOS: the native
  * `.help(String)` modifier IS the macOS tooltip, applied to icon-only buttons
  * (`UI/NockerlButtonStyles.swift` `NockerlIconButton.help`) and onboarding
  * controls (`OnboardingView` `.help(…)`); it carries a fixed ~2s system delay and
@@ -29,7 +29,7 @@
  * trigger is a real focusable control; the tip is wired via `aria-describedby`;
  * the tip itself is `role="tooltip"`, NOT focusable, with no interactive content.
  * TOKEN-REACTIVE: every color / font / radius / spacing / type is a `var(--token)`
- * (see docs/demo-token-contract.md); literals remain only for pure geometry (icon
+ *; literals remain only for pure geometry (icon
  * px, the beak's diagonal size, transition curves).
  *
  * The tooltip ENGINE now lives in the primitive (`NOCKERL_TOOLTIP_STYLES` + the
@@ -71,7 +71,7 @@ const STYLES = `
 .nk-tt-spot--tr .nk-tt-spot__cap, .nk-tt-spot--br .nk-tt-spot__cap { text-align: right; }
 .nk-tt-spot--mid .nk-tt-spot__cap { text-align: center; }
 
-/* the TRIGGERS: icon-only buttons (the canonical use, now real IconButtons) + a labelled
+/* the TRIGGERS: icon-only buttons (the usual use, now real IconButtons) + a labelled
    control (a real NockerlButton) + an inline text target. The icon/labelled trigger chrome,
    hover/active/focus states + reduced-motion now live in the NockerlIconButton/NockerlButton primitives. */
 .nk-tt-iconrow { display: inline-flex; gap: var(--space-2); }
@@ -99,7 +99,7 @@ const IconTrash = <NockerlIcon><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2
 
 /**
  * The interactive showcase mounted on the NockerlTooltip page: a contained stage with
- * icon-only buttons (the canonical use, where each tip NAMES the action), a labelled
+ * icon-only buttons (the usual use, where each tip NAMES the action), a labelled
  * control, an inline definition word, and a wrapped DISABLED control whose tip
  * still shows (the wrapper carries it). HOVER or keyboard-FOCUS a target →
  * after the open delay a brief, non-interactive bubble with a beak appears,
@@ -154,7 +154,7 @@ export default function TooltipDemo() {
           <>
             <div className="nk-tt-stage nk-demo-overlay-stage" ref={stageRef}>
               <div className="nk-tt-anchors">
-                {/* top-left: icon-only actions, the canonical use; each tip NAMES the action (prefers BOTTOM) */}
+                {/* top-left: icon-only actions, the usual use; each tip NAMES the action (prefers BOTTOM) */}
                 <div className="nk-tt-spot nk-tt-spot--tl">
                   <span className="nk-tt-spot__cap">Only an icon</span>
                   <span className="nk-tt-iconrow">

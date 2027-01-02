@@ -1,12 +1,12 @@
 /**
  * AvatarDemo: the live, interactive Nockerl avatar island for the web platform.
  *
- * The NockerlAvatar primitive itself lives in ../primitives/NockerlAvatar (the canonical home for
+ * The NockerlAvatar primitive itself lives in ../primitives/NockerlAvatar (the one home for
  * the image → initials → icon fallback ladder, the size ramp, circle/rounded, the
  * presence dot, and the overlapping +N stack). This island only composes it: the
  * demo chrome, the dark-stage portraits, and the showcase that the NockerlAvatar page mounts.
  *
- * Implements the design laws verbatim (encoded in the primitive):
+ * What it keeps to (in the primitive):
  *   • depth = neutral drop shadow + a TOP catch-light (inset highlight). NO glow,
  *     NO colored shadow; the cyan never emits. A status dot is a SHAPE, not a halo.
  *   • the fill is STATIC; interactive feedback animates brightness + transform +
@@ -16,8 +16,8 @@
  *   • cyan is reserved: initials tints come from the categorical DATA ramp, never
  *     the brand accent; the presence dot uses STATUS tokens.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)` (see
- * docs/demo-token-contract.md). The dark stage resolves them to the dark palette;
+ * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)`.
+ * The dark stage resolves them to the dark palette;
  * change a token and this demo moves with everything else. Literals remain only
  * for pure geometry (image data-URIs, the dot/notch math, transition curves).
  */

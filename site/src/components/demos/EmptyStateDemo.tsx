@@ -13,21 +13,21 @@
  * state is a centered BLOCK that fills the region: no dismiss, no leading rail.
  *
  * Sourced from the REAL apps (never the web dashboard):
- *   • Android (canonical): a centered Column (fillMaxSize, Arrangement.Center) with a
+ *   • Android: a centered Column (fillMaxSize, Arrangement.Center) with a
  *     48dp icon tinted onCardAltMuted @ ~0.5, a 16dp gap, bodyMedium text, and a
  *     Retry NockerlButton(TERTIARY) on the error arm. The empty-list text is
  *     CONTEXT-AWARE per filter tab; the chat/no-session arm adds a displayMedium
  *     wordmark + headlineSmall subtitle.
  *       files/ui/FilesSheet.kt · inbox/ui/InboxSheet.kt · chat/ui/MessageList.kt
- *   • Voice (canonical): the SYSTEM SwiftUI `ContentUnavailableView(title,
+ *   • Voice: the SYSTEM SwiftUI `ContentUnavailableView(title,
  *     systemImage:, description:)`; no-results gets its own title.
  *       UI/HistoryView.swift · UI/SettingsView.swift
  *
  * The part itself is the REAL NockerlEmptyState, with the REAL NockerlButton in it. The
- * empty-chat arm lays it ON the canonical NockerlFacetedBackground, so the signature
+ * empty-chat arm lays it ON the NockerlFacetedBackground, so the signature
  * faceted field is the thread ground.
  *
- * TOKEN-REACTIVE (docs/demo-token-contract.md): every color / font / radius /
+ * TOKEN-REACTIVE: every color / font / radius /
  * spacing / type size is a var(--token); literals remain only for pure SVG
  * geometry + transition curves (the facet mesh now lives in the primitive).
  */
@@ -137,7 +137,7 @@ export default function EmptyStateDemo() {
       <p className="nk-es-demo__lbl">In the middle of an area with nothing in it</p>
       <div className="nk-es-demo__grid">
         {/* 1 · FIRST-RUN onboarding, the same conversation glyph as "Start a conversation"
-            (one canonical message-bubble across empty states), balanced/centered. */}
+            (one message bubble across all empty states), balanced/centered. */}
         <NockerlSurface level={2} className="nk-es-region">
           <RegionHeader title="Sessions" />
           <NockerlEmptyState
@@ -187,7 +187,7 @@ export default function EmptyStateDemo() {
           />
         </NockerlSurface>
 
-        {/* 3 · EMPTY CHAT THREAD, laid ON the canonical NockerlFacetedBackground primitive
+        {/* 3 · EMPTY CHAT THREAD, laid ON the NockerlFacetedBackground primitive
              (the signature faceted field is the thread ground; header + block render on it) */}
         <div className="nk-es-chat">
           <NockerlFacetedBackground reduced={reduced}>

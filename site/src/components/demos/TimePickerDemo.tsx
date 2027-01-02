@@ -13,7 +13,7 @@
  * "clock" is just an SF Symbol + a duration() seconds formatter. So Kotlin/Swift
  * document the STOCK pickers (Material 3 TimePicker / rememberTimePickerState,
  * SwiftUI DatePicker(.hourAndMinute)) and this web island is designed ORIGINALLY
- * from the design laws using the shared control vocabulary.
+ * here, from the shared control vocabulary.
  *
  * Laws, verbatim:
  *   • the popover PANEL is a CARD that LIFTS (lighter + neutral drop shadow + top
@@ -31,7 +31,7 @@
  *   • prefers-reduced-motion freezes the hand rotation + popover animation.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (see docs/demo-token-contract.md); literals remain only for pure
+ * `var(--token)`; literals remain only for pure
  * SVG clock geometry (circle radii, number placement) + transition curves. To
  * stay deterministic, "now" is pinned to a FIXED demo time, not the real clock.
  */
@@ -139,7 +139,7 @@ const STYLES = `
   transform-origin: 94px 94px; }
 .nk-tp-dial__hub { fill: var(--color-accent-primary); }
 /* THE SELECTOR: one coherent SOLID accent disc at the hand's end, joined to the hub by
-   the hand line (Android M3 canon). It sits BEHIND the numbers, so the selected number
+   the hand line (as Material 3 draws it). It sits BEHIND the numbers, so the selected number
    knocks out of it in on-accent ink. No separate ring. */
 .nk-tp-dial__knob { fill: var(--color-accent-primary); }
 /* hand + its disc glide together on ONE shared overshoot curve (single easing literal). */

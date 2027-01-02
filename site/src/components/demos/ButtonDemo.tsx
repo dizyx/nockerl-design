@@ -1,7 +1,7 @@
 /**
  * ButtonDemo: the live, interactive Nockerl button island for the web platform.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • cyan fill-ladder: primary (solid cyan) → secondary (soft) →
  *     tertiary (outline) → ghost (text) → destructive (outline)
  *   • 12px control radius: a rounded rectangle, never a pill
@@ -10,7 +10,7 @@
  *   • focus is an OUTLINE (focus-visible cyan ring), never a colored shadow
  *   • NO glow / colored shadow / emission anywhere
  *   • the label is in normal words · light (300). Capitals are for small headings
- *     only (design-laws §11)
+ *     only, and nothing goes heavier than 500
  *
  * Styles are scoped via a `nk-btn` class injected once, so the island is
  * self-contained and does not depend on the docs theme CSS.

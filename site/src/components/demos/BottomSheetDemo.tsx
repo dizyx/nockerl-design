@@ -5,12 +5,12 @@
  * NockerlBottomSheet); this file is only the showcase harness that CONSUMES it: a contained
  * phone stage with a trigger that opens the sheet, toggles for the detent (half / full),
  * the grip (on / off), the content shape (actions list vs settings form), and `showClose`
- * (the opt-in X, OFF by default, Material canon). Mirrors the canonical Compose
+ * (the opt-in X, OFF by default, as a Material sheet). Mirrors the Compose
  * `NockerlBottomSheet` + `NockerlSheetGrip` call-sites (AvatarSettingsSheet for the settings
  * form, ToolApprovalSheet for the action row, SamplingAdvancedSettings for controls), folded
  * into two content shapes here: an actions list and a settings form.
  *
- * The sheet's design laws (the cardAlt → canvasAlt ground clipped to a rounded top, the
+ * The sheet's rules (the cardAlt → canvasAlt ground clipped to a rounded top, the
  * hairline + catch-light, the slide-up motion, the real half/full detents,
  * the grip bar, the no-X-by-default dismissal) are ENCODED IN THE PACKAGE now; see
  * packages/react/src/composites/BottomSheet.tsx. This harness only supplies the phone
@@ -111,7 +111,7 @@ type SheetKind = 'actions' | 'settings' | 'approve';
  * The interactive showcase mounted on the Bottom sheet page: a contained phone
  * stage with a trigger that opens the shipped NockerlBottomSheet. Toggle the detent
  * (half / full), the grip (on / off), the content shape (actions list vs. settings
- * form), and `showClose` (the opt-in X, OFF by default, Material canon), then open
+ * form), and `showClose` (the opt-in X, OFF by default, as a Material sheet), then open
  * it to watch the scrim fade + the panel slide. The DEFAULT presentation has NO X:
  * the drag handle + a scrim tap + Esc dismiss it; flip Close on to add the X. Focus
  * moves in on a user open and is restored to the trigger on close.
@@ -121,7 +121,7 @@ export default function BottomSheetDemo() {
   const [open, setOpen] = useState(true); // OPEN by default; dismiss reveals the trigger, which reopens
   const [detent, setDetent] = useState<SheetDetent>('half');
   const [grip, setGrip] = useState(true);
-  const [showClose, setShowClose] = useState(false); // Material canon: NO X by default
+  const [showClose, setShowClose] = useState(false); // as a Material sheet: no X by default
   const [kind, setKind] = useState<SheetKind>('actions');
   const [opens, setOpens] = useState(1);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -223,7 +223,7 @@ export default function BottomSheetDemo() {
           leadingIcon={kind === 'settings' ? IconCog : undefined}
           onBack={kind === 'approve' && nested ? () => setNested(false) : undefined}
           footer={
-            /* the ratified CTA row pinned in the footer slot, never a
+            /* the CTA row pinned in the footer slot, never a
                hand-rolled Deny/Approve pair; the full anatomy lives on the Approval
                content page. */
             kind === 'approve' && !nested ? <NockerlApprovalActions onConfirm={close} onCancel={close} /> : undefined

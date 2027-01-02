@@ -15,7 +15,7 @@
  * `.black.opacity(0.4)` shadow, and NEVER steals focus. Android ships NO Snackbar/Toast;
  * its status tokens are the raw material. This is their generalisation.
  *
- * The Toast's design laws (the SOLID `--color-card-surface2` lift with a NEUTRAL sheet
+ * The Toast's rules (the SOLID `--color-card-surface2` lift with a NEUTRAL sheet
  * shadow + top catch-light, the intent color living ONLY in the leading filled disc, the
  * disc's draining conic countdown RING on an `@property` <angle>, hover/focus pause,
  * Esc-to-dismiss, the reduced-motion static rim) are ENCODED IN THE PACKAGE now; see
@@ -28,8 +28,8 @@
  * page); the shipped NockerlToast owns hover/focus pause + Esc + the aria-live role; new
  * toasts also announce via the demo's polite live region; focus is NEVER stolen.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a var(--token)
- * (see docs/demo-token-contract.md). Literals remain only for pure geometry.
+ * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a var(--token).
+ * Literals remain only for pure geometry.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';

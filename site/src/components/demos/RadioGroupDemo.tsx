@@ -25,7 +25,7 @@
  *     gets a `checkmark`. Radio cards + an error/required group ship on neither
  *     app yet; they were designed here originally. See the drift note.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • depth = neutral shadow + top catch-light, never a glow. The UNSELECTED
  *     circle is a RECESSED WELL (darker + inner shadow, because fields sink); the
  *     SELECTED ring is a STATIC cyan gradient lit from above.
@@ -42,7 +42,7 @@
  *     aria-labelledby (group label) + aria-describedby (error), ≥24px hit target.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (see docs/demo-token-contract.md). Literals remain only for pure
+ * `var(--token)`. Literals remain only for pure
  * geometry (circle / dot dimensions, transition curves).
  */
 import { useState } from 'react';

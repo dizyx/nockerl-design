@@ -18,7 +18,7 @@
  *   • Gate, from `chat/ui/ChatIndicators.kt` `shouldShowContextGauge`: only a
  *     *managed* session reports utilization; the line is never faked.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • the CARD lifts (neutral shadow + top catch-light, never a glow); the gauge
  *     fills are FLAT inside it. Depth lives in the card. Card radius = 16.
  *   • brand cyan is the HEALTHY band only; the warm STATUS ladder carries elevated
@@ -31,7 +31,7 @@
  *     contrast label on a cyan fill is var(--color-on-accent).
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (see docs/demo-token-contract.md). The dark stage resolves them;
+ * `var(--token)`. The dark stage resolves them;
  * change a token and this demo moves with it. Literals remain only for the ring's
  * SVG geometry (coordinate space, viewBox) + transition curves.
  */

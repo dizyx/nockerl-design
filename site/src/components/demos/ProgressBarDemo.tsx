@@ -21,7 +21,7 @@
  *     shipped on Android (its CircularProgressIndicator is indeterminate-only =
  *     the spinner). They are designed ORIGINALLY here from the laws; drift is flagged.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • the TRACK is a recessed WELL (darkest edge token + inner shadow), the
  *     inverse of a card: depth that sinks, never a glow.
  *   • the FILL is FLAT cyan (a subtle top catch-light, NOT a glow); only the
@@ -37,7 +37,7 @@
  *     sets aria-busy.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * var(--token) (see docs/demo-token-contract.md). The dark stage resolves them;
+ * var(--token). The dark stage resolves them;
  * change a token and this demo moves with it. The ring's SVG geometry literals now
  * live inside the NockerlCircularProgress primitive; the demo keeps only transition curves.
  */

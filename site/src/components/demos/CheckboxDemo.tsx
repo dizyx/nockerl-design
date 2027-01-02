@@ -19,7 +19,7 @@
  *     Toggle(...).toggleStyle(.checkbox). Tri-state / multi-select list ship on
  *     neither app yet, so they are designed here originally; see the drift note.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • depth = neutral shadow + top catch-light, never a glow. The UNCHECKED box is
  *     a RECESSED WELL (darker than the card + inner shadow, because fields sink). The
  *     CHECKED box is a STATIC cyan gradient lit from above.
@@ -34,7 +34,7 @@
  *     ≥24px hit target, persistent labels.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (see docs/demo-token-contract.md). The dark stage resolves them
+ * `var(--token)`. The dark stage resolves them
  * to the dark palette; change a token and this demo moves with everything else.
  * Literals remain only for pure geometry (box dimensions, the tick path / dash
  * lengths, transition curves), never for color, type, radius, or spacing.

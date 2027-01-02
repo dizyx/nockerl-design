@@ -23,7 +23,7 @@
  * the apps use. See the drift Aside on the page.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (docs/demo-token-contract.md). The dark stage resolves them to
+ * `var(--token)`. The dark stage resolves them to
  * the dark palette; change a token and this demo moves with everything else.
  * Literals remain only for pure geometry (icon box sizes, transition curves).
  *

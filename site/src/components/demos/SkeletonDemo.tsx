@@ -19,7 +19,7 @@
  * AT hears one announcement, not a wall of empty boxes.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * var(--token) (docs/demo-token-contract.md). Literals remain only for pure
+ * var(--token). Literals remain only for pure
  * geometry (avatar/thumb dimensions, sweep width) and the transition curve.
  */
 import { useEffect, useId, useRef, useState } from 'react';

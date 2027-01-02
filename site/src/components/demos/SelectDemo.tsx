@@ -13,22 +13,22 @@
  *   • menu         = action items (icons + hints + submenus), not a value picker.
  *
  * Sourced from the REAL apps (read-only). Android `chat/ui/SessionCreationDropdowns.kt`
- * gives the canonical `DropdownAnchor` (label + value + `ArrowDropDown`, placeholder /
+ * gives the `DropdownAnchor` (label + value + `ArrowDropDown`, placeholder /
  * loading / disabled) + `DropdownMenu` of `DropdownMenuItem`s (provider / model /
  * tool-mode / thinking pickers); `core/theme/NockerlShapes.kt` `NockerlControlShape`
  * (the 12dp control radius). Voice `UI/AppSettingsView.swift` has the mic picker:
  * `NockerlMenu { NockerlButton { Label(name, systemImage: "checkmark") } }`, a
  * `chevron.up.chevron.down` trigger, `.menuStyle(.borderlessButton)`.
  *
- * The Select's design laws (the trigger SINKS / the popover LIFTS, neutral drop shadow +
+ * The Select's rules (the trigger SINKS / the popover LIFTS, neutral drop shadow +
  * top catch-light, the SELECTED cyan edge + trailing check, the ACTIVE neutral wash +
  * cyan ring, the warm error border + icon + message, the flash-free static fills, and the
  * full keyboard model) are ENCODED IN THE PACKAGE now; see
  * packages/react/src/composites/Select.tsx. This harness only supplies the option DATA
  * (providers, models, sessions, themes) and the demo layout chrome.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token)
- * (docs/demo-token-contract.md); literals are pure geometry only.
+ * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token);
+ * literals are pure geometry only.
  */
 import { useState } from 'react';
 import { NockerlSelect, type NockerlSelectOption } from '@dizyx/nockerl-react';

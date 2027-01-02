@@ -9,9 +9,9 @@
  * Sourced from the apps: Android renders links through the markdown renderer's
  * `TextLinkStyles` + `LinkAnnotation`/`UriHandler` (chat/ui/MarkdownContent.kt),
  * and the brand link color is the single cyan accent. There is no bespoke link
- * color override there, so the canonical treatment is: accent text + underline.
+ * color override there, so the treatment is: accent text + underline.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • cyan accent is the only brand color: links use --color-accent-primary; the
  *     underline IS the affordance (color-alone is never the only signal).
  *   • flash-free feedback: hover/active animate color BRIGHTNESS + the underline
@@ -21,8 +21,8 @@
  *   • inline links flow on the prose baseline; icon links keep the glyph optically
  *     centered on the text via an em-sized currentColor glyph.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)` (see
- * docs/demo-token-contract.md). On-accent surface text uses --color-on-accent.
+ * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)`.
+ * On-accent surface text uses --color-on-accent.
  * Literals remain only for pure geometry (icon em-size, underline thickness/
  * offset, transition curves).
  */

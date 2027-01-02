@@ -18,7 +18,7 @@
  * positions relative to its trigger, flips/clamps to stay on-screen, and does NOT
  * dim the ground (it is non-modal, so the page stays usable).
  *
- * Sourced from the REAL apps (read-only). Voice is canonical here:
+ * Sourced from the REAL apps (read-only). Voice is the reference here:
  * `UI/SettingsComponents.swift` `InfoTip` is a NockerlButton whose tap toggles a themed
  * `.popover(isPresented:arrowEdge: .bottom)` of rich `Text` content, padded, on
  * the `card2` raised surface, the literal anchored-panel-with-arrow this models.

@@ -1,8 +1,8 @@
 /**
  * ApprovalContentDemo: the live island for the shipped NockerlApprovalContent anatomy
  * itself. The package owns the anatomy (title → preview → options → risk
- * note → actions) and the ratified CTA grammar (NockerlApprovalActions: outline confirm ·
- * ghost cancel · destructive = outline-red, Dialog canon); this harness proves the
+ * note → actions) and the CTA grammar (NockerlApprovalActions: outline confirm ·
+ * ghost cancel · destructive = outline-red); this harness proves the
  * HOST-AGNOSTIC claim live. The SAME element tree renders into:
  *
  *   • a PANEL host, an inline lifted card: title via the content's own title row,
@@ -11,15 +11,15 @@
  *     SHEET header, actions PINNED in the sheet's `footer` slot, the
  *     content keeping only preview / options / risk.
  *
- * The host wiring is RATIFIED (2026-07-05 adjudication addendum): one anatomy,
- * platform-idiomatic hosts. Web desktop/pointer = the INLINE PANEL; compact/touch
+ * The host wiring is fixed: one anatomy, in the host that fits the platform. Web
+ * desktop/pointer = the INLINE PANEL; compact/touch
  * widths = the shipped BottomSheet. The demo's context switch DERIVES the host from
  * that rule (host = f(context), never a free choice).
  *
  * The approval VIEWS (tool call / destructive command / plan / ask-user) are pure
  * CONFIGS of the anatomy's slots, with no new components: the preview slot carries a command
  * in a NockerlCodeBlock or a plan list, the options slot carries the real NockerlRadioGroup +
- * NockerlTextField, the risk-note slot composes the ratified banner grammar (recessed
+ * NockerlTextField, the risk-note slot composes the banner grammar (recessed
  * NockerlStatusDisc + whisper intent border on a solid lifted surface).
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token); literals
@@ -51,7 +51,7 @@ const STYLES = `
 .nk-acd__count { font-size: var(--font-size-12); color: var(--color-on-canvas-muted); margin-top: var(--space-4); }
 .nk-acd__count b { color: var(--color-accent-primary); }
 
-/* PANEL HOST: an inline lifted approval card (Law 1: neutral shadow + catch-light). */
+/* PANEL HOST: an inline lifted approval card (neutral shadow + catch-light). */
 .nk-acd-panel {
   max-width: var(--size-chat-tool-card-max); margin-inline: auto;
   background: var(--color-card-surface1);
@@ -85,7 +85,7 @@ const STYLES = `
 .nk-acd-plan { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
 .nk-acd-plan li { font-size: var(--font-size-14); line-height: var(--font-line-height-20); color: var(--color-on-card); }
 .nk-acd-plan li::marker { color: var(--color-on-card-muted); font-size: var(--font-size-10); }
-/* risk note: the ratified banner grammar, meaning a SOLID surface, a recessed status disc,
+/* risk note: the banner grammar, meaning a SOLID surface, a recessed status disc,
    a WHISPER of the intent in the border only (never a wash). --acd-c = the intent. */
 .nk-acd-risk { display: flex; align-items: flex-start; gap: var(--space-3);
   padding: var(--space-3); border-radius: var(--radius-panel);
@@ -104,7 +104,7 @@ const RISK_GLYPH = (
   </svg>
 );
 
-/** The banner-grammar risk row: a CONFIG of the ratified alert vocabulary (recessed
+/** The banner-grammar risk row: a CONFIG of the alert vocabulary (recessed
  *  disc + whisper border), composed inline for the risk-note slot. */
 function RiskNote({ text }: { text: React.ReactNode }) {
   return (
@@ -128,7 +128,7 @@ const Command = ({ code, where }: { code: string; where: string }) => (
 type ViewKind = 'tool' | 'shell' | 'plan' | 'ask';
 type HostKind = 'panel' | 'sheet';
 type ContextKind = 'desktop' | 'compact';
-// THE RATIFIED WIRING (2026-07-05): desktop/pointer -> inline panel;
+// THE WIRING: desktop/pointer -> inline panel;
 // compact/touch -> the web BottomSheet. The host follows the context, period.
 const HOST_FOR: Record<ContextKind, HostKind> = { desktop: 'panel', compact: 'sheet' };
 
@@ -136,7 +136,7 @@ const HOST_FOR: Record<ContextKind, HostKind> = { desktop: 'panel', compact: 'sh
  * The interactive showcase mounted on the Approval content page: pick a VIEW (tool
  * call / destructive command / plan / ask-user, each a pure config of the anatomy's
  * slots) and a CONTEXT (desktop·pointer vs. compact·touch). The HOST is DERIVED per
- * the ratified stance (panel on desktop, sheet on compact) and the same
+ * fixed wiring (panel on desktop, sheet on compact) and the same
  * NockerlApprovalContent renders into it, title and actions migrating to whatever
  * chrome the host owns. The ask-user view holds its confirm disabled until an option
  * is chosen (the confirmDisabled wire).

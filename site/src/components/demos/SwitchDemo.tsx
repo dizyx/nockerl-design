@@ -10,7 +10,7 @@
  *   • The web look continues the `nk-li__switch` precedent already in
  *     ListItemDemo (pill track + a thumb that translates + cyan when on).
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • depth = neutral shadow + top catch-light, never a glow. The OFF track is a
  *     RECESSED WELL (darker + inner shadow, because fields sink); the thumb is a
  *     LIFTED disc (drop shadow + catch-light, so it rises). ON track is a STATIC cyan
@@ -24,7 +24,7 @@
  *   • a real control: role="switch", aria-checked, Space/Enter toggles, ≥24px hit.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (see docs/demo-token-contract.md). The dark stage resolves them
+ * `var(--token)`. The dark stage resolves them
  * to the dark palette; change a token and this demo moves with everything else.
  * Literals remain only for pure geometry (thumb/track dimensions, transition
  * curves, the spinner arc), never for color, type, radius, or spacing.
@@ -62,7 +62,7 @@ const STYLES = `
 `;
 
 /**
- * The interactive showcase mounted on the NockerlSwitch page: the canonical settings-row
+ * The interactive showcase mounted on the NockerlSwitch page: the usual settings-row
  * usage (words and switch, a click on either switches) on one lifted card, then a state
  * matrix (off / on / disabled-off / disabled-on / loading), then sizes and an
  * inline form use. Tab to each control and toggle with Space/Enter.

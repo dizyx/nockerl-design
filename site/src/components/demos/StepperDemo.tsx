@@ -9,10 +9,10 @@
  * The NockerlStepper itself now lives in ../primitives/NockerlStepper (the Tier-1 primitive, one
  * home for the disc + connector + status recipe). This file is the demo-only
  * scaffolding: the advance/retreat controls + the showcase. See that primitive for
- * the design laws encoded in the disc/connector/state vocabulary.
+ * the rules it keeps to in the disc/connector/state vocabulary.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)` (see
- * docs/demo-token-contract.md). The dark stage resolves them to the dark palette;
+ * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)`.
+ * The dark stage resolves them to the dark palette;
  * change a token and this demo moves with everything else. Literals remain only for
  * pure glyph/track geometry (icon box, track thickness, transition curves).
  */

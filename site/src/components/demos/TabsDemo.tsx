@@ -12,14 +12,14 @@
  * control flips mutually-exclusive views/modes with no panels. See the primitive header.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a `var(--token)`
- * (see docs/demo-token-contract.md). Literals remain only for pure geometry (icon
+ *. Literals remain only for pure geometry (icon
  * dimensions); the tablist behavior + chrome now live in the primitive.
  */
 import { useState } from 'react';
 import { NockerlIcon, NockerlTabs, type TabItemDef } from '@dizyx/nockerl-react';
 
 // ─── Inline glyphs (stroke icons on currentColor, so each tab tints) ──────────
-// Rendered via the shared NockerlIcon primitive (the canonical 0 0 24 24 / stroke-2 shell);
+// Rendered via the shared NockerlIcon primitive (the 0 0 24 24 / stroke-2 shell);
 // the primitive's CSS (.nk-tb__ico svg) sizes them inside a tab.
 const ICONS = {
   overview: (

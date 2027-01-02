@@ -9,7 +9,7 @@
  * right-aligned, optionally-sticky actions footer (Cancel + Save).
  *
  * Sourced verbatim from the shipped apps (never the web dashboard):
- *   • Voice (Swift) `SettingsCard(title, info:)` is the canonical form SECTION: a
+ *   • Voice (Swift) `SettingsCard(title, info:)` is the form SECTION there: a
  *     lifted card with an UPPERCASE muted header (11pt, tracking .6) + optional ⓘ,
  *     content at spacing 12, the form a VStack(spacing: 16) capped at maxWidth 640;
  *     inline rows = `HStack { Text; Spacer(); Toggle().labelsHidden() }`.
@@ -28,7 +28,7 @@
  * required = a status-colored * + a legend (never color alone); the Save fill label
  * is `--color-on-accent`. A real <form>: every control focusable, label-associated,
  * tab-ordered, ≥44px hit. TOKEN-REACTIVE: every color/font/radius/spacing/type is
- * a `var(--token)` (docs/demo-token-contract.md); literals are geometry only.
+ * a `var(--token)`; literals are geometry only.
  */
 import { useState } from 'react';
 import { NockerlButton, NockerlCheckbox, NockerlIcon, NockerlIconButton, NockerlSegmentedControl, NockerlSelect, NockerlSurface, NockerlSwitch, NockerlTextArea, NockerlTextField, type ComposeContract, type NockerlSelectOption } from '@dizyx/nockerl-react';
@@ -69,7 +69,7 @@ const STYLES = `
 }
 .nk-fsec__head { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-4); }
 .nk-fsec__title { display: flex; align-items: baseline; gap: var(--space-2); }
-/* The canonical Nockerl section header: uppercase, tracked, muted (Voice idiom). */
+/* The Nockerl section header: uppercase, tracked, muted (Voice idiom). */
 .nk-fsec__title b { font-size: var(--font-size-12); font-weight: var(--font-weight-semibold);
   letter-spacing: var(--font-tracking-tight); text-transform: uppercase; color: var(--color-on-card-muted); }
 .nk-fsec__opt { font-size: var(--font-size-10); letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase;
@@ -351,7 +351,7 @@ export default function FormLayoutDemo() {
           description="Defaults for new sessions, and where messages go."
           headerAccessory={
             /* the InfoTip SEAT: a quiet ghost (i). Here it live-toggles the
-               section-footer hint (a real behavior, the icon-interactivity canon). */
+               section-footer hint (a real behavior: nothing looks pressable unless it is). */
             <NockerlIconButton
               icon={
                 <NockerlIcon>

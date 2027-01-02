@@ -1,6 +1,6 @@
 /**
  * SegmentedControlDemo: the live Nockerl segmented-control island for the web.
- * The CANONICAL connected single-track view/mode switch: touching segments on
+ * The one connected single-track view/mode switch: touching segments on
  * one flat hairline track with ONE sliding cyan outline gliding to the active
  * segment. It makes the inline toggles already shipped in App shell (layout) and
  * the diff (Unified / Split) into one reusable component.
@@ -19,9 +19,9 @@
  * Compose control still fills its active segment, so Android is the platform that
  * lags and will converge when it migrates.
  *
- * Laws, verbatim: which peer is active is a STATE, so it reads by OUTLINE and never
- * by fill (law 6). The indicator is ONE element whose colour never tweens; it SLIDES
- * (translateX) and resizes, and labels cross-fade colour (law 7). 12px control radius
+ * What it keeps to: which peer is active is a STATE, so it reads by OUTLINE and never
+ * by fill. The indicator is ONE element whose colour never tweens; it SLIDES
+ * (translateX) and resizes, and labels cross-fade colour. 12px control radius
  * (a rounded rectangle, not a stadium). Cyan is the selection signal only. Focus
  * is an OUTLINE. A real control: roving tabindex (ONE tab stop), Arrow/Home/End
  * move AND select, Space/Enter select, >=24px target, a disabled segment is skipped
@@ -34,7 +34,7 @@
  * (.nk-sg-preview*) that frames the live controls.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (see docs/demo-token-contract.md); literals remain only for pure
+ * `var(--token)`; literals remain only for pure
  * geometry (icon dimensions, transition curves).
  */
 import { useState } from 'react';
