@@ -988,7 +988,7 @@
           "type": "ReactNode",
           "optional": true,
           "default": null,
-          "description": "What stands in the card."
+          "description": "What stands in the card, in letters of 14 unless it says something else."
         }
       ]
     },
