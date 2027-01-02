@@ -761,6 +761,56 @@ class SessionChipsBarTest {
             }
         }
     }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w852dp-h883dp-mdpi")
+    fun `when the row overflows by only a few dp, the fade stays narrow and leaves the plus clear`() {
+        val two = GreenhouseSessions.take(2)
+        var room by mutableStateOf(600.dp)
+        showInChat(
+            content = {
+                Box(Modifier.width(room).padding(12.dp)) {
+                    NockerlSessionChipsBar(
+                        sessions = two,
+                        open = "main",
+                        onOpen = {},
+                        onAdd = {},
+                        modifier = Modifier.testTag("bar"),
+                    )
+                }
+            },
+        ) {
+            val fullWidth = onNodeWithTag("bar").fetchSemanticsNode().place.width
+            val plusFull = onNodeWithContentDescription("New session").fetchSemanticsNode().place
+            val clearShot = screenshot()
+            // Sample the cyan disc of the plus button near its right half, away from the centered + icon.
+            val sampleOffsetX = 26
+            val sampleOffsetY = 8
+            val clearX = plusFull.left.toInt() + sampleOffsetX
+            val clearY = plusFull.top.toInt() + sampleOffsetY
+            val clearPixel = clearShot.getPixel(clearX, clearY)
+
+            // Narrow the container by 8dp so only ~8dp overflows past the right edge of the scroll viewport.
+            runOnIdle { room = (fullWidth + 24f - 8f).dp }
+            waitForIdle()
+            val scrollRect = onNode(hasScrollAction()).fetchSemanticsNode().place
+            val plusTight = onNodeWithContentDescription("New session").fetchSemanticsNode().place
+            val overflow = plusTight.right + 4f - scrollRect.right
+            assertTrue("overflow is only a few dp ($overflow)", overflow in 5f..12f)
+            val tightShot = screenshot()
+            val sampleX = plusTight.left.toInt() + sampleOffsetX
+            val sampleY = plusTight.top.toInt() + sampleOffsetY
+            val tightPixel = tightShot.getPixel(sampleX, sampleY)
+
+            // This pixel sits ~10dp inside the right edge: inside the old 30dp fade, outside an ~8dp fade.
+            val clearBlue = clearPixel and 0xFF
+            val tightBlue = tightPixel and 0xFF
+            assertTrue(
+                "plus cyan stayed clear (blue $tightBlue vs $clearBlue, distFromEdge=${scrollRect.right - sampleX}, overflow=$overflow)",
+                kotlin.math.abs(clearBlue - tightBlue) <= 6,
+            )
+        }
+    }
 }
 
 private const val PHONE_443 = "w443dp-h970dp-mdpi"

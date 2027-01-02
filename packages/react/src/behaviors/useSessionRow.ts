@@ -111,7 +111,9 @@ export function useSessionRow(
       });
       // When somebody waits at both ends, the one further on counts, and of many the closest one.
       const next = out.find(({ end: side }) => side === 'end') ?? out.at(-1);
-      const goesOn = { start: seen.from >= 1, end: long - seen.to >= 1 };
+      const moreStart = Math.max(0, seen.from);
+      const moreEnd = Math.max(0, long - seen.to);
+      const goesOn = { start: moreStart >= 1, end: moreEnd >= 1 };
       const stickyEnd = -addW + (addW + end) * p;
       const addStuck = addW > 0 && p > 0 && stickyEnd > seen.to + end - long;
       let heldStart = held === 'start' ? start + openWide : 0;
@@ -122,8 +124,8 @@ export function useSessionRow(
           : addStuck
             ? (end + addW) * p
             : 0;
-      let fadesStart = !goesOn.start ? 0 : next?.end === 'start' ? FADES_AT_HAND : FADES;
-      let fadesEnd = !goesOn.end ? 0 : next?.end === 'end' ? FADES_AT_HAND : FADES;
+      let fadesStart = !goesOn.start ? 0 : next?.end === 'start' ? FADES_AT_HAND : Math.min(FADES, moreStart);
+      let fadesEnd = !goesOn.end ? 0 : next?.end === 'end' ? FADES_AT_HAND : Math.min(FADES, moreEnd);
 
       // The open session never fades. When it stands where a fade would be, the fade ends at its edge.
       if (openEl && outer.clientWidth > 0) {
