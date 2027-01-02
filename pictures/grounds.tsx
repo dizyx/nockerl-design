@@ -24,29 +24,25 @@ function readPixels(canvas: HTMLCanvasElement): Uint8ClampedArray {
   return ctx.getImageData(0, 0, probe.width, probe.height).data;
 }
 
-function diffStats(a: Uint8ClampedArray, b: Uint8ClampedArray): { over2: number; pct: number; gbPct: number; exactPct: number; maxDiff: number } {
+function diffStats(a: Uint8ClampedArray, b: Uint8ClampedArray): { over2: number; pct: number; exactPct: number; maxDiff: number } {
   const pixels = a.length / 4;
   let over2 = 0;
-  let gbOver2 = 0;
   let exact = 0;
   let maxDiff = 0;
   for (let i = 0; i < a.length; i += 4) {
-    const dr = Math.abs(a[i]! - b[i]!);
-    const dgb = Math.max(Math.abs(a[i + 1]! - b[i + 1]!), Math.abs(a[i + 2]! - b[i + 2]!));
-    const d = Math.max(dr, dgb);
+    const d = Math.max(Math.abs(a[i]! - b[i]!), Math.abs(a[i + 1]! - b[i + 1]!), Math.abs(a[i + 2]! - b[i + 2]!));
     if (d === 0) exact++;
     if (d > 2) over2++;
-    if (dgb > 2) gbOver2++;
     if (d > maxDiff) maxDiff = d;
   }
-  return { over2, pct: (over2 / pixels) * 100, gbPct: (gbOver2 / pixels) * 100, exactPct: (exact / pixels) * 100, maxDiff };
+  return { over2, pct: (over2 / pixels) * 100, exactPct: (exact / pixels) * 100, maxDiff };
 }
 
 function compareChipVsFill(
   name: NockerlGround,
   view: View,
   base: number[],
-): { pw: number; ph: number; over2: number; pct: number; gbPct: number; exactPct: number; maxDiff: number; hasVariance: boolean } {
+): { pw: number; ph: number; over2: number; pct: number; exactPct: number; maxDiff: number; hasVariance: boolean } {
   const pw = Math.round(view.w * view.dpr);
   const ph = Math.round(view.h * view.dpr);
   const canvas = document.createElement('canvas');

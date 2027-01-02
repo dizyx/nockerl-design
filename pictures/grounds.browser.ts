@@ -10,7 +10,6 @@ import { open } from './serve';
 
 const CHROMIUM_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const DARK_BASE = [24 / 255, 27 / 255, 32 / 255];
-const LIGHT_BASE = [213 / 255, 218 / 255, 225 / 255];
 
 const VIEWS: { label: string; view: View }[] = [
   { label: '443x900@2', view: { w: 443, h: 900, dpr: 2, time: STILL, waves: [] } },
@@ -43,7 +42,6 @@ interface CompareResult {
   ph: number;
   over2: number;
   pct: number;
-  gbPct: number;
   exactPct: number;
   maxDiff: number;
   hasVariance: boolean;
@@ -67,18 +65,8 @@ for (const { label, view } of VIEWS) {
       async () => {
         const dark = await compareInBrowser(name, view, DARK_BASE);
         expect(dark.hasVariance).toBe(true);
-        if (name === 'terraces') {
-          // Terraces shadows use gray = -0.12, which is below dark base.r (0.094) and clips to 0 in 8-bit UNORM
-          // before premultiplied blending (a 2.3-step shift on R only). Light base and dark G/B match within 0.3 %.
-          expect(dark.gbPct).toBeLessThan(0.3);
-          const light = await compareInBrowser(name, view, LIGHT_BASE);
-          expect(light.hasVariance).toBe(true);
-          expect(light.pct).toBeLessThan(0.3);
-          expect(light.exactPct).toBeGreaterThan(85);
-        } else {
-          expect(dark.pct).toBeLessThan(0.3);
-          expect(dark.exactPct).toBeGreaterThan(85);
-        }
+        expect(dark.pct).toBeLessThan(0.3);
+        expect(dark.exactPct).toBeGreaterThan(85);
       },
       30_000,
     );

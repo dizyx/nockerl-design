@@ -20,6 +20,7 @@ import { FORK_SCENES } from './scenes-fork';
 import { INBOX } from './scenes-inbox';
 import { LISTS } from './scenes-lists';
 import { NAV_LINE_SCENES } from './scenes-navline';
+import { GROUND_SCENES } from './scenes-grounds';
 import { GRAPHS } from './scenes-graphs';
 import { NOTHING } from './scenes-nothing';
 import { PHOTOS } from './scenes-photos';
@@ -301,5 +302,6 @@ export const SCENES: Scene[] = [
   ...WIDGETS,
   ...WIDGET_CARDS,
   ...TRIANGLES,
+  ...GROUND_SCENES,
   ...PAGE_SCENES,
 ];

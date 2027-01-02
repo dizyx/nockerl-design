@@ -56,9 +56,15 @@ async function take(page: Page, { scene, width, theme }: Shot): Promise<Buffer> 
   if (scene.waitFor) await page.waitForSelector(scene.waitFor);
   if (!scene.high) await seeAll(page, width);
   if (scene.mouse) await page.hover(scene.mouse);
+  if (scene.focus) {
+    // Enter keyboard modality first so Chromium matches `:focus-visible` on the focused control.
+    await page.keyboard.press('Tab');
+    await page.locator(scene.focus).focus();
+  }
   // What moves for ever is stopped at its beginning, and what moves once is at its end.
   const picture = await page.locator('#picture').screenshot({ animations: 'disabled' });
   // The next scene has the same window.
+  if (scene.focus) await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   if (scene.mouse) await page.mouse.move(0, 0);
   return picture;
 }
