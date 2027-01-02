@@ -37,6 +37,35 @@ class MessageBoxRestTest {
     }
 
     @Test
+    fun `it comes to rest when opening without an arrow, when room arrives and goes, and when closing`() {
+        val box = MessageBoxState(all, open = null)
+        box.lives {
+            box.running.measured(closed = 43.0, open = 43.0, hasRoom = true, hasArrow = false, snapOpen = true)
+            assertRest("closed")
+            box.show(all, BoxContent.JOBS)
+            box.running.measured(closed = 43.0, open = 43.0, hasRoom = true, hasArrow = false, snapOpen = true)
+            assertRest("open without arrow")
+            assertEquals(43.0, box.widthOf(box.running), 0.01)
+            assertEquals(0.0, box.running.arrowPart, 0.01)
+            // Room arrives while open: arrow comes and settles.
+            box.running.measured(closed = 43.0, open = 66.0, hasRoom = true, hasArrow = true, snapOpen = false)
+            assertRest("open with arrow after room arrives")
+            assertEquals(66.0, box.widthOf(box.running), 0.1)
+            assertEquals(1.0, box.running.arrowPart, 0.01)
+            // Room goes away while open: arrow goes and settles.
+            box.running.measured(closed = 43.0, open = 43.0, hasRoom = true, hasArrow = false, snapOpen = false)
+            assertRest("open without arrow after room goes")
+            assertEquals(43.0, box.widthOf(box.running), 0.1)
+            assertEquals(0.0, box.running.arrowPart, 0.01)
+            // Closing while without arrow comes to rest cleanly.
+            box.show(all, open = null)
+            box.running.measured(closed = 43.0, open = 43.0, hasRoom = true, hasArrow = false, keepOpen = true)
+            assertRest("closed again")
+            assertEquals(43.0, box.widthOf(box.running), 0.01)
+        }
+    }
+
+    @Test
     fun `it comes to rest when the last one goes while something else takes its place`() {
         val (jobs, steps) = all.copy(plan = null) to all.copy(running = null)
         for ((from, to, left) in listOf(

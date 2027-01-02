@@ -70,6 +70,13 @@ internal class TagState<T : Any>(
     private val closed = Measured()
     private val open = Measured()
 
+    /** Whether the arrow has room while the box is open for this tag. */
+    private var wantsArrow by mutableStateOf(false)
+    private val arrow = Moving(0.0)
+
+    /** How much of the arrow is shown: 0 without room for it, 1 with it. */
+    val arrowPart: Double get() = arrow.at.coerceIn(0.0, 1.0)
+
     /** Who is in what it opens with the keyboard is here when that closes. */
     val focus = FocusRequester()
 
@@ -97,15 +104,26 @@ internal class TagState<T : Any>(
         closed: Double,
         open: Double,
         hasRoom: Boolean,
+        hasArrow: Boolean = open > closed,
+        keepOpen: Boolean = false,
+        snapOpen: Boolean = false,
     ) {
         // What never had any room was never there.
         if (!hasRoom && this.closed.goal == 0.0) {
             there.rest(0.0)
             isSeen = false
         }
+        val first = this.closed.goal == 0.0
         this.hasRoom = hasRoom
         this.closed.measured(closed)
-        this.open.measured(open)
+        if (!keepOpen) {
+            this.open.measured(open)
+            wantsArrow = hasArrow
+            if (first || snapOpen) {
+                this.open.rest()
+                arrow.rest(if (hasArrow) 1.0 else 0.0)
+            }
+        }
     }
 
     /** @param waits it does not go yet, because the box has to close first. */
@@ -114,12 +132,14 @@ internal class TagState<T : Any>(
         there.step(if (holds) 1.0 else 0.0, if (holds) COMES else GOES)
         closed.step()
         open.step()
+        arrow.step(if (wantsArrow) 1.0 else 0.0, if (wantsArrow) COMES else GOES)
         isSeen = there.at > UNSEEN
     }
 
     fun isStill(waits: Boolean): Boolean {
         val goal = if (stays || waits) 1.0 else 0.0
-        return there.isStill(goal) && closed.isStill(0.1) && open.isStill(0.1)
+        val arrowGoal = if (wantsArrow) 1.0 else 0.0
+        return there.isStill(goal) && closed.isStill(0.1) && open.isStill(0.1) && arrow.isStill(arrowGoal)
     }
 
     fun rest(waits: Boolean) {
@@ -127,12 +147,17 @@ internal class TagState<T : Any>(
         there.rest(if (isSeen) 1.0 else 0.0)
         closed.rest()
         open.rest()
+        arrow.rest(if (wantsArrow) 1.0 else 0.0)
         // The next one begins with its own width.
-        if (!isWanted) listOf(closed, open).forEach { it.forget() }
+        if (!isWanted) {
+            listOf(closed, open).forEach { it.forget() }
+            wantsArrow = false
+            arrow.rest(0.0)
+        }
     }
 
     /** Whatever can start a movement. */
-    val goals: List<Any?> get() = listOf(stays, closed.goal, open.goal)
+    val goals: List<Any?> get() = listOf(stays, closed.goal, open.goal, wantsArrow)
 
     private companion object {
         /** How wide it is at first, as wide as it is high. */

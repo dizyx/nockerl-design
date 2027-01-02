@@ -40,16 +40,18 @@ export interface Moment {
   rows: Map<string, Part>;
   /** How wide each tag is right now. So "Stop" grows when it becomes "Stopping", and does not jump. */
   widths: Map<string, Width<Moving>>;
+  /** How much of an open tag's arrow is shown when room changes while the box is open. */
+  arrows: Map<string, Moving>;
 }
 
-export const momentAt = ({ open }: Wanted): Moment => ({ peak: peakAt(open ? 1 : 0), puller: open, shares: new Map(), tags: new Map(), rows: new Map(), widths: new Map() });
+export const momentAt = ({ open }: Wanted): Moment => ({ peak: peakAt(open ? 1 : 0), puller: open, shares: new Map(), tags: new Map(), rows: new Map(), widths: new Map(), arrows: new Map() });
 
 /** What was drawn, as far as the next moment has to know it. */
 export interface Drawn {
   /** How high the open box is above the row. */
   lift: number;
-  /** How wide each tag has to be for what it says now, and whether it has room at all. */
-  tags: Map<string, Width<number> & { hasRoom: boolean }>;
+  /** How wide each tag has to be for what it says now, and whether it has room at all, and room for its arrow. */
+  tags: Map<string, Width<number> & { hasRoom: boolean; hasArrow: boolean }>;
   /** How high each row wants to be. */
   rows: Map<string, number>;
 }
@@ -87,7 +89,8 @@ export function moveOn(moment: Moment, { open, tags, rows }: Wanted, drawn: Draw
   for (const [id, one] of moment.shares) move(one, id === puller ? 1 : 0, high, COMES);
   for (const { item, gone } of rows) move(moment.rows.get(item.id), gone ? 0 : 1, Math.max(drawn.rows.get(item.id) ?? 0, SEEN));
   // When the tag goes for which the box is open, the box closes first, and the tag goes after it. So long the others have no more room than before.
-  const waits = peak.tag.at >= FLAT && tags.some(({ item, gone }) => gone && item.id === puller);
+  const waits = peak.tag.at >= FLAT && tags.some(({ item, gone }) => item.id === puller && (gone || !drawn.tags.get(item.id)?.hasRoom));
+  for (const [id, one] of moment.arrows) move(one, drawn.tags.get(id)?.hasArrow ? 1 : 0, SEEN);
   for (const { item, gone } of tags) {
     const [now, to] = [moment.widths.get(item.id), drawn.tags.get(item.id)];
     if (!now || !to) continue;

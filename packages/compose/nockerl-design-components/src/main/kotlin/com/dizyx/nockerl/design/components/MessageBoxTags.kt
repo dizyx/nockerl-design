@@ -255,5 +255,9 @@ private fun NockerlRunning.said(): String =
         else -> if (line == null) "Goes on at $time" else "$line, next at $time"
     }
 
+/** Whether this tag can shorten to a dot and a number when room is tight. */
+internal val NockerlRunning.hasShort: Boolean
+    get() = !(line == null && time != null) && NUMBER.containsMatchIn(words())
+
 /** The number in "2 running". */
 private val NUMBER = Regex("[0-9]+")

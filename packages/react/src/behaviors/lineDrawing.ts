@@ -11,9 +11,12 @@ import { BEFORE_TIME, BETWEEN_TAGS, find, FROM_LEFT, FROM_RIGHT, measured, mostO
 export function draw(host: HTMLElement, moment: Moment, rests: boolean): Drawn {
   // Without a tag there is nothing to draw, unless the last one has just gone.
   if (!find('tag', host) && !host.hasAttribute('data-moves')) return { lift: 0, tags: new Map(), rows: new Map() };
-  const { peak, puller, shares, widths } = moment;
+  const { peak, puller, shares, widths, arrows } = moment;
   // At rest, nothing is on its way.
-  if (rests) for (const all of [shares, moment.tags, moment.rows, widths]) all.clear();
+  if (rests) {
+    for (const all of [shares, moment.tags, moment.rows, widths, arrows]) all.clear();
+    for (const tag of host.querySelectorAll<HTMLElement>('.nk-ci-tag:not(.nk-ci-tag--open)')) tag.removeAttribute('data-no-arrow');
+  }
 
   // First everything is read, and then everything is written. Otherwise the browser measures the page again for each piece.
   const tags = measured(host);
@@ -49,13 +52,14 @@ export function draw(host: HTMLElement, moment: Moment, rests: boolean): Drawn {
   // when they have room.
   let left = FROM_LEFT;
   let room = 0;
-  const placed = tags.map(({ id, onRight, hasRoom, words, time, ...rest }) => {
+  const placed = tags.map(({ id, onRight, hasRoom, hasArrow, words, time, ...rest }) => {
     const now = widths.get(id)!;
     const out = Math.min(1, Math.max(0, moment.tags.get(id)?.at ?? (hasRoom ? 1 : 0)));
     const up = share(id) * Math.max(0, peak.tag.at);
+    const shown = up * Math.min(1, Math.max(0, arrows.get(id)?.at ?? (hasArrow ? 1 : 0)));
     const [closed, grown] = [now.words.at + now.time.at, rises(out, 0.15, 0.95)];
-    // Closed, the time stands behind the words, and open an arrow does.
-    const wide = TAG_HIGH + (closed + (WITH_ARROW - now.time.at) * rises(up, 0.05, 0.85) - TAG_HIGH) * grown;
+    // Closed, the time stands behind the words, and open an arrow does when it has room.
+    const wide = TAG_HIGH + (closed + (WITH_ARROW - now.time.at) * rises(shown, 0.05, 0.85) - TAG_HIGH) * grown;
     // How far the time is away from the words. It hangs at the right end, and one sees it as soon as it does not lie on them any more.
     const apart = TAG_HIGH + (closed - TAG_HIGH) * grown - words - time + BEFORE_TIME;
     const high = Math.max(line, TAG_HIGH * rises(out, 0, 0.6));
@@ -63,19 +67,19 @@ export function draw(host: HTMLElement, moment: Moment, rests: boolean): Drawn {
     // The next one makes room for it as soon as it is higher than the line.
     left += (wide + BETWEEN_TAGS) * rises(out, 0, 0.3);
     room = Math.max(room, high / 2 - (line / 2) * (1 - out));
-    return { ...rest, out, up, wide, high, from, apart, part: share(id) };
+    return { ...rest, out, shown, wide, high, from, apart, part: share(id) };
   });
   // The summit is as wide as the tag that pulls. While another one takes over, it goes over there.
   const together = placed.reduce((sum, { part }) => sum + part, 0) || 1;
   const middle = (what: 'from' | 'wide'): number => placed.reduce((sum, tag) => sum + tag[what] * tag.part, 0) / together;
   const box: BoxSize = { ...size, lift, tagLeft: middle('from'), tagWidth: middle('wide') };
-  for (const { tag, first, behind, arrow, cross, out, up, wide, high, from, apart } of placed) {
+  for (const { tag, first, behind, arrow, cross, out, shown, wide, high, from, apart } of placed) {
     Object.assign(tag.style, rests ? { width: '', height: '', left: '', top: '', visibility: '' } : { width: `${wide}px`, height: `${high}px`, left: `${from}px`, top: `${(line / 2) * (1 - out) - high / 2}px`, visibility: out < 0.01 ? 'hidden' : 'visible' });
     const rides = heightAt(from + wide / 2, peak, box);
     tag.style.transform = rides ? `translateY(${-rides}px)` : '';
     for (const words of [first, cross]) if (words) words.style.opacity = rests ? '' : `${rises(out, 0.6, 1)}`;
-    if (behind) behind.style.opacity = rests ? '' : `${(1 - rises(up, 0.02, 0.3)) * rises(apart, 0, BEFORE_TIME)}`;
-    if (arrow) arrow.style.opacity = rests ? '' : `${rises(up, 0.55, 0.95)}`;
+    if (behind) behind.style.opacity = rests ? '' : `${(1 - rises(shown, 0.02, 0.3)) * rises(apart, 0, BEFORE_TIME)}`;
+    if (arrow) arrow.style.opacity = rests ? '' : `${rises(shown, 0.55, 0.95)}`;
   }
 
   // What stands above the box makes room for the upper half of the tags, and goes up with the highest place of the line, so it never lies on it.
@@ -98,5 +102,5 @@ export function draw(host: HTMLElement, moment: Moment, rests: boolean): Drawn {
     shape('edge', outline(peak, box, line / 2));
     find('line__edge', host)!.style.strokeWidth = `${line}px`;
   }
-  return { lift, tags: new Map(tags.map(({ id, words, time, hasRoom }) => [id, { words, time, hasRoom }])), rows: new Map(contents.flatMap(({ rows }) => rows.map(({ id, high }) => [id, high] as const))) };
+  return { lift, tags: new Map(tags.map(({ id, words, time, hasRoom, hasArrow }) => [id, { words, time, hasRoom, hasArrow }])), rows: new Map(contents.flatMap(({ rows }) => rows.map(({ id, high }) => [id, high] as const))) };
 }
