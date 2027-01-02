@@ -87,6 +87,8 @@ import com.dizyx.nockerl.design.components.NockerlRadioVariant
 import com.dizyx.nockerl.design.components.NockerlRecordingHud
 import com.dizyx.nockerl.design.components.NockerlRecordingHudPhase.ERROR
 import com.dizyx.nockerl.design.components.NockerlSegmented
+import com.dizyx.nockerl.design.components.NockerlSelect
+import com.dizyx.nockerl.design.components.NockerlSelectChosen
 import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
 import com.dizyx.nockerl.design.components.NockerlSessionPanel
 import com.dizyx.nockerl.design.components.NockerlSlider
@@ -382,6 +384,18 @@ class AskedBeforehandTest {
             "a select that loads" to { SampleModelSelect(emptyList(), SampleModels[0], isLoading = true) },
             "a select that could not load" to
                 { SampleModelSelect(emptyList(), null, errorText = REASON, onRetry = {}) },
+            "a quiet select" to {
+                NockerlSelect(
+                    label = "Account",
+                    options = SampleForkAccounts,
+                    selected = SampleForkAccounts[0],
+                    onSelect = {},
+                    optionLabel = { it.name },
+                    optionSecondary = { it.secondary },
+                    optionWhenChosen = { NockerlSelectChosen(it.name, it.note) },
+                    quiet = true,
+                )
+            },
             "a field that is open" to { SampleOpeningFields(SampleFields, "work") },
             "several numbers" to { NockerlNumberTiles("Sampling", SampleNumbers, { _, _ -> }, {}) },
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },

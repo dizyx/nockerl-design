@@ -266,13 +266,21 @@ import {
   NockerlButton,
   NockerlIcon,
   NockerlPanelRow,
+  NockerlSelect,
   NockerlSessionChipsBar,
   NockerlSessionPanel,
   NockerlTextArea,
+  type NockerlSelectOption,
   type NockerlSession,
 } from '@dizyx/nockerl-react';
 
 const PLUS = <NockerlIcon name="plus" size="sm" />;
+
+const forkAccounts: NockerlSelectOption[] = [
+  { value: 'p2', label: 'Personal 2', note: '38% left', secondary: '38% left' },
+  { value: 'p1', label: 'Personal 1', note: '26% left', secondary: '26% left, reads the whole chat once' },
+  { value: 'club', label: 'Alpine Club', note: '100% left', secondary: '100% left, reads the whole chat once' },
+];
 
 const initial: NockerlSession[] = [
   { id: 'main', name: 'Main', state: 'works', context: 0.44 },
@@ -284,7 +292,9 @@ export function ForkExample() {
   const [sessions, setSessions] = useState(initial);
   const [panelOpen, setPanelOpen] = useState(true);
   const [first, setFirst] = useState('Check the rain gauge along the south ridge');
+  const [firstAccount, setFirstAccount] = useState('p2');
   const [second, setSecond] = useState('Read the soil sensors by the east fence');
+  const [secondAccount, setSecondAccount] = useState('club');
 
   const startAll = () => {
     setSessions((prev) => [
@@ -314,10 +324,42 @@ export function ForkExample() {
             foot={<NockerlButton variant="ghost" size="sm" leadingIcon={PLUS} text="Another one" onClick={() => {}} />}
           >
             <NockerlPanelRow id="south">
-              <NockerlTextArea label="First idea" showLabel={false} value={first} onChange={setFirst} restRows={2} onMic={() => {}} />
+              <NockerlTextArea
+                label="First idea"
+                showLabel={false}
+                value={first}
+                onChange={setFirst}
+                restRows={2}
+                onMic={() => {}}
+                accessory={
+                  <NockerlSelect
+                    quiet
+                    label="Account for first idea"
+                    options={forkAccounts}
+                    value={firstAccount}
+                    onChange={setFirstAccount}
+                  />
+                }
+              />
             </NockerlPanelRow>
             <NockerlPanelRow id="east">
-              <NockerlTextArea label="Second idea" showLabel={false} value={second} onChange={setSecond} restRows={2} onMic={() => {}} />
+              <NockerlTextArea
+                label="Second idea"
+                showLabel={false}
+                value={second}
+                onChange={setSecond}
+                restRows={2}
+                onMic={() => {}}
+                accessory={
+                  <NockerlSelect
+                    quiet
+                    label="Account for second idea"
+                    options={forkAccounts}
+                    value={secondAccount}
+                    onChange={setSecondAccount}
+                  />
+                }
+              />
             </NockerlPanelRow>
           </NockerlSessionPanel>
         ) : undefined
@@ -334,12 +376,22 @@ export function ForkExample() {
 import com.dizyx.nockerl.design.components.NockerlButton
 import com.dizyx.nockerl.design.components.NockerlButtonSize
 import com.dizyx.nockerl.design.components.NockerlButtonVariant
+import com.dizyx.nockerl.design.components.NockerlSelect
+import com.dizyx.nockerl.design.components.NockerlSelectChosen
 import com.dizyx.nockerl.design.components.NockerlSession
 import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
 import com.dizyx.nockerl.design.components.NockerlSessionPanel
 import com.dizyx.nockerl.design.components.NockerlSessionState
 import com.dizyx.nockerl.design.components.NockerlTextArea
 import com.dizyx.nockerl.design.components.nockerlPanelRow
+
+data class ForkAccount(val id: String, val name: String, val note: String, val secondary: String)
+
+val forkAccounts = listOf(
+    ForkAccount("p2", "Personal 2", "38% left", "38% left"),
+    ForkAccount("p1", "Personal 1", "26% left", "26% left, reads the whole chat once"),
+    ForkAccount("club", "Alpine Club", "100% left", "100% left, reads the whole chat once"),
+)
 
 @Composable
 fun ForkExample() {
@@ -354,7 +406,9 @@ fun ForkExample() {
     }
     var panelOpen by remember { mutableStateOf(true) }
     var first by remember { mutableStateOf("Check the rain gauge along the south ridge") }
+    var firstAccount by remember { mutableStateOf(forkAccounts[0]) }
     var second by remember { mutableStateOf("Read the soil sensors by the east fence") }
+    var secondAccount by remember { mutableStateOf(forkAccounts[2]) }
 
     val startAll = {
         sessions =
@@ -399,6 +453,18 @@ fun ForkExample() {
                             restLines = 2,
                             onMic = {},
                             modifier = Modifier.fillMaxWidth().nockerlPanelRow("south"),
+                            accessory = {
+                                NockerlSelect(
+                                    label = "Account for first idea",
+                                    options = forkAccounts,
+                                    selected = firstAccount,
+                                    onSelect = { firstAccount = it },
+                                    optionLabel = { it.name },
+                                    optionSecondary = { it.secondary },
+                                    optionWhenChosen = { NockerlSelectChosen(it.name, it.note) },
+                                    quiet = true,
+                                )
+                            },
                         )
                         NockerlTextArea(
                             value = second,
@@ -408,6 +474,18 @@ fun ForkExample() {
                             restLines = 2,
                             onMic = {},
                             modifier = Modifier.fillMaxWidth().nockerlPanelRow("east"),
+                            accessory = {
+                                NockerlSelect(
+                                    label = "Account for second idea",
+                                    options = forkAccounts,
+                                    selected = secondAccount,
+                                    onSelect = { secondAccount = it },
+                                    optionLabel = { it.name },
+                                    optionSecondary = { it.secondary },
+                                    optionWhenChosen = { NockerlSelectChosen(it.name, it.note) },
+                                    quiet = true,
+                                )
+                            },
                         )
                     }
                 }

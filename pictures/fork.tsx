@@ -14,11 +14,13 @@ import {
   NockerlIconButton,
   NockerlMessage,
   NockerlPanelRow,
+  NockerlSelect,
   NockerlSessionChipsBar,
   NockerlSessionPanel,
   NockerlTextArea,
   NockerlWindow,
   type NockerlHarness,
+  type NockerlSelectOption,
   type NockerlSession,
   type NockerlTool,
 } from '../packages/react/src/index';
@@ -35,7 +37,12 @@ const LEAF_HARNESS: NockerlHarness = {
 
 const CLOUD = <NockerlIcon strokeWidth={1.75} path="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />;
 const CROSS = <NockerlIcon path="M18 6 6 18M6 6l12 12" size="sm" />;
-const CHEV = <NockerlIcon path="m6 9 6 6 6-6" size="xs" />;
+
+export const FORK_ACCOUNTS: NockerlSelectOption[] = [
+  { value: 'p2', label: 'Personal 2', note: '38% left', secondary: '38% left' },
+  { value: 'p1', label: 'Personal 1', note: '26% left', secondary: '26% left, reads the whole chat once' },
+  { value: 'club', label: 'Alpine Club', note: '100% left', secondary: '100% left, reads the whole chat once' },
+];
 
 const TOOLS: NockerlTool[] = [
   { id: 'tasks', label: 'Tasks', count: 3, icon: <NockerlIcon strokeWidth={1.5} path="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8" /> },
@@ -73,8 +80,8 @@ export const DEFAULT_SESSIONS: NockerlSession[] = [
 ];
 
 export const DEFAULT_ROWS: ForkRowDef[] = [
-  { id: 'one', name: 'South Ridge', text: 'Check the rain gauge along the south ridge', account: 'Personal 2' },
-  { id: 'two', name: 'East Fence', text: 'Read the soil sensors by the east fence', account: 'Alpine Club' },
+  { id: 'one', name: 'South Ridge', text: 'Check the rain gauge along the south ridge', account: 'p2' },
+  { id: 'two', name: 'East Fence', text: 'Read the soil sensors by the east fence', account: 'club' },
 ];
 
 export const MANY_SESSIONS: NockerlSession[] = Array.from({ length: 8 }, (_, i) => ({
@@ -95,7 +102,6 @@ const STYLES = `
 }
 .fk-says { margin: 0; color: var(--color-on-chrome-muted); }
 .fk-foot { display: flex; align-items: center; justify-content: space-between; }
-.fk-acc { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; }
 `;
 
 let setExternal: ((fn: (prev: ForkStageState) => ForkStageState) => void) | undefined;
@@ -185,9 +191,18 @@ function Stage({ initial }: { initial: ForkStageState }) {
                 onMic={() => {}}
                 corner={rows.length > 1 ? <NockerlIconButton icon={CROSS} label={`Remove ${r.name}`} size={32} onClick={() => {}} /> : undefined}
                 accessory={
-                  <span className="fk-acc">
-                    <NockerlButton variant="ghost" size="sm" text={r.account ?? 'Personal 2'} trailingIcon={CHEV} onClick={() => {}} />
-                  </span>
+                  <NockerlSelect
+                    quiet
+                    label={`Account for ${r.name}`}
+                    options={FORK_ACCOUNTS}
+                    value={r.account ?? 'p2'}
+                    onChange={(next) =>
+                      setState((prev) => ({
+                        ...prev,
+                        rows: (prev.rows ?? DEFAULT_ROWS).map((one) => (one.id === r.id ? { ...one, account: next } : one)),
+                      }))
+                    }
+                  />
                 }
               />
             )}

@@ -44,6 +44,8 @@ export interface NockerlSelectOption {
   label: string;
   /** A smaller line below them. */
   secondary?: string | undefined;
+  /** Gray words behind the name in the closed field, such as "38% left". When room runs out, these are cut off first. */
+  note?: string | undefined;
   /** A dot before the words, in the color of a status. The field shows the one of the chosen entry, too. */
   status?: NockerlSelectStatus | undefined;
   /** The heading above it, when `grouped` is on. Entries of the same group follow each other. */
@@ -51,6 +53,9 @@ export interface NockerlSelectOption {
   /** Shows the entry, but nobody can choose it. */
   disabled?: boolean | undefined;
 }
+
+/** Gap between a quiet trigger and its open list, in pixels (matches NockerlMenu). */
+const QUIET_GAP = 6;
 
 // Leading status dots use STATUS tokens only. Cyan is reserved for the selected
 // check (selection != status on color).
@@ -68,8 +73,10 @@ const STATUS_COLOR: Record<NockerlSelectStatus, string> = {
 // FieldDropdown; the option-row recipe lives in NockerlListboxOption. This block keeps ONLY
 // the chrome those primitives do not set.
 export const NOCKERL_SELECT_STYLES = `
+@property --nk-sel-wash { syntax: "<color>"; inherits: false; initial-value: transparent; }
 /* In a row, it gets as narrow as the row wants it, and its words are cut. */
 .nk-sel { min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); position: relative; overflow-wrap: break-word; }
+.nk-sel--quiet { display: inline-flex; max-width: 100%; gap: 0; }
 .nk-sel__label { font-size: var(--font-size-12); font-weight: var(--font-weight-label); color: var(--color-on-card); line-height: var(--font-line-height-20); }
 .nk-sel__req { color: var(--color-on-card-error); margin-left: var(--space-0-5); }
 /* The TRIGGER: a recessed WELL (fields sink). It is a BUTTON, not an input (you pick,
@@ -92,14 +99,43 @@ export const NOCKERL_SELECT_STYLES = `
 /* the leading status dot inside the trigger (mirrors the chosen option's mark) */
 .nk-sel__lead { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; }
 .nk-sel__dot { width: 9px; height: 9px; border-radius: var(--radius-pill); }
-/* the value area: the chosen label on one line, or the placeholder */
+/* the value area: the chosen label on one line, or the placeholder, with an optional muted note behind it */
+.nk-sel__text { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: var(--space-2); }
 .nk-sel__value { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-on-card);
   font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
-.nk-sel__trigger--sm .nk-sel__value, .nk-sel__trigger--sm .nk-sel__placeholder { font-size: var(--font-size-12); }
+.nk-sel__text > .nk-sel__value { flex: 0 1 auto; }
+.nk-sel__note { flex: 0 999999 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-on-card-muted);
+  font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
+.nk-sel__trigger--sm .nk-sel__value, .nk-sel__trigger--sm .nk-sel__placeholder, .nk-sel__trigger--sm .nk-sel__note { font-size: var(--font-size-12); }
 .nk-sel__placeholder { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   color: color-mix(in srgb, var(--color-on-card-muted) 78%, transparent); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
+/* Quiet trigger: for a place that already has a ground of its own. Same height, letters, padding, hover/press wash, and
+   focus outline as a small ghost button, with a 44px touch target that takes no extra room in the line. */
+.nk-sel__trigger--quiet {
+  box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: flex-start;
+  gap: var(--space-2); max-width: 100%; min-width: 0; height: var(--space-8); padding: var(--space-1) var(--space-3);
+  border: var(--space-px) solid transparent; border-radius: var(--radius-control); background-color: var(--nk-sel-wash);
+  color: var(--color-on-card); font-family: var(--font-family-sans); font-size: var(--font-size-12);
+  font-weight: var(--font-weight-light); letter-spacing: var(--font-tracking-normal); line-height: 1; text-align: left;
+  cursor: pointer; transition: transform .12s var(--motion-easing-standard), --nk-sel-wash .12s;
+}
+.nk-sel__trigger--quiet::after {
+  content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+  top: calc((var(--space-8) - var(--size-min-touch)) / 2); bottom: calc((var(--space-8) - var(--size-min-touch)) / 2);
+  width: max(100%, var(--size-min-touch));
+}
+.nk-sel__trigger--quiet:hover:not(:disabled) { --nk-sel-wash: color-mix(in srgb, var(--color-on-card) 6%, transparent); }
+.nk-sel__trigger--quiet:active:not(:disabled) { transform: scale(.985); --nk-sel-wash: color-mix(in srgb, var(--color-on-card) 3%, transparent); }
+.nk-sel__trigger--quiet:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
+.nk-sel__trigger--quiet:disabled { cursor: not-allowed; color: var(--color-on-card-muted); }
+.nk-sel__trigger--quiet:disabled .nk-sel__value, .nk-sel__trigger--quiet:disabled .nk-sel__placeholder { color: var(--color-on-card-muted); }
+.nk-sel__trigger--quiet .nk-sel__text { flex: 0 1 auto; align-items: center; }
+.nk-sel__trigger--quiet .nk-sel__value { flex: 0 1 auto; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: inherit; }
+.nk-sel__trigger--quiet .nk-sel__placeholder { flex: 0 1 auto; font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
+.nk-sel__trigger--quiet .nk-sel__note { font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
 /* the trailing chevron flips when open (transform, an interpolatable prop). Mirrors Android ArrowDropDown / Swift chevron. */
 .nk-sel__chev { box-sizing: border-box; flex: 0 0 auto; color: var(--color-on-card-muted); display: inline-flex; padding-right: var(--space-1); transition: transform .16s var(--motion-easing-standard); }
+.nk-sel__trigger--quiet .nk-sel__chev { padding-right: 0; }
 .nk-sel__trigger.is-open .nk-sel__chev { transform: rotate(180deg); }
 /* An OPEN trigger is a SELECTION state ("a choice is in progress"), not a focus state,
    so its EDGE takes the thin selection weight, matching the Swift/Compose twins and the
@@ -110,6 +146,7 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-well.nk-sel__trigger.is-open { border-width: var(--border-width-selection); border-color: color-mix(in srgb, var(--color-accent-primary) 45%, transparent); }
 .nk-sel__chev svg { display: block; width: 18px; height: 18px; }
 .nk-sel__trigger--sm .nk-sel__chev svg { width: 16px; height: 16px; }
+.nk-sel__trigger--quiet .nk-sel__chev svg { width: var(--icon-xs); height: var(--icon-xs); }
 /* the option ROW is the NockerlListboxOption primitive (the .nk-opt* recipe); the popup panel
    and group header recipes live in FieldDropdown (.nk-dd*). */
 /* helper / error line under the well. Error turns warm and leads with an icon (color + icon + text). */
@@ -117,7 +154,7 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-sel__help.is-error { color: var(--color-on-card-error); }
 .nk-sel__help svg { display: block; width: var(--icon-xs); height: var(--icon-xs); flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) {
-  .nk-sel__chev { transition: none; }
+  .nk-sel__chev, .nk-sel__trigger--quiet { transition: none; }
 }
 `;
 
@@ -170,6 +207,8 @@ export interface NockerlSelectProps {
   grouped?: boolean | undefined;
   /** Dims the field, and nobody can open it. */
   disabled?: boolean | undefined;
+  /** For a place that already has a ground of its own. Closed, it is only words, an optional `note`, and a small arrow, with no ground, edge, visible label, or line below. */
+  quiet?: boolean | undefined;
 }
 
 /**
@@ -181,7 +220,7 @@ export interface NockerlSelectProps {
  */
 export function NockerlSelect({
   label, options, value, onChange, placeholder = 'Select…', helperText,
-  errorText, required = false, size = 'md', grouped = false, disabled = false,
+  errorText, required = false, size = 'md', grouped = false, disabled = false, quiet = false,
 }: NockerlSelectProps) {
   const id = useId();
   const fieldId = `${id}-field`;
@@ -275,58 +314,99 @@ export function NockerlSelect({
     );
   });
 
-  return (
-    <div ref={rootRef} className="nk-sel">
-      {/* A browser would make a click on the button out of it, and the list would open. At its own list, a click there only gives the focus. */}
-      <label className="nk-sel__label" id={`${id}-lbl`} htmlFor={fieldId} onClick={(e) => { e.preventDefault(); triggerRef.current?.focus(); }}>
-        {label}
-        {required && <span className="nk-sel__req" aria-hidden="true">*</span>}
-      </label>
-      <NockerlWell
-        as="button"
-        layout="field"
-        ref={triggerRef}
-        id={fieldId}
-        type="button"
-        disabled={disabled}
-        // is-open keeps the chevron flip; is-focus (open OR tracked focus) draws NockerlWell's cyan ring.
-        className={['nk-sel__trigger', `nk-sel__trigger--${size}`, open ? 'is-open' : '', (open || focused) && !disabled ? 'is-focus' : '', disabled ? 'is-disabled' : '', invalid ? 'is-error' : ''].filter(Boolean).join(' ')}
-        role="combobox"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={open ? listId : undefined}
-        aria-activedescendant={activeId}
-        aria-labelledby={`${id}-lbl`}
-        aria-required={required || undefined}
-        aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? errId : undefined}
-        onClick={() => (open ? close() : openPop())}
-        onKeyDown={onKeyDown}
-        onFocus={() => setFocused(true)}
-        onBlur={() => { setFocused(false); close(); }}
-      >
-        {selectedOption?.status && (
-          <span className="nk-sel__lead" aria-hidden="true">
-            <span className="nk-sel__dot" style={{ background: STATUS_COLOR[selectedOption.status] }} />
+  const triggerBody = (
+    <>
+      {selectedOption?.status && (
+        <span className="nk-sel__lead" aria-hidden="true">
+          <span className="nk-sel__dot" style={{ background: STATUS_COLOR[selectedOption.status] }} />
+        </span>
+      )}
+      {selectedOption ? (
+        selectedOption.note ? (
+          <span className="nk-sel__text">
+            <span className="nk-sel__value">{selectedOption.label}</span>
+            <span className="nk-sel__note">{selectedOption.note}</span>
           </span>
-        )}
-        {selectedOption ? (
-          <span className="nk-sel__value">{selectedOption.label}</span>
         ) : (
-          <span className="nk-sel__placeholder">{placeholder}</span>
-        )}
-        <span className="nk-sel__chev" aria-hidden="true">{IconChevron}</span>
-      </NockerlWell>
+          <span className="nk-sel__value">{selectedOption.label}</span>
+        )
+      ) : (
+        <span className="nk-sel__placeholder">{placeholder}</span>
+      )}
+      <span className="nk-sel__chev" aria-hidden="true">{IconChevron}</span>
+    </>
+  );
+
+  return (
+    <div ref={rootRef} className={quiet ? 'nk-sel nk-sel--quiet' : 'nk-sel'}>
+      {!quiet && (
+        /* A browser would make a click on the button out of it, and the list would open. At its own list, a click there only gives the focus. */
+        <label className="nk-sel__label" id={`${id}-lbl`} htmlFor={fieldId} onClick={(e) => { e.preventDefault(); triggerRef.current?.focus(); }}>
+          {label}
+          {required && <span className="nk-sel__req" aria-hidden="true">*</span>}
+        </label>
+      )}
+      {quiet ? (
+        <button
+          ref={triggerRef}
+          id={fieldId}
+          type="button"
+          disabled={disabled}
+          className={['nk-sel__trigger', 'nk-sel__trigger--quiet', open ? 'is-open' : '', disabled ? 'is-disabled' : ''].filter(Boolean).join(' ')}
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-activedescendant={activeId}
+          aria-label={label}
+          aria-required={required || undefined}
+          onClick={() => (open ? close() : openPop())}
+          onKeyDown={onKeyDown}
+          onFocus={() => setFocused(true)}
+          onBlur={() => { setFocused(false); close(); }}
+        >
+          {triggerBody}
+        </button>
+      ) : (
+        <NockerlWell
+          as="button"
+          layout="field"
+          ref={triggerRef}
+          id={fieldId}
+          type="button"
+          disabled={disabled}
+          // is-open keeps the chevron flip; is-focus (open OR tracked focus) draws NockerlWell's cyan ring.
+          className={['nk-sel__trigger', `nk-sel__trigger--${size}`, open ? 'is-open' : '', (open || focused) && !disabled ? 'is-focus' : '', disabled ? 'is-disabled' : '', invalid ? 'is-error' : ''].filter(Boolean).join(' ')}
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-activedescendant={activeId}
+          aria-labelledby={`${id}-lbl`}
+          aria-required={required || undefined}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? errId : undefined}
+          onClick={() => (open ? close() : openPop())}
+          onKeyDown={onKeyDown}
+          onFocus={() => setFocused(true)}
+          onBlur={() => { setFocused(false); close(); }}
+        >
+          {triggerBody}
+        </NockerlWell>
+      )}
 
       <FieldDropdown
         isThere={isThere && !disabled}
         open={open}
         shown={shown}
-        anchorRef={rootRef}
+        anchorRef={quiet ? triggerRef : rootRef}
         buttonRef={triggerRef}
         onDismiss={close}
         listId={listId}
-        labelledBy={`${id}-lbl`}
+        labelledBy={quiet ? undefined : `${id}-lbl`}
+        ariaLabel={quiet ? label : undefined}
+        gap={quiet ? QUIET_GAP : undefined}
+        minWidth={quiet ? 'content' : 'anchor'}
         activeId={activeId}
         measureKey={options}
         popClassName="nk-sel__pop"
@@ -335,7 +415,7 @@ export function NockerlSelect({
         {rows}
       </FieldDropdown>
 
-      {(errorText || helperText) && (
+      {!quiet && (errorText || helperText) && (
         <p className={['nk-sel__help', invalid ? 'is-error' : ''].filter(Boolean).join(' ')} id={invalid ? errId : undefined}>
           {invalid && <NockerlIcon name="x" />}
           {errorText ?? helperText}
@@ -346,7 +426,8 @@ export function NockerlSelect({
   );
 }
 
-// LEAF: the single-value picker. It owns NO raw facsimiles: the trigger is composed via <NockerlWell as="button"> (not a hand-rolled <button>), the option rows via NockerlListboxOption, the popover via NockerlSurface. `options` is a data array rendered internally, not a slot.
-export const compose = { tier: 'leaf' } satisfies ComposeContract;
+// LEAF: the single-value picker. The normal trigger is composed via <NockerlWell as="button">; the quiet trigger owns its
+// raw <button> so it carries no well ground or edge. Option rows compose NockerlListboxOption, and the popover composes NockerlSurface.
+export const compose = { tier: 'leaf', owns: ['button'] } satisfies ComposeContract;
 
 export default NockerlSelect;

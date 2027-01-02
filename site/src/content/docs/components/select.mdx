@@ -99,6 +99,70 @@ NockerlSelect(
 </Fragment>
 </DocTabs>
 
+## Quiet
+
+For a place that already has a ground of its own, such as the last line of a [`NockerlTextArea`](/components/text-area/), `quiet` removes the sunken field, the edge, the visible label, and the line below. Closed, it shows only the chosen words, an optional gray note behind them, and a small arrow, sized to its words while keeping a full touch target. The open list is the same, opening 6 below the words in line with their left edge.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlSelect, type NockerlSelectOption } from '@dizyx/nockerl-react';
+
+const accounts: NockerlSelectOption[] = [
+  { value: 'p2', label: 'Personal 2', note: '38% left', secondary: '38% left' },
+  { value: 'p1', label: 'Personal 1', note: '26% left', secondary: '26% left, reads the whole chat once' },
+  { value: 'club', label: 'Alpine Club', note: '100% left', secondary: '100% left, reads the whole chat once' },
+];
+
+export function AccountPicker() {
+  const [account, setAccount] = useState<string | null>('p2');
+
+  return (
+    <NockerlSelect
+      quiet
+      label="Account"
+      options={accounts}
+      value={account}
+      onChange={setAccount}
+    />
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlSelect
+import com.dizyx.nockerl.design.components.NockerlSelectChosen
+
+data class ForkAccount(val id: String, val name: String, val note: String, val secondary: String)
+
+val accounts = listOf(
+    ForkAccount("p2", "Personal 2", "38% left", "38% left"),
+    ForkAccount("p1", "Personal 1", "26% left", "26% left, reads the whole chat once"),
+    ForkAccount("club", "Alpine Club", "100% left", "100% left, reads the whole chat once"),
+)
+
+var account by remember { mutableStateOf(accounts[0]) }
+
+NockerlSelect(
+    label = "Account",
+    options = accounts,
+    selected = account,
+    onSelect = { account = it },
+    optionLabel = { it.name },
+    optionSecondary = { it.secondary },
+    optionWhenChosen = { NockerlSelectChosen(it.name, it.note) },
+    quiet = true,
+)
+```
+
+</Fragment>
+</DocTabs>
+
 ## More than a name
 
 An option can have a sign, and a second line that helps with choosing. For one like "As the project", the closed field says what
@@ -176,6 +240,7 @@ Each entry is a `NockerlSelectOption`:
     { name: 'errorText', type: 'String?', default: 'null', description: 'What went wrong, in the place of <code>helperText</code>. The field gets a red edge.' },
     { name: 'isLoading', type: 'Boolean', default: 'false', description: 'The choices are on their way: a ring stands in the place of the arrow, and nobody can open the list. What is chosen stays, and otherwise the field shows the <code>placeholder</code>.' },
     { name: 'onRetry', type: '(() -> Unit)?', default: 'null', description: 'A small button "Retry" at the end of the <code>errorText</code>. It is only there together with it.' },
+    { name: 'quiet', type: 'Boolean', default: 'false', description: 'For a place that already has a ground of its own. Closed, it is only words, an optional note, and a small arrow, with no ground, edge, visible label, or line below.' },
   ]}
 />
 
@@ -249,7 +314,8 @@ Every platform marks the chosen row with a check at its end.
 
 - **Label:** web and Kotlin have one built in. On Swift, put a label beside the field.
 - **Status dot, groups and single disabled choices:** web and Swift.
-- **A sign before a choice, and other words for the closed field:** only Kotlin.
+- **Quiet trigger and a closed-field note:** web (`quiet`, `note` on `NockerlSelectOption`) and Kotlin (`quiet`, `optionWhenChosen`).
+- **A sign before a choice, and replacing the chosen label itself:** only Kotlin (`optionIcon`, `optionWhenChosen`).
 - **Loading:** Kotlin and Swift have `isLoading`, and only Kotlin has a button to try it again.
 - **A list without choices:** on Swift it says so. On Kotlin it does not open.
 - **A star for one that is needed:** only the web has `required`.
