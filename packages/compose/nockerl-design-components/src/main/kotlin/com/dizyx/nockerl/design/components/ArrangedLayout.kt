@@ -3,6 +3,7 @@ package com.dizyx.nockerl.design.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.IntrinsicMeasurable
@@ -92,6 +93,9 @@ internal class Part(
 ) {
     private var measured: Placeable? = null
     private var place: IntOffset? = null
+    private var dynamicPlace: (() -> IntOffset)? = null
+    private var zIndex: Float = 0f
+    private var layerBlock: (GraphicsLayerScope.() -> Unit)? = null
 
     var width = 0
         private set
@@ -148,19 +152,45 @@ internal class Part(
     /** How wide it would be if there was no end to the room. */
     val wanted: Int get() = what.maxIntrinsicWidth(Constraints.Infinity)
 
+    /** Optional parent data attached by the child's modifiers. */
+    val parentData: Any? get() = what.parentData
+
     /** Where the letters of its first line stand, when it has some. Only something real knows that. */
     val feet: Int? get() = measured?.get(FirstBaseline)?.takeIf { it != AlignmentLine.Unspecified }
 
     fun at(
         x: Int,
         y: Int,
+        zIndex: Float = 0f,
+        layer: (GraphicsLayerScope.() -> Unit)? = null,
     ) {
         place = IntOffset(x, y)
+        dynamicPlace = null
+        this.zIndex = zIndex
+        this.layerBlock = layer
+    }
+
+    fun atDynamic(
+        zIndex: Float = 0f,
+        layer: (GraphicsLayerScope.() -> Unit)? = null,
+        position: () -> IntOffset,
+    ) {
+        place = null
+        dynamicPlace = position
+        this.zIndex = zIndex
+        this.layerBlock = layer
     }
 
     fun show(scope: Placeable.PlacementScope) {
-        val (x, y) = place ?: return
-        with(scope) { measured?.placeRelative(x, y) }
+        val pos = dynamicPlace?.invoke() ?: place ?: return
+        val block = layerBlock
+        with(scope) {
+            if (block != null) {
+                measured?.placeRelativeWithLayer(pos.x, pos.y, zIndex, block)
+            } else {
+                measured?.placeRelative(pos.x, pos.y, zIndex)
+            }
+        }
     }
 }
 

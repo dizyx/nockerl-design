@@ -77,7 +77,7 @@ fun NockerlPeakChart(
     fillsHeight: Boolean = false,
 ) {
     val isMany = peaks.size > PeakLine.FEW
-    val place = if (fillsHeight) modifier.fillMaxHeight() else modifier
+    val place = if (fillsHeight) modifier.widgetGraphKind(WidgetGraphKind.PEAKS).fillMaxHeight() else modifier
     val most = if (isMany) MountainLine.MOST else PeakLine.MOST
     val chart =
         ChartValues(

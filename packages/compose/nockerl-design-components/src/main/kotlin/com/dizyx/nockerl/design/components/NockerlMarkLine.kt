@@ -91,6 +91,7 @@ fun NockerlMarkLine(
         seen = seen,
         modifier =
             modifier
+                .widgetGraphKind(WidgetGraphKind.MARKS)
                 .then(if (all.isEmpty()) Modifier else Modifier.pointedAt(pointed, plan, opens))
                 .semantics {
                     pointed.chosen?.let { stateDescription = all.getOrNull(it)?.label.orEmpty() }

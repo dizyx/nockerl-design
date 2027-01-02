@@ -12,19 +12,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -32,15 +37,21 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.ParentDataModifierNode
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlCardShape
@@ -49,6 +60,70 @@ import kotlinx.coroutines.launch
 
 /** Whether a part stands in a [NockerlWidget] that somebody has made larger. Then lists show all rows and scroll. */
 internal val LocalWidgetIsLarge = staticCompositionLocalOf { false }
+
+/** Which shape the enclosing [NockerlWidget] has in its grid right now, or `null` outside of a grid. */
+internal val LocalWidgetShape = staticCompositionLocalOf<NockerlWidgetShape?> { null }
+
+/**
+ * Tracks how far a row inside a large card is open (0..1) so a graph above the list shrinks smoothly along with it.
+ * Rows register lambdas that read their animation `State<Float>` directly so graphs observe the spring in layout
+ * without triggering recomposition or lagging a frame behind.
+ */
+@Stable
+internal class WidgetRowOpening {
+    private val sources = mutableStateListOf<() -> Float>()
+
+    fun register(part: () -> Float): () -> Unit {
+        sources.add(part)
+        return { sources.remove(part) }
+    }
+
+    fun currentPart(): Float {
+        var sum = 0f
+        for (i in sources.indices) sum += sources[i]()
+        return sum.coerceIn(0f, 1f)
+    }
+}
+
+internal val LocalWidgetRowOpening = staticCompositionLocalOf<WidgetRowOpening?> { null }
+
+/** Exposes the enclosing large card's scroll state and viewport coordinates so an opening row can scroll into sight. */
+@Stable
+internal class WidgetScrollHost(
+    val state: ScrollState,
+) {
+    var viewport: LayoutCoordinates? = null
+    var pinnedTopPx: Int = 0
+}
+
+internal val LocalWidgetScroll = staticCompositionLocalOf<WidgetScrollHost?> { null }
+
+/** Marks a graph passed directly into [NockerlWidget] content so large-card layout can size and shrink it above a list. */
+internal enum class WidgetGraphKind { PEAKS, MARKS }
+
+internal fun Modifier.widgetGraphKind(kind: WidgetGraphKind): Modifier = then(WidgetGraphKindElement(kind))
+
+private data class WidgetGraphKindElement(
+    val kind: WidgetGraphKind,
+) : ModifierNodeElement<WidgetGraphKindNode>() {
+    override fun create() = WidgetGraphKindNode(kind)
+
+    override fun update(node: WidgetGraphKindNode) {
+        node.kind = kind
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "widgetGraphKind"
+        properties["kind"] = kind
+    }
+}
+
+private class WidgetGraphKindNode(
+    var kind: WidgetGraphKind,
+) : Modifier.Node(),
+    ParentDataModifierNode {
+    override fun Density.modifyParentData(parentData: Any?): Any = kind
+}
 
 /** So much of an edge of a list fades in a large card, as long as there is more behind it. */
 internal val WIDGET_FADES = 26.dp
@@ -78,6 +153,7 @@ internal fun WidgetScroll(
     isHeading: List<Boolean>,
     maxHeightOf: List<Int?>,
     modifier: Modifier = Modifier,
+    rowOpening: WidgetRowOpening? = null,
     content: @Composable () -> Unit,
 ) {
     val isLarge = LocalWidgetIsLarge.current
@@ -92,12 +168,16 @@ internal fun WidgetScroll(
     val glide = LocalCardGlide.current
     val layer = LocalGlideLayer.current
     val isGliding = glide != null && glide.isGliding && layer === glide.liveLayer
-    val scrolls by remember(scrollState) { derivedStateOf { scrollState.maxValue in 1..<Int.MAX_VALUE } }
+    val lowPxInt = with(LocalDensity.current) { low.roundToPx() }
+    val scrolls by remember(scrollState, lowPxInt) {
+        derivedStateOf { scrollState.maxValue in (lowPxInt + 1)..<Int.MAX_VALUE }
+    }
     val touches = remember { MutableInteractionSource() }
     val isFocused by touches.collectIsFocusedAsState()
     val scope = rememberCoroutineScope()
     val accent = LocalNockerlColors.current.accentPrimary
     val viewportHeight = remember { ViewportHeight() }
+    val scrollHost = remember(scrollState) { WidgetScrollHost(scrollState) }
 
     val fade =
         Modifier
@@ -107,13 +187,15 @@ internal fun WidgetScroll(
                 drawContent()
                 if (isGliding || !scrolls) return@drawWithContent
                 val edge = WIDGET_FADES.toPx()
+                val lowPx = low.toPx()
                 val gone = (scrollState.value / edge).coerceIn(0f, 1f)
-                val more = ((scrollState.maxValue - scrollState.value) / edge).coerceIn(0f, 1f)
+                val more = ((scrollState.maxValue - lowPx - scrollState.value) / edge).coerceIn(0f, 1f)
+                val topY = scrollHost.pinnedTopPx.toFloat()
                 if (gone > 0f) {
                     val high = gone * edge
                     drawRect(
-                        brush = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), 0f, high),
-                        topLeft = Offset.Zero,
+                        brush = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), topY, topY + high),
+                        topLeft = Offset(0f, topY),
                         size = Size(size.width, high),
                         blendMode = BlendMode.DstIn,
                     )
@@ -175,10 +257,9 @@ internal fun WidgetScroll(
 
     val fadePx = with(LocalDensity.current) { WIDGET_FADES.toPx() }
     val viewport =
-        if (glide != null && layer === glide.liveLayer) {
-            Modifier.onPlaced { coords -> glide.recordScroll(coords, scrollState, fadePx) }
-        } else {
-            Modifier
+        Modifier.onPlaced { coords ->
+            scrollHost.viewport = coords
+            if (glide != null && layer === glide.liveLayer) glide.recordScroll(coords, scrollState, fadePx)
         }
     val captureViewport =
         Modifier.layout { measurable, constraints ->
@@ -195,13 +276,21 @@ internal fun WidgetScroll(
                 .then(keys),
         propagateMinConstraints = true,
     ) {
-        CompositionLocalProvider(LocalInWidgetScroll provides true) {
+        CompositionLocalProvider(LocalInWidgetScroll provides true, LocalWidgetScroll provides scrollHost) {
             Layout(
                 contents = listOf(content),
                 modifier = Modifier.verticalScroll(scrollState),
                 measurePolicy =
-                    remember(side, low, isHeading, maxHeightOf, viewportHeight) {
-                        LargeScrollContentLayout(side, low, isHeading, maxHeightOf, viewportHeight)
+                    remember(side, low, isHeading, maxHeightOf, viewportHeight, rowOpening, scrollHost) {
+                        LargeScrollContentLayout(
+                            side,
+                            low,
+                            isHeading,
+                            maxHeightOf,
+                            viewportHeight,
+                            rowOpening,
+                            scrollHost,
+                        )
                     },
             )
         }
@@ -248,6 +337,8 @@ private class LargeScrollContentLayout(
     private val isHeading: List<Boolean>,
     private val maxHeightOf: List<Int?>,
     private val viewportHeight: ViewportHeight,
+    private val rowOpening: WidgetRowOpening?,
+    private val scrollHost: WidgetScrollHost,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
@@ -268,8 +359,70 @@ private class LargeScrollContentLayout(
             } else {
                 width.without(2 * padSide)
             }
+        val firstNonGraph = children.indexOfFirst { it.parentData !is WidgetGraphKind }
+        if (firstNonGraph > 0) {
+            val openPart = rowOpening?.currentPart() ?: 0f
+            val marksH = MARKS_MULTI.shrunkWith(openPart).roundToPx()
+            val peaksMin = PEAKS_ABOVE_MIN.shrunkWith(openPart).roundToPx()
+            val peaksMax = PEAKS_ABOVE_MAX.roundToPx()
+            val gap = Space.space2.roundToPx()
+            val isReal = children.any(Part::isReal)
+            val viewport = if (isReal && viewportHeight.px > 0) viewportHeight.px else high.first
+            val restNatural = (firstNonGraph until children.size).sumOf { children[it].heightIn(inner) }
+            var usedFixed = 0
+            val peakIndices = mutableListOf<Int>()
+            for (i in 0 until firstNonGraph) {
+                when (children[i].parentData as WidgetGraphKind) {
+                    WidgetGraphKind.MARKS -> usedFixed += children[i].fill(IntSize(inner, marksH)).height
+                    WidgetGraphKind.PEAKS -> peakIndices += i
+                }
+            }
+            if (peakIndices.isNotEmpty()) {
+                val freeForPeaks =
+                    if (viewport > 0) {
+                        (viewport - usedFixed - gap - padLow - restNatural).coerceAtLeast(0)
+                    } else {
+                        peaksMax * peakIndices.size
+                    }
+                val each = (freeForPeaks / peakIndices.size).coerceIn(peaksMin, peaksMax)
+                for (i in peakIndices) {
+                    children[i].fill(IntSize(inner, each))
+                    usedFixed += each
+                }
+            }
+            var y = 0
+            for (i in 0 until firstNonGraph) {
+                val graphY = y
+                // Pin leading graphs at the top of the card while the list below scrolls underneath.
+                children[i].atDynamic(zIndex = 1f) { IntOffset(padSide, scrollHost.state.value + graphY) }
+                y += children[i].height
+            }
+            y += gap
+            val listTop = y
+            if (isReal) scrollHost.pinnedTopPx = listTop
+            for (i in firstNonGraph until children.size) {
+                children[i].across(inner)
+                val rowY = y
+                children[i].at(
+                    padSide,
+                    rowY,
+                    zIndex = 0f,
+                    layer = {
+                        val cutTop = (scrollHost.state.value + listTop - rowY).toFloat().coerceAtLeast(0f)
+                        if (cutTop > 0f) {
+                            clip = true
+                            shape = TopClipShape(cutTop)
+                        }
+                    },
+                )
+                y += children[i].height
+            }
+            val total = y + padLow
+            return IntSize(inner + 2 * padSide, total.coerceIn(high))
+        }
         val natural = children.map { it.heightIn(inner) }
         val isReal = children.any(Part::isReal)
+        if (isReal) scrollHost.pinnedTopPx = 0
         val viewport = if (isReal && viewportHeight.px > 0) viewportHeight.px else high.first
         val firstList = isHeading.indexOfFirst { !it }
         val extra = maxOf(0, viewport - natural.sum() - padLow)
@@ -295,6 +448,16 @@ private class LargeScrollContentLayout(
         val total = y + padLow
         return IntSize(inner + 2 * padSide, total.coerceIn(high))
     }
+}
+
+private class TopClipShape(
+    private val cutTop: Float,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline = Outline.Rectangle(Rect(0f, cutTop.coerceAtMost(size.height), size.width, size.height))
 }
 
 /** How far an arrow key scrolls, as a part of the viewport. */

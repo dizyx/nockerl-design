@@ -50,6 +50,7 @@ internal fun WidgetBodies(
     onOpen: ((id: String) -> Unit)?,
     canOpen: (id: String) -> Boolean,
     isExternal: ((id: String) -> Boolean)? = null,
+    rowOpening: WidgetRowOpening? = null,
 ) {
     val isLarge = LocalWidgetIsLarge.current
     if (!isLarge && bodies.size == 1 && bodies[0].title == null) {
@@ -177,8 +178,8 @@ internal fun WidgetBodies(
                 },
             ),
         measurePolicy =
-            remember(fixedKinds, scrolled.isNotEmpty(), isLarge, low, scrollAbove) {
-                WidgetInLayout(fixedKinds, scrolled.isNotEmpty(), isLarge, low, scrollAbove)
+            remember(fixedKinds, scrolled.isNotEmpty(), isLarge, low, scrollAbove, rowOpening) {
+                WidgetInLayout(fixedKinds, scrolled.isNotEmpty(), isLarge, low, scrollAbove, rowOpening)
             },
     )
 }
@@ -293,6 +294,7 @@ private class WidgetInLayout(
     private val isLarge: Boolean,
     private val low: Dp,
     private val scrollAbove: Dp,
+    private val rowOpening: WidgetRowOpening?,
 ) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
@@ -322,8 +324,9 @@ private class WidgetInLayout(
             return IntSize(wide, (part.height + padLow).coerceIn(high))
         }
 
-        val marksH = MARKS_MULTI.roundToPx()
-        val peaksMin = PEAKS_ABOVE_MIN.roundToPx()
+        val openPart = rowOpening?.currentPart() ?: 0f
+        val marksH = MARKS_MULTI.shrunkWith(openPart).roundToPx()
+        val peaksMin = PEAKS_ABOVE_MIN.shrunkWith(openPart).roundToPx()
         val peaksMax = PEAKS_ABOVE_MAX.roundToPx()
         var usedFixed = 0
         val peakIndices = mutableListOf<Int>()
@@ -417,9 +420,13 @@ private fun NockerlWidgetBody.maxLargeHeightPx(
         else -> null
     }
 
-private val MARKS_MULTI = 92.dp
-private val PEAKS_ABOVE_MIN = 112.dp
-private val PEAKS_ABOVE_MAX = 184.dp
+internal val MARKS_MULTI = 92.dp
+internal val PEAKS_ABOVE_MIN = 112.dp
+internal val PEAKS_ABOVE_MAX = 184.dp
+internal val GRAPH_OPEN_MIN = 80.dp
+
+internal fun Dp.shrunkWith(openPart: Float): Dp = this - (this - GRAPH_OPEN_MIN) * openPart
+
 private val PEAKS_IN_SCROLL = 128.dp
 private val LARGE_TABLE_HEAD = 28.dp
 private const val LARGE_ROW_LINES = 3.8f

@@ -4,6 +4,8 @@ import { act, StrictMode } from 'react';
 import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { NockerlWidgetRows, type NockerlWidgetRow, type NockerlWidgetRowsProps } from './WidgetRows.js';
+import type { NockerlWidgetShape } from '../widgetGrid.js';
+import { IsLarge, RowOpens, WidgetShape } from '../widgetSize.js';
 
 let root: Root | undefined;
 const measured = HTMLElement.prototype.getBoundingClientRect;
@@ -214,4 +216,232 @@ test('on a server rows wait for the browser origin, hydrate without a warning, a
     [0, null],
     [1, '_blank'],
   ]);
+});
+
+const CDN_ROWS: NockerlWidgetRow[] = [
+  {
+    id: 'garden',
+    name: 'garden.example',
+    says: '41,000 requests',
+    end: '1.2 GB',
+    href: '/cdn/garden',
+    details: [
+      { value: '41,000', label: 'requests' },
+      { value: '1.2 GB', label: 'traffic' },
+      { value: '88 %', label: 'from the cache' },
+    ],
+  },
+  {
+    id: 'shop',
+    name: 'shop.example',
+    says: '12,300 requests',
+    end: '640 MB',
+    href: 'https://shop.example',
+    external: true,
+    details: [
+      { value: '12,300', label: 'requests' },
+      { value: '640 MB', label: 'traffic' },
+      { value: '71 %', label: 'from the cache' },
+      { value: '$0.18', label: 'this month' },
+      { value: 'shop.example\nwww.shop.example\ncdn.shop.example', label: 'addresses' },
+    ],
+    action: { label: 'Empty the cache', onRun: () => 'Emptied just now' },
+  },
+  { id: 'pond', name: 'pond.example', says: '940 requests', end: '31 MB', href: '/cdn/pond' },
+];
+
+function mountInCard(props: NockerlWidgetRowsProps, { isLarge = true, shape = 'large', onProgress }: { isLarge?: boolean | undefined; shape?: NockerlWidgetShape | undefined; onProgress?: ((at: number) => void) | undefined } = {}): HTMLElement {
+  const host = document.body.appendChild(document.createElement('div'));
+  root = createRoot(host);
+  act(() =>
+    root!.render(
+      <IsLarge value={isLarge}>
+        <WidgetShape value={shape}>
+          <RowOpens value={onProgress}>
+            <NockerlWidgetRows {...props} />
+          </RowOpens>
+        </WidgetShape>
+      </IsLarge>,
+    ),
+  );
+  return host;
+}
+
+test('rows with details only open in a large card, and behave as today in every other size', () => {
+  for (const [isLarge, shape] of [
+    [false, 'square'],
+    [false, 'tall'],
+    [false, 'wide'],
+    [true, 'tall'],
+    [true, 'wide'],
+  ] as const) {
+    const opened: string[] = [];
+    const host = mountInCard({ rows: CDN_ROWS, onOpen: (id) => opened.push(id), defaultOpen: 'shop' }, { isLarge, shape });
+    expect([isLarge, shape, host.querySelectorAll('.nk-wr__chev').length, host.querySelectorAll('[aria-expanded]').length, host.querySelectorAll('.nk-wr__panel').length]).toEqual([isLarge, shape, 0, 0, 0]);
+    // In smaller cards, links and external signs still work as today.
+    expect(host.querySelectorAll('a').length).toBe(3);
+    act(() => {
+      host.querySelectorAll('a')[1]!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    });
+    expect(opened).toEqual(['shop']);
+  }
+});
+
+test('in a large card, expandable rows have an arrow, open one at a time, hide says and end, and lead nowhere else', () => {
+  const opened: string[] = [];
+  const host = mountInCard({ rows: CDN_ROWS, onOpen: (id) => opened.push(id) });
+  // All three rows reserve the chevron slot so numbers stay aligned, but only the two expandable rows draw an arrow.
+  expect([host.querySelectorAll('.nk-wr__chev').length, host.querySelectorAll('.nk-wr__chev svg').length]).toEqual([3, 2]);
+  // Expandable rows are buttons with aria-expanded, not links and without external icons; the plain row is still a link.
+  expect([host.querySelectorAll('li > button.nk-wr__row[aria-expanded="false"]').length, host.querySelectorAll('li > a.nk-wr__row').length, host.querySelectorAll('.nk-wr__out').length]).toEqual([2, 1, 0]);
+
+  const buttons = () => [...host.querySelectorAll<HTMLButtonElement>('li > button.nk-wr__row')];
+  act(() => buttons()[1]!.click());
+  expect(opened).toEqual([]);
+  expect([buttons()[0]!.getAttribute('aria-expanded'), buttons()[1]!.getAttribute('aria-expanded')]).toEqual(['false', 'true']);
+  // Open row hides says and end, shows pairs as dl/dt/dd with long multi-line addresses on their own line below short pairs.
+  const openLi = host.querySelector('li[data-open]')!;
+  expect([openLi.querySelector('.nk-wr__says') === null, openLi.querySelector('.nk-wr__end') === null]).toEqual([true, true]);
+  expect(words(openLi, 'dt')).toEqual(['requests', 'traffic', 'from the cache', 'this month', 'addresses']);
+  expect(words(openLi, 'dd')).toEqual(['12,300', '640 MB', '71 %', '$0.18', 'shop.example www.shop.example cdn.shop.example']);
+  expect([...openLi.querySelectorAll('.nk-wr__pair')].map((el) => el.classList.contains('nk-wr__pair--long'))).toEqual([false, false, false, false, true]);
+  expect(openLi.querySelector('.nk-wr__act button.nk-btn--sm.nk-btn--secondary')!.textContent).toBe('Empty the cache');
+
+  // Opening another row closes the first one.
+  act(() => buttons()[0]!.click());
+  expect([buttons()[0]!.getAttribute('aria-expanded'), buttons()[1]!.getAttribute('aria-expanded')]).toEqual(['true', 'false']);
+  // Clicking the open row closes it and restores says and end.
+  act(() => buttons()[0]!.click());
+  expect(buttons()[0]!.getAttribute('aria-expanded')).toBe('false');
+  expect(host.querySelectorAll('.nk-wr__panel').length).toBe(0);
+  expect(words(host, 'li:first-child .nk-wr__says')).toEqual([', 41,000 requests']);
+  expect(words(host, 'li:first-child .nk-wr__end')).toEqual([', 1.2 GB']);
+});
+
+test('the button runs at once, blocks double clicks, shows check or error, survives closing, and clears on new numbers', async () => {
+  let resolveRun: ((value: string) => void) | undefined;
+  let rejectRun: ((reason: Error) => void) | undefined;
+  let calls = 0;
+  const makeRows = (requests: string, mode: 'ok' | 'fail'): NockerlWidgetRow[] => [
+    {
+      id: 'shop',
+      name: 'shop.example',
+      says: `${requests} requests`,
+      end: '640 MB',
+      details: [
+        { value: requests, label: 'requests' },
+        { value: '640 MB', label: 'traffic' },
+      ],
+      action: {
+        label: 'Empty the cache',
+        onRun: () => {
+          calls++;
+          return new Promise<string>((resolve, reject) => {
+            if (mode === 'ok') resolveRun = resolve;
+            else rejectRun = reject;
+          });
+        },
+      },
+    },
+  ];
+  const host = mountInCard({ rows: makeRows('12,300', 'ok'), defaultOpen: 'shop' });
+  const actionBtn = () => host.querySelector<HTMLButtonElement>('.nk-wr__act button')!;
+
+  // Pressing runs at once; second click while running is ignored.
+  act(() => actionBtn().click());
+  act(() => actionBtn().click());
+  expect([calls, actionBtn().disabled, actionBtn().getAttribute('aria-busy'), host.querySelectorAll('.nk-btn__spin').length]).toEqual([1, true, 'true', 1]);
+
+  // Close the row while still running, resolve while closed, then reopen to see the outcome.
+  const rowBtn = () => host.querySelector<HTMLButtonElement>('li > button.nk-wr__row')!;
+  act(() => rowBtn().click());
+  expect(host.querySelectorAll('.nk-wr__panel').length).toBe(0);
+  await act(async () => {
+    resolveRun!('Emptied just now');
+    await Promise.resolve();
+  });
+  // Background live region announces completion while closed.
+  expect(words(host, '.nk-wr__said[role="status"]')).toEqual(['shop.example: Emptied just now']);
+  act(() => rowBtn().click());
+  expect([words(host, '.nk-wr__status'), host.querySelectorAll('.nk-wr__status .nk-state--done').length, actionBtn().disabled]).toEqual([['Emptied just now'], 1, false]);
+
+  // New numbers arriving clear the previous result while keeping the row open.
+  act(() =>
+    root!.render(
+      <IsLarge value>
+        <WidgetShape value="large">
+          <NockerlWidgetRows rows={makeRows('12,450', 'fail')} defaultOpen="shop" />
+        </WidgetShape>
+      </IsLarge>,
+    ),
+  );
+  expect([words(host, '.nk-wr__status'), words(host, 'dd')]).toEqual([[''], ['12,450', '640 MB']]);
+
+  // Failed run shows red cross and app error text.
+  act(() => actionBtn().click());
+  await act(async () => {
+    rejectRun!(new Error('Could not reach the CDN'));
+    await Promise.resolve();
+  });
+  expect([
+    words(host, '.nk-wr__status'),
+    host.querySelectorAll('.nk-wr__status--failed .nk-state--failed').length,
+    host.querySelector('.nk-wr__status')!.getAttribute('aria-live'),
+  ]).toEqual([['Could not reach the CDN'], 1, 'polite']);
+
+  // An error without a message falls back to plain words.
+  act(() => actionBtn().click());
+  await act(async () => {
+    rejectRun!(new Error(''));
+    await Promise.resolve();
+  });
+  expect(words(host, '.nk-wr__status')).toEqual(['That did not work.']);
+});
+
+test('a throwing or rejecting onRun under controlled state does not surface an unhandled rejection or overwrite state', async () => {
+  const unhandled: unknown[] = [];
+  const onUnhandled = (event: PromiseRejectionEvent) => unhandled.push(event.reason);
+  window.addEventListener('unhandledrejection', onUnhandled);
+  try {
+    const controlledRows: NockerlWidgetRow[] = [
+      {
+        id: 'sync',
+        name: 'sync.example',
+        details: [{ value: '10', label: 'requests' }],
+        action: {
+          label: 'Sync fail',
+          state: 'done',
+          result: 'Controlled',
+          onRun: () => {
+            throw new Error('boom');
+          },
+        },
+      },
+      {
+        id: 'async',
+        name: 'async.example',
+        details: [{ value: '20', label: 'requests' }],
+        action: {
+          label: 'Async fail',
+          state: 'done',
+          result: 'Still controlled',
+          onRun: () => Promise.reject(new Error('async boom')),
+        },
+      },
+    ];
+    const host = mountInCard({ rows: controlledRows, defaultOpen: 'sync' });
+    act(() => host.querySelector<HTMLButtonElement>('.nk-wr__act button')!.click());
+    expect(words(host, '.nk-wr__status')).toEqual(['Controlled']);
+
+    act(() => host.querySelectorAll<HTMLButtonElement>('li > button.nk-wr__row')[1]!.click());
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('.nk-wr__act button')!.click();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(words(host, '.nk-wr__status')).toEqual(['Still controlled']);
+    expect(unhandled).toEqual([]);
+  } finally {
+    window.removeEventListener('unhandledrejection', onUnhandled);
+  }
 });

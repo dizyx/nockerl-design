@@ -14,6 +14,9 @@ import com.dizyx.nockerl.design.components.NockerlWidgetGrid
 import com.dizyx.nockerl.design.components.NockerlWidgetGridItem
 import com.dizyx.nockerl.design.components.NockerlWidgetLargeBody
 import com.dizyx.nockerl.design.components.NockerlWidgetRow
+import com.dizyx.nockerl.design.components.NockerlWidgetRowAction
+import com.dizyx.nockerl.design.components.NockerlWidgetRowActionState
+import com.dizyx.nockerl.design.components.NockerlWidgetRowDetail
 import com.dizyx.nockerl.design.components.NockerlWidgetRows
 import com.dizyx.nockerl.design.components.NockerlWidgetShape
 import com.dizyx.nockerl.design.components.NockerlWidgetShape.LARGE
@@ -154,6 +157,40 @@ class WidgetsAskedTest {
             "each shape" to { Page(TALL, SQUARE, LARGE, WIDE, SQUARE, onAdd = {}) },
             "with a card that has grown" to { Page(SQUARE, SQUARE, TALL, grows = LARGE, large = listOf("1")) },
             "with holding and menu" to { Page(SQUARE, TALL, WIDE, onOrder = {}, onRemove = {}, onAdd = {}) },
+            "with an open row inside a large card" to {
+                val cdn =
+                    listOf(
+                        NockerlWidgetRow(
+                            id = "shop",
+                            name = "shop.example",
+                            says = "12,300 requests",
+                            end = "640 MB",
+                            details =
+                                listOf(
+                                    NockerlWidgetRowDetail("12,300", "requests"),
+                                    NockerlWidgetRowDetail("640 MB", "traffic"),
+                                    NockerlWidgetRowDetail("71 %", "from the cache"),
+                                    NockerlWidgetRowDetail("$0.18", "this month"),
+                                    NockerlWidgetRowDetail("shop.example\nwww.shop.example", "addresses"),
+                                ),
+                            action =
+                                NockerlWidgetRowAction(
+                                    label = "Empty the cache",
+                                    state = NockerlWidgetRowActionState.DONE,
+                                    result = "Emptied just now",
+                                ),
+                        ),
+                    )
+                NockerlWidgetGrid(
+                    widgets = listOf(NockerlWidgetGridItem("cdn", "CDN", LARGE, grows = LARGE)),
+                    large = listOf("cdn"),
+                ) { _, _ ->
+                    NockerlWidget("CDN", value = "98 %", says = "from the cache") {
+                        NockerlPeakChart(month.take(14), fillsHeight = true)
+                        NockerlWidgetRows(cdn, defaultOpen = "shop")
+                    }
+                }
+            },
         )
 
     @Test

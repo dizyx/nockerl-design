@@ -8,7 +8,7 @@
  *
  * In a NockerlWidgetGrid, somebody can make it larger, and there it has more to say: all of `largeBody`. Its title is the button for that.
  */
-import { forwardRef, useContext, useMemo } from 'react';
+import { Children, forwardRef, isValidElement, useCallback, useContext, useMemo, useRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -20,13 +20,15 @@ import { isEscape, spendEscape } from '../layers.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlIcon } from '../primitives/Icon.js';
+import { NockerlMarkLine } from '../primitives/MarkLine.js';
+import { NockerlPeakChart } from '../primitives/PeakChart.js';
 import { NockerlSkeleton } from '../primitives/Skeleton.js';
 import { StateSign } from '../primitives/StateSign.js';
 import { NockerlSurface } from '../primitives/Surface.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
 import type { NockerlWidgetBody, NockerlWidgetLargeBody, NockerlWidgetState } from '../widget.js';
 import { isNothing, readBodies, readBody, stateOf, textOf } from '../widgetBody.js';
-import { ChangesSize, IsLarge } from '../widgetSize.js';
+import { ChangesSize, IsLarge, RowOpens } from '../widgetSize.js';
 import { WidgetBody } from './WidgetBody.js';
 
 export interface NockerlWidgetProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'children'> {
@@ -113,9 +115,10 @@ export const NOCKERL_WIDGET_STYLES = `
 .nk-wdg__all--large > .nk-wdg__arrows { opacity: 1; }
 .nk-wdg__all--large > .nk-wdg__title { padding-inline-end: calc(var(--space-8) - var(--space-0-5)); }
 @media (hover: hover) { .nk-wdg:hover .nk-wdg__all--grows > .nk-wdg__arrows { opacity: 1; } .nk-wdg:hover .nk-wdg__all--grows > .nk-wdg__title { padding-inline-end: calc(var(--space-8) - var(--space-0-5)); } }
-/* Above a list, a graph is as low as it can be. The list has the rest, and gives some of it back when it has only a few rows. */
-.nk-wdg__all--large > .nk-wdg__in > .nk-ml:not(:only-child), .nk-ws--large > .nk-ml:not(:only-child) { flex: none; height: calc(var(--space-16) + var(--space-6) + var(--space-1)); }
-.nk-wdg__all--large > .nk-wdg__in > .nk-pkc:not(:only-child) { flex: 1000 0 0%; min-height: calc(var(--space-16) + var(--space-12)); max-height: calc(3 * var(--space-16) - var(--space-2)); }
+/* Above a list, a graph is as low as it can be. The list has the rest, and gives some of it back when it has only a few rows. When a row opens, the graph gives more room, down to 80. */
+.nk-wdg__all--large > .nk-wdg__in > .nk-ml:not(:only-child) { flex: none; height: calc(var(--space-16) + var(--space-6) + var(--space-1) - var(--nk-row-open, 0) * var(--space-3)); }
+.nk-ws--large > .nk-ml:not(:only-child) { flex: none; height: calc(var(--space-16) + var(--space-6) + var(--space-1)); }
+.nk-wdg__all--large > .nk-wdg__in > .nk-pkc:not(:only-child) { flex: 1000 0 0%; min-height: calc(var(--space-16) + var(--space-12) - var(--nk-row-open, 0) * var(--space-8)); max-height: calc(3 * var(--space-16) - var(--space-2)); }
 .nk-ws--large > .nk-pkc:not(:only-child) { flex: none; height: calc(2 * var(--space-16)); }
 :is(.nk-wdg__all--large > .nk-wdg__in > * + .nk-ws, .nk-wdg__all--large > :is(.nk-wdg__number, .nk-wdg__about) ~ .nk-wdg__in > .nk-ws:first-child) { --nk-ws-above: var(--space-2); }
 ${WIDGET_SCROLL_STYLES}
@@ -155,6 +158,21 @@ const Quiet = () => (
   </div>
 );
 
+/** Draws app-supplied children. In a large card, leading graphs stay fixed above the scrolling list just like `WidgetBody`. */
+function WidgetChildren({ ariaLabel, children }: { ariaLabel: string; children: ReactNode }) {
+  const isLarge = useContext(IsLarge) ?? false;
+  if (!isLarge) return <WidgetScroll ariaLabel={ariaLabel}>{children}</WidgetScroll>;
+  const all = Children.toArray(children);
+  const first = all.findIndex((one) => !isValidElement(one) || (one.type !== NockerlPeakChart && one.type !== NockerlMarkLine));
+  if (first <= 0) return <WidgetScroll ariaLabel={ariaLabel}>{children}</WidgetScroll>;
+  return (
+    <>
+      {all.slice(0, first)}
+      <WidgetScroll ariaLabel={ariaLabel}>{all.slice(first)}</WidgetScroll>
+    </>
+  );
+}
+
 /**
  * One small card of a page with many.
  *
@@ -172,6 +190,27 @@ export const NockerlWidget = forwardRef<HTMLElement, NockerlWidgetProps>(functio
   const [name = '', number, words, line, time] = [title, value, says, about, asOf].map(textOf);
   /** Whether somebody has made it larger. Where nobody can do that, nobody knows. */
   const [isLarge, changesSize] = [useContext(IsLarge), useContext(ChangesSize)];
+  const insideRef = useRef<HTMLDivElement>(null);
+  const rowOpenRef = useRef(0);
+  const applyRowOpen = useCallback((el: HTMLDivElement | null, part: number) => {
+    if (!el) return;
+    if (part > 0) el.style.setProperty('--nk-row-open', part.toFixed(4));
+    else el.style.removeProperty('--nk-row-open');
+  }, []);
+  const setInside = useCallback(
+    (el: HTMLDivElement | null) => {
+      insideRef.current = el;
+      applyRowOpen(el, rowOpenRef.current);
+    },
+    [applyRowOpen],
+  );
+  const onRowOpen = useCallback(
+    (part: number) => {
+      rowOpenRef.current = part;
+      applyRowOpen(insideRef.current, part);
+    },
+    [applyRowOpen],
+  );
   const canGrow = isLarge !== undefined;
   const small = useMemo(() => [readBody(body) ?? []].flat(), [body]);
   const large = useMemo(() => (isLarge ? readBodies(largeBody) : []), [isLarge, largeBody]);
@@ -226,26 +265,28 @@ export const NockerlWidget = forwardRef<HTMLElement, NockerlWidgetProps>(functio
           </p>
         )}
         {quietLine && !isWrong && !isQuiet && <p className="nk-wdg__about">{quietLine}</p>}
-        <div className="nk-wdg__in">
-          {isWrong ? (
-            <Wrong onRetry={onRetry} isLoading={isLoading} />
-          ) : isQuiet ? (
-            <Quiet />
-          ) : (
-            <Safe
-              of={bodies.length > 0 ? bodies : children}
-              otherwise={(again) => (
-                <Wrong
-                  onRetry={() => {
-                    again();
-                    onRetry?.();
-                  }}
-                />
-              )}
-            >
-              {bodies.length > 0 ? <WidgetBody bodies={bodies} title={name} sign={sign} picture={picture} onOpen={onOpen} hrefOf={hrefOf} /> : <WidgetScroll ariaLabel={name}>{children}</WidgetScroll>}
-            </Safe>
-          )}
+        <div ref={setInside} className="nk-wdg__in">
+          <RowOpens value={isLarge ? onRowOpen : undefined}>
+            {isWrong ? (
+              <Wrong onRetry={onRetry} isLoading={isLoading} />
+            ) : isQuiet ? (
+              <Quiet />
+            ) : (
+              <Safe
+                of={bodies.length > 0 ? bodies : children}
+                otherwise={(again) => (
+                  <Wrong
+                    onRetry={() => {
+                      again();
+                      onRetry?.();
+                    }}
+                  />
+                )}
+              >
+                {bodies.length > 0 ? <WidgetBody bodies={bodies} title={name} sign={sign} picture={picture} onOpen={onOpen} hrefOf={hrefOf} /> : <WidgetChildren ariaLabel={name}>{children}</WidgetChildren>}
+              </Safe>
+            )}
+          </RowOpens>
         </div>
         {canGrow && <Arrows isLarge={isLarge} />}
       </CardGlides>

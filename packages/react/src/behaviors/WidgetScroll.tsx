@@ -35,7 +35,9 @@ export function WidgetScroll({ ariaLabel, children }: { ariaLabel: string; child
         for (const edge of ['--nk-ws-gone', '--nk-ws-more']) style.removeProperty(edge);
         return setScrolls(false);
       }
-      const more = one.scrollHeight - one.clientHeight;
+      // The ::after spacer is empty room below the list, so only real content beyond it counts as overflow or fades.
+      const low = parseFloat(getComputedStyle(one, '::after').height) || 0;
+      const more = Math.max(0, one.scrollHeight - one.clientHeight - low);
       setScrolls(more > 1);
       const fades = (behind: number): string => Math.min(1, Math.max(0, behind / FADES)).toFixed(3);
       style.setProperty('--nk-ws-gone', fades(scrollTop));

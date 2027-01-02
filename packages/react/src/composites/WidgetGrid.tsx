@@ -25,7 +25,7 @@ import { NockerlIconButton } from '../primitives/IconButton.js';
 import { UNDER_THE_MOUSE } from '../underTheMouse.js';
 import { useAtOnce } from '../useAtOnce.js';
 import { BETWEEN, gridRoom, largerOf, MOST, placesIn, seenOrder, TWO_FROM, WIDE_FROM, wideFor, type GridPlace, type NockerlWidgetGridItem } from '../widgetGrid.js';
-import { ChangesSize, IsLarge } from '../widgetSize.js';
+import { ChangesSize, IsLarge, WidgetShape } from '../widgetSize.js';
 import { NockerlWidget } from './Widget.js';
 
 export interface NockerlWidgetGridProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -334,11 +334,13 @@ export const NockerlWidgetGrid = forwardRef<HTMLDivElement, NockerlWidgetGridPro
                     ) : (
                       <>
                         <IsLarge value={item.grows ? !!item.small : undefined}>
-                          <AsItWas isGone={gone}>
-                            <Safe of={item.id} otherwise={(again) => <NockerlWidget title={item.name} hasFailed onRetry={again} />}>
-                              {gone ? null : cardOf(item)}
-                            </Safe>
-                          </AsItWas>
+                          <WidgetShape value={item.shape}>
+                            <AsItWas isGone={gone}>
+                              <Safe of={item.id} otherwise={(again) => <NockerlWidget title={item.name} hasFailed onRetry={again} />}>
+                                {gone ? null : cardOf(item)}
+                              </Safe>
+                            </AsItWas>
+                          </WidgetShape>
                         </IsLarge>
                         {canHold && (
                           <NockerlIconButton
