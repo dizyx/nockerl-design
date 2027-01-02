@@ -2,6 +2,14 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.24.1
+
+Released 2027-01-02. One repair for a wide card, and nothing else.
+
+### Every platform
+
+- **The name of an open part in `NockerlCutCard` keeps its distance to the line above it,** on React and Android, when the parts lie below each other in a wide card, as on an unfolded phone. The line comes down further there, and it came close to the name or even ran through it. Up to a width of 419 nothing changes.
+
 ## 2.24.0
 
 Released 2027-01-02. A whole page can be one card now, cut into its parts by slanted lines, and Android has rows for settings. The page of a filter gets fainter towards its pill. The rest are small repairs, and no app has to change anything.

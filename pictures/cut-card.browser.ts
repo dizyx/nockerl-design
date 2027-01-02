@@ -9,6 +9,7 @@
 // - a page that is scrolled to its end stays there when the app renders again, and only goes up as far as the card gets lower
 // - rows that arrive while a part opens, and a window that gets narrow in the middle of it
 // - RTL mirroring and 200% text scaling wrap without clipping
+// - the name of an open part keeps its distance to the line above it, however wide the card is
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { open } from './serve';
 
@@ -174,6 +175,27 @@ test('slanted :focus-visible ring paints along the polygon without shifting the 
   expect(focusInfo.ringInset).toBe(4);
   expect(focusInfo.beforeContent).not.toBe('none');
   expect(await snapshot()).toEqual(before);
+});
+
+test('the name of an open part keeps its distance to the line above it, however wide the card is', async () => {
+  const openAt = async (width: number, id: string): Promise<Record<'air' | 'rows' | 'sign', number>> => {
+    await mount({ width, pageHeight: 900, initial: id });
+    return page.evaluate((part) => {
+      const strip = document.querySelector<HTMLElement>(`.nk-cc__strip[data-id="${part}"]`)!;
+      const [all, name, sign, rows] = [strip, ...['.nk-cc__words', '.nk-cc__sign', '.nk-cc__rows'].map((one) => strip.querySelector(one)!)].map((one) => one!.getBoundingClientRect());
+      const cut = parseFloat(getComputedStyle(strip).getPropertyValue('--cut'));
+      const line = part === 'look' ? 0 : cut * (1 - (name!.left - all!.left) / all!.width);
+      return { air: name!.top - all!.top - line, rows: rows!.top - name!.bottom, sign: (sign!.top + sign!.bottom - name!.top - name!.bottom) / 2 };
+    }, id);
+  };
+  for (const id of ['look', 'voice', 'server']) {
+    const phone = await openAt(419, id);
+    expect(phone.air).toBeGreaterThan(12);
+    for (const width of [717, 829, 979]) {
+      const wide = await openAt(width, id);
+      for (const what of ['air', 'rows', 'sign'] as const) expect(Math.abs(wide[what] - phone[what])).toBeLessThan(1);
+    }
+  }
 });
 
 test('opening a tall part lets the page scroll and keeps its head in view with as much content as fits', async () => {

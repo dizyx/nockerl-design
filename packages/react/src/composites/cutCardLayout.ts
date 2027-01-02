@@ -7,6 +7,7 @@ import {
   CUT_SIGN_SIZE,
   contentOpacity,
   cutDepthFor,
+  cutHeadLower,
   headPose,
   type HeadPose,
   type StripMotion,
@@ -83,7 +84,7 @@ export function measureCutCardTargets(
     const w = words.offsetWidth;
     const h = words.offsetHeight || 34;
     wordSizes.push({ w, h });
-    const headH = isBeside ? Math.max(CUT_HEAD_BESIDE, h + 44) : Math.max(CUT_HEAD_STACK, h + 32);
+    const headH = (isBeside ? Math.max(CUT_HEAD_BESIDE, h + 44) : Math.max(CUT_HEAD_STACK, h + 32)) + cutHeadLower(i, cut, isBeside);
     headHighs.push(headH);
     strip.style.setProperty('--nk-cc-head', `${headH}px`);
     if (isBeside) {
