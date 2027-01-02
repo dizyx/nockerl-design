@@ -54,12 +54,13 @@ private fun AllFields() =
             for (open in listOf(null, "model", "work")) SampleOpeningFields(SampleFields, open)
             SampleOpeningFields(listOf(Work, Sampling), "sampling")
             SampleOpeningFields(listOf(Model, Work, Sampling), "model")
+            SampleOpeningFields(listOf(Model.copy(logo = FlakeLogo), Work), null)
         }
     }
 
-/** Closed, and with each of them open. Three of them have no room beside each other on a phone. */
-@ShowkaseComposable(name = "OpeningFields", group = GROUP, heightDp = 1100)
-@Preview(heightDp = 1100)
+/** Closed, and with each of them open. Three of them have no room beside each other on a phone. The last one has a logo and no sign. */
+@ShowkaseComposable(name = "OpeningFields", group = GROUP, heightDp = 1180)
+@Preview(heightDp = 1180)
 @Composable
 fun GalleryOpeningFields() = AllFields()
 

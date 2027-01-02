@@ -9593,7 +9593,7 @@
           "type": "ReactElement",
           "optional": true,
           "default": null,
-          "description": "A sign before the words."
+          "description": "A sign before the words. A logo keeps its own colors, as an <code>&lt;svg&gt;</code> that has some or as an <code>&lt;img&gt;</code>."
         },
         {
           "name": "content",
