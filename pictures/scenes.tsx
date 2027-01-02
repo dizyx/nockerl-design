@@ -38,6 +38,7 @@ import { TOOLS } from './scenes-tools';
 import { TRIANGLES } from './scenes-triangles';
 import { UNSEEN } from './scenes-unseen';
 import { WIDGET_CARDS } from './scenes-widget-cards';
+import { WIDGET_ROW_OPENS } from './scenes-widget-row-opens';
 import { WIDGETS } from './scenes-widgets';
 import { WINDOWS } from './scenes-window';
 import {
@@ -306,6 +307,7 @@ export const SCENES: Scene[] = [
   ...UNSEEN,
   ...WIDGETS,
   ...WIDGET_CARDS,
+  ...WIDGET_ROW_OPENS,
   ...TRIANGLES,
   ...GROUND_SCENES,
   ...CUT_CARD_SCENES,

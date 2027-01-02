@@ -8391,7 +8391,7 @@
           "type": "readonly NockerlWidgetRow[]",
           "optional": false,
           "default": null,
-          "description": "The rows, from the top to the bottom: <code>{ id, sign, name, says, end, state, values, href, external }</code>."
+          "description": "The rows, from the top to the bottom: <code>{ id, sign, name, says, end, state, values, href, external, details, action }</code>."
         },
         {
           "name": "lines",
@@ -8412,7 +8412,28 @@
           "type": "(id: string) => void",
           "optional": true,
           "default": null,
-          "description": "Makes every row a button, and is called with the <code>id</code> of the one that somebody has clicked on."
+          "description": "Makes every row a button, and is called with the <code>id</code> of the one that somebody has clicked on. Rows that open in place do not call this."
+        },
+        {
+          "name": "open",
+          "type": "string | null",
+          "optional": true,
+          "default": null,
+          "description": "Controlled <code>id</code> of the row that is open in a large card, or <code>null</code> when all are closed."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "string | null",
+          "optional": true,
+          "default": "null",
+          "description": "The <code>id</code> of the row that starts open when uncontrolled."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(id: string | null) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the <code>id</code> of the row that opened, or <code>null</code> when it closed."
         },
         {
           "name": "ariaLabel",
@@ -11247,6 +11268,81 @@
           "optional": true,
           "default": null,
           "description": "It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Left out, a full <code>http:</code>, <code>https:</code> or <code>//</code> address of another origin does this by itself. Without an <code>href</code> it draws nothing."
+        },
+        {
+          "name": "details",
+          "type": "readonly NockerlWidgetRowDetail[]",
+          "optional": true,
+          "default": null,
+          "description": "Pairs of a value and its name shown when the row opens in a large card. Ignored in smaller cards."
+        },
+        {
+          "name": "action",
+          "type": "NockerlWidgetRowAction",
+          "optional": true,
+          "default": null,
+          "description": "One button shown below the pairs when the row opens in a large card. Ignored in smaller cards."
+        }
+      ]
+    },
+    "NockerlWidgetRowAction": {
+      "file": "packages/react/src/behaviors/WidgetRowPanel.tsx",
+      "propsType": "NockerlWidgetRowAction",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What the button says, such as \"Empty the cache\"."
+        },
+        {
+          "name": "onRun",
+          "type": "() => string | void | Promise<string | void>",
+          "optional": true,
+          "default": null,
+          "description": "Runs at once when pressed. Returns the words shown beside the button when done, or throws the error message."
+        },
+        {
+          "name": "state",
+          "type": "NockerlWidgetRowActionState",
+          "optional": true,
+          "default": null,
+          "description": "Controlled state when the app tracks the run itself.",
+          "words": [
+            "runs",
+            "done",
+            "failed"
+          ]
+        },
+        {
+          "name": "result",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Words beside the button for a controlled <code>done</code> or <code>failed</code> state, such as \"Emptied just now\"."
+        }
+      ]
+    },
+    "NockerlWidgetRowDetail": {
+      "file": "packages/react/src/behaviors/WidgetRowPanel.tsx",
+      "propsType": "NockerlWidgetRowDetail",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What stands above: a number such as \"12,300\", words such as \"Off\", or several lines separated by newlines."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What it is, small and gray below the value, such as \"requests\"."
         }
       ]
     },

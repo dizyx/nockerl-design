@@ -4,23 +4,39 @@
  * The rows share the height of their card. Are there more than have room, the last line says how many, so none is ever cut off. In a tall card with fewer than five,
  * they begin at the top. In a card that somebody has made larger, all of them are there, with a thin line between them, and the card scrolls.
  *
+ * In a large card, a row with `details` or an `action` ends in a small gray arrow and opens in place with a tap, one at a time, while a graph above the list makes room.
+ *
  * A state has one color and one sign, and where it stands depends on the row: a row without a sign of its own begins with it, one with a sign ends with it, and one
  * that has both takes its color.
  */
-import { forwardRef } from 'react';
+import { forwardRef, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { MORE_STYLES, moreSaid } from '../moreRows.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { leadsOutside, OUTSIDE_SIGN, OUTSIDE_WORDS, usePageAddress } from '../primitives/goesOut.js';
+import { NockerlIcon } from '../primitives/Icon.js';
 import { Mountains } from '../primitives/Mountains.js';
 import { NOCKERL_PEAK_CHART_STYLES } from '../primitives/PeakChart.js';
 import { StateSign, stateWords } from '../primitives/StateSign.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
+import { useUnfolds } from '../unfolds.js';
 import { inLarge, sharesHeight, useCardRoom } from '../useCardRoom.js';
 import type { NockerlWidgetState } from '../widget.js';
+import { RowOpens, WidgetShape } from '../widgetSize.js';
 import { Opens } from './Opens.js';
+import {
+  scrollOpenRowIntoView,
+  useRowRuns,
+  WIDGET_ROW_PANEL_STYLES,
+  WidgetRowPanel,
+  type NockerlWidgetRowAction,
+  type NockerlWidgetRowActionState,
+  type NockerlWidgetRowDetail,
+} from './WidgetRowPanel.js';
+
+export type { NockerlWidgetRowAction, NockerlWidgetRowActionState, NockerlWidgetRowDetail };
 
 /** One row of a `NockerlWidgetRows`. */
 export interface NockerlWidgetRow {
@@ -48,17 +64,27 @@ export interface NockerlWidgetRow {
    * `http:`, `https:` or `//` address of another origin does this by itself. Without an `href` it draws nothing.
    */
   external?: boolean | undefined;
+  /** Pairs of a value and its name shown when the row opens in a large card. Ignored in smaller cards. */
+  details?: readonly NockerlWidgetRowDetail[] | undefined;
+  /** One button shown below the pairs when the row opens in a large card. Ignored in smaller cards. */
+  action?: NockerlWidgetRowAction | undefined;
 }
 
 export interface NockerlWidgetRowsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** The rows, from the top to the bottom: `{ id, sign, name, says, end, state, values, href, external }`. */
+  /** The rows, from the top to the bottom: `{ id, sign, name, says, end, state, values, href, external, details, action }`. */
   rows: readonly NockerlWidgetRow[];
   /** With 2, a name may take two lines. */
   lines?: 1 | 2 | undefined;
   /** How many there are besides these. The last line counts them with the ones that have no room. */
   more?: number | undefined;
-  /** Makes every row a button, and is called with the `id` of the one that somebody has clicked on. */
+  /** Makes every row a button, and is called with the `id` of the one that somebody has clicked on. Rows that open in place do not call this. */
   onOpen?: ((id: string) => void) | undefined;
+  /** Controlled `id` of the row that is open in a large card, or `null` when all are closed. */
+  open?: string | null | undefined;
+  /** The `id` of the row that starts open when uncontrolled. */
+  defaultOpen?: string | null | undefined;
+  /** Called with the `id` of the row that opened, or `null` when it closed. */
+  onOpenChange?: ((id: string | null) => void) | undefined;
   /** What a screen reader calls the list, such as "Who works right now". */
   ariaLabel?: string | undefined;
 }
@@ -100,6 +126,7 @@ ${stateWords('.nk-wr__tint.nk-wr__tint')}
 .nk-wr--values > .nk-wr__rows > .nk-others { box-sizing: border-box; flex: none; padding-bottom: calc(var(--space-1) + var(--space-0-5)); }
 .nk-wr--values > .nk-wr__rows > li > .nk-wr__row { grid-template-rows: minmax(var(--space-6), 1fr); align-content: stretch; align-items: end; padding-block: calc(var(--space-1) + var(--space-0-5)); }
 .nk-wr--values > .nk-wr__rows > .nk-wr__below > .nk-wr__row { grid-auto-flow: row; grid-template: auto minmax(var(--space-5), 1fr) / minmax(0, 1fr) fit-content(50%); align-items: baseline; column-gap: var(--space-2); }
+.nk-wr--expandable.nk-wr--values > .nk-wr__rows > .nk-wr__below > .nk-wr__row { grid-template-columns: minmax(0, 1fr) fit-content(50%) auto; }
 .nk-wr__values { position: relative; align-self: stretch; min-width: 0; }
 .nk-wr__values > .nk-pkc { position: absolute; inset: 0; }
 .nk-wr__below .nk-wr__values, .nk-wr__below .nk-wr__words:nth-last-child(2) { grid-column: 1 / -1; }
@@ -111,6 +138,7 @@ ${inLarge('.nk-wr--large', '.nk-wr__rows', '.nk-wr__row')}
 .nk-wr--large.nk-wr--values > .nk-wr__rows > li { min-height: calc(var(--space-12) + var(--space-0-5)); }
 .nk-wr--large.nk-wr--values { --nk-wr-most: calc(var(--space-16) + var(--space-3) + var(--space-px)); max-height: calc(var(--nk-rows) * var(--nk-wr-most) - var(--space-3)); }
 .nk-wr--large.nk-wr--values:has(> .nk-wr__rows > .nk-wr__below) { --nk-wr-most: calc(var(--space-16) + var(--space-8) + var(--space-px)); }
+${WIDGET_ROW_PANEL_STYLES}
 /* As a button, a row has all of the room up to the next one. Its ground is a little wider than its words. */
 :is(a, button).nk-wr__row { cursor: pointer; }
 :is(a, button).nk-wr__row::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--space-2)); border-radius: var(--radius-small); transition: background-color var(--motion-duration-fast); }
@@ -118,8 +146,10 @@ ${inLarge('.nk-wr--large', '.nk-wr__rows', '.nk-wr__row')}
 :is(a, button).nk-wr__row:active::before { background: ${PRESSED}; }
 :is(a, button).nk-wr__row:focus-visible::before { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 ${MORE_STYLES}
-@media (prefers-reduced-motion: reduce) { :is(a, button).nk-wr__row::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { :is(a, button).nk-wr__row::before, .nk-wr__chev svg { transition: none; } }
 `;
+
+const hasMore = (row: NockerlWidgetRow): boolean => (row.details?.length ?? 0) > 0 || row.action !== undefined;
 
 /** What only a screen reader says, behind a short pause. */
 const Said = ({ children }: { children?: ReactNode }) => <span className="nk-wr__said">, {children}</span>;
@@ -133,18 +163,88 @@ const inWords = (values: readonly number[]): string => {
 /** One mountain alone has no distance to the next one, and none at all has no line. */
 const enough = (values: readonly number[]): readonly number[] => (values.length > 1 ? values : [0, 0, ...values].slice(-2));
 
-function Row({ row, page, onOpen }: { row: NockerlWidgetRow; page: string } & Pick<NockerlWidgetRowsProps, 'onOpen'>) {
-  const { id, sign, name, says, end, state, values, href, external } = row;
+interface RowProps {
+  row: NockerlWidgetRow;
+  page: string;
+  onOpen?: ((id: string) => void) | undefined;
+  canExpand: boolean;
+  reserveChevron: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+  onProgress: (id: string, at: number) => void;
+  runState?: NockerlWidgetRowActionState | undefined;
+  runResult?: string | undefined;
+  onRun?: (() => void) | undefined;
+  itemClass?: string | undefined;
+  away: boolean;
+}
+
+function RowItem({ row, page, onOpen, canExpand, reserveChevron, isOpen, onToggle, onProgress, runState, runResult, onRun, itemClass, away }: RowProps) {
+  const { id, sign, name, says, end, state, values, href, external, details, action } = row;
+  const itemRef = useRef<HTMLLIElement>(null);
+  const saysRef = useRef<HTMLSpanElement>(null);
+  const saysHigh = useRef(0);
+  const panelId = useId();
+
+  const { there, box } = useUnfolds<HTMLDivElement>(canExpand && isOpen, {
+    can: canExpand,
+    closed: (panel) => {
+      if (!says || values) return 0;
+      if (saysHigh.current > 0) return saysHigh.current;
+      // Mounted open from the start: derive the single-line height of `says` from the rendered font size.
+      const base = parseFloat(getComputedStyle(panel).fontSize) || 14;
+      return base * (16 / 14);
+    },
+    along: (panel, at) => {
+      const part = at === undefined ? (isOpen ? 1 : 0) : at;
+      onProgress(id, part);
+      const inner = panel.firstElementChild as HTMLElement | null;
+      if (inner) {
+        if (at === undefined) inner.style.removeProperty('opacity');
+        else inner.style.opacity = `${Math.min(1, at * 2.5)}`;
+      }
+      if (isOpen) scrollOpenRowIntoView(itemRef.current);
+    },
+  });
+
+  // Keep `says` and `end` away while the panel is open or closing so the total row height never jumps.
+  const hidesSummary = canExpand && there;
+
+  useLayoutEffect(() => {
+    if (!hidesSummary && saysRef.current) {
+      const h = saysRef.current.getBoundingClientRect().height;
+      if (h > 0) saysHigh.current = h;
+    }
+  });
+
+  const mountedOpen = useRef(canExpand && isOpen);
+  useLayoutEffect(() => {
+    if (mountedOpen.current) onProgress(id, 1);
+    // Only on initial mount when starting already open (e.g. defaultOpen); transitions go through useUnfolds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (mountedOpen.current) scrollOpenRowIntoView(itemRef.current);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!canExpand || !there) onProgress(id, 0);
+  }, [canExpand, there, id, onProgress]);
+
+  useEffect(() => () => onProgress(id, 0), [id, onProgress]);
+
   const isSigned = Boolean(sign);
   const isBelow = values && !isSigned;
-  // Without an address there is no other page, so the sign would say something that is not true.
-  const goesOut = typeof href === 'string' && (external ?? leadsOutside(href, page));
+  // A row that opens in place leads nowhere else, also when the others do.
+  const goesOut = !canExpand && typeof href === 'string' && (external ?? leadsOutside(href, page));
   // With a sign and something at the end, both take the color. With only one of them, the sign of the state has the other place. Above mountains it has none of its
   // own, so there it stands in front of what is at the end.
   const its = state && <StateSign state={state} />;
   const first = isSigned ? sign : !isBelow && its;
-  const atEnd = (isSigned && !end) || isBelow ? its : undefined;
-  const tint = state && end && (isSigned || isBelow) ? `nk-wr__tint nk-wr__tint--${state}` : '';
+  const shownEnd = hidesSummary ? undefined : end;
+  const shownSays = hidesSummary ? undefined : says;
+  const atEnd = hidesSummary ? undefined : (isSigned && !end) || isBelow ? its : undefined;
+  const tint = state && shownEnd && (isSigned || isBelow) ? `nk-wr__tint nk-wr__tint--${state}` : '';
 
   const nameSaid = (
     <>
@@ -175,30 +275,50 @@ function Row({ row, page, onOpen }: { row: NockerlWidgetRow; page: string } & Pi
           ) : (
             theName
           )}
-          {says && !values && (
-            <span className="nk-wr__says">
+          {shownSays && !values && (
+            <span ref={saysRef} className="nk-wr__says">
               <Said />
-              {says}
+              {shownSays}
             </span>
           )}
         </span>
       )}
       {values && !isBelow && <Range values={values} />}
-      {(atEnd || end) && (
+      {(atEnd || shownEnd) && (
         <span className={`nk-wr__end ${tint}`}>
-          {end && <Said />}
+          {shownEnd && <Said />}
           {atEnd}
-          {end && <span>{end}</span>}
+          {shownEnd && <span>{shownEnd}</span>}
+        </span>
+      )}
+      {reserveChevron && (
+        <span className="nk-wr__chev" aria-hidden="true">
+          {canExpand && <NockerlIcon name="chevronDown" strokeWidth={1.5} />}
         </span>
       )}
       {isBelow && <Range values={values} />}
       {goesOut && <span className="nk-wr__said">{OUTSIDE_WORDS}</span>}
     </>
   );
+  const rowClass = `nk-wr__row${first ? ' nk-wr__row--signed' : ''}`;
+  const liClass = [itemClass, canExpand && 'nk-wr__item'].filter(Boolean).join(' ') || undefined;
   return (
-    <Opens id={id} href={href} external={goesOut} onOpen={onOpen} className={`nk-wr__row${first ? ' nk-wr__row--signed' : ''}`}>
-      {all}
-    </Opens>
+    <li ref={itemRef} className={liClass} data-row={name} data-away={away ? '' : undefined} data-open={canExpand && isOpen ? '' : undefined}>
+      {canExpand ? (
+        <button type="button" className={rowClass} aria-expanded={isOpen} aria-controls={there ? panelId : undefined} onClick={onToggle}>
+          {all}
+        </button>
+      ) : (
+        <Opens id={id} href={href} external={goesOut} onOpen={onOpen} className={rowClass}>
+          {all}
+        </Opens>
+      )}
+      {canExpand && there && (
+        <div ref={box} id={panelId} className="nk-wr__panel" inert={!isOpen}>
+          <WidgetRowPanel details={details} action={action} runState={runState} runResult={runResult} onRun={onRun} />
+        </div>
+      )}
+    </li>
   );
 }
 
@@ -215,33 +335,99 @@ const Range = ({ values }: { values: readonly number[] }) => (
  * @example
  * <NockerlWidgetRows ariaLabel="Services" rows={[{ id: 'web', name: 'Website', state: 'done', end: '5 hours' }, { id: 'mail', name: 'Mail', state: 'failed', end: '4 min' }]} />
  */
-export const NockerlWidgetRows = forwardRef<HTMLDivElement, NockerlWidgetRowsProps>(function NockerlWidgetRows({ rows, lines = 1, more = 0, onOpen, ariaLabel, className, style, ...rest }, ref) {
+export const NockerlWidgetRows = forwardRef<HTMLDivElement, NockerlWidgetRowsProps>(function NockerlWidgetRows(
+  { rows, lines = 1, more = 0, onOpen, open: controlledOpen, defaultOpen = null, onOpenChange, ariaLabel, className, style, ...rest },
+  ref,
+) {
   const page = usePageAddress();
+  const shape = useContext(WidgetShape);
+  const onRowOpen = useContext(RowOpens);
   const { list, drawn, shown, isFew, isLarge } = useCardRoom<HTMLUListElement>(rows.length, { hasMore: more > 0 });
+  const canExpandRows = isLarge && (shape === undefined || shape === 'large');
+  const hasExpandable = canExpandRows && rows.some(hasMore);
   const hasValues = rows.some(({ values }) => values);
   const isWide = hasValues || rows.some(({ says }) => says);
+
+  const [internalOpen, setInternalOpen] = useState<string | null>(defaultOpen);
+  const wasExpandable = useRef(canExpandRows);
+  useEffect(() => {
+    if (wasExpandable.current && !canExpandRows) setInternalOpen(null);
+    wasExpandable.current = canExpandRows;
+  }, [canExpandRows]);
+
+  const rawOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const openId = canExpandRows && rawOpen !== null && rows.some((row) => row.id === rawOpen && hasMore(row)) ? rawOpen : null;
+  const openRef = useRef(openId);
+  openRef.current = openId;
+
+  const toggle = useCallback(
+    (id: string) => {
+      const next = openRef.current === id ? null : id;
+      if (controlledOpen === undefined) setInternalOpen(next);
+      onOpenChange?.(next);
+    },
+    [controlledOpen, onOpenChange],
+  );
+
+  const { closedNotice, triggerRun, stateOfRow } = useRowRuns(rows, openRef);
+
+  const progressMap = useRef(new Map<string, number>());
+  const onProgress = useCallback(
+    (id: string, at: number) => {
+      if (at > 0) progressMap.current.set(id, at);
+      else progressMap.current.delete(id);
+      let sum = 0;
+      for (const value of progressMap.current.values()) sum += value;
+      onRowOpen?.(Math.min(1, sum));
+    },
+    [onRowOpen],
+  );
+  useEffect(() => () => onRowOpen?.(0), [onRowOpen]);
+
   return (
     <div
       {...rest}
       ref={ref}
-      className={['nk-wr', lines === 2 && 'nk-wr--two', isWide && 'nk-wr--wide', hasValues && 'nk-wr--values', isLarge && 'nk-wr--large', className].filter(Boolean).join(' ')}
+      className={['nk-wr', lines === 2 && 'nk-wr--two', isWide && 'nk-wr--wide', hasValues && 'nk-wr--values', isLarge && 'nk-wr--large', hasExpandable && 'nk-wr--expandable', className].filter(Boolean).join(' ')}
       style={{ ...(isLarge && { '--nk-rows': rows.length + (more > 0 ? (hasValues ? 0.5 : 0.8) : 0) }), ...style } as CSSProperties}
     >
       <ul ref={list} className="nk-wr__rows" role="list" aria-label={ariaLabel} data-few={isFew && !hasValues ? '' : undefined}>
-        {rows.slice(0, drawn).map((row, i) => (
-          <li key={row.id} className={row.values && !row.sign ? 'nk-wr__below' : undefined} data-row={row.name} data-away={i < shown ? undefined : ''}>
-            <Row row={row} page={page} onOpen={onOpen} />
-          </li>
-        ))}
+        {rows.slice(0, drawn).map((row, i) => {
+          const rowExpands = canExpandRows && hasMore(row);
+          const { runState, runResult } = stateOfRow(row);
+          return (
+            <RowItem
+              key={row.id}
+              row={row}
+              page={page}
+              onOpen={onOpen}
+              canExpand={rowExpands}
+              reserveChevron={hasExpandable}
+              isOpen={rowExpands && openId === row.id}
+              onToggle={() => toggle(row.id)}
+              onProgress={onProgress}
+              runState={runState}
+              runResult={runResult}
+              onRun={() => triggerRun(row.id)}
+              itemClass={row.values && !row.sign ? 'nk-wr__below' : undefined}
+              away={i >= shown}
+            />
+          );
+        })}
         {moreSaid(rows.length - shown + more)}
       </ul>
+      {hasExpandable && (
+        <span className="nk-wr__said" role="status" aria-live="polite" aria-atomic="true">
+          {closedNotice}
+        </span>
+      )}
       {hasValues && <ComponentStyles name="peak-chart" css={NOCKERL_PEAK_CHART_STYLES} />}
       <ComponentStyles name="widget-rows" css={NOCKERL_WIDGET_ROWS_STYLES} />
     </div>
   );
 });
 
-/** LEAF: signs and words. */
-export const compose = { tier: 'leaf' } satisfies ComposeContract;
+/** LEAF: signs, words, and optional in-place details. OWNS button for rows that open in place. */
+export const compose = { tier: 'leaf', owns: ['button'] } satisfies ComposeContract;
 
 export default NockerlWidgetRows;

@@ -140,6 +140,7 @@ fun NockerlWidget(
     val low = widgetLowPadding(isOnPhone)
     val hasHeadBelowTitle = head.number != null || head.line != null
     val scrollState = rememberSaveable(grown, saver = ScrollState.Saver) { ScrollState(0) }
+    val rowOpening = remember(grown) { if (grown) WidgetRowOpening() else null }
 
     val glide = remember(canGrow) { if (canGrow) CardGlide() else null }
     var reducedMotion by remember { mutableStateOf(false) }
@@ -179,6 +180,7 @@ fun NockerlWidget(
                         onOpen = onOpen,
                         canOpen = canOpen,
                         isExternal = isExternal,
+                        rowOpening = rowOpening,
                     )
                 }
             }
@@ -192,6 +194,7 @@ fun NockerlWidget(
                             scrollState = scrollState,
                             isHeading = listOf(false),
                             maxHeightOf = listOf(null),
+                            rowOpening = rowOpening,
                             content = content,
                         )
                     } else {
@@ -292,6 +295,7 @@ fun NockerlWidget(
                                     CompositionLocalProvider(
                                         LocalGlideLayer provides glide?.liveLayer,
                                         LocalWidgetIsLarge provides grown,
+                                        LocalWidgetRowOpening provides rowOpening,
                                         LocalChartAlreadySeen provides
                                             (glide?.isGliding == true || LocalChartAlreadySeen.current),
                                     ) {

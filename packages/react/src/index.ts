@@ -23,7 +23,7 @@ export { NOCKERL_OVERLAY_STYLES, NockerlOverlay, type NockerlOverlayPlacement, t
 export { NOCKERL_POPOVER_STYLES, NockerlPopover, type NockerlPopoverHandle, type NockerlPopoverProps, type Side } from './behaviors/Popover.js';
 export { NOCKERL_TASK_ROW_STYLES, NockerlTaskRow, type NockerlTaskRowProps } from './behaviors/TaskRow.js';
 export { NOCKERL_TOOLTIP_STYLES, NockerlTooltip, type TooltipConfig, type NockerlTooltipProps, type NockerlTooltipRenderArgs, type NockerlTooltipTriggerProps } from './behaviors/Tooltip.js';
-export { NOCKERL_WIDGET_ROWS_STYLES, NockerlWidgetRows, type NockerlWidgetRow, type NockerlWidgetRowsProps } from './behaviors/WidgetRows.js';
+export { NOCKERL_WIDGET_ROWS_STYLES, NockerlWidgetRows, type NockerlWidgetRow, type NockerlWidgetRowAction, type NockerlWidgetRowActionState, type NockerlWidgetRowDetail, type NockerlWidgetRowsProps } from './behaviors/WidgetRows.js';
 export { NOCKERL_WIDGET_TABLE_STYLES, NockerlWidgetTable, type NockerlWidgetColumn, type NockerlWidgetTableProps, type NockerlWidgetTableRow, type NockerlWidgetValue } from './behaviors/WidgetTable.js';
 export type { NockerlWidgetBody, NockerlWidgetLargeBody, NockerlWidgetState } from './widget.js';
 export { assertComposeChildren, isContainer, tierOf, type ComposeContract, type ComposeTier, type ContainerContract, type LeafContract, type SlotAccepts, type SlotSpec } from './compose-contract.js';

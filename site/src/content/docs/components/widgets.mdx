@@ -79,6 +79,14 @@ title and its number. When something in a card falls over all the same, on the w
 - **A little less around it on a phone,** where two cards stand beside each other. The page with widgets does that by itself. Elsewhere, `--nk-widget-room` is the padding of a
   card, `--nk-widget-words` the size of the small words in it, and `--nk-widget-between` the room between the columns of a table.
 
+## A row that opens
+
+- **When to open in place, and when to lead to a page.** A row leads to another page when there is a full screen behind it, such as a task, a log or a chat. A row opens in place when a few more numbers and at most one action are the whole job, such as checking a website's figures and emptying its cache without leaving the overview.
+- **Only in a large card.** A row with `details` or an `action` ends in a thin gray arrow and opens on tap, one row at a time. In every smaller card the same row stays plain. Sibling rows without details have no arrow, yet keep the same end alignment so every number stands in one line. A row that opens in place leads nowhere else, even when sibling rows navigate.
+- **Short pairs beside each other, long ones below.** Short value-label pairs (requests, traffic, cache share, monthly cost) flow side by side with the value above its muted label. Long or multi-line values (such as a website's hostnames separated by newlines) stand below them on a full line of their own.
+- **Room comes from above first.** A graph above the list shrinks down to 80 while keeping its names and highest number; when that is not enough, the card scrolls the open row into sight. The button runs at once without asking, shows a ring while busy, and keeps its check or error message beside it until pressed again or new numbers arrive, even if the row is closed while it runs.
+- **Not in JSON `body` data yet.** Plain server `body` and `largeBody` readers ignore row details and actions for now.
+
 ## How something is doing
 
 Four words say it everywhere, and each has one sign and one color: `done` is a gray check, `runs` a cyan ring, `waits` a yellow hand, and `failed` a red x.
@@ -181,6 +189,49 @@ export function ServerWidget({ id }: { id: string }) {
       sign={(word) => signs[word]}
       onOpen={(row) => navigate(row ? `/widgets/${id}/${row}` : `/widgets/${id}`)}
     />
+  );
+}
+```
+
+A large card whose rows open in place with more numbers and one action button.
+
+```tsx
+import { NockerlPeakChart, NockerlWidget, NockerlWidgetGrid, NockerlWidgetRows } from '@dizyx/nockerl-react';
+
+export function CdnWidget() {
+  return (
+    <NockerlWidgetGrid widgets={[{ id: 'cdn', name: 'CDN', shape: 'large', grows: 'large' }]} large={['cdn']}>
+      {() => (
+        <NockerlWidget title="CDN" value="98 %" says="from the cache">
+          <NockerlPeakChart height="fill" peaks={days} ariaLabel="Requests of the last two weeks" />
+          <NockerlWidgetRows
+            ariaLabel="Websites"
+            rows={[
+              {
+                id: 'shop',
+                name: 'shop.example',
+                says: '12,300 requests',
+                end: '640 MB',
+                details: [
+                  { value: '12,300', label: 'requests' },
+                  { value: '640 MB', label: 'traffic' },
+                  { value: '71 %', label: 'from the cache' },
+                  { value: '$0.18', label: 'this month' },
+                  { value: 'shop.example\nwww.shop.example', label: 'addresses' },
+                ],
+                action: {
+                  label: 'Empty the cache',
+                  onRun: async () => {
+                    await emptyCache('shop');
+                    return 'Emptied just now';
+                  },
+                },
+              },
+            ]}
+          />
+        </NockerlWidget>
+      )}
+    </NockerlWidgetGrid>
   );
 }
 ```
@@ -289,6 +340,59 @@ fun ServerWidget(id: String, modifier: Modifier = Modifier, onOpen: (row: String
 }
 ```
 
+A large card whose rows open in place with more numbers and one action button.
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlPeakChart
+import com.dizyx.nockerl.design.components.NockerlWidget
+import com.dizyx.nockerl.design.components.NockerlWidgetGrid
+import com.dizyx.nockerl.design.components.NockerlWidgetGridItem
+import com.dizyx.nockerl.design.components.NockerlWidgetRow
+import com.dizyx.nockerl.design.components.NockerlWidgetRowAction
+import com.dizyx.nockerl.design.components.NockerlWidgetRowDetail
+import com.dizyx.nockerl.design.components.NockerlWidgetRows
+import com.dizyx.nockerl.design.components.NockerlWidgetShape
+
+@Composable
+fun CdnWidget() {
+    NockerlWidgetGrid(
+        widgets = listOf(
+            NockerlWidgetGridItem("cdn", "CDN", NockerlWidgetShape.LARGE, grows = NockerlWidgetShape.LARGE),
+        ),
+        large = setOf("cdn"),
+    ) { _, _ ->
+        NockerlWidget(title = "CDN", value = "98 %", says = "from the cache") {
+            NockerlPeakChart(peaks = days, contentDescription = "Requests of the last two weeks")
+            NockerlWidgetRows(
+                contentDescription = "Websites",
+                rows = listOf(
+                    NockerlWidgetRow(
+                        id = "shop",
+                        name = "shop.example",
+                        says = "12,300 requests",
+                        end = "640 MB",
+                        details = listOf(
+                            NockerlWidgetRowDetail("12,300", "requests"),
+                            NockerlWidgetRowDetail("640 MB", "traffic"),
+                            NockerlWidgetRowDetail("71 %", "from the cache"),
+                            NockerlWidgetRowDetail("$0.18", "this month"),
+                            NockerlWidgetRowDetail("shop.example\nwww.shop.example", "addresses"),
+                        ),
+                        action = NockerlWidgetRowAction(
+                            label = "Empty the cache",
+                            onRun = {
+                                emptyCache("shop")
+                                "Emptied just now"
+                            },
+                        ),
+                    ),
+                ),
+            )
+        }
+    }
+}
+```
+
 </Fragment>
 </DocTabs>
 
@@ -302,6 +406,10 @@ fun ServerWidget(id: String, modifier: Modifier = Modifier, onOpen: (row: String
 <PropsTable nameLabel="Prop" component="NockerlWidgetRows" of="NockerlWidgetRows" />
 
 <PropsTable nameLabel="Field" component="NockerlWidgetRow" of="NockerlWidgetRow" />
+
+<PropsTable nameLabel="Field" component="NockerlWidgetRowDetail" of="NockerlWidgetRowDetail" />
+
+<PropsTable nameLabel="Field" component="NockerlWidgetRowAction" of="NockerlWidgetRowAction" />
 
 <PropsTable nameLabel="Prop" component="NockerlWidgetTable" of="NockerlWidgetTable" />
 
@@ -360,7 +468,10 @@ Each `kind` of the table above is a type in `NockerlWidgetBody`, with the same n
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'For the list. It is as wide as its place. In a card, <code>Modifier.fillMaxHeight()</code> gives it all of the height.' },
     { name: 'lines', type: 'Int', default: '1', description: 'With 2, a name may take two lines.' },
     { name: 'more', type: 'Int', default: '0', description: 'How many there are besides these. The last line counts them with the ones that have no room.' },
-    { name: 'onOpen', type: '((id: String) -> Unit)?', default: 'null', description: 'Makes every row a button. It gets the <code>id</code> of the one that somebody has tapped.' },
+    { name: 'onOpen', type: '((id: String) -> Unit)?', default: 'null', description: 'Makes every row a button. It gets the <code>id</code> of the one that somebody has tapped. Rows that open in place do not call this.' },
+    { name: 'open', type: 'String?', default: 'null', description: 'Controlled <code>id</code> of the open row in a large card when paired with <code>onOpenChange</code>.' },
+    { name: 'defaultOpen', type: 'String?', default: 'null', description: 'The <code>id</code> of the row that starts open when uncontrolled.' },
+    { name: 'onOpenChange', type: '((id: String?) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of the row that opened, or <code>null</code> when it closed.' },
     { name: 'contentDescription', type: 'String?', default: 'null', description: 'What TalkBack calls the list, such as "Who works right now".' },
   ]}
 />
@@ -378,6 +489,28 @@ Each `kind` of the table above is a type in `NockerlWidgetBody`, with the same n
     { name: 'values', type: 'List<Number>?', default: 'null', description: 'Small mountains, one for each number, from left to right. Behind a sign they take the place of the words, and only TalkBack says the name. Without a sign they stand below the name.' },
     { name: 'canOpen', type: 'Boolean', default: 'true', description: 'With <code>false</code> it leads nowhere, and is no button when all others are.' },
     { name: 'external', type: 'Boolean', default: 'false', description: 'It leads to another website: the name gets a small sign behind it. Without <code>onOpen</code> it draws nothing.' },
+    { name: 'details', type: 'List<NockerlWidgetRowDetail>', default: 'emptyList()', description: 'Pairs of a value and its name shown when the row opens in a large card. Ignored in smaller cards.' },
+    { name: 'action', type: 'NockerlWidgetRowAction?', default: 'null', description: 'One button shown below the pairs when the row opens in a large card. Ignored in smaller cards.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlWidgetRowDetail"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'value', type: 'String', required: true, description: 'What stands above: a number such as "12,300", words such as "Off", or several lines separated by newlines.' },
+    { name: 'label', type: 'String', required: true, description: 'What it is, small and gray below the value, such as "requests".' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlWidgetRowAction"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'label', type: 'String', required: true, description: 'What the button says, such as "Empty the cache".' },
+    { name: 'onRun', type: '(suspend () -> String?)?', default: 'null', description: 'Runs at once when pressed. Returns the words shown beside the button when done, or throws the error message.' },
+    { name: 'state', type: 'NockerlWidgetRowActionState?', default: 'null', description: 'Controlled state (<code>RUNS</code>, <code>DONE</code> or <code>FAILED</code>) when the app tracks the run itself.' },
+    { name: 'result', type: 'String?', default: 'null', description: 'Words beside the button for a controlled <code>DONE</code> or <code>FAILED</code> state, such as "Emptied just now".' },
   ]}
 />
 

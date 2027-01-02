@@ -504,6 +504,8 @@ val onEdit = {}
 val cpu = Icons.Filled.Menu
 val traffic = Icons.Filled.Menu
 val signs = mapOf("rocket" to Icons.Filled.Menu)
+val days = listOf(com.dizyx.nockerl.design.components.NockerlPeak("d1", "Dec 20", 31f))
+suspend fun emptyCache(id: String) {}
 @Composable fun Photo(address: String) {}
 class Answer(val title: String, val value: String?, val says: String?, val body: String)
 class AskedWidget(val answer: Answer?, val isLoading: Boolean, val hasFailed: Boolean, val at: String?) { fun ask() {} }

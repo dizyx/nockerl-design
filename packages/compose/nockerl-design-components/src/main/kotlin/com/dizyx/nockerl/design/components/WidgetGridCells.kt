@@ -95,7 +95,7 @@ internal fun WidgetGridCell(
                     }.then(place.ofFrame),
             propagateMinConstraints = true,
         ) {
-            CompositionLocalProvider(LocalWidgetPlace provides place) {
+            CompositionLocalProvider(LocalWidgetPlace provides place, LocalWidgetShape provides card.shape) {
                 if (card.id == PLUS) {
                     WidgetGridPlus(onAdd = { onAdd?.invoke() })
                 } else {
