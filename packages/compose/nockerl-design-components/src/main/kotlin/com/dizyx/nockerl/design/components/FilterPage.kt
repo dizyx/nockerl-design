@@ -2,8 +2,11 @@ package com.dizyx.nockerl.design.components
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridLayoutInfo
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridLayoutInfo
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.ui.unit.dp
 import kotlin.math.sign
@@ -99,6 +102,51 @@ internal fun ScrollableState.place(): PagePlace? =
         is LazyStaggeredGridState -> PagePlace(firstVisibleItemIndex, firstVisibleItemScrollOffset)
         is ScrollState -> PagePlace(offset = value)
         else -> null
+    }
+
+/**
+ * How far the page can still scroll down, in pixels, or nothing when nobody knows it. A page that cannot scroll has 0,
+ * and one whose last thing is not in view yet counts as long as any page.
+ */
+internal fun ScrollableState.rest(): Float? =
+    when (this) {
+        is ScrollState -> (maxValue - value).toFloat()
+        is LazyListState -> layoutInfo.rest(canScrollForward)
+        is LazyGridState -> layoutInfo.rest(canScrollForward)
+        is LazyStaggeredGridState -> layoutInfo.rest(canScrollForward)
+        else -> null
+    }
+
+/** How far a list can still scroll down, in pixels. */
+internal fun LazyListLayoutInfo.rest(forward: Boolean): Float =
+    restOf(forward, afterContentPadding, viewportEndOffset) {
+        visibleItemsInfo.firstOrNull { it.index == totalItemsCount - 1 }?.let { it.offset + it.size }
+    }
+
+/** How far a grid can still scroll down, in pixels. */
+internal fun LazyGridLayoutInfo.rest(forward: Boolean): Float =
+    restOf(forward, afterContentPadding, viewportEndOffset) {
+        visibleItemsInfo.firstOrNull { it.index == totalItemsCount - 1 }?.let { it.offset.y + it.size.height }
+    }
+
+/** How far a staggered grid can still scroll down, in pixels. */
+internal fun LazyStaggeredGridLayoutInfo.rest(forward: Boolean): Float =
+    restOf(forward, afterContentPadding, viewportEndOffset) {
+        visibleItemsInfo.firstOrNull { it.index == totalItemsCount - 1 }?.let { it.offset.y + it.size.height }
+    }
+
+/** The rule of [rest] for all three kinds of lazy pages. [lastEnd] is where the last thing ends, or nothing when it is not in view. */
+private inline fun restOf(
+    forward: Boolean,
+    paddingAfter: Int,
+    viewportEnd: Int,
+    lastEnd: () -> Int?,
+): Float =
+    when {
+        !forward -> 0f
+        else ->
+            lastEnd()?.let { (it + paddingAfter - viewportEnd).coerceAtLeast(0).toFloat() }
+                ?: Float.POSITIVE_INFINITY
     }
 
 /** Moves the page there. A finger on it stops that. */

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.onConsumedWindowInsetsChanged
 import androidx.compose.foundation.layout.recalculateWindowInsets
@@ -137,7 +138,9 @@ fun NockerlFilterPill(
     around.high = with(density) { (room.pill + room.foot).toPx() } + below
     Box(modifier.then(around.closes()).nestedScroll(around)) {
         CompositionLocalProvider(LocalLiesOverPage provides around) {
-            page(ABOVE + room.pill + room.foot + with(density) { below.toDp() })
+            Box(Modifier.fillMaxSize().filterFade(holds.motion, around, pageState)) {
+                page(ABOVE + room.pill + room.foot + with(density) { below.toDp() })
+            }
         }
         // Whatever is in here is only measured when it gets its place, and would never hear of a new size. So nothing is.
         Spacer(Modifier.matchParentSize().recalculateWindowInsets().onConsumedWindowInsetsChanged { taken = it })
