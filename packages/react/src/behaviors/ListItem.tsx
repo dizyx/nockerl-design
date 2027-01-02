@@ -223,6 +223,8 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 /* It lies above the button of the row. A click on a badge is one on the row, and only what one can click takes its own. A layer that opens there does so, too. */
 :is(button, a).nk-li__main + .nk-li__end { pointer-events: none; }
 :where(.nk-li__end) :where(${CLICKS}) { pointer-events: auto; }
+/* A quiet select carries 8px of horizontal padding for its hover/focus ground; trim that inset on the row's trailing edge so its arrow lines up flush with chevrons and switches. */
+span.nk-li__end:has(> .nk-sel--quiet:last-child) { margin-inline-end: calc(var(--nk-li-inset, var(--space-4)) - var(--space-2)); }
 /* An icon button at the end is as quiet as the arrow and stands in its place: below one, their middles are in one line. A finger hits more than one sees. */
 span.nk-li__end > :where(.nk-ico--plain) { color: inherit; }
 span.nk-li__end > :where(.nk-ico--plain) svg { width: ${ARROW}px; height: ${ARROW}px; }

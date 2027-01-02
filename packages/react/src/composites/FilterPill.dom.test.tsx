@@ -57,6 +57,17 @@ test('a server sends the pill with what is chosen, and the card comes with the b
   expect(html).not.toContain('role="radiogroup"');
 });
 
+test('the strip that fades the cards towards the pill is the first thing in its stage, and a screen reader and a finger never meet it', async () => {
+  await draw();
+  const strip = one('.nk-fp__stage').firstElementChild as HTMLElement;
+  expect([strip.tagName, strip.className, strip.getAttribute('aria-hidden'), strip.querySelector('canvas')!.getAttribute('aria-hidden')]).toEqual(['DIV', 'nk-fp__fade', 'true', 'true']);
+});
+
+test('without a canvas that can draw there is no strip at all', async () => {
+  await draw();
+  expect(one('.nk-fp__fade').style.display).toBe('none');
+});
+
 test('the letters of a project come from the same rules as on the line, and the oldest one chooses first', async () => {
   const projects = [
     { id: 'shop', name: 'Shop', since: 2 },

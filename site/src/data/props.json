@@ -1580,6 +1580,48 @@
         }
       ]
     },
+    "NockerlCutCard": {
+      "file": "packages/react/src/composites/CutCard.tsx",
+      "propsType": "NockerlCutCardProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+      "props": [
+        {
+          "name": "parts",
+          "type": "readonly NockerlCutPart[]",
+          "optional": false,
+          "default": null,
+          "description": "The parts of the card, in order."
+        },
+        {
+          "name": "open",
+          "type": "string | null",
+          "optional": true,
+          "default": null,
+          "description": "Controlled open part id, or <code>null</code> when all parts are closed. Omit to let the card manage its own state."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(next: string | null) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the opened part's <code>id</code>, or <code>null</code> when the open part is closed."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "string | null",
+          "optional": true,
+          "default": "null",
+          "description": "The part that starts open when uncontrolled."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3 | 4 | 5 | 6",
+          "optional": true,
+          "default": "2",
+          "description": "Heading level for each part's heading (<code>2</code> to <code>6</code>, default <code>2</code>)."
+        }
+      ]
+    },
     "NockerlDefinitionTrigger": {
       "file": "packages/react/src/primitives/DefinitionTrigger.tsx",
       "propsType": "NockerlDefinitionTriggerProps",
@@ -8786,6 +8828,41 @@
             "type",
             "comment"
           ]
+        }
+      ]
+    },
+    "NockerlCutPart": {
+      "file": "packages/react/src/composites/CutCard.tsx",
+      "propsType": "NockerlCutPart",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Stable identifier passed to <code>open</code> and <code>onOpenChange</code>."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The name of the part."
+        },
+        {
+          "name": "sign",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "A sign (drawn 48px at stroke 1) or a photo (like <code>NockerlAvatar</code>), which turns with the name."
+        },
+        {
+          "name": "content",
+          "type": "ReactNode | (() => ReactNode)",
+          "optional": false,
+          "default": null,
+          "description": "What stands in the part while it is open. Not rendered while closed."
         }
       ]
     },

@@ -271,9 +271,11 @@ test('neither its light nor a line of the card is ever seen beside the mountain'
       // At the edge itself, a browser mixes the colors of both sides.
       const far = await other.page.evaluate(
         ([pixels, wide]) => {
-          const shape = document.querySelector<SVGPathElement>('.nk-fp__ground')!;
-          const to = shape.getScreenCTM()!.inverse();
-          const isIn = (x: number, y: number): boolean => shape.isPointInFill(new DOMPoint(x + 0.5, y + 0.5).matrixTransform(to));
+          const [shape, edge] = [document.querySelector<SVGPathElement>('.nk-fp__ground')!, document.querySelector<SVGPathElement>('.nk-fp__edge')!];
+          const [to, on] = [shape.getScreenCTM()!.inverse(), edge.getScreenCTM()!.inverse()];
+          // The mountain is what it is filled with, and the cyan edge drawn around it.
+          const isIn = (x: number, y: number): boolean =>
+            shape.isPointInFill(new DOMPoint(x + 0.5, y + 0.5).matrixTransform(to)) || edge.isPointInStroke(new DOMPoint(x + 0.5, y + 0.5).matrixTransform(on));
           return pixels.map((i) => [i % wide, Math.floor(i / wide)] as const).filter(([x, y]) => ![[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([right, down]) => isIn(x + right!, y + down!))).length;
         },
         [differs, all.width] as const,

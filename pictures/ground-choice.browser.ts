@@ -33,19 +33,22 @@ test('switches between stacked and row layouts by its own width (@container), ev
     const items = [...document.querySelectorAll<HTMLElement>('.nk-gc__strip')];
     const r0 = items[0]!.getBoundingClientRect();
     const r1 = items[1]!.getBoundingClientRect();
+    const name0 = getComputedStyle(items[0]!.querySelector('.nk-gc__name')!).transform;
     const name1 = getComputedStyle(items[1]!.querySelector('.nk-gc__name')!).transform;
     return {
       direction: getComputedStyle(strips).flexDirection,
       chosenHeight: r0.height,
       otherHeight: r1.height,
       stackedBelow: r1.top > r0.top,
-      nameTransform: name1,
+      chosenTransform: name0,
+      otherTransform: name1,
     };
   });
   expect(narrow.direction).toBe('column');
   expect(narrow.stackedBelow).toBe(true);
   expect(narrow.chosenHeight).toBeGreaterThan(narrow.otherHeight + 80);
-  expect(narrow.nameTransform).toBe('none');
+  expect(narrow.chosenTransform).toBe('none');
+  expect(narrow.otherTransform).not.toBe('none');
 
   // 740px outer box (708px inner >= 560px) switches to horizontal strips with rotated unchosen labels.
   await mountInBrowser(740, true);

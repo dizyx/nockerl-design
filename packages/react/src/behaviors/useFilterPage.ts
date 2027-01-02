@@ -27,6 +27,8 @@ export interface FilterPageOptions {
   stage: RefObject<HTMLElement | null>;
   button: RefObject<HTMLElement | null>;
   movement: RefObject<FilterMovement | undefined>;
+  /** Wants to know whenever something in the page has another size or another place. */
+  placed: RefObject<(() => void) | undefined>;
   isOpen: boolean;
   value: NockerlFilterValue;
   tried: NockerlFilterValue | undefined;
@@ -60,7 +62,7 @@ function below(own: Element, page: Element): number {
   return all;
 }
 
-export function useFilterPage({ root, stage, button, movement, isOpen, value, tried }: FilterPageOptions): FilterRoom | undefined {
+export function useFilterPage({ root, stage, button, movement, placed, isOpen, value, tried }: FilterPageOptions): FilterRoom | undefined {
   const [room, setRoom] = useState<FilterRoom>();
   const page = useRef<Element>(undefined);
   const isOpenNow = useRef(isOpen);
@@ -84,7 +86,8 @@ export function useFilterPage({ root, stage, button, movement, isOpen, value, tr
     Object.assign(its.style, { left: `${view.left - left}px`, bottom: `${lift - free}px`, width: `${view.wide}px`, height: `${view.high - lift}px` });
     const next: FilterRoom = { wide: view.wide, high: view.high - lift, hasMouse: !window.matchMedia?.('(hover: none)').matches };
     setRoom((old) => (old && old.wide === next.wide && old.high === next.high && old.hasMouse === next.hasMouse ? old : next));
-  }, [root, stage]);
+    placed.current?.();
+  }, [root, stage, placed]);
 
   // A keyboard on the screen comes and goes, and the filter only gives way to it while it is open. And on a wide page the filter itself is a little higher, so its
   // place has to be found once more as soon as it knows that.

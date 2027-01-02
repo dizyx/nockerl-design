@@ -88,6 +88,9 @@ declare function removeTag(tag: string): void;
 // == cluster-grid
 interface Node { name: string; online: boolean; gpuLastHour: number[] }
 
+// == cut-card
+declare function MicIcon(): ReactNode;
+
 // == code-block
 declare const source: string;
 declare const output: string;

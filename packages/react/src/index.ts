@@ -43,6 +43,7 @@ export { NOCKERL_CHANGES_STYLES, NockerlChanges, type NockerlChangedFile, type N
 export { NOCKERL_CLUSTER_GRID_STYLES, NockerlClusterGrid, type NockerlClusterGridProps } from './composites/ClusterGrid.js';
 export { NOCKERL_CODE_BLOCK_STYLES, NockerlCodeBlock, type NockerlCodeBlockProps, type NockerlCodeKind, type NockerlCodePiece } from './composites/CodeBlock.js';
 export { NOCKERL_COMBOBOX_STYLES, NockerlCombobox, type NockerlComboboxOption, type NockerlComboboxProps, type NockerlComboboxSize, type NockerlComboboxStatus } from './composites/Combobox.js';
+export { NOCKERL_CUT_CARD_STYLES, NockerlCutCard, type NockerlCutCardProps, type NockerlCutPart } from './composites/CutCard.js';
 export { NOCKERL_DEV_STATUS_BAR_STYLES, NockerlDevStatusBar, NockerlDevStatusSegment, type NockerlDevStatusBarProps, type NockerlDevStatusSegmentProps } from './composites/DevStatusBar.js';
 export { NOCKERL_DIALOG_STYLES, NockerlDialog, type NockerlDialogProps } from './composites/Dialog.js';
 export { nockerlIsCovered } from './layers.js';
