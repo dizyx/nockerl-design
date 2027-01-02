@@ -13,7 +13,7 @@ import { resetGroundChip } from '../ground/chip.js';
 import { CLOCK_START, nockerlWave, sharedGroundClock } from '../ground/clock.js';
 import { GROUNDS, NOCKERL_GROUNDS, STILL, type NockerlGround } from '../ground/grounds.js';
 import { Shapes, SIZE, WAVE_LASTS, type Wave } from '../ground/shapes.js';
-import { GroundCanvas, NOCKERL_FACETED_BACKGROUND_STYLES, NockerlFacetedBackground } from './FacetedBackground.js';
+import { GroundCanvas, hearGround, NOCKERL_FACETED_BACKGROUND_STYLES, NockerlFacetedBackground } from './FacetedBackground.js';
 
 const act = (React as unknown as { act: (cb: () => void) => void }).act;
 
@@ -1041,4 +1041,39 @@ test('clock begins at STILL so the first moving picture matches a still one', ()
 
 test('paints --color-surface-facet-base behind the canvas before JS runs or during context loss', () => {
   expect(NOCKERL_FACETED_BACKGROUND_STYLES).toMatch(/\.nk-fb-canvas\s*\{[^}]*background:\s*var\(--color-surface-facet-base\)/);
+});
+
+// ─── hearing a ground ─────────────────────────────────────────────────────────
+
+test('hearGround hears each picture of a ground, also a still one, a new theme, a new size or another ground, and stops when asked', async () => {
+  const m = mount(<NockerlFacetedBackground reduced />);
+  const canvas = m.host.querySelector('canvas')!;
+  let heard = 0;
+  const stop = hearGround(canvas, () => void heard++);
+  document.documentElement.dataset.theme = 'dark';
+  await settle();
+  expect(heard).toBe(1);
+  fireResize(canvas, 300, 200);
+  expect(heard).toBe(2);
+  m.render(<NockerlFacetedBackground ground="lines" reduced />);
+  expect(heard).toBe(3);
+  // It stands still, so nothing more is heard.
+  await settle();
+  expect(heard).toBe(3);
+  stop();
+  m.render(<NockerlFacetedBackground ground="twist" reduced />);
+  expect(heard).toBe(3);
+});
+
+test('hearGround hears every picture of a ground that moves', () => {
+  useClock();
+  const m = mount(<NockerlFacetedBackground />);
+  const canvas = m.host.querySelector('canvas')!;
+  let heard = 0;
+  hearGround(canvas, () => void heard++);
+  chipDraws.length = 0;
+  advance(1000, { hz: 60 });
+  expect(heard).toBe(chipDraws.length);
+  expect(heard).toBeGreaterThan(27);
+  m.unmount();
 });

@@ -115,7 +115,7 @@ interface DevicePixels {
 }
 
 /** Watches theme/ground attributes on ancestors, system color scheme, and exact device-pixel canvas size. */
-function watchPaintInputs(
+export function watchPaintInputs(
   canvas: HTMLCanvasElement,
   onChange: (devPx: DevicePixels | null | undefined) => void,
 ): () => void {
@@ -160,6 +160,30 @@ function watchPaintInputs(
 }
 
 const useClientEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+/** Who wants to hear that a ground has drawn a picture, for each canvas. */
+const groundHearers = new WeakMap<HTMLCanvasElement, Set<() => void>>();
+
+/**
+ * Calls `listener` after each picture that the ground of a canvas draws, also a still one, one for a new theme, for another size or for another ground.
+ * Answers how to stop.
+ */
+export function hearGround(canvas: HTMLCanvasElement, listener: () => void): () => void {
+  let all = groundHearers.get(canvas);
+  if (!all) {
+    all = new Set();
+    groundHearers.set(canvas, all);
+  }
+  all.add(listener);
+  return () => {
+    all.delete(listener);
+  };
+}
+
+/** Tells everybody who waits for this canvas that it has a new picture. */
+function hearDrawn(canvas: HTMLCanvasElement): void {
+  for (const one of groundHearers.get(canvas) ?? []) one();
+}
 
 /** Bare ground `<canvas>` supporting an optional `zoom` factor (e.g. 0.5 for half-scale previews). */
 export function GroundCanvas({ ground, reduced = false, zoom = 1, stillAt, className }: GroundCanvasProps) {
@@ -208,12 +232,16 @@ export function GroundCanvas({ ground, reduced = false, zoom = 1, stillAt, class
       const { pw, ph, drawDpr } = measure();
       const build = GROUNDS[activeGround];
       if (useChip) {
-        if (drawGroundOnChip(canvas, build, pw, ph, drawDpr, time, waves, base)) return;
+        if (drawGroundOnChip(canvas, build, pw, ph, drawDpr, time, waves, base)) {
+          hearDrawn(canvas);
+          return;
+        }
         // Bitmap renderer unavailable on this canvas: fall back to a static 2D picture.
         useChip = false;
       }
       const fixed = stillAtRef.current;
       drawGroundFallback(canvas, build, pw, ph, drawDpr, fixed ? fixed.time : STILL, fixed ? fixed.waves : NO_WAVES, base);
+      hearDrawn(canvas);
     };
 
     const repaintNow = (refreshColor: boolean): void => {

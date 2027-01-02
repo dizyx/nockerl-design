@@ -469,9 +469,6 @@ internal class FilterMotion : SpringClock(moves = true) {
          */
         const val FOOT = 72.0
 
-        /** It is off the page, together with its shadow. */
-        const val FALLEN = 110.0
-
         /** What is in the card comes from so far below. */
         const val COMES_FROM = 22.0
 
@@ -495,3 +492,6 @@ internal class FilterMotion : SpringClock(moves = true) {
 }
 
 private fun part(value: Double): Double = value.coerceIn(0.0, 1.0)
+
+/** So far the pill falls off the page, together with its shadow. */
+internal const val FALLEN = 110.0
