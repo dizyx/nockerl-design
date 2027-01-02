@@ -2,6 +2,24 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.23.0
+
+Released 2027-01-02. A select can be nothing but words and an arrow, for the last line of another field. The files of a project have their tree on Android, too. A row that leads to another website says so by itself, and the three dots of the line light up for the page behind them.
+
+### React
+
+- **A quiet `NockerlSelect` (`quiet`), and `note` on `NockerlSelectOption`.** Closed, a quiet select is only the chosen words, an optional gray `note`, and a small arrow, for places that already have a ground of their own such as the last line of a `NockerlTextArea`. `note` also shows behind the chosen name in a normal select.
+- **A row of `NockerlWidgetRows` and `NockerlWidgetTable` tells by itself when its address leads to another website:** leaving `external` out checks the address against the origin of the page, so `hrefOf` on `NockerlWidget` gets the external sign and a new tab without extra props. Explicit `external: true` and `external: false` still count as given.
+- **The three dots of `NockerlNavLine` turn cyan when the open page stands behind them,** across the top and at the side, while keeping their unread count.
+
+### Android
+
+- **New: `NockerlTree`,** for things in things, like the files of a project: a tap on a folder opens or closes it, and a tap on a file chooses it and hands over its row, so that a `NockerlFileViewer` can grow out of it. On Android a tree is always the quiet one: gray and thin, without a card and without a color for a type of file.
+- **A quiet `NockerlSelect` (`quiet = true`).** Closed, it shows only the chosen words, their note from `optionWhenChosen`, and a small arrow with a 48dp touch target that adds no height to its line, while opening the same list 6dp below.
+- **New: `isExternal` at `NockerlWidget`,** so an app can mark rows and table rows of `body` and `largeBody` that lead to another website by the `id` the server sent.
+- **The three dots of `NockerlNavLine` turn cyan when the open page stands behind them,** across the top and at the side, matching the web.
+- **Names in `NockerlPageHead` keep all the height they need** in every look and at larger font scales, so `didOverflowHeight` stays `false` without shifting any pixel.
+
 ## 2.22.0
 
 Released 2027-01-02. The ground behind everything is a new one, and there are eight of it to choose from. What a project is has a place of its own, a fork flies into the pill, and the logo of a program can be the sign of its session. The web gets a search field and a combobox, and the message box on Android shows what a session has planned.
