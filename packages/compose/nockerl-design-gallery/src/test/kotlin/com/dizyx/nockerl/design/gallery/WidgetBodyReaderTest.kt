@@ -89,6 +89,8 @@ class WidgetBodyReaderTest {
             """{ "kind": "rows",
                 "rows": [{ "id": "a", "name": "A", "href": "javascript:alert(1)", "onOpen": "x" }] }""" to
                 rows(NockerlWidgetRow("a", "A")),
+            """{ "kind": "rows", "rows": [{ "id": "a", "name": "A", "external": true }] }""" to
+                rows(NockerlWidgetRow("a", "A")),
         )
     }
 

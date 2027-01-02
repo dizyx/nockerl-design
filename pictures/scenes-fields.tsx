@@ -284,6 +284,7 @@ const listItem: Scene = {
       <Card>
         <NockerlListItem primary="Closed" secondary="A click opens it" expandable details="Nobody sees this" />
         <NockerlListItem primary="Open" secondary="A click closes it" expandable expanded details="What is in it stands right below, on a ground of its own." />
+        <NockerlListItem primary="The heating of the greenhouse in winter, with a second sensor at its door" expandable expanded details="Every day at 6 AM. Next time tomorrow." />
       </Card>
     </div>
   ),
