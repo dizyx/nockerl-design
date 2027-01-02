@@ -5,12 +5,14 @@ import {
   NockerlButton,
   NockerlIcon,
   NockerlLogo,
+  NockerlProductMark,
   NockerlRadioGroup,
   NockerlSegmentedControl,
   NockerlSessionChip,
   NockerlSessionChipsBar,
   NockerlSessionPanel,
   NockerlSwitch,
+  type NockerlHarness,
   type NockerlSession,
   type NockerlSessionChipsBarProps,
   type NockerlTool,
@@ -194,4 +196,55 @@ const sessionPanel: Scene = {
   ),
 };
 
-export const SESSION_SCENES: Scene[] = [pill, chips, sessionPanel];
+export const SNOWFLAKE_HARNESS: NockerlHarness = {
+  name: 'Flake',
+  logo: (
+    <svg viewBox="0 0 16 16" fill="none" stroke="#5b9bd5" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 1.5v13M2.4 4.75l11.2 6.5M13.6 4.75l-11.2 6.5M6.2 3.2 8 4.8l1.8-1.6M6.2 12.8 8 11.2l1.8 1.6" />
+    </svg>
+  ),
+};
+
+export const LEAF_HARNESS: NockerlHarness = {
+  name: 'Leaf',
+  logo: (
+    <svg viewBox="0 0 16 16" fill="none" stroke="#5aa678" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 13 4.5 6.5 13 3 9.5 11.5 3 13ZM3 13 10.5 5.5" />
+    </svg>
+  ),
+};
+
+export const PEAKS_HARNESS: NockerlHarness = {
+  name: 'Nockerl',
+  logo: <NockerlLogo ariaLabel={null} />,
+};
+
+export const VOICE_HARNESS: NockerlHarness = {
+  name: 'Voice',
+  logo: <NockerlProductMark product="voice" ariaLabel={null} />,
+};
+
+const HARNESS_RUNS_ON = { model: 'Large 2.1', account: 'Personal 2', icon: cloud, left: 0.7 };
+export const HARNESS_SESSIONS: NockerlSession[] = [
+  { id: 'pm', name: 'PM', state: 'works', context: 0.34, harness: VOICE_HARNESS, runsOn: HARNESS_RUNS_ON },
+  { id: 'b1', name: 'Builder 1', state: 'works', context: 0.72, subagents: 2, harness: LEAF_HARNESS, runsOn: HARNESS_RUNS_ON },
+  { id: 'b2', name: 'Builder 2', state: 'asks', context: 0.12, harness: LEAF_HARNESS, runsOn: HARNESS_RUNS_ON },
+  { id: 'local', name: 'Local', state: 'new', context: 0.5, harness: PEAKS_HARNESS, runsOn: HARNESS_RUNS_ON },
+  { id: 'review', name: 'Review', state: 'rests', context: 0.2, harness: SNOWFLAKE_HARNESS, runsOn: HARNESS_RUNS_ON },
+  { id: 'night', name: 'Night', state: 'failed', context: 0.5, harness: VOICE_HARNESS, runsOn: HARNESS_RUNS_ON },
+];
+
+/** All five states with a harness logo in the pill, on a closed phone and wide. */
+const pillHarness: Scene = {
+  name: 'pill-harness',
+  widths: [443, 850],
+  on: 'chat',
+  show: () => (
+    <div className="column">
+      <Pill sessions={HARNESS_SESSIONS} open="pm" />
+      <Pill sessions={HARNESS_SESSIONS} open="pm" tools={undefined} />
+    </div>
+  ),
+};
+
+export const SESSION_SCENES: Scene[] = [pill, pillHarness, chips, sessionPanel];

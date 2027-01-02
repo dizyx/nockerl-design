@@ -18,10 +18,20 @@ import {
   NockerlSessionPanel,
   NockerlTextArea,
   NockerlWindow,
+  type NockerlHarness,
   type NockerlSession,
   type NockerlTool,
 } from '../packages/react/src/index';
 import { fonts } from './look';
+
+const LEAF_HARNESS: NockerlHarness = {
+  name: 'Leaf',
+  logo: (
+    <svg viewBox="0 0 16 16" fill="none" stroke="#5aa678" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 13 4.5 6.5 13 3 9.5 11.5 3 13ZM3 13 10.5 5.5" />
+    </svg>
+  ),
+};
 
 const CLOUD = <NockerlIcon strokeWidth={1.75} path="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />;
 const CROSS = <NockerlIcon path="M18 6 6 18M6 6l12 12" size="sm" />;
@@ -244,7 +254,7 @@ function patch(partial: Partial<ForkStageState>): void {
   flushSync(() => setExternal?.((prev) => ({ ...prev, ...partial })));
 }
 
-function triggerFork(opts?: { omitFrom?: boolean; unknownFrom?: boolean; insertAt?: number; openFirst?: boolean }): void {
+function triggerFork(opts?: { omitFrom?: boolean; unknownFrom?: boolean; insertAt?: number; openFirst?: boolean; withHarness?: boolean }): void {
   const sessions = stateNow.sessions ?? DEFAULT_SESSIONS;
   const rows = stateNow.rows ?? DEFAULT_ROWS;
   const about = stateNow.panelAbout ?? stateNow.open ?? sessions[1]?.id ?? sessions[0]?.id;
@@ -257,6 +267,7 @@ function triggerFork(opts?: { omitFrom?: boolean; unknownFrom?: boolean; insertA
     name: r.name,
     state: 'works',
     context: 0.31,
+    ...(opts?.withHarness ? { harness: LEAF_HARNESS } : {}),
     ...(opts?.omitFrom ? {} : { from: opts?.unknownFrom ? `unknown-${i}` : r.id }),
   }));
   const next = [...sessions.slice(0, idx), ...added, ...sessions.slice(idx)];

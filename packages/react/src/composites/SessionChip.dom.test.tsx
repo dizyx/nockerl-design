@@ -2,10 +2,10 @@
 import { afterEach, expect, test } from 'bun:test';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { NockerlContextChip, NockerlSessionChip, contextLineColor, type NockerlSessionChipProps } from './SessionChip.js';
+import { NockerlContextChip, NockerlSessionChip, contextLineColor, type NockerlSessionChipDot, type NockerlSessionChipProps } from './SessionChip.js';
 import { NockerlSessionChipsBar } from './SessionChipsBar.js';
 import { NavFrameContext } from '../navFrame.js';
-import type { NockerlSession } from '../sessions.js';
+import type { NockerlHarness, NockerlSession } from '../sessions.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
 let root: Root | undefined;
@@ -164,4 +164,60 @@ test('the budget says how much is left only when that is little, and when it beg
 test('without a session that is open, nothing stands in the lower edge', async () => {
   expect((await draw(<NockerlSessionChipsBar sessions={SESSIONS} />)).querySelectorAll('.nk-edge').length).toBe(0);
   expect((await draw(<NockerlSessionChipsBar sessions={[]} onAdd={() => undefined} />)).querySelectorAll('button').length).toBe(1);
+});
+
+const LEAF: NockerlHarness = {
+  name: 'Large',
+  logo: (
+    <svg data-logo="leaf" viewBox="0 0 16 16">
+      <path d="M2 14 L8 2 L14 8 L2 14 Z" />
+    </svg>
+  ),
+};
+
+test('without a harness, every state keeps the plain 14 box and no logo wrapper', async () => {
+  const dots: NockerlSessionChipDot[] = ['streaming', 'idle', 'active', 'unread', 'attention', 'failed'];
+  for (const dot of dots) {
+    const el = await draw(chip({ dot, engineGlyph: undefined }));
+    const does = el.querySelector('.nk-cchip__does')!;
+    expect(does.classList.contains('nk-cchip__does--harness'), dot).toBe(false);
+    expect(el.querySelectorAll('.nk-cchip__logo').length, dot).toBe(0);
+    expect(el.querySelectorAll('.nk-spin').length, dot).toBe(dot === 'streaming' ? 1 : 0);
+    expect(el.querySelectorAll('.nk-cchip__dot').length, dot).toBe(dot === 'idle' || dot === 'active' || dot === 'unread' ? 1 : 0);
+    expect(el.querySelectorAll('.nk-cchip__dot--new').length, dot).toBe(dot === 'unread' ? 1 : 0);
+    expect(el.querySelectorAll('.nk-cchip__asks').length, dot).toBe(dot === 'attention' ? 1 : 0);
+    expect(el.querySelectorAll('.nk-cchip__failed').length, dot).toBe(dot === 'failed' ? 1 : 0);
+  }
+});
+
+test('with a harness, the logo is the sign for works, rests and new, while hand and x replace it', async () => {
+  const dots: NockerlSessionChipDot[] = ['streaming', 'idle', 'active', 'unread', 'attention', 'failed'];
+  for (const dot of dots) {
+    const el = await draw(chip({ dot, harness: LEAF, engineGlyph: undefined }));
+    const does = el.querySelector('.nk-cchip__does')!;
+    expect(does.classList.contains('nk-cchip__does--harness'), dot).toBe(true);
+    expect(does.getAttribute('aria-hidden'), dot).toBe('true');
+    const showsLogo = dot === 'streaming' || dot === 'idle' || dot === 'active' || dot === 'unread';
+    expect(does.classList.contains('nk-cchip__does--works'), dot).toBe(dot === 'streaming');
+    expect(does.classList.contains('nk-cchip__does--new'), dot).toBe(dot === 'unread');
+    expect(el.querySelectorAll('.nk-cchip__logo').length, dot).toBe(showsLogo ? 1 : 0);
+    expect(el.querySelectorAll('[data-logo="leaf"]').length, dot).toBe(showsLogo ? 1 : 0);
+    expect(el.querySelectorAll('.nk-spin').length, dot).toBe(dot === 'streaming' ? 1 : 0);
+    expect(el.querySelectorAll('.nk-cchip__dot').length, dot).toBe(dot === 'unread' ? 1 : 0);
+    expect(el.querySelectorAll('.nk-cchip__dot--new').length, dot).toBe(dot === 'unread' ? 1 : 0);
+    expect(el.querySelectorAll('.nk-cchip__asks').length, dot).toBe(dot === 'attention' ? 1 : 0);
+    expect(el.querySelectorAll('.nk-cchip__failed').length, dot).toBe(dot === 'failed' ? 1 : 0);
+  }
+});
+
+test('a screen reader hears the harness name right after the session name, and the logo says nothing', async () => {
+  const says = async (props: Partial<NockerlSessionChipProps>): Promise<string> =>
+    (await draw(chip({ name: 'Builder 1', harness: LEAF, engineGlyph: undefined, ...props }))).getAttribute('aria-label')!;
+  expect(await says({ dot: 'streaming', subagents: 2, ratio: 0.72 })).toBe('Builder 1, Large, works, 2 subagents, context 72 percent full');
+  expect(await says({ dot: 'unread', ratio: 0.5 })).toBe('Builder 1, Large, something new, context 50 percent full');
+  expect(await says({ dot: 'attention', ratio: 0.12 })).toBe('Builder 1, Large, waits for an answer, context 12 percent full');
+  expect(await says({ dot: 'failed', ratio: 0.5 })).toBe('Builder 1, Large, failed, context 50 percent full');
+  expect(await says({ dot: 'idle', ratio: 0.2 })).toBe('Builder 1, Large, context 20 percent full');
+  expect(await says({ dot: 'active', ratio: null })).toBe('Builder 1, Large');
+  expect(await says({ dot: 'streaming', harness: { name: '   ', logo: LEAF.logo }, ratio: null })).toBe('Builder 1, works');
 });

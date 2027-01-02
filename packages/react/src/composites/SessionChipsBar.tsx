@@ -369,11 +369,12 @@ export function NockerlSessionChipsBar({
       <div className="nk-scb__sessions">
         <div className="nk-scb__scroll" ref={box}>
           <div className="nk-scb__row">
-            {seen.map(({ item: { id, name, state = 'rests', context, subagents, href } }) => (
+            {seen.map(({ item: { id, name, state = 'rests', context, subagents, harness, href } }) => (
               <NockerlSessionChip
                 key={id}
                 active={id === open}
                 dot={DOT[state]}
+                harness={harness}
                 name={name}
                 subagents={subagents}
                 ratio={context ?? null}

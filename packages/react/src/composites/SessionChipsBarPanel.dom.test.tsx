@@ -296,3 +296,37 @@ test('the pill keeps the width and the corners that an app gives it, before, wit
     act(() => root!.unmount());
   }
 });
+
+test('the bar passes each session harness to its chip across all five states and leaves plain sessions untouched', () => {
+  const flake = <svg data-logo="flake" viewBox="0 0 16 16"><path d="M8 1v14M1 8h14" /></svg>;
+  const harness = { name: 'Large', logo: flake };
+  const mixed: NockerlSession[] = [
+    { id: 's1', name: 'PM', state: 'works', context: 0.34, harness },
+    { id: 's2', name: 'Builder 1', state: 'works', context: 0.72, subagents: 2, harness },
+    { id: 's3', name: 'Builder 2', state: 'asks', context: 0.12, harness },
+    { id: 's4', name: 'Local', state: 'new', context: 0.5, harness },
+    { id: 's5', name: 'Review', state: 'rests', context: 0.2, harness },
+    { id: 's6', name: 'Night', state: 'failed', context: 0.5, harness },
+    { id: 's7', name: 'Plain', state: 'rests', context: 0.2 },
+  ];
+  const { host } = mount({ sessions: mixed, open: 's1' });
+  const chips = [...host.querySelectorAll<HTMLElement>('.nk-cchip')];
+  expect(chips.map((c) => c.getAttribute('aria-label'))).toEqual([
+    'PM, Large, works, context 34 percent full',
+    'Builder 1, Large, works, 2 subagents, context 72 percent full',
+    'Builder 2, Large, waits for an answer, context 12 percent full',
+    'Local, Large, something new, context 50 percent full',
+    'Review, Large, context 20 percent full',
+    'Night, Large, failed, context 50 percent full',
+    'Plain, context 20 percent full',
+  ]);
+  expect(chips.map((c) => c.querySelector('.nk-cchip__does')!.classList.contains('nk-cchip__does--harness'))).toEqual([
+    true, true, true, true, true, true, false,
+  ]);
+  expect(chips.map((c) => c.querySelectorAll('[data-logo="flake"]').length)).toEqual([1, 1, 0, 1, 1, 0, 0]);
+  expect(chips.map((c) => c.querySelectorAll('.nk-spin').length)).toEqual([1, 1, 0, 0, 0, 0, 0]);
+  expect(chips.map((c) => c.querySelectorAll('.nk-cchip__dot--new').length)).toEqual([0, 0, 0, 1, 0, 0, 0]);
+  expect(chips.map((c) => c.querySelectorAll('.nk-cchip__dot').length)).toEqual([0, 0, 0, 1, 0, 0, 1]);
+  expect(chips.map((c) => c.querySelectorAll('.nk-cchip__asks').length)).toEqual([0, 0, 1, 0, 0, 0, 0]);
+  expect(chips.map((c) => c.querySelectorAll('.nk-cchip__failed').length)).toEqual([0, 0, 0, 0, 0, 1, 0]);
+});
