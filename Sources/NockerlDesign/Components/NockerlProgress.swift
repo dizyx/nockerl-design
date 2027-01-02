@@ -1,13 +1,13 @@
 // NockerlProgress: determinate/indeterminate linear progress + the determinate ring.
 //
-// Mirrors the ratified progress primitive (progress-bar.mdx): a PLAIN cyan fill on a
+// Mirrors the progress primitive (progress-bar.mdx): a PLAIN cyan fill on a
 // recessed hairline track. No threshold banding ever (that is the context gauge's
-// job). The track is SQUARED (the 2pt `NockerlRadius.track`), never a pill (law §4).
-// Fill animates as a width/trim interpolation (law §7); the indeterminate slide
+// job). The track is SQUARED (the 2pt `NockerlRadius.track`), never a pill.
+// Fill animates as a width/trim interpolation; the indeterminate slide
 // freezes under Reduce Motion. The ring is determinate-only per the page.
 // Indeterminate-circular is the Spinner's job, deliberately not shipped here.
 //
-// A11y (law §13): every progress carries a REQUIRED label; determinate exposes its
+// A11y: every progress carries a REQUIRED label; determinate exposes its
 // percentage as the accessibility value; success/error completion must pair tone with
 // text/icon at the call site, never color alone.
 
@@ -88,7 +88,7 @@ public struct NockerlProgressBar: View {
     ) {
         assert(
             NockerlA11y.accessibleName(from: label) != nil,
-            "NockerlProgressBar requires a non-empty accessible label (design-laws §13)."
+            "NockerlProgressBar requires a non-empty accessible label."
         )
         self.value = value
         self.total = total
@@ -126,7 +126,7 @@ public struct NockerlProgressBar: View {
 
                     if indeterminate {
                         // A fixed-width segment sliding edge to edge: transform-only
-                        // motion (law §7); frozen mid-track under Reduce Motion.
+                        // motion; frozen mid-track under Reduce Motion.
                         let segment = geo.size.width * NockerlProgressBar.indeterminateSegment
                         trackShape
                             .fill(tone.color(in: palette))
@@ -186,7 +186,7 @@ public struct NockerlProgressRing: View {
     ) {
         assert(
             NockerlA11y.accessibleName(from: label) != nil,
-            "NockerlProgressRing requires a non-empty accessible label (design-laws §13)."
+            "NockerlProgressRing requires a non-empty accessible label."
         )
         self.value = value
         self.total = total

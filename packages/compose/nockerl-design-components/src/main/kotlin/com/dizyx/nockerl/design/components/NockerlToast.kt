@@ -32,7 +32,7 @@ import com.dizyx.nockerl.design.tokens.NockerlSurface
  *
  * SCOPE is the view only: the countdown ring, pause-on-focus, and entry/exit
  * motion are HOST machinery (a toast host needs an overlay root the library
- * cannot own), but the CONTRACT is ratified and ships here:
+ * cannot own), but the CONTRACT ships here:
  * [NockerlToastDuration] (short / base / long / persistent) and
  * [NockerlToastDefaults.STACK_MAX] (3, newest on top). A host consumes both.
  *
@@ -79,7 +79,7 @@ fun NockerlToast(
         shape = NockerlPanelShape,
         color = colors.cardSurface2,
         elevation = NockerlElevation.Level4,
-        // A whisper of the intent on the hairline (the canon 20% nudge).
+        // A whisper of the intent on the hairline (the 20% nudge).
         border = lerp(colors.cardHairline, hue, TOAST_BORDER_MIX),
     ) {
         Row(
@@ -128,7 +128,7 @@ fun NockerlToast(
 }
 
 /**
- * The RATIFIED toast duration vocabulary. `BASE` is the web-shipped
+ * The toast duration vocabulary. `BASE` is the web-shipped
  * 5000ms default; `SHORT`/`LONG` are the ramp around it; `PERSISTENT` never
  * times out (the host shows the pin marker instead of the countdown ring).
  */
@@ -149,11 +149,11 @@ enum class NockerlToastDuration(
     PERSISTENT(null),
 }
 
-/** Ratified toast-host constants. */
+/** Toast-host constants. */
 object NockerlToastDefaults {
     /** Maximum simultaneously-visible toasts: newest on top, older drop. */
     const val STACK_MAX = 3
 }
 
-/** The hairline→intent border mix for toasts (canon 20%). */
+/** The hairline→intent border mix for toasts (20%). */
 private const val TOAST_BORDER_MIX = 0.2f

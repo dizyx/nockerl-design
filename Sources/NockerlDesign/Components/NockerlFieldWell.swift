@@ -1,8 +1,8 @@
 // NockerlFieldWell: the recessed-well INPUT chrome as a reusable Swift modifier
-// for law §2's "fields sink" grammar, so every text field / input surface in
+// for the "fields sink" grammar, so every text field / input surface in
 // a Swift client wears the ONE well instead of hand-rolling
-// background+border+shadow (the exact drift Voice's `nockerlFieldBackground()`
-// accumulated, as that implementation is INPUT only).
+// background+border+shadow (the same one Voice's `nockerlFieldBackground()`
+// draws, and that implementation is INPUT only).
 //
 //   - `canvasAlt` plane (the sunken field fill)
 //   - the INNER top shade (the callout-well idiom: shadow falls INTO the well)
@@ -11,7 +11,7 @@
 
 import SwiftUI
 
-/// The recessed field-well chrome (law §2, "fields sink"). Apply to the CONTENT
+/// The recessed field-well chrome ("fields sink"). Apply to the CONTENT
 /// of a text field / input surface: `TextField(...).nockerlFieldWell()`.
 public extension View {
     /// Wrap this view in the recessed input-well chrome: sunken `canvasAlt`

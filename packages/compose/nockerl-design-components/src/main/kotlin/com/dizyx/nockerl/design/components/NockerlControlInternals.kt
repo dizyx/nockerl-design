@@ -153,9 +153,9 @@ internal fun NockerlControlContainer(
             .background(color = fill, shape = shape)
     val bordered =
         if (border != null) clipped.border(borderWidth, border, shape) else clipped
-    // Ratified solid-fill treatment (the match-web-exactly ruling): the
+    // The solid-fill treatment, the same on every platform: the
     // catch-light is the SAME `surfaceHighlight` token the web binds: one identical
-    // value on every platform, no per-platform highlight drift.
+    // value everywhere, so the highlight never differs between them.
     val lit = if (litHighlight) bordered.nockerlLitSurface(shape = shape) else bordered
     Box(
         modifier = lit.clickable(enabled = enabled, role = Role.Button, onClick = onClick),

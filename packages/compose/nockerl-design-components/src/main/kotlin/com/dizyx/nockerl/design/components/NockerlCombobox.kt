@@ -26,9 +26,10 @@ import com.dizyx.nockerl.design.tokens.NockerlControlShape
  * The **combobox**: pick from a list you can FILTER BY TYPING (combobox docs).
  * The input rides the shared recessed field well (the same
  * [nockerlFieldColors] treatment as every input), a persistent [label] is
- * bundled (law §14), and the platform [ExposedDropdownMenuBox] anchors the
- * option list (law §9). Filtering is live, case-insensitive substring on the
- * option label; the selected row carries the RATIFIED trailing cyan check; an
+ * bundled (so the field keeps its name while it is empty), and the platform
+ * [ExposedDropdownMenuBox] anchors the
+ * option list. Filtering is live, case-insensitive substring on the
+ * option label; the selected row carries a trailing cyan check; an
  * empty filter result shows the quiet "No matches" line (never an error color).
  *
  * Single-select v1. The multi-select token form is web-first per the page and
@@ -63,7 +64,7 @@ fun <T> NockerlCombobox(
     // The query: user-typed text; a selection replaces it with the option label.
     var query by remember(selected) { mutableStateOf(selected?.let(optionLabel) ?: "") }
 
-    // Live case-insensitive substring filter (the ratified type-to-filter).
+    // Live case-insensitive substring filter (the type-to-filter).
     val filtered =
         remember(query, options) {
             if (query.isBlank()) {
@@ -129,7 +130,7 @@ fun <T> NockerlCombobox(
                         trailingIcon =
                             if (isSelected) {
                                 {
-                                    // The RATIFIED selected marker: a trailing cyan check.
+                                    // The selected marker: a trailing cyan check.
                                     Icon(
                                         imageVector = Icons.Filled.Check,
                                         contentDescription = "Selected",

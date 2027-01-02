@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /**
- * The **brand lockup** is the canonical `[mark] Nockerl` (+ optional product word),
- * the ONE lockup for every surface (law §11). "Nockerl" runs EXTRALIGHT (200) in
+ * The **brand lockup** is `[mark] Nockerl` (+ optional product word),
+ * the ONE lockup for every surface. "Nockerl" runs EXTRALIGHT (200) in
  * the surface ink; the product word runs REGULAR (400) in the cyan accent; both are
  * SENTENCE CASE (never uppercase), set tight (-0.03em) with a tight gap. The mark is
  * slightly taller than the text.
@@ -25,7 +25,7 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  * Design) stands its own sign, and in front of any other word or none stand the peaks
  * of Nockerl. A [mark] of your own replaces both.
  *
- * The optical ratios ARE the spec (law §11), kept in one place so "one lockup" stays
+ * The optical ratios ARE the spec, kept in one place so "one lockup" stays
  * literally one definition: mark-gap 0.34×, wordmark 0.9×, inter-word gap 0.14em.
  *
  * @param modifier outer modifier.
@@ -99,7 +99,7 @@ fun NockerlLockup(
     }
 }
 
-/** Wordmark font size as a fraction of the mark height (law §11). */
+/** Wordmark font size as a fraction of the mark height. */
 private const val WORDMARK_RATIO = 0.9f
 
 /** Inline mark→wordmark gap as a fraction of the mark height. */
@@ -111,5 +111,5 @@ private const val STACKED_GAP_RATIO = 0.2f
 /** Inter-word (Nockerl↔product) gap as a fraction of the wordmark size (0.14em). */
 private const val INTER_WORD_RATIO = 0.14f
 
-/** The brand tracking: the ratified -0.03em. */
+/** The brand tracking: -0.03em. */
 private val BRAND_TRACKING = (-0.03).em

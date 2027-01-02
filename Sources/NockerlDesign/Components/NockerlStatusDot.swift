@@ -1,16 +1,15 @@
 // NockerlStatusDot: the semantic status-dot ladder for SwiftUI surfaces.
 //
-// Mirrors the ratified status dot (status-dot.mdx): a small filled disc whose hue names
+// Mirrors the status dot (status-dot.mdx): a small filled disc whose hue names
 // a state, with an optional visible label and an optional live PULSE. Two hue ladders:
 //   - the semantic status ladder (success / warning / error / info / neutral), and
 //   - a raw palette color (for the session-dot tokens: dotStreaming, dotAttention, …).
 //
-// Pulse (law §7): animates OPACITY only (1.0 ↔ 0.3), never a fill swap, and freezes
-// under Reduce Motion. Duration is the RATIFIED 800ms motion value (Voice's
-// old 600ms recording dot conforms at swap). The web-only "ping" ring is DROPPED by
-// the same ruling: no platform implements it.
+// Pulse: animates OPACITY only (1.0 ↔ 0.3), never a fill swap, and freezes
+// under Reduce Motion. Duration is 800ms. There is no "ping" ring around it:
+// no platform draws one.
 //
-// A11y (law §13): state is never color-alone. The accessible name is the visible
+// A11y: state is never color-alone. The accessible name is the visible
 // label when present, otherwise the status's own name.
 
 import SwiftUI
@@ -118,7 +117,7 @@ public struct NockerlStatusDot: View {
     /// - Parameters:
     ///   - color: the dot hue. Pass a palette token, never a literal.
     ///   - label: the REQUIRED accessible name (a raw-color dot has no status to
-    ///     derive a name from; unnamed state is the a11y breach, law §13).
+    ///     derive a name from; an unnamed state is the a11y breach).
     ///   - pulse: animate the live-state opacity pulse.
     ///   - size: quiet 6pt or loud 8pt (default loud).
     public init(
@@ -130,7 +129,7 @@ public struct NockerlStatusDot: View {
         let name = NockerlA11y.accessibleName(from: label)
         assert(
             name != nil,
-            "NockerlStatusDot(color:) requires a non-empty accessible name. A raw-color dot is unnamed state otherwise (design-laws §13)."
+            "NockerlStatusDot(color:) requires a non-empty accessible name. A raw-color dot is unnamed state otherwise."
         )
         self.hue = .raw(color)
         self.label = name
@@ -159,7 +158,7 @@ public struct NockerlStatusDot: View {
         var body: some View {
             let palette = NockerlPalette.resolve(colorScheme)
             let color = hue.color(in: palette)
-            // Pulse = opacity only (law §7); frozen at full opacity under Reduce
+            // Pulse = opacity only; frozen at full opacity under Reduce
             // Motion so the state stays legible without decoration-pulsing.
             let animating = pulse && !reduceMotion
 

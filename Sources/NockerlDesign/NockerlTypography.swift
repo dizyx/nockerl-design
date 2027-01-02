@@ -9,7 +9,7 @@
 //
 // The design, once, for the whole consumer sweep:
 //   1. BUNDLE the real faces as SwiftPM resources (Package.swift → Resources/
-//      Fonts): Outfit at the law-§11 ramp weights (100/200/300/400/500) + Space
+//      Fonts): Outfit at the ramp weights (100/200/300/400/500) + Space
 //      Mono (the mono face). OFL-1.1 (licenses ride alongside).
 //   2. REGISTER them with CoreText at first use via `CTFontManagerRegisterFontsForURL`
 //      in `.process` scope against `Bundle.module`. Idempotent, ZERO app-side
@@ -80,7 +80,7 @@ public enum NockerlTypeRole: Equatable, CaseIterable {
     /// The role's line-height in points (token-sourced), for callers that need the
     /// full line box (see [View.nockerlType(_:)] on why the modifier stays font-only).
     public var lineHeight: CGFloat { textStyle.lineHeight }
-    /// The role's numeric weight (100 to 500, the §11 ramp).
+    /// The role's numeric weight (100 to 500, the ramp).
     public var weight: Int { textStyle.fontWeight }
 }
 
@@ -136,7 +136,7 @@ public enum NockerlFonts {
     }
 
     /// The exact PostScript name of the bundled face for a family + numeric weight.
-    /// Weight buckets follow the §11 ramp (500 is the cap); mono is single-weight.
+    /// Weight buckets follow the ramp (500 is the cap); mono is single-weight.
     /// Resolving by PostScript name (never a weight TRAIT) means a face can never be
     /// interpolated or mis-picked.
     public static func postScriptName(family: String, weight: Int) -> String {
@@ -150,7 +150,7 @@ public enum NockerlFonts {
         }
     }
 
-    /// Map a SwiftUI `Font.Weight` to the numeric §11 ramp weight (100 to 500, the 500
+    /// Map a SwiftUI `Font.Weight` to the numeric ramp weight (100 to 500, the 500
     /// cap absorbs `.medium` and anything heavier). The bridge for the sized
     /// [Font.nockerl(size:weight:)] accessor used by the framework's own components,
     /// whose sizes are computed (button / segment / avatar / lockup) so they can't
@@ -160,8 +160,8 @@ public enum NockerlFonts {
         if weight == .ultraLight { return 200 }
         if weight == .light { return 300 }
         if weight == .regular { return 400 }
-        // .medium / .semibold / .bold / .heavy / .black are all capped at 500 (law §11:
-        // emphasis is by contrast, never additive heaviness).
+        // .medium / .semibold / .bold / .heavy / .black are all capped at 500:
+        // emphasis is by contrast, never additive heaviness.
         return 500
     }
 
@@ -184,7 +184,7 @@ public enum NockerlFonts {
     }
 
     /// Resolve the bundled Space Mono face at an arbitrary size (Regular: the mono
-    /// face is single-weight; emphasis on mono figures is by SIZE, law §11).
+    /// face is single-weight; emphasis on mono figures is by SIZE).
     static func monoFont(size: CGFloat) -> Font {
         registerIfNeeded()
         let ps = postScriptName(family: monoFamily, weight: 400)
@@ -212,7 +212,7 @@ public extension Font {
     /// framework's own components whose text size is parameterized (button / segment
     /// / avatar / lockup / display glyphs) and so can't take a fixed [role]. Same
     /// bundled-face resolution as [nockerl(_:)]; preserves the caller's exact metrics
-    /// while landing the real Outfit face. Weight is capped at 500 (law §11).
+    /// while landing the real Outfit face. Weight is capped at 500.
     static func nockerl(size: CGFloat, weight: Font.Weight = .regular) -> Font {
         NockerlFonts.sansFont(size: size, weight: weight)
     }

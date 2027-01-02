@@ -30,12 +30,12 @@ import com.dizyx.nockerl.design.tokens.NockerlSurface
  * The **banner**: an inline alert that pushes content (never floats). A LIFTED
  * card (banner.mdx: solid `cardSurface1`, panel radius, level-2 neutral drop +
  * catch-light via the shared [NockerlSurface] material) led by the
- * [NockerlStatusDisc] coin. Status lives in the disc, never a left rail
- * (design-laws §6). The border is a whisper of the intent: the hairline nudged
+ * [NockerlStatusDisc] coin. Status lives in the disc, never a left rail.
+ * The border is a whisper of the intent: the hairline nudged
  * 22% toward the intent hue.
  *
  * A11y: warning/danger banners announce assertively; the rest politely. Color is
- * never alone. Disc + (optional) title + message carry the state (law §13).
+ * never alone. Disc + (optional) title + message carry the state.
  * Dismiss/action render only when their callbacks are provided and are real
  * focusable controls.
  *
@@ -48,7 +48,7 @@ import com.dizyx.nockerl.design.tokens.NockerlSurface
  * @param actionLabel optional inline action label (renders a ghost button).
  * @param onAction invoked when the action is tapped.
  * @param onDismiss when non-null, a dismiss ✕ renders; the HOST removes the
- *   banner (and owns any exit animation, interpolatable props only, law §7).
+ *   banner (and owns any exit animation, on interpolatable properties only).
  */
 @Composable
 fun NockerlBanner(
@@ -79,7 +79,7 @@ fun NockerlBanner(
             shape = NockerlPanelShape,
             color = colors.cardSurface1,
             elevation = NockerlElevation.Level2,
-            // A whisper of the intent on the hairline (the canon 22% nudge).
+            // A whisper of the intent on the hairline (the 22% nudge).
             border = lerp(colors.cardHairline, hue, BANNER_BORDER_MIX),
         ) {
             Row(
@@ -131,5 +131,5 @@ fun NockerlBanner(
     }
 }
 
-/** The hairline→intent border mix for banners (canon 22%). */
+/** The hairline→intent border mix for banners (22%). */
 private const val BANNER_BORDER_MIX = 0.22f

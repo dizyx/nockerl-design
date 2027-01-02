@@ -29,9 +29,9 @@ import com.dizyx.nockerl.design.tokens.NockerlPillShape
  * [NockerlTextField] so every input well matches.
  *
  * Search fields carry no visible label by convention. The accessible name is
- * REQUIRED via [contentDescription] instead (defaults to the placeholder; law
- * §14's persistent-label rule is satisfied by the semantics name + the
- * always-visible magnifier affordance).
+ * REQUIRED via [contentDescription] instead (defaults to the placeholder; the
+ * semantics name and the
+ * always-visible magnifier affordance stand in for a label).
  *
  * The icons are the slim icons-CORE defaults (magnifier + clear) so the field is
  * self-contained; [loading] swaps the clear affordance for a 16dp spinner while
@@ -46,7 +46,7 @@ import com.dizyx.nockerl.design.tokens.NockerlPillShape
  * @param enabled when `false`, dimmed and non-interactive.
  * @param loading render a spinner in the trailing slot (async in flight).
  * @param shape [NockerlControlShape] (default). Pass [NockerlPillShape] ONLY for
- *   the toolbar/input-bar idiom (pills are reserved, law §4).
+ *   the toolbar/input-bar idiom (pills are for chips and the input bar).
  */
 @Composable
 fun NockerlSearchField(

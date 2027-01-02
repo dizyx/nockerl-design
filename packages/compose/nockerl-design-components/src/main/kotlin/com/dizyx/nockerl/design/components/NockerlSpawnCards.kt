@@ -204,7 +204,7 @@ fun NockerlSpawnChildCard(
 
 /**
  * The spawn lifecycle **chip**: dot + label (+ elapsed), the tool-card status
- * grammar. Color never stands alone (label carries the state, law §13).
+ * grammar. Color never stands alone (the label carries the state).
  */
 @Composable
 private fun SpawnStatusChip(
@@ -237,7 +237,7 @@ private fun SpawnStatusChip(
 
 /**
  * The agent-family TILE, the spawn glyph knocked out of a filled
- * `family.agent` control-radius square (law §6: color rides a filled tile,
+ * `family.agent` control-radius square (color rides a filled tile,
  * never bare; the tool-card family-tile idiom).
  */
 @Composable

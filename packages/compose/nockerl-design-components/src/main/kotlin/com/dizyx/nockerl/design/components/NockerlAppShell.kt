@@ -23,8 +23,8 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
  * [NockerlTopBar], and the content region. This shell draws NOTHING bespoke.
  *
  * **Modes are EXPANDED + RAIL only** ([NockerlAppShellLayout]). The
- * compact/bottom-navigation mode is KILLED per the ratified
- * (bottom nav is dead; the enum simply has no such case).
+ * compact/bottom-navigation mode is gone
+ * (the enum simply has no such case).
  *
  * **Brand-placement rule: the main nav owns the brand.** When the nav
  * surface is present, its header composes the REAL [NockerlLockup] and the top
@@ -110,7 +110,7 @@ fun NockerlAppShell(
 
 /**
  * The shell layouts: EXPANDED + RAIL **only**. The compact/bottom-nav
- * mode is ratified-dead and deliberately has no case here.
+ * mode is gone and deliberately has no case here.
  */
 enum class NockerlAppShellLayout(
     /** The nav-surface width for this layout. */

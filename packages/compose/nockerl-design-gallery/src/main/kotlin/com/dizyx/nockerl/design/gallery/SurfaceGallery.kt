@@ -299,7 +299,7 @@ fun GalleryFacetedBackground() {
     }
 }
 
-/** The informational inset-icon treatment: the 3 ratified tones. */
+/** The informational inset-icon treatment: the 3 tones. */
 @ShowkaseComposable(name = "InsetIcon · Informational tones", group = GROUP)
 @Preview
 @Composable
@@ -666,10 +666,9 @@ fun GalleryInfoTip() {
 /**
  * The VocabRow COMPOSITION (deliberately NOT a component): an
  * expandable vocabulary row is [NockerlAccordion] (single-open, rotating
- * chevron: the disclosure canon) whose item content is a [NockerlChip] strip
- * (the misspelling tags). Everything here is existing canon; a dedicated
- * component only becomes warranted if adoption audits show this shell
- * hand-rolled with drift.
+ * chevron) whose item content is a [NockerlChip] strip
+ * (the misspelling tags). Everything here uses existing parts; a dedicated
+ * component only becomes warranted if an app hand-rolls this shell in its own way.
  */
 @ShowkaseComposable(name = "VocabRow · Accordion + chips composition", group = GROUP)
 @Preview
@@ -702,7 +701,7 @@ fun GalleryVocabRowComposition() {
  * Sheet footer + nested-back header: the header leads with the back
  * chevron; the PINNED footer never scrolls away. Its inverted separation cue
  * (hairline on top + shadow fading UP, shown engaged here) signals content
- * still scrolls beneath. Actions carry the ratified CTA grammar (outline
+ * still scrolls beneath. Actions carry the shared CTA grammar (outline
  * confirm / ghost cancel).
  */
 @ShowkaseComposable(name = "SheetFooter · Pinned actions + back", group = GROUP)

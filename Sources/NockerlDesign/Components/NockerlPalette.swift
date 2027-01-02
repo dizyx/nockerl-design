@@ -35,7 +35,7 @@ public struct NockerlPalette {
     /// Hi token's dark sibling. Resolves per theme; the light ramp is retuned one
     /// step deeper so light gradients actually grade.
     public let accentPrimaryDark: Color
-    /// Low-alpha cyan tint: the secondary fill and the selected-chip wash (design-laws §6).
+    /// Low-alpha cyan tint: the secondary fill and the selected-chip wash.
     public let accentPrimarySoft: Color
     /// Secondary accent (currently unused by the button family; reserved for the ladder).
     public let accentSecondary: Color
@@ -76,7 +76,7 @@ public struct NockerlPalette {
 
     /// Status green: success confirmations.
     public let statusSuccess: Color
-    /// Status amber: warnings (never decorative, design-laws §10).
+    /// Status amber: warnings (never decorative).
     public let statusWarning: Color
     /// Status cyan-info: informational state.
     public let statusInfo: Color
@@ -107,7 +107,7 @@ public struct NockerlPalette {
     public let cardSurface2: Color
 
     /// The CHROME plane: top bar / floating input-pill / HUD surface (the
-    /// fixed-layer family the §2 signature border rides on).
+    /// fixed-layer family the signature border rides on).
     public let chromeSurface: Color
 
     /// Default on-chrome ink: nav-row hover ink, chrome labels.

@@ -18,17 +18,16 @@ import com.dizyx.nockerl.design.tokens.NockerlControlShape
 /**
  * The standardized **text field**: one recessed input well for every single-line
  * (and short multi-line) entry, replacing the per-screen `OutlinedTextField`
- * recolors client #1 re-derives (text-field spec; "cards lift, fields sink",
- * design-laws §2).
+ * recolors an app re-derives ("cards lift, fields sink").
  *
- * Treatment (RATIFIED): the field SINKS into an inset well ([fieldGround]) on
+ * Treatment: the field SINKS into an inset well ([fieldGround]) on
  * the 12dp control radius with a hairline resting border; focus = the accent
- * border at M3's 2dp focused thickness (the ratified 2px outline focus); error
+ * border at M3's 2dp focused thickness (the 2px outline focus); error
  * swaps the family to `statusError`, colors the supporting line, and puts a red x
  * at the end of the field, unless a [trailingIcon] stands there.
  *
- * Label + error are BUNDLED (persistent [label], never placeholder-as-label, per
- * law §14): [errorText] non-null puts the field in the error state and replaces
+ * Label + error are BUNDLED (persistent [label], never placeholder-as-label):
+ * [errorText] non-null puts the field in the error state and replaces
  * [helperText] on the supporting line, so error is text, never color alone.
  *
  * @param value current text.

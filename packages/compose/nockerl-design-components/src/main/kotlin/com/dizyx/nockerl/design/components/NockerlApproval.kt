@@ -130,12 +130,11 @@ data class NockerlApprovalAnswer(
 )
 
 /**
- * The **approval sheet** is the ANDROID-IDIOM host (the RATIFIED hosting
- * stance): approvals use ONE shared
+ * The **approval sheet** is the ANDROID-IDIOM host: approvals use ONE shared
  * anatomy ([NockerlApprovalContent] + [NockerlApprovalActions]) hosted
  * platform-idiomatically. On Android / touch / mobile widths the anatomy
- * rides THIS sheet shell; web/desktop hosts it in inline panels (law §9
- * honor-the-platform; the anatomy is the drift-guard, §12). Tool / Plan /
+ * rides THIS sheet shell; web/desktop hosts it in inline panels (the
+ * interaction follows the platform, the anatomy is the same everywhere). Tool / Plan /
  * AskUserQuestion approvals are VIEWS of the anatomy, never components.
  *
  * The shell: the extended [NockerlBottomSheet] with the header (title +

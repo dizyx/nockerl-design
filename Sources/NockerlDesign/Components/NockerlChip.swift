@@ -1,10 +1,9 @@
 // NockerlChip: the standardized chip, a filled keycap PILL (the session-chip / filter-chip
 // idiom). One of the two surfaces that deliberately keep the fully-rounded pill silhouette
 // (the other is the input bar); every other control uses the 12pt control radius. This
-// contrast (pills for chips + input, control radius for buttons) is the point Design
-// Review #1 locked in (design-laws §4).
+// contrast (pills for chips + input, control radius for buttons) is the point.
 //
-// The ratified cyan grammar + the full capability UNION (one contract:
+// The cyan grammar + the full capability UNION (one contract:
 // selectable + removable + disabled on every platform):
 //   - selected:    SOLID `accentPrimary` fill + contrast-picked label + the shared
 //                  top catch-light (never a gradient).
@@ -12,7 +11,7 @@
 //                  card's ink, so that it can be read.
 //   - removable:   an optional trailing ✕ with its own tap.
 //
-// Same platform-honoring feedback as the rest of the family (design-laws §7); tokens-pure.
+// Same platform-honoring feedback as the rest of the family; tokens-pure.
 
 import SwiftUI
 
@@ -86,7 +85,7 @@ private struct ChipStyle: ButtonStyle {
 
         var body: some View {
             let palette = NockerlPalette.resolve(colorScheme)
-            // Ratified: selected → SOLID accent + its own ink + catch-light;
+            // selected → SOLID accent + its own ink + catch-light;
             // unselected → the soft cyan wash + an ink that can be read on it (the cohesive
             // chip strip).
             // The fill is static; only feedback props animate.

@@ -20,7 +20,7 @@ import com.dizyx.nockerl.design.tokens.NockerlProgressTrackShape
 import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
 
 /**
- * The standardized **tabs** (a law §7 amendment): the selection indicator
+ * The standardized **tabs**: the selection indicator
  * **SLIDES** wherever the component is ours.
  * Its OFFSET and WIDTH animate (interpolatable transforms) while the cyan
  * fill itself never tweens. The indicator is a `NockerlBorder.widthIndicator`
@@ -92,7 +92,7 @@ private fun TabsRow(
         indicator = {
             // The ONE sliding indicator: the M3 indicator-scope modifier
             // animates OFFSET + WIDTH toward the active tab (transform-only: the
-            // accent fill never tweens, law §7 amendment). An UNDERLINE, never
+            // accent fill never tweens). An UNDERLINE, never
             // a fill, so enclosed tabs stay distinct from the segmented pill.
             Box(
                 modifier =

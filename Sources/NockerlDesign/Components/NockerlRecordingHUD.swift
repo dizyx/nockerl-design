@@ -1,5 +1,5 @@
 // NockerlRecordingHUD: the floating "Nockerl is listening" pill on Swift, aligned
-// VALUE-EXACT to the web canon (site RecordingHudDemo.tsx), so it
+// VALUE-EXACT to the web version (site RecordingHudDemo.tsx), so it
 // looks just like the web version. Twin of the Compose
 // NockerlRecordingHud.
 //
@@ -11,9 +11,9 @@
 // passes its own and still gets this anatomy; the divider, the gaps and the constant pill
 // height are not negotiable, which is the point of supplying a mark rather than a layout.
 //
-// THE COLOR SPLIT (the core fix that kills the over-warming, law §10): the record DOT
+// THE COLOR SPLIT: the record DOT
 // is the ONLY warm element (statusError); the TIMER is THEME INK (onCanvas, never
-// red); the METER bars are accentPrimary (brand cyan). The pill carries the §2
+// red); the METER bars are accentPrimary (brand cyan). The pill carries the
 // floating accent edge (accentPrimary; statusWarning in the error phase only).
 //
 // PHASES (the full dictation lifecycle, not recording-only):
@@ -29,16 +29,16 @@
 
 import SwiftUI
 
-/// The §2 floating-over-content signature border (design-laws §2): any fixed
+/// The floating-over-content signature border: any fixed
 /// element floating over scrollable content carries this THICK cyan border on
 /// its floating PARENT container. Twin of the Compose `NockerlFloatingBorderWidth`.
 ///
 /// v1.17.0 made this an ALIAS onto the generated `NockerlBorder.widthFloating` token rather than
-/// a hand-authored 1.5 (the drift the `border.width` token set exists to prevent). Kept as a
+/// a hand-authored 1.5 (which is what the `border.width` token set exists to prevent). Kept as a
 /// named public symbol because consumers already call it, and because the NAME is the point:
 /// it says "this element floats", which `widthFloating` alone at a call site does not.
 public enum NockerlFloatingBorder {
-    /// The ratified "thick" weight, matched to the native chat-input pill.
+    /// The "thick" weight, matched to the native chat-input pill.
     public static let width: CGFloat = NockerlBorder.widthFloating
 }
 
@@ -55,7 +55,7 @@ public enum NockerlRecordingHudPhase: Equatable {
     /// Failed: warn triangle → error text; the pill border rides statusWarning.
     case error
     /// Success: a checkmark → "Pasted"/"Copied" (drops the dot/timer/meter, like
-    /// transcribing). The §2 accent edge stays. `pasted` = pasted-vs-copied.
+    /// transcribing). The floating accent edge stays. `pasted` = pasted-vs-copied.
     case result(pasted: Bool)
 }
 
@@ -71,7 +71,7 @@ public enum NockerlRecordingHudEntrance: Equatable {
 }
 
 /// The floating recording HUD pill (see the file header), value-exact to the web
-/// canon. `phase` selects the morphing content; the divider and spacing are fixed, and the
+/// one. `phase` selects the morphing content; the divider and spacing are fixed, and the
 /// leading mark is supplied by the caller (defaulting to the house mark).
 ///
 /// THE TYPE IS DELIBERATELY NOT GENERIC. Taking the mark as `NockerlRecordingHUD<Mark: View>`
@@ -123,7 +123,7 @@ public struct NockerlRecordingHUD: View {
     ///   - animate: `false` freezes the dot pulse at peak (reduced-motion / snapshots).
     ///   - animateBars: opt-in ~80ms ease on each bar height (default off).
     ///   - showsCancel: render the trailing ghost Cancel (default `false`, since the host
-    ///     usually owns its own controls, law §9).
+    ///     usually owns its own controls).
     ///   - cancelLabel: the ghost Cancel's label.
     ///   - accessibilityLabel: overrides the phase's combined live label.
     ///   - entrance: opt-in entrance/exit (default `.none` = in place).
@@ -185,7 +185,7 @@ public struct NockerlRecordingHUD: View {
     public var body: some View {
         if let styleSelector {
             // OPT-IN: the pill gains the expand-up drawer above it. The pill's OWN frame is
-            // unchanged (§3.1). Only the panel above appears/collapses. The drawer view is
+            // unchanged. Only the panel above appears/collapses. The drawer view is
             // constructed ONLY in this branch (G1/G2: the base tree is never touched).
             VStack(spacing: NockerlSpace.space2) {
                 if styleSelector.isOpen {
@@ -291,7 +291,7 @@ public struct NockerlRecordingHUD: View {
         .background(palette.chromeSurface)
         .clipShape(Capsule(style: .continuous))
         .nockerlDrawnOver {
-            // The §2 signature edge (accent), or statusWarning in the error phase.
+            // The signature floating edge (accent), or statusWarning in the error phase.
             Capsule(style: .continuous)
                 .strokeBorder(borderColor, lineWidth: NockerlFloatingBorder.width)
         }
@@ -393,7 +393,7 @@ public struct NockerlRecordingHUD: View {
                 // The completion glyph is BRAND cyan, not status-green: brand owns the
                 // completion moment; the check glyph + Pasted/Copied label already carry the
                 // success semantic, so color goes brand not status; unifies the HUD palette
-                // (meters + §2 edge already cyan; green check was the lone outlier).
+                // (the meters and the floating edge are cyan too; a green check would be the outlier).
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 16))
                     .foregroundColor(palette.accentPrimary)

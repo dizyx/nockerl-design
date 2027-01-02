@@ -39,8 +39,8 @@ import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
  * The **stepper**: process steps for wizards/flows (stepper.mdx; the
  * coverage gap closed). Discs at 32dp on the pill silhouette:
  * - **DONE**: solid `accentPrimary` + a check knocked out in `onAccent`, level-1
- *   lift + catch-light. **CYAN is the terminal/progress seal (ratified:
- *   flow completion is brand progress; green stays for validation messages)**.
+ *   lift + catch-light. **CYAN is the terminal/progress seal:
+ *   flow completion is brand progress; green stays for validation messages**.
  *   There is no green anywhere in this component.
  * - **CURRENT**: solid accent + the step number, ringed by an
  *   `accentPrimarySoft` halo (natives express the web's gradient as solid +
@@ -48,7 +48,7 @@ import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
  * - **UPCOMING**: a recessed `canvasAlt` well with a `divider` border and a
  *   muted number ("fields sink").
  * - **ERROR** (when [errorAt] == [current]): solid `statusError` + the ✕
- *   knockout; pair it with visible error text at the call site (law §13).
+ *   knockout; pair it with visible error text at the call site.
  *
  * Connectors are 3dp lines on the squared track radius: `divider` for
  * un-reached segments, solid accent for completed ones.
@@ -213,7 +213,7 @@ private fun StepColumn(
     }
 }
 
-/** The 32dp step disc, per-state per the ratified recipe. */
+/** The 32dp step disc, drawn for one step state. */
 @Composable
 private fun StepDisc(
     index: Int,
@@ -354,7 +354,7 @@ private fun Modifier.stepClickable(
         this
     }
 
-/** Disc diameter (32dp) and the ratified geometry constants. */
+/** Disc diameter (32dp) and the geometry constants. */
 private val STEP_DISC_SIZE = 32.dp
 private val CONNECTOR_THICKNESS = 3.dp
 private val RING_WIDTH = 4.dp

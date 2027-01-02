@@ -28,7 +28,7 @@ let package = Package(
         .target(
             name: "NockerlDesign",
             path: "Sources/NockerlDesign",
-            // The bundled type faces: Outfit (the law-§11 ramp weights
+            // The bundled type faces: Outfit (the ramp weights
             // 100/200/300/400/500) + Space Mono (the mono face), OFL-1.1. Copied
             // verbatim so CTFontManager can register them from `Bundle.module` at
             // load with ZERO app-side setup, resolving NockerlType's declared
@@ -46,7 +46,7 @@ let package = Package(
                 // scaling at any size for free.
                 //
                 // GENERATED from logos/app-icons by `bun run build`, and `check:marks`
-                // fails if the two drift. Do not edit the catalog by hand.
+                // fails if the two differ. Do not edit the catalog by hand.
                 .process("Resources/Marks.xcassets"),
             ]
         ),

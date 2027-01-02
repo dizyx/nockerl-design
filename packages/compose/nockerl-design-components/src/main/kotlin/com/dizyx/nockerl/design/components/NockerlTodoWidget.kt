@@ -79,7 +79,7 @@ enum class NockerlTodoState {
  *   running row keeps full ink; a blocked row voices its [NockerlTodoItem.detail]
  *   in the warm status ink.
  *
- * Laws: the card lifts; state lives in the GLYPH, never a rail or a row wash.
+ * What it keeps to: the card lifts; state lives in the GLYPH, never a rail or a row wash.
  *
  * @param items the plan steps, in order.
  * @param modifier outer modifier (typically `fillMaxWidth()`).

@@ -1,15 +1,15 @@
-// NockerlToggle: the on/off SWITCH on Swift, implemented to the ratified
-// NockerlSwitch canon (packages/react/src/primitives/Switch.tsx + the switch spec
-// page, THE reference): the OFF track is a RECESSED WELL ("fields sink":
+// NockerlToggle: the on/off SWITCH on Swift, implemented to the
+// NockerlSwitch contract (packages/react/src/primitives/Switch.tsx and the switch
+// page): the OFF track is a RECESSED WELL ("fields sink":
 // cardSurface3 + top inner shade + divider hairline), the ON state is a STATIC
 // cyan gradient lit from above (accentPrimaryHi → accentPrimary + the 1px top
 // catch-light) that CROSS-FADES in by OPACITY, and the thumb is a LIFTED disc
 // (cardSurface1 + catch-light + neutral drop) that SLIDES. Motion is
 // interpolatable props ONLY (opacity, transform/width): the track never
-// hard-cuts between two fills (law §7). Everything jumps under reduced motion.
+// hard-cuts between two fills. Everything jumps under reduced motion.
 //
-// Press = the thumb SQUASHES wider (physical), not a fill change. This is the
-// canon's one press feedback.
+// Press = the thumb SQUASHES wider (physical), not a fill change. This is its
+// one press feedback.
 //
 // Sibling to ``NockerlCheckbox``, deliberately distinct: a SWITCH is an instant
 // on/off SETTING (track + sliding thumb); a CHECKBOX is a multi-selection box.
@@ -23,7 +23,7 @@
 
 import SwiftUI
 
-/// Track + thumb scale (the canon's two rungs). `md` matches the system switch.
+/// Track + thumb scale (two rungs). `md` matches the system switch.
 public enum NockerlToggleSize {
     /// 36×22 track, 16pt thumb: dense rows.
     case sm
@@ -42,7 +42,7 @@ public enum NockerlToggleSize {
 /// The Nockerl switch as a `ToggleStyle`. Apply to any native `Toggle` with
 /// `.toggleStyle(.nockerl)` (or `.nockerl(size: .sm)`). The native control
 /// keeps its accessibility (switch role, value, Space toggling); this style
-/// draws the ratified track + thumb.
+/// draws the track + thumb.
 public struct NockerlToggleStyle: ToggleStyle {
     private let size: NockerlToggleSize
 
@@ -152,7 +152,7 @@ private struct SwitchVisual: View {
 
     var body: some View {
         let m = size.metrics
-        // Press = the thumb squashes WIDER (+4pt, the canon's physical press).
+        // Press = the thumb squashes WIDER (+4pt, the physical press).
         let thumbWidth = m.thumb + (pressed && enabled ? NockerlSpace.space1 : 0)
         let travel = isOn ? m.width - thumbWidth - m.pad * 2 : 0
         // Disabled: OFF dims the whole control (still clearly seen); ON halves
@@ -176,7 +176,7 @@ private struct SwitchVisual: View {
                 .overlay(Capsule(style: .continuous).strokeBorder(palette.divider, lineWidth: NockerlSpace.spacePx))
 
             // The static cyan ON layer cross-fades in by OPACITY (the fill
-            // itself never tweens; law §7).
+            // itself never tweens).
             Capsule(style: .continuous)
                 .fill(
                     LinearGradient(

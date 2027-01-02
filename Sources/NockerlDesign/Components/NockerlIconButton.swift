@@ -14,13 +14,13 @@
 //
 // Geometry: the VISUAL box is 40pt (the shared control height), but the button always
 // reserves a ≥44pt hit frame around it (`size.minTouch` / Apple HIG 44pt), so the
-// tappable area never shrinks to the glyph (a11y law, design-laws §13).
+// tappable area never shrinks to the glyph.
 //
 // Every icon button MUST carry a NON-EMPTY accessible name (`label`): an icon-only
 // control has no visible text, so an empty name ships an unnamed control to assistive
 // tech. A blank label fails an assertion in debug builds; in release the label override is
 // skipped so the image's own derived name (e.g. an SF Symbol's) can still surface.
-// Same platform-honoring feedback as the button (design-laws §7); tokens-pure.
+// Same platform-honoring feedback as the button; tokens-pure.
 
 import SwiftUI
 
@@ -33,7 +33,7 @@ public enum NockerlControlDensity: Equatable {
     case comfortable
     /// The dense rhythm (32px control box): consoles, dense list rows. The
     /// 44pt accessibility hit target is PRESERVED via expanded touch bounds
-    /// (the foundation's standard mechanism; law §13 floors are non-negotiable).
+    /// (the foundation's standard mechanism; a hit floor is not negotiable).
     case compact
 }
 
@@ -51,7 +51,7 @@ public enum NockerlIconButtonStyle: Equatable {
 
     /// A CYAN `accentPrimary` outline (accent border) with a cyan `accentPrimary` glyph, NO
     /// fill, on the control radius. The ACTIVE affordance vs `.outline`'s neutral-gray
-    /// resting state (reduce-fills: active = border-shift + ink-shift, law §6). Drives the
+    /// resting state (reduce-fills: active = border-shift + ink-shift). Drives the
     /// Voice "+" empty (`.outline` gray) → active (`.accentOutline` cyan) flip. Accent-locked:
     /// ignores `tint`.
     case accentOutline
@@ -85,7 +85,7 @@ public enum NockerlIconButtonTint: Equatable {
 /// A single token-driven icon button. Renders one ``NockerlIconButtonStyle`` as a 40pt
 /// visual inside a ≥44pt hit frame (`size.minTouch`, Apple HIG) with the shared press/hover
 /// feedback, and always exposes a NON-EMPTY accessibility label (an icon-only control has
-/// no visible text, so the name is required by accessibility law §13/§14).
+/// no visible text, so the name is required for accessibility).
 public struct NockerlIconButton: View {
     private let image: Image
     private let label: String
@@ -120,7 +120,7 @@ public struct NockerlIconButton: View {
         assert(
             name != nil,
             "NockerlIconButton requires a non-empty accessible name. An icon-only control "
-                + "is unnamed to assistive tech without one (design-laws §13, a11y is table stakes)."
+                + "is unnamed to assistive tech without one."
         )
         self.image = image
         self.label = name ?? ""
@@ -242,13 +242,13 @@ private struct IconButtonStyle: ButtonStyle {
             let isSolid = onTriangles && border != nil
 
             // The visual box per tier: comfortable = 40pt (the shared control
-            // height); compact = 32pt ({space.8}, the ratified compact row
-            // height, foundations/density).
+            // height); compact = 32pt ({space.8}, the compact row
+            // height).
             let visual = density == .compact ? NockerlSpace.space8 : IconButtonStyle.size
 
             // Inner chain = the VISUAL (fill, clip, dim, press scale). Then the
-            // hit geometry per tier. The >=44pt target is NON-NEGOTIABLE (law
-            // §13) in both:
+            // hit geometry per tier. The >=44pt target is NON-NEGOTIABLE in
+            // both:
             //   - comfortable: an outer >=44pt LAYOUT frame, whole frame tappable.
             //   - compact: the visual IS the layout footprint (dense
             //     rows keep their height); the 44pt target extends INVISIBLY

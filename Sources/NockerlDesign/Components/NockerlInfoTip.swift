@@ -4,7 +4,7 @@
 // system piece:
 //
 //   - Trigger: a flat ⓘ glyph button. It is INTERACTIVE, so it wears the plain
-//     interactive treatment (the icon-interactivity canon: inset styling is
+//     interactive treatment (the icon-interactivity rule: inset styling is
 //     reserved for informational, non-interactive marks and never a trigger).
 //   - Focus: operable, so it stays in the keyboard ring, but never a window's
 //     INITIAL focus. A tip is supplementary, so the first focus stop belongs to

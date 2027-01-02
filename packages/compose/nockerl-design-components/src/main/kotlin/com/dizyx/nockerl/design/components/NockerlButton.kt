@@ -126,10 +126,10 @@ private fun NockerlButtonVariant.resolve(colors: NockerlColors): VariantColors =
     }
 
 /**
- * The shared size ramp (ratified): visual heights 32/40/48 with per-size
+ * The shared size ramp: visual heights 32/40/48 with per-size
  * type + padding: web `sm/md/lg` parity. The TOUCH target never shrinks below
  * the platform floor: the button composes Compose Material's
- * `minimumInteractiveComponentSize` (48dp on Android, law §14) around the
+ * `minimumInteractiveComponentSize` (48dp on Android) around the
  * visual box, so a `SM` button LOOKS 32dp but stays fully tappable.
  */
 enum class NockerlButtonSize(
@@ -256,13 +256,13 @@ private fun ButtonWithLook(
         border = border,
         minWidth = size.height,
         minHeight = size.height,
-        // Ratified: the solid primary wears the top catch-light (enabled only,
+        // The solid primary wears the top catch-light (enabled only,
         // a dimmed disabled fill stays flat).
         litHighlight = isLit && enabled,
         // Everything with an edge. The primary one is solid anyway, and a ghost has no ground at all.
         isSolid = v.border != null,
         // Touch floor: the visual box may be 32dp (SM); the interactive area keeps
-        // the platform minimum (48dp on Android, law §14).
+        // the platform minimum (48dp on Android).
         modifier = touchModifier,
     ) {
         CompositionLocalProvider(LocalContentColor provides content) {

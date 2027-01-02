@@ -1,10 +1,10 @@
 // NockerlSlider: the labeled slider for SwiftUI surfaces.
 //
-// Mirrors the ratified slider (slider.mdx). Per the page's Swift column AND law §9
-// (honor the platform), this WRAPS the native SwiftUI `Slider` (macOS pointer feel,
-// iOS haptic snapping, and full keyboard/VoiceOver operability come from the system)
+// Mirrors the slider (slider.mdx). Per the page's Swift column, this WRAPS the
+// native SwiftUI `Slider` (macOS pointer feel, iOS haptic snapping, and full
+// keyboard/VoiceOver operability come from the system)
 // and brands it: cyan `accentPrimary` tint, a persistent Nockerl-typography label
-// (never placeholder-as-label, law §14), and optional min/max end captions.
+// (never placeholder-as-label), and optional min/max end captions.
 //
 // The two-thumb RANGE slider has no native SwiftUI primitive; it is a documented
 // follow-up (compose two bound thumbs over one track), not silently faked here.
@@ -43,7 +43,7 @@ public struct NockerlSlider: View {
     ) {
         assert(
             NockerlA11y.accessibleName(from: label) != nil,
-            "NockerlSlider requires a non-empty label. Placeholder-as-label is banned (design-laws §14)."
+            "NockerlSlider requires a non-empty label. Placeholder-as-label is banned."
         )
         self.label = label
         self.value = value

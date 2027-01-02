@@ -278,7 +278,7 @@ public struct NockerlSelect: View {
         .padding(.horizontal, NockerlSpace.space2)
         .padding(.vertical, NockerlSpace.space2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Reduce-fills (law §6): the SELECTED option carries NO wash. It reads via the
+        // Reduce-fills: the SELECTED option carries NO wash. It reads via the
         // accent BORDER + accent ink + the check indicator. Only the transient keyboard-
         // ACTIVE row keeps a neutral `cardSurface2` material highlight (not an accent wash).
         .background(
@@ -311,7 +311,7 @@ public struct NockerlSelect: View {
         case .success: return palette.statusSuccess
         case .warning: return palette.statusWarning
         case .error: return palette.statusError
-        case .info: return palette.onCardMuted   // no cyan for status dots (law)
+        case .info: return palette.onCardMuted   // no cyan for status dots
         case .idle: return palette.divider
         }
     }

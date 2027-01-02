@@ -28,14 +28,14 @@ import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
 
 /**
  * The **callout**: the persistent in-content aside (callout.mdx). The INVERSE
- * of the banner: a RECESSED `canvasAlt` well ("fields sink", design-laws §2)
+ * of the banner: a RECESSED `canvasAlt` well ("fields sink")
  * with an inner top shade ([nockerlRecessedSurface]) instead of a drop shadow,
  * led by the [NockerlStatusDisc] coin and an uppercase eyebrow (capitals are for
- * small headings like this one, law §11).
+ * small headings like this one).
  *
  * Two special tones:
- * - [NockerlCalloutTone.IMPORTANT], the nested-hairline-frames treatment (law
- *   §6's "dimensional box-in-a-box"): three concentric intent-mixed borders
+ * - [NockerlCalloutTone.IMPORTANT], the nested-hairline-frames treatment (the
+ *   "dimensional box-in-a-box"): three concentric intent-mixed borders
  *   (55% → 32% → 16%) stepping card → panel → control radii, the innermost a
  *   SOLID `cardSurface1` panel.
  * - [NockerlCalloutTone.QUOTE]: italic muted prose behind a faded quotemark,
@@ -171,7 +171,7 @@ private fun CalloutCore(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (tone == NockerlCalloutTone.QUOTE) {
-            // The faded quotemark replaces the disc (canon: tone hue at 45%).
+            // The faded quotemark replaces the disc (the tone hue at 45%).
             Text(
                 text = "“",
                 style = MaterialTheme.typography.headlineLarge,
@@ -207,7 +207,7 @@ private fun CalloutCore(
 }
 
 /**
- * The IMPORTANT tone's nested hairline frames (law §6): three concentric
+ * The IMPORTANT tone's nested hairline frames: three concentric
  * intent-mixed borders (55% / 32% / 16%) stepping down the radius ladder
  * (card 16 → panel 12 → control 12) with falling opacity, plus the outer
  * frame's own top catch-light. Pure geometry; the content panel sits inside.
@@ -243,13 +243,13 @@ private fun ImportantFrames(
     }
 }
 
-/** Hairline→tone border mix for the recessed well (canon 18%). */
+/** Hairline→tone border mix for the recessed well (18%). */
 private const val CALLOUT_BORDER_MIX = 0.18f
 
-/** Quotemark fade (canon 45% of the tone hue). */
+/** Quotemark fade (45% of the tone hue). */
 private const val QUOTE_MARK_MIX = 0.45f
 
-/** Nested-frame opacities, outermost → innermost (canon 55/32/16%). */
+/** Nested-frame opacities, outermost → innermost (55/32/16%). */
 private const val FRAME_OUTER_MIX = 0.55f
 private const val FRAME_MID_MIX = 0.32f
 private const val FRAME_INNER_MIX = 0.16f

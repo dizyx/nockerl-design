@@ -1,9 +1,9 @@
 // NockerlCallout: the persistent in-content aside for SwiftUI (callout.mdx).
 //
-// The INVERSE of the banner: a RECESSED `canvasAlt` well ("fields sink", law §2)
+// The INVERSE of the banner: a RECESSED `canvasAlt` well ("fields sink")
 // with an inner top shade instead of a drop shadow, led by the StatusDisc coin and
-// an uppercase eyebrow (the sanctioned overline exception, law §11). Two special
-// tones: `.important` wears the nested-hairline-frames treatment (law §6's
+// an uppercase eyebrow (the sanctioned overline exception). Two special
+// tones: `.important` wears the nested-hairline-frames treatment (the
 // dimensional box-in-a-box: three concentric intent-mixed borders, 55/32/16%,
 // stepping card → panel → control radii around a SOLID inner panel); `.quote`
 // renders italic muted prose behind a faded quotemark with an optional cite.
@@ -66,10 +66,10 @@ public struct NockerlCallout: View {
     private let showIcon: Bool
     private let cite: String?
 
-    /// Quotemark fade (canon 45% of the tone hue) and inner-shade depth/mix.
+    /// Quotemark fade (45% of the tone hue) and inner-shade depth/mix.
     static let quoteMarkMix: Double = 0.45
     static let recessShadowMix: Double = 0.45
-    /// Nested-frame border mixes, outermost → innermost (canon 55/32/16%).
+    /// Nested-frame border mixes, outermost → innermost (55/32/16%).
     static let frameMixes: [Double] = [0.55, 0.32, 0.16]
 
     /// Create a callout.
@@ -137,7 +137,7 @@ public struct NockerlCallout: View {
 
             HStack(alignment: .top, spacing: NockerlSpace.space3) {
                 if isQuote {
-                    // Canon quotemark is 36pt at the tone hue faded to 45%.
+                    // The quotemark is 36pt at the tone hue faded to 45%.
                     Text("\u{201C}")
                         .font(.nockerl(size: NockerlFontSize.size36, weight: .medium))
                         .foregroundColor(hue.opacity(NockerlCallout.quoteMarkMix))

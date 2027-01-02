@@ -1,5 +1,5 @@
-// NockerlAgentWidget: the compact agent-run card on Swift (a mirror of the Compose canon,
-// to the Compose canon): IDENTITY-led (initials avatar + name + mono model
+// NockerlAgentWidget: the compact agent-run card on Swift (a mirror of the Compose
+// component): IDENTITY-led (initials avatar + name + mono model
 // badge) where the spawn block is mechanism-led (family tile); the shared
 // lifecycle chip trails; optional one-line detail under the name.
 

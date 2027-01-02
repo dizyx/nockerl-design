@@ -105,11 +105,11 @@ internal fun SheetShell(
 ) {
     val colors = LocalNockerlColors.current
     val base = MaterialTheme.colorScheme
-    // Gentle vertical gradient on the sheet body, Review #2's ratified
-    // `.sheetFix` (`linear-gradient(180deg, #2C313A, #111317)`), expressed
+    // Gentle vertical gradient on the sheet body
+    // (`linear-gradient(180deg, #2C313A, #111317)`), expressed
     // purely through semantic tokens: the sheet base [cardAlt] at the top
     // falling to the deeper [canvasAlt] at the bottom (both stops match the
-    // ratified hexes exactly on Dark, no derived value). On Light the same
+    // hexes exactly on Dark, no derived value). On Light the same
     // token pair gives a softer, appropriate off-white fall (cardAlt #FAFBFC →
     // canvasAlt #E9EBEE).
     //
@@ -199,7 +199,7 @@ internal fun SheetShell(
 }
 
 /**
- * The sheet drag handle is the ratified `.sheet-grip`: a short rounded bar in the
+ * The sheet drag handle is the `.sheet-grip`: a short rounded bar in the
  * muted on-plane token. Replaces M3's default pill so the handle stays on-palette.
  *
  * Hosted directly inside the sheet's gradient body column (not M3's `dragHandle`
@@ -245,7 +245,7 @@ internal fun Grip(
  *   per theme, NEVER the warm accent), so the header is always demarcated; and
  * - an on-scroll ELEVATION cue: when [scrolledUnder] is `true`, a soft neutral
  *   shadow fades DOWN from the hairline onto the passing content (the shadow
- *   tint, interpolated in, per law §7). The strip is reserved either way, so the
+ *   tint, interpolated in). The strip is reserved either way, so the
  *   cue never shifts layout.
  *
  * The praised sheet gradient is untouched: the header is transparent over it and
@@ -277,7 +277,7 @@ fun NockerlSheetHeader(
     scrolledUnder: Boolean = false,
 ) {
     val colors = LocalNockerlColors.current
-    // The cue interpolates in/out (law §7), a settled value in a static capture.
+    // The cue interpolates in/out, a settled value in a static capture.
     val cue by animateFloatAsState(
         targetValue = if (scrolledUnder) 1f else 0f,
         animationSpec = tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard),
@@ -378,7 +378,7 @@ fun NockerlSheetHeader(
  * edge with a soft shadow fading UPWARD onto the passing content while
  * [scrolledUnder] is `true` (wire `listState.canScrollForward`).
  *
- * The action row is end-aligned at the ratified CTA rhythm. Pair it with the
+ * The action row is end-aligned at the shared CTA rhythm. Pair it with the
  * approval grammar (outline confirm / ghost cancel).
  *
  * @param modifier outer modifier.
