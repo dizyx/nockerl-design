@@ -18,6 +18,7 @@ internal class SampleModel(
     val about: String? = null,
     val sign: ImageVector? = null,
     val whenChosen: NockerlSelectChosen? = null,
+    val enabled: Boolean = true,
 )
 
 private val Upwards = drawing("M14 9 9 4 4 9M20 20h-7a4 4 0 0 1-4-4V4")
@@ -66,6 +67,7 @@ internal fun SampleModelSelect(
     optionIcon = { it.sign },
     optionSecondary = { it.about },
     optionWhenChosen = { it.whenChosen },
+    optionEnabled = { it.enabled },
     helperText = helperText,
     errorText = errorText,
     isLoading = isLoading,

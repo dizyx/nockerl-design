@@ -34,6 +34,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlButton
+import com.dizyx.nockerl.design.components.NockerlCombobox
 import com.dizyx.nockerl.design.components.NockerlSelectChosen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -242,6 +243,92 @@ class SelectTest {
             tapField()
             val seen = models.map { it.name }.filter { words(it).boundsInRoot.height > 0 }
             assertTrue("$seen", "Model 17" in seen && "Model 16" in seen && "Model 18" in seen)
+        }
+    }
+
+    @Test
+    fun `disabled options cannot be tapped, read as disabled, are skipped by keys, and can still be chosen`() {
+        val expired = SampleModel("Personal 2", "Its login is not valid any more", enabled = false)
+        models =
+            listOf(
+                SampleModel("As the project"),
+                expired,
+                SampleModel("Large 2.1"),
+                SampleModel("Medium 4.6"),
+            )
+        chosen = expired
+        byKeyboard()
+        show {
+            assertEquals("disabled chosen option still shows in the closed field", "Model, Personal 2", said())
+            field().requestFocus()
+            field().performKeyInput { pressKey(Key.Enter) }
+            waitForIdle()
+            assertEquals(2, windows())
+            val disabledRow =
+                onNode(
+                    SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton) and
+                        hasText("Personal 2", substring = true),
+                )
+            // Disabled chosen option keeps Selected and also reports Disabled.
+            assertEquals(true, disabledRow.says(SemanticsProperties.Selected))
+            assertTrue("screen reader hears disabled", disabledRow.has(SemanticsProperties.Disabled))
+            // Keyboard starts on the first enabled option when the chosen one is disabled.
+            assertEquals("As the project", reachedInMenu())
+            // Arrows and type-ahead jump over the disabled option.
+            press(Key.DirectionDown)
+            assertEquals("Large 2.1", reachedInMenu())
+            press(Key.DirectionUp)
+            assertEquals("As the project", reachedInMenu())
+            press(Key.P)
+            assertEquals("As the project", reachedInMenu())
+            // Tapping the disabled row leaves the list open and keeps selection unchanged.
+            disabledRow.performTouchInput { click() }
+            waitForIdle()
+            assertEquals(2 to "Personal 2", windows() to chosen?.name)
+            // Tapping an enabled row picks it and closes the list.
+            entry("Medium 4.6").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(1 to "Medium 4.6", windows() to chosen?.name)
+        }
+    }
+
+    @Test
+    fun `combobox disabled options cannot be chosen and read as disabled`() {
+        val expired = SampleModel("Personal 2", enabled = false)
+        val ok = SampleModel("Large 2.1", enabled = true)
+        var picked by mutableStateOf<SampleModel?>(null)
+        showInChat(content = {
+            NockerlCombobox(
+                label = "Account",
+                options = listOf(expired, ok),
+                selected = picked,
+                onSelect = { picked = it },
+                optionLabel = { it.name },
+                optionEnabled = { it.enabled },
+            )
+        }) {
+            onNode(hasText("Account")).performTouchInput { click() }
+            waitForIdle()
+            val disabledItem = onAllNodes(hasText("Personal 2")).fetchSemanticsNodes().last()
+            assertTrue("disabled item exposes Disabled", SemanticsProperties.Disabled in disabledItem.config)
+            onNode(hasText("Personal 2")).performTouchInput { click() }
+            waitForIdle()
+            assertEquals(null, picked)
+            onNode(hasText("Large 2.1")).performTouchInput { click() }
+            waitForIdle()
+            assertEquals("Large 2.1", picked?.name)
+
+            // A disabled option can also be the currently selected one.
+            picked = expired
+            waitForIdle()
+            onNode(hasText("Account")).performTouchInput { click() }
+            waitForIdle()
+            val selectedDisabled = onAllNodes(hasText("Personal 2")).fetchSemanticsNodes().last()
+            assertTrue(
+                "selected disabled item still exposes Disabled",
+                SemanticsProperties.Disabled in selectedDisabled.config,
+            )
+            onNode(hasContentDescription("Selected")).assertExists()
         }
     }
 
