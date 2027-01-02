@@ -176,6 +176,13 @@ class GroundClockTest {
                 screen.advanceMillis(119_000)
                 assertFalse("should still be active before 120s", screen.clock.isResting)
                 assertTrue("speed should stay near 1 before 120s", screen.clock.speed > 0.99)
+                assertTrue("hasNextTick while active", screen.clock.hasNextTick)
+                assertEquals(
+                    "nextTickNanos predicts 1/30s ahead",
+                    screen.clock.currentFrameNanos + GroundClock.TARGET_STEP_NANOS,
+                    screen.clock.nextTickNanos,
+                )
+                assertTrue("nextTime advances past current time", screen.clock.nextTime > screen.clock.time + 0.02)
 
                 // Slows down smoothly with tau = 0.9s after 120s (at 122s speed ~= exp(-2/0.9) ~= 0.11).
                 screen.advanceMillis(3_000)
@@ -185,6 +192,7 @@ class GroundClockTest {
                 // Stops completely within ~6 seconds of 120s (0.9 * ln(250) ~= 4.97s).
                 screen.advanceMillis(4_000)
                 assertTrue("should be resting after 126s", screen.clock.isResting)
+                assertFalse("hasNextTick is false at rest", screen.clock.hasNextTick)
                 assertEquals(0.0, screen.clock.speed, 0.0)
 
                 val ticksAtRest = screen.clock.tick

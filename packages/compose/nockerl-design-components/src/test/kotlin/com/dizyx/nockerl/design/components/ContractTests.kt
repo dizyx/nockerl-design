@@ -10,6 +10,7 @@ import com.dizyx.nockerl.design.tokens.LightColors
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlDensity
 import com.dizyx.nockerl.design.tokens.NockerlGrid
+import com.dizyx.nockerl.design.tokens.NockerlGround
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.inkOn
@@ -203,6 +204,28 @@ class ContractTests {
     ): Float {
         val (dark, light) = listOf(a.luminance(), b.luminance()).sorted()
         return (light + 0.05f) / (dark + 0.05f)
+    }
+
+    @Test
+    fun groundEnumIdsTitlesAndLookupMatchWeb() {
+        val expected =
+            listOf(
+                "plates" to "Plates",
+                "paper" to "Folded paper",
+                "lines" to "Lines",
+                "mountains" to "Mountains",
+                "terraces" to "Terraces",
+                "twist" to "Twist",
+                "needles" to "Needles",
+                "ribbons" to "Ribbons",
+            )
+        assertEquals(expected, NockerlGround.entries.map { it.id to it.title })
+        for (ground in NockerlGround.entries) {
+            assertEquals(ground, NockerlGround.of(ground.id))
+        }
+        assertEquals(NockerlGround.PLATES, NockerlGround.of(null))
+        assertEquals(NockerlGround.PLATES, NockerlGround.of(""))
+        assertEquals(NockerlGround.PLATES, NockerlGround.of("future-ground"))
     }
 
     // ── Motion: token bindings + the ratified set ─────────────

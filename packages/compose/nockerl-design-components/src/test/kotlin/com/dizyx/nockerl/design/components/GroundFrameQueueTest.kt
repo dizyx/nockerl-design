@@ -58,7 +58,16 @@ class GroundFrameQueueTest {
 
         fun finishNextJob(): BuiltFrame {
             val job = scheduled.removeFirst()
-            val frame = BuiltFrame(job.ground, job.widthPx, job.heightPx, job.dpr, job.time, job.frameNanos, sync = false)
+            val frame =
+                BuiltFrame(
+                    ground = job.ground,
+                    widthPx = job.widthPx,
+                    heightPx = job.heightPx,
+                    dpr = job.dpr,
+                    time = job.time,
+                    frameNanos = job.frameNanos,
+                    sync = false,
+                )
             queue.completeAsync(job.generation, job.ground, job.widthPx, job.heightPx, job.dpr, frame)
             return frame
         }
@@ -278,23 +287,71 @@ class GroundFrameQueueTest {
     fun `at rest no job is launched and still mode caches a single STILL frame`() {
         val h = Harness()
         // Running tick 0 schedules tick 1.
-        h.queue.frameForTick(0, NockerlGround.LINES, 600, 900, 2.0, 24.0, 0L, 24.033, 33L, running = true, scheduleNext = true)
+        h.queue.frameForTick(
+            tick = 0,
+            ground = NockerlGround.LINES,
+            widthPx = 600,
+            heightPx = 900,
+            dpr = 2.0,
+            nowTime = 24.0,
+            nowFrameNanos = 0L,
+            nextTime = 24.033,
+            nextFrameNanos = 33L,
+            running = true,
+            scheduleNext = true,
+        )
         h.finishNextJob()
 
         // Final tick before rest: scheduleNext == false -> promotes tick 1, launches ZERO jobs.
         val countBefore = h.totalScheduled
         val lastActive =
-            h.queue.frameForTick(1, NockerlGround.LINES, 600, 900, 2.0, 24.033, 33L, 24.033, 33L, running = true, scheduleNext = false)!!
+            h.queue.frameForTick(
+                tick = 1,
+                ground = NockerlGround.LINES,
+                widthPx = 600,
+                heightPx = 900,
+                dpr = 2.0,
+                nowTime = 24.033,
+                nowFrameNanos = 33L,
+                nextTime = 24.033,
+                nextFrameNanos = 33L,
+                running = true,
+                scheduleNext = false,
+            )!!
         assertEquals("no job scheduled when entering rest", countBefore, h.totalScheduled)
         assertEquals(24.033, lastActive.time, 1e-9)
 
         // Switching to still mode (animate = false / paused) builds STILL once and reuses it.
         val still1 =
-            h.queue.frameForTick(-1, NockerlGround.LINES, 600, 900, 2.0, STILL, Long.MIN_VALUE, STILL, Long.MIN_VALUE, running = false, scheduleNext = false)!!
+            h.queue.frameForTick(
+                tick = -1,
+                ground = NockerlGround.LINES,
+                widthPx = 600,
+                heightPx = 900,
+                dpr = 2.0,
+                nowTime = STILL,
+                nowFrameNanos = Long.MIN_VALUE,
+                nextTime = STILL,
+                nextFrameNanos = Long.MIN_VALUE,
+                running = false,
+                scheduleNext = false,
+            )!!
         assertEquals(STILL, still1.time, 1e-9)
         val syncCountAfterStill = h.syncBuilt.size
         val still2 =
-            h.queue.frameForTick(-1, NockerlGround.LINES, 600, 900, 2.0, STILL, Long.MIN_VALUE, STILL, Long.MIN_VALUE, running = false, scheduleNext = false)!!
+            h.queue.frameForTick(
+                tick = -1,
+                ground = NockerlGround.LINES,
+                widthPx = 600,
+                heightPx = 900,
+                dpr = 2.0,
+                nowTime = STILL,
+                nowFrameNanos = Long.MIN_VALUE,
+                nextTime = STILL,
+                nextFrameNanos = Long.MIN_VALUE,
+                running = false,
+                scheduleNext = false,
+            )!!
         assertSame(still1, still2)
         assertEquals(syncCountAfterStill, h.syncBuilt.size)
         assertEquals(countBefore, h.totalScheduled)
@@ -303,7 +360,19 @@ class GroundFrameQueueTest {
     @Test
     fun `dispose cancels pending work and ignores late completion`() {
         val h = Harness()
-        h.queue.frameForTick(0, NockerlGround.NEEDLES, 500, 800, 2.0, 24.0, 0L, 24.033, 33L, running = true, scheduleNext = true)
+        h.queue.frameForTick(
+            tick = 0,
+            ground = NockerlGround.NEEDLES,
+            widthPx = 500,
+            heightPx = 800,
+            dpr = 2.0,
+            nowTime = 24.0,
+            nowFrameNanos = 0L,
+            nextTime = 24.033,
+            nextFrameNanos = 33L,
+            running = true,
+            scheduleNext = true,
+        )
         val gen = h.scheduled.first().generation
 
         h.queue.dispose()
@@ -313,7 +382,19 @@ class GroundFrameQueueTest {
         // Late job finishes after dispose: ignored and future frameForTick returns null.
         h.finishNextJob()
         assertNull(
-            h.queue.frameForTick(1, NockerlGround.NEEDLES, 500, 800, 2.0, 24.033, 33L, 24.066, 66L, running = true, scheduleNext = true),
+            h.queue.frameForTick(
+                tick = 1,
+                ground = NockerlGround.NEEDLES,
+                widthPx = 500,
+                heightPx = 800,
+                dpr = 2.0,
+                nowTime = 24.033,
+                nowFrameNanos = 33L,
+                nextTime = 24.066,
+                nextFrameNanos = 66L,
+                running = true,
+                scheduleNext = true,
+            ),
         )
     }
 }

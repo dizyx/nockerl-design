@@ -22,9 +22,6 @@ HSPLcom/dizyx/nockerl/design/components/GroundStillCache*;->**(**)**
 Lcom/dizyx/nockerl/design/components/GroundWorker*;
 HSPLcom/dizyx/nockerl/design/components/GroundWorker*;->**(**)**
 
-Lcom/dizyx/nockerl/design/components/GroundPainterKt;
-HSPLcom/dizyx/nockerl/design/components/GroundPainterKt;->**(**)**
-
 Lcom/dizyx/nockerl/design/components/NockerlFacetedBackgroundKt*;
 HSPLcom/dizyx/nockerl/design/components/NockerlFacetedBackgroundKt*;->**(**)**
 
