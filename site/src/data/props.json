@@ -2347,6 +2347,34 @@
         }
       ]
     },
+    "NockerlGroundChoice": {
+      "file": "packages/react/src/primitives/GroundChoice.tsx",
+      "propsType": "NockerlGroundChoiceProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>",
+      "props": [
+        {
+          "name": "value",
+          "type": "NockerlGround",
+          "optional": false,
+          "default": null,
+          "description": "The chosen ground."
+        },
+        {
+          "name": "onChange",
+          "type": "(next: NockerlGround) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with the <code>id</code> of the ground that somebody chooses."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "default": "'Background'",
+          "description": "What there is to choose, for a screen reader. Defaults to \"Background\"."
+        }
+      ]
+    },
     "NockerlIcon": {
       "file": "packages/react/src/primitives/Icon.tsx",
       "propsType": "NockerlIconProps",

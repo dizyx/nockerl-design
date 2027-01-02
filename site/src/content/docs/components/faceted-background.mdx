@@ -1,11 +1,12 @@
 ---
 title: Ground
-description: The flat triangles behind everything, in nearly the same gray, with a slow wave of light.
+description: Eight geometric grounds behind everything, in nearly the same gray, moving evenly and reacting to messages with a wave.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
 import Example from '../../../components/Example.astro';
 import FacetedBackgroundDemo from '../../../components/demos/FacetedBackgroundDemo.tsx';
+import GroundNames from '../../../components/GroundNames.astro';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
@@ -74,7 +75,7 @@ ZStack {
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. Without a size of its own, the field is as large as its content.' },
     { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> shows one still frame, for a switch in the app or for screenshots. It can only stop the motion: with the animations of the system turned off, the field stands still anyway.' },
     { name: 'paused', type: 'Boolean', default: 'false', description: '<code>true</code> stops the motion and keeps the field on screen. Use it while the window is hidden, so it costs no CPU.' },
-    { name: 'content', type: '@Composable BoxScope.() -> Unit', required: true, description: 'What stands on the triangles, and every part of it knows that. It can be left out, and then only the triangles are there.' },
+    { name: 'content', type: '@Composable BoxScope.() -> Unit', required: true, description: 'What stands on the ground, and every part of it knows that. It can be left out, and then only the ground is there.' },
   ]}
 />
 
@@ -92,47 +93,76 @@ ZStack {
 </Fragment>
 </DocTabs>
 
+## Choosing a ground
+
+There are eight grounds across all platforms: <GroundNames />. `NOCKERL_GROUND_LIST` exports all eight in order with their `id` and `name`.
+
+In settings, right below light and dark, `NockerlGroundChoice` shows all eight live in one frame cut into slanted strips. The chosen strip opens with a cyan edge and a cyan name. Below 560 of its own width the strips stack; from 560 on they sit beside each other with the unchosen names along the cut.
+
+An app keeps the chosen `id` itself and sets `data-ground` on `<html>` (as it sets `data-theme`). Every `NockerlFacetedBackground` without an explicit `ground` prop follows the nearest `data-ground` live, and falls back to `plates` for an unknown name. Switching costs nothing: there is nothing to load and nothing to wait for.
+
+```tsx
+import { useState } from 'react';
+import { NockerlGroundChoice, type NockerlGround } from '@dizyx/nockerl-react';
+
+export function BackgroundSetting() {
+  const [ground, setGround] = useState<NockerlGround>('plates');
+
+  const choose = (next: NockerlGround) => {
+    setGround(next);
+    document.documentElement.dataset.ground = next;
+  };
+
+  return <NockerlGroundChoice value={ground} onChange={choose} />;
+}
+```
+
+<PropsTable nameLabel="Prop" component="NockerlGroundChoice" />
+
+## Waves
+
+When somebody sends a message in [`NockerlChatInput`](/components/chat-input/), the ground reacts by itself with a wave running out from the message box. When an answer arrives, the app calls `nockerlWave('answer')`. No `ref` is needed: it begins at the last-used visible message box (or at the lower edge of the ground when there is none).
+
+```tsx
+import { nockerlWave } from '@dizyx/nockerl-react';
+
+// When an answer starts arriving:
+nockerlWave('answer');
+
+// Or from an explicit element or window coordinate:
+nockerlWave('sent', { x: 480, y: 640 });
+```
+
+A wave runs in real time and wakes a resting ground for the duration of the wave; after that the ground rests again. With less motion on, waves do nothing.
+
 ## How it is made
 
-Flat triangles, like the peaks of the logo, each in one gray that is a little different from its neighbors. A slow wave of light goes
-across them. That is no gradient: every triangle has one color, and only how bright it is changes. All three platforms use the same
-numbers, and none of them can be set, so it looks the same everywhere:
+Every ground is built from plain triangle lists in nearly the same gray around `--color-surface-facet-base`, with straight edges, light from above, and hard shadows. On the web, one shared WebGL 2 `OffscreenCanvas` paints every ground on the page, transferring each frame to its canvas. Every pixel is dithered so slow changes never jump from one gray step to the next.
 
-| What | Value |
-| --- | --- |
-| How large a cell is, with two triangles in it | 128 |
-| How far a corner may lie from its place | 34 % of a cell |
-| How much one triangle differs from the next | 0.022 |
-| How strong the wave is | 0.05 |
-| How long one wave takes | 18 seconds |
-| The line between two triangles | 5 % of `--color-canvas-edge` |
-
-It is painted ten times a second on the web and on Android, and twenty times on a Mac. The wave is so slow that no triangle changes by even
-half of one of the 255 steps of a color in that time, so nobody would see more of it with more pictures. That matters, because it lies
-behind a page that stays open all day.
-
-Its gray is `--color-surface-facet-base`. The triangles always lie in the same place, so nothing jumps when somebody opens a page again.
+- **30 pictures a second, at most.** One shared clock drives all visible grounds together and stops completely while the tab is hidden or no ground is in view.
+- **Rest after two minutes.** After 120 seconds without real input (moving the mouse, a press, a key, the wheel, touch, or returning to the tab), the motion eases down and stops with no timer or animation frame left running. Programmatic `scroll` never wakes it.
+- **No graphics chip.** Without WebGL 2 or `OffscreenCanvas`, a ground renders once as a crisp still picture on a 2D canvas and redraws only when its size, theme, or ground changes.
 
 ## What stands on it
 
-No edge of a triangle goes through a word. So some parts of the framework are another one right on them: nothing shines through, and a field
+No edge of the ground goes through a word. So some parts of the framework adjust right on it: nothing shines through, and a field
 stays sunken.
 
-| What | On the triangles |
+| What | On the ground |
 | --- | --- |
-| A field, like `NockerlTextField` or `NockerlSelect` | It gets `--color-surface-facet-field` (`surfaceFacetField` in Kotlin and Swift), which is darker than the triangles in both themes. |
-| A `NockerlButton` with an edge, and one that is `pressed` on the web | It gets the ground of a card, a thin bright line at its top and a small shadow. |
-| A soft `NockerlBadge` | It lies on one plain gray, so no edge of a triangle goes through its words. |
+| A field, like `NockerlTextField` or `NockerlSelect` | It gets `--color-surface-facet-field` (`surfaceFacetField` in Kotlin and Swift), which is darker than the ground in both themes. |
+| A `NockerlButton` with an edge, and one that is `pressed` on the web | It gets the surface of a card, a thin bright line at its top and a small shadow. |
+| A soft `NockerlBadge` | It lies on one plain gray, so no edge of the ground goes through its words. |
 
-On the web and on Android every part knows by itself where it stands, and an app passes nothing for it. In Swift the triangles are a view behind
+On the web and on Android every part knows by itself where it stands, and an app passes nothing for it. In Swift the ground is a view behind
 the others, so the app says it once for a whole page, as in the code above. Without that, everything looks there as on a card.
 
-On a card all of them look as ever, also when the card lies on the triangles. Whatever covers the triangles says so to everything in it: a
+On a card all of them look as ever, also when the card lies on the ground. Whatever covers the ground says so to everything in it: a
 `NockerlSurface`, a message, a dialog, a menu, a toast.
 
 A card that an app has drawn by itself has to say it, too. On the web it gets the class `nk-on-card`, or its own rule in a style sheet sets
 `--nk-on-triangles: initial`. On Android it gives `LocalNockerlOnTriangles` the value `false`, and in Swift `nockerlOnTriangles`. Without that,
-a button in it looks as if it lay on the triangles.
+a button in it looks as if it lay on the ground.
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
@@ -171,8 +201,8 @@ NockerlButton("New project", variant: .tertiary) { createProject() }
 </Fragment>
 </DocTabs>
 
-The triangles have to know what stands on them. On the web, with `bare`, they say it to everything in the element that they fill, so they and
-the page belong into the same one. On Android the page is their `content`, and a page that only lies above them does not hear it.
+The ground has to know what stands on it. On the web, with `bare`, it says it to everything in the element that it fills, so it and
+the page belong in the same one. On Android the page is its `content`, and a page that only lies above it does not hear it.
 
 ```tsx
 import { NockerlFacetedBackground, NockerlTextField } from '@dizyx/nockerl-react';
@@ -187,10 +217,10 @@ import { NockerlFacetedBackground, NockerlTextField } from '@dizyx/nockerl-react
 
 ## For somebody who wants less motion
 
-Then it stands still, without anything from the app. It also hears it when somebody changes that setting while the page is open.
+Then it stands still, with no wave and no clock, without anything from the app. It also hears it when somebody changes that setting while the page is open.
 
 `reduced` is for everything that such a setting can't know, like a switch in the app, or a page that gets printed. It only goes one way:
-`reduced={false}` never starts the wave for somebody who wants less motion.
+`reduced={false}` never starts the motion for somebody who wants less motion.
 
 | The setting of the system | `reduced` | What it does |
 | --- | --- | --- |
@@ -198,8 +228,8 @@ Then it stands still, without anything from the app. It also hears it when someb
 | Nothing | `true` | It stands still |
 | Less motion | left out, `false` or `true` | It stands still |
 
-Also while it stands still, it is drawn again at once when the theme changes, when it gets another size, and when it comes into view for the
-first time. A server knows nothing about the setting, so it sends the moving one, and the browser stops it at once.
+Also while it stands still, it is drawn again at once when the theme, ground, or size changes, and when it comes into view for the
+first time. A server knows nothing about the setting, so it sends the markup with `--color-surface-facet-base`, and the browser paints it at once.
 
 <DocCallout tone="note" title="The other platforms do the same">
 **Swift** reads `@Environment(\.accessibilityReduceMotion)`, and **Compose** reads the animation
@@ -208,11 +238,4 @@ the field is on screen, so there is nothing to pass.
 
 `animate = false` on Compose is what `reduced` is here: it can stop the motion, and never starts it
 against the setting of the system.
-</DocCallout>
-
-<DocCallout tone="note" title="Where the platforms differ">
-It looks the same everywhere: the same triangles, the same wave of 18 seconds and the same colors.
-
-- **Pausing:** Kotlin and Swift have `paused`, for a window that is hidden. Web has no such prop.
-- **Standing still:** Kotlin and Swift show the start of the wave. Web shows it a quarter further on.
 </DocCallout>

@@ -4,8 +4,8 @@
  */
 import { useState, type ReactNode } from 'react';
 import {
-  NockerlButton, NockerlChatInput, NockerlFacetedBackground, NockerlIcon, NockerlIconButton, NockerlLockup, NockerlRadioGroup, NockerlSegmentedControl, NockerlSurface,
-  NockerlTextField,
+  NockerlButton, NockerlChatInput, NockerlFacetedBackground, NockerlIcon, NockerlIconButton, NockerlLockup, NockerlMessage, NockerlRadioGroup, NockerlSegmentedControl, NockerlSessionChipsBar, NockerlSurface,
+  NockerlTextField, type NockerlSession,
 } from '@dizyx/nockerl-react';
 
 const nothing = (): void => {};
@@ -14,6 +14,8 @@ const STYLES = `
 .nk-how { position: relative; isolation: isolate; min-height: 11rem; display: flex; align-items: center; justify-content: center; gap: var(--space-6); flex-wrap: wrap; font-family: var(--font-family-sans); font-weight: var(--font-weight-light); }
 .nk-how__facets { position: absolute; inset: calc(-1 * var(--space-6)) calc(-1 * var(--space-5)); z-index: -1; overflow: hidden; border-radius: var(--radius-card); }
 .nk-how__facets > * { height: 100%; }
+.nk-how__geo { width: 100%; max-width: 28rem; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.nk-how__work { width: 100%; }
 .nk-how__one { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); font-size: var(--font-size-12); color: var(--color-on-card-muted); }
 .nk-how__block { width: clamp(5rem, 26%, 7rem); height: 5.25rem; display: grid; place-items: center; font-size: var(--font-size-16); font-weight: var(--font-weight-light); color: var(--color-on-card); }
 .nk-how__hollow { width: var(--space-12); height: var(--space-12); display: grid; place-items: center; border-radius: var(--radius-pill); color: var(--color-on-card-muted); background: var(--color-canvas-alt); border: var(--space-px) solid var(--color-card-hairline); box-shadow: inset 0 var(--space-0-5) var(--space-1) color-mix(in srgb, var(--color-shadow-tint) 45%, transparent); }
@@ -39,6 +41,28 @@ const STYLES = `
 
 const Facets = (): ReactNode => <div className="nk-how__facets"><NockerlFacetedBackground bare>{null}</NockerlFacetedBackground></div>;
 const info = <NockerlIcon path="M12 11v5M12 8h.01" />;
+
+const GEO_SESSIONS: readonly NockerlSession[] = [
+  { id: 'main', name: 'Main', state: 'works', context: 0.34 },
+  { id: 'pm', name: 'PM', state: 'new', context: 0.22 },
+  { id: 'b1', name: 'Builder 1', state: 'rests', context: 0.65 },
+];
+
+function Geometry(): ReactNode {
+  const [open, setOpen] = useState('main');
+  return (
+    <>
+      <Facets />
+      <div className="nk-how__geo not-content">
+        <NockerlLockup size={32} />
+        <NockerlSessionChipsBar sessions={GEO_SESSIONS} open={open} onOpen={setOpen} onAdd={nothing} />
+        <div className="nk-how__work">
+          <NockerlMessage from="agent" status="working" />
+        </div>
+      </div>
+    </>
+  );
+}
 
 function Raised(): ReactNode {
   const [name, setName] = useState('');
@@ -104,7 +128,7 @@ const SIGNS = [
 ] as const;
 
 const EXAMPLES = {
-  ground: () => <><Facets /><NockerlLockup size={40} /></>,
+  ground: Geometry,
   light: () => (
     <>
       {([['a card', 2], ['a menu', 3], ['a dialog', 4]] as const).map(([name, level]) => <NockerlSurface key={name} level={level} className="nk-how__block">{name}</NockerlSurface>)}
