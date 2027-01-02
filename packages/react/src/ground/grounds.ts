@@ -17,9 +17,5 @@ export type NockerlGround = keyof typeof GROUNDS;
 export const NOCKERL_GROUNDS = Object.keys(GROUNDS) as readonly NockerlGround[];
 /** What a ground that stands still shows, in seconds. Each of them looks good there. */
 export const STILL = 24;
-
-/** The ground that an element stands on: `data-ground` of itself or of what is around it, as with `data-theme`. */
-export function groundOf(element: Element): NockerlGround {
-  const name = element.closest('[data-ground]')?.getAttribute('data-ground');
-  return name && Object.hasOwn(GROUNDS, name) ? (name as NockerlGround) : 'plates';
-}
+/** Whether there is a ground with this name. An app may ask for one that only a newer version has. */
+export const isGround = (name: string | null | undefined): name is NockerlGround => !!name && Object.hasOwn(GROUNDS, name);

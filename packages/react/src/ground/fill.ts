@@ -19,7 +19,8 @@ export function fill(shapes: Shapes, w: number, h: number, dpr: number, base: re
   const gray = new Float32Array(wide * high);
   const { all, many } = shapes;
   for (let at = 0; at < many * SIZE; at += SIZE * 3) {
-    let [p, q, r] = [at, at + SIZE, at + SIZE * 2];
+    const p = at;
+    let [q, r] = [at + SIZE, at + SIZE * 2];
     const twice = (all[q]! - all[p]!) * (all[r + 1]! - all[p + 1]!) - (all[q + 1]! - all[p + 1]!) * (all[r]! - all[p]!);
     if (twice === 0) continue;
     if (twice < 0) [q, r] = [r, q];
