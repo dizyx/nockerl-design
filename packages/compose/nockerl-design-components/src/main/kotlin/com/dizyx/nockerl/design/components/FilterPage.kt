@@ -119,34 +119,35 @@ internal fun ScrollableState.rest(): Float? =
 
 /** How far a list can still scroll down, in pixels. */
 internal fun LazyListLayoutInfo.rest(forward: Boolean): Float =
-    restOf(forward, afterContentPadding, viewportEndOffset) {
-        visibleItemsInfo.firstOrNull { it.index == totalItemsCount - 1 }?.let { it.offset + it.size }
+    restOf(forward, visibleItemsInfo.any { it.index == totalItemsCount - 1 }) {
+        visibleItemsInfo.maxOf { it.offset + it.size } + afterContentPadding - viewportEndOffset
     }
 
 /** How far a grid can still scroll down, in pixels. */
 internal fun LazyGridLayoutInfo.rest(forward: Boolean): Float =
-    restOf(forward, afterContentPadding, viewportEndOffset) {
-        visibleItemsInfo.firstOrNull { it.index == totalItemsCount - 1 }?.let { it.offset.y + it.size.height }
+    restOf(forward, visibleItemsInfo.any { it.index == totalItemsCount - 1 }) {
+        visibleItemsInfo.maxOf { it.offset.y + it.size.height } + afterContentPadding - viewportEndOffset
     }
 
 /** How far a staggered grid can still scroll down, in pixels. */
 internal fun LazyStaggeredGridLayoutInfo.rest(forward: Boolean): Float =
-    restOf(forward, afterContentPadding, viewportEndOffset) {
-        visibleItemsInfo.firstOrNull { it.index == totalItemsCount - 1 }?.let { it.offset.y + it.size.height }
+    restOf(forward, visibleItemsInfo.any { it.index == totalItemsCount - 1 }) {
+        visibleItemsInfo.maxOf { it.offset.y + it.size.height } + afterContentPadding - viewportEndOffset
     }
 
-/** The rule of [rest] for all three kinds of lazy pages. [lastEnd] is where the last thing ends, or nothing when it is not in view. */
+/**
+ * The rule of [rest] for all three kinds of lazy pages. Only when the last thing is in view, somebody knows where the page ends, and that is [below] the
+ * lower edge: what ends the lowest counts, because in a grid that can be another one than the last.
+ */
 private inline fun restOf(
     forward: Boolean,
-    paddingAfter: Int,
-    viewportEnd: Int,
-    lastEnd: () -> Int?,
+    isLastInView: Boolean,
+    below: () -> Int,
 ): Float =
     when {
         !forward -> 0f
-        else ->
-            lastEnd()?.let { (it + paddingAfter - viewportEnd).coerceAtLeast(0).toFloat() }
-                ?: Float.POSITIVE_INFINITY
+        isLastInView -> below().coerceAtLeast(0).toFloat()
+        else -> Float.POSITIVE_INFINITY
     }
 
 /** Moves the page there. A finger on it stops that. */

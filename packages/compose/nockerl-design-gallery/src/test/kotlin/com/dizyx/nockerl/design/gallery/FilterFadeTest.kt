@@ -127,6 +127,25 @@ class FilterFadeTest {
         check("a staggered grid", staggered) { low -> StaggeredBoxes(staggered, low) }
     }
 
+    @Test
+    fun `a page with two lanes is as long as the longer one`() {
+        val state = LazyStaggeredGridState()
+        // The last box is in view from the beginning, and the one beside it ends far below the page.
+        val long =
+            render(state, filtered = true) { low ->
+                LazyVerticalStaggeredGrid(
+                    StaggeredGridCells.Fixed(2),
+                    Modifier.fillMaxSize().background(Color.Black),
+                    state,
+                    contentPadding = PaddingValues(bottom = low),
+                ) {
+                    item { Box(Modifier.fillMaxWidth().height(2000.dp).background(Color.White)) }
+                    item { Box(Modifier.fillMaxWidth().height(940.dp).background(Color.White)) }
+                }
+            }.bitmap
+        shade("faded as in the middle of a long page", 128, long.shade(40, FADE_TOP + FADE / 2), 3)
+    }
+
     private fun check(
         name: String,
         state: ScrollableState,
