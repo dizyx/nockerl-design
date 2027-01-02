@@ -13,9 +13,11 @@ import DocCallout from '../../../components/DocCallout.astro';
   <SessionsDemo client:visible />
 </Example>
 
-From a width of 600 on, a closed pill widens smoothly to fit its widest edge label (35 on each side) with the chips and plus centered,
-capped at the room it has. A label wider than the straight part of the edge stays uncut up to the full room and truncates only when wider
-than all of it.
+- **The pill is as wide as its words need.** From a width of 600 on, a label at its edge, like what the open session runs on, has 35 free on each
+  side, and the chips stand in the middle. The pill never gets wider than its room, and only a label that is wider than all of it is cut off.
+- **The logo of a program can be the sign of a session,** with `harness`, for a project whose sessions run on different programs. While a session
+  works, a ring turns around the logo, and a cyan dot at its corner says that something is new. The yellow hand and the red x take its place. A
+  screen reader says the name of the program right behind the name of the session.
 
 ## Code
 
@@ -24,7 +26,16 @@ than all of it.
 
 ```tsx
 import { useState } from 'react';
-import { NockerlJumpToLatest, NockerlSessionChip, NockerlSessionChipsBar, type NockerlSession } from '@dizyx/nockerl-react';
+import {
+  NockerlJumpToLatest,
+  NockerlSessionChip,
+  NockerlSessionChipsBar,
+  type NockerlHarness,
+  type NockerlSession,
+} from '@dizyx/nockerl-react';
+
+const watering: NockerlHarness = { name: 'Sprout', logo: leafLogo };
+const sensors: NockerlHarness = { name: 'Frost', logo: flakeLogo };
 
 const sessions: NockerlSession[] = [
   {
@@ -33,10 +44,11 @@ const sessions: NockerlSession[] = [
     state: 'works',
     context: 0.34,
     subagents: 2,
+    harness: watering,
     runsOn: { model: 'Large 2.1', account: 'Personal 2', icon: cloudIcon, left: 0.12 },
   },
-  { id: 'pm', name: 'PM', state: 'new', context: 0.72 },
-  { id: 'b1', name: 'Builder 1', state: 'asks' },
+  { id: 'pm', name: 'PM', state: 'new', context: 0.72, harness: sensors },
+  { id: 'b1', name: 'Builder 1', state: 'asks', harness: watering },
 ];
 
 function Greenhouse() {
@@ -67,7 +79,7 @@ function Greenhouse() {
 }
 
 // One session alone, for a list or a card.
-<NockerlSessionChip name="PM" dot="unread" ratio={0.72} active={false} onSelect={openPm} />
+<NockerlSessionChip name="PM" dot="unread" harness={sensors} ratio={0.72} active={false} onSelect={openPm} />
 
 // The way back to the newest message. It stands above the end
 // of the chat, wherever the app puts it.
@@ -78,6 +90,7 @@ function Greenhouse() {
 <Fragment slot="kotlin">
 
 ```kotlin
+import com.dizyx.nockerl.design.components.NockerlHarness
 import com.dizyx.nockerl.design.components.NockerlJumpToLatest
 import com.dizyx.nockerl.design.components.NockerlRunsOn
 import com.dizyx.nockerl.design.components.NockerlSession
@@ -85,6 +98,9 @@ import com.dizyx.nockerl.design.components.NockerlSessionChip
 import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
 import com.dizyx.nockerl.design.components.NockerlSessionState
 import com.dizyx.nockerl.design.components.NockerlTool
+
+val watering = NockerlHarness("Sprout", leafLogo)
+val sensors = NockerlHarness("Frost", flakeLogo)
 
 var open by remember { mutableStateOf("main") }
 var page by remember { mutableStateOf<String?>(null) }
@@ -100,10 +116,11 @@ Box {
                 state = NockerlSessionState.WORKS,
                 context = 0.34f,
                 subagents = 2,
+                harness = watering,
                 runsOn = NockerlRunsOn("Large 2.1", "Personal 2", cloudIcon, left = 0.12f),
             ),
-            NockerlSession("pm", "PM", NockerlSessionState.NEW, context = 0.72f),
-            NockerlSession("b1", "Builder 1", NockerlSessionState.ASKS),
+            NockerlSession("pm", "PM", NockerlSessionState.NEW, context = 0.72f, harness = sensors),
+            NockerlSession("b1", "Builder 1", NockerlSessionState.ASKS, harness = watering),
         ),
         open = open,
         onOpen = { open = it },
@@ -121,7 +138,11 @@ Box {
 }
 
 // One session alone, for a list or a card.
-NockerlSessionChip(NockerlSession("pm", "PM"), selected = false, onClick = { open = "pm" })
+NockerlSessionChip(
+    NockerlSession("pm", "PM", NockerlSessionState.NEW, context = 0.72f, harness = sensors),
+    selected = false,
+    onClick = { open = "pm" },
+)
 
 // The way back to the newest message. It stands above the end
 // of the chat, wherever the app puts it.
@@ -150,6 +171,8 @@ NockerlRecordingHUD(phase: .recording, elapsedLabel: "0:07", levels: levels)
 <PropsTable nameLabel="Prop" component="NockerlSessionChipsBar" of="NockerlSessionChipsBar" />
 
 <PropsTable nameLabel="Field" component="NockerlSession" of="NockerlSession" />
+
+<PropsTable nameLabel="Field" component="NockerlHarness" of="NockerlHarness" />
 
 <PropsTable nameLabel="Field" component="NockerlRunsOn" of="NockerlRunsOn" />
 
@@ -197,6 +220,16 @@ One session alone, for a list or a card:
     { name: 'subagents', type: 'Int', default: '0', description: 'How many subagents run for it.' },
     { name: 'runsOn', type: 'NockerlRunsOn?', default: 'null', description: 'Which model answers there, and whose budget that uses. For the open session it stands in the lower edge of the pill.' },
     { name: 'from', type: 'String?', default: 'null', description: 'The <code>id</code> of a panel row marked with <code>Modifier.nockerlPanelRow</code> that this session came out of. When the session arrives in the same update in which the panel closes, that row flies into this chip.' },
+    { name: 'harness', type: 'NockerlHarness?', default: 'null', description: 'The program that runs the session. Its logo is the sign of the session then: a ring turns around it while the session works, a dot at its corner says that something is new, and the yellow hand and the red x take its place.' },
+  ]}
+/>
+
+<PropsTable
+  of="NockerlHarness"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'name', type: 'String', required: true, description: 'What the program is called. A screen reader says it after the session name.' },
+    { name: 'logo', type: 'ImageVector', required: true, description: 'Its logo, drawn in its own colors without tinting.' },
   ]}
 />
 

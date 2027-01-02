@@ -5193,6 +5193,13 @@
           "description": "What it does, as a sign in front of its name: <code>attention</code> is a yellow hand, <code>failed</code> a red sign, <code>streaming</code> a thin ring that turns, <code>unread</code> a cyan dot, and <code>active</code> and <code>idle</code> are a gray one."
         },
         {
+          "name": "harness",
+          "type": "NockerlHarness",
+          "optional": true,
+          "default": null,
+          "description": "The program that runs the session. Its logo is the sign of the session then: a ring turns around it while the session works, a dot at its corner says that something is new, and the yellow hand and the red x take its place."
+        },
+        {
           "name": "engineGlyph",
           "type": "ReactNode",
           "optional": true,
@@ -8852,6 +8859,27 @@
         }
       ]
     },
+    "NockerlHarness": {
+      "file": "packages/react/src/sessions.ts",
+      "propsType": "NockerlHarness",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What the program is called, like \"Large\". A screen reader says it after the name of the session."
+        },
+        {
+          "name": "logo",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "Its logo, kept in its own colors. A screen reader does not read it."
+        }
+      ]
+    },
     "NockerlHoldPlace": {
       "file": "packages/react/src/useHold.ts",
       "propsType": "NockerlHoldPlace",
@@ -10127,6 +10155,13 @@
           "optional": true,
           "default": null,
           "description": "How many subagents run for it."
+        },
+        {
+          "name": "harness",
+          "type": "NockerlHarness",
+          "optional": true,
+          "default": null,
+          "description": "The program that runs the session. Its logo is the sign of the session then: a ring turns around it while the session works, a dot at its corner says that something is new, and the yellow hand and the red x take its place."
         },
         {
           "name": "runsOn",

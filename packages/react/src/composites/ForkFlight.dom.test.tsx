@@ -134,6 +134,24 @@ test('cloneChipContent strips pill ground, border, shadow, and id/name/autofocus
   expect(clone.querySelectorAll('[id], [name], [autofocus]').length).toBe(0);
 });
 
+test('cloneChipContent preserves the harness sign and logo while stripping ids inside it', () => {
+  const logo = (
+    <svg id="leaf-svg" data-logo="leaf" viewBox="0 0 16 16">
+      <path id="leaf-path" d="M2 14 L8 2 L14 8 Z" />
+    </svg>
+  );
+  const { host } = mount({
+    sessions: [{ id: 'main', name: 'Main', state: 'works', context: 0.34, harness: { name: 'Large', logo } }],
+    open: 'main',
+  });
+  const chip = host.querySelector<HTMLElement>('.nk-cchip')!;
+  const clone = cloneChipContent(chip, 108);
+  expect(clone.querySelector('.nk-cchip__does')!.classList.contains('nk-cchip__does--harness')).toBe(true);
+  expect(clone.querySelectorAll('.nk-cchip__logo [data-logo="leaf"]').length).toBe(1);
+  expect(clone.querySelectorAll('.nk-spin').length).toBe(1);
+  expect(clone.querySelectorAll('[id], [name], [autofocus]').length).toBe(0);
+});
+
 test('with reduced motion, closing with forked sessions leaves no flight layer and shows chips immediately', () => {
   lessMotion(true);
   const { host, render } = mount({
