@@ -135,7 +135,8 @@ test('a row that leads to another website has a small sign behind its name, and 
     ['_blank', 'noopener noreferrer'],
     [null, null],
   ]);
-  // The sign stands behind the name, and a screen reader does not read it, only what it means.
+  // The sign stands behind the name, and a screen reader does not read it, only what it means. It is a square with an
+  // arrow that leaves it: the head, the shaft, and the square.
   const signs = [...host.querySelectorAll('.nk-wr__out')];
-  expect([signs.length, signs.every((one) => one.getAttribute('aria-hidden') === 'true' && one.previousElementSibling!.classList.contains('nk-wr__name')), signs.every((one) => one.querySelector('svg') !== null)]).toEqual([2, true, true]);
+  expect([signs.length, signs.every((one) => one.getAttribute('aria-hidden') === 'true' && one.previousElementSibling!.classList.contains('nk-wr__name')), signs.every((one) => one.querySelectorAll('svg path').length === 3)]).toEqual([2, true, true]);
 });

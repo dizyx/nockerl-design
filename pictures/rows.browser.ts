@@ -159,9 +159,11 @@ test('an open row shows all of its name, and the row gets higher in one movement
     };
     const step = (heights: number[]): number => Math.max(...heights.slice(1).map((one, i) => Math.abs(one - heights[i]!)));
 
-    // It stands open in this page. Closed, its name is one line and the last of it is cut off.
+    // It stands open in this page. Closed, its name is one line and the last of it is cut off. The picture before the click
+    // belongs to the way, too: something that jumps does so from there.
+    const was = await row();
     await click();
-    const closes = await pictures();
+    const closes = [was, ...(await pictures())];
     const closed = closes.at(-1)!;
     const [oneLine, isCut] = await name();
     expect([oneLine, isCut]).toEqual([20, true]);
@@ -169,7 +171,7 @@ test('an open row shows all of its name, and the row gets higher in one movement
     expect(closes).toEqual([...closes].sort((a, b) => b - a));
 
     await click();
-    const opens = await pictures();
+    const opens = [closed, ...(await pictures())];
     expect(step(opens)).toBeLessThanOrEqual(8);
     expect(opens).toEqual([...opens].sort((a, b) => a - b));
     // All of the name is there, on as many lines as it needs, and none of its letters is cut off.
@@ -179,7 +181,7 @@ test('an open row shows all of its name, and the row gets higher in one movement
     expect(open).toBeGreaterThan(closed + 16);
 
     await click();
-    const again = await pictures();
+    const again = [open, ...(await pictures())];
     expect(step(again)).toBeLessThanOrEqual(8);
     expect([again.at(-1), closed]).toEqual([closed, closed]);
     expect(await name()).toEqual([20, true]);
