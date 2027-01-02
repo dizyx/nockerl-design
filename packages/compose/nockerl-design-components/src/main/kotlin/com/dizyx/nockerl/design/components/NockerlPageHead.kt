@@ -1,8 +1,17 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dizyx.nockerl.design.tokens.FontSize
@@ -29,6 +38,7 @@ import com.dizyx.nockerl.design.tokens.Space
  * @param back something of the open page is open itself, like one machine. This word stands in place of all others then,
  *   and leads back: "Machines".
  * @param onBack a tap on that word, and "Back" of the system. Without it, the system does what it always does.
+ * @param title the name of what is open on the page, on a line of its own below [back]. Without [back], it draws nothing.
  * @param search what somebody searches for on the open page. An empty text is the empty field, and without one nobody
  *   searches.
  * @param onSearch called with each letter, and with `null` when the search is over. With it, there is a magnifier before the
@@ -44,6 +54,7 @@ fun NockerlPageHead(
     onOpen: (String) -> Unit = {},
     back: String? = null,
     onBack: (() -> Unit)? = null,
+    title: String? = null,
     search: String? = null,
     onSearch: ((String?) -> Unit)? = null,
     searchLabel: String = "Search",
@@ -54,7 +65,35 @@ fun NockerlPageHead(
     val ink = WordsInk(title = colors.onCanvas, open = colors.accentPrimary, others = colors.onCanvasMuted)
     val look = if (isAcross) ACROSS else SIDE
     val searching = rememberHeadSearch(search.takeIf { onSearch != null }, searchLabel, onSearch)
-    HeadOfPages(pages, open, look, ink, onOpen, back, onBack, modifier, search = searching, actions = actions)
+    if (back == null || title.isNullOrEmpty()) {
+        HeadOfPages(pages, open, look, ink, onOpen, back, onBack, modifier, search = searching, actions = actions)
+        return
+    }
+    val rowLook = if (isAcross) look else SIDE_TITLED
+    Column(
+        modifier
+            .fillMaxWidth()
+            .then(searching.run { Modifier.holdsSearch().endsSearch(words, onSearch) }),
+    ) {
+        HeadOfPages(pages, open, rowLook, ink, onOpen, back, onBack, search = searching, actions = actions)
+        Text(
+            text = title,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = look.words.start, end = look.words.end, bottom = Space.space3)
+                    .semantics { heading() },
+            color = ink.title,
+            style =
+                MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = look.words.open,
+                    lineHeight = if (isAcross) TITLE_LINE_ACROSS else WORDS_LINE,
+                    fontWeight = FontWeight.ExtraLight,
+                ),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 /**
@@ -75,6 +114,12 @@ private val SIDE =
                 between = Space.space4,
             ),
     )
+
+/** Beside the line with a title below the way back: the same top, and only 2dp before the title begins. */
+private val SIDE_TITLED = HeadLook(above = SIDE.above, below = 2.dp, words = SIDE.words)
+
+/** Line height of the title below the way back on a narrow screen. */
+private val TITLE_LINE_ACROSS = 40.sp
 
 /** Below the line, the peak comes from above. So the words stand further down, and begin at the edge. */
 private val ACROSS =
