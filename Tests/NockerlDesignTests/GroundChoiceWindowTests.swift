@@ -6,7 +6,7 @@ import XCTest
 @testable import NockerlDesign
 
 @MainActor
-final class GroundChoiceRepairTests: XCTestCase {
+final class GroundChoiceWindowTests: XCTestCase {
     override func setUp() {
         super.setUp()
         NockerlFocusModality.shared.resetForTests()
@@ -66,7 +66,7 @@ final class GroundChoiceRepairTests: XCTestCase {
         return labels.contains("One") && labels.contains("Two")
     }
 
-    // MARK: - 1. Open strip floor below 637, unchanged 2.7 share from 640 on
+    // MARK: - Open strip floor below 637, unchanged 2.7 share from 640 on
 
     func testOpenStripFloorBelow637AndExact2Point7From640On() {
         for width in [560.0, 568.0, 600.0] as [CGFloat] {
@@ -91,7 +91,7 @@ final class GroundChoiceRepairTests: XCTestCase {
         }
     }
 
-    // MARK: - 2. Focus ring moves neither ground nor name
+    // MARK: - Focus ring moves neither ground nor name
 
     private final class ChoiceState: ObservableObject {
         @Published var ground: NockerlGround = .paper
@@ -169,7 +169,7 @@ final class GroundChoiceRepairTests: XCTestCase {
         XCTAssertEqual(interiorDiff, 0, "the focus ring must not move the ground or the name inside the strip")
     }
 
-    // MARK: - 3. Fixed Metal size across opening, no bare cyan interior
+    // MARK: - Fixed Metal size across opening, no bare cyan interior
 
     func testMetalViewsKeepFixedOpenSizeDuringOpening() throws {
         guard GroundMetalEngine.shared != nil else { throw XCTSkip("No Metal device available") }
@@ -230,7 +230,7 @@ final class GroundChoiceRepairTests: XCTestCase {
         )
     }
 
-    // MARK: - 4. Ring appears only for keyboard focus, never on window open or after a click
+    // MARK: - Ring appears only for keyboard focus, never on window open or after a click
 
     func testFocusEventClassification() throws {
         XCTAssertFalse(nockerlIsKeyboardFocusEvent(nil))
@@ -358,7 +358,7 @@ final class GroundChoiceRepairTests: XCTestCase {
         XCTAssertEqual(state.ground, .lines, "arrow keys must still work after a click")
     }
 
-    // MARK: - 5. VoiceOver accessibilityFocusedUIElement on GroundChoice and NockerlTabs
+    // MARK: - VoiceOver accessibilityFocusedUIElement on GroundChoice and NockerlTabs
 
     private struct ChoiceTabRingStage: View {
         @ObservedObject var state: ChoiceState
@@ -480,6 +480,28 @@ final class GroundChoiceRepairTests: XCTestCase {
             try host.type(String(UnicodeScalar(NSRightArrowFunctionKey)!), code: 124)
             XCTAssertEqual(state.value, "three")
             XCTAssertEqual(axLabel(of: host.window.accessibilityFocusedUIElement), "Settings")
+        }
+    }
+
+    func testTabsArrowsWorkAfterSelectingATabWithNothingFocused() throws {
+        guard #available(macOS 14.0, *) else { throw XCTSkip("onKeyPress needs macOS 14") }
+        for variant in [NockerlTabsVariant.underline, .enclosed] {
+            let state = TabsState()
+            let host = InAWindow(width: 492, height: 260) {
+                TabsTabRingStage(state: state, variant: variant)
+            }
+            defer { host.close() }
+            host.window.makeFirstResponder(nil)
+            host.settle(0.15)
+
+            // Pressing an unselected tab while nothing is focused must select and focus it so
+            // arrow keys work right away.
+            XCTAssertTrue(try host.heard("Activity").press())
+            host.settle(0.15)
+            XCTAssertEqual(state.value, "two")
+
+            try host.type(String(UnicodeScalar(NSRightArrowFunctionKey)!), code: 124)
+            XCTAssertEqual(state.value, "three", "Right Arrow must advance after selecting a tab (\(variant))")
         }
     }
 }

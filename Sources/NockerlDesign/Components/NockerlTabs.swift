@@ -449,11 +449,8 @@ public struct NockerlTabs<Panel: View>: View {
 
     private func select(_ value: String) {
         guard let item = tabs.first(where: { $0.value == value }), !item.disabled else { return }
-        let wasFocused = focusedTab != nil
         selection = value
-        if wasFocused {
-            focusedTab = value
-        }
+        focusedTab = value
     }
 
     private func move(_ step: Int) {
