@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.airbnb.android.showkase.annotation.ShowkaseComposable
 import com.dizyx.nockerl.design.components.NockerlPeak
 import com.dizyx.nockerl.design.components.NockerlPeakChart
 import com.dizyx.nockerl.design.components.NockerlWidget
@@ -140,7 +139,7 @@ private fun CdnMoment(
     }
 }
 
-@ShowkaseComposable(name = "Widget row opens", group = GROUP, widthDp = 886, heightDp = 1320)
+/** `WidgetRowOpensScreenshotTest` takes its picture, because the gallery does not wait until the peaks have risen and an open row has been followed. */
 @Preview(widthDp = 886, heightDp = 1320)
 @Composable
 fun GalleryWidgetRowOpens() =
