@@ -10,6 +10,7 @@ import { forwardRef, useContext, useEffect, useId, useImperativeHandle, useLayou
 import type { HTMLAttributes, KeyboardEvent } from 'react';
 import { useAnnounce } from '../announce.js';
 import { FilterCard } from '../behaviors/FilterCard.js';
+import { FilterFade } from '../behaviors/FilterFade.js';
 import { AFTER_CROSS, CROSS, FilterSum } from '../behaviors/FilterSum.js';
 import { useFilterHands } from '../behaviors/useFilterHands.js';
 import { useFilterKeys } from '../behaviors/useFilterKeys.js';
@@ -17,6 +18,7 @@ import { pageAround, useFilterPage } from '../behaviors/useFilterPage.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { chosenBy, findProjects, isAll, lastOf, meantBy, picksOf, pickOf, saidOfFilter, seenProjects, textOf, type FilterProject, type NockerlFilterGroup, type NockerlFilterKind, type NockerlFilterProject, type NockerlFilterValue } from '../filter.js';
+import { FADE_ABOVE } from '../filterFade.js';
 import { filterMovement, type FilterMovement } from '../filterMovement.js';
 import { FILTER_TRIANGLES, PILL_HIGH } from '../filterShape.js';
 import { hasLayers, isEscape, spendEscape } from '../layers.js';
@@ -83,6 +85,9 @@ export const NOCKERL_FILTER_PILL_STYLES = `
 .nk-fp { --nk-fp-below: ${FOOT.phone}px; --nk-fp-foot: calc(var(--nk-fp-below) + env(safe-area-inset-bottom, 0px)); position: sticky; z-index: 3; bottom: 0; flex: 0 0 auto; grid-column: 1 / -1; box-sizing: border-box; height: calc(${ABOVE + PILL_HIGH}px + var(--nk-fp-foot)); margin-top: auto; pointer-events: none; }
 .nk-fp--wide { --nk-fp-below: ${FOOT.wide}px; }
 .nk-fp__stage { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; overflow: clip; }
+/* The strip through which the cards fade towards the pill. It stands behind the pill and its card, and shows what lies behind the page. */
+.nk-fp__fade { position: absolute; bottom: 0; left: 0; width: 100%; height: calc(${FADE_ABOVE + PILL_HIGH}px + var(--nk-fp-foot)); pointer-events: none; opacity: 0; }
+.nk-fp__fade > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* The middle of the lower edge of the pill. */
 .nk-fp__box, .nk-fp__still { position: absolute; bottom: var(--nk-fp-foot); left: 50%; width: 0; height: 0; }
 .nk-fp__box { transform-origin: 0 ${-PILL_HIGH / 2}px; }
@@ -371,6 +376,7 @@ export const NockerlFilterPill = forwardRef<HTMLDivElement, NockerlFilterPillPro
   return (
     <div {...rest} className={['nk-fp', isWide && 'nk-fp--wide', className].filter(Boolean).join(' ')} ref={root} onKeyDown={onKeyDown}>
       <div className="nk-fp__stage" ref={stage}>
+        <FilterFade root={root} movement={movement} />
         <div className="nk-fp__box" ref={box}>
           <svg className="nk-fp__shape" aria-hidden="true">
             <clipPath id={`${cardId}-inside`}>

@@ -33,6 +33,8 @@ export interface FilterMovement {
   pullTo: (by: number | undefined) => void;
   /** It falls off the page, or comes back. */
   fall: (isAway: boolean) => void;
+  /** Hears how far the pill has fallen off the page, in each picture. Answers how to stop. */
+  hear: (listener: (fallen: number) => void) => () => void;
   stop: () => void;
 }
 
@@ -45,7 +47,7 @@ const FOOT = 72;
 const footOf = (half: number): number => Math.min(half * 0.72, FOOT, half - PILL_HIGH / 2);
 
 /** It is off the page, together with its shadow. */
-const FALLEN = 110;
+export const FALLEN = 110;
 /** What is in the card comes from so far below. */
 const COMES_FROM = 22;
 /** So much smaller it is under a finger. */
@@ -123,6 +125,7 @@ export function filterMovement(box: HTMLElement): FilterMovement {
 
   let wanted: FilterWanted | undefined;
   let tapped = 0;
+  const hearers = new Set<(fallen: number) => void>();
   let stopClock: (() => void) | undefined;
   let outlines: SVGPathElement[] = [];
   let triangles: SVGPathElement[] = [];
@@ -342,6 +345,7 @@ export function filterMovement(box: HTMLElement): FilterMovement {
     drawCard(drawShape(), wanted);
     const [down, small] = [fallen.one.at, 1 - PRESSED * pressed.one.at];
     write(box, 'transform', down === 0 && small === 1 ? 'none' : `translateY(${down.toFixed(2)}px) scale(${small.toFixed(4)})`);
+    for (const one of hearers) one(down);
   }
 
   const isThere = (): boolean => all.every(({ one, to, wait, pixels }) => wait <= 0 && isStill(one, to, pixels));
@@ -397,6 +401,13 @@ export function filterMovement(box: HTMLElement): FilterMovement {
       if (fallen.to === (isAway ? FALLEN : 0)) return;
       go(fallen, isAway ? FALLEN : 0, isAway ? spring(210, 1) : spring(300, 0.72));
       start();
+    },
+    hear(listener) {
+      hearers.add(listener);
+      listener(fallen.one.at);
+      return () => {
+        hearers.delete(listener);
+      };
     },
     stop() {
       stopClock?.();
