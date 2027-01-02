@@ -2,8 +2,10 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { NockerlButton } from '../primitives/Button.js';
 import { NockerlSessionPanel, type NockerlSessionPanelProps } from './SessionPanel.js';
+import { NockerlTextArea } from './TextArea.js';
 
 const act = (React as unknown as { act: (run: () => void) => void }).act;
 let root: Root | undefined;
@@ -331,4 +333,174 @@ test('7. each page visit gets fresh state (even A -> B -> A) and hands focus to 
   expect(document.activeElement === freshA).toBe(true);
   pass(1000);
   expect(host.querySelectorAll('[data-page-state="leaving"]').length).toBe(0);
+});
+
+test('foot puts the start arrow at the end of the last line instead of the head, and without onStart shows only foot', () => {
+  let started = 0;
+  let added = 0;
+  const footBtn = <NockerlButton data-foot-btn text="Another one" onClick={() => void (added += 1)} />;
+  const { host, render } = mount({
+    title: 'Fork',
+    page: 'fork',
+    onStart: () => void (started += 1),
+    startLabel: 'Start all',
+    foot: footBtn,
+    children: (
+      <>
+        <NockerlButton data-row="1" text="Row 1" onClick={() => {}} />
+        <NockerlButton data-row="2" text="Row 2" onClick={() => {}} />
+      </>
+    ),
+  });
+
+  // Head has no start button; foot sits as the last child of the page with foot then arrow.
+  expect(host.querySelectorAll('.nk-spn__head .nk-spn__start').length).toBe(0);
+  const pageEl = host.querySelector('.nk-spn__page')!;
+  const footEl = host.querySelector('.nk-spn__foot')!;
+  expect(pageEl.lastElementChild === footEl).toBe(true);
+  expect(pageEl.classList.contains('nk-spn__page--foot')).toBe(true);
+  expect(host.querySelector('.nk-spn__body')!.classList.contains('nk-spn__body--foot')).toBe(true);
+
+  const row2 = host.querySelector<HTMLButtonElement>('[data-row="2"]')!;
+  const addBtn = host.querySelector<HTMLButtonElement>('[data-foot-btn]')!;
+  const startBtn = host.querySelector<HTMLButtonElement>('.nk-spn__foot .nk-spn__start')!;
+  expect([startBtn.getAttribute('aria-label'), startBtn.disabled]).toEqual(['Start all', false]);
+  // DOM / Tab order: rows -> foot -> start arrow.
+  expect(Boolean(row2.compareDocumentPosition(addBtn) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+  expect(Boolean(addBtn.compareDocumentPosition(startBtn) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+
+  act(() => addBtn.click());
+  act(() => startBtn.click());
+  expect([added, started]).toEqual([1, 1]);
+
+  // startDisabled still disables the start button in the foot.
+  render({
+    title: 'Fork',
+    page: 'fork',
+    onStart: () => void (started += 1),
+    startDisabled: true,
+    startLabel: 'Start all',
+    foot: footBtn,
+    children: <p>Rows</p>,
+  });
+  expect(startBtn.disabled).toBe(true);
+  act(() => startBtn.click());
+  expect(started).toBe(1);
+
+  // Without onStart, the foot line has only the foot content.
+  render({
+    title: 'Fork',
+    page: 'fork',
+    foot: footBtn,
+    children: <p>Rows</p>,
+  });
+  expect(host.querySelectorAll('.nk-spn__foot').length).toBe(1);
+  expect(host.querySelectorAll('.nk-spn__start').length).toBe(0);
+  expect(host.querySelector('[data-foot-btn]')?.textContent).toBe('Another one');
+});
+
+test('without foot, no foot classes or elements appear in the markup', () => {
+  const html = renderToStaticMarkup(
+    <NockerlSessionPanel title="Primary" onStart={() => {}} page="main">
+      <p>Body</p>
+    </NockerlSessionPanel>,
+  ).replace(/<style[\s\S]*?<\/style>/g, '');
+  expect(html).not.toContain('nk-spn__foot');
+  expect(html).not.toContain('nk-spn__body--foot');
+  expect(html).not.toContain('nk-spn__page--foot');
+
+  const { host } = mount({ title: 'Primary', onStart: () => {}, page: 'main', children: <p>Body</p> });
+  expect(host.querySelectorAll('.nk-spn__head .nk-spn__start').length).toBe(1);
+  expect(host.querySelectorAll('.nk-spn__foot').length).toBe(0);
+  expect(host.querySelector<HTMLElement>('.nk-spn__body')!.style.getPropertyValue('--nk-spn-foot-h')).toBe('');
+});
+
+test('foot belongs to its page and leaves and enters with it when page changes', () => {
+  setMedia({ reduced: false });
+  const { host, render } = mount({
+    title: 'Fork',
+    page: 'fork',
+    onStart: () => {},
+    foot: <NockerlButton data-foot="fork" text="Another one" onClick={() => {}} />,
+    children: <p data-p="fork">Fork rows</p>,
+  });
+
+  render({
+    title: 'Fork',
+    page: 'confirm',
+    children: <p data-p="confirm">Confirm page</p>,
+  });
+
+  const leaving = host.querySelector<HTMLElement>('[data-page-state="leaving"]')!;
+  const entering = host.querySelector<HTMLElement>('[data-page-state="entering"]')!;
+  expect(leaving.classList.contains('nk-spn__page--foot')).toBe(true);
+  expect(leaving.querySelectorAll('.nk-spn__foot [data-foot="fork"]').length).toBe(1);
+  expect(leaving.querySelectorAll('.nk-spn__foot .nk-spn__start').length).toBe(1);
+  expect(entering.classList.contains('nk-spn__page--foot')).toBe(false);
+  expect(entering.querySelectorAll('.nk-spn__foot').length).toBe(0);
+
+  pass(800);
+  expect(host.querySelectorAll('.nk-spn__foot').length).toBe(0);
+
+  // Switching back brings the foot with the entering page.
+  render({
+    title: 'Fork',
+    page: 'fork',
+    onStart: () => {},
+    foot: <NockerlButton data-foot="fork" text="Another one" onClick={() => {}} />,
+    children: <p data-p="fork">Fork rows</p>,
+  });
+  const enteringFork = host.querySelector<HTMLElement>('[data-page-state="entering"]')!;
+  expect(enteringFork.querySelectorAll('.nk-spn__foot [data-foot="fork"]').length).toBe(1);
+  expect(enteringFork.querySelectorAll('.nk-spn__foot .nk-spn__start').length).toBe(1);
+  pass(800);
+  expect(host.querySelectorAll('.nk-spn__foot').length).toBe(1);
+});
+
+test('when foot comes or goes on the same page, a focused field and its remembered state stay intact', () => {
+  function RememberedField() {
+    const [remembered, setRemembered] = React.useState('typed-value');
+    return <NockerlTextArea label="Idea" value={remembered} onChange={setRemembered} />;
+  }
+  const footBtn = <NockerlButton text="Another one" onClick={() => {}} />;
+  const { host, render } = mount({
+    title: 'Fork',
+    page: 'fork',
+    onStart: () => {},
+    foot: footBtn,
+    children: <RememberedField />,
+  });
+
+  const field = host.querySelector<HTMLTextAreaElement>('textarea')!;
+  act(() => field.focus());
+  const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+  act(() => {
+    setter.call(field, 'still here');
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  expect(document.activeElement === field).toBe(true);
+  expect(field.value).toBe('still here');
+
+  // foot goes away while on the same page: same DOM node, focus and remembered value stay.
+  render({
+    title: 'Fork',
+    page: 'fork',
+    onStart: () => {},
+    children: <RememberedField />,
+  });
+  expect(host.querySelector<HTMLTextAreaElement>('textarea') === field).toBe(true);
+  expect(document.activeElement === field).toBe(true);
+  expect(field.value).toBe('still here');
+
+  // foot comes back while on the same page: still same DOM node, focus and remembered value stay.
+  render({
+    title: 'Fork',
+    page: 'fork',
+    onStart: () => {},
+    foot: footBtn,
+    children: <RememberedField />,
+  });
+  expect(host.querySelector<HTMLTextAreaElement>('textarea') === field).toBe(true);
+  expect(document.activeElement === field).toBe(true);
+  expect(field.value).toBe('still here');
 });

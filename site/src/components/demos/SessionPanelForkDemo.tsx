@@ -98,7 +98,14 @@ export default function SessionPanelForkDemo() {
   };
 
   const panel = panelOpen ? (
-    <NockerlSessionPanel title="Fork" onStart={startFork} startDisabled={!canStart} startLabel="Start all" page="fork">
+    <NockerlSessionPanel
+      title="Fork"
+      onStart={startFork}
+      startDisabled={!canStart}
+      startLabel="Start all"
+      page="fork"
+      foot={<NockerlButton variant="ghost" size="sm" leadingIcon={PLUS} text="Another one" onClick={addRow} />}
+    >
       <p className="nk-fkdemo__says">Each one has the whole chat until here, and goes its own way.</p>
       <div className="nk-fkdemo__rows">
         {rows.map((r, i) => (
@@ -127,9 +134,6 @@ export default function SessionPanelForkDemo() {
             />
           </NockerlPanelRow>
         ))}
-      </div>
-      <div>
-        <NockerlButton variant="ghost" size="sm" leadingIcon={PLUS} text="Another one" onClick={addRow} />
       </div>
     </NockerlSessionPanel>
   ) : undefined;

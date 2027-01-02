@@ -148,6 +148,7 @@ function Stage({ initial }: { initial: ForkStageState }) {
       onStart={() => startFork()}
       startLabel="Start all"
       page="fork"
+      foot={<NockerlButton variant="ghost" size="sm" text="Another one" onClick={() => {}} />}
     >
       <p className="fk-says">Each one has the whole chat until here, and goes its own way.</p>
       {spacerBefore > 0 && <div data-spacer-before style={{ height: spacerBefore, flex: '0 0 auto' }} />}
@@ -194,9 +195,6 @@ function Stage({ initial }: { initial: ForkStageState }) {
         ))}
       </div>
       {spacerAfter > 0 && <div data-spacer-after style={{ height: spacerAfter, flex: '0 0 auto' }} />}
-      <div className="fk-foot">
-        <NockerlButton variant="ghost" size="sm" text="Another one" onClick={() => {}} />
-      </div>
     </NockerlSessionPanel>
   ) : undefined;
 

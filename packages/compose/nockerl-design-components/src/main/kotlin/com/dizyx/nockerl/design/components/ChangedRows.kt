@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -174,12 +175,13 @@ private fun ChangedRow(
         }
     val below = file.from ?: folder
     val hasCounts = (file.added ?: 0) > 0 || (file.removed ?: 0) > 0
+    val isLocked = file.isWriting && !hasCounts
     val openEdge = colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection)
     val rowModifier =
         modifier
             .fillMaxWidth()
             .nockerlPlace(place)
-            .feelsFinger(touches, beside = { 0f })
+            .feelsFinger(touches, beside = { 0f }, active = !isLocked)
             .drawBehind {
                 if (!isOpen) return@drawBehind
                 val line = NockerlBorder.widthSelection.toPx()
@@ -208,12 +210,13 @@ private fun ChangedRow(
             }.semantics {
                 contentDescription = said
                 if (isOpen) selected = true
+                if (isLocked) disabled()
             }.clickable(
                 interactionSource = touches,
                 indication = null,
                 enabled = isLive,
                 role = Role.Button,
-                onClick = { onOpen(place) },
+                onClick = { if (!isLocked) onOpen(place) },
             )
     val signSize = CHANGED_ROW_SIGN.grownWith(14.sp)
     val ringSize = NockerlSpinnerSize.XS.diameter

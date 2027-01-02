@@ -239,6 +239,15 @@ internal fun SampleForkPanel(
         onStart = onStart,
         startLabel = "Start all",
         page = "fork",
+        foot = {
+            NockerlButton(
+                text = "Another one",
+                onClick = {},
+                variant = NockerlButtonVariant.GHOST,
+                size = NockerlButtonSize.SM,
+                leadingContent = { Icon(PanelPlus, contentDescription = null, Modifier.size(16.dp)) },
+            )
+        },
     ) {
         Text(
             "Each one has the whole chat until here, and goes its own way.",
@@ -282,13 +291,6 @@ internal fun SampleForkPanel(
                 )
             }
         }
-        NockerlButton(
-            text = "Another one",
-            onClick = {},
-            variant = NockerlButtonVariant.GHOST,
-            size = NockerlButtonSize.SM,
-            leadingContent = { Icon(PanelPlus, contentDescription = null, Modifier.size(16.dp)) },
-        )
     }
 }
 

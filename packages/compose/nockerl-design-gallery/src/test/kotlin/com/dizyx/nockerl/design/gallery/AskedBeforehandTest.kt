@@ -224,7 +224,12 @@ class AskedBeforehandTest {
                     panelAbout = "main",
                     onPanelClose = {},
                     panel = {
-                        NockerlSessionPanel(title = "Fork", onStart = {}, page = "fork") {
+                        NockerlSessionPanel(
+                            title = "Fork",
+                            onStart = {},
+                            page = "fork",
+                            foot = { Text("Another one") },
+                        ) {
                             NockerlTextArea(
                                 value = SCRIPT,
                                 onValueChange = {},

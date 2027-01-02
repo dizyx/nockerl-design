@@ -18,11 +18,13 @@ export interface SessionPanelPageSlot {
   id: number;
   key: string | undefined;
   node: ReactNode;
+  hasFoot: boolean;
 }
 
 export interface SessionPanelPagesOptions {
   page: string | undefined;
   children: ReactNode;
+  hasFoot: boolean;
   bodyRef: RefObject<HTMLDivElement | null>;
   stageRef: RefObject<HTMLDivElement | null>;
   currentRef: RefObject<HTMLDivElement | null>;
@@ -38,6 +40,7 @@ export interface SessionPanelPagesState {
 export function useSessionPanelPages({
   page,
   children,
+  hasFoot,
   bodyRef,
   stageRef,
   currentRef,
@@ -49,7 +52,7 @@ export function useSessionPanelPages({
     leaving: SessionPanelPageSlot | null;
   }>({ visitId: 1, key: page, leaving: null });
 
-  const lastContentRef = useRef<SessionPanelPageSlot>({ id: 1, key: page, node: children });
+  const lastContentRef = useRef<SessionPanelPageSlot>({ id: 1, key: page, node: children, hasFoot });
   const switchProgressRef = useRef(1);
   const stopSwitchRef = useRef<(() => void) | undefined>(undefined);
   const focusHandOffRef = useRef(false);
@@ -68,7 +71,7 @@ export function useSessionPanelPages({
   }
 
   useLayoutEffect(() => {
-    lastContentRef.current = { id: pages.visitId, key: page, node: children };
+    lastContentRef.current = { id: pages.visitId, key: page, node: children, hasFoot };
   });
 
   useLayoutEffect(() => {
