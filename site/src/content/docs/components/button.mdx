@@ -126,7 +126,7 @@ of it.
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. <code>Modifier.fillMaxWidth()</code> gives a button as wide as its container.' },
     { name: 'variant', type: 'NockerlButtonVariant', default: 'PRIMARY', description: 'From the strongest to the quietest: <code>PRIMARY</code>, <code>SECONDARY</code>, <code>TERTIARY</code>, <code>GHOST</code>. And <code>DESTRUCTIVE</code>, in red.' },
     { name: 'size', type: 'NockerlButtonSize', default: 'MD', description: '<code>SM</code> is 32 high, <code>MD</code> 40 and <code>LG</code> 48.' },
-    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the button and stops it from responding.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> stops it from responding and gives it gray words and a thin gray edge. A <code>PRIMARY</code> and a <code>SECONDARY</code> keep a faint gray ground, a <code>GHOST</code> none.' },
     { name: 'contentPadding', type: 'PaddingValues', default: 'size.padding', description: 'Padding inside the button. By default it follows <code>size</code>.' },
     { name: 'maxLines', type: 'Int', default: 'MAX_VALUE', description: 'How many lines the words may take before they are cut off.' },
     { name: 'leadingContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something before the words, usually an icon.' },

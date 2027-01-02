@@ -176,6 +176,7 @@ private fun Views(
     selected = view,
     onSelect = onView,
     label = FileView::label,
+    size = NockerlSegmentedSize.SM,
     modifier = modifier.width((VIEW_WIDTH * views.size).grownWith(12.sp)),
 )
 

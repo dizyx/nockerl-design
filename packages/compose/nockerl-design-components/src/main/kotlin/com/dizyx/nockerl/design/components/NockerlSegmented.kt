@@ -67,8 +67,8 @@ import kotlin.math.sign
  * has no fill either, so the words stand on whatever is behind the control.
  *
  * The chosen label is `accentPrimary` at medium weight, the others are muted canvas
- * ink, and they cross-fade. The outline's radius nests one step inside the track
- * (control 12 − inset 2 = 10).
+ * ink, and they cross-fade. The outline's radius is the control radius less 2, as the
+ * browser's outline has it.
  *
  * A screen reader says which one is chosen and how many there are, and the keyboard reaches each of them.
  *
@@ -190,7 +190,7 @@ private fun Segment(
                 Layout(contents = listOf(sign), modifier = Modifier.alpha(alpha), measurePolicy = SignAndRoom)
             }
         }
-        Text(text = words, style = size.textStyle(), fontWeight = NockerlLabelWeight, color = ink)
+        Text(text = words, style = size.textStyle().withFullLines(), fontWeight = NockerlLabelWeight, color = ink)
     }
 }
 
@@ -254,33 +254,36 @@ private object SignAndRoom : ArrangedLayout() {
     }
 }
 
-private val BESIDE_WORDS = 6.dp
+private val BESIDE_WORDS = 8.dp
 
 /** The track: a hairline around all segments. */
 private val TRACK_LINE = 1.dp
 
-/** Track inset: the outline nests 2dp inside the track, so the two lines never touch. */
-private val SEGMENT_TRACK_INSET = 2.dp
+/** Track inset: the 1dp line of the track, and 2dp of air between it and the outline, as the browser has them. */
+private val SEGMENT_TRACK_INSET = 3.dp
 
-/** Indicator corner radius, one step tighter than the 12dp track (12 − 2). */
+/** Indicator corner radius: the control radius less 2, as the browser's outline has it. */
 private val SEGMENT_INNER_RADIUS = 10.dp
 
-/** The segmented density tiers: default vs dense settings rows. */
+/**
+ * The segmented density tiers: default vs dense settings rows. Both are as high as the browser's switch:
+ * 38 for [MD] and 28 for [SM], with the track around them.
+ */
 enum class NockerlSegmentedSize(
     internal val verticalPadding: Dp,
     internal val iconSize: Dp,
 ) {
-    /** Dense: tight settings rows (labelSmall, 4dp vertical rhythm). */
-    SM(verticalPadding = 4.dp, iconSize = 14.dp),
+    /** Dense: tight settings rows (letters of 12 on a line of 16, 3dp above and below them). */
+    SM(verticalPadding = 3.dp, iconSize = 15.dp),
 
-    /** Default (labelMedium, the 6dp rhythm). */
-    MD(verticalPadding = 6.dp, iconSize = 16.dp),
+    /** Default (letters of 14 on a line of 20, 6dp above and below them). */
+    MD(verticalPadding = 6.dp, iconSize = 17.dp),
     ;
 
     @Composable
     internal fun textStyle() =
         when (this) {
-            SM -> MaterialTheme.typography.labelSmall
-            MD -> MaterialTheme.typography.labelMedium
+            SM -> MaterialTheme.typography.labelMedium
+            MD -> MaterialTheme.typography.labelLarge
         }
 }
