@@ -365,6 +365,8 @@ fun startSession(name: String, harness: String, account: String) {}
 val tasksIcon = Icons.Filled.Check
 val filesIcon = Icons.Filled.Check
 val cloudIcon = Icons.Filled.Check
+val leafLogo = Icons.Filled.Check
+val flakeLogo = Icons.Filled.Check
 fun createSession() {}
 fun showActions(session: String) {}
 fun toTheEnd() {}

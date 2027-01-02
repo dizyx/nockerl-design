@@ -80,7 +80,7 @@ enum NockerlContrast {
     /// Extract sRGB components via the platform bridge (AppKit / UIKit). All generated
     /// token colors are plain sRGB `Color(red:green:blue:)` values, so the bridge is
     /// lossless for every input this layer feeds it.
-    private static func sRGBAComponents(of color: Color) -> (r: Double, g: Double, b: Double, a: Double)? {
+    static func sRGBAComponents(of color: Color) -> (r: Double, g: Double, b: Double, a: Double)? {
         #if canImport(AppKit)
         guard let rgb = NSColor(color).usingColorSpace(.sRGB) else { return nil }
         return (

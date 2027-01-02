@@ -8,15 +8,10 @@ import org.junit.Test
 class SessionRowTest {
     private val all = List(4) { RowPiece(it * 100, it * 100 + 100) }
 
-    private fun seenFrom(from: Int) = RowPiece(from, from + 200)
-
-    @Test
-    fun `the open one stands where it belongs, and at the edge when that is out of view`() {
-        assertEquals(all[1], all[1].staysIn(seenFrom(0)))
-        assertEquals("one has gone on", RowPiece(150, 250), all[1].staysIn(seenFrom(150)))
-        assertEquals("he is further on", RowPiece(120, 220), all[3].staysIn(seenFrom(20)))
-        assertEquals("exactly at the edge", all[1], all[1].staysIn(seenFrom(100)))
-    }
+    private fun seenFrom(
+        from: Int,
+        wide: Int = 200,
+    ) = RowPiece(from, from + wide)
 
     @Test
     fun `it says at which edge it is held`() {
@@ -27,10 +22,61 @@ class SessionRowTest {
     }
 
     @Test
+    fun `mostHeld is forty percent of what one sees, and at least least`() {
+        assertEquals(120, mostHeld(seenFrom(0, 300), least = 72))
+        assertEquals(80, mostHeld(seenFrom(0, 200), least = 72))
+        assertEquals(72, mostHeld(seenFrom(0, 180), least = 72))
+        assertEquals(72, mostHeld(seenFrom(0, 120), least = 72))
+    }
+
+    @Test
+    fun `a held chip gets narrower smoothly at the start edge down to mostHeld, and never jumps`() {
+        // Chip is 180 wide at [100, 280], seen is 250 wide so mostHeld = 100.
+        val long = RowPiece(100, 280)
+        assertEquals(180, long.heldWide(seenFrom(100, 250), least = 72))
+        assertEquals(RowPiece(100, 280), long.staysIn(seenFrom(100, 250), least = 72))
+        assertEquals(150, long.heldWide(seenFrom(130, 250), least = 72))
+        assertEquals(RowPiece(130, 280), long.staysIn(seenFrom(130, 250), least = 72))
+        assertEquals(100, long.heldWide(seenFrom(180, 250), least = 72))
+        assertEquals(RowPiece(180, 280), long.staysIn(seenFrom(180, 250), least = 72))
+        assertEquals(100, long.heldWide(seenFrom(240, 250), least = 72))
+        assertEquals(RowPiece(240, 340), long.staysIn(seenFrom(240, 250), least = 72))
+    }
+
+    @Test
+    fun `a held chip gets narrower smoothly at the end edge down to mostHeld, and never jumps`() {
+        // Chip is 180 wide at [300, 480], seen is 250 wide so mostHeld = 100.
+        val long = RowPiece(300, 480)
+        assertEquals(180, long.heldWide(seenFrom(230, 250), least = 72))
+        assertEquals(RowPiece(300, 480), long.staysIn(seenFrom(230, 250), least = 72))
+        assertEquals(150, long.heldWide(seenFrom(200, 250), least = 72))
+        assertEquals(RowPiece(300, 450), long.staysIn(seenFrom(200, 250), least = 72))
+        assertEquals(100, long.heldWide(seenFrom(150, 250), least = 72))
+        assertEquals(RowPiece(300, 400), long.staysIn(seenFrom(150, 250), least = 72))
+        assertEquals(100, long.heldWide(seenFrom(50, 250), least = 72))
+        assertEquals(RowPiece(200, 300), long.staysIn(seenFrom(50, 250), least = 72))
+    }
+
+    @Test
+    fun `a chip not wider than mostHeld keeps its full width at both edges`() {
+        // Seen is 250 wide so mostHeld = 100; chip is 80 wide.
+        val small = RowPiece(100, 180)
+        assertEquals(80, small.heldWide(seenFrom(140, 250), least = 72))
+        assertEquals(RowPiece(140, 220), small.staysIn(seenFrom(140, 250), least = 72))
+        assertEquals(80, small.heldWide(seenFrom(250, 250), least = 72))
+        assertEquals(RowPiece(250, 330), small.staysIn(seenFrom(250, 250), least = 72))
+        val endSmall = RowPiece(300, 380)
+        assertEquals(80, endSmall.heldWide(seenFrom(100, 250), least = 72))
+        assertEquals(RowPiece(270, 350), endSmall.staysIn(seenFrom(100, 250), least = 72))
+        assertEquals(80, endSmall.heldWide(seenFrom(0, 250), least = 72))
+        assertEquals(RowPiece(170, 250), endSmall.staysIn(seenFrom(0, 250), least = 72))
+    }
+
+    @Test
     fun `one that is wider than what one sees begins at the edge`() {
         val wide = RowPiece(100, 400)
-        assertEquals(RowPiece(50, 350), wide.staysIn(seenFrom(50)))
-        assertEquals(RowPiece(150, 450), wide.staysIn(seenFrom(150)))
+        assertEquals(RowPiece(50, 350), wide.staysIn(seenFrom(50), least = 72))
+        assertEquals(RowPiece(150, 400), wide.staysIn(seenFrom(150), least = 72))
         assertNull(wide.isHeldAt(seenFrom(50)))
     }
 
@@ -50,21 +96,25 @@ class SessionRowTest {
 
     @Test
     fun `one is out of view when one doesn't see the sign in front of its name`() {
-        assertNull(all[1].isOutOfView(null, seenFrom(0), sign = 28))
-        assertEquals(RowEnd.END, all[2].isOutOfView(null, seenFrom(0), sign = 28))
-        assertEquals("only 20 of it", RowEnd.END, all[2].isOutOfView(null, seenFrom(20), sign = 28))
-        assertNull("30 of it", all[2].isOutOfView(null, seenFrom(30), sign = 28))
-        assertNull("its sign is still there", all[0].isOutOfView(null, seenFrom(20), sign = 28))
-        assertEquals("only its name", RowEnd.START, all[0].isOutOfView(null, seenFrom(40), sign = 28))
+        assertNull(all[1].isOutOfView(null, seenFrom(0), sign = 28, least = 72))
+        assertEquals(RowEnd.END, all[2].isOutOfView(null, seenFrom(0), sign = 28, least = 72))
+        assertEquals("only 20 of it", RowEnd.END, all[2].isOutOfView(null, seenFrom(20), sign = 28, least = 72))
+        assertNull("30 of it", all[2].isOutOfView(null, seenFrom(30), sign = 28, least = 72))
+        assertNull("its sign is still there", all[0].isOutOfView(null, seenFrom(20), sign = 28, least = 72))
+        assertEquals("only its name", RowEnd.START, all[0].isOutOfView(null, seenFrom(40), sign = 28, least = 72))
     }
 
     @Test
-    fun `it is out of view, too, when the open one stands in front of it`() {
-        // The open one is held at the beginning, from 100 to 200, and hides the second one.
-        assertEquals(RowEnd.START, all[1].isOutOfView(all[0], seenFrom(100), sign = 28))
-        assertNull(all[2].isOutOfView(all[0], seenFrom(100), sign = 28))
-        // And at the end, from 200 to 300, it hides the third one.
-        assertEquals(RowEnd.END, all[2].isOutOfView(all[3], seenFrom(100), sign = 28))
-        assertNull(all[1].isOutOfView(all[3], seenFrom(100), sign = 28))
+    fun `it is out of view, too, when the open one stands in front of it, using the narrowed width`() {
+        // Seen is 200 wide so mostHeld = 80. Open chip at [0, 100] held at start from 100 takes [100, 180].
+        assertEquals(RowEnd.START, all[1].isOutOfView(all[0], seenFrom(100), sign = 28, least = 72))
+        assertNull(all[2].isOutOfView(all[0], seenFrom(100), sign = 28, least = 72))
+        assertNull(RowPiece(160, 240).isOutOfView(all[0], seenFrom(100), sign = 28, least = 72))
+        assertEquals(RowEnd.START, RowPiece(150, 240).isOutOfView(all[0], seenFrom(100), sign = 28, least = 72))
+        // And at the end, open chip at [300, 400] held at end from 100 takes [220, 300].
+        assertEquals(RowEnd.END, all[2].isOutOfView(all[3], seenFrom(100), sign = 28, least = 72))
+        assertNull(all[1].isOutOfView(all[3], seenFrom(100), sign = 28, least = 72))
+        assertNull(RowPiece(190, 260).isOutOfView(all[3], seenFrom(100), sign = 28, least = 72))
+        assertEquals(RowEnd.END, RowPiece(195, 260).isOutOfView(all[3], seenFrom(100), sign = 28, least = 72))
     }
 }

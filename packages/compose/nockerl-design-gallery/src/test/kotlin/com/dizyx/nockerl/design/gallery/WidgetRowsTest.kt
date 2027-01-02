@@ -260,6 +260,54 @@ class WidgetRowsTest {
         }
     }
 
+    @Test
+    fun `a row that leads to another website says so, and only when it opens`() {
+        val rows =
+            listOf(
+                NockerlWidgetRow("a", "Garden", external = true),
+                NockerlWidgetRow("b", "Pond", end = "4 min", external = true),
+            )
+        // Without anything that opens, there is no other page.
+        shown(rows) { assertEquals(listOf("Garden", "Pond, 4 min"), readingOrder()) }
+        shown(rows, opens = true) {
+            val said = listOf("Garden, leads to another website", "Pond, 4 min, leads to another website")
+            assertEquals(said, readingOrder())
+        }
+    }
+
+    @Test
+    fun `the sign of a row that leads out stands behind its name, and the name gives way`() {
+        /** How wide the name is, and where the ink of the row ends. */
+        fun seen(
+            name: String,
+            external: Boolean,
+        ): Pair<Float, Int> {
+            var its = 0f to 0
+            shown(listOf(NockerlWidgetRow("a", name, external = external)), opens = true) { colors ->
+                val word = onNode(hasText(name), useUnmergedTree = true).fetchSemanticsNode().place
+                val all = screenshot()
+                val ground = colors.chatBg.toArgb()
+                // How far to the right there is something to see.
+                var end = 0
+                for (x in 0..170) {
+                    if (all.colors(Rect(x.toFloat(), word.top, x + 1f, word.bottom)).any { it != ground }) end = x
+                }
+                its = word.width to end
+            }
+            return its
+        }
+        val (wideWithout, shortWithout) = seen("Garden", false)
+        val (wideWith, shortWith) = seen("Garden", true)
+        assertEquals("the name is as wide as before", wideWithout, wideWith, 0.5f)
+        // The sign is 14 wide, and 7 of room stands between it and the name.
+        assertTrue("the sign stands behind the name", shortWith - shortWithout in 15..24)
+        val long = "The heating of the greenhouse in winter, and a second sensor"
+        val (wideLong, longWith) = seen(long, true)
+        val (wideLongWithout, _) = seen(long, false)
+        assertTrue("the name gives way to the sign", wideLong < wideLongWithout - 20f)
+        assertTrue("and the sign is there, at the end of the row", longWith in 168..171)
+    }
+
     private companion object {
         /** Free above the first row. */
         const val ABOVE = 6

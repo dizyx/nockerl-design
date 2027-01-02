@@ -1391,6 +1391,104 @@
         }
       ]
     },
+    "NockerlCombobox": {
+      "file": "packages/react/src/composites/Combobox.tsx",
+      "propsType": "NockerlComboboxProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What there is to choose. It stands above the field."
+        },
+        {
+          "name": "options",
+          "type": "readonly NockerlComboboxOption[]",
+          "optional": false,
+          "default": null,
+          "description": "What there is to choose from, in this order."
+        },
+        {
+          "name": "multiple",
+          "type": "Multiple",
+          "optional": true,
+          "default": null,
+          "description": "Allows choosing several entries, shown as removable chips in the field."
+        },
+        {
+          "name": "value",
+          "type": "Multiple extends true ? readonly string[] : string | null",
+          "optional": false,
+          "default": null,
+          "description": "The <code>value</code> of the chosen entry (or <code>null</code>), or a list of values when <code>multiple</code> is <code>true</code>."
+        },
+        {
+          "name": "onChange",
+          "type": "Multiple extends true ? (value: string[]) => void : (value: string) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with the new choice, or the new list of values when <code>multiple</code> is <code>true</code>."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "optional": true,
+          "default": "'Search…'",
+          "description": "Stands in the field while it is empty."
+        },
+        {
+          "name": "helperText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A line below the field. An error takes its place."
+        },
+        {
+          "name": "errorText",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What is wrong. The edge of the field turns red, and these words stand below it."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Puts a red star behind the label."
+        },
+        {
+          "name": "size",
+          "type": "NockerlComboboxSize",
+          "optional": true,
+          "default": "'md'",
+          "description": "<code>md</code> is 44 high. <code>sm</code> is 34, with smaller letters."
+        },
+        {
+          "name": "grouped",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Shows the <code>group</code> of the entries as a heading above them, keeping groups in their order."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Shows a turning ring in the field and says so in the list while entries are on their way."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Dims the field, and nobody can open or edit it."
+        }
+      ]
+    },
     "NockerlContextChip": {
       "file": "packages/react/src/composites/SessionChip.tsx",
       "propsType": "NockerlContextChipProps",
@@ -1975,6 +2073,13 @@
       "extendsClause": "HTMLAttributes<HTMLDivElement>",
       "props": [
         {
+          "name": "ground",
+          "type": "NockerlGround",
+          "optional": true,
+          "default": null,
+          "description": "Which of the eight grounds to draw. Without it, reads <code>data-ground</code> from the nearest ancestor and defaults to <code>plates</code>."
+        },
+        {
           "name": "reduced",
           "type": "boolean",
           "optional": true,
@@ -1986,7 +2091,7 @@
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Only the triangles, without the edge, the round corners and the shadow of a card. It fills the element around it, and that one needs a <code>position</code>."
+          "description": "Only the ground, without the edge, the round corners and the shadow of a card. It fills the element around it, and that one needs a <code>position</code>."
         },
         {
           "name": "children",
@@ -2337,6 +2442,34 @@
           "optional": true,
           "default": null,
           "description": "Its id."
+        }
+      ]
+    },
+    "NockerlGroundChoice": {
+      "file": "packages/react/src/primitives/GroundChoice.tsx",
+      "propsType": "NockerlGroundChoiceProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>",
+      "props": [
+        {
+          "name": "value",
+          "type": "NockerlGround",
+          "optional": false,
+          "default": null,
+          "description": "The chosen ground."
+        },
+        {
+          "name": "onChange",
+          "type": "(next: NockerlGround) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with the <code>id</code> of the ground that somebody chooses."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "default": "'Background'",
+          "description": "What there is to choose, for a screen reader. Defaults to \"Background\"."
         }
       ]
     },
@@ -2924,7 +3057,7 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The main text, on one line. What has no room is cut off, and the browser shows all of it under the mouse."
+          "description": "The main text, on one line. What has no room is cut off, and the browser shows all of it under the mouse. While an <code>expandable</code> row is open, all of it is there, on as many lines as it needs."
         },
         {
           "name": "secondary",
@@ -4076,6 +4209,13 @@
           "description": "A click on that word."
         },
         {
+          "name": "title",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The name of what is open on the page, on a line of its own below <code>back</code>. Without <code>back</code>, it draws nothing."
+        },
+        {
           "name": "actions",
           "type": "ReactNode",
           "optional": true,
@@ -4249,6 +4389,27 @@
           "optional": true,
           "default": null,
           "description": "Its style, like how wide it is."
+        }
+      ]
+    },
+    "NockerlPanelRow": {
+      "file": "packages/react/src/composites/PanelRow.tsx",
+      "propsType": "NockerlPanelRowProps",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "Identifies the row inside the panel. A session that arrives with the same <code>from</code> as the panel closes flies out of this row."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What stands in the row, such as a <code>NockerlTextArea</code>."
         }
       ]
     },
@@ -4998,6 +5159,83 @@
         }
       ]
     },
+    "NockerlSearchField": {
+      "file": "packages/react/src/composites/SearchField.tsx",
+      "propsType": "NockerlSearchFieldProps",
+      "extendsClause": "Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'type' | 'onChange' | 'size'>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What the field searches, for a screen reader. Nothing of it is shown on screen."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The text in the field."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with the new text when it changes."
+        },
+        {
+          "name": "onSearch",
+          "type": "(value: string) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called with the text when somebody presses Enter."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "optional": true,
+          "default": "'Search'",
+          "description": "Stands in the field while it is empty."
+        },
+        {
+          "name": "size",
+          "type": "NockerlSearchFieldSize",
+          "optional": true,
+          "default": "'md'",
+          "description": "<code>md</code> is 44 high. <code>sm</code> is 36, for a bar with tools."
+        },
+        {
+          "name": "shape",
+          "type": "NockerlSearchFieldShape",
+          "optional": true,
+          "default": "'control'",
+          "description": "<code>control</code> has corners of 12. <code>pill</code> is for a bar with tools."
+        },
+        {
+          "name": "shortcut",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "A key hint at the end, such as <code>\"/\"</code> or <code>\"⌘K\"</code>. Shown only while the field is empty."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Shows a turning ring where the x is while the app searches."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Dims the field, and nobody can write in it."
+        }
+      ]
+    },
     "NockerlSegmentedControl": {
       "file": "packages/react/src/primitives/SegmentedControl.tsx",
       "propsType": "NockerlSegmentedControlProps",
@@ -5163,6 +5401,13 @@
           "optional": false,
           "default": null,
           "description": "What it does, as a sign in front of its name: <code>attention</code> is a yellow hand, <code>failed</code> a red sign, <code>streaming</code> a thin ring that turns, <code>unread</code> a cyan dot, and <code>active</code> and <code>idle</code> are a gray one."
+        },
+        {
+          "name": "harness",
+          "type": "NockerlHarness",
+          "optional": true,
+          "default": null,
+          "description": "The program that runs the session. Its logo is the sign of the session then: a ring turns around it while the session works, a dot at its corner says that something is new, and the yellow hand and the red x take its place."
         },
         {
           "name": "engineGlyph",
@@ -6988,6 +7233,13 @@
           "description": "<code>sm</code> is 24 wide, for beside a word. <code>md</code> is 30, as in the list, and <code>lg</code> 72."
         },
         {
+          "name": "hasTasks",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "The task has tasks of its own below it, so two short lines stand below its line."
+        },
+        {
           "name": "ariaLabel",
           "type": "string | null",
           "optional": true,
@@ -7930,7 +8182,7 @@
           "type": "readonly NockerlWidgetRow[]",
           "optional": false,
           "default": null,
-          "description": "The rows, from the top to the bottom: <code>{ id, sign, name, says, end, state, values, href }</code>."
+          "description": "The rows, from the top to the bottom: <code>{ id, sign, name, says, end, state, values, href, external }</code>."
         },
         {
           "name": "lines",
@@ -7979,7 +8231,7 @@
           "type": "readonly NockerlWidgetTableRow[]",
           "optional": false,
           "default": null,
-          "description": "The rows, from the top to the bottom: <code>{ id, name, says, values, href }</code>."
+          "description": "The rows, from the top to the bottom: <code>{ id, name, says, values, href, external }</code>."
         },
         {
           "name": "more",
@@ -8817,6 +9069,27 @@
         }
       ]
     },
+    "NockerlHarness": {
+      "file": "packages/react/src/sessions.ts",
+      "propsType": "NockerlHarness",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What the program is called, like \"Large\". A screen reader says it after the name of the session."
+        },
+        {
+          "name": "logo",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "Its logo, kept in its own colors. A screen reader does not read it."
+        }
+      ]
+    },
     "NockerlHoldPlace": {
       "file": "packages/react/src/useHold.ts",
       "propsType": "NockerlHoldPlace",
@@ -9530,7 +9803,7 @@
           "type": "ReactElement",
           "optional": true,
           "default": null,
-          "description": "A sign before the words."
+          "description": "A sign before the words. A logo keeps its own colors, as an <code>&lt;svg&gt;</code> that has some or as an <code>&lt;img&gt;</code>."
         },
         {
           "name": "content",
@@ -10094,6 +10367,13 @@
           "description": "How many subagents run for it."
         },
         {
+          "name": "harness",
+          "type": "NockerlHarness",
+          "optional": true,
+          "default": null,
+          "description": "The program that runs the session. Its logo is the sign of the session then: a ring turns around it while the session works, a dot at its corner says that something is new, and the yellow hand and the red x take its place."
+        },
+        {
           "name": "runsOn",
           "type": "NockerlRunsOn",
           "optional": true,
@@ -10106,6 +10386,13 @@
           "optional": true,
           "default": null,
           "description": "The address of its page. With it, the session is a link, so the middle button of the mouse opens it in a new tab."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The <code>id</code> of the <code>NockerlPanelRow</code> that this session came out of. Counts only when the session arrives as the panel closes."
         }
       ]
     },
@@ -10688,6 +10975,13 @@
           "optional": true,
           "default": null,
           "description": "Makes the row a link. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser. With <code>null</code> it leads nowhere, also when all others are buttons."
+        },
+        {
+          "name": "external",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Without an <code>href</code> it draws nothing."
         }
       ]
     },
@@ -10730,6 +11024,13 @@
           "optional": true,
           "default": null,
           "description": "Makes the row a link. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser. With <code>null</code> it leads nowhere, also when all others are buttons."
+        },
+        {
+          "name": "external",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Without an <code>href</code> it draws nothing."
         }
       ]
     },

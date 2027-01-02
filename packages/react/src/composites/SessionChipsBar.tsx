@@ -9,6 +9,8 @@
 import { useContext, useMemo, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { EdgeLabel } from '../behaviors/EdgeLabel.js';
+import { useForkFlight } from '../behaviors/useForkFlight.js';
+import { usePillEdgeWidth } from '../behaviors/usePillEdgeWidth.js';
 import { useSessionPanelFrame } from '../behaviors/useSessionPanelFrame.js';
 import { useSessionRow } from '../behaviors/useSessionRow.js';
 import { ComponentStyles } from '../ComponentStyles.js';
@@ -43,7 +45,7 @@ const outTo = (end: string): string => `calc(-1 * min(var(--nk-scb-held-${end}, 
 export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb {
   ${IS_SOLID}
-  box-sizing: border-box; position: relative; display: flex; align-items: center; width: fit-content; max-width: min(100%, ${CLOSED_PILL_MAX}px); padding: var(--nk-scb-above) var(--space-2) var(--nk-scb-below); pointer-events: auto;
+  box-sizing: border-box; position: relative; display: flex; align-items: center; justify-content: center; width: fit-content; min-width: var(--nk-scb-edge-w, 0px); max-width: min(100%, ${CLOSED_PILL_MAX}px); padding: var(--nk-scb-above) var(--space-2) var(--nk-scb-below); pointer-events: auto;
   --nk-scb-above: var(--space-2); --nk-scb-below: var(--space-2);
   --nk-scb-end-pad: var(--space-2); --nk-scb-gap: var(--space-2);
   /* Somebody pulls the line of the app down to another project, and this one belongs to the open one. */
@@ -56,16 +58,43 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 /* A label lies on the edge, so half of it stands out of the pill, and the other half needs room in it. */
 .nk-scb, .nk-scb__scroll { transition: padding var(--motion-duration-base) var(--motion-easing-standard), margin var(--motion-duration-base) var(--motion-easing-standard); }
 .nk-scb[data-panel-moves], .nk-scb[data-panel-moves] .nk-scb__scroll, .nk-scb[data-panel-moves] .nk-scb__panel-frame, .nk-scb[data-panel-moves] .nk-scb__add { transition: none; }
+.nk-scb[data-fork-flies] { isolation: isolate; }
+.nk-scb[data-fork-flies] .nk-scb__scroll { scroll-behavior: auto; }
+.nk-scb__row > .nk-cchip[data-nk-flying] { opacity: 0; pointer-events: none; }
+.nk-scb__flight { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: visible; user-select: none; }
+.nk-scb__flight *, .nk-scb__flight *::before, .nk-scb__flight *::after { animation: none !important; transition: none !important; pointer-events: none !important; }
+.nk-scb__fly {
+  box-sizing: border-box; position: absolute; overflow: hidden; border-style: solid;
+  --nk-fly-bg: color-mix(in srgb, var(--nk-fly-to-bg) var(--nk-fly-p, 0%), var(--nk-fly-from-bg));
+  background-color: var(--color-chrome-surface);
+  background-image: linear-gradient(var(--nk-fly-bg), var(--nk-fly-bg));
+  background-origin: border-box;
+  border-color: color-mix(in srgb, var(--nk-fly-to-bd) var(--nk-fly-p, 0%), var(--nk-fly-from-bd));
+  box-shadow:
+    0 var(--elevation-level1) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level1) * var(--nk-fly-x, 0) * 100%), transparent),
+    inset 0 var(--space-0-5) var(--space-1) color-mix(in srgb, var(--color-shadow-tint) calc(45% * (1 - var(--nk-fly-x, 0))), transparent),
+    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+}
+.nk-scb__fly--on {
+  box-shadow:
+    0 var(--elevation-level2) var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level2) * var(--nk-fly-x, 0) * 100%), transparent),
+    inset 0 var(--space-0-5) var(--space-1) color-mix(in srgb, var(--color-shadow-tint) calc(45% * (1 - var(--nk-fly-x, 0))), transparent),
+    inset 0 var(--space-px) 0 var(--color-surface-highlight);
+}
+.nk-scb__fly-from { position: absolute; }
+.nk-scb__fly-to { position: absolute; inset-block: 0; inset-inline-start: 0; display: flex; align-items: center; }
+.nk-scb__flight .nk-scb__fly-to .nk-cchip__body { background: transparent; border: 0; box-shadow: none; min-height: 0; }
 .nk-scb--named { margin-top: ${LABEL_OUT}; --nk-scb-above: ${LABEL_IN}; }
 /* Its name stands beside the page, so nothing hangs into it. Its edge stays where it is. */
 .nk-scb--named-beside { margin-top: ${LABEL_OUT}; }
 .nk-scb--runs { margin-bottom: ${LABEL_OUT}; --nk-scb-below: ${LABEL_IN}; }
 /* Open with a panel: keeps lower padding; panel frame mirrors --nk-scb-below above and negatively below so both ends have the exact same height. */
 .nk-scb--panel {
-  display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
-  width: min(100%, ${PANEL_MAX_WIDTH}px); max-width: min(100%, ${PANEL_MAX_WIDTH}px);
+  display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; justify-content: normal;
+  width: min(100%, ${PANEL_MAX_WIDTH}px); min-width: 0; max-width: min(100%, ${PANEL_MAX_WIDTH}px);
   border-radius: ${CORNER_OPEN}px;
 }
+.nk-scb--panel > .nk-scb__sessions { margin-inline-start: calc(-1 * var(--space-2) + var(--nk-scb-center, 0px)); }
 .nk-scb--panel.nk-scb--tools { grid-template-columns: minmax(0, max-content) auto; }
 .nk-scb--panel.nk-scb--runs {
   margin-bottom: calc(${LABEL_OUT} * (1 - var(--nk-scb-open, 1)));
@@ -94,7 +123,8 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb--panel .nk-scb__scroll { border-start-start-radius: ${CORNER_OPEN - 1}px; border-start-end-radius: ${CORNER_OPEN - 1}px; border-end-start-radius: 0; border-end-end-radius: 0; }
 .nk-scb--panel.nk-scb--tools .nk-scb__scroll { border-start-end-radius: 0; }
 .nk-scb__scroll::-webkit-scrollbar { display: none; }
-.nk-scb__row { box-sizing: border-box; display: flex; align-items: center; gap: var(--nk-scb-gap); width: max-content; padding: 0 var(--nk-scb-end-pad) 0 var(--space-2); }
+/* As high as a chip, also when no session and no plus stands in it, so the pill does not change its height when they come. */
+.nk-scb__row { box-sizing: border-box; display: flex; align-items: center; gap: var(--nk-scb-gap); width: max-content; min-height: var(--space-10); padding: 0 var(--nk-scb-end-pad) 0 var(--space-2); }
 /* The open one stays in view. Whoever goes by behind it is not seen at its round ends, and neither is the shadow. Its ground has corners, because Chrome draws
    whatever is sticky as a layer of its own. Where that is full up to every corner, a pixel at its side that it covers only by half gets the color of the
    session, and at a zoom of 1.5 that was a line beside it. */
@@ -103,6 +133,14 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
   inset-inline-end: calc(var(--nk-scb-end-pad) + (var(--space-10) + var(--nk-scb-gap)) * var(--nk-scb-open, 1));
 }
 .nk-scb__row > .nk-cchip--on::before { content: ""; position: absolute; z-index: -1; inset-block: calc(-1 * var(--space-1)); inset-inline: ${outTo('start')} ${outTo('end')}; border-radius: var(--space-px); background: var(--color-chrome-surface); }
+/* The edge pushes the open one together. It keeps its place in the row, so that no other one moves, and a click beside what one sees of it goes to whoever is behind it. */
+.nk-scb__row > .nk-cchip--on[data-held] { pointer-events: none; }
+.nk-scb__row > .nk-cchip--on[data-held="end"] { justify-content: flex-end; }
+.nk-scb__row > .nk-cchip--on[data-held] > .nk-cchip__body { width: var(--nk-scb-open-wide); pointer-events: auto; }
+.nk-scb__row > .nk-cchip--on[data-held]:focus-visible { outline: none; }
+.nk-scb__row > .nk-cchip--on[data-held]:focus-visible > .nk-cchip__body { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
+.nk-scb__row > .nk-cchip--on[data-held="start"]::before { inset-inline-end: var(--nk-scb-trim-end, 0px); }
+.nk-scb__row > .nk-cchip--on[data-held="end"]::before { inset-inline-start: var(--nk-scb-trim-start, 0px); }
 /* The span around the plus stays in place so it never remounts. While open it slides into its held place at the end of the row and turns into a plain gray x. */
 .nk-scb__add-wrap { flex: 0 0 auto; display: flex; align-items: center; }
 .nk-scb__add-wrap--hold {
@@ -193,11 +231,11 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-scb, .nk-scb__scroll, .nk-scb__panel-frame { scroll-behavior: auto; transition: none; } }
 /* A phone: the pill is as wide as it can be, and tools are only signs. */
 @media (width < ${PANEL_WIDE}px) {
-  .nk-scb { width: 100%; --nk-scb-gap: calc(var(--space-1) + var(--space-0-5)); }
+  .nk-scb { width: 100%; min-width: 0; justify-content: flex-start; --nk-scb-gap: calc(var(--space-1) + var(--space-0-5)); }
   .nk-scb--panel.nk-scb--tools { grid-template-columns: minmax(0, 1fr) auto; }
   .nk-scb__sessions { flex: 1 1 0; }
-  .nk-scb__row .nk-cchip__body { padding-left: calc(var(--space-2) + var(--space-px)); padding-right: calc(var(--space-2) + var(--space-0-5)); }
-  .nk-scb__row .nk-cchip__label { gap: calc(var(--space-1) + var(--space-0-5)); }
+  .nk-scb__row .nk-cchip__body, .nk-scb__flight .nk-cchip__body { padding-left: calc(var(--space-2) + var(--space-px)); padding-right: calc(var(--space-2) + var(--space-0-5)); }
+  .nk-scb__row .nk-cchip__label, .nk-scb__flight .nk-cchip__label { gap: calc(var(--space-1) + var(--space-0-5)); }
   .nk-scb__rule { margin-inline: calc(var(--space-1) + var(--space-0-5)) var(--space-px); }
   .nk-scb__tool { justify-content: center; width: var(--space-10); padding: 0; }
   .nk-scb__tool > :is(.nk-scb__word, .nk-scb__count) { display: none; }
@@ -276,10 +314,18 @@ export function NockerlSessionChipsBar({
   const peakPathRef = useRef<SVGPathElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const seen = useComesAndGoes(sessions, { elements: () => box.current?.firstElementChild?.children, across: true });
-  const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
   const hasPanelProp = panel !== undefined && panel !== null && panel !== false;
-  const { waits, bringsToMiddle, bringsIntoView, syncHold } = useSessionRow(box, seen, open, children, hasPanelProp ? 1 : 0);
+  const forkFlight = useForkFlight({ rootRef, scrollRef: box, frameRef, contentRef, sessions, hasPanel: hasPanelProp });
+  const seen = useComesAndGoes(sessions, {
+    elements: () => box.current?.firstElementChild?.children,
+    across: true,
+    skip: forkFlight.isFlying,
+  });
+  const frame = useContext(NavFrameContext);
+  const isBeside = !!frame?.hasNames;
+  const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
+  const warning = runsOn && warningOf(runsOn);
+  const { waits, bringsToMiddle, bringsIntoView, syncHold, rowMetrics } = useSessionRow(box, seen, open, children, hasPanelProp ? 1 : 0);
   const { hasPanel, isThere, shownPanel, onRootKeyDown } = useSessionPanelFrame({
     rootRef,
     scrollRef: box,
@@ -299,12 +345,13 @@ export function NockerlSessionChipsBar({
     panelFreeBelow,
     bringsIntoView,
     syncHold,
+    rowMetrics,
+    forkFlight,
   });
+  const labelKey = `${isBeside ? '' : (title ?? '')}|${runsOn ? `${runsOn.model}:${runsOn.account ?? ''}:${warning?.words ?? ''}` : ''}`;
+  usePillEdgeWidth({ rootRef, scrollRef: box, toolsRef: its, isThere, labelKey });
 
   const seenTools = useComesAndGoes(useMemo(() => (tools.length > 0 ? [RULE, ...tools] : NOTHING), [tools]), { elements: () => its.current?.children, across: true });
-  const frame = useContext(NavFrameContext);
-  const isBeside = !!frame?.hasNames;
-  const warning = runsOn && warningOf(runsOn);
   const classes = [
     'nk-scb',
     title && (isBeside ? 'nk-scb--named-beside' : 'nk-scb--named'),
@@ -326,11 +373,12 @@ export function NockerlSessionChipsBar({
       <div className="nk-scb__sessions">
         <div className="nk-scb__scroll" ref={box}>
           <div className="nk-scb__row">
-            {seen.map(({ item: { id, name, state = 'rests', context, subagents, href } }) => (
+            {seen.map(({ item: { id, name, state = 'rests', context, subagents, harness, href } }) => (
               <NockerlSessionChip
                 key={id}
                 active={id === open}
                 dot={DOT[state]}
+                harness={harness}
                 name={name}
                 subagents={subagents}
                 ratio={context ?? null}

@@ -27,10 +27,10 @@
  */
 import { forwardRef } from 'react';
 import type { AnchorHTMLAttributes, MouseEvent } from 'react';
-import { NockerlIcon } from './Icon.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { ONLY_SAID } from '../onlySaid.js';
+import { OUTSIDE_SIGN, OUTSIDE_TAB, OUTSIDE_WORDS } from './goesOut.js';
 
 export type NockerlLinkVariant = 'default' | 'muted';
 
@@ -121,7 +121,10 @@ export const NOCKERL_LINK_STYLES = `
 .nk-lnk__icon { display: inline-flex; vertical-align: -0.14em; width: 1em; height: 1em; }
 .nk-lnk__icon svg { width: 1em; height: 1em; display: block; }
 .nk-lnk__icon--lead { margin-right: 0.3em; }
-.nk-lnk__icon--ext  { margin-left: 0.18em; }
+/* A word joiner in front of it ties it to the last word, so that it never stands alone in the next line. That only works in an inline box that does not wrap. Only the sign in it is lowered: a lowered box makes its line higher. */
+.nk-lnk__icon--ext  { display: inline; margin-left: 0.18em; white-space: nowrap; vertical-align: baseline; }
+.nk-lnk__icon--ext::before { content: "\\2060"; }
+.nk-lnk__icon--ext svg { display: inline-block; vertical-align: -0.14em; }
 .nk-lnk__said { ${ONLY_SAID} }
 /* the external glyph keeps full opacity but never underlines (it's not text) */
 .nk-lnk { text-decoration-skip-ink: auto; }
@@ -130,16 +133,6 @@ export const NOCKERL_LINK_STYLES = `
   .nk-lnk { transition: none; }
 }
 `;
-
-// ─── Inline glyphs (stroke icons in currentColor, so each link tints them) ───
-// Lucide: external-link.
-const IconExternal = (
-  <NockerlIcon>
-    <path d="M14 5h5v5" />
-    <path d="M19 5 10 14" />
-    <path d="M19 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18V7a1.5 1.5 0 0 1 1.5-1.5H11" />
-  </NockerlIcon>
-);
 
 /**
  * A single Nockerl link is a true anchor whose emphasis is TEXT (cyan accent +
@@ -172,9 +165,7 @@ export const NockerlLink = forwardRef<HTMLAnchorElement, NockerlLinkProps>(funct
     .join(' ');
 
   // External links open in a new tab; rel closes the opener + referrer leak.
-  const externalAttrs = external
-    ? { target: '_blank', rel: 'noopener noreferrer' }
-    : {};
+  const externalAttrs = external ? OUTSIDE_TAB : {};
 
   return (
     <a
@@ -202,9 +193,9 @@ export const NockerlLink = forwardRef<HTMLAnchorElement, NockerlLinkProps>(funct
       {external && (
         <>
           <span className="nk-lnk__icon nk-lnk__icon--ext" aria-hidden="true">
-            {IconExternal}
+            {OUTSIDE_SIGN}
           </span>
-          <span className="nk-lnk__said">(opens in a new tab)</span>
+          <span className="nk-lnk__said">{OUTSIDE_WORDS}</span>
         </>
       )}
       <ComponentStyles name="link" css={NOCKERL_LINK_STYLES} />

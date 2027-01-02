@@ -35,12 +35,16 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { cutOff } from '../oneLine.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
+import { linesHigh, useUnfolds } from '../unfolds.js';
 
 export type NockerlListItemStatus = 'success' | 'warning' | 'error' | 'info' | 'idle';
 
 export interface NockerlListItemProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'value' | 'onSelect' | 'onToggle'>, LinkAttributes {
-  /** The main text, on one line. What has no room is cut off, and the browser shows all of it under the mouse. */
+  /**
+   * The main text, on one line. What has no room is cut off, and the browser shows all of it under the mouse. While an `expandable` row is open, all of it
+   * is there, on as many lines as it needs.
+   */
   primary: string;
   /** A second line below it, smaller and gray. Words, or a few facts with a sign before each. Nothing that one can click. */
   secondary?: React.ReactNode | undefined;
@@ -205,6 +209,8 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 .nk-li__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
 .nk-li__primary { font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20); color: var(--color-on-card);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* An open row shows all of its name, on as many lines as it needs, and a long word breaks rather than reaching out. */
+.nk-li--open .nk-li__primary { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .nk-li__secondary { font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* trailing slot */
@@ -322,6 +328,9 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
   const isLink = href !== undefined && !expandable && !disabled;
   const isButton = !isLink && (expandable || onSelect !== undefined || onClick !== undefined || href !== undefined);
 
+  // The name gets higher, and not the row around it. So its first line stays where it is, and the others come out below it.
+  const { there, box: name } = useUnfolds<HTMLSpanElement>(expandable && expanded, { can: expandable, closed: (one) => linesHigh(one, 1) });
+
   // A badge at the end belongs to the name of the row, and a button there has a name of its own. Only the page knows which of the two it is.
   useEffect(() => {
     if (rest['aria-labelledby'] !== undefined) return;
@@ -372,7 +381,7 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
         ) : null}
       </span>
       <span className="nk-li__text">
-        <span className="nk-li__primary" id={expandable ? primaryId : undefined}>{primary}</span>
+        <span className="nk-li__primary" id={expandable ? primaryId : undefined} ref={name}>{primary}</span>
         {secondary && <span className="nk-li__secondary">{secondary}</span>}
       </span>
       <span className="nk-li__trail">
@@ -412,6 +421,7 @@ export const NockerlListItem = forwardRef<HTMLButtonElement, NockerlListItemProp
         selected ? 'nk-li--selected' : '',
         disabled ? 'nk-li--disabled' : '',
         danger ? 'nk-li--danger' : '',
+        expandable && there ? 'nk-li--open' : '',
         className,
       ]
         .filter(Boolean)

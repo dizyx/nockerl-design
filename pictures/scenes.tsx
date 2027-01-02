@@ -16,15 +16,18 @@ import { DIFFS } from './scenes-diff';
 import { FIELDS } from './scenes-fields';
 import { FILES as FILE_SCENES } from './scenes-files';
 import { FILTER } from './scenes-filter';
+import { FORK_SCENES } from './scenes-fork';
 import { INBOX } from './scenes-inbox';
 import { LISTS } from './scenes-lists';
 import { NAV_LINE_SCENES } from './scenes-navline';
+import { GROUND_SCENES } from './scenes-grounds';
 import { GRAPHS } from './scenes-graphs';
 import { NOTHING } from './scenes-nothing';
 import { PHOTOS } from './scenes-photos';
 import { PAGE_SCENES } from './scenes-page';
 import { PROJECT_SCENES } from './scenes-project';
 import { PROMPT } from './scenes-prompt';
+import { SEARCH_SCENES } from './scenes-search';
 import { SESSION_SCENES } from './scenes-sessions';
 import { SIGNS } from './scenes-signs';
 import { SUBAGENTS } from './scenes-subagents';
@@ -272,6 +275,7 @@ export const SCENES: Scene[] = [
   logo,
   tabs,
   ...FIELDS,
+  ...SEARCH_SCENES,
   ...PROMPT,
   ...SIGNS,
   ...LISTS,
@@ -285,6 +289,7 @@ export const SCENES: Scene[] = [
   ...CHANGES,
   ...CONSOLE,
   ...SESSION_SCENES,
+  ...FORK_SCENES,
   ...NAV_LINE_SCENES,
   ...PROJECT_SCENES,
   ...CHAT,
@@ -299,5 +304,6 @@ export const SCENES: Scene[] = [
   ...WIDGETS,
   ...WIDGET_CARDS,
   ...TRIANGLES,
+  ...GROUND_SCENES,
   ...PAGE_SCENES,
 ];

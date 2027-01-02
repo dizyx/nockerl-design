@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -148,6 +149,19 @@ class OpeningFieldsTest {
             waitForIdle()
             assertEquals(0, onAllNodes(hasText("Blue room")).fetchSemanticsNodes().size)
             field("Blue").assertIsFocused()
+        }
+    }
+
+    @Test
+    fun `a logo keeps its own colors, and takes the place of the sign`() {
+        val logo = coloredDrawing("M0 8h16", color = Color.Magenta, thick = 16f)
+        fields = listOf(NockerlOpeningField("Red", "Model", icon = FlakeLogo, logo = logo))
+        show {
+            val field = field("Model").fetchSemanticsNode().place
+            val middle = screenshot().getPixel(field.left.toInt() + 21, field.top.toInt() + 22)
+            assertEquals(Color.Magenta.toArgb(), middle)
+            val words = onNode(hasText("Model"), useUnmergedTree = true).fetchSemanticsNode().place
+            assertEquals("only one of them stands before the words", 37f, words.left - field.left, 0f)
         }
     }
 

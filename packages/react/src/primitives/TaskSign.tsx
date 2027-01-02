@@ -41,6 +41,8 @@ export interface NockerlTaskSignProps extends Omit<SVGAttributes<SVGSVGElement>,
   waits?: boolean | undefined;
   /** `sm` is 24 wide, for beside a word. `md` is 30, as in the list, and `lg` 72. */
   size?: NockerlTaskSignSize | undefined;
+  /** The task has tasks of its own below it, so two short lines stand below its line. */
+  hasTasks?: boolean | undefined;
   /** What a screen reader says. By default the state, such as "In progress, 3 of 5 done". `null` hides the sign, for one that stands beside these words. */
   ariaLabel?: string | null | undefined;
 }
@@ -51,9 +53,9 @@ export interface NockerlTaskSignProps extends Omit<SVGAttributes<SVGSVGElement>,
  * @example
  * <NockerlTaskSign state="inProgress" steps={{ done: 3, of: 5 }} />
  */
-export const NockerlTaskSign = forwardRef<SVGSVGElement, NockerlTaskSignProps>(function NockerlTaskSign({ state, steps, waits, size = 'md', ariaLabel, className, ...rest }, ref) {
+export const NockerlTaskSign = forwardRef<SVGSVGElement, NockerlTaskSignProps>(function NockerlTaskSign({ state, steps, waits, size = 'md', hasTasks, ariaLabel, className, ...rest }, ref) {
   const { wide, line: thick } = SIZES[size];
-  const { line, ground, sides, dot, cross } = drawSign(useFollows(signOf(state, steps), PEAKS, { pixels: (20 * wide) / SIGN_WIDE }) as unknown as SignShape);
+  const { line, ground, sides, dot, cross, below } = drawSign(useFollows(signOf(state, steps, hasTasks), PEAKS, { pixels: (20 * wide) / SIGN_WIDE }) as unknown as SignShape);
   return (
     <>
       <svg
@@ -64,7 +66,7 @@ export const NockerlTaskSign = forwardRef<SVGSVGElement, NockerlTaskSignProps>(f
         width={wide}
         height={(wide * SIGN_HIGH) / SIGN_WIDE}
         strokeWidth={thick}
-        {...markA11y(ariaLabel === undefined ? signSaid({ state, steps, waits }) : ariaLabel)}
+        {...markA11y(ariaLabel === undefined ? signSaid({ state, steps, waits, hasTasks }) : ariaLabel)}
       >
         {sides && (
           <>
@@ -74,6 +76,7 @@ export const NockerlTaskSign = forwardRef<SVGSVGElement, NockerlTaskSignProps>(f
         )}
         {ground && <path d={ground.path} opacity={ground.opacity} />}
         {line.opacity > 0 && <path d={line.path} opacity={line.opacity} strokeDasharray={line.pieces} />}
+        {below?.map((one) => <path key={one.path} className="nk-ts__below" d={one.path} opacity={one.opacity} />)}
         {dot && <circle className="nk-ts__dot" cx={dot.x} cy={dot.y} r={dot.radius} />}
         {cross && <path d={cross} />}
       </svg>

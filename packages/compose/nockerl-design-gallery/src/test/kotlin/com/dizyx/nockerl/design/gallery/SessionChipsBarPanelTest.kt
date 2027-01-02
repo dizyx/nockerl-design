@@ -28,6 +28,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
@@ -409,7 +410,8 @@ class SessionChipsBarPanelTest {
         var openPanel by mutableStateOf(false)
         showInChat(
             content = {
-                val listState = rememberLazyListState()
+                // It begins at the newest message, as a chat does.
+                val listState = rememberLazyListState(initialFirstVisibleItemIndex = 39)
                 NockerlProjectPage(
                     name = "Greenhouse",
                     sessions = withLeft(0.6f).take(3),
@@ -438,8 +440,8 @@ class SessionChipsBarPanelTest {
             },
         ) {
             val pillTopInitial = onNodeWithText("Main").fetchSemanticsNode().place.top
-            // Scroll down so pill hides on phone.
-            onNodeWithTag("chat-list").performTouchInput { swipeUp() }
+            // Somebody reads what came before, so the pill goes up behind the line.
+            onNodeWithTag("chat-list").performTouchInput { swipeDown() }
             waitForIdle()
             val pillTopHidden = onNodeWithText("Main").fetchSemanticsNode().place.top
             assertTrue("pill scrolled away ($pillTopHidden < $pillTopInitial)", pillTopHidden < pillTopInitial - 20f)
@@ -451,7 +453,7 @@ class SessionChipsBarPanelTest {
             assertEquals(pillTopInitial, pillTopBack, 2f)
 
             // Scrolling while panel is open keeps the pill visible.
-            onNodeWithTag("chat-list").performTouchInput { swipeUp() }
+            onNodeWithTag("chat-list").performTouchInput { swipeDown() }
             waitForIdle()
             assertEquals(pillTopInitial, onNodeWithText("Main").fetchSemanticsNode().place.top, 2f)
         }

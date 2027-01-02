@@ -20,9 +20,12 @@ import {
   runsOpacity,
 } from '../sessionPanelMovement.js';
 import type { NockerlSession } from '../sessions.js';
-import { closedWidth, highestPanel } from '../sessionPanelSizes.js';
+import { availableWidth, closedCenterShift, closedWidth, EDGE_SHOULDER, highestPanel, type ClosedPill } from '../sessionPanelSizes.js';
 import { isStill, play, pull, wantsLessMotion, type Moving } from '../spring.js';
+import type { ForkFlightHandle } from './useForkFlight.js';
+import { widestEdgeLabel } from './usePillEdgeWidth.js';
 import { useSessionPanelKeys } from './useSessionPanelKeys.js';
+import type { RowMetrics } from './useSessionRow.js';
 
 const MIN_OPEN_PIXELS = 120;
 
@@ -45,6 +48,8 @@ export interface SessionPanelFrameOptions {
   panelFreeBelow: number | undefined;
   bringsIntoView: (at: number, atOnce?: boolean) => void;
   syncHold: (p: number) => void;
+  rowMetrics: () => RowMetrics;
+  forkFlight: ForkFlightHandle;
 }
 
 export interface SessionPanelFrameState {
@@ -78,6 +83,8 @@ export function useSessionPanelFrame({
   panelFreeBelow = DEFAULT_FREE_BELOW,
   bringsIntoView,
   syncHold,
+  rowMetrics,
+  forkFlight,
 }: SessionPanelFrameOptions): SessionPanelFrameState {
   const hasPanel = isPresent(panel);
   const [keptPanel, setKeptPanel] = useState<ReactNode>(() => (hasPanel ? panel : null));
@@ -144,7 +151,8 @@ export function useSessionPanelFrame({
     if (width <= 0) return { width: 0, tipX: undefined };
     const target = findTarget(about);
     if (!target) return { width, tipX: undefined };
-    const targetRect = target.getBoundingClientRect();
+    const shown = target.querySelector('.nk-cchip__body') ?? target;
+    const targetRect = shown.getBoundingClientRect();
     const scrollRect = scroll.getBoundingClientRect();
     const center = targetRect.left + targetRect.width / 2;
     return { width, tipX: clampedTipX(center, scrollRect.left, scrollRect.right, lineRect.left, width) };
@@ -165,14 +173,12 @@ export function useSessionPanelFrame({
     path.setAttribute('d', peakPath(width, tip));
   }, [measurePeak, peakPathRef]);
 
-  /** How wide the closed pill would be right now. */
-  const closedWidthNow = useCallback((avail: number, borderX: number): number => closedWidth({
-    row: scrollRef.current?.firstElementChild as HTMLElement | null,
-    tools: toolsRef.current,
-    onlyOpen: latestRef.current.hasAdd ? null : addRef.current?.parentElement,
-    avail,
-    borderX,
-  }), [addRef, scrollRef, toolsRef]);
+  const closedPillOf = useCallback((avail: number, borderX: number): ClosedPill => {
+    const labelW = widestEdgeLabel(rootRef.current);
+    const onlyOpen = latestRef.current.hasAdd ? null : addRef.current?.parentElement;
+    return { row: scrollRef.current?.firstElementChild as HTMLElement | null, tools: toolsRef.current, onlyOpen, avail, borderX, edgeWidth: labelW > 0 ? labelW + 2 * EDGE_SHOULDER : 0 };
+  }, [addRef, rootRef, scrollRef, toolsRef]);
+  const closedWidthNow = useCallback((avail: number, borderX: number): number => closedWidth(closedPillOf(avail, borderX)), [closedPillOf]);
 
   const maxHeightNow = useCallback(() => highestPanel(rootRef.current, frameRef.current, latestRef.current.panelFreeBelow), [frameRef, rootRef]);
 
@@ -194,9 +200,12 @@ export function useSessionPanelFrame({
       root.style.setProperty('--nk-scb-runs-op', runsOp.toFixed(3));
       if (runsOp < 0.005) root.setAttribute('data-runs-gone', '');
       else root.removeAttribute('data-runs-gone');
+      const shift = clamped >= 0.999 ? 0 : closedCenterShift(closedPillOf(openGeomRef.current.avail, openGeomRef.current.borderX)) * (1 - clamped);
+      if (shift > 0.25) root.style.setProperty('--nk-scb-center', `${shift.toFixed(2)}px`);
+      else root.style.removeProperty('--nk-scb-center');
     }
     latestRef.current.syncHold(clamped);
-  }, [rootRef]);
+  }, [closedPillOf, rootRef]);
 
   // Keep the lower runsOn label unreachable while the panel is open.
   useLayoutEffect(() => {
@@ -214,6 +223,7 @@ export function useSessionPanelFrame({
     giveBack(root);
     root.style.removeProperty('--nk-scb-open');
     root.style.removeProperty('--nk-scb-runs-op');
+    root.style.removeProperty('--nk-scb-center');
     latestRef.current.syncHold(0);
     const record = (): void => {
       const w = root.getBoundingClientRect().width;
@@ -240,11 +250,13 @@ export function useSessionPanelFrame({
     const content = contentRef.current;
     if (!root || !frame || !lineWrap || !content) return;
 
-    // Already at rest (initial mount open, or re-render while open).
-    if (prevTarget === nextTarget && !stopOpenRef.current) {
-      applyProgress(nextTarget);
-      applyMaxHeight();
-      drawPeak();
+    // Already at rest (initial mount open, or re-render while open), or already moving toward the same target.
+    if (prevTarget === nextTarget) {
+      if (!stopOpenRef.current) {
+        applyProgress(nextTarget);
+        applyMaxHeight();
+        drawPeak();
+      }
       return;
     }
 
@@ -255,11 +267,7 @@ export function useSessionPanelFrame({
     const csRoot = getComputedStyle(root);
     const rawBorderX = root.offsetWidth - root.clientWidth;
     const borderX = rawBorderX > 0 ? rawBorderX : (parseFloat(csRoot.borderLeftWidth) || 1.5) + (parseFloat(csRoot.borderRightWidth) || 1.5);
-    const parent = root.parentElement;
-    const csParent = parent ? getComputedStyle(parent) : null;
-    const avail = parent
-      ? parent.clientWidth - (parseFloat(csParent!.paddingLeft) || 0) - (parseFloat(csParent!.paddingRight) || 0)
-      : window.innerWidth;
+    const avail = availableWidth(root);
     const openW = avail > 0 ? Math.min(avail, PANEL_MAX_WIDTH) : PANEL_MAX_WIDTH;
     const closedW = nextTarget === 0
       ? closedWidthNow(avail, borderX)
@@ -339,8 +347,16 @@ export function useSessionPanelFrame({
       return;
     }
 
-    const spring = nextTarget === 1 ? PANEL_OPEN : PANEL_CLOSE;
     const geom = openGeomRef.current;
+    if (nextTarget === 0 && forkFlight.hasPending() && scrollRef.current) {
+      const started = forkFlight.startFlight({
+        root, scroll: scrollRef.current, tools: toolsRef.current, frame, lineWrap, content,
+        getSeen: () => latestRef.current.seen, rowMetrics, openPRef, geom, maxHeightNow, closedWidthNow, applyProgress, onFinish: rest,
+      });
+      if (started) { stopOpenRef.current = () => forkFlight.cancel(false); return; }
+    }
+
+    const spring = nextTarget === 1 ? PANEL_OPEN : PANEL_CLOSE;
     const pixels = Math.max(geom.targetH, Math.abs(geom.openW - geom.closedW), MIN_OPEN_PIXELS);
 
     root.setAttribute('data-panel-moves', '');
@@ -375,7 +391,7 @@ export function useSessionPanelFrame({
       paint,
       rest,
     );
-  }, [hasPanel, isThere, applyMaxHeight, applyProgress, closedWidthNow, maxHeightNow, drawPeak, giveBack, contentRef, frameRef, lineWrapRef, rootRef]);
+  }, [hasPanel, isThere, applyMaxHeight, applyProgress, closedWidthNow, maxHeightNow, drawPeak, giveBack, contentRef, frameRef, lineWrapRef, rootRef, scrollRef, toolsRef, rowMetrics, forkFlight]);
 
   // Stop springs on unmount.
   useEffect(() => {

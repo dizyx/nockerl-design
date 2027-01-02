@@ -56,7 +56,12 @@ internal fun SessionPanelDivider(
                                 .onGloballyPositioned { peakTracker.updateLine(it) },
                     ) {
                         peakTracker.version
-                        val op = lineOpacity(motion.progress).toFloat()
+                        val op =
+                            if (motion.isForkFlying) {
+                                forkLineOpacity(motion.forkProgress).toFloat()
+                            } else {
+                                lineOpacity(motion.progress).toFloat()
+                            }
                         if (op <= 0.001f || size.width <= 0f) return@Canvas
                         val strokePx = 1.dp.toPx()
                         val halfW = PEAK_HALF_W.dp.toPx()
@@ -127,12 +132,15 @@ internal class BarSurfaceLayout(
     private val isNarrow: Boolean,
     private val isThere: Boolean,
     private val hasPanel: Boolean,
+    private val hasRunsOn: Boolean,
     private val motion: SessionPanelMotion,
+    private val edgeWidth: EdgeWidthState,
     private val closedRowWidthPx: () -> Int,
     private val toolsWidthPx: () -> Int,
     private val widestClosed: Dp,
     private val sideInset: Dp,
     private val density: Float,
+    private val onFinalViewWidthPx: ((Int) -> Unit)? = null,
 ) : MultiContentMeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<List<Measurable>>,
@@ -140,8 +148,24 @@ internal class BarSurfaceLayout(
     ): MeasureResult {
         val rowMeasurable = measurables[0].first()
         if (!isThere) {
-            val row = rowMeasurable.measure(constraints)
-            return layout(row.width, row.height) { row.placeRelative(0, 0) }
+            val row =
+                rowMeasurable.measure(
+                    Constraints(
+                        minWidth = if (isNarrow && constraints.hasBoundedWidth) constraints.maxWidth else 0,
+                        maxWidth = constraints.maxWidth,
+                    ),
+                )
+            if (!isNarrow && constraints.hasBoundedWidth) edgeWidth.lastChipsW = row.width
+            val wide =
+                if (isNarrow) {
+                    row.width
+                } else {
+                    maxOf(row.width, constraints.minWidth).coerceAtMost(constraints.maxWidth)
+                }
+            return layout(wide, row.height) {
+                val startX = if (isNarrow) 0 else ((wide - row.width) / 2).coerceAtLeast(0)
+                row.placeRelative(startX, 0)
+            }
         }
         val dividerMeasurable = measurables[1].firstOrNull()
         val contentMeasurable = measurables[2].firstOrNull()
@@ -154,18 +178,21 @@ internal class BarSurfaceLayout(
                 isNarrow -> maxW
                 else -> min(maxW, PANEL_MAX_WIDTH.dp.roundToPx())
             }
+        val sidePad = sideInset.roundToPx() * 2
+        val toolsW = toolsWidthPx()
         val liveClosedW =
             if (isNarrow) {
                 openW
             } else {
-                val sidePad = sideInset.roundToPx() * 2
-                val natural = closedRowWidthPx() + toolsWidthPx() + sidePad
-                if (natural > sidePad) {
-                    minOf(openW, widestClosed.roundToPx(), natural)
+                val natural = closedRowWidthPx() + toolsW + sidePad
+                val closedTarget = maxOf(natural, edgeWidth.targetForLabelPx)
+                if (closedTarget > sidePad) {
+                    minOf(openW, widestClosed.roundToPx(), closedTarget)
                 } else {
                     minOf(openW, widestClosed.roundToPx())
                 }
             }
+        onFinalViewWidthPx?.invoke(max(0, liveClosedW - toolsW - sidePad - 2 * AROUND_CHIPS.roundToPx()))
         val effectiveOpenW = if (!hasPanel && motion.closingOpenWidthPx > 0) motion.closingOpenWidthPx else openW
         val pillW =
             if (isNarrow || (p >= 0.9999f && !motion.isMoving)) {
@@ -181,6 +208,9 @@ internal class BarSurfaceLayout(
                     maxWidth = pillW,
                 ),
             )
+        val extraClosedBottomPx =
+            if (hasRunsOn) ((BAR_AT_LABEL - BAR_INSIDE).roundToPx() * p).roundToInt() else 0
+        motion.closedPillHeightDp = (topRow.height + extraClosedBottomPx) / max(density, 0.5f).toDouble()
         val divider = dividerMeasurable?.measure(Constraints.fixedWidth(pillW))
         val dividerH = divider?.height ?: 0
         val maxFrameH =
@@ -230,8 +260,10 @@ internal class BarSurfaceLayout(
             }
 
         val totalH = topRow.height + visibleFrameH
+        val closedOffset = if (isNarrow) 0 else ((liveClosedW - topRow.width).coerceAtLeast(0)) / 2
+        val startX = (closedOffset * (1f - p)).roundToInt()
         return layout(pillW, totalH) {
-            topRow.placeRelative(0, 0)
+            topRow.placeRelative(startX, 0)
             if (visibleFrameH > 0) {
                 divider?.placeRelative(0, topRow.height)
                 content?.placeRelative(0, topRow.height + dividerH)
@@ -243,7 +275,9 @@ internal class BarSurfaceLayout(
 /** Outer layout for the pill + upper/lower edge tags while a panel is open or closing, capping height above freeBelow / keyboard. */
 internal class PanelBarLayout(
     private val isNarrow: Boolean,
+    private val isUpperAway: Boolean,
     private val motion: SessionPanelMotion,
+    private val edgeWidth: EdgeWidthState,
     private val freeBelow: Dp,
     private val shoulder: Dp,
     private val imeBottomPx: Int,
@@ -258,9 +292,23 @@ internal class PanelBarLayout(
         val mostW = if (isNarrow) constraints.maxWidth else min(constraints.maxWidth, PANEL_MAX_WIDTH.dp.roundToPx())
         val leastW = if (isNarrow && constraints.hasBoundedWidth) mostW else 0
 
-        val freeTag = Constraints(maxWidth = mostW.without(2 * shoulder.roundToPx()))
+        val freeTag = Constraints(maxWidth = mostW)
         val upper = measurables.firstOrNull { it.layoutId == BarEdge.UPPER }?.measure(freeTag)
         val lower = measurables.firstOrNull { it.layoutId == BarEdge.LOWER }?.measure(freeTag)
+        val closedCap = if (isNarrow) mostW else min(mostW, BAR_WIDEST.roundToPx())
+        val labelW = maxOf(if (isUpperAway) 0 else upper?.width ?: 0, lower?.width ?: 0)
+        edgeWidth.targetForLabelPx =
+            if (labelW > 0) {
+                pillWidthForEdge(
+                    chipsWidth = 0,
+                    labelWidth = labelW,
+                    maxWidth = closedCap,
+                    shoulder = shoulder.roundToPx(),
+                )
+            } else {
+                0
+            }
+        edgeWidth.wasPanel = true
         val above = (upper?.height ?: 0) / 2
         val lowerHalf = (lower?.height ?: 0) / 2
         val below = lowerHalf - (lowerHalf * p).roundToInt()
@@ -292,13 +340,21 @@ internal class PanelBarLayout(
                     maxHeight = maxPillH,
                 ),
             )
-        return layout(pill.width, above + pill.height + below) {
+        val totalH = above + pill.height + below
+        val flight =
+            measurables
+                .firstOrNull { it.layoutId == FlightOverlayId }
+                ?.measure(Constraints.fixed(pill.width, totalH))
+        return layout(pill.width, totalH) {
             pill.placeRelative(0, above)
             upper?.placeRelative((pill.width - upper.width) / 2, 0)
             lower?.placeRelative((pill.width - lower.width) / 2, above + pill.height - lower.height / 2)
+            flight?.placeRelative(0, 0)
         }
     }
 }
+
+internal object FlightOverlayId
 
 private val DIVIDER_SIDE_NARROW = 14.dp
 private val DIVIDER_TOP = 2.dp

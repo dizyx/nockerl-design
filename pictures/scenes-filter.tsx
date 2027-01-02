@@ -5,6 +5,8 @@ import { GROUPS, kindsFor, LAST, PROJECTS, shownFor, Widgets } from './filter-da
 import type { Scene } from './scene';
 
 const HIGH = 860;
+/** The window has room for the whole picture, with the 16 pixels around the page. Without that, the browser gives it another size for a moment, and the filter moves. */
+const WINDOW = HIGH + 2 * 16;
 
 function Page({ value: first = {}, isOpen = false }: { value?: NockerlFilterValue; isOpen?: boolean }) {
   const [value, setValue] = useState(first);
@@ -22,7 +24,7 @@ function Page({ value: first = {}, isOpen = false }: { value?: NockerlFilterValu
 }
 
 export const FILTER: Scene[] = [
-  { name: 'filter-pill', widths: [443], high: HIGH, show: () => <Page /> },
-  { name: 'filter-pill-open', widths: [443, 1280], high: HIGH, show: () => <Page isOpen value={{ kind: 'code', projects: ['garden-design'] }} /> },
-  { name: 'filter-pill-several', widths: [443], high: HIGH, show: () => <Page isOpen value={{ projects: ['garden-design', 'garden-voice', 'kitchen', 'sails'] }} /> },
+  { name: 'filter-pill', widths: [443], high: WINDOW, show: () => <Page /> },
+  { name: 'filter-pill-open', widths: [443, 1280], high: WINDOW, show: () => <Page isOpen value={{ kind: 'code', projects: ['garden-design'] }} /> },
+  { name: 'filter-pill-several', widths: [443], high: WINDOW, show: () => <Page isOpen value={{ projects: ['garden-design', 'garden-voice', 'kitchen', 'sails'] }} /> },
 ];

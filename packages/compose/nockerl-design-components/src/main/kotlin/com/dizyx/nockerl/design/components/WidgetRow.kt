@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -55,6 +58,8 @@ internal fun WidgetRow(
     val stateBefore = row.state.takeIf { !isSigned && !isBelow }
     val stateAtEnd = row.state.takeIf { isBelow || (isSigned && row.end == null) }
     val small = if (isBelow) SMALL_STATE else STATE
+    // Without anything that opens, there is no other page, so the sign would say something that is not true.
+    val goesOut = row.external && onOpen != null
     val column = if (isSigned || stateBefore != null) COLUMN.grownWith(LETTERS) else null
     val least = if (column != null) LEAST.grownWith(LETTERS) else 0.dp
     val gap = if (isWide) Space.space3 else BETWEEN
@@ -89,7 +94,7 @@ internal fun WidgetRow(
                 },
                 {
                     val isRed = !isSigned && row.state == NockerlWidgetState.FAILED
-                    if (row.values == null || isBelow) RowWords(row, lines, isRed)
+                    if (row.values == null || isBelow) RowWords(row, lines, isRed, goesOut)
                 },
                 {
                     if (stateAtEnd != null || row.end != null) {
@@ -120,7 +125,7 @@ internal fun WidgetRow(
                     }
                 },
             ),
-        modifier = modifier.opensWhole(row.id, onOpen, row.said()),
+        modifier = modifier.opensWhole(row.id, onOpen, row.said(outside = goesOut)),
         measurePolicy =
             remember(column, least, gap, hasValues, around) {
                 WidgetRowLayout(column, least, gap, hasValues, around)
@@ -145,18 +150,20 @@ internal fun Modifier.opensWhole(
         .then(says)
 }
 
+/** The name of a row, on as many lines as it may take, and cut off at the end of the room that is left. */
 @Composable
-private fun RowWords(
+private fun RowName(
     row: NockerlWidgetRow,
     lines: Int,
     isRed: Boolean,
-) = Column {
+    modifier: Modifier = Modifier,
+) {
     val colors = LocalNockerlColors.current
     val style = cardWords()
     Text(
         text = row.name,
         modifier =
-            Modifier.glideWord(
+            modifier.glideWord(
                 "word ${row.name}",
                 row = row.name,
                 slot = "${row.id}:name",
@@ -168,6 +175,26 @@ private fun RowWords(
         maxLines = lines,
         style = if (lines > 1) style.copy(lineHeight = 18.sp) else style,
     )
+}
+
+@Composable
+private fun RowWords(
+    row: NockerlWidgetRow,
+    lines: Int,
+    isRed: Boolean,
+    outside: Boolean,
+) = Column {
+    val colors = LocalNockerlColors.current
+    if (outside) {
+        // The name gives way first, and the sign behind it is never cut off.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RowName(row, lines, isRed, Modifier.weight(1f, fill = false))
+            Spacer(Modifier.width(BETWEEN_OUTSIDE))
+            Icon(OutsideSign, contentDescription = null, Modifier.size(NAME_SIGN), tint = colors.onCardMuted)
+        }
+    } else {
+        RowName(row, lines, isRed)
+    }
     if (row.says != null && row.values == null) {
         val small = cardSmall()
         Text(
@@ -224,7 +251,7 @@ internal fun NockerlWidgetSign.glideKey(): String =
     }
 
 /** "Website, done, 5 hours" */
-internal fun NockerlWidgetRow.said(): String {
+internal fun NockerlWidgetRow.said(outside: Boolean = false): String {
     val shows = values?.takeIf { it.isNotEmpty() }?.inWords()
     val behind =
         when {
@@ -232,8 +259,13 @@ internal fun NockerlWidgetRow.said(): String {
             sign == null -> listOf(end, shows)
             else -> listOf(shows, end)
         }
-    return (listOf(name, state?.said) + behind).filterNot { it.isNullOrEmpty() }.joinToString()
+    return (listOf(name, state?.said) + behind + listOfNotNull(OUTSIDE_WORDS.takeIf { outside }))
+        .filterNot { it.isNullOrEmpty() }
+        .joinToString()
 }
+
+/** What a screen reader says behind a row that leads to another website. */
+internal const val OUTSIDE_WORDS = "leads to another website"
 
 /** What mountains show, in words. All of the numbers would be too much to listen to. */
 private fun List<Number>.inWords(): String {
@@ -338,3 +370,7 @@ private val BETWEEN = 10.dp
 private val STATE = 18.dp
 private val SMALL_STATE = 14.dp
 private val LETTERS = 14.sp
+
+/** Room between a name and the sign that it leads out, and how large that sign is: as large as the small letters of a row. */
+private val BETWEEN_OUTSIDE = Space.space2 - Space.spacePx
+private val NAME_SIGN = SMALL_STATE

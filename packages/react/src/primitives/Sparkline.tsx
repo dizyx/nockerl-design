@@ -1,29 +1,9 @@
 /**
- * NockerlSparkline is the Tier-1 inline micro-trend primitive. ONE home for the own-min/max
- * normalized polyline + the trailing "now" dot, so the trend glyph that StatCards,
- * stat tiles, and any future inline metric draw is a single edit, not a copy-paste.
- * Composes ONLY tokens + pure SVG geometry (no other primitive).
+ * NockerlSparkline is a small line without axes that shows how a number has moved. Its smallest number is always at the bottom and its largest at the top,
+ * and a dot stands at the newest one. Android draws the same line, with the same arithmetic.
  *
- * Sourced from the shipped apps (never the web dashboard):
- *   • Android (canonical), `chat/ui/ClusterSheet.kt` StatTile's trailing `NockerlSparkline`:
- *     a path normalized in its OWN min/max box with a dot on the latest point. The
- *     algorithm here is that one verbatim. `ChartDemo` (pad 3) and `StatCardDemo`
- *     (pad 1) both draw through this primitive, and the `pad` prop reproduces each
- *     call-site's exact coordinate space (visual no-op).
- *
- * Design laws encoded here (do not re-derive in a demo):
- *   • the line is FLAT. The caller passes the stroke (brand cyan, on-accent on a
- *     featured fill, or a categorical tint); the sparkline never invents a color and
- *     never glows.
- *   • flash-free: the optional draw-on (`draw`) animates ONLY the interpolatable
- *     stroke-dashoffset and FREEZES under prefers-reduced-motion; the path itself
- *     never tweens its shape.
- *   • a sparkline is decorative chrome with a text alternative: the caller passes a
- *     descriptive `ariaLabel` (role="img"); the geometry is aria-hidden by nature.
- *
- * TOKEN-REACTIVE: stroke color is a caller-supplied var(--token). The only literals
- * are SVG coordinate-space geometry (the px box, the 1.5 stroke, the r=2 dot) and the
- * transition curve, exactly what design tokens do not cover.
+ * The line is flat and never glows, and it has the color that the caller gives it. When it draws itself, only the dashes of its path move, and with less
+ * motion it is there at once.
  */
 import { forwardRef } from 'react';
 import type { CSSProperties, SVGAttributes } from 'react';

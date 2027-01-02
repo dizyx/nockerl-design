@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -89,7 +91,10 @@ internal fun SessionChip(
     val colors = LocalNockerlColors.current
     val said = session.said
     val touches = remember { MutableInteractionSource() }
-    Column(
+    SessionChipContent(
+        session = session,
+        selected = selected,
+        isTight = isTight,
         modifier =
             modifier
                 .ringForKeys(touches, corner = Space.space6)
@@ -111,7 +116,22 @@ internal fun SessionChip(
                 ).nockerlHardShadow(
                     if (selected) NockerlElevation.Level2 else NockerlElevation.Level1,
                     NockerlPillShape,
-                ).chipGround(selected, colors)
+                ).chipGround(selected, colors),
+    )
+}
+
+/** Inner content of a session chip (sign, name, subagent count, context line) without its pill ground, border, or shadow. */
+@Composable
+internal fun SessionChipContent(
+    session: NockerlSession,
+    selected: Boolean,
+    isTight: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalNockerlColors.current
+    Column(
+        modifier =
+            modifier
                 .defaultMinSize(minHeight = Space.space10)
                 .padding(horizontal = if (isTight) 10.dp else Space.space3, vertical = Space.space2)
                 // The line below is as wide as the words.
@@ -123,12 +143,32 @@ internal fun SessionChip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val ink = if (selected) colors.onCard else colors.onCard.copy(alpha = NOT_OPEN)
-            SessionSign(session.state)
-            ChipWords(session.name, ink, Modifier.widthIn(max = WIDEST_NAME.grownWith(12.sp)))
+            SessionSign(session.state, session.harness)
+            ChipWords(session.name, ink, Modifier.weight(1f, fill = false).widthIn(max = WIDEST_NAME.grownWith(12.sp)))
             if (session.subagents > 0) Subagents(session.subagents)
         }
         ContextLine(session.context)
     }
+}
+
+/** Background and border colors of a session chip in its resting or active state. */
+internal fun chipGroundColors(
+    selected: Boolean,
+    colors: NockerlColors,
+): Pair<Color, Color> {
+    val ground =
+        if (selected) {
+            colors.accentPrimary.copy(alpha = OPEN_GROUND).compositeOver(colors.cardSurface2)
+        } else {
+            colors.cardSurface1
+        }
+    val edge =
+        if (selected) {
+            colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection)
+        } else {
+            colors.chromeHairline
+        }
+    return ground to edge
 }
 
 /** The ground and the edge of a chip, and the light at its top. */
@@ -137,34 +177,20 @@ private fun Modifier.chipGround(
     selected: Boolean,
     colors: NockerlColors,
 ): Modifier {
-    val ground =
-        if (selected) {
-            colors.accentPrimary
-                .copy(
-                    alpha = OPEN_GROUND,
-                ).compositeOver(colors.cardSurface2)
-        } else {
-            colors.cardSurface1
-        }
-    val edge =
-        if (selected) {
-            colors.accentPrimary.copy(
-                alpha = NockerlBorderOpacity.selection,
-            )
-        } else {
-            colors.chromeHairline
-        }
+    val (ground, edge) = chipGroundColors(selected, colors)
     return clip(NockerlPillShape)
         .background(ground)
         .border(if (selected) NockerlBorder.widthSelection else 1.dp, edge, NockerlPillShape)
         .nockerlLitSurface(NockerlPillShape)
 }
 
-/** How it is doing, as small as its words. */
+/** How it is doing, as small as its words. The logo of a harness has a little more room, and the row is not higher for it. */
 @Composable
-internal fun SessionSign(state: NockerlSessionState) {
+internal fun SessionSign(
+    state: NockerlSessionState,
+    harness: NockerlHarness? = null,
+) {
     val colors = LocalNockerlColors.current
-    val size = SIGN.grownWith(12.sp)
     val tone =
         when (state) {
             NockerlSessionState.ASKS -> colors.statusWarning
@@ -172,11 +198,42 @@ internal fun SessionSign(state: NockerlSessionState) {
             NockerlSessionState.WORKS, NockerlSessionState.NEW -> colors.accentPrimary
             NockerlSessionState.RESTS -> colors.dotIdle
         }
-    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-        when {
-            state.sign != null -> Icon(state.sign, null, Modifier.size(size), tint = tone)
-            state == NockerlSessionState.WORKS -> SmallRing(size)
-            else -> Dot(tone)
+    if (harness == null) {
+        val size = SIGN.grownWith(12.sp)
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            when {
+                state.sign != null -> Icon(state.sign, null, Modifier.size(size), tint = tone)
+                state == NockerlSessionState.WORKS -> SmallRing(size)
+                else -> Dot(tone)
+            }
+        }
+        return
+    }
+    val boxSize = Space.space5.grownWith(12.sp)
+    val glyphSize = HARNESS_GLYPH.grownWith(12.sp)
+    val workLogoSize = HARNESS_WORK_LOGO.grownWith(12.sp)
+    // Outer height stays 14 (within the 16 line height) so the chip stays 40 high while the 20 box overhangs by 3.
+    Box(Modifier.size(width = boxSize, height = glyphSize), contentAlignment = Alignment.Center) {
+        Box(Modifier.requiredSize(boxSize), contentAlignment = Alignment.Center) {
+            when (state) {
+                NockerlSessionState.ASKS, NockerlSessionState.FAILED ->
+                    Icon(state.sign!!, null, Modifier.size(glyphSize), tint = tone)
+                NockerlSessionState.WORKS -> {
+                    SmallRing(boxSize)
+                    Logo(harness.logo, workLogoSize)
+                }
+                NockerlSessionState.RESTS -> Logo(harness.logo, glyphSize)
+                NockerlSessionState.NEW -> {
+                    Logo(harness.logo, glyphSize)
+                    Spacer(
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(x = Space.space05.grownWith(12.sp))
+                            .size(Space.space2.grownWith(12.sp))
+                            .background(colors.dotUnread, CircleShape),
+                    )
+                }
+            }
         }
     }
 }
@@ -269,6 +326,10 @@ internal fun NockerlColors.ofContext(part: Float): Color =
 
 /** How large a sign in front of the name is. */
 private val SIGN = 13.dp
+
+/** With a harness: logo at rest/new and hand/x are 14, and the logo inside the turning ring is 11. */
+private val HARNESS_GLYPH = Space.space3 + Space.space05
+private val HARNESS_WORK_LOGO = Space.space3 - Space.spacePx
 
 /** A longer name ends with dots. */
 private val WIDEST_NAME = 130.dp

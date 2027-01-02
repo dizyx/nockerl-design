@@ -1,6 +1,6 @@
 {
   "name": "nockerl-design",
-  "version": "2.21.0",
+  "version": "2.21.4",
   "private": true,
   "type": "module",
   "workspaces": [

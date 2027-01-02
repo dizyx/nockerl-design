@@ -13,10 +13,8 @@ import { componentOf } from '../../scripts/docs-pages';
 /** An app of ours needs them on the web, and the web package does not have them. */
 const WEB = [
   'card',
-  'combobox',
   'date-picker',
   'form-layout',
-  'search-field',
   'sidebar',
   'stat-card',
 ];

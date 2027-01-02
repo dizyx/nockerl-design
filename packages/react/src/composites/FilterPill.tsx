@@ -112,6 +112,13 @@ export const NOCKERL_FILTER_PILL_STYLES = `
 /** A letter or a number, so that it is the beginning of a name. */
 const isTyped = ({ key, ctrlKey, metaKey, altKey }: KeyboardEvent): boolean => !ctrlKey && !metaKey && !altKey && /^[\p{L}\p{N}]$/u.test(key);
 
+/** As long as the card still opens, it is cut to the shape of its mountain, and a browser gives a press on the rest of it to the page behind. */
+const isOnCut = (card: HTMLElement | null, { clientX: x, clientY: y }: PointerEvent): boolean => {
+  if (!card || card.style.clipPath === 'none') return false;
+  const { left, right, top, bottom } = card.getBoundingClientRect();
+  return x >= left && x <= right && y >= top && y <= bottom;
+};
+
 /**
  * The filter of a page, as its last child.
  * @example
@@ -327,13 +334,13 @@ export const NockerlFilterPill = forwardRef<HTMLDivElement, NockerlFilterPillPro
     /** Whoever has pressed something in it and lets go beside it has not clicked there. */
     let isOwn = false;
     const onPress = (event: PointerEvent): void => {
-      isOwn = !!root.current?.contains(event.target as Node);
+      isOwn = !!root.current?.contains(event.target as Node) || isOnCut(card.current, event);
     };
     const onClick = (event: MouseEvent): void => {
-      const target = event.target as Node;
-      if (hasLayers() || root.current?.contains(target)) return;
+      const [own, target] = [root.current, event.target as Node];
+      if (!own || hasLayers() || own.contains(target)) return;
       if (!isOwn) latest.current.setOpen(false);
-      if (!isOwn && !pageAround(root.current!).contains(target)) return;
+      if (!isOwn && !pageAround(own).contains(target)) return;
       event.preventDefault();
       event.stopPropagation();
     };
@@ -345,7 +352,7 @@ export const NockerlFilterPill = forwardRef<HTMLDivElement, NockerlFilterPillPro
       window.removeEventListener('keydown', onEscape, true);
       window.removeEventListener('click', onClick, true);
     };
-  }, [root, isOpen, words]);
+  }, [root, isOpen, words, card]);
 
   // The new number, for a screen reader.
   const chosen = textOf(value);

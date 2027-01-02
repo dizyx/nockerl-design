@@ -15,6 +15,7 @@ internal const val SIGN_HIGH = 28f
  * @property gaps how far the line is broken into pieces.
  * @property cross the x above the line.
  * @property filled how far the mountain is filled, from the ground on.
+ * @property below the two short lines below the line, for a task that has tasks of its own. They grow out of the middle.
  */
 internal data class SignShape(
     val rise: Float,
@@ -22,17 +23,20 @@ internal data class SignShape(
     val gaps: Float,
     val cross: Float,
     val filled: Float,
+    val below: Float,
 ) {
     companion object {
         fun of(
             state: NockerlTaskState,
             steps: NockerlTaskSteps? = null,
+            hasTasks: Boolean = false,
         ) = SignShape(
             rise = riseOf(state, steps).toFloat(),
             dot = if (state == NockerlTaskState.IN_REVIEW) 1f else 0f,
             gaps = if (state == NockerlTaskState.BACKLOG) 1f else 0f,
             cross = if (state == NockerlTaskState.CANCELLED) 1f else 0f,
             filled = if (state == NockerlTaskState.DONE) 1f else 0f,
+            below = if (hasTasks) 1f else 0f,
         )
     }
 }
@@ -47,6 +51,8 @@ internal data class SignShape(
  * @property sides both sides of the mountain, the one at the left first.
  * @property dot the radius of the dot.
  * @property arm how far each arm of the x goes.
+ * @property below the two short lines below the line of a task that has tasks of its own, with how much of their ink one
+ *   sees, the one farther up first. They stand below the box, and nothing cuts them off.
  */
 internal class SignDrawing(
     val line: List<Offset>,
@@ -56,6 +62,7 @@ internal class SignDrawing(
     val sides: Pair<List<Offset>, List<Offset>>?,
     val dot: Float?,
     val arm: Float?,
+    val below: List<Pair<List<Offset>, Float>>?,
 ) {
     companion object {
         const val BASE = 24f
@@ -71,6 +78,15 @@ internal class SignDrawing(
         /** One piece of the line and one gap are together so long. */
         const val PIECE = 6.2f
 
+        /** Where each of the two short lines below the line stands, and how much of its ink one sees. */
+        private val BELOW = listOf(28.4f to 0.7f, 32.8f to 0.45f)
+
+        /** How far beside the middle each of them goes when the task has its tasks below it. */
+        private val REACH = listOf(12f, 7f)
+
+        /** Nobody sees so little of them. */
+        private const val BELOW_NOTHING = 0.02f
+
         fun of(shape: SignShape): SignDrawing {
             val (high, half) = 20 * shape.rise to 11.5f * shape.rise
             val peak = listOf(Offset(MIDDLE - half, BASE), Offset(MIDDLE, BASE - high), Offset(MIDDLE + half, BASE))
@@ -79,6 +95,7 @@ internal class SignDrawing(
             val dot = 2.2f * shape.dot * softly(shape.rise.toDouble(), from = 0.5, to = 1.0).toFloat()
             // The x has room only when the peak has gone down.
             val arm = 4 * shape.cross * (1 - shape.rise).coerceIn(0f, 1f)
+            val reach = shape.below.coerceIn(0f, 1f)
             return SignDrawing(
                 line = if (high < NOTHING) GROUND else listOf(GROUND.first()) + peak + GROUND.last(),
                 lineInk = minOf(1f, 2 * left),
@@ -87,6 +104,14 @@ internal class SignDrawing(
                 sides = if (left < 1 && high > NOTHING) sidesOf(high, half, ridge = 3 * shape.rise, left) else null,
                 dot = dot.takeIf { it > NOTHING },
                 arm = arm.takeIf { it > NOTHING },
+                below =
+                    if (reach < BELOW_NOTHING) {
+                        null
+                    } else {
+                        BELOW.mapIndexed { i, (at, ink) ->
+                            listOf(Offset(MIDDLE - REACH[i] * reach, at), Offset(MIDDLE + REACH[i] * reach, at)) to ink
+                        }
+                    },
             )
         }
 

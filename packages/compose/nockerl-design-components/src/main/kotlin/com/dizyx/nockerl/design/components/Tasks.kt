@@ -40,6 +40,10 @@ internal fun stillOpen(tasks: List<NockerlTask>): List<NockerlTask> =
 internal val NockerlTask.itsSteps: NockerlTaskSteps?
     get() = steps ?: countOf(tasks, more, below = false).run { NockerlTaskSteps(done, all) }.takeIf { it.of > 0 }
 
+/** Whether it has tasks of its own below it: some that it has, or some that `more` counts. */
+internal val NockerlTask.hasTasks: Boolean
+    get() = tasks.isNotEmpty() || countOf(tasks = emptyList(), more = more, below = false).all > 0
+
 /** Which part of the steps is done, from 0 to 1. Without any steps nobody knows. */
 private val NockerlTaskSteps.share: Double?
     get() = if (of > 0) (done / of.toDouble()).coerceIn(0.0, 1.0) else null
@@ -81,16 +85,20 @@ internal val NockerlTaskState.said: String
 
 private const val WAITS = "waits for you"
 
+private const val WITH_TASKS = "with tasks below it"
+
 /** The sign alone, in words: "In progress, waits for you, 3 of 5 done". */
 internal fun signSaid(
     state: NockerlTaskState,
     steps: NockerlTaskSteps?,
     waits: Boolean,
+    hasTasks: Boolean = false,
 ): String =
     listOfNotNull(
         state.said.replaceFirstChar { it.uppercaseChar() },
         WAITS.takeIf { waits && state.isOpen },
         stepsOf(state, steps)?.let { "$it done" },
+        WITH_TASKS.takeIf { hasTasks },
     ).joinToString()
 
 /** The whole row, in the order in which it stands there. */

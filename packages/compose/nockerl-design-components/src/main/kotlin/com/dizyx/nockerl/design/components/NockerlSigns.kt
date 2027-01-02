@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
  * Lucide: scissors, cog, bot, git-branch, cpu, chevrons-down-up, copy, repeat, images, image-off, zap, corner-down-right.
  * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
  * Lucide: arrow-left, arrow-right, file, file-text, file-exclamation-point, file-question-mark, file-x, layout-grid, layers, undo-2.
- * Lucide: refresh-cw, maximize-2, minimize-2, pencil, mic, move, minus.
+ * Lucide: refresh-cw, maximize-2, minimize-2, pencil, mic, move, minus, external-link.
  * Feather: folder, message-square.
  */
 
@@ -287,6 +287,14 @@ internal val CloseSign: ImageVector = sign("Close", CROSS_PATH, thick = 1.5f)
 
 /** Makes a card larger: two arrows pointing away from each other. */
 internal val GrowSign: ImageVector = sign("Grow", "M15 3h6v6M21 3l-7 7M3 21l7-7M9 21H3v-6", thick = 1.5f)
+
+/** It leads to the page of another site: a square that an arrow leaves at its top right. Lucide: external-link. */
+internal val OutsideSign: ImageVector =
+    sign(
+        "Outside",
+        "M14 5h5v5M19 5 10 14M19 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18V7a1.5 1.5 0 0 1 1.5-1.5H11",
+        thick = 1.6f,
+    )
 
 /** Makes a card small again: two arrows pointing toward each other. */
 internal val ShrinkSign: ImageVector = sign("Shrink", "M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7", thick = 1.5f)

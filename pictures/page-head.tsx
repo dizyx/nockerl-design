@@ -24,10 +24,12 @@ export interface Shown extends Pick<NockerlPageHeadProps, 'back' | 'open' | 'sea
   /** More words than a phone has room for. */
   many?: boolean;
   title?: boolean;
+  /** The name of what is open below `back`. */
+  pageTitle?: string;
   mirrored?: boolean;
 }
 
-function Head({ open: first, many, title, back, finds, search: words, bare }: Shown) {
+function Head({ open: first, many, title, pageTitle, back, finds, search: words, bare }: Shown) {
   const [open, setOpen] = useState(first);
   const [search, setSearch] = useState(words);
   Object.assign(globalThis, { opens: (id: string) => flushSync(() => setOpen(id)) });
@@ -42,7 +44,7 @@ function Head({ open: first, many, title, back, finds, search: words, bare }: Sh
   const pages = title ? WORDS.slice(1, 2) : many ? [...WORDS, ...MORE] : WORDS;
   return (
     <NockerlPageHead
-      pages={pages} open={open} onOpen={opens} back={back} onBack={() => heard.push('back')} bodyId="its-page" search={search} onSearch={finds ? looksFor : undefined} searchLabel="Search in all machines"
+      pages={pages} open={open} onOpen={opens} back={back} onBack={() => heard.push('back')} title={pageTitle} bodyId="its-page" search={search} onSearch={finds ? looksFor : undefined} searchLabel="Search in all machines"
       actions={bare ? undefined : <button id="plus" type="button" style={{ height: 44, width: finds ? 90 : undefined }}>+</button>}
     />
   );
@@ -78,4 +80,20 @@ async function film<What>(look: () => What): Promise<What[]> {
   }
   return all;
 }
-Object.assign(globalThis, { show, heard: () => heard.splice(0), film });
+Object.assign(globalThis, { show, heard: () => heard.splice(0), film, holdFonts, letFonts });
+
+/** A `document.fonts.ready` that a test holds and lets go when it wants the font to have come. */
+const fontsWere = document.fonts.ready;
+let held: Promise<void> | null = null;
+let release: (() => void) | null = null;
+Object.defineProperty(document.fonts, 'ready', { configurable: true, get: () => held ?? fontsWere });
+function holdFonts(): void {
+  held = new Promise<void>((done) => {
+    release = done;
+  });
+}
+function letFonts(): void {
+  release?.();
+  release = null;
+  held = null;
+}
