@@ -14,23 +14,11 @@ import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 import type { Extension } from '@codemirror/state';
 
-/** Re-measures CodeMirror once late-arriving web fonts finish loading so line numbers stay aligned. */
+/** A font that arrives late makes the lines higher, and the editor only hears of it at the next key. Without this, its numbers stand beside the wrong lines. */
 const measureOnFonts = ViewPlugin.define((view) => {
-  let alive = true;
-  const remeasure = (): void => {
-    if (alive) view.requestMeasure();
-  };
-  const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
-  if (fonts) {
-    void fonts.ready.then(remeasure);
-    fonts.addEventListener('loadingdone', remeasure);
-  }
-  return {
-    destroy() {
-      alive = false;
-      fonts?.removeEventListener('loadingdone', remeasure);
-    },
-  };
+  const again = (): void => view.requestMeasure();
+  document.fonts.addEventListener('loadingdone', again);
+  return { destroy: () => document.fonts.removeEventListener('loadingdone', again) };
 });
 
 export function nockerlCodeMirrorTheme(): Extension[] {
