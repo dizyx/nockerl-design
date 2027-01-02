@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,13 +78,13 @@ internal sealed interface Draft {
     val text: String
 
     /** A value that goes to the app with each letter, and comes back from there. */
-    class Value(
+    data class Value(
         override val text: String,
         val onChange: (String) -> Unit,
     ) : Draft
 
     /** A state that the field and the app both change, each of them at any time. */
-    class State(
+    data class State(
         val state: TextFieldState,
     ) : Draft {
         override val text: String get() = state.text.toString()
@@ -151,8 +152,18 @@ internal fun ChatInputPill(
     // that around, for the words that are there. So whoever has turned to the microphone, to say something about a
     // picture, can send as soon as his words have come.
     var byHand by remember { mutableStateOf<ByHand?>(null) }
-    val words = draft.text
-    val sendMode = byHand?.takeIf { it.words == words }?.sends ?: (words.isNotBlank() || hasPictures)
+    val sendMode by remember(draft, hasPictures) {
+        derivedStateOf {
+            val override = byHand
+            if (override != null) {
+                val words = draft.text
+                if (override.words == words) override.sends else words.isNotBlank() || hasPictures
+            } else {
+                draft.text.isNotBlank() || hasPictures
+            }
+        }
+    }
+    val isEmpty by remember(draft) { derivedStateOf { draft.text.isEmpty() } }
     val send = {
         waves.sentFrom(boxId)
         onHaptic(NockerlChatInputHapticEvent.SEND)
@@ -221,7 +232,7 @@ internal fun ChatInputPill(
                                 .fold(Modifier.fillMaxWidth()) { field, one -> field.focusRequester(one) }
                                 .onFocusChanged { if (it.hasFocus) waves.markUsed(boxId) },
                     )
-                    if (aside != null) AsideOverField(aside, isSeen = words.isEmpty(), enabled)
+                    if (aside != null) AsideOverField(aside, isSeen = isEmpty, enabled)
                 }
 
                 Spacer(modifier = Modifier.width(4.dp))
@@ -234,7 +245,7 @@ internal fun ChatInputPill(
                 }
                 val changeOver = {
                     onHaptic(NockerlChatInputHapticEvent.MODE_TOGGLE)
-                    byHand = ByHand(!sendMode, words)
+                    byHand = ByHand(!sendMode, draft.text)
                 }
                 val own =
                     NockerlChatAction(

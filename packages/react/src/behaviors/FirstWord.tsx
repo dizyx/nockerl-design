@@ -63,6 +63,8 @@ interface Drawn {
  */
 export function useFirstWord(bubble: RefObject<HTMLElement | null>, isReply: boolean, isWorking: boolean): { isThere: boolean; line: RefObject<HTMLSpanElement | null> } {
   const [isThere, setThere] = useState(false);
+  // Only replies that are working or still empty need to watch the DOM for asynchronous children.
+  const [needsWatch, setNeedsWatch] = useState(isReply && isWorking);
   const line = useRef<HTMLSpanElement>(null);
   /** `box`: it has something in it. `waits`: it has not, and the line stands there. `nothing`: it has ended without a word. */
   const state = useRef<'box' | 'waits' | 'nothing'>('box');
@@ -128,6 +130,10 @@ export function useFirstWord(bubble: RefObject<HTMLElement | null>, isReply: boo
   const look = (): void => {
     const isEmpty = isReply && hasNothing(bubble.current!);
     const next = !isEmpty ? 'box' : isWorking ? 'waits' : 'nothing';
+    if (isReply) {
+      const watch = isWorking || isEmpty;
+      setNeedsWatch((was) => (was === watch ? was : watch));
+    }
     if (next === state.current) return;
     state.current = next;
     bubble.current!.toggleAttribute('data-empty', isEmpty);
@@ -142,11 +148,11 @@ export function useFirstWord(bubble: RefObject<HTMLElement | null>, isReply: boo
     look();
   });
   useLayoutEffect(() => {
-    if (!isReply) return;
+    if (!isReply || !needsWatch) return;
     const changes = new MutationObserver(() => latest.current());
     changes.observe(bubble.current!, { childList: true, subtree: true, characterData: true });
     return () => changes.disconnect();
-  }, [bubble, isReply]);
+  }, [bubble, isReply, needsWatch]);
 
   useLayoutEffect(() => {
     if (!isThere) return;

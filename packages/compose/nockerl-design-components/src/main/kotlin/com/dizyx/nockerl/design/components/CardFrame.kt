@@ -38,7 +38,7 @@ import com.dizyx.nockerl.design.tokens.Space
 
 /** What a card is made of. */
 @Immutable
-internal class CardLook(
+internal data class CardLook(
     val ground: Color,
     val edge: Color,
     /** Whether it lies on what is around it, with a shadow and a light edge at the top. If not, it is flat. */

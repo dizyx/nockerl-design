@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -41,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -76,7 +76,7 @@ internal class CodeHead(
     val size: NockerlCodeBlockSize,
     val tone: NockerlCodeBlockTone = NockerlCodeBlockTone.NEUTRAL,
     /** Whether there is always something to say, also without a name. */
-    hasFacts: Boolean = false,
+    private val hasFacts: Boolean = false,
     /** For a slim box that stands close to another one: a little more room between its lines. */
     private val isAiry: Boolean = false,
     /** For a whole file: what stands above it has its name already, and its letters are larger. */
@@ -165,6 +165,30 @@ internal class CodeHead(
             val name = if (filename.isNullOrEmpty()) "Code" else AnnotatedString(filename).withLabels().said()
             return if (isError) "$name, error" else name
         }
+
+    override fun equals(other: Any?): Boolean =
+        this === other ||
+            (
+                other is CodeHead &&
+                    filename == other.filename &&
+                    language == other.language &&
+                    size == other.size &&
+                    tone == other.tone &&
+                    hasFacts == other.hasFacts &&
+                    isAiry == other.isAiry &&
+                    isPage == other.isPage
+            )
+
+    override fun hashCode(): Int {
+        var result = filename?.hashCode() ?: 0
+        result = 31 * result + (language?.hashCode() ?: 0)
+        result = 31 * result + size.hashCode()
+        result = 31 * result + tone.hashCode()
+        result = 31 * result + hasFacts.hashCode()
+        result = 31 * result + isAiry.hashCode()
+        result = 31 * result + isPage.hashCode()
+        return result
+    }
 }
 
 /** A box with code, its name and the copy button. */
@@ -446,11 +470,12 @@ internal fun ShowAll(
 ) {
     val colors = LocalNockerlColors.current
     val touches = remember { MutableInteractionSource() }
-    val turn by animateFloatAsState(
-        targetValue = if (isOpen) 180f else 0f,
-        animationSpec = tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard),
-        label = "nockerlCodeBlockChevron",
-    )
+    val turn =
+        animateFloatAsState(
+            targetValue = if (isOpen) 180f else 0f,
+            animationSpec = tween(NockerlMotionDuration.fastMs, easing = NockerlMotionEasing.standard),
+            label = "nockerlCodeBlockChevron",
+        )
     Box {
         Row(
             modifier =
@@ -473,7 +498,7 @@ internal fun ShowAll(
             Icon(
                 imageVector = ChevronSign,
                 contentDescription = null,
-                modifier = Modifier.size(14.dp.grownWith(LETTERS)).rotate(turn),
+                modifier = Modifier.size(14.dp.grownWith(LETTERS)).graphicsLayer { rotationZ = turn.value },
                 tint = colors.onCardMuted,
             )
         }
