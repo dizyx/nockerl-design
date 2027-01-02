@@ -1,5 +1,5 @@
 // NockerlStatCard: the single-KPI stat / metric tile on Swift. THIS is the
-// package canon (it previously lived site-side; Voice's hand-rolled HomeSection StatCard
+// package's own (it previously lived site-side; Voice's hand-rolled HomeSection StatCard
 // normalizes on adoption). Anatomy (feeds the adoption diff):
 //
 //   - the leading icon renders in one of TWO modes: `.flat`, a BARE
@@ -8,7 +8,7 @@
 //     shade + hairline, circular) at plate scale. The always-on hairline plate is retired.
 //   - a `StatTint` (success/warning/danger/accent) recolors the GLYPH: cyan is the `.flat`
 //     default, neutral the `.inset` default; a `danger` error-count reads red, a `success`
-//     uptime green (color-as-info, law §10). Status hue rides the glyph, never a plate.
+//     uptime green (color as information). Status hue rides the glyph, never a plate.
 //   - the anatomy STACKS (head row: icon + label / value row below), the grid rule.
 //   - the value is the OUTFIT brand font at display size (mono is for
 //     code only, Outfit for stat values); the delta figure is de-mono'd to Outfit too.
@@ -40,7 +40,7 @@ public enum NockerlStatIconMode: Equatable {
 }
 
 /// The optional trend chip on a ``NockerlStatCard``: a WARM status color + a
-/// direction glyph + the magnitude. Never color alone (law §10).
+/// direction glyph + the magnitude. Never color alone.
 public struct NockerlStatDelta {
     /// Magnitude, pre-formatted (e.g. `"12.4%"`, `"+8"`); the glyph carries the direction.
     public let value: String
@@ -167,7 +167,7 @@ public struct NockerlStatCard<IconContent: View>: View {
                 HStack(alignment: .firstTextBaseline, spacing: NockerlSpace.space2) {
                     Text(value)
                         // De-mono'd: the Outfit brand font at display size, big +
-                        // thin-forward (§11). Mono is reserved for actual code snippets.
+                        // thin-forward. Mono is reserved for actual code snippets.
                         .font(.nockerl(size: valueSize, weight: .light))
                         // The em-dash EMPTY state mutes (never a misleading 0). The glyph is
                         // spelled as an escape: the repo bans the literal character in source.
@@ -197,7 +197,7 @@ public struct NockerlStatCard<IconContent: View>: View {
                 .frame(height: plate, alignment: .topLeading)
         case .inset:
             // The recessed disc via the ONE shared primitive (v1.12.1). It was a stale
-            // top-only LINEAR band, which drifted from NockerlInsetIcon's radial recipe. A
+            // top-only LINEAR band, which differed from NockerlInsetIcon's radial recipe. A
             // StatTint maps the disc to a TONE: `.accent` = the CYAN brand disc (the
             // Transcription cloud-card look, which fixes the previous always-gray), the
             // status hues for success/warning/danger, and neutral when no tint.
@@ -211,7 +211,7 @@ public struct NockerlStatCard<IconContent: View>: View {
 
     /// Map a ``NockerlStatTint`` to the shared recessed-disc tone (fill / border / glyph),
     /// unified with ``NockerlInsetIcon`` via ``NockerlRecessedDiscTone`` so `.inset` and the
-    /// inset-icon never drift. `.accent` reads the toned CYAN brand disc; `nil` = neutral.
+    /// inset-icon never differ. `.accent` reads the toned CYAN brand disc; `nil` = neutral.
     private func insetDiscColors(
         tint: NockerlStatTint?, palette: NockerlPalette
     ) -> (fill: Color, border: Color, glyph: Color) {
@@ -266,7 +266,7 @@ public extension NockerlStatCard where IconContent == EmptyView {
     }
 }
 
-/// The delta chip: warm status ink (law §10: color + glyph + sign, never
+/// The delta chip: warm status ink (color + glyph + sign, never
 /// color alone), Outfit magnitude, riding the value's baseline.
 private struct StatDeltaLabel: View {
     let delta: NockerlStatDelta

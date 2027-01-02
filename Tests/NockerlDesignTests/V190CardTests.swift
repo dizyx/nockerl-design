@@ -12,7 +12,7 @@ import XCTest
 final class V190CardTests: XCTestCase {
     /// Every selectable-card shape must instantiate without trapping.
     func testCardSelectedVariantInstantiatesEveryShape() {
-        // Unselected static card (the ratified default, byte-identical).
+        // Unselected static card (the default, byte-identical).
         _ = NockerlCard {
             Text("Resting").padding()
         }

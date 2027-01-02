@@ -153,8 +153,8 @@ final class ComponentTests: XCTestCase {
     }
 
     func testStatusDotPulseContractIsInterpolatableOnly() {
-        // Law §7 pinned: the pulse floor is an OPACITY (0.3), and the duration is the
-        // canonical 800ms (Android parity). Regressions here are design regressions.
+        // The pulse floor is an OPACITY (0.3), and the duration is
+        // 800ms (Android parity). Regressions here are design regressions.
         XCTAssertEqual(NockerlStatusDot.pulseFloorOpacity, 0.3, accuracy: 0.0001)
         XCTAssertEqual(NockerlStatusDot.pulseDuration, 0.8, accuracy: 0.0001)
         XCTAssertEqual(NockerlStatusDotSize.quiet.diameter, 6)
@@ -493,7 +493,7 @@ final class ComponentTests: XCTestCase {
         )
     }
 
-    // MARK: Checkbox: the ratified port (tri-state, contained control).
+    // MARK: Checkbox: the port (tri-state, contained control).
 
     func testCheckboxInstantiatesEveryStateAndSize() {
         for state in [NockerlCheckedState.off, .on, .mixed] {
@@ -505,7 +505,7 @@ final class ComponentTests: XCTestCase {
     }
 
     func testCheckboxCycleContractMatchesWebAndCompose() {
-        // off -> on, on -> off, mixed resolves to ON (the ratified family rule).
+        // off -> on, on -> off, mixed resolves to ON (the family rule).
         XCTAssertEqual(nockerlCheckboxNext(.off), .on)
         XCTAssertEqual(nockerlCheckboxNext(.on), .off)
         XCTAssertEqual(nockerlCheckboxNext(.mixed), .on)
@@ -527,7 +527,7 @@ final class ComponentTests: XCTestCase {
         _ = NockerlFacetedBackground(ground: .ribbons, paused: true)
     }
 
-    // MARK: Brand lockup (law §11): mark + wordmark + product word.
+    // MARK: Brand lockup: mark + wordmark + product word.
 
     func testLogoInstantiatesEveryTone() {
         _ = NockerlLogo()
@@ -606,7 +606,7 @@ final class ComponentTests: XCTestCase {
         _ = NockerlFailedTurn(onRetry: {}, retryLabel: "Try again")
     }
 
-    // MARK: Motion tokens (the ratified set + component bindings).
+    // MARK: Motion tokens (the set + component bindings).
 
     func testMotionDurationTokensMatchTheRatifiedSet() {
         XCTAssertEqual(NockerlMotionDuration.instant, 0)
@@ -629,7 +629,7 @@ final class ComponentTests: XCTestCase {
 
     func testMotionAnimationBridgeBuilds() {
         // The Animation bridge is the only sanctioned way components consume the
-        // curves. Each factory must construct for every ratified duration.
+        // curves. Each factory must construct for every duration.
         for duration in [
             NockerlMotionDuration.instant, NockerlMotionDuration.fast,
             NockerlMotionDuration.base, NockerlMotionDuration.slow,
@@ -650,9 +650,8 @@ final class ComponentTests: XCTestCase {
 
     func testProgressIndeterminateContractIsPinned() {
         // Reduced-motion freezes this slide mid-track; the values themselves are
-        // component-pinned (NO ratified token covers 1.2s: the spinner-family
-        // adjudication owns it; this pin fails loudly if someone "fixes" it
-        // ahead of a ruling).
+        // component-pinned (no token covers 1.2s, and this pin fails loudly if
+        // someone "fixes" it).
         XCTAssertEqual(NockerlProgressBar.indeterminateSegment, 0.3, accuracy: 1e-9)
         XCTAssertEqual(NockerlProgressBar.indeterminateDuration, 1.2, accuracy: 1e-9)
     }

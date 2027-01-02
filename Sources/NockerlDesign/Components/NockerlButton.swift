@@ -1,16 +1,16 @@
 // NockerlButton: the one button vocabulary for SwiftUI surfaces.
 //
-// Mirrors the ratified button family (Compose and React `NockerlButton`): a single cyan
+// Mirrors the button family (Compose and React `NockerlButton`): a single cyan
 // FILL LADDER where hierarchy reads by WEIGHT, not hue. Every variant shares the 12pt
-// control radius (never a pill; pills are reserved for chips + the input bar, design-laws
-// §4) and pulls every color from the generated semantic palette via ``NockerlPalette``: no
+// control radius (never a pill; pills are for chips + the input bar) and pulls every
+// color from the generated semantic palette via ``NockerlPalette``: no
 // hardcoded colors, radii, or sizes.
 //
-// Label rule (design-laws §11): normal words, just as the caller writes them, in weight
+// Label rule: normal words, just as the caller writes them, in weight
 // `.light`. Capitals are for small headings only, like the ones of a section, a callout or a
 // form section, and those use the `.eyebrow` role.
 //
-// Feedback rule (design-laws §7): the fill is STATIC; only interpolatable properties
+// Feedback rule: the fill is STATIC; only interpolatable properties
 // (opacity / brightness / scale) animate. See ``NockerlPressFeedback``.
 
 import SwiftUI
@@ -48,7 +48,7 @@ public enum NockerlButtonVariant: Equatable {
     case neutralOutline
 }
 
-/// The shared size ramp (ratified): visual heights 32/40/48pt with per-size
+/// The shared size ramp: visual heights 32/40/48pt with per-size
 /// type + padding (web `sm/md/lg` parity). The TOUCH target never shrinks below the
 /// ~44pt platform floor (`size.minTouch`): the style reserves the floor around the
 /// visual box, so an `.sm` button LOOKS 32pt but stays fully tappable.
@@ -139,7 +139,7 @@ public struct NockerlButtonStyle: ButtonStyle {
         var body: some View {
             let palette = NockerlPalette.resolve(colorScheme)
             let spec = ButtonVariantSpec(variant: variant, palette: palette, enabled: isEnabled)
-            // Ratified: the solid primary wears the shared top catch-light
+            // The solid primary wears the shared top catch-light
             // (enabled only: a dimmed disabled fill stays flat).
             let lit = variant == .primary && isEnabled
             // On the triangles, a button with an edge is solid like a card and lies on them. A full one is solid anyway,
@@ -171,7 +171,7 @@ public struct NockerlButtonStyle: ButtonStyle {
                 .nockerlSolidShadow(palette, radius: NockerlRadius.control, if: isSolid && isEnabled)
                 .nockerlPressFeedback(isPressed: configuration.isPressed)
                 // Touch floor: the visual box may be 32pt (.sm); the interactive
-                // area keeps the ~44pt platform floor (law §14 / size.minTouch).
+                // area keeps the ~44pt platform floor (size.minTouch).
                 .frame(minHeight: max(size.height, NockerlSize.minTouch))
                 .contentShape(Rectangle())
         }
@@ -190,13 +190,13 @@ private struct ButtonVariantSpec {
     let border: Color?
 
     // Secondary's border is a hairline ECHO of the accent, the accent token at a fixed low
-    // alpha (design-laws §5: tints come from accent tokens at fixed alphas). This is an alpha
+    // alpha (a tint from an accent token, at a fixed alpha). This is an alpha
     // derivation of a token color, not a new literal color.
     private static let secondaryBorderAlpha: Double = 0.28
 
     init(variant: NockerlButtonVariant, palette: NockerlPalette, enabled: Bool) {
         // Disabled damps the whole family to a muted label + hairline border + reduced fill,
-        // and stays clearly visible (never invisible) per accessibility law §13.
+        // and stays clearly visible (never invisible).
         guard enabled else {
             self.fill = AnyShapeStyle(palette.cardSurface1)
             self.label = palette.onCardMuted
@@ -206,7 +206,7 @@ private struct ButtonVariantSpec {
 
         switch variant {
         case .primary:
-            // Ratified: SOLID cyan. The lit-from-above read comes from the 1pt
+            // SOLID cyan. The lit-from-above read comes from the 1pt
             // top catch-light the style overlays, never a gradient fill.
             self.fill = AnyShapeStyle(palette.accentPrimary)
             self.label = palette.onAccent
@@ -246,10 +246,10 @@ private struct ButtonVariantSpec {
 
 /// The unified Nockerl button. Use it for EVERY tappable label affordance on a SwiftUI
 /// surface. Renders one ``NockerlButtonVariant`` from the cyan fill ladder at the 12pt
-/// control radius, with a light (300) label in normal words (design-laws §11). Capitals are
+/// control radius, with a light (300) label in normal words. Capitals are
 /// for small headings only; see ``NockerlTypeRole/eyebrow``.
 ///
-/// Fill ladder (design-laws §10):
+/// Fill ladder:
 /// - `.primary`: solid cyan fill, on-accent label.
 /// - `.secondary`: soft cyan fill, cyan label, thin cyan border.
 /// - `.tertiary`: clear fill, cyan label + border.
@@ -258,7 +258,7 @@ private struct ButtonVariantSpec {
 /// - `.neutralOutline`: clear fill, muted gray label + `divider` gray border; the non-accent
 ///   "empty" affordance the app flips to `.tertiary` when the action becomes active.
 ///
-/// Feedback honors the platform (design-laws §7 / §9): the fill is static; press animates a
+/// Feedback honors the platform: the fill is static; press animates a
 /// subtle opacity/brightness/scale, and macOS adds a slight hover brightness. Honors
 /// `.disabled(_:)`: a disabled button dims to a muted label + hairline border and is not
 /// interactive.

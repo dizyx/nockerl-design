@@ -1,12 +1,12 @@
 // NockerlCodeBlock: the dedicated code-display surface for SwiftUI.
 //
-// Mirrors the ratified code block (code-block.mdx): a RECESSED monospace well
-// ("fields sink", law §2: code is content you read, set into the page) with an
+// Mirrors the code block (code-block.mdx): a RECESSED monospace well
+// ("fields sink", code is content you read, set into the page) with an
 // optional filename header, a copy affordance, optional line numbers, and
 // horizontal scrolling. Lines NEVER wrap by default. Replaces Voice's raw
-// `.monospaced` Text (the page's drift aside).
+// `.monospaced` Text.
 //
-// Font note: the ratified code face is Space Mono (law §11), but the Swift token
+// Font note: the code face is Space Mono, but the Swift token
 // build does not yet emit a mono type role and the package bundles no fonts, so
 // this renders the PLATFORM monospaced design (no font-family literal is
 // hardcoded; the token-emission + bundling gap is the flagged follow-up, same
@@ -14,7 +14,7 @@
 //
 // Scope: syntax highlighting, highlight-lines, and the unified-diff mode are
 // documented follow-ups (the page ships them web-first); the well + header +
-// gutter + copy is the ratified core every platform shares.
+// gutter + copy is the core every platform shares.
 
 import SwiftUI
 

@@ -1,5 +1,5 @@
-// NockerlCheckbox: the Tier-1 tri-state selection control, porting the RATIFIED
-// web treatments 1:1 ( / web Checkbox.tsx@5dadb82):
+// NockerlCheckbox: the Tier-1 tri-state selection control, porting the
+// web treatment 1:1 (Checkbox.tsx@5dadb82):
 //
 //   - UNCHECKED = a recessed WELL ("fields sink"): cardSurface3 + divider hairline
 //     + a top inner shade.
@@ -10,8 +10,8 @@
 //   - MIXED = a DISTINCT horizontal dash (never a faded tick), same fill.
 //
 // The cyan layer cross-fades by opacity and the marks use on-accent ink, so fills
-// never hard-swap (law §7); the cross-fade freezes under Reduce Motion. Square
-// geometry (the ratified near-square 2pt track radius), 20pt box (md) / 16pt (sm).
+// never hard-swap; the cross-fade freezes under Reduce Motion. Square
+// geometry (the near-square 2pt track radius), 20pt box (md) / 16pt (sm).
 //
 // State cycling is the shared cross-platform contract `nockerlCheckboxNext`:
 // off → on, on → off, mixed → on (identical on web + Compose; pure + tested).
@@ -30,7 +30,7 @@ public enum NockerlCheckedState: Equatable {
 
 /// The shared cycle contract (identical on web + Compose): off → on, on → off,
 /// and mixed resolves to ON (the browser's native indeterminate-click rule,
-/// ratified as the family behavior).
+/// and the family behavior).
 func nockerlCheckboxNext(_ state: NockerlCheckedState) -> NockerlCheckedState {
     switch state {
     case .off: return .on
@@ -58,7 +58,7 @@ public enum NockerlCheckboxSize: Equatable {
     var stroke: CGFloat { 2 }
 }
 
-/// The standardized tri-state checkbox (see the file header for the ratified
+/// The standardized tri-state checkbox (see the file header for the
 /// treatment). Pass `onChange: nil` for a display-only box (a parent row owns
 /// the tap).
 public struct NockerlCheckbox: View {
@@ -212,7 +212,7 @@ public struct NockerlCheckbox: View {
                             endPoint: .bottom
                         )
                     )
-                    // Top catch-light (depth law: same 1px line as every lit surface).
+                    // Top catch-light (the same 1px line as every lit surface).
                     VStack(spacing: 0) {
                         palette.surfaceHighlight
                             .frame(height: 1)

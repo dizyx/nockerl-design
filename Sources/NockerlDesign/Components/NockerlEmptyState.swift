@@ -1,12 +1,12 @@
 // NockerlEmptyState: the centered placeholder for an otherwise-empty region (a
-// whole list / sheet / thread): the ratified INSET-icon mark (NockerlInsetIcon)
+// whole list / sheet / thread): the INSET-icon mark (NockerlInsetIcon)
 // over a title over an optional description over an optional action. The first
-// host of the inset-icon canon. Mirrors the Compose NockerlEmptyState.
+// host of the inset-icon treatment. Mirrors the Compose NockerlEmptyState.
 
 import SwiftUI
 
 /// A centered empty-state placeholder (see the file header). The inset mark sinks
-/// (informational, law: never a lifted badge); the title carries the
+/// (informational, never a lifted badge); the title carries the
 /// meaning, so the mark is decorative.
 public struct NockerlEmptyState<Action: View>: View {
     private let systemImage: String
@@ -60,7 +60,7 @@ public struct NockerlEmptyState<Action: View>: View {
             let palette = NockerlPalette.resolve(colorScheme)
 
             VStack(spacing: NockerlSpace.space3) {
-                // Decorative: the title carries the accessible meaning (law §13).
+                // Decorative: the title carries the accessible meaning.
                 NockerlInsetIcon(systemName: systemImage, tone: tone)
 
                 Text(title)

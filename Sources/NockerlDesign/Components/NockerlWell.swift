@@ -1,11 +1,11 @@
 // NockerlWell: the Nockerl well chrome as a general-purpose modifier at TWO scales
 // (v1.9.0 #4), aliasing the `.nockerlFieldWell()` recipe. The two scales DIVERGE by design
-// (law §3, ground vs field):
+// (ground vs field):
 //
 //   .field:      RECESSED input/body well (fields SINK). Aliases the field-well chrome
 //                verbatim: `canvasAlt` sunken plane + the INNER top shade (the shadow
 //                falls INTO the well) + `cardHairline` edge + control-radius clip.
-//   .container:  FLAT bounded SCROLL container (GROUND, not a field). A translucent
+//   .container:  FLAT bounded SCROLL container (not a field). A translucent
 //                `canvas@0.3` facet + `cardHairline` edge + card-radius clip, content
 //                CLIPPED. NO inner shade: a scroll container HOLDS cards that lift OFF it,
 //                so it must read as GROUND; recessing it would mistype it as input.
@@ -25,7 +25,7 @@ public enum NockerlWellScale: Equatable {
     /// FIELD / body scale, a RECESSED read-only field or small body panel (fields sink):
     /// control radius (12pt), padded, the `canvasAlt` sunken plane + the inner top shade.
     case field
-    /// CONTAINER scale, a FLAT bounded SCROLL container (GROUND, §3): card radius (16pt),
+    /// CONTAINER scale, a FLAT bounded SCROLL container (GROUND): card radius (16pt),
     /// unpadded, a translucent `canvas@0.3` facet + `cardHairline` edge, content CLIPPED,
     /// NO inner shade (a scroll container holds cards that lift off it: flat, not sunken).
     case container
@@ -67,7 +67,7 @@ private struct NockerlWellModifier: ViewModifier {
         let hPad: CGFloat = isContainer ? 0 : NockerlSpace.space3
         let vPad: CGFloat = isContainer ? 0 : NockerlSpace.space2
         // FIELD = RECESSED input plane (fields sink): the opaque `canvasAlt` material.
-        // CONTAINER = FLAT GROUND (§3): a translucent `canvas@0.3` facet. A scroll
+        // CONTAINER = FLAT GROUND: a translucent `canvas@0.3` facet. A scroll
         // container HOLDS cards that lift OFF it, so it reads as ground, not a field.
         let fill: Color = isContainer ? palette.canvas.opacity(0.3) : palette.fieldGround(onTriangles: onTriangles)
 
@@ -78,7 +78,7 @@ private struct NockerlWellModifier: ViewModifier {
             .environment(\.nockerlOnTriangles, onTriangles && isContainer)
             .background(fill)
             // The recessed INNER top shade: FIELD ONLY (fields sink). The CONTAINER is
-            // GROUND (§3): FLAT, cards lift off it. A sink shade would mistype it as input.
+            // GROUND: FLAT, cards lift off it. A sink shade would mistype it as input.
             .nockerlDrawnOver(.top) {
                 if !isContainer {
                     LinearGradient(

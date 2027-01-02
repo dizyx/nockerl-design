@@ -1,22 +1,22 @@
 // NockerlTabs: the first-class Swift sectioned-content switcher (v1.15.0).
 //
-// The bespoke Nockerl tabs-with-panels for SwiftUI. Ported 1:1 from the canonical web
+// The bespoke Nockerl tabs-with-panels for SwiftUI. Ported 1:1 from the web
 // `NockerlTabs` (packages/react/src/composites/Tabs.tsx) + Compose `NockerlTabs.kt`: a row of
 // tabs, each owning a panel that swaps in below, with ONE cyan indicator that SLIDES + resizes
 // to the active tab (never a filled pill), roving keyboard nav, count badges, a
 // disabled tab, an optional dirty/close affordance, and a scrollable overflow row with edge
 // fades. The panel is `panelStyle`-driven (v1.16.0): `.well` (default) is a recessed FLAT
 // ground (`NockerlWell(.container)`) that liftable cards sit ON, so a panel holding cards
-// reads with depth, not a card-on-card blend (§2/§3); `.card` is a lifted `NockerlCard`-weight
+// reads with depth, not a card-on-card blend; `.card` is a lifted `NockerlCard`-weight
 // surface for plain content. Either way, the CONTAINED bar native `TabView` lacked (Voice's
-// amendment trigger, 2026-07-17; NOT a §2 cyan float, since §2 is for floating-over-content).
+// amendment trigger, 2026-07-17; NOT a cyan float, since that is for floating-over-content).
 //
 // DISTINCT from ``NockerlSegmented``: that flips mutually-exclusive MODES with NO panel (one
 // pill on a connected track). NockerlTabs NAVIGATE SECTION content: each tab owns a panel; the
 // indicator is a thin underline. Use NockerlSegmented for a single-select toolbar; NockerlTabs
 // when each option reveals its own panel.
 //
-// a11y is table stakes (design-laws §13; mirrors ``NockerlSelect``): the tablist is one focus
+// a11y is table stakes (mirrors ``NockerlSelect``): the tablist is one focus
 // scope; Left/Right (or Up/Down) MOVE + auto-activate (wrap, skip disabled), Home/End jump,
 // Return/Space activate, typeahead first-letter, Delete closes (when closable). Inactive tabs
 // are MUTED, only the ACTIVE tab gets the cyan label + underline (Android retired all-cyan tabs).
@@ -46,7 +46,7 @@ public enum NockerlTabsSize: Equatable {
 
 /// How the tabs content-panel reads (v1.16.0). A container that HOLDS liftable cards is GROUND
 /// (a flat well), not itself a card. Otherwise panel + cards are the same lifted-card treatment
-/// and BLEND with no depth (§2/§3). So `.well` is the default.
+/// and BLEND with no depth. So `.well` is the default.
 public enum NockerlTabsPanelStyle: Equatable {
     /// A recessed, FLAT ground: a ``NockerlWell`` `.container`. Content placed inside LIFTS OFF
     /// it, so a panel holding `NockerlCard`s / form sections reads with depth instead of blending
@@ -77,7 +77,7 @@ public struct NockerlTabItem: Identifiable {
     public let dirty: Bool
     /// OPTIONAL per-tab status dot (v1.15.0), DISTINCT from the selection indicator. Marks
     /// e.g. "this tab is the active engine" even when ANOTHER tab is currently viewed. Uses the
-    /// ``NockerlStatusDot`` status ladder (no cyan-for-status, law §10); leading, `.quiet` size.
+    /// ``NockerlStatusDot`` status ladder (no cyan-for-status); leading, `.quiet` size.
     public let statusDot: NockerlStatusDotStatus?
 
     public var id: String { value }
@@ -290,7 +290,7 @@ public struct NockerlTabs<Panel: View>: View {
         .overlayPreferenceValue(NockerlTabPlacesKey.self) { places in
             GeometryReader { row in chosenOne(places.mapValues { row[$0] }) }
         }
-        // The indicator SLIDES via matchedGeometry (transform-only, law §7); teleports under
+        // The indicator SLIDES via matchedGeometry (a transform only); teleports under
         // Reduce Motion (still moves, just no slide). The fill never tweens.
         .animation(
             reduceMotion ? nil : .nockerlStandard(NockerlMotionDuration.base),
@@ -435,9 +435,9 @@ public struct NockerlTabs<Panel: View>: View {
 
     /// The panel surface per ``NockerlTabsPanelStyle`` (v1.16.0). `.well` (default) is a recessed
     /// FLAT ground (`NockerlWell(.container)`) that liftable cards sit ON, so a panel HOLDING
-    /// cards reads with depth instead of blending card-on-card (§2/§3). `.card` is a lifted
+    /// cards reads with depth instead of blending card-on-card. `.card` is a lifted
     /// `NockerlCard`-weight surface (light L1 lift + neutral `cardHairline`) for PLAIN content
-    /// (NOT the §2 cyan floating edge; that is for elements floating OVER content, not a container).
+    /// (NOT the cyan floating edge; that is for elements floating OVER content, not a container).
     @ViewBuilder
     private func panelSurface<Content: View>(_ content: Content, palette: NockerlPalette) -> some View {
         switch panelStyle {

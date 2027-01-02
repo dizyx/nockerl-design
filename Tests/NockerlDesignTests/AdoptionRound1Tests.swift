@@ -124,7 +124,7 @@ extension AdoptionRound1Tests {
     }
 
     func testToggleMetricsMatchTheRatifiedCanon() {
-        // The canon's two rungs (react Switch.tsx): md 44x26/20, sm 36x22/16, rim 3.
+        // The two rungs (react Switch.tsx): md 44x26/20, sm 36x22/16, rim 3.
         let md = NockerlToggleSize.md.metrics
         XCTAssertEqual(md.width, 44)
         XCTAssertEqual(md.height, 26)

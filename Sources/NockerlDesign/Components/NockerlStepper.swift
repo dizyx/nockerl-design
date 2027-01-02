@@ -2,13 +2,13 @@
 //
 // 32pt discs on the pill silhouette:
 //   - DONE:      solid `accentPrimary` + checkmark knockout. **CYAN is the terminal /
-//                progress seal (ratified: flow completion is brand progress; green
+//                progress seal (flow completion is brand progress; green
 //                stays for validation messages)**. No green anywhere here.
 //   - CURRENT:   solid accent + the step number (reduce-fills, 2026-07-13: the
 //                `accentPrimarySoft` halo wash is DROPPED; the accent disc + cyan
 //                connectors carry "which step is current", state by indicator not fill).
 //   - UPCOMING:  a recessed `canvasAlt` well with a `divider` border, muted number.
-//   - ERROR:     solid `statusError` + ✕ knockout (pair with visible error text, law §13).
+//   - ERROR:     solid `statusError` + ✕ knockout (pair with visible error text).
 //
 // Connectors: 3pt lines on the squared track radius (`divider` un-reached, solid
 // accent completed). Horizontal (labels below) + vertical (labels beside, 360pt
@@ -52,7 +52,7 @@ func nockerlStepVisualState(index: Int, current: Int, errorAt: Int?) -> NockerlS
     return .upcoming
 }
 
-/// Process steps with the ratified cyan progress discs.
+/// Process steps with cyan progress discs.
 public struct NockerlStepper: View {
     private let steps: [NockerlStep]
     private let current: Int
@@ -60,7 +60,7 @@ public struct NockerlStepper: View {
     private let errorAt: Int?
     private let onStepClick: ((Int) -> Void)?
 
-    /// Geometry (the ratified recipe).
+    /// Geometry.
     static let discSize: CGFloat = NockerlSpace.space8
     static let connectorThickness: CGFloat = 3
     static let ringWidth: CGFloat = NockerlSpace.space1
@@ -191,7 +191,7 @@ public struct NockerlStepper: View {
             }
         }
 
-        /// The 32pt step disc, per-state per the ratified recipe.
+        /// The 32pt step disc, drawn for one step state.
         @ViewBuilder
         private func disc(index: Int, state: NockerlStepVisualState, palette: NockerlPalette) -> some View {
             let core = ZStack {
@@ -235,7 +235,7 @@ public struct NockerlStepper: View {
             )
             .accessibilityLabel(accessibleName(for: state, index: index))
 
-            // Reduce-fills (law §6): the CURRENT step reads via its accent DISC + the cyan
+            // Reduce-fills: the CURRENT step reads via its accent DISC + the cyan
             // connectors; the accentPrimarySoft "which step is current" halo wash is dropped
             // (state by the indicator, not a fill). Uniform ring padding keeps discs aligned.
             core.padding(NockerlStepper.ringWidth)

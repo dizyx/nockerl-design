@@ -3,14 +3,14 @@
 // a consumer passes `styleSelector:` to `NockerlRecordingHUD`; omit it (default `nil`)
 // and the base HUD is BYTE-IDENTICAL (G1/G2: the drawer view is never constructed).
 //
-// Law compliance: §2 (the `border.width.floating` cyan edge on the panel CONTAINER, because
-// the drawer floats over content; its ROWS take the thin `border.width.selection` instead:
-// the signature border rides the container only, never every child), §4 (the drawer
-// is a 12px control-radius PANEL, not a pill), §5 (solid `chromeSurface`, no frost), §6
-// (the selected row reads by OUTLINE: accent border + accent ink + trailing check, NO
-// wash), §7 (open/close animate height+opacity; the chevron rotates; the cursor's ink
-// crossfades), §9 (macOS-native ↑/↓ navigate, Return/Space commit, Esc/Tab dismiss,
-// focus-trapped).
+// What it keeps to: a cyan floating edge (`border.width.floating`) on the panel
+// CONTAINER, because the drawer floats over content; the ROWS take the thin
+// `border.width.selection` instead, so the border rides the container only; the
+// drawer is a 12px control-radius PANEL, not a pill, in solid `chromeSurface` with
+// no frost; the selected row reads by OUTLINE (accent border + accent ink + trailing
+// check, no wash); open and close animate height and opacity, the chevron rotates,
+// the cursor's ink crossfades; on the Mac, ↑/↓ navigate, Return/Space commit, and
+// Esc/Tab dismiss with the focus kept inside.
 //
 // v1.17.0: THE KEYBOARD CURSOR IS INK, NOT A BOX. It used to draw an inset neutral
 // border, which put TWO competing rectangles in one small floating pill whenever the cursor
@@ -22,9 +22,9 @@ import SwiftUI
 
 /// A dictation style the drawer can switch to. `id` is the consumer's own identifier;
 /// `label` is the row text; `systemImage` is an OPTIONAL leading SF Symbol (icon =
-/// shape+color dual-code, law §6, never a bare colored dot).
+/// shape+color dual-code, never a bare colored dot).
 public struct NockerlHudStyle: Identifiable, Equatable {
-    /// The consumer's opaque style id (framework ships no style taxonomy, law §12).
+    /// The consumer's opaque style id (the framework ships no style taxonomy).
     public let id: String
     /// The row label.
     public let label: String
@@ -93,7 +93,7 @@ public struct NockerlHudStyleSelector {
 
     /// PURE host-nav helper (v1.13.0): the next highlighted style `id` after moving up/down,
     /// matching the drawer's INTERNAL wrap semantics EXACTLY (so host-driven nav == internal
-    /// nav, no drift). `current == nil` (or not found) → the natural end for the direction:
+    /// nav, so the two can never disagree). `current == nil` (or not found) → the natural end for the direction:
     /// `.down` → the first row, `.up` → the last.
     public static func nextHighlight(
         from current: String?,
@@ -120,8 +120,8 @@ public enum NockerlHudHighlightDirection: Equatable {
 }
 
 /// The expand-up drawer PANEL (internal, rendered by ``NockerlRecordingHUD`` only when the
-/// selector is open, so the base HUD never constructs it). Solid `chromeSurface`, the §2
-/// cyan edge, 12px control radius; rows read selection by outline (§6).
+/// selector is open, so the base HUD never constructs it). Solid `chromeSurface`, the cyan
+/// floating edge, 12px control radius; rows read selection by outline.
 struct NockerlHudStyleDrawer: View {
     let selector: NockerlHudStyleSelector
 
@@ -140,8 +140,8 @@ struct NockerlHudStyleDrawer: View {
     /// Small words are 400 at most, so a bump is `.nockerlLabel`, never more. The two candidates
     ///
     /// - ``inkOnly``: the cursor is cyan and nothing else. Fully **interpolatable**: the ink
-    ///   crossfades between rows with no discrete step, which is the purest read of §7 and of
-    ///   the v1.16.2 "uniform weight both states, hierarchy from ink never weight" ruling.
+    ///   crossfades between rows with no discrete step, the cleanest reading of "hierarchy
+    ///   from ink, never weight".
     /// - ``inkAndWeight``: cyan plus one weight step, so the cursor is locatable at a glance
     ///   while arrowing. Costs a **non-interpolatable** font swap (SwiftUI cannot tween weight),
     ///   so the ink crossfades smoothly but the weight pops.
@@ -176,11 +176,11 @@ struct NockerlHudStyleDrawer: View {
             }
         }
         .padding(NockerlSpace.space1)
-        // §5: SOLID chrome (same material as the pill; not frosted).
+        // SOLID chrome (same material as the pill; not frosted).
         .nockerlOnSolid()
         .background(palette.chromeSurface)
         .clipShape(shape)
-        // §2: the 1.5pt cyan floating edge on the panel container.
+        // The 1.5pt cyan floating edge on the panel container.
         .nockerlDrawnOver { shape.strokeBorder(palette.accentPrimary, lineWidth: NockerlFloatingBorder.width) }
         // The lit-from-above catch-light (the pill's inset highlight, reused).
         .nockerlDrawnOver {
@@ -196,7 +196,7 @@ struct NockerlHudStyleDrawer: View {
             y: NockerlElevation.level3 / 2
         )
         // v1.13.0 ASK 2: cap the panel width; a long label truncates (.tail) instead of
-        // spanning the screen. Keeps the §2 cyan edge (the overlay above, within the frame).
+        // spanning the screen. Keeps the cyan floating edge (the overlay above, within the frame).
         .frame(maxWidth: Self.maxWidth)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(selector.accessibilityLabel)
@@ -214,7 +214,7 @@ struct NockerlHudStyleDrawer: View {
                     onClose: close
                 ))
                 .onAppear {
-                    // Open lands the highlight on the SELECTED row (start where you are, §2.1).
+                    // Open lands the highlight on the SELECTED row (start where you are).
                     highlighted = selector.styles.firstIndex { $0.id == selector.selectedID } ?? 0
                     focused = true
                 }
@@ -286,7 +286,7 @@ struct NockerlHudStyleDrawer: View {
         .padding(.vertical, NockerlSpace.space2)
         .frame(minHeight: NockerlSize.minTouch, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // §6 selection by OUTLINE: the thin accentPrimary edge (no wash), softened to
+        // Selection by OUTLINE: the thin accentPrimary edge (no wash), softened to
         // `opacity.selection` at `widthSelection`, matching the NockerlNavRow reference.
         //
         // This is the ONLY box in the drawer. v1.17.0 removed the keyboard cursor's
@@ -299,7 +299,7 @@ struct NockerlHudStyleDrawer: View {
                 lineWidth: NockerlBorder.widthSelection
             )
         }
-        // §7: animate on the RESOLVED `isHighlighted`, not the internal `highlighted` index.
+        // Animate on the RESOLVED `isHighlighted`, not the internal `highlighted` index.
         // In host-DRIVEN mode (`selector.highlightedID` non-nil) the internal @State never
         // changes, so keying off it left the driven cursor un-animated: a hard per-row toggle.
         // Keying off the resolved value crossfades the cursor's ink as it moves between rows in

@@ -1,24 +1,24 @@
 // NockerlSurface: the shared lifted-surface primitive for SwiftUI (v1.15.0).
 //
-// ONE home for the canonical lifted-surface recipe ~every contained surface hand-rolled:
+// ONE home for the lifted-surface recipe every contained surface hand-rolled:
 // a solid `cardSurface1` fill, the 1pt `surfaceHighlight` top catch-light (lit from a
 // single overhead source), a NEUTRAL `shadowTint` drop for each rung L1 through L4 (never
 // colored, never a glow), and a hairline edge, all on the surface radius. Mirrors the web
 // `NockerlSurface` primitive (variant card|panel · level 1 to 4 · configurable edge).
 //
-// ANTI-DRIFT, the NockerlRecessedDisc lesson (one shared primitive kills the drift class):
+// ONE PRIMITIVE, so that the surfaces cannot differ from one another:
 // `NockerlCard` is refactored onto THIS modifier, so the card plane and every other Nockerl
 // surface (the tab panel, future sheets) are drawn from the SAME treatment and can never
-// drift. The ONLY sanctioned differences are the parameterized axes below (radius variant,
+// differ. The ONLY sanctioned differences are the parameterized axes below (radius variant,
 // shadow level, and the edge color/width, e.g. NockerlCard's neutral hairline vs. a floating
-// panel's §2 cyan edge, e.g. the HUD drawer). Do NOT re-inline this recipe at a call site.
+// panel's cyan edge, e.g. the HUD drawer). Do NOT re-inline this recipe at a call site.
 //
 // EDGE CHOICE (v1.15.1). Do not confuse the two:
 //   • CONTENT CONTAINERS (cards, the tabs content-panel) use the CARD treatment: a light
 //     `.level1` lift + the NEUTRAL `cardHairline` edge at `NockerlSpace.spacePx` (see `NockerlCard`).
-//   • The §2 accentPrimary FLOATING edge (`variant .panel` + `borderColor: accentPrimary` +
+//   • The accentPrimary FLOATING edge (`variant .panel` + `borderColor: accentPrimary` +
 //     `borderWidth: NockerlFloatingBorder.width`) is ONLY for elements that FLOAT OVER content:
-//     input pills, the scroll-down affordance, FABs, the HUD drawer (design-laws §2). A tab's
+//     input pills, the scroll-down affordance, FABs, the HUD drawer. A tab's
 //     content panel is a card, NOT a float. It takes the neutral card edge.
 
 import SwiftUI
@@ -84,9 +84,9 @@ public struct NockerlSurfaceModifier: ViewModifier {
     /// Optional fill override (e.g. NockerlCard's experimental gradient). `nil` → solid `cardSurface1`.
     let fill: AnyShapeStyle?
     /// Optional edge color. `nil` → the neutral `cardHairline` (cards + content panels). A floating
-    /// panel that floats OVER content (e.g. the HUD drawer) passes `accentPrimary` for the §2 edge.
+    /// panel that floats OVER content (e.g. the HUD drawer) passes `accentPrimary` for the floating edge.
     let borderColor: Color?
-    /// Edge width. Defaults to the 1pt hairline; the §2 floating edge passes `NockerlFloatingBorder.width`.
+    /// Edge width. Defaults to the 1pt hairline; the floating edge passes `NockerlFloatingBorder.width`.
     let borderWidth: CGFloat
 
     @Environment(\.colorScheme) private var colorScheme
@@ -109,11 +109,11 @@ public struct NockerlSurfaceModifier: ViewModifier {
             }
             .clipShape(shape)
             // The edge: neutral `cardHairline` by default (cards + content panels); a
-            // floating-over-content panel may pass an accent (the §2 cyan floating edge, e.g.
-            // the HUD drawer). A shape on the plane (law §6), no wash.
+            // floating-over-content panel may pass an accent (the cyan floating edge, e.g.
+            // the HUD drawer). A shape on the plane, no wash.
             .nockerlDrawnOver { shape.strokeBorder(borderColor ?? palette.cardHairline, lineWidth: borderWidth) }
             // NEUTRAL drop straight DOWN, the HARD-OFFSET shadow (v1.17.0): blur 0
-            // (`NockerlElevation.blur`), x 0, y = the rung's down-offset, at the canon tint
+            // (`NockerlElevation.blur`), x 0, y = the rung's down-offset, at the tint
             // mix. A crisp shadow that never spills sideways or above the top edge.
             .shadow(
                 color: palette.shadowTint.opacity(level.tintAlpha),

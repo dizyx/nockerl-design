@@ -1,19 +1,19 @@
 // NockerlNavRow: the sidebar NAVIGATION-DESTINATION row on Swift, built
-// to the NockerlNavItem canon (packages/react/src/behaviors/NavItem.tsx, the
-// section-6 selected treatment), NOT to Voice's hand-rolled SidebarRow (input
-// only; it retires on adoption). Canon deltas vs that hand-roll:
+// to the NockerlNavItem contract (packages/react/src/behaviors/NavItem.tsx, the
+// selected treatment), NOT to Voice's hand-rolled SidebarRow (input
+// only; it retires on adoption). Where it differs from that hand-roll:
 //
-//   - REDUCE-FILLS (ratified: "state by OUTLINE, not fill"): selection and
+//   - REDUCE-FILLS ("state by OUTLINE, not fill"): selection and
 //     hover carry NO wash. Selection = the thin cyan `accentPrimary`@45% BORDER + cyan
 //     ink + the weight of every small word. Hover (unselected) = an ink raise (`onChromeMuted`→
 //     `onChrome`) + a NEUTRAL GRAY `divider` hairline border (never cyan: cyan is
 //     reserved for selection). At rest: muted ink, LIGHT weight, no border.
 //   - resting ink is `onChromeMuted`; the label weight rides selection (light at rest →
 //     `.nockerlLabel` when selected, never more).
-//   - canon keeps the press feedback (scale 0.985: a transform, law §7).
+//   - it keeps the press feedback (scale 0.985: a transform, so it moves smoothly).
 //
 // Depth is FLAT. The chrome panel the rows sit on carries the shadow, never the
-// row. Selection = border + ink + weight (law §6): NEVER a left rail/stripe or a wash,
+// row. Selection = border + ink + weight: NEVER a left rail/stripe or a wash,
 // and the leading icon STAYS (no check swap).
 
 import SwiftUI
@@ -23,7 +23,7 @@ import SwiftUI
 /// macOS focus stance. The whole row is ONE button with one accessible name.
 ///
 /// The row deliberately leaves the macOS focus chain (`focusable(false)` +
-/// `focusEffectDisabled`), Voice's ratified stance for mouse-driven sidebars:
+/// `focusEffectDisabled`), the stance for mouse-driven sidebars:
 /// no stray focus box can land on the first row under Full Keyboard Access.
 public struct NockerlNavRow<Icon: View>: View {
     private let label: String
@@ -38,10 +38,10 @@ public struct NockerlNavRow<Icon: View>: View {
     /// - Parameters:
     ///   - label: the destination name (also the accessible name).
     ///   - selected: the active destination, thin cyan border + cyan ink + medium
-    ///     weight, NO wash (law §6, reduce-fills; the icon stays, never a check swap).
+    ///     weight, NO wash (reduce-fills; the icon stays, never a check swap).
     ///   - action: whole-row tap.
     ///   - icon: the leading glyph (an SF Symbol `Image` or any view), rendered
-    ///     in the canonical 20pt slot and tinted with the row's ink.
+    ///     in the standard 20pt slot and tinted with the row's ink.
     public init(
         _ label: String,
         selected: Bool = false,
@@ -64,12 +64,12 @@ public struct NockerlNavRow<Icon: View>: View {
                     icon
                         // Weight rides the selection (reduce-fills: state via ink/weight):
                         // medium when selected, one tick thinner (light) at rest. `.system`
-                        // is the ratified SF-Symbol sizing idiom (size stays a token).
+                        // is the SF-Symbol sizing idiom (size stays a token).
                         .font(.system(size: NockerlFontSize.size16, weight: selected ? .medium : .light))
                         .frame(width: 20)
                 }
                 Text(label)
-                    // §11 ramp caps weight at 500: selected is MEDIUM (was `.semibold`
+                    // The type ramp caps weight at 500: selected is MEDIUM (was `.semibold`
                     // 600, over-cap); unselected drops one tick to `.light`, so selection
                     // reads by weight, not a fill.
                     .font(.nockerl(size: NockerlFontSize.size14, weight: selected ? .nockerlLabel : .light))
@@ -82,7 +82,7 @@ public struct NockerlNavRow<Icon: View>: View {
             .padding(.trailing, NockerlSpace.space2)
             .padding(.vertical, NockerlSpace.space2)
             .frame(maxWidth: .infinity, minHeight: NockerlSpace.space10, alignment: .leading)
-            // Reduce-fills (law §6): NO wash. Selection reads via this BORDER + the ink +
+            // Reduce-fills: NO wash. Selection reads via this BORDER + the ink +
             // the weight shift; unselected hover raises a neutral gray hairline.
             .overlay {
                 shape.strokeBorder(borderColor(palette), lineWidth: NockerlBorder.widthSelection)
@@ -104,7 +104,7 @@ public struct NockerlNavRow<Icon: View>: View {
         return palette.onChromeMuted
     }
 
-    /// The BORDER ladder (reduce-fills: state by outline, not fill, law §6): selected =
+    /// The BORDER ladder (reduce-fills: state by outline, not fill): selected =
     /// the thin cyan `accentPrimary`@0.45 edge; unselected hover = a NEUTRAL GRAY `divider`
     /// hairline (NEVER cyan: cyan is reserved for selection); rest = clear. Selection and
     /// hover read via this border + the ink/weight shift. No wash.
@@ -129,8 +129,8 @@ public extension NockerlNavRow where Icon == EmptyView {
     }
 }
 
-/// The canon press feedback, a 0.985 scale (a transform, law §7: interpolatable
-/// props only, never a fill swap).
+/// The press feedback, a 0.985 scale (a transform, so it animates smoothly:
+/// interpolatable props only, never a fill swap).
 private struct NavRowPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -140,7 +140,7 @@ private struct NavRowPressStyle: ButtonStyle {
 }
 
 private extension View {
-    /// The ratified macOS sidebar focus stance: the row leaves the focus
+    /// The macOS sidebar focus stance: the row leaves the focus
     /// chain entirely. Neither the focus ring nor the accessibility focus box
     /// can land on a mouse-driven sidebar row (`focusEffectDisabled` needs 14+).
     /// Other platforms keep their native behavior.

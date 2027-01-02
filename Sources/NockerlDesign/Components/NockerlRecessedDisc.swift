@@ -1,5 +1,5 @@
-// NockerlRecessedDisc: the ONE shared INTERNAL recessed-disc chrome (canon), so the
-// disc renders IDENTICALLY everywhere and never drifts again (v1.12.1 fix: NockerlStatCard
+// NockerlRecessedDisc: the ONE shared INTERNAL recessed-disc chrome, so the
+// disc renders IDENTICALLY everywhere (v1.12.1 fix: NockerlStatCard
 // `.inset` had forked a stale pre- top-only band while NockerlInsetIcon used the correct
 // shape-following radials). Both now compose THIS one modifier.
 //
@@ -67,7 +67,7 @@ extension View {
 }
 
 /// Shared tone alphas for the recessed disc, the ONE source so ``NockerlInsetIcon`` and
-/// ``NockerlStatCard`` (`.inset`) resolve identical fills/borders and can't drift.
+/// ``NockerlStatCard`` (`.inset`) resolve identical fills/borders and can't differ.
 enum NockerlRecessedDiscTone {
     /// The BRAND (cyan) fill alpha: v1.12.1 TONED to **0.13** (`accentPrimary` @ 0.13,
     /// ~19% below the old `accentPrimarySoft` ≈ 0.16). The cyan cloud card read as

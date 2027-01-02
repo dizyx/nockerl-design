@@ -2,12 +2,12 @@
 //
 // A LIFTED card that pushes content (never floats): solid `cardSurface1` on the 12pt
 // panel radius, a level-2 NEUTRAL drop + 1pt top catch-light, led by the
-// ``NockerlStatusDisc`` coin. Status lives in the disc, never a left rail (law §6).
+// ``NockerlStatusDisc`` coin. Status lives in the disc, never a left rail.
 // The border is a whisper of the intent: the hairline mixed 22% toward the hue.
 //
-// A11y: color is never alone. Disc + optional title + message carry the state
-// (law §13); the action and dismiss are real focusable controls. The host owns
-// remove/exit motion (interpolatable props only, law §7).
+// A11y: color is never alone. Disc + optional title + message carry the state;
+// the action and dismiss are real focusable controls. The host owns
+// remove/exit motion (interpolatable props only).
 
 import SwiftUI
 

@@ -1,10 +1,10 @@
-// NockerlAccordion: a few collapsible sections, on the ratified disclosure grammar.
+// NockerlAccordion: a few collapsible sections, on one disclosure grammar.
 //
 // ONE disclosure grammar on every platform: a single TRAILING chevron that ROTATES
-// 180° on expand (a transform, law §7). Voice's old leading chevron.right/down
-// icon-swap is retired. A `mode` selects single-open (default) or multiple-open.
+// 180° on expand (a transform, so it moves smoothly). There is no leading
+// chevron that swaps direction. A `mode` selects single-open (default) or multiple-open.
 //
-//  (mirrors the ratified react AccordionItem 1:1 on the semantic contract, not
+//  (mirrors the react AccordionItem 1:1 on the semantic contract, not
 // mechanics): a per-item `headerAccessory` (always-visible header controls: a
 // delete button + count badge, which fire INDEPENDENTLY and never toggle the row)
 // + EXTERNAL expansion (`expanded:` binding) so a host can drive/observe which
@@ -58,7 +58,7 @@ public struct NockerlAccordionItem: Identifiable {
     }
 }
 
-/// The ratified disclosure modes.
+/// The disclosure modes.
 public enum NockerlAccordionMode: Equatable {
     /// One section open at a time: opening one closes the rest (the default).
     case single
@@ -78,7 +78,7 @@ func resolveAccordionExpansion(
     return current.union([id])
 }
 
-/// A few collapsible sections with the ratified trailing rotating chevron.
+/// A few collapsible sections with a trailing rotating chevron.
 public struct NockerlAccordion: View {
     private let items: [NockerlAccordionItem]
     private let mode: NockerlAccordionMode
@@ -206,7 +206,7 @@ public struct NockerlAccordion: View {
                             accessory
                         }
 
-                        // The ONE chevron: trailing, rotating (transform, law §7).
+                        // The ONE chevron: trailing, rotating (a transform, so it animates smoothly).
                         // A redundant toggle affordance: the title button is the
                         // named toggle, so this is hidden from AT.
                         Button {

@@ -1,20 +1,20 @@
 // NockerlSegmented: the standardized segmented control on Swift. REDUCE-FILLS
-// (ratified: "state by OUTLINE, not fill"): the ratified solid sliding cyan pill
-// is retired. The SELECTED segment now reads via a CYAN BORDER + CYAN INK, and the track
+// ("state by OUTLINE, not fill"): the SELECTED segment reads via a CYAN BORDER
+// + CYAN INK, and the track
 // is a FLAT NEUTRAL HAIRLINE container (zero fill) grouping the segments as connected peers.
 //
 //   - Track: a NEUTRAL `divider` hairline container on the 12pt control radius. ZERO fill,
 //     no recessed inset-shade. It groups the segments as connected peers; strip it and the
 //     control degrades to Tabs (the connected-peers track IS what makes it "segmented").
 //   - Indicator: the SELECTED segment wears a thin `accentPrimary` BORDER (no fill) that
-//     SLIDES between segments via `matchedGeometryEffect`, a position-only transform
-//     (design-laws §7); nothing tweens its color.
+//     SLIDES between segments via `matchedGeometryEffect`, a position-only transform;
+//     nothing tweens its color.
 //   - Labels: selected = `accentPrimary` (cyan-on-plain, because the prior on-accent pick
 //     is moot with no fill to sit on) in the same weight as the others; unselected = muted canvas ink.
 //
 // Capability union (matching Compose `NockerlSegmented`): per-segment leading icons,
 // per-segment disable, and the SM density tier for tight settings rows. Tokens-pure;
-// feedback honors the platform (design-laws §7).
+// feedback honors the platform.
 
 import SwiftUI
 
@@ -23,7 +23,7 @@ import SwiftUI
 public enum NockerlSegmentedSize {
     /// Dense: tight settings rows (10pt label, 4pt vertical rhythm).
     case sm
-    /// Default (12pt label, the ratified 6pt rhythm).
+    /// Default (12pt label, the 6pt rhythm).
     case md
 
     var fontSize: CGFloat {
@@ -104,10 +104,10 @@ public struct NockerlSegmented<T: Hashable>: View {
                 segment(option, palette: palette, innerShape: innerShape)
             }
         }
-        // The selected border SLIDES between segments, one animated transform (law §7).
+        // The selected border SLIDES between segments, one animated transform.
         .animation(.nockerlStandard(NockerlMotionDuration.base), value: selected)
         .padding(trackInset)
-        // Reduce-fills (law §6): the track is a FLAT NEUTRAL HAIRLINE container (ZERO fill,
+        // Reduce-fills: the track is a FLAT NEUTRAL HAIRLINE container (ZERO fill,
         // no recessed inset-shade), grouping the segments as connected peers (strip it and the
         // control degrades to Tabs). Selection reads via the cyan segment border + ink.
         .clipShape(trackShape)
@@ -131,9 +131,9 @@ public struct NockerlSegmented<T: Hashable>: View {
 
         ZStack {
             if active {
-                // Reduce-fills (law §6): the SELECTED segment reads via a CYAN BORDER (no
+                // Reduce-fills: the SELECTED segment reads via a CYAN BORDER (no
                 // fill). matchedGeometryEffect slides the border between segments, a
-                // position-only transform (law §7), never a fill tween.
+                // position-only transform, never a fill tween.
                 // "which peer is active" is a SELECTION state, so the edge takes
                 // `widthSelection` @ `opacity.selection` like every other choice border.
                 innerShape
