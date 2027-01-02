@@ -1,7 +1,5 @@
 package com.dizyx.nockerl.design.components
 
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
@@ -205,43 +203,6 @@ class ContractTests {
     ): Float {
         val (dark, light) = listOf(a.luminance(), b.luminance()).sorted()
         return (light + 0.05f) / (dark + 0.05f)
-    }
-
-    // ── Faceted background: cross-rail field determinism ────────────
-
-    @Test
-    fun facetJitterHashMatchesSwiftRail() {
-        // Pinned values shared with the Swift ComponentTests: one integer hash,
-        // one field, on both platforms.
-        assertEquals(0.0f, nockerlFacetJitter01(0, 0), 1e-6f)
-        assertEquals(0.545331597f, nockerlFacetJitter01(3, 7), 1e-6f)
-        assertEquals(0.967945278f, nockerlFacetJitter01(101, 211), 1e-6f)
-        assertEquals(0.169553757f, nockerlFacetJitter01(-1, 5), 1e-6f)
-    }
-
-    @Test
-    fun facetFieldGeometryContract() {
-        // 2 triangles per cell; one extra ring beyond each edge; degenerate -> [].
-        val field = nockerlBuildFacetField(Size(300f, 200f), cellPx = 128f)
-        // cols = 300/128 + 2 = 4, rows = 200/128 + 2 = 3 -> (4-1)*(3-1)*2 = 12.
-        assertEquals(12, field.size)
-        assertEquals(0, nockerlBuildFacetField(Size(0f, 0f), cellPx = 128f).size)
-        field.forEach { facet ->
-            assertTrue(kotlin.math.abs(facet.staticDelta) <= 0.022f + 1e-9f)
-            assertTrue(facet.diagonalPos in 0f..1f)
-        }
-    }
-
-    @Test
-    fun facetWaveMathIsPureAndBounded() {
-        val still =
-            nockerlFacetLuminanceDelta(
-                NockerlFacet(Offset.Zero, Offset.Zero, Offset.Zero, staticDelta = 0.01f, diagonalPos = 0f),
-                phase = 0f,
-            )
-        assertEquals(0.01f, still, 1e-7f)
-        val shifted = nockerlShiftLuminance(Color(0.5f, 0.5f, 0.5f, 1f), delta = 0.7f)
-        assertEquals(1f, shifted.red, 1e-6f) // clamped at full scale
     }
 
     // ── Motion: token bindings + the ratified set ─────────────

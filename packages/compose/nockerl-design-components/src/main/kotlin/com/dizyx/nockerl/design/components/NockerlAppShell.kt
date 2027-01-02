@@ -66,7 +66,8 @@ fun NockerlAppShell(
     navSurface: NockerlNavSurfaceStyle = NockerlNavSurfaceStyle.TRANSLUCENT,
     content: @Composable () -> Unit,
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
+    val clock = LocalGroundClock.current
+    Box(modifier = modifier.fillMaxSize().wakeGroundOnPointer(clock)) {
         // 1) The praised signature ground: opaque, behind everything.
         NockerlFacetedBackground(modifier = Modifier.matchParentSize(), animate = animateBackground)
 

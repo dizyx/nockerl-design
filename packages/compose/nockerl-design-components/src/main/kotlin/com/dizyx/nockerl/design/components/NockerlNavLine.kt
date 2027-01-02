@@ -136,20 +136,23 @@ fun NockerlNavLine(
             val frame = if (model.second.has(id)) card else first
             CompositionLocalProvider(LocalNavFrame provides frame) { page(id) }
         }
+    val clock = LocalGroundClock.current
     // "Back" is for the pages first, so this comes before them. Then the second one goes, as with a tap on its sign.
     val second = beside.takeIf { it != open }
     GoesBack(second != null) { onOpen(if (model.shown == second) open else second ?: open) }
     Box(
-        modifier.onPreviewKeyEvent {
-            val isHeld = model.hold.id != null
-            val closes = it.key == Key.Escape && (isHeld || model.liesAbove)
-            when {
-                !closes || it.type != KeyEventType.KeyDown -> {}
-                isHeld -> model.hold.putBack()
-                else -> model.goBack().also { model.keys.comeBack() }
-            }
-            closes
-        },
+        modifier
+            .wakeGroundOnPointer(clock)
+            .onPreviewKeyEvent {
+                val isHeld = model.hold.id != null
+                val closes = it.key == Key.Escape && (isHeld || model.liesAbove)
+                when {
+                    !closes || it.type != KeyEventType.KeyDown -> {}
+                    isHeld -> model.hold.putBack()
+                    else -> model.goBack().also { model.keys.comeBack() }
+                }
+                closes
+            },
     ) {
         NockerlFacetedBackground(Modifier.matchParentSize(), animate = animateBackground)
         OnTriangles {
