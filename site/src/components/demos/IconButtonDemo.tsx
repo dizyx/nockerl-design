@@ -1,8 +1,7 @@
 /**
  * IconButtonDemo: the live, interactive Nockerl icon-button island for the web.
  *
- * Mirrors the Compose `NockerlIconButton` (core/ui/NockerlIconButton.kt):
- * two idioms only:
+ * Mirrors the Compose `NockerlIconButton`. Two idioms only:
  *   • PLAIN:           a transparent, control-radius (12px) tappable glyph for
  *                      toolbar / inline actions (neutral glyph or a caller tint).
  *   • FILLED_CIRCLE:   a solid accent CIRCLE, the single true-circle affordance,

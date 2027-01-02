@@ -6,8 +6,8 @@
  * keeps ONLY the showcase scaffolding: the page chrome (eyebrow labels + the live
  * state line) and the containing CARD (where depth lives, since the rows are flat).
  *
- * Mirrors the Compose `NockerlListItemRow` + `NockerlLeadingStatusMark`
- * (core/ui/NockerlListItem.kt): a row is leading slot → primary + secondary text
+ * Mirrors the Compose `NockerlListItemRow` + `NockerlLeadingStatusMark`: a row is leading
+ * slot → primary + secondary text
  * → trailing slot, laid out ON a containing card. The depth lives in the CARD;
  * the rows themselves are FLAT.
  *

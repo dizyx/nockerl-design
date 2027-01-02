@@ -1,7 +1,7 @@
 /**
  * CardDemo: the live, interactive Nockerl card island for the web platform.
  *
- * A card is the elevated SURFACE / container. It implements the depth law verbatim:
+ * A card is the elevated SURFACE / container. It keeps to the depth rules:
  *   • cards LIFT: a lighter fill (~#2C313A) one clear luminance step above the
  *     #0A0B0D canvas, a NEUTRAL drop shadow below, and a subtle ~1px top
  *     catch-light (lit-from-above sheen). The inverse of an input, which sinks.

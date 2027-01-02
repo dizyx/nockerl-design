@@ -7,14 +7,13 @@
  * tab bar. This sidebar STAYS in the layout: flush beside the content, never floating
  * over it, never dimming it with a scrim.
  *
- * Sourced from the sidebar that Voice ships, DashboardView.swift (a fixed
- * 216pt panel: brand top → nav rows → spacer → a Settings cog PINNED to the bottom; a
- * row is icon[width 20] + title; a SELECTED row = cyan label + cyan@0.16 fill +
- * cyan@0.45 border, hover = onSurface@0.06, radius 8). We extend that one vocabulary
- * into the full sidebar the framework owns: grouped sections, a trailing count/badge,
- * an EXPANDABLE item with nested sub-items, a profile/settings FOOTER, and an expanded
- * <-> collapsed-RAIL toggle (rail = icon-only + tooltips). Extras beyond Voice's fixed
- * panel are framework-original, flagged as drift on the page.
+ * In Voice the sidebar is a fixed 216pt panel: brand at the top, then nav rows, then a
+ * spacer and a Settings cog pinned to the bottom. A row is a 20pt icon and a title; a
+ * selected row takes the cyan label, a 0.16 fill and a 0.45 border, and hover takes
+ * 0.06 of the on-surface color, at a radius of 8. This framework extends that one
+ * vocabulary into a full sidebar of its own: grouped sections, a trailing count or
+ * badge, an EXPANDABLE item with nested sub-items, a profile and settings FOOTER, and
+ * an expanded or collapsed RAIL toggle (a rail is icons only, with tooltips).
  *
  * What it keeps to: the surface stands out from the content (chrome surface + an inner
  * edge catch-light + a trailing hairline), without a shadow, because one falls straight down

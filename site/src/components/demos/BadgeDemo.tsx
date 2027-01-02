@@ -2,13 +2,12 @@
  * BadgeDemo: the live, interactive Nockerl badge island for the web platform.
  *
  * A badge is a PASSIVE indicator (not a chip; chips are interactive filters): a
- * tiny count, an unseen dot, or a compact status label. It mirrors the
- * Compose `BadgedBox` + `NockerlBadge` in `core/ui/GlobalTopBar.kt` (the inbox bell that
- * carries an unread count → "99+" overflow → a bare 8dp dot when there is only
- * unseen-but-uncounted activity), plus the small tonal status pills the app uses
- * inline (`SpawnPriorityBadge`, `RiskBadge`, `SourceBadge`: a `statusColor @ 15%`
- * fill + a matching mid-tone label). Voice ships only the outlined `ProviderBadge`
- * (a tiny capsule label) and has no count/dot badge; see the drift note.
+ * tiny count, an unseen dot, or a compact status label. It mirrors the Compose
+ * `BadgedBox` and the inbox bell of the Android app (an unread count → "99+" overflow
+ * → a bare 8dp dot when there is only unseen-but-uncounted activity), plus the small
+ * tonal status pills that app uses inline (a `statusColor @ 15%` fill + a matching
+ * mid-tone label). Voice has only an outlined capsule label, and no count or dot
+ * badge.
  *
  * What it keeps to:
  *   • a count/anchored badge is a PILL (a count keycap / dot is the one place the

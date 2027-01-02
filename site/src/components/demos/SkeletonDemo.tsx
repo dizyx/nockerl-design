@@ -7,13 +7,10 @@
  * progress-bar (progress against a known total), empty-state (a resolved
  * zero-data result). A skeleton is none of those; it mimics the footprint.
  *
- * Sourced honestly from the shipped apps (never the web dashboard): neither ships
- * an explicit skeleton. Android loads regions with a centered
- * `CircularProgressIndicator` (files/ui/FileViewer.kt, files/ui/FilesSheet.kt,
- * chat/ui/MessageList.kt); Voice shows a small `ProgressView()` ("Transcribing…",
- * UI/RecordingHUD.swift); SwiftUI ships `.redacted(reason: .placeholder)` but
- * Voice doesn't use it. So the SYSTEM is designed ORIGINALLY from the laws here
- * and the drift is flagged on the page.
+ * Neither app ships an explicit skeleton: Android loads a region with a centered
+ * spinner, and Voice shows a small `ProgressView()` ("Transcribing…"). SwiftUI has
+ * `.redacted(reason: .placeholder)`, but Voice does not use it. So the shapes here are
+ * designed for this system.
  *
  * The shapes are the REAL NockerlSkeleton, and NockerlSkeletonGroup says what is loading, so
  * AT hears one announcement, not a wall of empty boxes.
@@ -41,7 +38,7 @@ const STYLES = `
 .nk-sk-chiprow { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
 
 /* a LIST-ROW skeleton: avatar → two stacked lines → trailing value, aligned to
-   the real list row (avatar 28, min-height clears the 48dp law). A SHARED grid
+   the real list row (avatar 28, min-height clears 48dp, the smallest target a finger hits). A SHARED grid
    template (avatar track · flexible text track · fixed trailing track) pins every
    placeholder bar to the same column edges, so rows never read ragged. */
 .nk-sk-row { display: grid; grid-template-columns: 28px 1fr var(--space-8);

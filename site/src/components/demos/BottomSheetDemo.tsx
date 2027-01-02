@@ -6,9 +6,8 @@
  * phone stage with a trigger that opens the sheet, toggles for the detent (half / full),
  * the grip (on / off), the content shape (actions list vs settings form), and `showClose`
  * (the opt-in X, OFF by default, as a Material sheet). Mirrors the Compose
- * `NockerlBottomSheet` + `NockerlSheetGrip` call-sites (AvatarSettingsSheet for the settings
- * form, ToolApprovalSheet for the action row, SamplingAdvancedSettings for controls), folded
- * into two content shapes here: an actions list and a settings form.
+ * `NockerlBottomSheet` + `NockerlSheetGrip`, folded into two content shapes here: an
+ * actions list and a settings form.
  *
  * The sheet's rules (the cardAlt → canvasAlt ground clipped to a rounded top, the
  * hairline + catch-light, the slide-up motion, the real half/full detents,

@@ -3,20 +3,15 @@
  * gauge island for web. The DEDICATED, NAMED context-usage meter (not a charting
  * kit): used/total tokens with the real status bands + a numeric readout.
  *
- * Sourced verbatim from the shipped Android app (never the web dashboard):
- *   • Thresholds, from `chat/ui/SessionChipsBar.kt`: CONTEXT_LOW_THRESHOLD = 0.60,
- *     CONTEXT_HIGH_THRESHOLD = 0.85. The context line is colored cyan (< .60,
- *     the harness accent) → yellow/amber (< .85) → red (>= .85) over a faint
- *     empty track (`canvasEdge`). Warm = status; cyan only while healthy.
- *   • Token formatting, from `chat/ui/ChatUtils.kt` `formatTokenCount`: INTEGER
- *     buckets of `>=1M -> "{n/1M}M"`, `>=1K -> "{n/1K}K"`, else the raw count
- *     (so 82_000 -> "82K", 200_000 -> "200K"). (No decimals; see the drift note.)
- *   • Readout / percent, from `chat/domain/SessionConfig.kt` ContextUsage
- *     (`utilizationPercent = totalTokens / contextWindow * 100`) +
- *     `chat/ui/AgentTranscriptPanel.kt` ("· N% ctx"). Default contextWindow
- *     = 200_000 (`SessionStateSseHandler.kt`).
- *   • Gate, from `chat/ui/ChatIndicators.kt` `shouldShowContextGauge`: only a
- *     *managed* session reports utilization; the line is never faked.
+ * How the gauge reads:
+ *   • The bands sit at 0.60 and 0.85: the context line is cyan below 0.60 (the harness
+ *     accent) → yellow/amber below 0.85 → red at 0.85 and up, over a faint empty track
+ *     (`canvasEdge`). Warm = status; cyan only while healthy.
+ *   • Token counts come in whole buckets: `>=1M` as `{n/1M}M`, `>=1K` as `{n/1K}K`, else
+ *     the raw count (so 82_000 -> "82K", 200_000 -> "200K"), with no decimals.
+ *   • The readout is `utilizationPercent = totalTokens / contextWindow * 100`, written
+ *     "· N% ctx". The default contextWindow is 200_000.
+ *   • Only a *managed* session reports utilization; the line is never faked.
  *
  * What it keeps to:
  *   • the CARD lifts (neutral shadow + top catch-light, never a glow); the gauge
@@ -40,9 +35,9 @@ import { NockerlButton, GAUGE_BAND_FILL, GAUGE_BAND_WORD, NockerlGauge, NockerlI
 
 import { formatTokenCount } from './format';
 
-// Thresholds + the band model (color/word/threshold semantics from SessionChipsBar.kt
-// CONTEXT_LOW/HIGH_THRESHOLD) now live in the NockerlGauge primitive; we reuse its exports so
-// our chrome (readout dot/word, legend, slider value) stays in lock-step with the meter.
+// Thresholds + the band model (the color, the word and the threshold of each band) live in
+// the NockerlGauge primitive, whose exports this demo reuses so its chrome (readout
+// dot/word, legend, slider value) stays in lock-step with the meter.
 
 /** How full it is in words, as the Android app writes it: "82K / 200K · 41%". */
 function readout(used: number, total: number): string {

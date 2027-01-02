@@ -2,15 +2,12 @@
  * StatusDotDemo: the live, interactive Nockerl status-dot island for the web.
  *
  * This is the DEDICATED semantic STATE dot, distinct from `badge` (a count /
- * notification overlay). It mirrors the Compose `NockerlStatusDot` +
- * `PulsingDot` / `PulsingChipDot` (`chat/ui/SessionChipsBar.kt`,
- * `chat/ui/ChatIndicators.kt`) and the Voice `PulsingDot`
- * (`UI/RecordingHUD.swift`): a small filled circle whose color encodes one state,
- * 8px when "loud" (streaming / attention / unread) and 6px when idle, that pulses
- * by fading its OPACITY (1 → ~0.3) when live. The semantic color set + presence
- * states reuse the exact dot/status tokens the apps use (see
- * `core/theme/NockerlColors.kt` dot states + the `--color-status-*` ramp), so the
- * vocabulary stays consistent with avatar presence + the session chips.
+ * notification overlay). It mirrors the Compose `NockerlStatusDot` and the pulsing
+ * dots of the apps: a small filled circle whose color encodes one state, 8px when
+ * "loud" (streaming / attention / unread) and 6px when idle, that pulses by fading its
+ * OPACITY (1 → ~0.3) when live. The semantic color set and the presence states use the
+ * same dot and status tokens as the rest of the system (the `--color-status-*` ramp),
+ * so the vocabulary stays consistent with the presence dot and the session chips.
  *
  * What it keeps to:
  *   • a status dot is a SHAPE, never a glow: depth is read by the dot sitting in a

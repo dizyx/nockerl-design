@@ -9,27 +9,24 @@
  * tooltip names or clarifies a control: a few words, no controls, no focus of
  * its own.
  *
- * Sourced from the REAL apps (read-only). Voice, macOS: the native
- * `.help(String)` modifier IS the macOS tooltip, applied to icon-only buttons
- * (`UI/NockerlButtonStyles.swift` `NockerlIconButton.help`) and onboarding
- * controls (`OnboardingView` `.help(…)`); it carries a fixed ~2s system delay and
- * inherits the dark, high-contrast system tooltip surface (no styling hooks).
- * Android: Material 3 `TooltipBox` + `PlainTooltip` is the intended path (not yet
- * adopted in-app; icon-only actions name themselves via `contentDescription`
- * today). PlainTooltip is high-contrast by default (`inverseSurface` /
- * `inverseOnSurface`, which the Nockerl theme maps to `onCanvas` / `canvas`), so
- * this web tooltip mirrors that: an INVERTED surface (the page's text color
- * becomes the surface; the page's background becomes the text), the one place a
- * Nockerl surface flips for maximum legibility of a transient hint.
+ * On macOS the native `.help(String)` modifier is the tooltip: on icon-only buttons and
+ * on onboarding controls, after a fixed delay of about two seconds, on the dark, and
+ * high-contrast system surface that apps cannot style. Material 3 has `TooltipBox` and
+ * `PlainTooltip`, high-contrast by default (`inverseSurface` / `inverseOnSurface`, which
+ * the Nockerl theme maps to `onCanvas` / `canvas`), and icon-only actions there still
+ * name themselves with a `contentDescription`. So this web tooltip takes that look: an
+ * INVERTED surface (the page's text color becomes the surface, and the page's
+ * background becomes the text), the one place a surface flips for the legibility of a
+ * transient hint.
  *
- * Laws: DEPTH = neutral tinted drop shadow + a top catch-light, NEVER a glow. The
+ * What it keeps to: depth is a neutral tinted drop shadow + a top catch-light, never a glow. The
  * ARROW/beak is the SAME inverted surface so it reads as a continuous tail off the
  * bubble. flash-free: the fill is static; only scale + opacity animate the appear,
  * and the appear FREEZES under prefers-reduced-motion (it shows in place). The
  * trigger is a real focusable control; the tip is wired via `aria-describedby`;
  * the tip itself is `role="tooltip"`, NOT focusable, with no interactive content.
- * TOKEN-REACTIVE: every color / font / radius / spacing / type is a `var(--token)`
- *; literals remain only for pure geometry (icon
+ * TOKEN-REACTIVE: every color / font / radius / spacing / type is a `var(--token)`;
+ * literals remain only for pure geometry (icon
  * px, the beak's diagonal size, transition curves).
  *
  * The tooltip ENGINE now lives in the primitive (`NOCKERL_TOOLTIP_STYLES` + the

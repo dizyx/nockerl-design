@@ -9,11 +9,10 @@
  * warm `notice` accent AND the family SIGNATURE: a filled status ICON DISC (the shared
  * NockerlStatusDisc coin) doing double duty as the countdown.
  *
- * SOURCED FROM THE REAL APPS: the one SHIPPED transient overlay is Voice/Swift
- * `RecordingHUD` (NockerlVoice/UI/RecordingHUD.swift): a non-activating, bottom-anchored
- * `NSPanel` that auto-hides via `scheduleHide(after:)`, draws a `chromeSurface` + a NEUTRAL
- * `.black.opacity(0.4)` shadow, and NEVER steals focus. Android ships NO Snackbar/Toast;
- * its status tokens are the raw material. This is their generalisation.
+ * The one transient overlay the apps ship is the recording HUD of Voice: a
+ * non-activating, bottom-anchored panel that hides itself after a while, draws a chrome
+ * ground with a neutral shadow, and never steals focus. Android ships no toast or
+ * snackbar at all: this one takes the status colors of the system as its raw material.
  *
  * The Toast's rules (the SOLID `--color-card-surface2` lift with a NEUTRAL sheet
  * shadow + top catch-light, the intent color living ONLY in the leading filled disc, the

@@ -9,17 +9,11 @@
  * circular loader). So the linear fill here is the plain cyan accent with NO
  * threshold banding, and the circular form is determinate ONLY.
  *
- * Sourced from the shipped Android app (never the web dashboard):
- *   • LinearProgressIndicator, in chat/ui/TodoWidget.kt + AgentWidget.kt +
- *     ClusterSheet.kt: a DETERMINATE bar, `progress = { animatedProgress }`
- *     (the value interpolates via animateFloatAsState), `.height(3.dp)`/`4.dp`,
- *     `.clip(NockerlProgressTrackShape)` (= RoundedCornerShape(2.dp); see
- *     NockerlShapes.kt `NockerlProgressTrackRadius = 2.dp`), `color = accent`,
- *     `trackColor = colors.cardHairline`. So the REAL bar is squared-off (2px
- *     track radius, the --radius-track token), NOT a pill, and the track is the
- *     card hairline. The indeterminate / buffer / segmented / ring forms are NOT
- *     shipped on Android (its CircularProgressIndicator is indeterminate-only =
- *     the spinner). They are designed ORIGINALLY here from the laws; drift is flagged.
+ * A determinate bar, 3 or 4px tall, squared off with a 2px track radius (the
+ * --radius-track token) and never a pill, on a card-hairline track, with the accent as
+ * the fill; the value animates into place. The apps ship only that form, and a spinner
+ * for what is not known yet: the indeterminate, buffer, segmented and ring forms are
+ * designed here.
  *
  * What it keeps to:
  *   • the TRACK is a recessed WELL (darkest edge token + inner shadow), the
@@ -61,7 +55,7 @@ const STYLES = `
 .nk-pb-read__pct--muted { color: var(--color-on-card-muted); }
 
 /* The track + fill + buffer + indeterminate + segmented recipe now lives in the
-   NockerlProgressTrack primitive (primitives/NockerlProgressTrack.tsx), which injects its own CSS. */
+   NockerlProgressTrack primitive (packages/react/src/primitives/ProgressTrack.tsx), which injects its own CSS. */
 
 /* Status meta under a bar: never color alone (icon + word + the tone). */
 .nk-pb-meta { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2);

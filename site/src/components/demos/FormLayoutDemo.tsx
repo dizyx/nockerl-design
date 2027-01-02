@@ -22,7 +22,7 @@
  *   • The field well + section header reuse this framework's Text-field + NockerlDivider
  *     vocabulary (recessed inset well; flush-left section label).
  *
- * Laws: a SECTION is a card that LIFTS (neutral shadow + top catch-light, no glow)
+ * What it keeps to: a SECTION is a card that LIFTS (neutral shadow + top catch-light, no glow)
  * while its inputs SINK (recessed wells); cards 16px / controls 12px radius; fills
  * are STATIC (only transform/brightness/shadow animate); focus is an OUTLINE ring;
  * required = a status-colored * + a legend (never color alone); the Save fill label

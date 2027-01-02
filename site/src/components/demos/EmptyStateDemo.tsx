@@ -12,16 +12,13 @@
  * leading rail; banner = a lifted dismissible status strip w/ an X). An empty
  * state is a centered BLOCK that fills the region: no dismiss, no leading rail.
  *
- * Sourced from the REAL apps (never the web dashboard):
- *   • Android: a centered Column (fillMaxSize, Arrangement.Center) with a
- *     48dp icon tinted onCardAltMuted @ ~0.5, a 16dp gap, bodyMedium text, and a
- *     Retry NockerlButton(TERTIARY) on the error arm. The empty-list text is
- *     CONTEXT-AWARE per filter tab; the chat/no-session arm adds a displayMedium
- *     wordmark + headlineSmall subtitle.
- *       files/ui/FilesSheet.kt · inbox/ui/InboxSheet.kt · chat/ui/MessageList.kt
- *   • Voice: the SYSTEM SwiftUI `ContentUnavailableView(title,
- *     systemImage:, description:)`; no-results gets its own title.
- *       UI/HistoryView.swift · UI/SettingsView.swift
+ * How an empty state looks in the apps:
+ *   • Android centres a column: a 48dp icon tinted onCardAltMuted @ ~0.5, a 16dp gap,
+ *     bodyMedium text, and a tertiary Retry button on the error arm. The empty-list text
+ *     follows the filter tab; the chat or no-session arm adds a displayMedium wordmark
+ *     over a headlineSmall subtitle.
+ *   • Voice uses the system `ContentUnavailableView(title, systemImage:, description:)`,
+ *     and gives no-results a title of its own.
  *
  * The part itself is the REAL NockerlEmptyState, with the REAL NockerlButton in it. The
  * empty-chat arm lays it ON the NockerlFacetedBackground, so the signature

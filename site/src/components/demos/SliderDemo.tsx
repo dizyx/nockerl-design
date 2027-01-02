@@ -9,15 +9,13 @@
  *
  * The NockerlSlider + NockerlRangeSlider components, their value/step math, the drag + keyboard
  * logic, and the full recipe CSS (NOCKERL_SLIDER_STYLES) now live in the primitive
- * (../primitives/NockerlSlider). This island just composes them into a showcase. See the
- * primitive for the sourcing (shipped Android Material `NockerlSlider` in
- * chat/ui/SamplingAdvancedSettings.kt + the real chat/domain/Sampling.kt
- * `SAMPLING_KNOB_SPECS` ranges) and the rules it keeps to.
+ * (packages/react/src/primitives/Slider.tsx). This island just composes them into a
+ * showcase, and the rules it keeps to stand in the primitive.
  *
- * Drift flagged on the page: the brief said "Temperature 0 to 2 step 0.1"; the SHIPPED
- * app is 0.1 to 2.0 in steps of 0.05, and real values win. The two-thumb RANGE, the
- * value bubble, and explicit tick marks are NOT shipped on Android (single-thumb
- * Material NockerlSlider only), so they were designed ORIGINALLY here.
+ * The two-thumb RANGE, the value bubble and the explicit tick marks are not shipped in
+ * the apps, whose slider has one thumb, so they were designed here. The sampling ranges
+ * come from Android: Temperature 0.1 to 2.0 in steps of 0.05, Top-P 0 to 1 in steps of
+ * 0.01, Top-K 0 to 200 in whole steps.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a var(--token).
  * The dark stage resolves them. Literals remain only for

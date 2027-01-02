@@ -1,14 +1,12 @@
 /**
  * DatePickerDemo: the live, interactive Nockerl calendar date picker for the web.
  *
- * NOTE on cross-platform truth: neither shipped app carries a CUSTOM calendar.
- * Android (`tasks/domain/Task.kt`) stores `dueDate` as an ISO string and only
- * FORMATS dates (`DateTimeFormatter.ofPattern("MMM d, yyyy h:mm a")` /
- * time-ago in NotificationRow.kt); Voice formats a chart axis with
- * `.dateTime`/`NockerlCalendar.current`. So Kotlin/Swift document the STOCK pickers
- * (Material3 `DatePicker`, SwiftUI `.datePickerStyle(.graphical)`), and this web
- * island is designed ORIGINALLY here, from the shared control
- * vocabulary (the recessed field-trigger from NockerlTextField, the prev/next idiom
+ * Neither app has a calendar of its own: Android stores `dueDate` as an ISO string and
+ * only formats it (`MMM d, yyyy h:mm a`, and time-ago in the inbox), and Voice formats
+ * a chart axis with `.dateTime`. So Kotlin and Swift show the stock pickers (Material3
+ * `DatePicker`, SwiftUI `.datePickerStyle(.graphical)`), and this calendar is designed
+ * here, from the shared control vocabulary (the recessed field-trigger from
+ * NockerlTextField, the prev/next idiom
  * from NockerlIconButton, 12px control radius, 16px card).
  *
  * What it keeps to:

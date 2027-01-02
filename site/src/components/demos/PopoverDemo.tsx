@@ -18,21 +18,17 @@
  * positions relative to its trigger, flips/clamps to stay on-screen, and does NOT
  * dim the ground (it is non-modal, so the page stays usable).
  *
- * Sourced from the REAL apps (read-only). Voice is the reference here:
- * `UI/SettingsComponents.swift` `InfoTip` is a NockerlButton whose tap toggles a themed
- * `.popover(isPresented:arrowEdge: .bottom)` of rich `Text` content, padded, on
- * the `card2` raised surface, the literal anchored-panel-with-arrow this models.
- * Android (`core/theme/NockerlSurface.kt`) ships no popover composable yet, but
- * EXPLICITLY reserves the tier-3 lift (`NockerlElevation.Level3`) for "agent
- * cards, input bar, popovers", so the elevated-surface vocabulary
- * (`nockerlShadow` tinted drop shadow + `nockerlLitSurface` top catch-light +
- * the `cardSurface2 → cardSurface1` gradient) is the substrate the intended
- * `NockerlPopover` composes on (built on Material `Popup`). The anchor / flip /
- * clamp / scrim machinery is the shared vocabulary from MenuDemo; the panel
- * radius is the 12px panel token (NockerlPanelShape), the avatar mirrors
- * NockerlListItem's, and the field + action row reuse the field/button vocabulary.
+ * In Voice an info tip is a button whose tap toggles a popover of rich text, padded, on
+ * the raised `card2` surface: an anchored panel with an arrow, which is what this
+ * models. Android ships no popover yet, but it has the tier-3 lift reserved for "agent
+ * cards, input bar, popovers", so the elevated-surface vocabulary (`nockerlShadow`
+ * tinted drop shadow + `nockerlLitSurface` top catch-light + the `cardSurface2 →
+ * cardSurface1` gradient) is the ground a popover composes on there. The anchor, flip,
+ * clamp and scrim machinery is the shared vocabulary from MenuDemo; the panel radius is
+ * the 12px panel token, the avatar mirrors NockerlListItem's, and the field and action
+ * row reuse the field and button vocabulary.
  *
- * Laws: DEPTH = neutral tinted shadow + top catch-light, NEVER a glow. The panel
+ * What it keeps to: depth is a neutral tinted shadow + a top catch-light, never a glow. The panel
  * is an elevated card surface (card gradient + the neutral shadow token + a 1px
  * top sheen). The ARROW is the same surface + hairline, so the beak reads as part
  * of the panel, not a separate dot. flash-free: the fill is static; only

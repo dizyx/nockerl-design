@@ -7,15 +7,13 @@
  * surface inside is a CLOCK DIAL + hour/minute spinbuttons + an AM/PM toggle,
  * never a month grid. (DatePicker = which day; TimePicker = what time.)
  *
- * NOTE on cross-platform truth: neither shipped app carries a CUSTOM time picker.
- * Android (chat/ui/ChatUtils.kt, inbox/ui/NotificationRow.kt) only FORMATS times
- * (SimpleDateFormat("h:mm a") / DateTimeFormatter "MMM d, yyyy h:mm a"); Voice's
- * "clock" is just an SF Symbol + a duration() seconds formatter. So Kotlin/Swift
- * document the STOCK pickers (Material 3 TimePicker / rememberTimePickerState,
- * SwiftUI DatePicker(.hourAndMinute)) and this web island is designed ORIGINALLY
- * here, from the shared control vocabulary.
+ * Neither app has a time picker of its own: Android only formats times
+ * (SimpleDateFormat("h:mm a") and "MMM d, yyyy h:mm a"), and the clock of Voice is a
+ * symbol plus a duration formatter. So Kotlin and Swift show the stock pickers (Material
+ * 3 TimePicker, SwiftUI DatePicker(.hourAndMinute)), and this dial is designed here,
+ * from the shared control vocabulary.
  *
- * Laws, verbatim:
+ * What it keeps to:
  *   • the popover PANEL is a CARD that LIFTS (lighter + neutral drop shadow + top
  *     catch-light); the trigger FIELD + the dial FACE SINK (recessed wells).
  *   • the SELECTED hour/minute + the clock HAND are the cyan accent (static fill)

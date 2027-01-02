@@ -8,7 +8,7 @@
  * either single-select (a cyan ring + cyan ink, no wash) or multi-select tri-state checkboxes that
  * propagate parent↔child. It is DISTINCT from list (flat rows), accordion (a few stacked
  * sections), and sidebar (nav). The full WAI-ARIA tree keyboard pattern (roving tabindex, one
- * tab stop) + the laws (card depth, flat rows, cyan-wash selection, file-type-ramp icons,
+ * tab stop) + the look (card depth, flat rows, cyan-wash selection, file-type-ramp icons,
  * outline focus) are ENCODED IN THE PACKAGE now (packages/react/src/composites/Tree.tsx).
  *
  * Sourced from the shipped Android app, since Voice has no recursive tree: `FileTreeRow`

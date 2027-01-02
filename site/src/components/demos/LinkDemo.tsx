@@ -6,10 +6,9 @@
  * (cyan accent color + underline + hover/visited/focus), not by a filled control.
  * (The button is a filled/outlined action; the link is text that goes somewhere.)
  *
- * Sourced from the apps: Android renders links through the markdown renderer's
- * `TextLinkStyles` + `LinkAnnotation`/`UriHandler` (chat/ui/MarkdownContent.kt),
- * and the brand link color is the single cyan accent. There is no bespoke link
- * color override there, so the treatment is: accent text + underline.
+ * Links read as accent text with an underline. The markdown renderer of the Android app
+ * styles them the same way (`TextLinkStyles` + `LinkAnnotation`/`UriHandler`), and the
+ * brand accent is the only link color it uses.
  *
  * What it keeps to:
  *   • cyan accent is the only brand color: links use --color-accent-primary; the
@@ -40,7 +39,7 @@ const STYLES = `
 .nk-lnk-demo__lbl + * { margin-top: 0; }
 .nk-lnk-demo__group + .nk-lnk-demo__group { margin-top: var(--space-6); }
 
-/* the prose card: a lifted surface (card law) the inline links live inside */
+/* the prose card: a lifted surface the inline links live inside */
 .nk-lnk-demo__prose {
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);
