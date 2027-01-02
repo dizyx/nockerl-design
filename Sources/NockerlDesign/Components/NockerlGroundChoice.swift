@@ -5,7 +5,8 @@
 // Every strip draws its own live ground at half scale (`zoom: 0.5`) on the shared clock.
 //
 // Switches between stacked strips and side-by-side strips by its own width (560 pt), never the
-// window width. Behaves as a radio group for VoiceOver and the keyboard (arrows, Home, End).
+// window width. Behaves as a radio group for VoiceOver and the keyboard (one Tab stop on the
+// chosen strip, plus arrows, Home, and End).
 
 import SwiftUI
 
@@ -17,10 +18,11 @@ public struct NockerlGroundChoice: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @FocusState private var isFocused: Bool
+    @FocusState private var focusedGround: NockerlGround?
+    @StateObject private var keyboardFocus = NockerlKeyboardFocus()
     @State private var measuredWidth: CGFloat = 0
 
-    // Structural geometry matching the web component.
+    // Structural geometry matching the web and Android components.
     static let cutStack: CGFloat = 22
     static let cutRow: CGFloat = 30
     static let stripGap: CGFloat = 3
@@ -29,6 +31,7 @@ public struct NockerlGroundChoice: View {
     static let rowHigh: CGFloat = 220
     static let rowMinWidth: CGFloat = 560
     static let selectedFlexGrow: CGFloat = 2.7
+    static let rowOpenMin: CGFloat = 230
 
     /// Creates the ground picker.
     /// - Parameters:
@@ -54,6 +57,36 @@ public struct NockerlGroundChoice: View {
             + (count - 1) * (stripGap - cutStack)
     }
 
+    /// Flex weight of the open strip in row mode: `2.7` from 638 pt on, and large enough below that
+    /// for the open strip to hold at least `rowOpenMin` (230 pt) so the longest name clears the cut.
+    static func rowOpenGrow(for containerWidth: CGFloat) -> CGFloat {
+        let closed = CGFloat(NockerlGround.allCases.count - 1)
+        let overlap = cutRow - stripGap
+        let totalSpan = containerWidth + closed * overlap
+        let denom = max(1, totalSpan - rowOpenMin)
+        return max(selectedFlexGrow, closed * rowOpenMin / denom)
+    }
+
+    /// Width of the open strip in row mode for `containerWidth`.
+    static func openStripWidth(for containerWidth: CGFloat) -> CGFloat {
+        let closed = CGFloat(NockerlGround.allCases.count - 1)
+        let totalSpan = containerWidth + closed * (cutRow - stripGap)
+        let grow = rowOpenGrow(for: containerWidth)
+        return totalSpan * (grow / (closed + grow))
+    }
+
+    /// Width of each closed strip in row mode for `containerWidth`.
+    static func closedStripWidth(for containerWidth: CGFloat) -> CGFloat {
+        let closed = CGFloat(NockerlGround.allCases.count - 1)
+        let totalSpan = containerWidth + closed * (cutRow - stripGap)
+        let grow = rowOpenGrow(for: containerWidth)
+        return totalSpan / (closed + grow)
+    }
+
+    private var baseColor: Color {
+        colorScheme == .dark ? NockerlDarkColors.surfaceFacetBase : NockerlLightColors.surfaceFacetBase
+    }
+
     public var body: some View {
         let palette = NockerlPalette.resolve(colorScheme)
         keyboardGroup(palette)
@@ -62,45 +95,68 @@ public struct NockerlGroundChoice: View {
     @ViewBuilder
     private func keyboardGroup(_ palette: NockerlPalette) -> some View {
         let group = layoutBody(palette)
-            .nockerlFocusable()
-            .focused($isFocused)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
+            .onChange(of: focusedGround) { next in
+                keyboardFocus.update(isFocused: next != nil)
+            }
+            .onChange(of: selection) { next in
+                if focusedGround != nil && focusedGround != next {
+                    focusedGround = next
+                }
+            }
 
         if #available(macOS 14.0, iOS 17.0, *) {
             group
-                .focusEffectDisabled()
-                .onKeyPress(.leftArrow) { move(-1); return .handled }
-                .onKeyPress(.rightArrow) { move(1); return .handled }
-                .onKeyPress(.upArrow) { move(-1); return .handled }
-                .onKeyPress(.downArrow) { move(1); return .handled }
-                .onKeyPress(.home) { selection = NockerlGround.allCases.first ?? .plates; return .handled }
-                .onKeyPress(.end) { selection = NockerlGround.allCases.last ?? .ribbons; return .handled }
-                .onKeyPress(.space) { return .handled }
+                .onKeyPress(.leftArrow) { moveByKey(-1); return .handled }
+                .onKeyPress(.rightArrow) { moveByKey(1); return .handled }
+                .onKeyPress(.upArrow) { moveByKey(-1); return .handled }
+                .onKeyPress(.downArrow) { moveByKey(1); return .handled }
+                .onKeyPress(.home) { selectByKey(NockerlGround.allCases.first ?? .plates); return .handled }
+                .onKeyPress(.end) { selectByKey(NockerlGround.allCases.last ?? .ribbons); return .handled }
+                .onKeyPress(.space) { keyboardFocus.noteKeyboard(); return .handled }
         } else {
             group
         }
     }
 
     @ViewBuilder
+    private func stripView(index: Int, ground: NockerlGround, palette: NockerlPalette, overrideIsRow: Bool? = nil, overrideWidth: CGFloat? = nil) -> some View {
+        let isSelected = ground == selection
+        GroundChoiceStrip(
+            ground: ground,
+            index: index,
+            count: NockerlGround.allCases.count,
+            isSelected: isSelected,
+            showFocusRing: keyboardFocus.isVisible && isSelected,
+            palette: palette,
+            baseColor: baseColor,
+            overrideIsRow: overrideIsRow,
+            overrideContainerWidth: overrideWidth
+        ) {
+            selectByPointer(ground)
+        }
+        .nockerlFocusable(isSelected)
+        .nockerlFocusEffectDisabled()
+        .focused($focusedGround, equals: ground)
+    }
+
+    @ViewBuilder
     private func layoutBody(_ palette: NockerlPalette) -> some View {
+        let count = NockerlGround.allCases.count
+        let targetWeights = (0..<count).map { $0 == selectedIndex ? CGFloat(1) : CGFloat(0) }
+
         if #available(macOS 13.0, iOS 16.0, *) {
-            GroundChoiceLayout(selectedIndex: selectedIndex) {
-                ForEach(Array(NockerlGround.allCases.enumerated()), id: \.element.id) { index, ground in
-                    GroundChoiceStrip(
-                        ground: ground,
-                        index: index,
-                        count: NockerlGround.allCases.count,
-                        isSelected: ground == selection,
-                        isGroupFocused: isFocused,
-                        palette: palette,
-                        reduceMotion: reduceMotion,
-                        overrideContainerWidth: measuredWidth > 0 ? measuredWidth : nil
-                    ) {
-                        selection = ground
-                    }
-                }
-            }
+            GroundChoiceAnimatedStrips(
+                openWeights: targetWeights,
+                selection: selection,
+                focusedGround: $focusedGround,
+                showFocusRing: keyboardFocus.isVisible,
+                palette: palette,
+                baseColor: baseColor,
+                measuredWidth: measuredWidth,
+                onSelect: { selectByPointer($0) }
+            )
             .background(
                 GeometryReader { geo in
                     Color.clear.preference(key: GroundChoiceWidthKey.self, value: geo.size.width)
@@ -131,19 +187,13 @@ public struct NockerlGroundChoice: View {
         return ZStack(alignment: .topLeading) {
             ForEach(Array(NockerlGround.allCases.enumerated()), id: \.element.id) { index, ground in
                 let rect = frames[index]
-                GroundChoiceStrip(
-                    ground: ground,
+                stripView(
                     index: index,
-                    count: NockerlGround.allCases.count,
-                    isSelected: ground == selection,
-                    isGroupFocused: isFocused,
+                    ground: ground,
                     palette: palette,
-                    reduceMotion: reduceMotion,
                     overrideIsRow: isRow,
-                    overrideContainerWidth: width
-                ) {
-                    selection = ground
-                }
+                    overrideWidth: width
+                )
                 .frame(width: rect.width, height: rect.height)
                 .offset(x: rect.minX, y: rect.minY)
             }
@@ -171,8 +221,20 @@ public struct NockerlGroundChoice: View {
         NockerlGround.allCases.firstIndex(of: selection) ?? 0
     }
 
-    private func move(_ step: Int) {
-        selection = Self.nextGround(from: selection, step: step)
+    private func moveByKey(_ step: Int) {
+        selectByKey(Self.nextGround(from: selection, step: step))
+    }
+
+    private func selectByKey(_ next: NockerlGround) {
+        keyboardFocus.noteKeyboard()
+        selection = next
+        focusedGround = next
+    }
+
+    private func selectByPointer(_ next: NockerlGround) {
+        keyboardFocus.notePointer()
+        selection = next
+        focusedGround = next
     }
 
     /// Fixed logical ground size inside each strip for a given container width. Stays constant
@@ -202,6 +264,13 @@ public struct NockerlGroundChoice: View {
     /// Computes exact overlapping frames for all eight strips inside `containerWidth`.
     static func stripFrames(containerWidth: CGFloat, selectedIndex: Int) -> [CGRect] {
         let count = NockerlGround.allCases.count
+        let weights = (0..<count).map { $0 == selectedIndex ? CGFloat(1) : CGFloat(0) }
+        return stripFrames(containerWidth: containerWidth, openWeights: weights)
+    }
+
+    /// Computes exact overlapping frames for all eight strips given per-strip open weights in `0...1`.
+    static func stripFrames(containerWidth: CGFloat, openWeights: [CGFloat]) -> [CGRect] {
+        let count = NockerlGround.allCases.count
         let isRow = containerWidth >= rowMinWidth
         var frames: [CGRect] = []
         frames.reserveCapacity(count)
@@ -209,11 +278,15 @@ public struct NockerlGroundChoice: View {
         if isRow {
             let overlap = cutRow - stripGap
             let totalWidth = containerWidth + CGFloat(count - 1) * overlap
-            let totalWeight = CGFloat(count - 1) + selectedFlexGrow
+            let grow = rowOpenGrow(for: containerWidth)
+            let weights: [CGFloat] = (0..<count).map { i in
+                let t = i < openWeights.count ? max(0, min(1, openWeights[i])) : 0
+                return 1.0 + (grow - 1.0) * t
+            }
+            let totalWeight = max(1, weights.reduce(0, +))
             var x: CGFloat = 0
             for i in 0..<count {
-                let weight: CGFloat = i == selectedIndex ? selectedFlexGrow : 1.0
-                let w = totalWidth * (weight / totalWeight)
+                let w = totalWidth * (weights[i] / totalWeight)
                 frames.append(CGRect(x: x, y: 0, width: w, height: rowHigh))
                 x += w - overlap
             }
@@ -221,7 +294,8 @@ public struct NockerlGroundChoice: View {
             let overlap = cutStack - stripGap
             var y: CGFloat = 0
             for i in 0..<count {
-                let h = (i == selectedIndex ? stripOpen : stripThin) + cutStack
+                let t = i < openWeights.count ? max(0, min(1, openWeights[i])) : 0
+                let h = stripThin + (stripOpen - stripThin) * t + cutStack
                 frames.append(CGRect(x: 0, y: y, width: containerWidth, height: h))
                 y += h - overlap
             }
@@ -230,7 +304,7 @@ public struct NockerlGroundChoice: View {
     }
 }
 
-// MARK: - Strip position & polygon shape
+// MARK: - Strip position, polygon shape, and annular ring
 
 enum StripPosition {
     case first
@@ -309,6 +383,29 @@ struct GroundStripShape: Shape {
     }
 }
 
+/// Hollow band between `outerInset` and `innerInset` of a strip polygon, filled with even-odd
+/// winding so it draws cleanly over the ground without ever painting a solid block underneath.
+private struct GroundStripRing: Shape {
+    let isRow: Bool
+    let position: StripPosition
+    let cut: CGFloat
+    let outerInset: CGFloat
+    let innerInset: CGFloat
+    let cornerRadius: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var path = GroundStripShape(
+            isRow: isRow, position: position, cut: cut, inset: outerInset, cornerRadius: cornerRadius
+        ).path(in: rect)
+        path.addPath(
+            GroundStripShape(
+                isRow: isRow, position: position, cut: cut, inset: innerInset, cornerRadius: cornerRadius
+            ).path(in: rect)
+        )
+        return path
+    }
+}
+
 // MARK: - Single strip view
 
 private struct GroundChoiceStrip: View {
@@ -316,9 +413,10 @@ private struct GroundChoiceStrip: View {
     let index: Int
     let count: Int
     let isSelected: Bool
-    let isGroupFocused: Bool
+    var openProgress: CGFloat? = nil
+    let showFocusRing: Bool
     let palette: NockerlPalette
-    let reduceMotion: Bool
+    let baseColor: Color
     var overrideIsRow: Bool? = nil
     var overrideContainerWidth: CGFloat? = nil
     let onSelect: () -> Void
@@ -329,210 +427,249 @@ private struct GroundChoiceStrip: View {
         return .middle
     }
 
-    private var showFocusRing: Bool { isGroupFocused && isSelected }
-
-    private var ringInset: CGFloat {
-        if showFocusRing {
-            return NockerlSpace.space1 + NockerlSpace.space05
-        }
-        if isSelected {
-            return NockerlSpace.space05
-        }
-        return NockerlSpace.space0
-    }
-
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
             let isRow = overrideIsRow ?? (abs(h - NockerlGroundChoice.rowHigh) < 1.0 && w > 0)
             let cut = isRow ? NockerlGroundChoice.cutRow : NockerlGroundChoice.cutStack
+            let containerW = resolvedContainerWidth(isRow: isRow, stripWidth: w)
+            let logicalSize = NockerlGroundChoice.stripGroundSize(containerWidth: containerW)
+            let surfaceSize = fixedSurfaceSize(isRow: isRow, containerWidth: containerW)
+            let closedWidth = NockerlGroundChoice.closedStripWidth(for: containerW)
             let outerShape = NockerlGroundChoice.stripShape(at: index, isRow: isRow)
-            let innerShape = NockerlGroundChoice.stripShape(at: index, isRow: isRow, inset: ringInset)
-            let logicalSize = fixedGroundSize(isRow: isRow, stripWidth: w)
 
             ZStack(alignment: .bottomLeading) {
-                // Outer polygon carries the cyan selection edge (and focus ring when focused).
-                if showFocusRing {
-                    outerShape.fill(palette.accentPrimary)
-                    GroundStripShape(
-                        isRow: isRow,
-                        position: position,
-                        cut: cut,
-                        inset: NockerlSpace.space05,
-                        cornerRadius: NockerlRadius.control
-                    )
-                    .fill(palette.canvas)
-                    GroundStripShape(
-                        isRow: isRow,
-                        position: position,
-                        cut: cut,
-                        inset: NockerlSpace.space1,
-                        cornerRadius: NockerlRadius.control
-                    )
-                    .fill(palette.accentPrimary)
-                } else if isSelected {
-                    outerShape.fill(palette.accentPrimary)
-                }
+                // Solid base tone behind the Metal surface so nothing bare or cyan ever flashes.
+                outerShape.fill(baseColor)
 
-                // Inner clipped ground + name.
-                innerContent(
+                // Full open-strip size from the start: opening reveals more of the live surface
+                // through the strip clip without resizing the Metal drawable on every frame.
+                GroundSurface(
+                    explicitGround: ground,
+                    paused: false,
+                    zoom: 0.5,
+                    fixedLogicalSize: logicalSize
+                )
+                .frame(width: surfaceSize.width, height: surfaceSize.height)
+                .frame(width: w, height: h, alignment: .topLeading)
+
+                // One label that turns, grows, moves, and changes color over the same 320 ms.
+                GroundChoiceLabel(
+                    name: ground.name,
                     isRow: isRow,
+                    position: position,
                     cut: cut,
-                    stripWidth: w,
-                    stripHeight: h,
-                    logicalSize: logicalSize,
-                    innerShape: innerShape
+                    closedWidth: closedWidth,
+                    openColor: palette.accentPrimary,
+                    closedColor: palette.onCanvas,
+                    openProgress: openProgress ?? (isSelected ? 1 : 0)
                 )
             }
+            .frame(width: w, height: h, alignment: .bottomLeading)
             .clipShape(outerShape)
+            .nockerlDrawnOver {
+                ringOverlay(isRow: isRow, cut: cut)
+            }
             .nockerlOnPress(in: outerShape, onSelect)
             .accessibilityLabel(ground.name)
             .accessibilityAddTraits(isSelected ? [.isSelected] : [])
         }
     }
 
-    private func fixedGroundSize(isRow: Bool, stripWidth: CGFloat) -> CGSize {
+    private func resolvedContainerWidth(isRow: Bool, stripWidth: CGFloat) -> CGFloat {
+        if let measured = overrideContainerWidth, measured > 0 {
+            return measured
+        }
         if isRow {
-            let containerW: CGFloat
-            if let measured = overrideContainerWidth, measured > 0 {
-                containerW = measured
-            } else {
-                // Pass-1 fallback (e.g. ImageRenderer before preference change): subtract the
-                // 7 strip overlaps (cutRow - stripGap) so the width matches the real container width.
-                let totalWeight = CGFloat(count - 1) + NockerlGroundChoice.selectedFlexGrow
-                let weight: CGFloat = isSelected ? NockerlGroundChoice.selectedFlexGrow : 1.0
-                let overlapSum = CGFloat(count - 1) * (NockerlGroundChoice.cutRow - NockerlGroundChoice.stripGap)
-                containerW = max(NockerlGroundChoice.rowMinWidth, stripWidth * (totalWeight / weight) - overlapSum)
-            }
-            return NockerlGroundChoice.stripGroundSize(containerWidth: containerW)
-        } else {
-            let containerW = (overrideContainerWidth ?? 0) > 0 ? overrideContainerWidth! : stripWidth
+            let totalWeight = CGFloat(count - 1) + NockerlGroundChoice.selectedFlexGrow
+            let weight: CGFloat = isSelected ? NockerlGroundChoice.selectedFlexGrow : 1.0
+            let overlapSum = CGFloat(count - 1) * (NockerlGroundChoice.cutRow - NockerlGroundChoice.stripGap)
+            return max(NockerlGroundChoice.rowMinWidth, stripWidth * (totalWeight / weight) - overlapSum)
+        }
+        return max(120, stripWidth)
+    }
+
+    /// Fixed Metal surface frame large enough for an open strip at `containerWidth`, so selecting a
+    /// strip never resizes the backing drawable.
+    private func fixedSurfaceSize(isRow: Bool, containerWidth: CGFloat) -> CGSize {
+        if isRow {
             return CGSize(
-                width: max(120, containerW),
+                width: ceil(NockerlGroundChoice.openStripWidth(for: containerWidth)),
+                height: NockerlGroundChoice.rowHigh
+            )
+        } else {
+            return CGSize(
+                width: max(1, containerWidth),
                 height: NockerlGroundChoice.stripOpen + NockerlGroundChoice.cutStack
             )
         }
     }
 
     @ViewBuilder
-    private func innerContent(
-        isRow: Bool,
-        cut: CGFloat,
-        stripWidth: CGFloat,
-        stripHeight: CGFloat,
-        logicalSize: CGSize,
-        innerShape: GroundStripShape
-    ) -> some View {
-        let innerW = max(1, stripWidth - ringInset * 2)
-        let innerH = max(1, stripHeight - ringInset * 2)
+    private func ringOverlay(isRow: Bool, cut: CGFloat) -> some View {
+        let step1 = NockerlSpace.space05
+        let step2 = NockerlSpace.space1
+        let step3 = NockerlSpace.space1 + NockerlSpace.space05
 
-        #if os(macOS)
-        let clip = makeClipSpec(
-            innerShape: innerShape,
-            innerRect: CGRect(x: 0, y: 0, width: innerW, height: innerH)
-        )
-        let groundView = GroundSurface(
-            explicitGround: ground,
-            paused: false,
-            zoom: 0.5,
-            fixedLogicalSize: logicalSize,
-            clipSpec: clip
-        )
-        #else
-        let groundView = GroundSurface(
-            explicitGround: ground,
-            paused: false,
-            zoom: 0.5,
-            fixedLogicalSize: logicalSize
-        )
-        #endif
-
-        groundView
-            .frame(width: innerW, height: innerH)
-            .nockerlDrawnOver(.bottomLeading) {
-                labelView(isRow: isRow, cut: cut, innerWidth: innerW)
-            }
-            .clipShape(
-                GroundStripShape(
-                    isRow: isRow,
-                    position: position,
-                    cut: cut,
-                    inset: 0,
-                    cornerRadius: max(0, NockerlRadius.control - ringInset)
-                )
+        // Always keep the ring shapes in the tree so they track the live strip bounds during the
+        // 320 ms opening instead of being inserted at the final width by a transition.
+        ZStack {
+            GroundStripRing(
+                isRow: isRow, position: position, cut: cut,
+                outerInset: 0, innerInset: step1, cornerRadius: NockerlRadius.control
             )
-            .padding(ringInset)
-    }
+            .fill(palette.accentPrimary, style: FillStyle(eoFill: true))
+            .opacity(isSelected || showFocusRing ? 1 : 0)
 
-    #if os(macOS)
-    private func makeClipSpec(innerShape: GroundStripShape, innerRect: CGRect) -> GroundClipSpec {
-        let localShape = GroundStripShape(
-            isRow: innerShape.isRow,
-            position: innerShape.position,
-            cut: innerShape.cut,
-            inset: 0,
-            cornerRadius: max(0, NockerlRadius.control - ringInset)
-        )
-        let (p0, p1, p2, p3) = localShape.vertices(in: innerRect)
-        let flags = localShape.roundFlags()
-        return GroundClipSpec.quad(
-            p0, p1, p2, p3,
-            rect: innerRect,
-            cornerRadius: max(0, NockerlRadius.control - ringInset),
-            roundTL: flags.tl, roundTR: flags.tr, roundBR: flags.br, roundBL: flags.bl
-        )
-    }
-    #endif
+            GroundStripRing(
+                isRow: isRow, position: position, cut: cut,
+                outerInset: step1, innerInset: step2, cornerRadius: NockerlRadius.control
+            )
+            .fill(palette.canvas, style: FillStyle(eoFill: true))
+            .opacity(showFocusRing ? 1 : 0)
 
-    @ViewBuilder
-    private func labelView(isRow: Bool, cut: CGFloat, innerWidth: CGFloat) -> some View {
-        let textColor = isSelected ? palette.accentPrimary : palette.onCanvas
-        if isRow {
-            if isSelected {
-                Text(ground.name)
-                    .font(.nockerl(size: NockerlFontSize.size28, weight: .ultraLight))
-                    .foregroundColor(textColor)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .offset(
-                        x: NockerlSpace.space4 + NockerlSpace.space05,
-                        y: -(NockerlSpace.space4 - NockerlSpace.space05)
-                    )
-            } else {
-                // Unselected strip in row mode: name runs parallel to the slanted cut.
-                let angle = Angle(radians: atan2(Double(cut), Double(NockerlGroundChoice.rowHigh)) - .pi / 2.0)
-                let startX = innerWidth / 2.0 - cut / 2.0 + NockerlSpace.space2 + NockerlSpace.spacePx
-                Text(ground.name)
-                    .font(.nockerl(size: NockerlFontSize.size20, weight: .ultraLight))
-                    .foregroundColor(textColor)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .rotationEffect(angle, anchor: .bottomLeading)
-                    .offset(
-                        x: startX,
-                        y: -(NockerlSpace.space4 - NockerlSpace.space05)
-                    )
-            }
-        } else {
-            let bottomPad: CGFloat = isSelected
-                ? (NockerlSpace.space6 - NockerlSpace.space05)
-                : (position == .last ? (NockerlSpace.space4 + NockerlSpace.space05) : (NockerlSpace.space4 - NockerlSpace.spacePx))
-            Text(ground.name)
-                .font(.nockerl(size: isSelected ? NockerlFontSize.size28 : NockerlFontSize.size20, weight: .ultraLight))
-                .foregroundColor(textColor)
-                .lineLimit(1)
-                .fixedSize()
-                .offset(x: NockerlSpace.space4, y: -bottomPad)
+            GroundStripRing(
+                isRow: isRow, position: position, cut: cut,
+                outerInset: step2, innerInset: step3, cornerRadius: NockerlRadius.control
+            )
+            .fill(palette.accentPrimary, style: FillStyle(eoFill: true))
+            .opacity(showFocusRing && isSelected ? 1 : 0)
         }
     }
 }
 
-// MARK: - Synchronous pass-1 Layout (macOS 13+, iOS 16+)
+/// Single strip name that smoothly interpolates size, angle, position, and color over the opening
+/// transition instead of cross-fading two separate `Text` views.
+private struct GroundChoiceLabel: View, Animatable {
+    let name: String
+    let isRow: Bool
+    let position: StripPosition
+    let cut: CGFloat
+    let closedWidth: CGFloat
+    let openColor: Color
+    let closedColor: Color
+    var openProgress: CGFloat
+
+    var animatableData: CGFloat {
+        get { openProgress }
+        set { openProgress = newValue }
+    }
+
+    private var blendedColor: Color {
+        let t = Double(max(0, min(1, openProgress)))
+        if t <= 0 { return closedColor }
+        if t >= 1 { return openColor }
+        guard let a = NockerlContrast.sRGBAComponents(of: closedColor),
+              let b = NockerlContrast.sRGBAComponents(of: openColor) else {
+            return t >= 0.5 ? openColor : closedColor
+        }
+        return Color(
+            red: a.r + (b.r - a.r) * t,
+            green: a.g + (b.g - a.g) * t,
+            blue: a.b + (b.b - a.b) * t,
+            opacity: a.a + (b.a - a.a) * t
+        )
+    }
+
+    private func layoutMetrics(for t: CGFloat) -> (angle: Angle, x: CGFloat, y: CGFloat) {
+        if isRow {
+            let closedAngle = atan2(Double(cut), Double(NockerlGroundChoice.rowHigh)) - .pi / 2.0
+            let angle = Angle(radians: closedAngle * (1.0 - Double(t)))
+            let closedX = closedWidth / 2.0 - cut / 2.0 + NockerlSpace.space2 + NockerlSpace.spacePx
+            let openX = NockerlSpace.space05 + NockerlSpace.space4 + NockerlSpace.space05
+            let closedY = -(NockerlSpace.space4 - NockerlSpace.space05)
+            let openY = -(NockerlSpace.space05 + NockerlSpace.space4 - NockerlSpace.space05)
+            return (angle, closedX + (openX - closedX) * t, closedY + (openY - closedY) * t)
+        } else {
+            let closedX = NockerlSpace.space4
+            let openX = NockerlSpace.space05 + NockerlSpace.space4
+            let closedY: CGFloat = -(
+                position == .last
+                    ? (NockerlSpace.space4 + NockerlSpace.space05)
+                    : (NockerlSpace.space4 - NockerlSpace.spacePx)
+            )
+            let openY = -(NockerlSpace.space05 + NockerlSpace.space6 - NockerlSpace.space05)
+            return (.zero, closedX + (openX - closedX) * t, closedY + (openY - closedY) * t)
+        }
+    }
+
+    var body: some View {
+        let t = max(0, min(1, openProgress))
+        let fontSize = NockerlFontSize.size20 + (NockerlFontSize.size28 - NockerlFontSize.size20) * t
+        let m = layoutMetrics(for: t)
+
+        Text(name)
+            .font(.nockerl(size: fontSize, weight: .ultraLight))
+            .foregroundColor(blendedColor)
+            .lineLimit(1)
+            .fixedSize()
+            .rotationEffect(m.angle, anchor: .bottomLeading)
+            .offset(x: m.x, y: m.y)
+    }
+}
+
+// MARK: - Animatable strip container + synchronous pass-1 Layout (macOS 13+, iOS 16+)
+
+@available(macOS 13.0, iOS 16.0, *)
+private struct GroundChoiceAnimatedStrips: View, Animatable {
+    var openWeights: [CGFloat]
+    let selection: NockerlGround
+    @FocusState.Binding var focusedGround: NockerlGround?
+    let showFocusRing: Bool
+    let palette: NockerlPalette
+    let baseColor: Color
+    let measuredWidth: CGFloat
+    let onSelect: (NockerlGround) -> Void
+
+    typealias Four = AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>>
+    var animatableData: AnimatablePair<Four, Four> {
+        get {
+            func at(_ i: Int) -> CGFloat { i < openWeights.count ? openWeights[i] : 0 }
+            return AnimatablePair(
+                AnimatablePair(AnimatablePair(at(0), at(1)), AnimatablePair(at(2), at(3))),
+                AnimatablePair(AnimatablePair(at(4), at(5)), AnimatablePair(at(6), at(7)))
+            )
+        }
+        set {
+            openWeights = [
+                newValue.first.first.first, newValue.first.first.second,
+                newValue.first.second.first, newValue.first.second.second,
+                newValue.second.first.first, newValue.second.first.second,
+                newValue.second.second.first, newValue.second.second.second,
+            ]
+        }
+    }
+
+    var body: some View {
+        GroundChoiceLayout(openWeights: openWeights) {
+            ForEach(Array(NockerlGround.allCases.enumerated()), id: \.element.id) { index, ground in
+                let isSelected = ground == selection
+                let progress = index < openWeights.count ? openWeights[index] : (isSelected ? 1 : 0)
+                GroundChoiceStrip(
+                    ground: ground,
+                    index: index,
+                    count: NockerlGround.allCases.count,
+                    isSelected: isSelected,
+                    openProgress: progress,
+                    showFocusRing: showFocusRing && isSelected,
+                    palette: palette,
+                    baseColor: baseColor,
+                    overrideContainerWidth: measuredWidth > 0 ? measuredWidth : nil
+                ) {
+                    onSelect(ground)
+                }
+                .nockerlFocusable(isSelected)
+                .nockerlFocusEffectDisabled()
+                .focused($focusedGround, equals: ground)
+            }
+        }
+    }
+}
 
 @available(macOS 13.0, iOS 16.0, *)
 private struct GroundChoiceLayout: Layout {
-    let selectedIndex: Int
+    let openWeights: [CGFloat]
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? 360
@@ -543,7 +680,7 @@ private struct GroundChoiceLayout: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let frames = NockerlGroundChoice.stripFrames(containerWidth: bounds.width, selectedIndex: selectedIndex)
+        let frames = NockerlGroundChoice.stripFrames(containerWidth: bounds.width, openWeights: openWeights)
         for (index, subview) in subviews.enumerated() where index < frames.count {
             let rect = frames[index]
             subview.place(

@@ -127,7 +127,7 @@ public struct NockerlTabs<Panel: View>: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var indicatorNS
-    @FocusState private var tablistFocused: Bool
+    @FocusState private var focusedTab: String?
     @State private var overflowing = false
 
     /// Create a tabs component.
@@ -177,6 +177,14 @@ public struct NockerlTabs<Panel: View>: View {
 
     private var enabledValues: [String] { tabs.filter { !$0.disabled }.map(\.value) }
 
+    /// The single tab that stays in the Tab ring (the active enabled tab, or the first enabled tab).
+    private var tabbableValue: String? {
+        if let active = tabs.first(where: { $0.value == selection && !$0.disabled }) {
+            return active.value
+        }
+        return tabs.first(where: { !$0.disabled })?.value
+    }
+
     // MARK: - Body
 
     public var body: some View {
@@ -195,17 +203,16 @@ public struct NockerlTabs<Panel: View>: View {
     @ViewBuilder
     private func keyboardTablist(_ palette: NockerlPalette) -> some View {
         let list = tablist(palette)
-            .nockerlFocusable()
-            .focused($tablistFocused)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
+            .onChange(of: selection) { next in
+                if focusedTab != nil && focusedTab != next {
+                    focusedTab = tabbableValue
+                }
+            }
 
         if #available(macOS 14.0, iOS 17.0, *) {
             list
-                // v1.15.1: suppress macOS's default focus ring around the whole tab row; focus
-                // reads via the cyan sliding underline + the selected label (the roving model).
-                // Same pattern as the HUD driven-mode fix; keyboard nav + VoiceOver unchanged.
-                .focusEffectDisabled()
                 .onKeyPress(.leftArrow) { move(-1); return .handled }
                 .onKeyPress(.rightArrow) { move(1); return .handled }
                 .onKeyPress(.upArrow) { move(-1); return .handled }
@@ -294,6 +301,7 @@ public struct NockerlTabs<Panel: View>: View {
             ? palette.onCardMuted
             : (isSelected ? palette.accentPrimary : palette.onCardMuted)
 
+        let isTabbable = item.value == tabbableValue && !item.disabled
         return HStack(spacing: NockerlSpace.space2) {
             if let status = item.statusDot {
                 // Per-tab active-engine marker, distinct from the cyan selection underline.
@@ -339,6 +347,9 @@ public struct NockerlTabs<Panel: View>: View {
         // SwiftUI has no role for a tab, so its label and this carry it.
         .accessibilityAddTraits(isSelected && !item.disabled ? .isSelected : [])
         .modifier(CloseAction(close: onClose.map { onClose in { onClose(item.value) } }))
+        .nockerlFocusable(isTabbable)
+        .nockerlFocusEffectDisabled()
+        .focused($focusedTab, equals: item.value)
         .id(item.value)
     }
 
@@ -438,7 +449,11 @@ public struct NockerlTabs<Panel: View>: View {
 
     private func select(_ value: String) {
         guard let item = tabs.first(where: { $0.value == value }), !item.disabled else { return }
+        let wasFocused = focusedTab != nil
         selection = value
+        if wasFocused {
+            focusedTab = value
+        }
     }
 
     private func move(_ step: Int) {
