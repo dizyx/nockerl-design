@@ -5186,6 +5186,13 @@
           "description": "What it does, as a sign in front of its name: <code>attention</code> is a yellow hand, <code>failed</code> a red sign, <code>streaming</code> a thin ring that turns, <code>unread</code> a cyan dot, and <code>active</code> and <code>idle</code> are a gray one."
         },
         {
+          "name": "harness",
+          "type": "NockerlHarness",
+          "optional": true,
+          "default": null,
+          "description": "What program runs the session. With it, the logo takes the place of the dot and sits inside the turning ring, while a yellow hand or a red sign still replaces the logo."
+        },
+        {
           "name": "engineGlyph",
           "type": "ReactNode",
           "optional": true,
@@ -8845,6 +8852,27 @@
         }
       ]
     },
+    "NockerlHarness": {
+      "file": "packages/react/src/sessions.ts",
+      "propsType": "NockerlHarness",
+      "extendsClause": null,
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "What the program is called, like \"Large\". A screen reader says it after the name of the session."
+        },
+        {
+          "name": "logo",
+          "type": "ReactNode",
+          "optional": false,
+          "default": null,
+          "description": "Its logo, kept in its own colors. A screen reader does not read it."
+        }
+      ]
+    },
     "NockerlHoldPlace": {
       "file": "packages/react/src/useHold.ts",
       "propsType": "NockerlHoldPlace",
@@ -10120,6 +10148,13 @@
           "optional": true,
           "default": null,
           "description": "How many subagents run for it."
+        },
+        {
+          "name": "harness",
+          "type": "NockerlHarness",
+          "optional": true,
+          "default": null,
+          "description": "What program runs the session. With it, the logo takes the place of the dot and sits inside the turning ring, while a yellow hand or a red sign still replaces the logo."
         },
         {
           "name": "runsOn",
