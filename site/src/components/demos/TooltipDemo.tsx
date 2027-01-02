@@ -10,8 +10,8 @@
  * its own.
  *
  * On macOS the native `.help(String)` modifier is the tooltip: on icon-only buttons and
- * on onboarding controls, after a fixed delay of about two seconds, on the dark, and
- * high-contrast system surface that apps cannot style. Material 3 has `TooltipBox` and
+ * on onboarding controls, after a fixed delay of about two seconds, on a dark system
+ * surface with a high contrast that apps cannot style. Material 3 has `TooltipBox` and
  * `PlainTooltip`, high-contrast by default (`inverseSurface` / `inverseOnSurface`, which
  * the Nockerl theme maps to `onCanvas` / `canvas`), and icon-only actions there still
  * name themselves with a `contentDescription`. So this web tooltip takes that look: an

@@ -43,7 +43,7 @@ const STAYS = [
   { file: 'scripts/pack-tokens.ts', words: ['index.d.ts'], why: 'a file that the package it builds holds' },
 ];
 
-/** What the words say, when they point at something only a few of us can open. */
+/** What the words say, when they point at something only a few people can open. */
 const POINTING = [
   { says: 'a law', re: /\blaws?\b/gi },
   { says: 'a section sign and a number', re: /§\s*\d/g },
