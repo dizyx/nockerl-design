@@ -198,6 +198,7 @@ class AskedBeforehandTest {
             "something of the app that can be copied" to
                 { NockerlSystemLine("Check-in", defaultExpanded = true, onCopy = {}) { Text(SCRIPT) } },
             "the sessions of a project" to { Bar(GreenhouseSessions) },
+            "the sessions of a project with harness logos" to { Bar(harnessSessions()) },
             "the sessions of a project with a panel" to {
                 NockerlSessionChipsBar(
                     sessions = withLeft(0.6f).take(3),
