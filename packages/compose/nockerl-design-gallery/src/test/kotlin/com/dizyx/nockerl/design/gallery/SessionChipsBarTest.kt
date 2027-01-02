@@ -31,10 +31,15 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlHarness
 import com.dizyx.nockerl.design.components.NockerlRunsOn
 import com.dizyx.nockerl.design.components.NockerlSession
 import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
+import com.dizyx.nockerl.design.components.NockerlSessionState
 import com.dizyx.nockerl.design.components.NockerlSessionState.ASKS
+import com.dizyx.nockerl.design.components.NockerlSessionState.FAILED
+import com.dizyx.nockerl.design.components.NockerlSessionState.NEW
+import com.dizyx.nockerl.design.components.NockerlSessionState.RESTS
 import com.dizyx.nockerl.design.components.NockerlSessionState.WORKS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -563,6 +568,66 @@ class SessionChipsBarTest {
                 "subagents fits inside narrowed chip at 1.3x ($sub in $atStart)",
                 sub.left >= atStart.left && sub.right <= atStart.right + 1f,
             )
+        }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w852dp-h883dp-mdpi")
+    fun `with a harness, the name stays put through all five states, height stays 40, and TalkBack says the harness`() {
+        val flake = NockerlHarness("Large", FlakeLogo)
+        var currentState by mutableStateOf(WORKS)
+        sessions =
+            listOf(
+                NockerlSession("plain", "Plain", RESTS, context = 0.2f),
+                NockerlSession("b1", "Builder 1", currentState, context = 0.72f, subagents = 2, harness = flake),
+            )
+        open = "b1"
+        tools = emptyList()
+        show {
+            val plainChip = placeOf("Plain")
+            val plainName = onNodeWithText("Plain", useUnmergedTree = true).fetchSemanticsNode().place
+            val plainOffset = plainName.left - plainChip.left
+
+            var firstOffset: Float? = null
+            for (state in NockerlSessionState.entries) {
+                runOnIdle {
+                    currentState = state
+                    sessions =
+                        listOf(
+                            NockerlSession("plain", "Plain", RESTS, context = 0.2f),
+                            NockerlSession("b1", "Builder 1", state, context = 0.72f, subagents = 2, harness = flake),
+                        )
+                }
+                waitForIdle()
+                val chipRect = placeOf("Builder 1")
+                val nameRect = onNodeWithText("Builder 1", useUnmergedTree = true).fetchSemanticsNode().place
+                val offset = nameRect.left - chipRect.left
+                assertEquals("chip height stays 40 in $state", 40f, chipRect.height, 0.1f)
+                // Harness sign box is 20dp vs plain 13dp (+7dp before the name).
+                assertEquals("20dp sign box adds 7dp before name in $state", plainOffset + 7f, offset, 0.5f)
+                if (firstOffset == null) {
+                    firstOffset = offset
+                } else {
+                    assertEquals("name never moves in $state", firstOffset, offset, 0.1f)
+                }
+                val expectedState =
+                    when (state) {
+                        WORKS -> "works"
+                        NEW -> "something new"
+                        ASKS -> "waits for an answer"
+                        FAILED -> "failed"
+                        RESTS -> null
+                    }
+                val expectedDesc =
+                    listOfNotNull("Builder 1", "Large", expectedState, "2 subagents", "context 72 percent full")
+                        .joinToString()
+                val desc =
+                    session("Builder 1")
+                        .fetchSemanticsNode()
+                        .config[SemanticsProperties.ContentDescription]
+                        .single()
+                assertEquals(expectedDesc, desc)
+            }
         }
     }
 }

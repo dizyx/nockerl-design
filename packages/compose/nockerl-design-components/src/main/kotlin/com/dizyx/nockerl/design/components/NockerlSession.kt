@@ -47,17 +47,32 @@ data class NockerlSession(
      * afterwards; it counts only in the moment the session arrives.
      */
     val from: String? = null,
+    /**
+     * What program runs the session. With it, the logo takes the place of the dot and sits inside the turning ring,
+     * while a yellow hand or a red x still replaces the logo.
+     */
+    val harness: NockerlHarness? = null,
 ) {
-    /** "Primary, works, 2 subagents, context 58 percent full". */
+    /** "Builder 1, Large, works, 2 subagents, context 72 percent full". */
     internal val said: String
         get() =
             listOfNotNull(
                 name,
+                harness?.name?.takeIf { it.isNotBlank() },
                 state.said,
                 if (subagents == 1) "1 subagent" else "$subagents subagents".takeIf { subagents > 0 },
                 context?.let { "context ${(it.coerceIn(0f, 1f) * 100).roundToInt()} percent full" },
             ).joinToString()
 }
+
+/** What program runs a [NockerlSession], shown as its logo in front of the session name. */
+@Immutable
+data class NockerlHarness(
+    /** What the program is called: "Large". A screen reader says it after the name of the session. */
+    val name: String,
+    /** Its logo, kept in its own colors. A screen reader does not read it. */
+    val logo: ImageVector,
+)
 
 /** What a [NockerlSession] runs on. It stands in the lower edge of a [NockerlSessionChipsBar]. */
 @Immutable
