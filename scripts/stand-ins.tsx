@@ -199,6 +199,7 @@ declare const folderIcon: ReactNode;
 declare const inboxIcon: ReactNode;
 declare const pond: import('@dizyx/nockerl-react').NockerlNavStop;
 declare function Page(props: { id: string }): ReactNode;
+declare function editGroup(name: string): void;
 
 // == photos
 type NockerlPhoto = import('@dizyx/nockerl-react').NockerlPhoto;
@@ -222,11 +223,13 @@ declare function open(name: string): void;
 // == project-page
 declare const tasksIcon: ReactNode;
 declare const filesIcon: ReactNode;
+declare const aboutIcon: ReactNode;
 declare function createSession(): void;
 declare function Chat(props: { of: string; style: import('react').CSSProperties }): ReactNode;
 declare function Tasks(props: { onOpen?: (id: string) => void }): ReactNode;
 declare function Task(props: { id: string }): ReactNode;
 declare function Files(): ReactNode;
+declare function About(): ReactNode;
 
 // == prose
 declare const cleanHtml: string;
