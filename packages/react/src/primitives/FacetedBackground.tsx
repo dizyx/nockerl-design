@@ -185,14 +185,25 @@ export function GroundCanvas({ ground, reduced = false, zoom = 1, stillAt, class
     const measure = (): { pw: number; ph: number; drawDpr: number } => {
       const rawDpr = window.devicePixelRatio || 1;
       const screenDpr = Math.min(rawDpr, 3);
+      const rect = canvas.getBoundingClientRect();
+      const expectedW = Math.round(rect.width * rawDpr);
+      const expectedH = Math.round(rect.height * rawDpr);
+      // Real screens agree with CSS * dpr apart from subpixel edge snapping (at most 2 device px).
+      // Browsers emulating deviceScaleFactor can report CSS pixels in devicePixelContentBoxSize; ignore it then.
+      const trustDevPx =
+        devPx !== null &&
+        devPx.w > 0 &&
+        devPx.h > 0 &&
+        (rect.width <= 0 ||
+          rect.height <= 0 ||
+          (Math.abs(devPx.w - expectedW) <= 2 && Math.abs(devPx.h - expectedH) <= 2));
       let pw: number;
       let ph: number;
-      if (devPx) {
+      if (trustDevPx) {
         const cap = rawDpr > 3 ? 3 / rawDpr : 1;
         pw = Math.max(1, Math.round(devPx.w * cap));
         ph = Math.max(1, Math.round(devPx.h * cap));
       } else {
-        const rect = canvas.getBoundingClientRect();
         pw = Math.max(1, Math.round(rect.width * screenDpr));
         ph = Math.max(1, Math.round(rect.height * screenDpr));
       }

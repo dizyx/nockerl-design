@@ -676,6 +676,37 @@ test('uses exact devicePixelContentBoxSize, caps dpr at 3, falls back when unava
   expect(lastChip()).toMatchObject({ pw: 1200, ph: 640, dpr: 1, vertices: expectedVertices('lines', 1200, 640, 1) });
 });
 
+test('keeps exact devicePixelContentBoxSize on real screens across all scales, and falls back to CSS * dpr when emulated size disagrees', () => {
+  const m = mount(<NockerlFacetedBackground reduced />);
+  const canvas = m.host.querySelector('canvas')!;
+  const sizeOf = () => {
+    const draw = lastChip();
+    return draw && { pw: draw.pw, ph: draw.ph, dpr: draw.dpr };
+  };
+
+  // Real screens: devicePixelContentBoxSize agrees with CSS * dpr within subpixel edge rounding (at most +-1 px) and wins unchanged.
+  for (const dpr of [1, 1.25, 1.5, 2, 2.625, 3]) {
+    (window as unknown as { devicePixelRatio: number }).devicePixelRatio = dpr;
+    const cssW = 443.4;
+    const cssH = 900.2;
+    const realW = Math.round(cssW * dpr) + (dpr === 1 ? 0 : 1);
+    const realH = Math.round(cssH * dpr) - (dpr === 1 ? 0 : 1);
+    fireResize(canvas, cssW, cssH, { inlineSize: realW, blockSize: realH });
+    expect(sizeOf(), `real screen dpr=${dpr}`).toEqual({ pw: realW, ph: realH, dpr });
+  }
+
+  // Emulated deviceScaleFactor: devicePixelContentBoxSize reports CSS size (443x900) while devicePixelRatio is 2 -> CSS * dpr wins.
+  for (const dpr of [1.25, 1.5, 2, 2.625, 3]) {
+    (window as unknown as { devicePixelRatio: number }).devicePixelRatio = dpr;
+    fireResize(canvas, 443, 900, { inlineSize: 443, blockSize: 900 });
+    expect(sizeOf(), `emulated dpr=${dpr}`).toEqual({
+      pw: Math.round(443 * dpr),
+      ph: Math.round(900 * dpr),
+      dpr,
+    });
+  }
+});
+
 // ─── less motion ──────────────────────────────────────────────────────────────
 
 test('reduced motion freezes at STILL, follows system preference live, and reduced={false} cannot override it', () => {

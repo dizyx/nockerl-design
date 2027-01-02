@@ -251,4 +251,23 @@ async function testMessageWave(): Promise<{ ringMean: number; farMean: number; r
   };
 }
 
-Object.assign(globalThis, { compareChipVsFill, mountTwenty, testContextLoss, testMessageWave });
+function mountOne(width: number, height: number): Promise<{ cssW: number; cssH: number; pw: number; ph: number; dpr: number }> {
+  flushSync(() =>
+    root.render(
+      <div style={{ width, height, position: 'relative' }}>
+        <NockerlFacetedBackground bare reduced ground="plates" />
+      </div>,
+    ),
+  );
+  return new Promise((resolve) =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const canvas = document.querySelector<HTMLCanvasElement>('.nk-fb-canvas')!;
+        const rect = canvas.getBoundingClientRect();
+        resolve({ cssW: rect.width, cssH: rect.height, pw: canvas.width, ph: canvas.height, dpr: window.devicePixelRatio });
+      }),
+    ),
+  );
+}
+
+Object.assign(globalThis, { compareChipVsFill, mountTwenty, mountOne, testContextLoss, testMessageWave });

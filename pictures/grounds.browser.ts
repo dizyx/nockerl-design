@@ -110,3 +110,16 @@ test('sending a message in NockerlChatInput changes pixels in a ring around the 
   expect(res.ringPctOver3).toBeGreaterThan(2);
   expect(res.ringMean).toBeGreaterThan(res.farMean * 2);
 }, 30_000);
+
+test('with emulated deviceScaleFactor 2, the ground draws at full backing pixel resolution', async () => {
+  const scaled = await page.context().browser()!.newPage({ deviceScaleFactor: 2, viewport: { width: 443, height: 900 } });
+  try {
+    await scaled.goto(page.url());
+    const res = await scaled.evaluate(() =>
+      (globalThis as unknown as { mountOne: (w: number, h: number) => Promise<{ cssW: number; cssH: number; pw: number; ph: number; dpr: number }> }).mountOne(443, 900),
+    );
+    expect(res).toEqual({ cssW: 443, cssH: 900, pw: 886, ph: 1800, dpr: 2 });
+  } finally {
+    await scaled.close();
+  }
+}, 30_000);
