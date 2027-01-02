@@ -4015,10 +4015,10 @@
         },
         {
           "name": "onEditGroup",
-          "type": "(name: string) => void",
+          "type": "(id: string) => void",
           "optional": true,
           "default": null,
-          "description": "Somebody wants to change an organization. A pencil stands behind the name of the open one then, in the list with all projects."
+          "description": "Somebody wants to change an organization. A pencil stands behind the name of the open one then, in the list with all projects, and calls this with its <code>id</code> (or its <code>name</code> when it has none)."
         },
         {
           "name": "onMove",
@@ -5009,6 +5009,13 @@
           "optional": true,
           "default": null,
           "description": "The <code>id</code> of the open one of them. In a window from 1240 on it stands in a pane beside the chat. A smaller window shows it only when somebody asks for it: not in the beginning, and not when a window gets smaller."
+        },
+        {
+          "name": "defaultToolOpen",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Opens <code>tool</code> in the beginning also where it comes from below, as for an address that leads right to a tool."
         },
         {
           "name": "onTool",
@@ -9742,6 +9749,13 @@
       "propsType": "NockerlNavGroup",
       "extendsClause": null,
       "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Stable identifier of the organization. Without it, <code>name</code> is used."
+        },
         {
           "name": "name",
           "type": "string",

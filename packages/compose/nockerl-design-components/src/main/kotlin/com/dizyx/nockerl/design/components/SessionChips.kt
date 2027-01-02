@@ -369,6 +369,18 @@ private class SessionChipsLayout(
     private fun named(places: List<RowPiece>) = entries.map { it.id }.zip(places).toMap()
 }
 
+/** How wide the fade at one end is: none when nothing stands behind it, full from its full width on, and growing in between. */
+internal fun sessionFadeWidth(
+    more: Float,
+    full: Float,
+    hasHand: Boolean,
+): Float =
+    when {
+        more <= 0f -> 0f
+        hasHand -> full
+        else -> minOf(full, more)
+    }
+
 /** Where the row goes on, its end fades. Beside an open one or held x, it begins after them and never cuts through the open session. */
 private fun ContentDrawScope.fadesAtEnds(
     state: SessionChipsState,
@@ -384,7 +396,13 @@ private fun ContentDrawScope.fadesAtEnds(
     for (end in RowEnd.entries) {
         val goesOn = if (end == RowEnd.START) state.scroll.canScrollBackward else state.scroll.canScrollForward
         if (!goesOn) continue
-        var wide = (if (waits == end) FADES_AT_HAND else FADES).toPx()
+        val more =
+            if (end == RowEnd.START) {
+                state.scroll.value.toFloat()
+            } else {
+                (state.scroll.maxValue - state.scroll.value).toFloat()
+            }
+        var wide = sessionFadeWidth(more, (if (waits == end) FADES_AT_HAND else FADES).toPx(), waits == end)
         val held = state.heldAt(end, open)
         var from = if (held > 0) (state.around + held).toFloat() else 0f
         if (openStart != null && openWidth > 0f && size.width > 0f) {

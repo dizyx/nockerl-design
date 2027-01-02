@@ -676,3 +676,57 @@ test('with a harness, the box is 20x20, row height stays 40, every state matches
     await page.emulateMedia({ reducedMotion: 'no-preference' });
   }
 });
+
+test('the fade at each end only grows as wide as what stands behind it', async () => {
+  await show({ only: 2, title: undefined, tools: [] }, 850);
+  const full = await page.evaluate(() => {
+    const pill = document.querySelector<HTMLElement>('.nk-scb')!;
+    const sessions = document.querySelector<HTMLElement>('.nk-scb__sessions')!;
+    return {
+      pillW: Math.round(pill.getBoundingClientRect().width),
+      start: parseFloat(sessions.style.getPropertyValue('--nk-scb-fades-start')),
+      end: parseFloat(sessions.style.getPropertyValue('--nk-scb-fades-end')),
+    };
+  });
+  expect([full.start, full.end]).toEqual([0, 0]);
+
+  const readFades = () =>
+    page.evaluate(() => {
+      const scroller = document.querySelector<HTMLElement>('.nk-scb__scroll')!;
+      const sessions = document.querySelector<HTMLElement>('.nk-scb__sessions')!;
+      const moreStart = scroller.scrollLeft;
+      const moreEnd = scroller.scrollWidth - scroller.clientWidth - scroller.scrollLeft;
+      return {
+        moreStart,
+        moreEnd,
+        start: parseFloat(sessions.style.getPropertyValue('--nk-scb-fades-start')),
+        end: parseFloat(sessions.style.getPropertyValue('--nk-scb-fades-end')),
+      };
+    });
+
+  // Only 8px wider than its room: end fade stays around 8px instead of 30px, leaving the plus clear.
+  await show({ only: 2, title: undefined, tools: [], room: full.pillW - 8 }, 850);
+  const slight = await readFades();
+  expect(slight.moreEnd).toBeGreaterThanOrEqual(6);
+  expect(slight.moreEnd).toBeLessThanOrEqual(10);
+  expect(slight.start).toBe(0);
+  expect(Math.abs(slight.end - slight.moreEnd)).toBeLessThanOrEqual(1.5);
+
+  // Scrolled 3px in: both ends fade only by how much stands behind each edge.
+  await scrollBy(3);
+  const mid = await readFades();
+  expect(Math.abs(mid.start - mid.moreStart)).toBeLessThanOrEqual(1.5);
+  expect(Math.abs(mid.end - mid.moreEnd)).toBeLessThanOrEqual(1.5);
+
+  // Scrolled to the end: end fade disappears and start fade matches total overflow.
+  await scrollBy(20);
+  const atEnd = await readFades();
+  expect(atEnd.end).toBe(0);
+  expect(Math.abs(atEnd.start - atEnd.moreStart)).toBeLessThanOrEqual(1.5);
+
+  // With plenty of overflow (> 30px), the fade reaches its full 30px width.
+  await show({ sessions: [...LONG_SESSIONS], open: 's1', states: { s5: 'rests' }, title: undefined, tools: [] }, 411);
+  const wide = await readFades();
+  expect(wide.moreEnd).toBeGreaterThan(35);
+  expect(wide.end).toBe(30);
+});

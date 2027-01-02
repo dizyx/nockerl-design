@@ -46,7 +46,7 @@ export function findAll(words: string, chosen: string | undefined, { projects, p
     : eachOnce(
         [
           ...hidden.map((sign): NavFound => ({ sign, where: sign.group, kind: 'hidden' })),
-          ...(groups.find(({ name }) => name === chosen)?.projects ?? []).map((sign) => found(sign)),
+          ...(groups.find(({ id }) => id === chosen)?.projects ?? []).map((sign) => found(sign)),
         ],
         ({ sign }) => sign.id,
       );

@@ -9,10 +9,17 @@
  * same whether you can edit it or not. The caret and the selection have the accent color
  * (the selection is the soft wash, never an opaque fill).
  */
-import { EditorView } from '@codemirror/view';
+import { EditorView, ViewPlugin } from '@codemirror/view';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 import type { Extension } from '@codemirror/state';
+
+/** A font that arrives late makes the lines higher, and the editor only hears of it at the next key. Without this, its numbers stand beside the wrong lines. */
+const measureOnFonts = ViewPlugin.define((view) => {
+  const again = (): void => view.requestMeasure();
+  document.fonts.addEventListener('loadingdone', again);
+  return { destroy: () => document.fonts.removeEventListener('loadingdone', again) };
+});
 
 export function nockerlCodeMirrorTheme(): Extension[] {
   const theme = EditorView.theme({
@@ -59,5 +66,5 @@ export function nockerlCodeMirrorTheme(): Extension[] {
     { tag: tags.punctuation, color: 'var(--color-on-card-muted)' },
   ]);
 
-  return [theme, syntaxHighlighting(highlight)];
+  return [theme, syntaxHighlighting(highlight), measureOnFonts];
 }

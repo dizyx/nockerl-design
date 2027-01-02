@@ -2,6 +2,7 @@ package com.dizyx.nockerl.design.components
 
 /** An organization with the signs of all its projects. */
 internal class NavGroup(
+    val id: String,
     val name: String,
     val projects: List<NavSign>,
 )
@@ -42,7 +43,7 @@ internal fun findAll(
 
     fun NavSign.found(where: String?) = NavFound(this, where, if (id in onLine) NavFoundKind.ON else NavFoundKind.NEW)
     if (words.isBlank()) {
-        val projects = groups.firstOrNull { it.name == chosen }?.projects.orEmpty()
+        val projects = groups.firstOrNull { it.id == chosen }?.projects.orEmpty()
         val above = hidden.map { NavFound(it, it.group, NavFoundKind.HIDDEN) }
         return (above + projects.map { it.found(where = null) }).distinctBy { it.sign.id }.sortedBy { it.kind }
     }

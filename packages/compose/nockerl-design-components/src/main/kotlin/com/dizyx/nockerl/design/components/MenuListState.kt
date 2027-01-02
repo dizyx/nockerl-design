@@ -104,7 +104,7 @@ internal class MenuListState {
     ) {
         open = emptyList()
         val all = seen(items)
-        val first = all.firstOrNull { it.item.id == firstId } ?: all.firstOrNull { it.item.enabled }
+        val first = all.firstOrNull { it.item.id == firstId && it.item.enabled } ?: all.firstOrNull { it.item.enabled }
         if (isByKey && first != null) wanted = first.way else focus.requestFocus()
     }
 

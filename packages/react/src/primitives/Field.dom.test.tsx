@@ -92,3 +92,20 @@ test.each(BOTH)('%s: className and style belong to the whole of it, and everythi
   await act(() => control.blur());
   expect(heard).toEqual(['in', 'out']);
 });
+
+test.each(BOTH)('%s: an id from the app wins, and the label, help and error point to it', async (_name, Field) => {
+  const { host, control } = await show(<Field id="custom-field" label="Name" value="" helperText="Helpful note" />);
+  expect([control.id, host.querySelector('label')!.htmlFor, control.getAttribute('aria-describedby'), described(control)]).toEqual([
+    'custom-field',
+    'custom-field',
+    'custom-field-help',
+    'Helpful note',
+  ]);
+  const err = await show(<Field id="custom-err" label="Name" value="" errorText="Taken" />);
+  expect([err.control.id, err.host.querySelector('label')!.htmlFor, err.control.getAttribute('aria-describedby'), described(err.control)]).toEqual([
+    'custom-err',
+    'custom-err',
+    'custom-err-help',
+    'Taken',
+  ]);
+});

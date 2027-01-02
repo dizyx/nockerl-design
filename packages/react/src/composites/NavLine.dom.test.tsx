@@ -279,3 +279,53 @@ test('the three dots are open when the open page stands behind them, across the 
   const sideShown = await renderWith('greenhouse', 850, 220);
   expect([dotsClass(sideShown).includes('nk-ns--open'), dotsClass(sideShown).includes('nk-ns--start')]).toEqual([false, false]);
 });
+
+test('the list of all projects keeps the open organization by id across renames and duplicate names', async () => {
+  const edited: string[] = [];
+  host = document.body.appendChild(document.createElement('div'));
+  root = createRoot(host);
+  const renderGroups = async (groups: { id?: string | undefined; name: string; projects: { id: string; name: string }[] }[]): Promise<void> => {
+    await act(() =>
+      root!.render(
+        <NockerlNavLine
+          projects={PROJECTS}
+          groups={groups}
+          open="greenhouse"
+          onOpen={() => {}}
+          onAdd={() => {}}
+          onEditGroup={(id) => void edited.push(id)}
+        >
+          {(id) => <div data-page={id} />}
+        </NockerlNavLine>,
+      ),
+    );
+  };
+  await renderGroups([
+    { id: 'org-1', name: 'Garden', projects: PROJECTS },
+    { id: 'org-2', name: 'House', projects: [{ id: 'kitchen', name: 'Kitchen' }] },
+  ]);
+  await act(() => void host.querySelector<HTMLElement>('[data-sign="nockerl:plus"] .nk-nl-stop')!.click());
+  await wait(200);
+  // Choose House (org-2), then rename it while the list stays open.
+  await act(() => void host.querySelectorAll<HTMLElement>('.nk-na__group')[1]!.click());
+  expect([...host.querySelectorAll<HTMLElement>('.nk-na__row .nk-na__name')].map((el) => el.textContent)).toEqual(['Kitchen']);
+  await renderGroups([
+    { id: 'org-1', name: 'Garden', projects: PROJECTS },
+    { id: 'org-2', name: 'Home', projects: [{ id: 'kitchen', name: 'Kitchen' }] },
+  ]);
+  expect([...host.querySelectorAll<HTMLElement>('.nk-na__group')].map((el) => [el.textContent, el.getAttribute('aria-pressed')])).toEqual([
+    ['Garden', 'false'],
+    ['Home', 'true'],
+  ]);
+  expect([...host.querySelectorAll<HTMLElement>('.nk-na__row .nk-na__name')].map((el) => el.textContent)).toEqual(['Kitchen']);
+
+  // Two organizations with the same name remain distinct by id.
+  await renderGroups([
+    { id: 'org-1', name: 'Shared', projects: PROJECTS },
+    { id: 'org-2', name: 'Shared', projects: [{ id: 'kitchen', name: 'Kitchen' }] },
+  ]);
+  expect([...host.querySelectorAll<HTMLElement>('.nk-na__group')].map((el) => el.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+  expect([...host.querySelectorAll<HTMLElement>('.nk-na__row .nk-na__name')].map((el) => el.textContent)).toEqual(['Kitchen']);
+  await act(() => void host.querySelector<HTMLElement>('.nk-na__edit')!.click());
+  expect(edited).toEqual(['org-2']);
+});

@@ -71,8 +71,8 @@ import com.dizyx.nockerl.design.tokens.NockerlCardShape
  * [projects] and opens it. Without this, there is no plus.
  * @param onClose called with the id of a project that somebody takes off the line, with the x behind its name. The app then
  * opens another one. Without this, nobody can. The last one has no x.
- * @param onEditGroup called with the name of an organization that somebody wants to change. A pencil stands behind the name
- * of the open one then, in the list with all projects. Without this, there is no pencil.
+ * @param onEditGroup called with the id of an organization (or its name when it has none) that somebody wants to change.
+ * A pencil stands behind the name of the open one then, in the list with all projects. Without this, there is no pencil.
  * @param onMove called with the ids of all projects in a new order, after somebody has put one somewhere else on the line. The
  * app keeps that. Without this, nobody can.
  * @param beside the id of a second page beside the open one, or nothing. It has a peak of its own. From 1000dp on, it is a
@@ -231,6 +231,8 @@ data class NockerlNavGroup(
     val name: String,
     /** All of its projects, also the ones on the line. Those have the same [NockerlNavStop.id] here. */
     val projects: List<NockerlNavStop>,
+    /** Stable identifier of the organization. Without it, [name] is used. */
+    val id: String = name,
 )
 
 /**

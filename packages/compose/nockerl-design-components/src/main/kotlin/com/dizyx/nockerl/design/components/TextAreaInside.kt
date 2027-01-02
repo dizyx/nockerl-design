@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlButtonRadius
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
@@ -229,8 +231,12 @@ internal fun TextAreaWell(
                 scrollState = scrollState,
                 decorator = { innerTextField ->
                     Box {
-                        // Label lives on a child inside the field so TalkBack binds it as hint, never replacing text.
-                        Box(Modifier.semantics { text = AnnotatedString(label) })
+                        // Label lives on a 1dp child inside the field so TalkBack and uiautomator keep it
+                        // in the accessibility tree (a 0dp node is pruned) without replacing editable text.
+                        // zIndex(1f) keeps a non-duplicate placeholder from covering the 1dp corner.
+                        if (label.isNotEmpty()) {
+                            Box(Modifier.size(1.dp).zIndex(1f).semantics { text = AnnotatedString(label) })
+                        }
                         if (textNow.isEmpty() && placeholder != null) {
                             val hideDuplicate =
                                 if (placeholder == label) Modifier.clearAndSetSemantics {} else Modifier

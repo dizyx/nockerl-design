@@ -64,3 +64,13 @@ test('in a form: a name, a ref and "required" arrive at the box', async () => {
   const { box } = await show({ ref, name: 'ask', required: true, value: 'yes' } as Partial<NockerlCheckboxProps>);
   expect([box.name, box.required, box.value, ref.current === box]).toEqual(['ask', true, 'yes', true]);
 });
+
+test('an id from the app wins, and the label and error point to it', async () => {
+  const { host, box } = await show({ id: 'terms-box', label: 'I have read it', invalid: true });
+  expect([box.id, host.querySelector('label')!.htmlFor, box.getAttribute('aria-describedby'), document.getElementById('terms-box-err')!.textContent]).toEqual([
+    'terms-box',
+    'terms-box',
+    'terms-box-err',
+    'Required to continue',
+  ]);
+});
