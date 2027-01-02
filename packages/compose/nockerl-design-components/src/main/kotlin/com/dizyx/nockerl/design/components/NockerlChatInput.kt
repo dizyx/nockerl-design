@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
@@ -68,6 +69,8 @@ import com.dizyx.nockerl.design.tokens.NockerlSize
  * @param onOpenHeight called with how much higher the box gets, once at the beginning of each movement, and with 0 as soon
  *   as it closes. So a chat can get as much more room at its end, and nobody loses sight of the last words.
  * @param aside a few quiet words at the end of the empty field, like "No ZDR".
+ * @param focusRequester puts the cursor into the field, and the keyboard comes with it: when a message comes back because
+ *   somebody wants to change it, for example. At the [modifier] it would reach whatever takes the focus first.
  */
 @Composable
 fun NockerlChatInput(
@@ -99,6 +102,7 @@ fun NockerlChatInput(
     keyboardSends: Boolean = false,
     onOpenHeight: ((Dp) -> Unit)? = null,
     aside: NockerlChatAside? = null,
+    focusRequester: FocusRequester? = null,
 ) = ChatInput(
     draft = Draft.Value(value, onValueChange),
     onSend = onSend,
@@ -127,6 +131,7 @@ fun NockerlChatInput(
     keyboardSends = keyboardSends,
     onOpenHeight = onOpenHeight,
     aside = aside,
+    focusRequester = focusRequester,
 )
 
 /**
@@ -167,6 +172,7 @@ fun NockerlChatInput(
     keyboardSends: Boolean = false,
     onOpenHeight: ((Dp) -> Unit)? = null,
     aside: NockerlChatAside? = null,
+    focusRequester: FocusRequester? = null,
 ) = ChatInput(
     draft = remember(state) { Draft.State(state) },
     onSend = onSend,
@@ -195,6 +201,7 @@ fun NockerlChatInput(
     keyboardSends = keyboardSends,
     onOpenHeight = onOpenHeight,
     aside = aside,
+    focusRequester = focusRequester,
 )
 
 @Composable
@@ -226,10 +233,12 @@ private fun ChatInput(
     keyboardSends: Boolean,
     onOpenHeight: ((Dp) -> Unit)?,
     aside: NockerlChatAside?,
+    focusRequester: FocusRequester?,
 ) {
     val onLine = OnLine(question, plan, running, notice, onStop?.let { StopReply(stopping, it) })
     val (box, onOpenChange) = rememberMessageBox(onLine)
     SaysHeight(box, onOpenHeight)
+    val focus = remember(box, focusRequester) { listOfNotNull(box.field, focusRequester) }
     // The message row always stands at the same place in here. So the field keeps its text, the focus and the keyboard
     // when something comes above it.
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -271,7 +280,7 @@ private fun ChatInput(
                     micContentDescription = micContentDescription,
                     action = action,
                     keyboardSends = keyboardSends,
-                    focus = box.field,
+                    focus = focus,
                     isBare = isBare,
                 )
             }

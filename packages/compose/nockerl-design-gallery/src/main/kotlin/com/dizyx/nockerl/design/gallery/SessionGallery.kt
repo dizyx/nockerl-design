@@ -338,7 +338,7 @@ internal fun harnessSessions(): List<NockerlSession> {
     )
 }
 
-private fun coloredDrawing(
+internal fun coloredDrawing(
     path: String,
     color: Color,
     thick: Float = 1.8f,

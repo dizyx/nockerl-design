@@ -50,7 +50,7 @@ function Cut({ about, children }: { about: string; children: ReactNode }) {
   const word = open ? 'Show less' : 'Show all';
   return (
     <div ref={frame} className="nk-ibw">
-      <div ref={box} onFocus={onFocus} className={isCut ? 'nk-ibw__cut' : undefined} style={{ '--nk-ibw-end': `${end}px` } as CSSProperties}>
+      <div ref={box} onFocus={onFocus} className={isCut ? 'nk-ibw__cut' : undefined} style={isLong ? ({ '--nk-ibw-end': `${end}px` } as CSSProperties) : undefined}>
         <div className="nk-ibw__text">{children}</div>
       </div>
       {isLong && (

@@ -9,6 +9,7 @@ import {
   NockerlIcon,
   NockerlIconButton,
   NockerlListItem,
+  NockerlLogo,
   NockerlNumberTiles,
   NockerlOpeningFields,
   NockerlRadioGroup,
@@ -176,6 +177,9 @@ const numbers: Scene = {
 const STAR = <NockerlIcon path="M12 5v14M18.065 8.496l-12.125 7M5.94 8.504l12.125 7" />;
 const SLIDERS = <NockerlIcon path="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3" />;
 const KNOBS = <NockerlIcon path="M10 8h4M12 21v-9M12 8V3M17 16h4M19 12V3M19 21v-5M3 14h4M5 10V3M5 21v-7" />;
+/** Two logos in their own colors, the one drawn in the page and the other one a picture of its own. */
+const LOGO = <NockerlLogo ariaLabel={null} />;
+const DROP = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 16 16"><path fill="#5b9bd5" d="M8 1.5 13 9a5.6 5.6 0 1 1-10 0Z"/></svg>')}`;
 const MODEL: NockerlOpeningField = {
   id: 'model', label: 'Model', value: 'coder-large', icon: STAR,
   content: <NockerlRadioGroup label="Model" showLabel={false} value="large" options={[{ value: 'large', label: 'coder-large' }, { value: 'small', label: 'coder-small' }]} />,
@@ -185,13 +189,13 @@ const WORK: NockerlOpeningField = {
   content: <NockerlSegmentedControl label="Tools" fullWidth value="auto" onChange={nothing} segments={[{ value: 'auto', label: 'Auto' }, { value: 'asks', label: 'Asks first' }, { value: 'none', label: 'None' }]} />,
 };
 const SAMPLING: NockerlOpeningField = { id: 'sampling', label: 'Sampling', icon: KNOBS, content: <NockerlNumberTiles label="Sampling" numbers={NUMBERS} onChange={nothing} onReset={nothing} /> };
-/** Closed, and with each of them open. Three have no room beside each other on a phone. */
+/** Closed, and with each of them open. Three have no room beside each other on a phone. The last two have a logo for a sign. */
 const openings: Scene = {
   name: 'opening-fields',
   widths: [411, 860],
   show: () => (
     <div className="column">
-      {([[[MODEL, WORK], null], [[MODEL, WORK], 'model'], [[MODEL, WORK], 'work'], [[WORK, SAMPLING], 'sampling'], [[MODEL, WORK, SAMPLING], 'model']] as const).map(([fields, open], i) => (
+      {([[[MODEL, WORK], null], [[MODEL, WORK], 'model'], [[MODEL, WORK], 'work'], [[WORK, SAMPLING], 'sampling'], [[MODEL, WORK, SAMPLING], 'model'], [[{ ...MODEL, icon: LOGO }, { ...WORK, icon: <img src={DROP} alt="" /> }], null]] as const).map(([fields, open], i) => (
         <NockerlOpeningFields key={i} fields={[...fields]} open={open} onOpenChange={nothing} />
       ))}
     </div>
