@@ -227,7 +227,7 @@ The one with a head, in `com.dizyx.nockerl.design.components`:
     { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called with the next expansion state when the head is tapped.' },
     { name: 'onClick', type: '(() -> Unit)?', default: 'null', description: 'Makes the whole card tappable when non-null and not expandable.' },
     { name: 'elevation', type: 'Dp', default: 'NockerlElevation.Level2', description: 'How high it lies: <code>Level1</code> to <code>Level4</code> of <code>NockerlElevation</code>.' },
-    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'Body content, padded by 16dp unless <code>flush</code> is true.' },
+    { name: 'content', type: '(@Composable ColumnScope.() -> Unit)?', default: 'null', description: 'What stands on the card, in letters of 14 unless a text says something else. It has 16dp of room around it, or none with <code>flush</code>.' },
   ]}
 />
 

@@ -297,13 +297,17 @@ private fun CardPanel(
             listOf(
                 {
                     if (content != null) {
-                        Column(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .then(if (flush) Modifier else Modifier.padding(Space.space4)),
-                            content = content,
-                        )
+                        CompositionLocalProvider(
+                            LocalTextStyle provides MaterialTheme.typography.bodyMedium.withFullLines(),
+                        ) {
+                            Column(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .then(if (flush) Modifier else Modifier.padding(Space.space4)),
+                                content = content,
+                            )
+                        }
                     }
                 },
                 {

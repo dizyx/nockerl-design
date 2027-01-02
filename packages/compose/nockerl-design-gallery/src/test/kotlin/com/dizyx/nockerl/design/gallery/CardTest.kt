@@ -15,6 +15,8 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -42,9 +44,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.Popup
 import com.dizyx.nockerl.design.components.NockerlButton
@@ -69,6 +73,23 @@ import org.robolectric.annotation.GraphicsMode
 class CardTest {
     @Before
     fun host() = declareHostActivity()
+
+    @Test
+    fun `words in a card have letters of 14, whatever the page around it says`() {
+        var inside: TextStyle? = null
+        showInChat(content = {
+            ProvideTextStyle(TextStyle(fontSize = 23.sp, lineHeight = 30.sp)) {
+                NockerlCard(title = "Greenhouse") {
+                    inside = LocalTextStyle.current
+                    Text("Two beds")
+                }
+            }
+        }) {
+            onNodeWithText("Two beds").assertIsDisplayed()
+            assertEquals(14.sp, inside?.fontSize)
+            assertEquals(20.sp, inside?.lineHeight)
+        }
+    }
 
     @Test
     fun `expandable head merges for TalkBack with state, keeps actions separate, and hides closed body and foot`() {

@@ -65,7 +65,7 @@ export interface NockerlCardProps
   level?: NockerlSurfaceLevel | undefined;
   /** Leaves out the thin line around the card. */
   flat?: boolean | undefined;
-  /** What stands in the card. */
+  /** What stands in the card, in letters of 14 unless it says something else. */
   children?: ReactNode;
 }
 
@@ -77,7 +77,8 @@ const FOOT_CONTROLS = 'button, a, .nk-btn, .nk-ico, .nk-link, [role="button"], [
 const CHEVRON_SIZE = 18;
 
 export const NOCKERL_CARD_STYLES = `
-.nk-card.nk-surface { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; overflow: hidden; font-family: var(--font-family-sans); color: var(--color-on-card); }
+.nk-card.nk-surface { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; overflow: hidden; color: var(--color-on-card);
+  font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
 /* Flat keeps the 1px border box transparent so layout and alignment stay unchanged beside bordered cards. */
 .nk-card.nk-surface--flat { border: var(--space-px) solid transparent; }
 
@@ -120,7 +121,7 @@ export const NOCKERL_CARD_STYLES = `
 
 /* Content & unfold wrapper: hairline lives at the top of the panel so a closed card has none. */
 .nk-card__panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.nk-card__panel--lined { border-top: var(--space-px) solid var(--color-card-hairline); }
+.nk-card__panel--lined { box-sizing: border-box; border-top: var(--space-px) solid var(--color-card-hairline); }
 .nk-card__body { box-sizing: border-box; flex: 1 1 auto; min-width: 0; padding: var(--space-4); }
 .nk-card__body--flush { padding: 0; }
 :where(.nk-card__body > p) { margin: 0; }
