@@ -2,6 +2,18 @@ package com.dizyx.nockerl.design.components
 
 import com.dizyx.nockerl.design.tokens.NockerlGround
 
+/** Lifecycle mode passed into [GroundFrameQueue.frameForTick]. */
+internal enum class GroundRunMode {
+    /** Clock advances at 30 fps; next frame is built off the main thread. */
+    RUNNING,
+
+    /** Clock is paused; keeps the last frame on screen and builds resizes at the clock's current time. */
+    PAUSED,
+
+    /** Animations disabled (`animate = false` or system setting off); always shows the still frame at 24s. */
+    STILL,
+}
+
 /**
  * Decides which built frame [NockerlFacetedBackground] shows at each tick and when the next frame
  * is built off the main thread. Kept free of `android.graphics.Mesh` so pure-JVM tests can drive
@@ -11,9 +23,11 @@ import com.dizyx.nockerl.design.tokens.NockerlGround
  * - If no cached frame matches the wanted `(ground, widthPx, heightPx, dpr)` (or still mode), build
  *   synchronously at once so a page is never blank or stretched.
  * - Color changes never invalidate a frame: the caller only updates the shader uniform.
- * - At each new clock tick while running, promote the finished off-thread frame (if one arrived in
- *   time) and start building the frame for the next tick. If the previous job is still running,
- *   keep the last frame for one more tick without waiting.
+ * - In [GroundRunMode.PAUSED], keep the last shown frame without jumping to 24s; if a new frame is
+ *   needed (size, ground, density, or first draw), build it synchronously at the clock's time.
+ * - At each new clock tick while [GroundRunMode.RUNNING], promote the finished off-thread frame (if
+ *   one arrived in time) and start building the frame for the next tick. If the previous job is
+ *   still running, keep the last frame for one more tick without waiting.
  * - At rest (`scheduleNext == false`), launch no job. When the page leaves (`dispose`), cancel any
  *   pending job and drop stale results.
  */
@@ -68,7 +82,7 @@ internal class GroundFrameQueue<T : Any>(
         nowFrameNanos: Long,
         nextTime: Double,
         nextFrameNanos: Long,
-        running: Boolean,
+        mode: GroundRunMode,
         scheduleNext: Boolean,
     ): T? {
         if (widthPx <= 0 || heightPx <= 0 || dpr <= 0.0) return null
@@ -82,15 +96,19 @@ internal class GroundFrameQueue<T : Any>(
             if (disposed) return null
             val tickAdvanced = tick != lastTick
 
-            if (!running) {
+            if (mode != GroundRunMode.RUNNING) {
                 if (ready != null || inFlightGeneration != NO_JOB) {
                     generation++
                     ready = null
                     inFlightGeneration = NO_JOB
                     cancelAsync()
                 }
-                if (matchesShown(ground, widthPx, heightPx, dpr) && shownStill) {
-                    lastTick = tick
+                // Reset lastTick so resuming to RUNNING immediately queues the next off-thread job.
+                lastTick = NO_TICK
+                val matches =
+                    matchesShown(ground, widthPx, heightPx, dpr) &&
+                        (mode == GroundRunMode.PAUSED || shownStill)
+                if (matches) {
                     return shown
                 }
                 generation++
@@ -140,10 +158,15 @@ internal class GroundFrameQueue<T : Any>(
                 shownWidthPx = widthPx
                 shownHeightPx = heightPx
                 shownDpr = dpr
-                shownStill = !running
-                lastTick = tick
+                shownStill = mode == GroundRunMode.STILL
+                lastTick = if (mode == GroundRunMode.RUNNING) tick else NO_TICK
                 result = built
-                if (running && scheduleNext && built != null && inFlightGeneration != generation) {
+                if (
+                    mode == GroundRunMode.RUNNING &&
+                    scheduleNext &&
+                    built != null &&
+                    inFlightGeneration != generation
+                ) {
                     inFlightGeneration = generation
                     launchGen = generation
                     shouldLaunch = true

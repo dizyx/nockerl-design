@@ -122,8 +122,8 @@ internal fun GroundSurface(
     val windowInfo = LocalWindowInfo.current
 
     val state = remember { GroundInstanceState() }
-    val canRun = animate && !paused && !isInspection && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
-    var runs by remember { mutableStateOf(false) }
+    val canAnimate = animate && !isInspection && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+    var animationsEnabled by remember { mutableStateOf(true) }
 
     DisposableEffect(state) {
         onDispose { state.dispose() }
@@ -151,13 +151,14 @@ internal fun GroundSurface(
             }
     }
 
-    LaunchedEffect(clock, state, canRun) {
+    LaunchedEffect(clock, state, canAnimate, paused) {
         val system = coroutineContext[MotionDurationScale]
-        snapshotFlow { canRun && system?.scaleFactor != 0f }
+        snapshotFlow { system?.scaleFactor != 0f }
             .distinctUntilChanged()
-            .collectLatest { active ->
+            .collectLatest { enabled ->
+                animationsEnabled = enabled
+                val active = canAnimate && !paused && enabled
                 state.isRunning = active
-                runs = active
                 if (!active) {
                     state.clearWaves()
                 } else {
@@ -166,7 +167,7 @@ internal fun GroundSurface(
             }
     }
 
-    val rateModifier = if (canRun) Modifier.preferredFrameRate(TARGET_FRAME_RATE) else Modifier
+    val rateModifier = if (canAnimate && !paused) Modifier.preferredFrameRate(TARGET_FRAME_RATE) else Modifier
 
     Spacer(
         modifier =
@@ -188,9 +189,14 @@ internal fun GroundSurface(
                     val heightPx = size.height.roundToInt()
                     if (widthPx <= 0 || heightPx <= 0) return@drawBehind
                     val effectiveDpr = (density * zoom).toDouble().coerceAtLeast(0.01)
-                    val active = runs
+                    val runMode =
+                        when {
+                            !canAnimate || !animationsEnabled -> GroundRunMode.STILL
+                            paused -> GroundRunMode.PAUSED
+                            else -> GroundRunMode.RUNNING
+                        }
                     // Reading tick here subscribes only the draw phase, never recomposition.
-                    val currentTick = if (active) clock.tick else STILL_TICK
+                    val currentTick = if (runMode == GroundRunMode.RUNNING) clock.tick else STILL_TICK
                     val nativeCanvas = drawContext.canvas.nativeCanvas
                     val useMesh =
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
@@ -207,12 +213,17 @@ internal fun GroundSurface(
                                 widthPx = widthPx,
                                 heightPx = heightPx,
                                 dpr = effectiveDpr,
-                                nowTime = if (active) clock.time else STILL,
-                                nowFrameNanos = if (active) clock.currentFrameNanos else GroundClock.INVALID_NANOS,
+                                nowTime = if (runMode == GroundRunMode.STILL) STILL else clock.time,
+                                nowFrameNanos =
+                                    if (runMode == GroundRunMode.RUNNING) {
+                                        clock.currentFrameNanos
+                                    } else {
+                                        GroundClock.INVALID_NANOS
+                                    },
                                 nextTime = clock.nextTime,
                                 nextFrameNanos = clock.nextTickNanos,
-                                running = active,
-                                scheduleNext = active && clock.hasNextTick,
+                                mode = runMode,
+                                scheduleNext = runMode == GroundRunMode.RUNNING && clock.hasNextTick,
                                 baseR = srgb.red,
                                 baseG = srgb.green,
                                 baseB = srgb.blue,
