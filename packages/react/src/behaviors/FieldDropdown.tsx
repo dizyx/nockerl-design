@@ -134,11 +134,11 @@ export function FieldDropdown({
     };
   }, [isThere, measureKey, onDismiss, anchorRef, popRef]);
 
-  // Keep the active row scrolled into view as the keyboard cursor moves.
+  // The active row is always in view: when the keyboard goes on, and when the list around it gets longer or shorter.
   useEffect(() => {
     if (!open || !activeId) return;
     listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(activeId)}`)?.scrollIntoView({ block: 'nearest' });
-  }, [activeId, open]);
+  }, [activeId, open, measureKey]);
 
   if (!isThere) return null;
 

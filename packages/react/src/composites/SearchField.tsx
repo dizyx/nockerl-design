@@ -8,7 +8,7 @@
  * Clicking the x or pressing Escape empties the field and keeps focus inside; Escape on an empty
  * field bubbles up so an enclosing window or dialog can close.
  */
-import { forwardRef, useRef, useState } from 'react';
+import { forwardRef, useCallback, useRef, useState } from 'react';
 import type { InputHTMLAttributes, KeyboardEvent } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import { endsAWord } from '../composing.js';
@@ -79,10 +79,6 @@ export const NOCKERL_SEARCH_FIELD_STYLES = `
   padding: var(--space-2) 0;
 }
 .nk-sf__well--sm .nk-sf__input { font-size: var(--font-size-12); padding: var(--space-1) 0; }
-/* Mobile browsers zoom the page when focusing an input below 16px. */
-@media (pointer: coarse) {
-  .nk-sf__input, .nk-sf__well--sm .nk-sf__input { font-size: var(--font-size-16); }
-}
 .nk-sf__input::placeholder { color: color-mix(in srgb, var(--color-on-card-muted) 70%, transparent); }
 .nk-sf__input::-webkit-search-decoration,
 .nk-sf__input::-webkit-search-cancel-button,
@@ -143,11 +139,14 @@ export const NockerlSearchField = forwardRef<HTMLInputElement, NockerlSearchFiel
   const inputRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
 
-  const bindRef = (node: HTMLInputElement | null): void => {
-    inputRef.current = node;
-    if (typeof ref === 'function') ref(node);
-    else if (ref) ref.current = node;
-  };
+  const bindRef = useCallback(
+    (node: HTMLInputElement | null): void => {
+      inputRef.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
 
   const clear = (): void => {
     if (disabled) return;

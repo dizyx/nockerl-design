@@ -51,11 +51,7 @@ export const NOCKERL_COMBOBOX_STYLES = `
 .nk-cmb__input--idle { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: text; z-index: 1; }
 .nk-cmb__well--sm .nk-cmb__input { font-size: var(--font-size-12); line-height: var(--font-line-height-16); padding: var(--space-0-5) 0; }
 .nk-cmb__well--sm .nk-cmb__input--idle { padding: 0; }
-/* Mobile browsers zoom the page when focusing an input below 16px, and touch rows need 44px height. */
-@media (pointer: coarse) {
-  .nk-cmb__input, .nk-cmb__well--sm .nk-cmb__input { font-size: var(--font-size-16); }
-  .nk-cmb__list .nk-opt { min-height: var(--size-min-touch); }
-}
+@media (pointer: coarse) { .nk-cmb__list .nk-opt { min-height: var(--size-min-touch); } }
 .nk-cmb__input::placeholder { color: color-mix(in srgb, var(--color-on-card-muted) 70%, transparent); }
 .nk-cmb__input:disabled { color: var(--color-on-card-muted); cursor: not-allowed; -webkit-text-fill-color: var(--color-on-card-muted); }
 /* Expand each chip's remove button and the chevron to a 44px touch target without changing their visual footprint. */
@@ -231,15 +227,16 @@ export function NockerlCombobox<Multiple extends boolean = false>({
           : [...selectedList, option.value];
         emitMultiple(next);
         didTypeRef.current = false;
+        // Without the letters, all entries are there again. The keyboard stays on the one that somebody has just chosen.
         setQuery('');
-        setActive(0);
+        setActive(filterOptions(indexed, '', grouped).filter((one) => !one.option.disabled).findIndex((one) => one.option.value === option.value));
       } else {
         emitSingle(option.value);
         close();
       }
       inputRef.current?.focus();
     },
-    [disabled, isMultiple, selectedSet, selectedList, emitMultiple, emitSingle, close],
+    [disabled, isMultiple, selectedSet, selectedList, emitMultiple, emitSingle, close, indexed, grouped],
   );
 
   const moveActive = (delta: number): void => {

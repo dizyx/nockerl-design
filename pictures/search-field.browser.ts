@@ -1,4 +1,4 @@
-// Real-browser checks for NockerlSearchField: heights, shapes, native search chrome suppression, clear focus & touch size, Escape inside a window, and phone font size.
+// Real-browser checks for NockerlSearchField: heights, shapes, native search chrome suppression, clear focus & touch size, and Escape inside a window.
 import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
 import { open } from './serve';
 
@@ -99,18 +99,4 @@ test('Escape clears text without closing an enclosing NockerlWindow, and Escape 
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('[role=dialog]'));
   expect(await page.locator('[role=dialog]').count()).toBe(0);
-});
-
-test('on a touch phone, letters in both md and sm search fields are at least 16px', async () => {
-  const mobile = await open('search-field.tsx', [], { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
-  try {
-    const sizes = await mobile.page.evaluate(() => [
-      Number.parseFloat(getComputedStyle(document.querySelector('#md-wrap input')!).fontSize),
-      Number.parseFloat(getComputedStyle(document.querySelector('#sm-wrap input')!).fontSize),
-    ]);
-    expect(sizes[0]).toBeGreaterThanOrEqual(16);
-    expect(sizes[1]).toBeGreaterThanOrEqual(16);
-  } finally {
-    await mobile.close();
-  }
 });

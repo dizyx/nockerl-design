@@ -47,6 +47,7 @@ function Page() {
   const [plant, setPlant] = useState<string | null>('mint');
   const [tags, setTags] = useState<string[]>(['ts', 'kt']);
   const [station, setStation] = useState<string | null>(null);
+  const [watched, setWatched] = useState<string[]>([]);
   const [bottomVal, setBottomVal] = useState<string | null>('p-cone');
   const [dlgOpen, setDlgOpen] = useState(false);
   const [dlgVal, setDlgVal] = useState<string | null>(null);
@@ -72,6 +73,9 @@ function Page() {
         </div>
         <div id="many-wrap">
           <NockerlCombobox label="Stations 264" options={MANY_264} value={station} onChange={setStation} grouped />
+        </div>
+        <div id="watched-wrap">
+          <NockerlCombobox label="Watched" options={MANY_264} multiple value={watched} onChange={setWatched} />
         </div>
         <div id="sm-wrap">
           <NockerlCombobox label="Small" options={PLANTS} value={null} onChange={() => {}} size="sm" />

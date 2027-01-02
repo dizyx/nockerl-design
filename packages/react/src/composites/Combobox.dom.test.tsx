@@ -224,6 +224,8 @@ test('multiple mode shows removable chips, keeps list open after each choice, an
   await write('uber');
   await act(() => rows()[0]!.click());
   expect([open(), input.value, heard.at(-1), chips().length]).toEqual([true, '', ['mint', 'uber'], 2]);
+  // All entries are there again, and the keyboard stays on the one that was chosen.
+  expect([rows().length > 1, input.getAttribute('aria-activedescendant')?.endsWith('-opt-uber')]).toEqual([true, true]);
 
   // Backspace in an empty input removes the last chip.
   await press('Backspace');
