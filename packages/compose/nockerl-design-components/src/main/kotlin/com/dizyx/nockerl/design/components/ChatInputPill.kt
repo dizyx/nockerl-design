@@ -31,21 +31,28 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
@@ -62,6 +69,7 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
 import com.dizyx.nockerl.design.tokens.inkOn
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
+import kotlinx.coroutines.flow.drop
 
 /** The text of a message that is not sent yet, as the app keeps it. */
 @Stable
@@ -119,6 +127,25 @@ internal fun ChatInputPill(
 ) {
     val colors = LocalNockerlColors.current
     val accent = colors.accentPrimary
+    val clock = LocalGroundClock.current
+    val waves = LocalNockerlWaves.current
+    val density = LocalDensity.current.density
+    val boxId = remember { Any() }
+
+    DisposableEffect(waves, boxId) {
+        onDispose { waves.unregisterBox(boxId) }
+    }
+
+    if (draft is Draft.State) {
+        LaunchedEffect(draft, clock, waves, boxId) {
+            snapshotFlow { draft.state.text.toString() }
+                .drop(1)
+                .collect {
+                    clock.wake()
+                    waves.markUsed(boxId)
+                }
+        }
+    }
 
     // It sends as soon as there is something to send, a text or a picture, and records before that. A long press turns
     // that around, for the words that are there. So whoever has turned to the microphone, to say something about a
@@ -127,6 +154,7 @@ internal fun ChatInputPill(
     val words = draft.text
     val sendMode = byHand?.takeIf { it.words == words }?.sends ?: (words.isNotBlank() || hasPictures)
     val send = {
+        waves.sentFrom(boxId)
         onHaptic(NockerlChatInputHapticEvent.SEND)
         byHand = null
         onSend()
@@ -145,7 +173,13 @@ internal fun ChatInputPill(
             shape = NockerlPillShape,
             // The thick cyan edge says that this lies above what scrolls below it.
             border = if (isBare) null else BorderStroke(NockerlFloatingBorderWidth, accent),
-            modifier = Modifier.fillMaxWidth().then(if (isBare) Modifier else lifted),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .then(if (isBare) Modifier else lifted)
+                    .onGloballyPositioned { coords ->
+                        waves.registerBox(boxId, coords.boundsInWindow(), density)
+                    },
         ) {
             Row(
                 // The pill's rounded ends eat horizontal space, so the trailing circle
@@ -178,7 +212,14 @@ internal fun ChatInputPill(
                         enabled = enabled,
                         maxLines = maxLines,
                         onKey = sendWithKey.takeIf { keyboardSends },
-                        modifier = focus.fold(Modifier.fillMaxWidth()) { field, one -> field.focusRequester(one) },
+                        onTextEdited = {
+                            clock.wake()
+                            waves.markUsed(boxId)
+                        },
+                        modifier =
+                            focus
+                                .fold(Modifier.fillMaxWidth()) { field, one -> field.focusRequester(one) }
+                                .onFocusChanged { if (it.hasFocus) waves.markUsed(boxId) },
                     )
                     if (aside != null) AsideOverField(aside, isSeen = words.isEmpty(), enabled)
                 }
@@ -225,6 +266,7 @@ private fun DraftField(
     enabled: Boolean,
     maxLines: Int,
     onKey: (() -> Unit)?,
+    onTextEdited: () -> Unit,
     modifier: Modifier,
 ) {
     val colors = LocalNockerlColors.current
@@ -251,7 +293,10 @@ private fun DraftField(
         is Draft.Value ->
             OutlinedTextField(
                 value = draft.text,
-                onValueChange = draft.onChange,
+                onValueChange = {
+                    onTextEdited()
+                    draft.onChange(it)
+                },
                 modifier = modifier,
                 enabled = enabled,
                 placeholder = says,

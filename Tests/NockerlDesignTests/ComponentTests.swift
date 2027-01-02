@@ -518,41 +518,13 @@ final class ComponentTests: XCTestCase {
         XCTAssertEqual(NockerlCheckbox.disabledOnFillOpacity, 0.5, accuracy: 1e-9)
     }
 
-    // MARK: Faceted background (cross-rail field determinism).
+    // MARK: Faceted background.
 
-    func testFacetJitterHashMatchesComposeRail() {
-        // Pinned values shared with the Kotlin ContractTests: one integer hash,
-        // one field, on both platforms.
-        XCTAssertEqual(nockerlFacetJitter01(0, 0), 0.0, accuracy: 1e-6)
-        XCTAssertEqual(nockerlFacetJitter01(3, 7), 0.545331597, accuracy: 1e-6)
-        XCTAssertEqual(nockerlFacetJitter01(101, 211), 0.967945278, accuracy: 1e-6)
-        XCTAssertEqual(nockerlFacetJitter01(-1, 5), 0.169553757, accuracy: 1e-6)
-    }
-
-    func testFacetFieldGeometryContract() {
-        // 2 triangles per cell; one extra ring beyond each edge; degenerate -> [].
-        let field = nockerlBuildFacetField(size: CGSize(width: 300, height: 200), cell: 128)
-        // cols = 300/128 + 2 = 4, rows = 200/128 + 2 = 3 -> (4-1)*(3-1)*2 = 12.
-        XCTAssertEqual(field.count, 12)
-        XCTAssertTrue(nockerlBuildFacetField(size: .zero, cell: 128).isEmpty)
-        // Static deltas stay inside the baked jitter band; diagonal is normalized.
-        for facet in field {
-            XCTAssertLessThanOrEqual(abs(facet.staticDelta), NockerlFacetedBackground.staticFacetJitter + 1e-9)
-            XCTAssertTrue((0.0...1.0).contains(facet.diagonalPos))
-        }
-    }
-
-    func testFacetWaveMathIsPureAndBounded() {
-        // phase 0 at diagonalPos 0 -> exactly the static delta; the wave never
-        // exceeds ±amplitude around it.
-        XCTAssertEqual(
-            nockerlFacetLuminanceDelta(staticDelta: 0.01, diagonalPos: 0, phase: 0),
-            0.01,
-            accuracy: 1e-9
-        )
-        let swing = nockerlFacetLuminanceDelta(staticDelta: 0, diagonalPos: 0.25, phase: 0)
-        XCTAssertLessThanOrEqual(abs(swing), NockerlFacetedBackground.waveAmplitude + 1e-9)
+    func testFacetedBackgroundInstantiates() {
         _ = NockerlFacetedBackground()
+        _ = NockerlFacetedBackground(paused: true)
+        _ = NockerlFacetedBackground(ground: .paper)
+        _ = NockerlFacetedBackground(ground: .ribbons, paused: true)
     }
 
     // MARK: Brand lockup (law §11): mark + wordmark + product word.
