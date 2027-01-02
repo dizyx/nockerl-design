@@ -10,6 +10,7 @@ import {
   CUT_SIGN_DELAY_MS,
   createStripMotion,
   cutDepthFor,
+  cutHeadLower,
   headPose,
   stepStripMotion,
   stripSizesFor,
@@ -73,6 +74,32 @@ describe('cutCardMotion geometry', () => {
     expect(besideRtl.wr).toBeCloseTo(Math.PI / 2 - Math.atan(besideCut / 500), 5);
     expect(besideRtl.sx).toBeCloseTo(104 - besideLtr.sx, 4);
     expect(besideRtl.sr).toBeCloseTo(-besideLtr.sr, 5);
+  });
+
+  test('the name of an open part has the same distance to the line above it and to its rows at every width', () => {
+    const openAt = (wide: number, index: number) => {
+      const cut = cutDepthFor(wide, false);
+      const headHigh = CUT_HEAD_STACK + cutHeadLower(index, cut, false);
+      const { wy, sy } = headPose({
+        index, count: 5, isBeside: false, isOpen: true, isRtl: false,
+        wide, high: 886, stripSize: 400, cut, headHigh, wordsW: 120, wordsH: 34,
+      });
+      // The line, where the name begins. The first part has a straight edge above it.
+      const line = index === 0 ? 0 : cut * (1 - 20 / wide);
+      return { air: wy - line, rows: headHigh - (wy + 34), sign: sy - (wy + 17) };
+    };
+    for (const index of [0, 1, 2, 4]) {
+      const phone = openAt(419, index);
+      expect(phone).toEqual({ air: index === 0 ? 34 : 34 - 22 * (1 - 20 / 419), rows: 28, sign: 0 });
+      for (const wide of [420, 600, 717, 829, 940, 979]) {
+        const it = openAt(wide, index);
+        expect(Math.abs(it.air - phone.air)).toBeLessThan(0.5);
+        expect([it.rows, it.sign]).toEqual([28, 0]);
+      }
+    }
+    // A narrower phone, and parts beside each other, stay as they are.
+    expect(cutHeadLower(2, cutDepthFor(366, false), false)).toBe(0);
+    expect(cutHeadLower(2, cutDepthFor(1280, true), true)).toBe(0);
   });
 
   test('computes stacked fill-page and floor heights, and beside equal/open widths', () => {

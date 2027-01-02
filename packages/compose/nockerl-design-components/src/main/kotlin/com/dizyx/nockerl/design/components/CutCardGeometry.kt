@@ -112,6 +112,26 @@ internal fun cutCardNameMaxWidthPx(
     return max(floorPx, raw).roundToInt().coerceAtLeast(1)
 }
 
+/** How wide the card is on a phone. The name of an open part has the right distance to the line above it there. */
+private val CUT_ON_A_PHONE = 419.dp
+
+/**
+ * By how many pixels the head of an open part is lower than on a phone, so that its name keeps the distance to the line above
+ * it. The wider the card, the further that line comes down at the side of the name. The first part has a straight edge above
+ * it, and parts beside each other have their lines at the sides.
+ */
+internal fun cutCardHeadLowerPx(
+    index: Int,
+    cutPx: Float,
+    isBeside: Boolean,
+    density: Float,
+): Float =
+    if (isBeside || index == 0) {
+        0f
+    } else {
+        max(0f, cutPx - slantedCutPx(CUT_ANGLE_RAD, CUT_ON_A_PHONE.value * density))
+    }
+
 /** Computes the exact target head pose for one strip, matching `headPose` on the web. */
 internal fun cutCardHeadPose(
     index: Int,
@@ -173,10 +193,10 @@ internal fun cutCardHeadPose(
         }
     }
 
-    val headY = headHigh * 0.5 + 3.0 * density
     val padName = 20.0 * density
     val padSign = 44.0 * density
     if (isOpen) {
+        val headY = (headHigh + cutCardHeadLowerPx(index, cut, isBeside, density)) * 0.5 + 3.0 * density
         val wx = if (isRtl) wide - padName else padName
         val sx = if (isRtl) padSign else wide - padSign
         return CutHeadPose(wx, headY, 0.0, sx, headY, 0.0)
