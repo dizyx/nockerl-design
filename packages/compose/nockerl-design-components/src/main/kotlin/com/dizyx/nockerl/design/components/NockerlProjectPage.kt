@@ -136,17 +136,9 @@ fun NockerlProjectPage(
     // The line does the same with the open name while the names stand beside the page.
     val toggleAbout by rememberUpdatedState { puts(if (isAboutOpen) null else aboutId) }
     DisposableEffect(frame, aboutId, aboutLabel, isAboutOpen) {
-        val mine =
-            if (frame != null &&
-                aboutId != null &&
-                aboutLabel != null
-            ) {
-                NavAbout(isAboutOpen, aboutLabel) { toggleAbout() }
-            } else {
-                null
-            }
-        if (frame != null && mine != null) frame.setsAbout(mine)
-        onDispose { if (frame != null && mine != null) frame.takesBackAbout(mine) }
+        val mine = aboutLabel?.let { NavAbout(isAboutOpen, it) { toggleAbout() } }
+        if (mine != null) frame?.setsAbout(mine)
+        onDispose { if (mine != null) frame?.takesBackAbout(mine) }
     }
     // While it goes, it still shows what it had.
     val shown = remember { LastTool() }.of(its)
