@@ -13,7 +13,11 @@ import DocCallout from '../../../components/DocCallout.astro';
   <SessionsDemo client:visible />
 </Example>
 
-When a project runs sessions on different programs, `harness` gives each session a `name` and a `logo`. The logo sits in front of the session name in a 20 box without raising the row: plain at rest, inside the turning ring while working, with a cyan dot at its upper corner when something is new, and replaced by the yellow hand or red x when the session waits or has failed. A screen reader announces the program name right after the session name, and the logo stays silent.
+- **The pill is as wide as its words need.** From a width of 600 on, a label at its edge, like what the open session runs on, has 35 free on each
+  side, and the chips stand in the middle. The pill never gets wider than its room, and only a label that is wider than all of it is cut off.
+- **The logo of a program can be the sign of a session,** with `harness`, for a project whose sessions run on different programs. While a session
+  works, a ring turns around the logo, and a cyan dot at its corner says that something is new. The yellow hand and the red x take its place. A
+  screen reader says the name of the program right behind the name of the session.
 
 ## Code
 
@@ -216,7 +220,7 @@ One session alone, for a list or a card:
     { name: 'subagents', type: 'Int', default: '0', description: 'How many subagents run for it.' },
     { name: 'runsOn', type: 'NockerlRunsOn?', default: 'null', description: 'Which model answers there, and whose budget that uses. For the open session it stands in the lower edge of the pill.' },
     { name: 'from', type: 'String?', default: 'null', description: 'The <code>id</code> of a panel row marked with <code>Modifier.nockerlPanelRow</code> that this session came out of. When the session arrives in the same update in which the panel closes, that row flies into this chip.' },
-    { name: 'harness', type: 'NockerlHarness?', default: 'null', description: 'What program runs the session. Its logo takes the place of the dot and sits inside the turning ring, while a yellow hand or a red x still replaces it.' },
+    { name: 'harness', type: 'NockerlHarness?', default: 'null', description: 'The program that runs the session. Its logo is the sign of the session then: a ring turns around it while the session works, a dot at its corner says that something is new, and the yellow hand and the red x take its place.' },
   ]}
 />
 

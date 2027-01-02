@@ -187,7 +187,7 @@ private fun Modifier.chipGround(
         .nockerlLitSurface(NockerlPillShape)
 }
 
-/** How it is doing, as small as its words. With a harness, its logo sits in a 20 box without raising the row. */
+/** How it is doing, as small as its words. The logo of a harness has a little more room, and the row is not higher for it. */
 @Composable
 internal fun SessionSign(
     state: NockerlSessionState,

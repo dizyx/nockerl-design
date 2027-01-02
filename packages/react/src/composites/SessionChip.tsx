@@ -51,7 +51,7 @@ export const NOCKERL_SESSION_CHIP_STYLES = `
 /* What it does always has the same room, so that its name stays where it is when that changes. */
 .nk-cchip__does { flex: 0 0 auto; display: grid; place-items: center; width: var(--icon-sm); height: var(--icon-sm); }
 .nk-cchip__does svg { display: block; width: var(--icon-sm); height: var(--icon-sm); }
-/* With a harness, the sign gets a 20 box without making the row taller (-3 above and below). */
+/* A logo has a little more room, and the row is not higher for it. */
 .nk-cchip__does--harness { position: relative; width: var(--icon-xl); height: var(--icon-xl); margin-block: calc(-1 * (var(--space-1) - var(--space-px))); }
 .nk-cchip__does--harness > * { grid-area: 1 / 1; }
 .nk-cchip__logo { display: grid; place-items: center; width: var(--icon-sm); height: var(--icon-sm); }
@@ -97,8 +97,8 @@ export interface NockerlSessionChipProps {
    */
   dot: NockerlSessionChipDot;
   /**
-   * What program runs the session. With it, the logo takes the place of the dot and sits inside the turning ring, while a yellow hand or a red sign still
-   * replaces the logo.
+   * The program that runs the session. Its logo is the sign of the session then: a ring turns around it while the session works, a dot at its corner says that
+   * something is new, and the yellow hand and the red x take its place.
    */
   harness?: NockerlHarness | undefined;
   /** Another sign in front of its name, like for where it runs. */
@@ -141,7 +141,7 @@ export interface NockerlContextChipProps {
   ariaLabel?: string | undefined;
 }
 
-/** The sign box and what stands in it: without a harness as before, with one the logo is the sign. */
+/** The sign in front of the name. With a harness, its logo is the sign. */
 function doesOf(dot: NockerlSessionChipDot, harness?: NockerlHarness): { className: string; sign: ReactNode } {
   if (!harness) return { className: 'nk-cchip__does', sign: DOES[dot].sign };
   if (dot === 'attention' || dot === 'failed') return { className: 'nk-cchip__does nk-cchip__does--harness', sign: DOES[dot].sign };

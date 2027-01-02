@@ -48,8 +48,8 @@ data class NockerlSession(
      */
     val from: String? = null,
     /**
-     * What program runs the session. With it, the logo takes the place of the dot and sits inside the turning ring,
-     * while a yellow hand or a red x still replaces the logo.
+     * The program that runs the session. Its logo is the sign of the session then: a ring turns around it while the
+     * session works, a dot at its corner says that something is new, and the yellow hand and the red x take its place.
      */
     val harness: NockerlHarness? = null,
 ) {
@@ -65,7 +65,7 @@ data class NockerlSession(
             ).joinToString()
 }
 
-/** What program runs a [NockerlSession], shown as its logo in front of the session name. */
+/** The program that runs a [NockerlSession]. Its logo stands in front of the name of the session. */
 @Immutable
 data class NockerlHarness(
     /** What the program is called: "Large". A screen reader says it after the name of the session. */

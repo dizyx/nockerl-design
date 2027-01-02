@@ -1,7 +1,7 @@
 ### React
 
-- **New: `harness` (`NockerlHarness`) on `NockerlSession` and `NockerlSessionChip`,** showing the program logo in a 20 box in place of the dot or inside the turning ring without raising the row, with a cyan corner dot when new, replaced by the yellow hand or red x when waiting or failed, and announced right after the session name by screen readers.
+- **New: the logo of a program can be the sign of a session,** with `harness` (`NockerlHarness`: a `name` and a `logo`) at `NockerlSession` and `NockerlSessionChip`. A ring turns around it while the session works, and a cyan dot at its corner says that something is new. The yellow hand and the red x take its place. A screen reader says the name of the program right behind the name of the session.
 
 ### Android
 
-- **New: `harness` (`NockerlHarness`) on `NockerlSession`,** showing the program `ImageVector` in its own colors inside a 20dp box without raising the row, inside the turning ring while working, with an 8dp cyan corner dot when new, replaced by the yellow hand or red x when waiting or failed, and announced right after the session name by TalkBack.
+- **New: the logo of a program can be the sign of a session,** with `harness` (`NockerlHarness`: a `name` and a `logo`, drawn in its own colors) at `NockerlSession`. It looks and sounds as it does on the web.

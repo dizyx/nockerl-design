@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NockerlContextChip, NockerlSessionChip, contextLineColor, type NockerlSessionChipDot, type NockerlSessionChipProps } from './SessionChip.js';
 import { NockerlSessionChipsBar } from './SessionChipsBar.js';
 import { NavFrameContext } from '../navFrame.js';
+import { CLOSED_PILL_MAX, EDGE_SHOULDER, pillWidthForEdge } from '../sessionPanelSizes.js';
 import type { NockerlHarness, NockerlSession } from '../sessions.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
@@ -220,4 +221,14 @@ test('a screen reader hears the harness name right after the session name, and t
   expect(await says({ dot: 'idle', ratio: 0.2 })).toBe('Builder 1, Large, context 20 percent full');
   expect(await says({ dot: 'active', ratio: null })).toBe('Builder 1, Large');
   expect(await says({ dot: 'streaming', harness: { name: '   ', logo: LEAF.logo }, ratio: null })).toBe('Builder 1, works');
+});
+
+test('the closed pill widens to label plus 35 on each side, keeps wide pills as they are, and never exceeds its room', () => {
+  expect(EDGE_SHOULDER).toBe(35);
+  expect(pillWidthForEdge(130, 200, CLOSED_PILL_MAX)).toBe(270);
+  expect(pillWidthForEdge(260, 120, CLOSED_PILL_MAX)).toBe(260);
+  expect(pillWidthForEdge(130, 380, 400)).toBe(400);
+  expect(pillWidthForEdge(130, 0, CLOSED_PILL_MAX)).toBe(130);
+  expect(pillWidthForEdge(130, 650, CLOSED_PILL_MAX)).toBe(CLOSED_PILL_MAX);
+  expect(pillWidthForEdge(130, 200, 250)).toBe(250);
 });

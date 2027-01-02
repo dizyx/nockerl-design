@@ -20,9 +20,10 @@ import {
   runsOpacity,
 } from '../sessionPanelMovement.js';
 import type { NockerlSession } from '../sessions.js';
-import { availableWidth, closedWidth, highestPanel } from '../sessionPanelSizes.js';
+import { availableWidth, closedCenterShift, closedWidth, EDGE_SHOULDER, highestPanel, type ClosedPill } from '../sessionPanelSizes.js';
 import { isStill, play, pull, wantsLessMotion, type Moving } from '../spring.js';
 import type { ForkFlightHandle } from './useForkFlight.js';
+import { widestEdgeLabel } from './usePillEdgeWidth.js';
 import { useSessionPanelKeys } from './useSessionPanelKeys.js';
 import type { RowMetrics } from './useSessionRow.js';
 
@@ -172,14 +173,12 @@ export function useSessionPanelFrame({
     path.setAttribute('d', peakPath(width, tip));
   }, [measurePeak, peakPathRef]);
 
-  /** How wide the closed pill would be right now. */
-  const closedWidthNow = useCallback((avail: number, borderX: number): number => closedWidth({
-    row: scrollRef.current?.firstElementChild as HTMLElement | null,
-    tools: toolsRef.current,
-    onlyOpen: latestRef.current.hasAdd ? null : addRef.current?.parentElement,
-    avail,
-    borderX,
-  }), [addRef, scrollRef, toolsRef]);
+  const closedPillOf = useCallback((avail: number, borderX: number): ClosedPill => {
+    const labelW = widestEdgeLabel(rootRef.current);
+    const onlyOpen = latestRef.current.hasAdd ? null : addRef.current?.parentElement;
+    return { row: scrollRef.current?.firstElementChild as HTMLElement | null, tools: toolsRef.current, onlyOpen, avail, borderX, edgeWidth: labelW > 0 ? labelW + 2 * EDGE_SHOULDER : 0 };
+  }, [addRef, rootRef, scrollRef, toolsRef]);
+  const closedWidthNow = useCallback((avail: number, borderX: number): number => closedWidth(closedPillOf(avail, borderX)), [closedPillOf]);
 
   const maxHeightNow = useCallback(() => highestPanel(rootRef.current, frameRef.current, latestRef.current.panelFreeBelow), [frameRef, rootRef]);
 
@@ -201,9 +200,12 @@ export function useSessionPanelFrame({
       root.style.setProperty('--nk-scb-runs-op', runsOp.toFixed(3));
       if (runsOp < 0.005) root.setAttribute('data-runs-gone', '');
       else root.removeAttribute('data-runs-gone');
+      const shift = clamped >= 0.999 ? 0 : closedCenterShift(closedPillOf(openGeomRef.current.avail, openGeomRef.current.borderX)) * (1 - clamped);
+      if (shift > 0.25) root.style.setProperty('--nk-scb-center', `${shift.toFixed(2)}px`);
+      else root.style.removeProperty('--nk-scb-center');
     }
     latestRef.current.syncHold(clamped);
-  }, [rootRef]);
+  }, [closedPillOf, rootRef]);
 
   // Keep the lower runsOn label unreachable while the panel is open.
   useLayoutEffect(() => {
@@ -221,6 +223,7 @@ export function useSessionPanelFrame({
     giveBack(root);
     root.style.removeProperty('--nk-scb-open');
     root.style.removeProperty('--nk-scb-runs-op');
+    root.style.removeProperty('--nk-scb-center');
     latestRef.current.syncHold(0);
     const record = (): void => {
       const w = root.getBoundingClientRect().width;

@@ -20,8 +20,8 @@ export interface NockerlSession {
   /** How many subagents run for it. */
   subagents?: number | undefined;
   /**
-   * What program runs the session. With it, the logo takes the place of the dot and sits inside the turning ring, while a yellow hand or a red sign still
-   * replaces the logo.
+   * The program that runs the session. Its logo is the sign of the session then: a ring turns around it while the session works, a dot at its corner says that
+   * something is new, and the yellow hand and the red x take its place.
    */
   harness?: NockerlHarness | undefined;
   /**
