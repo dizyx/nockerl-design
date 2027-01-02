@@ -236,9 +236,9 @@ const table: Scene = {
       <Card title="Sites">
         <NockerlWidgetTable
           rows={[
-            { id: 'a', name: 'garden.example', values: ['41 GB', '94 %'], href: 'https://garden.example', external: true },
-            { id: 'b', name: 'pond.example', values: ['12 GB', '88 %'], href: 'https://pond.example', external: true },
-            { id: 'c', name: 'greenhouse.example', values: ['1 GB', '90 %'], href: 'https://greenhouse.example', external: true },
+            { id: 'a', name: 'garden.example', values: ['41 GB'], href: 'https://garden.example', external: true },
+            { id: 'b', name: 'pond.example', values: ['12 GB'], href: 'https://pond.example', external: true },
+            { id: 'c', name: 'greenhouse.example', values: ['1 GB'], href: 'https://greenhouse.example', external: true },
           ]}
         />
       </Card>
