@@ -70,6 +70,16 @@ export interface StripLayoutInput {
 export const cutDepthFor = (wide: number, isBeside: boolean): number =>
   slantedCut(CUT_ANGLE, isBeside ? CUT_BESIDE_HIGH : Math.max(1, wide));
 
+/** How far a line comes down on a phone, where the card is 419 wide. The name of an open part has the right distance to it there. */
+const CUT_ON_A_PHONE = cutDepthFor(419, false);
+/**
+ * By how much the head of an open part is lower than on a phone, so that its name keeps the distance to the line above it.
+ * The wider the card, the further that line comes down at the side of the name. The first part has a straight edge above it,
+ * and parts beside each other have their lines at the sides.
+ */
+export const cutHeadLower = (index: number, cut: number, isBeside: boolean): number =>
+  isBeside || index === 0 ? 0 : Math.max(0, cut - CUT_ON_A_PHONE);
+
 /**
  * Computes the target top-left translation (`wx, wy` for name; `sx, sy` for sign center) and
  * rotation in radians for one strip's name and sign.
@@ -128,8 +138,8 @@ export function headPose({
     };
   }
 
-  const headY = headHigh / 2 + 3;
   if (isOpen) {
+    const headY = (headHigh + cutHeadLower(index, cut, isBeside)) / 2 + 3;
     const wx = isRtl ? wide - 20 - wordsW : 20;
     const sx = isRtl ? 44 : wide - 44;
     return { wx, wy: headY - halfH, wr: 0, sx, sy: headY, sr: 0 };

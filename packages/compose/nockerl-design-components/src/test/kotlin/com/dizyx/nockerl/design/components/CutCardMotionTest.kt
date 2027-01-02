@@ -39,6 +39,52 @@ class CutCardMotionTest {
     }
 
     @Test
+    fun `the name of an open part has the same distance to the line above it and to its rows at every width`() {
+        for (density in listOf(1f, 2.625f)) {
+            fun openAt(
+                wideDp: Float,
+                index: Int,
+            ): Triple<Double, Double, Double> {
+                val wide = wideDp * density
+                val cut = slantedCutPx(CUT_ANGLE_RAD, wide)
+                val head = 96f * density + cutCardHeadLowerPx(index, cut, isBeside = false, density)
+                val pose =
+                    cutCardHeadPose(
+                        index,
+                        5,
+                        false,
+                        true,
+                        false,
+                        wide,
+                        886f * density,
+                        400f * density,
+                        cut,
+                        head,
+                        density,
+                    )
+                // The line, where the name begins. The first part has a straight edge above it.
+                val line = if (index == 0) 0.0 else cut * (1.0 - 20.0 / wideDp)
+                return Triple((pose.wy - line) / density, (head - pose.wy) / density, pose.sy - pose.wy)
+            }
+            for (index in listOf(0, 1, 2, 4)) {
+                val (air, rows, sign) = openAt(419f, index)
+                assertEquals(if (index == 0) 51.0 else 51.0 - 21.0, air, 0.5)
+                assertEquals(45.0, rows, 0.01)
+                assertEquals(0.0, sign, 0.01)
+                for (wide in listOf(420f, 600f, 717f, 829f, 940f, 979f)) {
+                    val (airThere, rowsThere, signThere) = openAt(wide, index)
+                    assertEquals(air, airThere, 0.5)
+                    assertEquals(45.0, rowsThere, 0.01)
+                    assertEquals(0.0, signThere, 0.01)
+                }
+            }
+        }
+        // A narrower phone, and parts beside each other, stay as they are.
+        assertEquals(0f, cutCardHeadLowerPx(2, slantedCutPx(CUT_ANGLE_RAD, 366f), isBeside = false, density = 1f), 0f)
+        assertEquals(0f, cutCardHeadLowerPx(2, slantedCutPx(CUT_ANGLE_RAD, 500f), isBeside = true, density = 1f), 0f)
+    }
+
+    @Test
     fun `cutCardHeadPose mirrors stacked and beside poses in RTL`() {
         val stackRtl = cutCardHeadPose(2, 5, false, false, true, 419f, 886f, 192f, 22f, 96f, 1f)
         assertEquals(419.0 - 20.0, stackRtl.wx, 0.01)
