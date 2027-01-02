@@ -84,6 +84,9 @@ internal class MessageBoxState(
     /** Whether it should be open, and for what. */
     val isOpen: Boolean get() = open != null
 
+    /** The tag for which the box is open, or `null` when closed. */
+    val openTag: TagState<*>? get() = open?.let(::tagOf)
+
     /** Index of the active plan step (running, or first blocked when none runs), or -1. */
     val planActiveIndex: Int get() = plan.says?.activeIndex ?: -1
 
