@@ -9,8 +9,8 @@
  *   - 12px control radius (never a pill); the fill is STATIC - hover/active animate
  *     brightness + transform + a NEUTRAL shadow only (no fill tween, no glow).
  *   - focus is an OUTLINE (focus-visible cyan ring), never a colored shadow.
- *   - the label is in normal words and light (300). Capitals are for small headings only
- *     (the words stand out by size, never by weight).
+ *   - the label is in normal words and light (300). Capitals are for small headings only,
+ *     and nothing goes heavier than 500.
  */
 import { forwardRef, useRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
