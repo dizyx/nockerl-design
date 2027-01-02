@@ -9,10 +9,29 @@
  * same whether you can edit it or not. The caret and the selection have the accent color
  * (the selection is the soft wash, never an opaque fill).
  */
-import { EditorView } from '@codemirror/view';
+import { EditorView, ViewPlugin } from '@codemirror/view';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 import type { Extension } from '@codemirror/state';
+
+/** Re-measures CodeMirror once late-arriving web fonts finish loading so line numbers stay aligned. */
+const measureOnFonts = ViewPlugin.define((view) => {
+  let alive = true;
+  const remeasure = (): void => {
+    if (alive) view.requestMeasure();
+  };
+  const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
+  if (fonts) {
+    void fonts.ready.then(remeasure);
+    fonts.addEventListener('loadingdone', remeasure);
+  }
+  return {
+    destroy() {
+      alive = false;
+      fonts?.removeEventListener('loadingdone', remeasure);
+    },
+  };
+});
 
 export function nockerlCodeMirrorTheme(): Extension[] {
   const theme = EditorView.theme({
@@ -59,5 +78,5 @@ export function nockerlCodeMirrorTheme(): Extension[] {
     { tag: tags.punctuation, color: 'var(--color-on-card-muted)' },
   ]);
 
-  return [theme, syntaxHighlighting(highlight)];
+  return [theme, syntaxHighlighting(highlight), measureOnFonts];
 }

@@ -78,7 +78,18 @@ export default function CodePanelDemo() {
       }),
     });
     viewRef.current = view;
+    let alive = true;
+    const fonts = document.fonts;
+    const remeasure = (): void => {
+      if (alive) view.requestMeasure();
+    };
+    if (fonts) {
+      void fonts.ready.then(remeasure);
+      fonts.addEventListener('loadingdone', remeasure);
+    }
     return () => {
+      alive = false;
+      fonts?.removeEventListener('loadingdone', remeasure);
       view.destroy();
       viewRef.current = null;
     };
