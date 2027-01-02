@@ -2,6 +2,33 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.24.0
+
+Released 2027-01-02. A whole page can be one card now, cut into its parts by slanted lines, and Android has rows for settings. The page of a filter gets fainter towards its pill. The rest are small repairs, and no app has to change anything.
+
+### Every platform
+
+- **New: `NockerlCutCard`,** one card that is cut into parts by slanted lines. A closed part shows only its name and its sign, along the slant. A tap opens it in its place, and both turn straight and cyan. Below 980 of its own width the parts lie below each other, and from there on beside each other. It is for React and Android.
+- **The names in `NockerlGroundChoice` lie along the slant** when the grounds lie below each other, and the chosen one turns straight. On React and Android.
+- **The page of a filter gets fainter towards the pill,** on React and Android, so the words of a card no longer stand right beside the words of the pill. At the end of the page and while the pill has fallen off it, the page is whole again. An app has nothing to do for it.
+- **The row of sessions fades only as far as something stands behind its edge,** on React and Android. So a row that is a few pixels too long no longer covers its plus.
+- **`NockerlProjectPage` has `defaultToolOpen`,** on React and Android: it opens `tool` in the beginning also where that comes from below, as for an address that leads right to a tool.
+- **A `NockerlNavGroup` can have an `id`,** on React and Android. With it, the list of all projects stays at the same organization when that gets another name, and two of them can have the same one. `onEditGroup` calls with that `id`, and with the name where there is none.
+- **The tag of an open message box keeps its place when there is little room,** on React and Android. It never goes away, and it never touches the one beside it. Its arrow comes when there is room for it, and no other tag goes away or gets shorter for it. Only "2 running" can become its number.
+
+### React
+
+- **A quiet `NockerlSelect` at the end of a `NockerlListItem`** has its arrow in one line with the other controls there.
+- **The `id` of an app counts** in `NockerlTextArea`, `NockerlTextField` and `NockerlCheckbox`. Before, the label and the words below the field pointed to another one.
+- **`NockerlFacetedBackground` is sharp in a browser that only pretends to be a phone,** as in tests with a scale of 2. On a real screen nothing changes.
+
+### Android
+
+- **`NockerlCutCard` is the page itself:** it scrolls, with `contentPadding`, with `scrollState`, and with `above` for what scrolls away with it. Closed parts fill the rest of the screen. In something that scrolls already, it is as high as its parts need.
+- **New: `NockerlListItem`,** a flat row for settings and lists: a sign, one or two lines of words, controls at its end, an arrow, a tone for what is dangerous, and a thin line between two of them. A screen reader says it as one, and the controls in it stay on their own.
+- **`NockerlSelect` and `NockerlCombobox` have `optionEnabled`,** for an option that nobody can choose right now. It is gray, the keys go past it, and a screen reader says so. What is chosen already can be one of these.
+- **`NockerlTextArea` and `NockerlSearchField` say their name to a screen reader,** also when the placeholder says the same.
+
 ## 2.23.1
 
 Released 2027-01-02. Only repairs, and no app has to change anything. Most of them belong to the choice of a ground, above all on the Mac. On Android, an open message box comes to rest when nothing on it moves.
