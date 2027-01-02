@@ -109,7 +109,7 @@ internal class TagState<T : Any>(
     }
 
     /** @param waits it does not go yet, because the box has to close first. */
-    fun step(waits: Boolean = false) {
+    fun step(waits: Boolean) {
         val holds = stays || waits
         there.step(if (holds) 1.0 else 0.0, if (holds) COMES else GOES)
         closed.step()
@@ -117,13 +117,16 @@ internal class TagState<T : Any>(
         isSeen = there.at > UNSEEN
     }
 
-    fun isStill(): Boolean = there.isStill(if (stays) 1.0 else 0.0) && closed.isStill(0.1) && open.isStill(0.1)
+    fun isStill(waits: Boolean): Boolean {
+        val goal = if (stays || waits) 1.0 else 0.0
+        return there.isStill(goal) && closed.isStill(0.1) && open.isStill(0.1)
+    }
 
-    fun rest() {
-        there.rest(if (stays) 1.0 else 0.0)
+    fun rest(waits: Boolean) {
+        isSeen = stays || waits
+        there.rest(if (isSeen) 1.0 else 0.0)
         closed.rest()
         open.rest()
-        isSeen = stays
         // The next one begins with its own width.
         if (!isWanted) listOf(closed, open).forEach { it.forget() }
     }

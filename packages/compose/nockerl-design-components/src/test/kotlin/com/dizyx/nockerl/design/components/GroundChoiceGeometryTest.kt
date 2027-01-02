@@ -35,4 +35,44 @@ class GroundChoiceGeometryTest {
         assertEquals(1, hitTestGroundStrip(390f, 180f, rects, cutPx = 22f, isRow = false))
         assertEquals(-1, hitTestGroundStrip(200f, 180.5f, rects, cutPx = 22f, isRow = false))
     }
+
+    @Test
+    fun `rowOpenGrow holds the open strip at 230 below 637 and matches 2_7 from 640 on`() {
+        val overlap = 27f
+        val openMin = rowOpenMinDp(1f).value
+        assertEquals(230f, openMin, 0.001f)
+
+        // At 560: open strip is 230, closed strips are 74.14.
+        val grow560 = rowOpenGrow(560f, overlap, openMin, count = 8)
+        val span560 = 560f + 7f * overlap
+        assertEquals(230f, span560 * grow560 / (7f + grow560), 0.01f)
+        assertEquals(74.14f, span560 / (7f + grow560), 0.02f)
+
+        // At 600: still 230.
+        val grow600 = rowOpenGrow(600f, overlap, openMin, count = 8)
+        val span600 = 600f + 7f * overlap
+        assertEquals(230f, span600 * grow600 / (7f + grow600), 0.01f)
+
+        // From 640 on: exact 2.7 share, unchanged from before.
+        assertEquals(2.7f, rowOpenGrow(640f, overlap, openMin, count = 8), 0.0001f)
+        assertEquals(2.7f, rowOpenGrow(720f, overlap, openMin, count = 8), 0.0001f)
+    }
+
+    @Test
+    fun `font scale widens the row threshold and the open strip floor without shrinking below 560`() {
+        // Below 1.0 never drops the row threshold below 560.
+        assertEquals(560f, rowMinWidthDp(0.85f).value, 0.001f)
+        assertEquals(560f, rowMinWidthDp(1.0f).value, 0.001f)
+
+        // At 1.3 font scale: row threshold rises to 728 and open floor rises to 63 + 167 * 1.3 = 280.1.
+        assertEquals(728f, rowMinWidthDp(1.3f).value, 0.01f)
+        val openMin13 = rowOpenMinDp(1.3f).value
+        assertEquals(280.1f, openMin13, 0.01f)
+
+        // At 760 with 1.3 font scale, the open strip grows past the 2.7 share to reach 280.1.
+        val grow760 = rowOpenGrow(760f, 27f, openMin13, count = 8)
+        val span760 = 760f + 7f * 27f
+        assertTrue(grow760 > 2.7f)
+        assertEquals(280.1f, span760 * grow760 / (7f + grow760), 0.01f)
+    }
 }

@@ -2,12 +2,14 @@ package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -25,12 +28,14 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlGroundChoice
 import com.dizyx.nockerl.design.tokens.NockerlGround
 import com.dizyx.nockerl.design.tokens.NockerlTheme
 import com.dizyx.nockerl.design.tokens.ThemeMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -194,5 +199,110 @@ class GroundChoiceTest {
             onNodeWithTag("choice").performTouchInput { click(Offset(200f, 180.5f)) }
             waitForIdle()
             assertEquals("tap in 3dp gap selects nothing", null, picked)
+        }
+
+    @Test
+    fun `at 1_3 font scale stacks at 720dp and gives Folded paper room from the slanted edge at 760dp`() =
+        runComposeUiTest(effectContext = AnimationScale(0f)) {
+            var width by mutableStateOf(720.dp)
+            var scale by mutableStateOf(1.3f)
+            setContent {
+                NockerlTheme(mode = ThemeMode.DARK) {
+                    val base = LocalDensity.current
+                    CompositionLocalProvider(LocalDensity provides Density(base.density, scale)) {
+                        Box(Modifier.width(width)) {
+                            NockerlGroundChoice(
+                                value = NockerlGround.PAPER,
+                                onChange = {},
+                                modifier = Modifier.testTag("choice"),
+                            )
+                        }
+                    }
+                }
+            }
+            waitForIdle()
+
+            // At 720dp (< 560 * 1.3 = 728dp), strips must lie stacked below each other.
+            val stacked = onNodeWithTag("choice").fetchSemanticsNode().size
+            assertEquals("stacked height at 720dp with 1.3x scale", 617, stacked.height)
+
+            // At 760dp (>= 728dp), strips stand side by side and Folded paper clears the slanted cut.
+            width = 760.dp
+            waitForIdle()
+            val row = onNodeWithTag("choice").fetchSemanticsNode().size
+            assertEquals("row height at 760dp with 1.3x scale", 220, row.height)
+
+            val stripBounds = onNodeWithText("Folded paper").getBoundsInRoot()
+            val textBounds = onNodeWithText("Folded paper", useUnmergedTree = true).getBoundsInRoot()
+            val stripWidthDp = (stripBounds.right - stripBounds.left).value
+            val stripHeightDp = (stripBounds.bottom - stripBounds.top).value
+            // Slanted right edge at the vertical midpoint of the text.
+            val textMidFromTop = ((textBounds.top + textBounds.bottom).value * 0.5f) - stripBounds.top.value
+            val slantedRightDp = stripBounds.right.value - 30f * (textMidFromTop / stripHeightDp)
+            val rightClearanceDp = slantedRightDp - textBounds.right.value
+
+            val platesWidth13 =
+                onNodeWithText("Plates", useUnmergedTree = true)
+                    .getBoundsInRoot()
+                    .let { (it.right - it.left).value }
+
+            // Verify Compose really applied the 1.3x density: non-linear FontScaleConverter scales
+            // 20.sp to 23.6dp (so "Plates" grows visibly) while clamping 28.sp near 28.8dp.
+            scale = 1.0f
+            waitForIdle()
+            val platesWidth10 =
+                onNodeWithText("Plates", useUnmergedTree = true)
+                    .getBoundsInRoot()
+                    .let { (it.right - it.left).value }
+
+            assertTrue("open strip at 760dp/1.3x must be 280dp, got $stripWidthDp", stripWidthDp >= 279f)
+            assertTrue(
+                "1.3x closed label ($platesWidth13) must exceed 1.0x ($platesWidth10)",
+                platesWidth13 > platesWidth10 + 5f,
+            )
+            assertTrue(
+                "Folded paper right end must be >= 10dp from slanted edge (clearance=$rightClearanceDp)",
+                rightClearanceDp >= 10f,
+            )
+        }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w1200dp-h900dp-mdpi")
+    fun `at 2_0 font scale where 28sp grows past 215dp, Folded paper still clears the slanted edge`() =
+        runComposeUiTest(effectContext = AnimationScale(0f)) {
+            var width by mutableStateOf(1100.dp)
+            setContent {
+                NockerlTheme(mode = ThemeMode.DARK) {
+                    val base = LocalDensity.current
+                    CompositionLocalProvider(LocalDensity provides Density(base.density, 2.0f)) {
+                        Box(Modifier.width(width)) {
+                            NockerlGroundChoice(
+                                value = NockerlGround.PAPER,
+                                onChange = {},
+                                modifier = Modifier.testTag("choice"),
+                            )
+                        }
+                    }
+                }
+            }
+            waitForIdle()
+
+            // Below 560 * 2.0 = 1120dp, strips stay stacked.
+            assertEquals(617, onNodeWithTag("choice").fetchSemanticsNode().size.height)
+
+            width = 1140.dp
+            waitForIdle()
+            assertEquals(220, onNodeWithTag("choice").fetchSemanticsNode().size.height)
+
+            val stripBounds = onNodeWithText("Folded paper").getBoundsInRoot()
+            val textBounds = onNodeWithText("Folded paper", useUnmergedTree = true).getBoundsInRoot()
+            val textWidthDp = (textBounds.right - textBounds.left).value
+            val stripHeightDp = (stripBounds.bottom - stripBounds.top).value
+            val textMidFromTop = ((textBounds.top + textBounds.bottom).value * 0.5f) - stripBounds.top.value
+            val slantedRightDp = stripBounds.right.value - 30f * (textMidFromTop / stripHeightDp)
+            val rightClearanceDp = slantedRightDp - textBounds.right.value
+
+            assertTrue("2.0x text must exceed 215dp, got $textWidthDp", textWidthDp >= 215f)
+            assertTrue("right clearance must be >= 10dp, got $rightClearanceDp", rightClearanceDp >= 10f)
         }
 }

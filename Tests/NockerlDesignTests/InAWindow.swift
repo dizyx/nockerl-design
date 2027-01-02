@@ -10,19 +10,28 @@ final class InAWindow {
     /// A window without a bar takes no keyboard by itself.
     final class Window: NSWindow {
         override var canBecomeKey: Bool { true }
+        /// The app of the tests is never in front, and AppKit only leads on with Tab in a window that has the keyboard.
+        override var isKeyWindow: Bool { true }
         /// The keys that nobody in the window has taken. They are the window's: Tab leads on, and Escape closes.
         fileprivate(set) var left: [String] = []
+        fileprivate var leadsOn = false
 
         override func keyDown(with event: NSEvent) {
             left.append(event.charactersIgnoringModifiers ?? "")
+            if leadsOn { super.keyDown(with: event) }
         }
+    }
+
+    /// Without this, AppKit takes a click as one that only brings the window in front.
+    private final class Page<Content: View>: NSHostingView<Content> {
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     }
 
     let window: Window
     private let page: NSView
 
     init(width: CGFloat = 400, height: CGFloat = 300, @ViewBuilder _ content: () -> some View) {
-        page = NSHostingView(rootView: content().frame(width: width, height: height))
+        page = Page(rootView: content().frame(width: width, height: height))
         window = Window(
             contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: .borderless, backing: .buffered, defer: false
         )
@@ -50,8 +59,14 @@ final class InAWindow {
         /// A plain text has its words as a value.
         var name: String? { ["accessibilityLabel", "accessibilityValue"].compactMap { ask($0) as? String }.first { !$0.isEmpty } }
         var isButton: Bool { ask("accessibilityRole") as? String == NSAccessibility.Role.button.rawValue }
+        /// Where it is on the screen.
+        var frame: NSRect { (ask("accessibilityFrame") as? NSValue)?.rectValue ?? .zero }
         var actions: [NSAccessibilityCustomAction] { ask("accessibilityCustomActions") as? [NSAccessibilityCustomAction] ?? [] }
         fileprivate var all: [Heard] { [self] + (ask("accessibilityChildren") as? [NSObject] ?? []).flatMap { Heard(node: $0).all } }
+        /// The same, in the order in which VoiceOver goes from one to the next.
+        fileprivate var inOrder: [Heard] {
+            [self] + (ask("accessibilityChildrenInNavigationOrder") as? [NSObject] ?? []).flatMap { Heard(node: $0).inOrder }
+        }
 
         /// What VoiceOver does with Control, Option and the space bar. It gives back whether anybody has taken the press.
         func press() -> Bool {
@@ -76,6 +91,9 @@ final class InAWindow {
         )
     }
 
+    /// The names of everything that VoiceOver finds, in the order in which it goes through the window.
+    var names: [String] { Heard(node: page).inOrder.compactMap(\.name) }
+
     // MARK: - Keyboard and mouse
 
     func type(_ letters: String, code: UInt16, with modifiers: NSEvent.ModifierFlags = []) throws {
@@ -84,6 +102,35 @@ final class InAWindow {
                 with: kind, location: .zero, modifierFlags: modifiers, timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: window.windowNumber, context: nil, characters: letters, charactersIgnoringModifiers: letters,
                 isARepeat: false, keyCode: code
+            )))
+        }
+        settle()
+    }
+
+    /// Who has the keyboard, by the name that VoiceOver says.
+    var atKeyboard: String? { (window.accessibilityFocusedUIElement as? NSObject).flatMap { Heard(node: $0).name } }
+
+    /// Tab, or Shift and Tab, and the window leads on. macOS 27 only does that in an app that is in front, so there it is one step by hand.
+    /// Before that, a step by hand can go wrong where the key does not.
+    func tab(back: Bool = false) throws {
+        if #available(macOS 27.0, *) {
+            back ? window.selectPreviousKeyView(nil) : window.selectNextKeyView(nil)
+            settle()
+        } else {
+            window.leadsOn = true
+            defer { window.leadsOn = false }
+            try type(back ? "\u{19}" : "\t", code: 48, with: back ? .shift : [])
+        }
+    }
+
+    /// A click of the mouse in the middle of what has this name. It does not get into something that scrolls, and `press` does.
+    func click(_ name: String) throws {
+        let frame = try heard(name).frame
+        let place = window.convertPoint(fromScreen: NSPoint(x: frame.midX, y: frame.midY))
+        for kind in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            window.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
+                with: kind, location: place, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: kind == .leftMouseDown ? 1 : 0
             )))
         }
         settle()

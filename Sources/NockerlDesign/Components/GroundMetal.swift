@@ -8,62 +8,12 @@ import Foundation
 import Metal
 import QuartzCore
 
-/// Optional convex quad clip in logical points (used by slanted strips when AppKit views are not
-/// clipped by a SwiftUI shape). Four half-planes plus optional rounding on the outer corners of `rect`.
-struct GroundClipSpec: Equatable, Sendable {
-    var plane0: SIMD4<Float>
-    var plane1: SIMD4<Float>
-    var plane2: SIMD4<Float>
-    var plane3: SIMD4<Float>
-    var planeCount: Int
-    var rect: SIMD4<Float>
-    var cornerRadius: Float
-    var corners: SIMD4<Float> // (topLeft, topRight, bottomRight, bottomLeft), 1 if rounded
-
-    static let none = GroundClipSpec(
-        plane0: .zero, plane1: .zero, plane2: .zero, plane3: .zero,
-        planeCount: 0,
-        rect: .zero,
-        cornerRadius: 0,
-        corners: .zero
-    )
-
-    /// Builds a 4-plane clip from four clockwise vertices `(p0, p1, p2, p3)` in top-down points.
-    static func quad(
-        _ p0: CGPoint, _ p1: CGPoint, _ p2: CGPoint, _ p3: CGPoint,
-        rect: CGRect, cornerRadius: CGFloat,
-        roundTL: Bool, roundTR: Bool, roundBR: Bool, roundBL: Bool
-    ) -> GroundClipSpec {
-        func plane(_ a: CGPoint, _ b: CGPoint) -> SIMD4<Float> {
-            // For clockwise points in top-down coordinates, interior lies to the right of (a -> b):
-            // normal pointing inward is (-(b.y - a.y), b.x - a.x).
-            let dx = Double(b.x - a.x)
-            let dy = Double(b.y - a.y)
-            let len = hypot(dx, dy)
-            guard len > 1e-6 else { return SIMD4<Float>(0, 0, 1e6, 0) }
-            let nx = -dy / len
-            let ny = dx / len
-            let d = -(nx * Double(a.x) + ny * Double(a.y))
-            return SIMD4<Float>(Float(nx), Float(ny), Float(d), 0)
-        }
-        return GroundClipSpec(
-            plane0: plane(p0, p1), plane1: plane(p1, p2), plane2: plane(p2, p3), plane3: plane(p3, p0),
-            planeCount: 4,
-            rect: SIMD4<Float>(Float(rect.minX), Float(rect.minY), Float(rect.maxX), Float(rect.maxY)),
-            cornerRadius: Float(cornerRadius),
-            corners: SIMD4<Float>(roundTL ? 1 : 0, roundTR ? 1 : 0, roundBR ? 1 : 0, roundBL ? 1 : 0)
-        )
-    }
-}
-
 /// Snapshot of everything needed to render one ground frame on the render queue.
 struct GroundRenderJob: Sendable {
     let ground: NockerlGround
     /// Pixel dimensions of the target drawable.
     let pixelWidth: Int
     let pixelHeight: Int
-    /// Screen scale (pixels per point) of the drawable.
-    let screenScale: Double
     /// Effective draw scale (`screenScale * zoom`) for triangle density and dithering.
     let drawScale: Double
     /// Logical width and height passed to the ground generator (in ground points).
@@ -74,7 +24,6 @@ struct GroundRenderJob: Sendable {
     let baseR: Double
     let baseG: Double
     let baseB: Double
-    let clip: GroundClipSpec
 }
 
 /// Thread-safe pool of reusable shared `MTLBuffer`s returned via command-buffer completion handlers.
@@ -115,19 +64,8 @@ final class GroundMetalEngine: @unchecked Sendable {
     private struct Uniforms {
         var pixels: SIMD2<Float>
         var dpr: Float
-        var screenScale: Float
+        var pad: Float = 0
         var base: SIMD3<Float>
-        var clipCount: Float
-        var clipPlane0: SIMD4<Float>
-        var clipPlane1: SIMD4<Float>
-        var clipPlane2: SIMD4<Float>
-        var clipPlane3: SIMD4<Float>
-        var clipRect: SIMD4<Float>
-        var clipCorners: SIMD4<Float>
-        var clipCornerRadius: Float
-        var pad0: Float = 0
-        var pad1: Float = 0
-        var pad2: Float = 0
     }
 
     private static let shaderSource = """
@@ -137,19 +75,8 @@ final class GroundMetalEngine: @unchecked Sendable {
     struct Uniforms {
         float2 pixels;
         float dpr;
-        float screenScale;
+        float pad;
         float3 base;
-        float clipCount;
-        float4 clipPlane0;
-        float4 clipPlane1;
-        float4 clipPlane2;
-        float4 clipPlane3;
-        float4 clipRect;
-        float4 clipCorners;
-        float clipCornerRadius;
-        float pad0;
-        float pad1;
-        float pad2;
     };
 
     struct Vertex {
@@ -181,29 +108,6 @@ final class GroundMetalEngine: @unchecked Sendable {
 
     fragment float4 groundFragment(Out in [[stage_in]],
                                    constant Uniforms &u [[buffer(1)]]) {
-        if (u.clipCount > 0.5) {
-            float2 pt = in.position.xy / u.screenScale;
-            float dist = u.clipPlane0.x * pt.x + u.clipPlane0.y * pt.y + u.clipPlane0.z;
-            dist = min(dist, u.clipPlane1.x * pt.x + u.clipPlane1.y * pt.y + u.clipPlane1.z);
-            dist = min(dist, u.clipPlane2.x * pt.x + u.clipPlane2.y * pt.y + u.clipPlane2.z);
-            dist = min(dist, u.clipPlane3.x * pt.x + u.clipPlane3.y * pt.y + u.clipPlane3.z);
-            if (u.clipCornerRadius > 0.0) {
-                float r = u.clipCornerRadius;
-                if (u.clipCorners.x > 0.5 && pt.x < u.clipRect.x + r && pt.y < u.clipRect.y + r) {
-                    dist = min(dist, r - length(pt - float2(u.clipRect.x + r, u.clipRect.y + r)));
-                }
-                if (u.clipCorners.y > 0.5 && pt.x > u.clipRect.z - r && pt.y < u.clipRect.y + r) {
-                    dist = min(dist, r - length(pt - float2(u.clipRect.z - r, u.clipRect.y + r)));
-                }
-                if (u.clipCorners.z > 0.5 && pt.x > u.clipRect.z - r && pt.y > u.clipRect.w - r) {
-                    dist = min(dist, r - length(pt - float2(u.clipRect.z - r, u.clipRect.w - r)));
-                }
-                if (u.clipCorners.w > 0.5 && pt.x < u.clipRect.x + r && pt.y > u.clipRect.w - r) {
-                    dist = min(dist, r - length(pt - float2(u.clipRect.x + r, u.clipRect.w - r)));
-                }
-            }
-            if (dist < 0.0) discard_fragment();
-        }
         float a = in.tone.y * clamp(min(in.near.x, in.near.y) * u.dpr + 0.5, 0.0, 1.0);
         float n = dither(in.position.xy);
         float3 rgb = u.base + in.tone.x + (n - 0.5) / 255.0;
@@ -255,16 +159,7 @@ final class GroundMetalEngine: @unchecked Sendable {
         Uniforms(
             pixels: SIMD2<Float>(Float(job.pixelWidth), Float(job.pixelHeight)),
             dpr: Float(job.drawScale),
-            screenScale: Float(job.screenScale),
-            base: SIMD3<Float>(Float(job.baseR), Float(job.baseG), Float(job.baseB)),
-            clipCount: Float(job.clip.planeCount),
-            clipPlane0: job.clip.plane0,
-            clipPlane1: job.clip.plane1,
-            clipPlane2: job.clip.plane2,
-            clipPlane3: job.clip.plane3,
-            clipRect: job.clip.rect,
-            clipCorners: job.clip.corners,
-            clipCornerRadius: job.clip.cornerRadius
+            base: SIMD3<Float>(Float(job.baseR), Float(job.baseG), Float(job.baseB))
         )
     }
 
@@ -309,11 +204,7 @@ final class GroundMetalEngine: @unchecked Sendable {
         color.texture = tex
         color.loadAction = .clear
         color.storeAction = .store
-        if job.clip.planeCount > 0 {
-            color.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
-        } else {
-            color.clearColor = MTLClearColor(red: job.baseR, green: job.baseG, blue: job.baseB, alpha: 1)
-        }
+        color.clearColor = MTLClearColor(red: job.baseR, green: job.baseG, blue: job.baseB, alpha: 1)
 
         guard let cmd = commandQueue.makeCommandBuffer(),
               let enc = cmd.makeRenderCommandEncoder(descriptor: pass) else { return }
@@ -363,8 +254,7 @@ final class GroundMetalEngine: @unchecked Sendable {
         time: Double, waves: [Ground.Wave] = [],
         baseR: Double, baseG: Double, baseB: Double,
         zoom: Double = 1.0,
-        logicalSize: CGSize? = nil,
-        clip: GroundClipSpec = .none
+        logicalSize: CGSize? = nil
     ) -> [UInt8]? {
         let pw = Int((w * dpr + 0.5).rounded(.down))
         let ph = Int((h * dpr + 0.5).rounded(.down))
@@ -383,11 +273,10 @@ final class GroundMetalEngine: @unchecked Sendable {
         let job = GroundRenderJob(
             ground: ground,
             pixelWidth: pw, pixelHeight: ph,
-            screenScale: dpr, drawScale: drawScale,
+            drawScale: drawScale,
             logicalWidth: lw / zoom, logicalHeight: lh / zoom,
             time: time, waves: waves,
-            baseR: baseR, baseG: baseG, baseB: baseB,
-            clip: clip
+            baseR: baseR, baseG: baseG, baseB: baseB
         )
 
         var ok = false
@@ -401,11 +290,7 @@ final class GroundMetalEngine: @unchecked Sendable {
             color.texture = texture
             color.loadAction = .clear
             color.storeAction = .store
-            if clip.planeCount > 0 {
-                color.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
-            } else {
-                color.clearColor = MTLClearColor(red: baseR, green: baseG, blue: baseB, alpha: 1)
-            }
+            color.clearColor = MTLClearColor(red: baseR, green: baseG, blue: baseB, alpha: 1)
 
             guard let cmd = commandQueue.makeCommandBuffer(),
                   let enc = cmd.makeRenderCommandEncoder(descriptor: pass) else { return }

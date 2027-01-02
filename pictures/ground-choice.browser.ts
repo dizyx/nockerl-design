@@ -33,19 +33,22 @@ test('switches between stacked and row layouts by its own width (@container), ev
     const items = [...document.querySelectorAll<HTMLElement>('.nk-gc__strip')];
     const r0 = items[0]!.getBoundingClientRect();
     const r1 = items[1]!.getBoundingClientRect();
+    const name0 = getComputedStyle(items[0]!.querySelector('.nk-gc__name')!).transform;
     const name1 = getComputedStyle(items[1]!.querySelector('.nk-gc__name')!).transform;
     return {
       direction: getComputedStyle(strips).flexDirection,
       chosenHeight: r0.height,
       otherHeight: r1.height,
       stackedBelow: r1.top > r0.top,
-      nameTransform: name1,
+      chosenTransform: name0,
+      otherTransform: name1,
     };
   });
   expect(narrow.direction).toBe('column');
   expect(narrow.stackedBelow).toBe(true);
   expect(narrow.chosenHeight).toBeGreaterThan(narrow.otherHeight + 80);
-  expect(narrow.nameTransform).toBe('none');
+  expect(narrow.chosenTransform).toBe('none');
+  expect(narrow.otherTransform).not.toBe('none');
 
   // 740px outer box (708px inner >= 560px) switches to horizontal strips with rotated unchosen labels.
   await mountInBrowser(740, true);
@@ -131,5 +134,62 @@ test.each([420, 740])('the focus ring moves neither the name nor the ground, in 
     await page.keyboard.press(key);
     expect(await page.evaluate(() => document.activeElement?.matches('.nk-gc__strip:focus-visible') ?? false)).toBe(true);
     expect(await places()).toEqual(before);
+  }
+});
+
+test('from 560 to 637 the open strip stays at least 230 wide so Folded paper clears the slanted cut, and from 640 on keeps the 2.7 share', async () => {
+  const measureAt = async (boxWidth: number) => {
+    // GroundChoice is inside a surface with 16px padding + 1px border on each side (34px total).
+    await mountInBrowser(boxWidth + 34, true);
+    // Select Folded paper (second strip).
+    await page.locator('.nk-gc__strip').nth(1).click();
+    return page.evaluate(() => {
+      const strip = document.querySelector<HTMLElement>('.nk-gc__strip[aria-checked="true"]')!;
+      const closed = document.querySelector<HTMLElement>('.nk-gc__strip:not([aria-checked="true"])')!;
+      const name = strip.querySelector<HTMLElement>('.nk-gc__name')!;
+      const r = strip.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(name);
+      const t = range.getBoundingClientRect();
+      const cut = 30;
+      const base = r.bottom - t.bottom + 9;
+      const rightEdge = r.right - cut * (1 - base / r.height);
+      return {
+        openWidth: r.width,
+        closedWidth: closed.getBoundingClientRect().width,
+        rightClearance: rightEdge - t.right,
+      };
+    });
+  };
+
+  for (const w of [560, 568, 600]) {
+    const m = await measureAt(w);
+    expect(m.openWidth).toBeGreaterThanOrEqual(229.5);
+    expect(m.openWidth).toBeLessThanOrEqual(230.5);
+    expect(m.rightClearance).toBeGreaterThan(10);
+  }
+
+  for (const w of [640, 720]) {
+    const m = await measureAt(w);
+    const expected = ((w + 7 * 27) * 2.7) / 9.7;
+    expect(Math.abs(m.openWidth - expected)).toBeLessThan(0.6);
+    expect(m.rightClearance).toBeGreaterThan(15);
+  }
+});
+
+test('in row mode with :focus-visible, the ground canvas still reaches the bottom of the inner clip on both chosen and unchosen strips', async () => {
+  await mountInBrowser(560 + 34, false);
+  await page.keyboard.press('Tab');
+  await page.locator('.nk-gc__strip[aria-checked="true"]').focus();
+
+  for (const key of ['Shift', 'ArrowRight']) {
+    await page.keyboard.press(key);
+    const gap = await page.evaluate(() => {
+      const strip = document.activeElement as HTMLElement;
+      const inner = strip.querySelector<HTMLElement>('.nk-gc__in')!;
+      const behind = strip.querySelector<HTMLElement>('.nk-gc__behind')!;
+      return inner.getBoundingClientRect().bottom - behind.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBeLessThanOrEqual(0.5);
   }
 });

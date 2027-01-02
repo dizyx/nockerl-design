@@ -2,6 +2,31 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.23.1
+
+Released 2027-01-02. Only repairs, and no app has to change anything. Most of them belong to the choice of a ground, above all on the Mac. On Android, an open message box comes to rest when nothing on it moves.
+
+### Every platform
+
+- **The longest name fits in `NockerlGroundChoice`,** also where its strips stand beside each other in a narrow place. Between 560 and 637 the open strip is a little wider than before, and from there on nothing has changed.
+
+### React
+
+- **The focus ring of `NockerlGroundChoice` is as thick at the lower edge as everywhere else.** Beside each other, it was three times as thick there.
+
+### Android
+
+- **The label of a `NockerlChip` stays on one line.** Where a chip had no room for it, a word was broken in the middle ("Disab", and "led" below it). Now it ends with three dots.
+- **`NockerlGroundChoice` has room for larger letters.** With letters 1.3 times as large, its strips stand beside each other from 728 dp on, and the open one is wide enough for its name.
+- **The message box comes to rest while it is open.** On a narrow phone with a question, a plan, something that runs and "Stop" on its line, an open list of what runs asked for a new picture again and again, for as long as it was open. The same happened when the last job ended just while the box went over to the plan. That costs no battery any more.
+
+### Swift
+
+- **While a strip of `NockerlGroundChoice` opens, its picture is there from the beginning.** Before, one could see plain cyan, and the name twice. Now the name turns from standing to lying, as on the web.
+- **The focus ring of `NockerlGroundChoice` only comes with a key:** with Tab or an arrow, and not after a click or when a window opens. It moves neither the picture nor the name any more.
+- **VoiceOver says what is chosen in `NockerlGroundChoice` and in `NockerlTabs`.** It always said the last one before. Each of them is still one stop for Tab, and a click gives it the keyboard.
+- **The Delete key closes the open tab of `NockerlTabs`,** when its tabs can be closed, as on the web. Until now the key of a Mac did nothing.
+
 ## 2.23.0
 
 Released 2027-01-02. A select can be nothing but words and an arrow, for the last line of another field. The files of a project have their tree on Android, too. A row that leads to another website says so by itself, and the three dots of the line light up for the page behind them.

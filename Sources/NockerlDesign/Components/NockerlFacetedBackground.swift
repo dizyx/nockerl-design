@@ -61,9 +61,6 @@ struct GroundSurface: View {
     let paused: Bool
     let zoom: Double
     var fixedLogicalSize: CGSize? = nil
-    #if os(macOS)
-    var clipSpec: GroundClipSpec = .none
-    #endif
 
     @Environment(\.nockerlGround) private var envGround
     @Environment(\.colorScheme) private var colorScheme
@@ -98,8 +95,7 @@ struct GroundSurface: View {
                 fixedLogicalSize: fixedLogicalSize,
                 baseR: baseRGB.0,
                 baseG: baseRGB.1,
-                baseB: baseRGB.2,
-                clip: clipSpec
+                baseB: baseRGB.2
             )
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -261,7 +257,6 @@ private struct GroundMetalRepresentable: NSViewRepresentable {
     let baseR: Double
     let baseG: Double
     let baseB: Double
-    let clip: GroundClipSpec
 
     func makeNSView(context: Context) -> GroundMetalNSView {
         let view = GroundMetalNSView()
@@ -273,8 +268,7 @@ private struct GroundMetalRepresentable: NSViewRepresentable {
             fixedLogicalSize: fixedLogicalSize,
             baseR: baseR,
             baseG: baseG,
-            baseB: baseB,
-            clip: clip
+            baseB: baseB
         )
         return view
     }
@@ -288,8 +282,7 @@ private struct GroundMetalRepresentable: NSViewRepresentable {
             fixedLogicalSize: fixedLogicalSize,
             baseR: baseR,
             baseG: baseG,
-            baseB: baseB,
-            clip: clip
+            baseB: baseB
         )
     }
 
@@ -311,7 +304,6 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
     private var baseR = 0.094
     private var baseG = 0.106
     private var baseB = 0.125
-    private var clip: GroundClipSpec = .none
 
     private var clockId: UInt64?
     private var windowObservers: [NSObjectProtocol] = []
@@ -379,8 +371,8 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
         gctx.cgContext.draw(cg, in: bounds)
     }
 
-    /// Renders this view's exact Metal output (including zoom, fixed logical size, and shader clip)
-    /// into a `CGImage` for snapshot verification.
+    /// Renders this view's exact Metal output (including zoom and fixed logical size) into a
+    /// `CGImage` for snapshot verification.
     func renderSnapshotCGImage(scale overrideScale: Double? = nil) -> CGImage? {
         guard let engine = GroundMetalEngine.shared, bounds.width > 0, bounds.height > 0 else { return nil }
         let scale = overrideScale ?? Double(min(max(window?.backingScaleFactor ?? 2.0, 1.0), 3.0))
@@ -395,8 +387,7 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
                   waves: [],
                   baseR: baseR, baseG: baseG, baseB: baseB,
                   zoom: groundZoom,
-                  logicalSize: fixedLogicalSize,
-                  clip: clip
+                  logicalSize: fixedLogicalSize
               ),
               let space = Self.sRGBSpace,
               let provider = CGDataProvider(data: Data(rgba) as CFData) else { return nil }
@@ -422,15 +413,13 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
         reduceMotion: Bool,
         zoom: Double,
         fixedLogicalSize: CGSize?,
-        baseR: Double, baseG: Double, baseB: Double,
-        clip: GroundClipSpec
+        baseR: Double, baseG: Double, baseB: Double
     ) {
         let visualChanged =
             self.ground != ground
             || self.groundZoom != zoom
             || self.fixedLogicalSize != fixedLogicalSize
             || self.baseR != baseR || self.baseG != baseG || self.baseB != baseB
-            || self.clip != clip
         let pausedChanged = self.paused != paused
         let reduceMotionChanged = self.reduceMotion != reduceMotion
 
@@ -442,20 +431,16 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
         self.baseR = baseR
         self.baseG = baseG
         self.baseB = baseB
-        self.clip = clip
 
         if let metalLayer {
-            let opaque = clip.planeCount == 0
-            if metalLayer.isOpaque != opaque {
-                metalLayer.isOpaque = opaque
+            if !metalLayer.isOpaque {
+                metalLayer.isOpaque = true
             }
-            if opaque, let space = Self.sRGBSpace {
+            if let space = Self.sRGBSpace {
                 metalLayer.backgroundColor = CGColor(
                     colorSpace: space,
                     components: [CGFloat(baseR), CGFloat(baseG), CGFloat(baseB), 1]
                 )
-            } else {
-                metalLayer.backgroundColor = nil
             }
         }
 
@@ -632,7 +617,6 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
             ground: ground,
             pixelWidth: pw,
             pixelHeight: ph,
-            screenScale: scale,
             drawScale: scale * groundZoom,
             logicalWidth: lw / groundZoom,
             logicalHeight: lh / groundZoom,
@@ -640,8 +624,7 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
             waves: waves,
             baseR: baseR,
             baseG: baseG,
-            baseB: baseB,
-            clip: clip
+            baseB: baseB
         )
     }
 
