@@ -86,6 +86,7 @@ ZStack {
   of="NockerlFacetedBackground"
   nameLabel="Parameter"
   rows={[
+    { name: 'ground', type: 'NockerlGround?', default: 'nil', description: 'Which of the eight grounds to draw. When left out, follows <code>nockerlGround</code> from the environment and defaults to <code>.plates</code>.' },
     { name: 'paused', type: 'Bool', default: 'false', description: '<code>true</code> stops the motion and keeps the field on screen. Use it while the window is hidden, so it costs no CPU.' },
   ]}
 />
@@ -95,11 +96,14 @@ ZStack {
 
 ## Choosing a ground
 
-There are eight grounds across all platforms: <GroundNames />. `NOCKERL_GROUND_LIST` exports all eight in order with their `id` and `name`.
+There are eight grounds across all platforms: <GroundNames />. `NOCKERL_GROUND_LIST` on the web and `NockerlGround.allCases` in Swift export all eight in display order with their `id` and `name`.
 
 In settings, right below light and dark, `NockerlGroundChoice` shows all eight live in one frame cut into slanted strips. The chosen strip opens with a cyan edge and a cyan name. Below 560 of its own width the strips stack; from 560 on they sit beside each other with the unchosen names along the cut.
 
-An app keeps the chosen `id` itself and sets `data-ground` on `<html>` (as it sets `data-theme`). Every `NockerlFacetedBackground` without an explicit `ground` prop follows the nearest `data-ground` live, and falls back to `plates` for an unknown name. Switching costs nothing: there is nothing to load and nothing to wait for.
+An app keeps the chosen `id` itself. On the web it sets `data-ground` on `<html>` (as it sets `data-theme`); in Swift it applies `.nockerlGround(_:)` to the root view and restores a stored `id` with `NockerlGround.of(_:)`. Every `NockerlFacetedBackground` without an explicit `ground` follows that setting live and falls back to `plates` for an unknown name. Switching costs nothing: there is nothing to load and nothing to wait for.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 ```tsx
 import { useState } from 'react';
@@ -119,9 +123,43 @@ export function BackgroundSetting() {
 
 <PropsTable nameLabel="Prop" component="NockerlGroundChoice" />
 
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+struct BackgroundSetting: View {
+    @State private var ground: NockerlGround = .plates
+
+    var body: some View {
+        ZStack {
+            NockerlFacetedBackground()
+            NockerlGroundChoice(selection: $ground)
+        }
+        .nockerlGround(ground)
+    }
+}
+```
+
+<PropsTable
+  of="NockerlGroundChoice"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'selection', type: 'Binding<NockerlGround>', required: true, description: 'The chosen ground.' },
+    { name: 'label', type: 'String', default: '"Background"', description: 'What there is to choose, for VoiceOver.' },
+  ]}
+/>
+
+</Fragment>
+</DocTabs>
+
 ## Waves
 
-When somebody sends a message in [`NockerlChatInput`](/components/chat-input/), the ground reacts by itself with a wave running out from the message box. When an answer arrives, the app calls `nockerlWave('answer')`. No `ref` is needed: it begins at the last-used visible message box (or at the lower edge of the ground when there is none).
+When somebody sends a message in [`NockerlChatInput`](/components/chat-input/) on the web, the ground reacts by itself with a wave running out from the message box, and the app calls `nockerlWave('answer')` when an answer arrives. In Swift, the app calls `NockerlWaves.shared.sent(from:)` (strength 1) and `NockerlWaves.shared.answer(from:)` (strength 0.7) on the main actor. Without a point, a wave begins at the lower edge of each ground (80 % width for a sent message, 10 % for an answer).
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
 
 ```tsx
 import { nockerlWave } from '@dizyx/nockerl-react';
@@ -133,15 +171,30 @@ nockerlWave('answer');
 nockerlWave('sent', { x: 480, y: 640 });
 ```
 
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+import NockerlDesign
+
+VStack {
+    NockerlButton("Send") { NockerlWaves.shared.sent() }
+    NockerlButton("Reply") { NockerlWaves.shared.answer(from: CGPoint(x: 120, y: 640)) }
+}
+```
+
+</Fragment>
+</DocTabs>
+
 A wave runs in real time and wakes a resting ground for the duration of the wave; after that the ground rests again. With less motion on, waves do nothing.
 
 ## How it is made
 
-Every ground is built from plain triangle lists in nearly the same gray around `--color-surface-facet-base`, with straight edges, light from above, and hard shadows. On the web, one shared WebGL 2 `OffscreenCanvas` paints every ground on the page, transferring each frame to its canvas. Every pixel is dithered so slow changes never jump from one gray step to the next.
+Every ground is built from plain triangle lists in nearly the same gray around `--color-surface-facet-base` (`surfaceFacetBase` in Swift), with straight edges, light from above, and hard shadows. On the web, one shared WebGL 2 `OffscreenCanvas` paints every ground on the page, transferring each frame to its canvas. On macOS, one shared Metal device, command queue, pipeline, and serial render queue paint each ground into a `CAMetalLayer` (`bgra8Unorm`, sRGB) in one draw call per frame, keeping triangle arithmetic and drawable acquisition off the main thread. Every pixel is dithered so slow changes never jump from one gray step to the next.
 
-- **30 pictures a second, at most.** One shared clock drives all visible grounds together and stops completely while the tab is hidden or no ground is in view.
-- **Rest after two minutes.** After 120 seconds without real input (moving the mouse, a press, a key, the wheel, touch, or returning to the tab), the motion eases down and stops with no timer or animation frame left running. Programmatic `scroll` never wakes it.
-- **No graphics chip.** Without WebGL 2 or `OffscreenCanvas`, a ground renders once as a crisp still picture on a 2D canvas and redraws only when its size, theme, or ground changes.
+- **30 pictures a second, at most.** One shared clock drives all visible grounds together (`requestAnimationFrame` on the web, `NSView.displayLink` at 30 Hz on macOS 14+, and a 30 Hz timer on macOS 12 and 13) and stops completely while the tab or window is hidden, covered, minimized, on another space, or paused.
+- **Rest after two minutes.** After 120 seconds without real input inside the app (moving the mouse, a press, a key, the wheel, touch, or focusing the window), the motion eases down and stops with no timer, display link, or animation frame left running. Programmatic `scroll` on the web never wakes it, and macOS monitors only app-local events.
+- **No graphics chip.** Without WebGL 2 or `OffscreenCanvas` on the web, or without Metal on macOS (previews, tests, or iOS), a ground renders once as a crisp still picture from the same triangle arithmetic and redraws only when its size, density, theme, or ground changes.
 
 ## What stands on it
 

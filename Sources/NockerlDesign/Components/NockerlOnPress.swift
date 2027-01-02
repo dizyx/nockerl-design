@@ -7,18 +7,26 @@ extension View {
     /// that the press is done, and nothing has happened.
     ///
     /// VoiceOver hears its words as one thing. As long as it is not live, it is no button.
+    func nockerlOnPress<Area: Shape>(
+        if isLive: Bool = true, in area: Area, _ press: @escaping () -> Void
+    ) -> some View {
+        modifier(NockerlOnPress(isLive: isLive, area: area, press: press))
+    }
+
+    /// Overload defaulting the hit area to a `Rectangle`.
     func nockerlOnPress(if isLive: Bool = true, _ press: @escaping () -> Void) -> some View {
-        modifier(NockerlOnPress(isLive: isLive, press: press))
+        nockerlOnPress(if: isLive, in: Rectangle(), press)
     }
 }
 
-private struct NockerlOnPress: ViewModifier {
+private struct NockerlOnPress<Area: Shape>: ViewModifier {
     let isLive: Bool
+    let area: Area
     let press: () -> Void
 
     func body(content: Content) -> some View {
         let one = content
-            .contentShape(Rectangle())
+            .contentShape(area)
             .onTapGesture { if isLive { press() } }
             .accessibilityElement(children: .combine)
         if isLive {
