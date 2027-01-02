@@ -118,22 +118,50 @@ private class TagLayout(
         val withSign = if (mark == null) 0 else mark.width + besideSign.roundToPx()
         val (withArrow, plain) = withArrow(chevron?.width) to plain(hasCross = cross != null)
         val room = constraints.maxWidth - 2 * beside
-        val forWords = room - edge - withSign - if (isOpen && chevron != null) withArrow else plain
+        val forPlain = room - edge - withSign - plain
+        val forArrow = room - edge - withSign - withArrow
+        val isUp = state.isUpFor(tag) >= 0.05
 
         // First all of the words, then their number, and without room for that the tag goes back into the line. Words
         // without a number end with "…", and at last only the sign is left.
-        val fitting = listOfNotNull(words, short).firstOrNull { it.maxIntrinsicWidth(Constraints.Infinity) <= forWords }
-        val hasRoom = fitting != null || short == null
-        val isCut = canEndEarly && (mark == null || forWords >= LEAST_TAG_WORDS.roundToPx())
+        fun fitting(most: Int) =
+            listOfNotNull(words, short).firstOrNull {
+                it.maxIntrinsicWidth(Constraints.Infinity) <=
+                    most
+            }
+
+        fun canCut(most: Int) = short == null && canEndEarly && (mark == null || most >= LEAST_TAG_WORDS.roundToPx())
+
+        fun cut(most: Int) = words?.measure(Constraints(maxWidth = most.coerceAtLeast(0)))
+
+        // The arrow only comes when there is room for it. Words that end with "…" anyway give it a few of their letters,
+        // and so do the ones of a notice, because the open box has all of them.
+        val opens = isOpen && chevron != null
+        val withIt = if (opens) fitting(forArrow) else null
+        val fits = withIt ?: fitting(forPlain)
+        val givesRoom = opens && withIt == null && (fits == null || tag === state.notice) && canCut(forArrow)
+        val hasRoom = fits != null || short == null
         val label =
-            (fitting ?: short)?.measure(free)
-                ?: if (isCut) words?.measure(Constraints(maxWidth = forWords.coerceAtLeast(0))) else null
+            when {
+                givesRoom -> cut(forArrow)
+                fits != null -> fits.measure(free)
+                canCut(forPlain) -> cut(forPlain)
+                else -> short?.measure(free)
+            }
         val before = edge + if (label == null) mark?.width ?: 0 else withSign + label.width
         val withTime = if (clock == null) 0 else BEFORE_TIME.roundToPx() + clock.width
         val hasTime = clock != null && before + withTime + plain <= room
         val closed = before + (if (hasTime) withTime else 0) + plain
-        val open = if (chevron == null) closed else before + withArrow
-        tag.measured(inDp(closed), inDp(open), hasRoom)
+        val hasArrow = opens && before + withArrow <= room
+        val open = if (hasArrow) before + withArrow else closed
+        tag.measured(
+            closed = inDp(closed),
+            open = inDp(open),
+            hasRoom = hasRoom,
+            hasArrow = hasArrow,
+            keepOpen = !isOpen && isUp,
+            snapOpen = !isUp,
+        )
 
         val high = max(22.dp.roundToPx(), max(label?.height ?: 0, mark?.height ?: 0) + 4.dp.roundToPx())
         val (above, below) = reach.above.roundToPx() to reach.below.roundToPx()
@@ -147,7 +175,8 @@ private class TagLayout(
             val now = state.widthOf(tag).dp.roundToPx()
             val from = if (isAtEnd) wide - beside - now else beside
             val (seen, isUp) = tag.words to state.isUpFor(tag)
-            val gives = 1 - softly(isUp, 0.02, 0.3)
+            val shown = isUp * tag.arrowPart
+            val gives = 1 - softly(shown, 0.02, 0.3)
 
             // The time, the cross and the arrow stand at the end of the tag, wherever that is right now.
             fun Placeable.at(
@@ -159,7 +188,7 @@ private class TagLayout(
             if (clock != null && hasTime) {
                 clock.at(from + now - plain - clock.width, gives * softly(tag.part, 0.86, 1.0))
             }
-            chevron?.at(from + now - BEHIND_ARROW.roundToPx() - chevron.width, softly(isUp, 0.55, 0.95))
+            chevron?.at(from + now - BEHIND_ARROW.roundToPx() - chevron.width, softly(shown, 0.55, 0.95))
             dismiss?.placeRelativeWithLayer(from + now + beside - dismiss.width, 0) { alpha = (gives * seen).toFloat() }
         }
     }
@@ -180,9 +209,10 @@ private class TagLayout(
         parts: List<List<IntrinsicMeasurable>>,
         hasWords: Boolean,
     ): Int {
-        val (sign, words, _, _, arrow) = parts.map { it.firstOrNull()?.maxIntrinsicWidth(Constraints.Infinity) }
-        val withWords = if (!hasWords || words == null) 0 else words + if (sign == null) 0 else besideSign.roundToPx()
-        val atEnd = if (isOpen && arrow != null) withArrow(arrow) else plain(hasCross = parts[AT_END].isNotEmpty())
+        val (sign, words, short) = parts.map { it.firstOrNull()?.maxIntrinsicWidth(Constraints.Infinity) }
+        val text = if (hasWords) words else short
+        val withWords = if (text == null) 0 else text + if (sign == null) 0 else besideSign.roundToPx()
+        val atEnd = plain(hasCross = parts[AT_END].isNotEmpty())
         return 2 * Reach.BESIDE.roundToPx() + FROM_EDGE.roundToPx() + (sign ?: 0) + withWords + atEnd
     }
 
@@ -296,6 +326,11 @@ private val BEFORE_ARROW = 13.dp
 private val BEHIND_ARROW = 9.dp
 private val BESIDE_CROSS = 8.dp
 internal val CROSS = 11.dp
+
+/** How much wider a tag is with its arrow than without it, in pixels. */
+internal fun Density.arrowExtra(hasCross: Boolean): Int =
+    BEFORE_ARROW.roundToPx() + 12.dp.roundToPx() + BEHIND_ARROW.roundToPx() -
+        FROM_EDGE.roundToPx() - if (hasCross) BESIDE_CROSS.roundToPx() + CROSS.roundToPx() else 0
 
 /** Less than this of its words would look like a mistake. */
 internal val LEAST_TAG_WORDS = 34.dp

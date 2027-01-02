@@ -78,10 +78,11 @@ export const LINE_TAG_STYLES = `
 .nk-ci-tag__words + .nk-ci-tag__time { margin-left: calc(var(--space-2) + var(--space-px)); }
 .nk-ci-line:is([data-tight="no-time"], [data-tight="number"], [data-tight="none"]) .nk-ci-tag.nk-ci-tag .nk-ci-tag__words + .nk-ci-tag__time { display: none; }
 .nk-ci-tag__arrow { display: none; flex: 0 0 auto; color: var(--color-on-chrome-muted); }
-/* Open, an arrow stands in the place of the time, or of the cross. */
-.nk-ci-tag--open { padding-right: calc(var(--space-2) + var(--space-px)); }
-.nk-ci-tag--open .nk-ci-tag__arrow { display: block; margin-left: calc(var(--space-3) + var(--space-px)); }
-.nk-ci-tag--open :is(.nk-ci-tag__words + .nk-ci-tag__time, .nk-ci-tag__cross) { display: none; }
+/* Open, an arrow stands in the place of the time, or of the cross, when there is room for it. */
+.nk-ci-tag--open:not([data-no-arrow]) { padding-right: calc(var(--space-2) + var(--space-px)); }
+.nk-ci-tag--open:not([data-no-arrow]) .nk-ci-tag__arrow { display: block; margin-left: calc(var(--space-3) + var(--space-px)); }
+.nk-ci-tag--open:not([data-no-arrow]) :is(.nk-ci-tag__words + .nk-ci-tag__time, .nk-ci-tag__cross) { display: none; }
+.nk-ci-tag--open[data-no-arrow] .nk-ci-tag__cross { pointer-events: none; }
 /* The cross is as small as a letter, and can be hit like something of 32 by 48. */
 .nk-ci-tag__cross { all: unset; position: relative; flex: 0 0 auto; margin-left: var(--space-2); color: var(--color-on-chrome-muted); cursor: pointer; }
 .nk-ci-tag__cross::before { content: ""; position: absolute; inset: calc(-1 * var(--space-5)) calc(-1 * var(--space-3)) calc(-1 * var(--space-4)) calc(-1 * var(--space-2) - var(--space-px)); }
@@ -129,7 +130,7 @@ export function LineTag({ id, sign, words, time, said, tone, open, controls, off
       {inside}
       {onClick && <button className="nk-ci-tag__all" {...press} />}
       {onDismiss && (
-        <button type="button" className="nk-ci-tag__cross" aria-label={unseenSaid(`Dismiss: ${said}`)} {...keepsFocus} onClick={onDismiss}>
+        <button type="button" className="nk-ci-tag__cross" aria-label={unseenSaid(`Dismiss: ${said}`)} tabIndex={open ? -1 : undefined} aria-hidden={open || undefined} {...keepsFocus} onClick={onDismiss}>
           <NockerlIcon name="x" />
         </button>
       )}

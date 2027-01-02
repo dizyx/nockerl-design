@@ -24,14 +24,22 @@ internal fun MeasureScope.measureTags(
     val line = wide - (TAG_AT + if (stop == null) TAG_AT else STOP_AT).dp.roundToPx()
     val apart = APART.dp.roundToPx()
     val around = 2 * Reach.BESIDE.roundToPx()
+    val openTag = state.openTag
 
     // In the order in which they give up their words.
     val first =
         listOf(state.notice to notice, state.plan to plan, state.question to question, state.stop to stop)
             .mapNotNull { (tag, part) -> part?.let { TagRoom(tag, it, around) } }
     val stay = first.filter { it.tag.isWanted }
+    val runsRoom = running?.takeIf { state.running.isWanted }?.let { TagRoom(state.running, it, around) }
+    val runsOpen = runsRoom != null && openTag === state.running
 
-    fun tooWide(): Int = stay.sumOf { it.wide + apart } - apart - line
+    fun tooWide(): Int =
+        if (runsOpen) {
+            stay.sumOf { it.wide + apart } + runsRoom.sign - line
+        } else {
+            stay.sumOf { it.wide + apart } - apart - line
+        }
     while (tooWide() > 0) {
         val longest = stay.filter { it.hasWords }.maxByOrNull { it.wide } ?: break
         val cut = longest.wide - tooWide()
@@ -42,6 +50,26 @@ internal fun MeasureScope.measureTags(
             stay.first { it.hasWords }.let { it.wide = it.sign }
         }
     }
+
+    // Give the open tag room for its arrow only when it fits without hiding a tag that stayed or shrinking another one.
+    val openRoom = stay.firstOrNull { it.tag === openTag }
+    if (openRoom != null) {
+        val hasCross = openTag === state.notice && state.notice.says?.onDismiss != null
+        val arrow = arrowExtra(hasCross)
+        val staySum = stay.sumOf { it.wide + apart }
+        val runsHasShort = state.running.says?.hasShort == true
+        val free =
+            if (runsRoom == null) {
+                line - (staySum - apart)
+            } else if (runsHasShort) {
+                val afterStay = line - staySum
+                if (afterStay >= runsRoom.sign) afterStay - runsRoom.sign else line - (staySum - apart)
+            } else {
+                line - staySum - runsRoom.wide
+            }
+        if (free >= arrow) openRoom.wide += arrow
+    }
+
     val placed = first.associate { it.tag to it.part.measure(Constraints(maxWidth = it.wide + around)) }
     val left = (line - stay.sumOf { it.wide + apart }).coerceAtLeast(0)
     val runs = running?.measure(Constraints(maxWidth = left + around))
