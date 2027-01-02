@@ -27,7 +27,9 @@ export function isOpaque(color: string): boolean {
   if (parts) return parts.length < 4 || Number(parts[3]) >= 1;
   const alpha = color.match(/\/\s*([^)]+)\)$/)?.[1];
   if (alpha !== undefined) return Number(alpha) >= 1;
-  return color.startsWith('#') || color.startsWith('color(');
+  const hex = color.match(/^#([\da-f]{4}|[\da-f]{8})$/i)?.[1];
+  if (hex) return parseInt(hex.length === 4 ? hex[3]! + hex[3]! : hex.slice(6, 8), 16) >= 255;
+  return true;
 }
 
 /** The ground that lies in a box: a bare one beside what is on it, or one that is the box itself. */

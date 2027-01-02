@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { behindOf, fadeStrength, isOpaque } from './filterFade.js';
+import { fadeStrength, isOpaque } from './filterFade.js';
 
 describe('how strongly the cards fade towards the filter', () => {
   test('it is whole while the pill stands there and there is room below the page', () => {
@@ -30,7 +30,9 @@ describe('what hides everything behind it', () => {
     expect(isOpaque('rgba(10, 11, 13, 1)')).toBe(true);
     expect(isOpaque('rgb(10 11 13 / 1)')).toBe(true);
     expect(isOpaque('#0a0b0d')).toBe(true);
+    expect(isOpaque('#0a0b0dff')).toBe(true);
     expect(isOpaque('color(srgb 0.1 0.2 0.3)')).toBe(true);
+    expect(isOpaque('hsl(210 20% 10%)')).toBe(true);
   });
 
   test('one that lets what is behind it through', () => {
@@ -38,6 +40,8 @@ describe('what hides everything behind it', () => {
     expect(isOpaque('rgba(10, 11, 13, 0.5)')).toBe(false);
     expect(isOpaque('rgb(10 11 13 / 0.5)')).toBe(false);
     expect(isOpaque('color(srgb 0.1 0.2 0.3 / 0.5)')).toBe(false);
+    expect(isOpaque('hsl(210 20% 10% / 0.5)')).toBe(false);
+    expect(isOpaque('#0a0b0d80')).toBe(false);
     expect(isOpaque('transparent')).toBe(false);
   });
 });

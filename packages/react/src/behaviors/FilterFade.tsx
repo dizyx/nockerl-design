@@ -8,6 +8,7 @@
  */
 import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
+import type { ComposeContract } from '../compose-contract.js';
 import { behindOf, fadeStrength, type Behind } from '../filterFade.js';
 import { FALLEN, type FilterMovement } from '../filterMovement.js';
 import { hearGround } from '../primitives/FacetedBackground.js';
@@ -81,8 +82,8 @@ function fade(its: HTMLDivElement, paint: HTMLCanvasElement, own: HTMLElement, m
     if (x1 > x0 && y1 > y0) ink.drawImage(from, x0, y0, x1 - x0, y1 - y0, x0 - left, y0 - top, x1 - x0, y1 - y0);
     ink.globalCompositeOperation = 'destination-in';
     const fadeUp = ink.createLinearGradient(0, 0, 0, high);
-    fadeUp.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    fadeUp.addColorStop(1, 'rgb(0, 0, 0)');
+    fadeUp.addColorStop(0, 'transparent');
+    fadeUp.addColorStop(1, 'black');
     ink.fillStyle = fadeUp;
     ink.fillRect(0, 0, wide, high);
     ink.globalCompositeOperation = 'source-over';
@@ -166,3 +167,6 @@ function fade(its: HTMLDivElement, paint: HTMLCanvasElement, own: HTMLElement, m
     forced?.removeEventListener('change', onForced);
   };
 }
+
+/** Nothing of an app goes in here: it only shows what lies behind the page. */
+export const compose = { tier: 'leaf' } satisfies ComposeContract;
