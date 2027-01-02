@@ -83,7 +83,7 @@ export const NOCKERL_GROUND_CHOICE_STYLES = `
 .nk-gc__strip[aria-checked="true"]:focus-visible::after { content: ""; position: absolute; inset: var(--space-1); clip-path: var(--shape); background: var(--color-accent-primary); pointer-events: none; }
 .nk-gc__strip[aria-checked="true"]:first-child:focus-visible::after { border-radius: calc(var(--round) - var(--space-1)) calc(var(--round) - var(--space-1)) 0 0; }
 .nk-gc__strip[aria-checked="true"]:last-child:focus-visible::after { border-radius: 0 0 calc(var(--round) - var(--space-1)) calc(var(--round) - var(--space-1)); }
-.nk-gc__in { box-sizing: border-box; position: absolute; z-index: 1; inset: var(--ring); overflow: clip; clip-path: var(--shape); transition: inset var(--motion-duration-base) var(--motion-easing-standard); }
+.nk-gc__in { box-sizing: border-box; position: absolute; z-index: 1; inset: var(--ring); overflow: clip; clip-path: var(--shape); }
 .nk-gc__strip:first-child .nk-gc__in { border-radius: calc(var(--round) - var(--ring)) calc(var(--round) - var(--ring)) 0 0; }
 .nk-gc__strip:last-child .nk-gc__in { border-radius: 0 0 calc(var(--round) - var(--ring)) calc(var(--round) - var(--ring)); }
 .nk-gc__behind { position: absolute; inset-inline: 0; top: 0; width: 100%; height: calc(var(--open) + var(--cut)); display: block; background: var(--color-surface-facet-base); }
@@ -97,6 +97,9 @@ export const NOCKERL_GROUND_CHOICE_STYLES = `
 }
 .nk-gc__strip:last-child .nk-gc__name { bottom: calc(var(--space-4) + var(--space-0-5)); }
 .nk-gc__strip[aria-checked="true"] .nk-gc__name { bottom: calc(var(--space-6) - var(--space-0-5)); font-size: var(--font-size-28); line-height: calc(var(--font-line-height-32) + var(--space-0-5)); color: var(--color-accent-primary); }
+/* The focus ring makes the inside smaller by 4, and its ground and its name stay where they are. */
+.nk-gc__strip:focus-visible .nk-gc__behind { translate: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)); }
+.nk-gc__strip:focus-visible .nk-gc__name { translate: calc(-1 * var(--space-1)) var(--space-1); }
 
 @container nk-gc (width >= ${ROW_MIN_WIDTH}px) {
   .nk-gc__strips { --cut: ${CUT_ROW}px; flex-direction: row; height: var(--high); }
@@ -127,6 +130,8 @@ export const NOCKERL_GROUND_CHOICE_STYLES = `
     transform: rotate(calc(atan2(var(--cut), var(--high)) - 90deg));
     transition-property: font-size, transform, inset-inline-start;
   }
+  /* This one stands in the middle, and that does not move when both sides come in. */
+  .nk-gc__strip:not([aria-checked="true"]):focus-visible .nk-gc__name { translate: 0 var(--space-1); }
   .nk-gc__strip[aria-checked="true"] .nk-gc__name {
     inset-inline-start: calc(var(--space-4) + var(--space-0-5));
     bottom: calc(var(--space-4) - var(--space-0-5));
@@ -137,7 +142,7 @@ export const NOCKERL_GROUND_CHOICE_STYLES = `
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nk-gc__strip, .nk-gc__in, .nk-gc__name { transition: none; }
+  .nk-gc__strip, .nk-gc__name { transition: none; }
 }
 `;
 
