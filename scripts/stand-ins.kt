@@ -247,7 +247,9 @@ fun goBack() {}
 data class Task(val id: String, val title: String, val icon: ImageVector, val color: Color, val statusName: String)
 val task = Task("", "", Icons.Filled.Edit, Color.Red, "")
 fun open(task: Task) {}
-fun openThemePicker() {}
+var backup by mutableStateOf("DeepInfra")
+var vibrate by mutableStateOf(true)
+fun openTokens() {}
 data class Group(val title: String, val tasks: List<Task>)
 val groups = listOf<Group>()
 

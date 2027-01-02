@@ -16,6 +16,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import type { NockerlGround } from '../ground/grounds.js';
 import { NOCKERL_GROUND_LIST } from '../ground/names.js';
+import { STRIP_GAP, slantedRowCss, slantedStackCss } from '../slantedStrips.js';
 import { GroundCanvas } from './FacetedBackground.js';
 
 export interface NockerlGroundChoiceProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
@@ -30,12 +31,18 @@ export interface NockerlGroundChoiceProps extends Omit<HTMLAttributes<HTMLDivEle
 /** Structural geometry of the eight slanted strips. */
 const CUT_STACK = 22;
 const CUT_ROW = 30;
-const STRIP_GAP = 3;
 const STRIP_THIN = 58;
 const STRIP_OPEN = 168;
 const ROW_HIGH = 220;
 const ROW_MIN_WIDTH = 560;
 const ROW_OPEN_MIN = 230;
+
+const GC_STRIPS = {
+  strip: '.nk-gc__strip',
+  inner: '.nk-gc__in',
+  active: '[aria-checked="true"]',
+  focus: ':focus-visible',
+};
 
 export const NOCKERL_GROUND_CHOICE_STYLES = `
 /* Outer container measures its own width so the strips switch from stacked to side-by-side at 560 wide. */
@@ -55,7 +62,6 @@ export const NOCKERL_GROUND_CHOICE_STYLES = `
   overflow: clip;
 }
 .nk-gc__strip {
-  --shape: polygon(0 var(--cut), 100% 0, 100% calc(100% - var(--cut)), 0 100%);
   --ring: var(--space-0);
   box-sizing: border-box;
   position: relative;
@@ -68,25 +74,10 @@ export const NOCKERL_GROUND_CHOICE_STYLES = `
   font-family: var(--font-family-sans);
   cursor: pointer;
   text-align: start;
-  clip-path: var(--shape);
   transition: height var(--motion-duration-slow) var(--motion-easing-standard), flex-grow var(--motion-duration-slow) var(--motion-easing-standard);
 }
-.nk-gc__strip:not(:first-child) { margin-top: calc(var(--gap) - var(--cut)); }
-.nk-gc__strip:first-child { --shape: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%); }
-.nk-gc__strip:last-child { --shape: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%); }
+${slantedStackCss(GC_STRIPS)}
 .nk-gc__strip[aria-checked="true"] { --ring: var(--space-0-5); background: var(--color-accent-primary); height: calc(var(--open) + var(--cut)); }
-/* clip-path removes a native outline, so keyboard focus draws its own cyan ring with a canvas gap along the same slanted polygon. */
-.nk-gc__strip:focus-visible { outline: none; --ring: var(--space-1); background: var(--color-accent-primary); }
-.nk-gc__strip:focus-visible::before { content: ""; position: absolute; inset: var(--space-0-5); clip-path: var(--shape); background: var(--color-canvas); pointer-events: none; }
-.nk-gc__strip:first-child:focus-visible::before { border-radius: calc(var(--round) - var(--space-0-5)) calc(var(--round) - var(--space-0-5)) 0 0; }
-.nk-gc__strip:last-child:focus-visible::before { border-radius: 0 0 calc(var(--round) - var(--space-0-5)) calc(var(--round) - var(--space-0-5)); }
-.nk-gc__strip[aria-checked="true"]:focus-visible { --ring: calc(var(--space-1) + var(--space-0-5)); }
-.nk-gc__strip[aria-checked="true"]:focus-visible::after { content: ""; position: absolute; inset: var(--space-1); clip-path: var(--shape); background: var(--color-accent-primary); pointer-events: none; }
-.nk-gc__strip[aria-checked="true"]:first-child:focus-visible::after { border-radius: calc(var(--round) - var(--space-1)) calc(var(--round) - var(--space-1)) 0 0; }
-.nk-gc__strip[aria-checked="true"]:last-child:focus-visible::after { border-radius: 0 0 calc(var(--round) - var(--space-1)) calc(var(--round) - var(--space-1)); }
-.nk-gc__in { box-sizing: border-box; position: absolute; z-index: 1; inset: var(--ring); overflow: clip; clip-path: var(--shape); }
-.nk-gc__strip:first-child .nk-gc__in { border-radius: calc(var(--round) - var(--ring)) calc(var(--round) - var(--ring)) 0 0; }
-.nk-gc__strip:last-child .nk-gc__in { border-radius: 0 0 calc(var(--round) - var(--ring)) calc(var(--round) - var(--ring)); }
 .nk-gc__behind { position: absolute; inset-inline: 0; top: 0; width: 100%; height: calc(var(--open) + var(--cut)); display: block; background: var(--color-surface-facet-base); }
 .nk-gc__name {
   position: absolute;
@@ -94,10 +85,13 @@ export const NOCKERL_GROUND_CHOICE_STYLES = `
   bottom: calc(var(--space-4) - var(--space-px));
   font: var(--font-weight-extralight) var(--font-size-20)/var(--font-line-height-26) var(--font-family-sans);
   color: var(--color-on-canvas);
-  transition: font-size var(--motion-duration-slow) var(--motion-easing-standard);
+  transform-origin: 0 50%;
+  transform: rotate(calc(atan2(var(--cut), 100cqw) * -1));
+  transition: font-size var(--motion-duration-slow) var(--motion-easing-standard), transform var(--motion-duration-slow) var(--motion-easing-standard);
 }
+.nk-gc__name:dir(rtl) { transform-origin: 100% 50%; transform: rotate(atan2(var(--cut), 100cqw)); }
 .nk-gc__strip:last-child .nk-gc__name { bottom: calc(var(--space-4) + var(--space-0-5)); }
-.nk-gc__strip[aria-checked="true"] .nk-gc__name { bottom: calc(var(--space-6) - var(--space-0-5)); font-size: var(--font-size-28); line-height: calc(var(--font-line-height-32) + var(--space-0-5)); color: var(--color-accent-primary); }
+.nk-gc__strip[aria-checked="true"] .nk-gc__name { bottom: calc(var(--space-6) - var(--space-0-5)); font-size: var(--font-size-28); line-height: calc(var(--font-line-height-32) + var(--space-0-5)); color: var(--color-accent-primary); transform: none; }
 /* The focus ring makes the inside smaller by 4, and its ground and its name stay where they are. */
 .nk-gc__strip:focus-visible .nk-gc__behind { translate: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)); }
 .nk-gc__strip:focus-visible .nk-gc__name { translate: calc(-1 * var(--space-1)) var(--space-1); }
@@ -105,7 +99,6 @@ export const NOCKERL_GROUND_CHOICE_STYLES = `
 @container nk-gc (width >= ${ROW_MIN_WIDTH}px) {
   .nk-gc__strips { --cut: ${CUT_ROW}px; flex-direction: row; height: var(--high); }
   .nk-gc__strip, .nk-gc__strip[aria-checked="true"] {
-    --shape: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
     height: 100%;
     flex: 1 1 0;
   }
@@ -113,15 +106,7 @@ export const NOCKERL_GROUND_CHOICE_STYLES = `
   .nk-gc__strip[aria-checked="true"] {
     flex-grow: max(2.7, tan(atan2(7 * ${ROW_OPEN_MIN}px, 100cqw + 7 * (var(--cut) - var(--gap)) - ${ROW_OPEN_MIN}px)));
   }
-  .nk-gc__strip:not(:first-child) { margin-top: 0; margin-inline-start: calc(var(--gap) - var(--cut)); }
-  .nk-gc__strip:first-child { --shape: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
-  .nk-gc__strip:last-child { --shape: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%); }
-  .nk-gc__strip:first-child .nk-gc__in { border-radius: calc(var(--round) - var(--ring)) 0 0 calc(var(--round) - var(--ring)); }
-  .nk-gc__strip:last-child .nk-gc__in { border-radius: 0 calc(var(--round) - var(--ring)) calc(var(--round) - var(--ring)) 0; }
-  .nk-gc__strip:first-child:focus-visible::before { border-radius: calc(var(--round) - var(--space-0-5)) 0 0 calc(var(--round) - var(--space-0-5)); }
-  .nk-gc__strip:last-child:focus-visible::before { border-radius: 0 calc(var(--round) - var(--space-0-5)) calc(var(--round) - var(--space-0-5)) 0; }
-  .nk-gc__strip[aria-checked="true"]:first-child:focus-visible::after { border-radius: calc(var(--round) - var(--space-1)) 0 0 calc(var(--round) - var(--space-1)); }
-  .nk-gc__strip[aria-checked="true"]:last-child:focus-visible::after { border-radius: 0 calc(var(--round) - var(--space-1)) calc(var(--round) - var(--space-1)) 0; }
+  ${slantedRowCss(GC_STRIPS)}
   .nk-gc__behind { inset-inline: 0 auto; width: 46cqw; height: var(--high); }
   /* A narrow strip cannot hold its name horizontally, so the name lies along the cut and settles flat when opened. */
   .nk-gc__name, .nk-gc__strip:last-child .nk-gc__name {

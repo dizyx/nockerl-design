@@ -129,6 +129,10 @@
         "slug": "components/card"
       },
       {
+        "label": "Cut card",
+        "slug": "components/cut-card"
+      },
+      {
         "label": "Widgets",
         "slug": "components/widgets"
       },
