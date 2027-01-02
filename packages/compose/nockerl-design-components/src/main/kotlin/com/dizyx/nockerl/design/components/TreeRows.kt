@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -86,7 +87,7 @@ internal fun TreeRowView(
             .fillMaxWidth()
             .graphicsLayer { alpha = if (node.enabled) 1f else TREE_FAINT }
             .nockerlPlace(place)
-            .feelsFinger(touches, beside = { 0f })
+            .feelsFinger(touches, beside = { 0f }, active = node.enabled)
             .drawBehind {
                 rails(depth, colors.divider)
                 if (isSelected) chosenEdge(colors.accentPrimary)
@@ -110,7 +111,9 @@ internal fun TreeRowView(
                 // Its name is the words that stand in it. The arrow and the sign say nothing, so nobody hears them twice.
                 if (node.isFolder) stateDescription = if (isOpen) SAID_OPEN else SAID_CLOSED
                 if (isSelected) selected = true
-                if (node.isFolder) {
+                if (!node.enabled) disabled()
+                // The keys come to this row, so it is a button of its own and no actionless thing.
+                if (node.isFolder && node.enabled) {
                     customActions =
                         listOf(
                             CustomAccessibilityAction(if (isOpen) ACTION_COLLAPSE else ACTION_EXPAND) {
@@ -122,7 +125,6 @@ internal fun TreeRowView(
             }.clickable(
                 interactionSource = touches,
                 indication = null,
-                enabled = node.enabled,
                 role = Role.Button,
                 onClick = { onTap(place) },
             )

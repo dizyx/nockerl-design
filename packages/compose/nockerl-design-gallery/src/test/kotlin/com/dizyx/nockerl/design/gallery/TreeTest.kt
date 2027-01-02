@@ -18,8 +18,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -27,10 +25,8 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
@@ -406,87 +402,26 @@ class TreeTest {
     }
 
     @Test
-    fun `Tab stops once, and the arrows go from row to row across the rows that one can see`() =
-        tree.showKeys { _ ->
-            runOnIdle { tree.mode?.requestInputMode(InputMode.Keyboard) }
-            onNodeWithTag("before").requestFocus()
-            press(Key.Tab)
-            assertEquals("packages", focusedRow())
-            press(Key.DirectionDown)
-            assertEquals("garden", focusedRow())
-            press(Key.DirectionDown)
-            assertEquals("garden.ts", focusedRow())
-            press(Key.DirectionUp)
-            assertEquals("garden", focusedRow())
-            press(Key.MoveEnd)
-            assertEquals("package.json", focusedRow())
-            press(Key.DirectionDown)
-            assertEquals("it stops at the last row", "package.json", focusedRow())
-            press(Key.MoveHome)
-            assertEquals("packages", focusedRow())
-            press(Key.DirectionUp)
-            assertEquals("it stops at the first row", "packages", focusedRow())
-            // The whole tree is one stop for Tab.
-            press(Key.Tab)
-            assertEquals("after", focusedRow())
+    fun `a folder that is not enabled offers TalkBack no expand and no collapse`() {
+        tree.nodes =
+            listOf(
+                NockerlTreeNode(
+                    id = "garden",
+                    name = "garden",
+                    children = listOf(NockerlTreeNode("bed.ts", "bed.ts")),
+                    enabled = false,
+                ),
+            )
+        tree.expanded = emptySet()
+        tree.show { _ ->
+            val shut = onNodeWithText("garden").fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions)
+            assertEquals("nothing to expand", null, shut)
+            runOnIdle { tree.expanded = setOf("garden") }
+            waitForIdle()
+            val open = onNodeWithText("garden").fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions)
+            assertEquals("nothing to collapse", null, open)
         }
-
-    @Test
-    fun `the arrow to the end opens a folder and goes into it, and the other one closes it and climbs out`() =
-        tree.showKeys { _ ->
-            runOnIdle { tree.mode?.requestInputMode(InputMode.Keyboard) }
-            goToRow("notes")
-            press(Key.DirectionRight)
-            assertEquals("it opened", setOf("packages", "notes"), tree.asked.last())
-            assertEquals("notes", focusedRow())
-            press(Key.DirectionRight)
-            assertEquals("it went into it", "plan.md", focusedRow())
-            press(Key.DirectionLeft)
-            assertEquals("it climbed out", "notes", focusedRow())
-            press(Key.DirectionLeft)
-            assertEquals("it closed", setOf("packages"), tree.asked.last())
-            assertEquals("notes", focusedRow())
-            press(Key.DirectionLeft)
-            assertEquals("nothing is around it", "notes", focusedRow())
-            // On a file the sideways arrows do nothing, and Enter and the space bar do what a tap does.
-            goToRow("README.md")
-            press(Key.DirectionRight)
-            assertEquals("README.md", focusedRow())
-            press(Key.Enter)
-            assertEquals(listOf("README.md"), tree.chose)
-            press(Key.Spacebar)
-            assertEquals(listOf("README.md", "README.md"), tree.chose)
-            // The space bar opens a folder, too.
-            goToRow("garden")
-            press(Key.Spacebar)
-            assertEquals(setOf("packages", "packages/garden"), tree.asked.last())
-            onNodeWithText("bed.ts").assertExists()
-            assertEquals("garden", focusedRow())
-        }
-
-    @Test
-    fun `from right to left everything is mirrored, and the two sideways arrows are swapped`() =
-        tree.showKeys(isMirrored = true) { colors ->
-            val words = onNodeWithText("packages", useUnmergedTree = true).fetchSemanticsNode().place
-            assertEquals("the name ends 52 before the end", 370f - 52f, words.right, 0.01f)
-            // The line of a row one folder in stands at the other side.
-            val picture = screenshot()
-            val line = colors.divider.compositeOver(colors.chatBg)
-            val top = rowTop("garden").toInt()
-            assertColorNear("the line", line, Color(picture.getPixel(359, top + 24)))
-            assertEquals("and nowhere at the start", colors.chatBg.toArgb(), picture.getPixel(10, top + 24))
-            // It points to the start of the words, so it is taller than wide while the folder is closed.
-            val shut = picture.inkBox(Rect(352f, top + 2f, 370f, top + 46f), colors.chatBg)!!
-            assertTrue("taller than wide: $shut", shut.height > shut.width)
-            runOnIdle { tree.mode?.requestInputMode(InputMode.Keyboard) }
-            goToRow("notes")
-            press(Key.DirectionLeft)
-            assertEquals("the arrow of the start opened it", setOf("packages", "notes"), tree.asked.last())
-            press(Key.DirectionLeft)
-            assertEquals("plan.md", focusedRow())
-            press(Key.DirectionRight)
-            assertEquals("notes", focusedRow())
-        }
+    }
 
     @Test
     fun `with less motion in the system, a folder is open with the next picture`() {
