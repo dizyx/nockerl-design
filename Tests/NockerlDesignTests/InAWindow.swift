@@ -9,7 +9,10 @@ import XCTest
 final class InAWindow {
     /// A window without a bar takes no keyboard by itself.
     final class Window: NSWindow {
-        override var canBecomeKey: Bool { true }
+        override var canBecomeKey: Bool { !isClicked }
+        /// The app of the tests is never in front. So AppKit takes a click on a window that could have the keyboard as one that only
+        /// brings it there, and nobody in the window hears of it.
+        fileprivate var isClicked = false
         /// The keys that nobody in the window has taken. They are the window's: Tab leads on, and Escape closes.
         fileprivate(set) var left: [String] = []
 
@@ -50,8 +53,14 @@ final class InAWindow {
         /// A plain text has its words as a value.
         var name: String? { ["accessibilityLabel", "accessibilityValue"].compactMap { ask($0) as? String }.first { !$0.isEmpty } }
         var isButton: Bool { ask("accessibilityRole") as? String == NSAccessibility.Role.button.rawValue }
+        /// Where it is on the screen.
+        var frame: NSRect { (ask("accessibilityFrame") as? NSValue)?.rectValue ?? .zero }
         var actions: [NSAccessibilityCustomAction] { ask("accessibilityCustomActions") as? [NSAccessibilityCustomAction] ?? [] }
         fileprivate var all: [Heard] { [self] + (ask("accessibilityChildren") as? [NSObject] ?? []).flatMap { Heard(node: $0).all } }
+        /// The same, in the order in which VoiceOver goes from one to the next.
+        fileprivate var inOrder: [Heard] {
+            [self] + (ask("accessibilityChildrenInNavigationOrder") as? [NSObject] ?? []).flatMap { Heard(node: $0).inOrder }
+        }
 
         /// What VoiceOver does with Control, Option and the space bar. It gives back whether anybody has taken the press.
         func press() -> Bool {
@@ -76,6 +85,9 @@ final class InAWindow {
         )
     }
 
+    /// The names of everything that VoiceOver finds, in the order in which it goes through the window.
+    var names: [String] { Heard(node: page).inOrder.compactMap(\.name) }
+
     // MARK: - Keyboard and mouse
 
     func type(_ letters: String, code: UInt16, with modifiers: NSEvent.ModifierFlags = []) throws {
@@ -84,6 +96,30 @@ final class InAWindow {
                 with: kind, location: .zero, modifierFlags: modifiers, timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: window.windowNumber, context: nil, characters: letters, charactersIgnoringModifiers: letters,
                 isARepeat: false, keyCode: code
+            )))
+        }
+        settle()
+    }
+
+    /// Who has the keyboard, by the name that VoiceOver says.
+    var atKeyboard: String? { (window.accessibilityFocusedUIElement as? NSObject).flatMap { Heard(node: $0).name } }
+
+    /// Tab, or Shift and Tab. A window does that by itself as soon as nobody in it has taken the key.
+    func tab(back: Bool = false) {
+        back ? window.selectPreviousKeyView(nil) : window.selectNextKeyView(nil)
+        settle()
+    }
+
+    /// A click of the mouse in the middle of what has this name.
+    func click(_ name: String) throws {
+        let frame = try heard(name).frame
+        let place = window.convertPoint(fromScreen: NSPoint(x: frame.midX, y: frame.midY))
+        window.isClicked = true
+        defer { window.isClicked = false }
+        for kind in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            window.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
+                with: kind, location: place, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: kind == .leftMouseDown ? 1 : 0
             )))
         }
         settle()

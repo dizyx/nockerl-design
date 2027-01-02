@@ -18,7 +18,7 @@ public struct NockerlGroundChoice: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @FocusState private var focusedGround: NockerlGround?
+    @FocusState private var isFocused: Bool
     @StateObject private var keyboardFocus = NockerlKeyboardFocus()
     @State private var measuredWidth: CGFloat = 0
 
@@ -95,15 +95,11 @@ public struct NockerlGroundChoice: View {
     @ViewBuilder
     private func keyboardGroup(_ palette: NockerlPalette) -> some View {
         let group = layoutBody(palette)
+            .overlay(alignment: .topLeading) { chosenOne }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
-            .onChange(of: focusedGround) { next in
-                keyboardFocus.update(isFocused: next != nil)
-            }
-            .onChange(of: selection) { next in
-                if focusedGround != nil && focusedGround != next {
-                    focusedGround = next
-                }
+            .onChange(of: isFocused) { now in
+                keyboardFocus.update(isFocused: now)
             }
 
         if #available(macOS 14.0, iOS 17.0, *) {
@@ -118,6 +114,16 @@ public struct NockerlGroundChoice: View {
         } else {
             group
         }
+    }
+
+    /// The keyboard and VoiceOver, at the strip that is open.
+    private var chosenOne: some View {
+        let strip = Self.stripFrames(containerWidth: max(1, measuredWidth), selectedIndex: selectedIndex)[selectedIndex]
+        return NockerlChosenInGroup(
+            name: selection.name, isSelected: true, index: selectedIndex, focused: $isFocused
+        ) { selectByPointer(selection) }
+        .frame(width: strip.width, height: strip.height)
+        .offset(x: strip.minX, y: strip.minY)
     }
 
     @ViewBuilder
@@ -136,9 +142,6 @@ public struct NockerlGroundChoice: View {
         ) {
             selectByPointer(ground)
         }
-        .nockerlFocusable(isSelected)
-        .nockerlFocusEffectDisabled()
-        .focused($focusedGround, equals: ground)
     }
 
     @ViewBuilder
@@ -150,7 +153,6 @@ public struct NockerlGroundChoice: View {
             GroundChoiceAnimatedStrips(
                 openWeights: targetWeights,
                 selection: selection,
-                focusedGround: $focusedGround,
                 showFocusRing: keyboardFocus.isVisible,
                 palette: palette,
                 baseColor: baseColor,
@@ -228,13 +230,12 @@ public struct NockerlGroundChoice: View {
     private func selectByKey(_ next: NockerlGround) {
         keyboardFocus.noteKeyboard()
         selection = next
-        focusedGround = next
     }
 
     private func selectByPointer(_ next: NockerlGround) {
         keyboardFocus.notePointer()
         selection = next
-        focusedGround = next
+        isFocused = true
     }
 
     /// Fixed logical ground size inside each strip for a given container width. Stays constant
@@ -473,7 +474,9 @@ private struct GroundChoiceStrip: View {
             }
             .nockerlOnPress(in: outerShape, onSelect)
             .accessibilityLabel(ground.name)
-            .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+            .nockerlPlaceInGroup(index)
+            // `NockerlChosenInGroup` says the chosen one.
+            .accessibilityHidden(isSelected)
         }
     }
 
@@ -615,7 +618,6 @@ private struct GroundChoiceLabel: View, Animatable {
 private struct GroundChoiceAnimatedStrips: View, Animatable {
     var openWeights: [CGFloat]
     let selection: NockerlGround
-    @FocusState.Binding var focusedGround: NockerlGround?
     let showFocusRing: Bool
     let palette: NockerlPalette
     let baseColor: Color
@@ -659,9 +661,6 @@ private struct GroundChoiceAnimatedStrips: View, Animatable {
                 ) {
                     onSelect(ground)
                 }
-                .nockerlFocusable(isSelected)
-                .nockerlFocusEffectDisabled()
-                .focused($focusedGround, equals: ground)
             }
         }
     }

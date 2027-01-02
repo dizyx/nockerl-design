@@ -127,7 +127,7 @@ public struct NockerlTabs<Panel: View>: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var indicatorNS
-    @FocusState private var focusedTab: String?
+    @FocusState private var isFocused: Bool
     @State private var overflowing = false
 
     /// Create a tabs component.
@@ -205,11 +205,6 @@ public struct NockerlTabs<Panel: View>: View {
         let list = tablist(palette)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
-            .onChange(of: selection) { next in
-                if focusedTab != nil && focusedTab != next {
-                    focusedTab = tabbableValue
-                }
-            }
 
         if #available(macOS 14.0, iOS 17.0, *) {
             list
@@ -221,7 +216,8 @@ public struct NockerlTabs<Panel: View>: View {
                 .onKeyPress(.end) { jump(toFirst: false); return .handled }
                 .onKeyPress(.return) { return .handled }   // selection auto-activates on move
                 .onKeyPress(.space) { return .handled }
-                .onKeyPress(.delete) {   // deletable-tabs pattern
+                // The Delete key of a Mac is not the one that SwiftUI calls `.delete`.
+                .onKeyPress(keys: [.delete, KeyEquivalent("\u{7F}")]) { _ in
                     guard onClose != nil else { return .ignored }
                     close(selection)
                     return .handled
@@ -285,7 +281,14 @@ public struct NockerlTabs<Panel: View>: View {
         HStack(spacing: NockerlSpace.space1) {
             ForEach(tabs) { item in
                 tabView(item, palette: palette)
+                    .nockerlPlaceInGroup(tabs.firstIndex { $0.value == item.value } ?? 0)
+                    // `NockerlChosenInGroup` says the one that is open.
+                    .accessibilityHidden(item.value == tabbableValue)
+                    .anchorPreference(key: NockerlTabPlacesKey.self, value: .bounds) { [item.value: $0] }
             }
+        }
+        .overlayPreferenceValue(NockerlTabPlacesKey.self) { places in
+            GeometryReader { row in chosenOne(places.mapValues { row[$0] }) }
         }
         // The indicator SLIDES via matchedGeometry (transform-only, law §7); teleports under
         // Reduce Motion (still moves, just no slide). The fill never tweens.
@@ -295,13 +298,27 @@ public struct NockerlTabs<Panel: View>: View {
         )
     }
 
+    /// The keyboard and VoiceOver, at the tab that is open.
+    @ViewBuilder
+    private func chosenOne(_ places: [String: CGRect]) -> some View {
+        if let index = tabs.firstIndex(where: { $0.value == tabbableValue }) {
+            let item = tabs[index]
+            let place = places[item.value] ?? .zero
+            NockerlChosenInGroup(
+                name: item.label, isSelected: item.value == selection, index: index, focused: $isFocused
+            ) { select(item.value) }
+            .modifier(CloseAction(close: onClose.map { onClose in { onClose(item.value) } }))
+            .frame(width: place.width, height: place.height)
+            .offset(x: place.minX, y: place.minY)
+        }
+    }
+
     private func tabView(_ item: NockerlTabItem, palette: NockerlPalette) -> some View {
         let isSelected = item.value == selection
         let ink = item.disabled
             ? palette.onCardMuted
             : (isSelected ? palette.accentPrimary : palette.onCardMuted)
 
-        let isTabbable = item.value == tabbableValue && !item.disabled
         return HStack(spacing: NockerlSpace.space2) {
             if let status = item.statusDot {
                 // Per-tab active-engine marker, distinct from the cyan selection underline.
@@ -344,12 +361,7 @@ public struct NockerlTabs<Panel: View>: View {
         }
         .nockerlOnPress(if: !item.disabled) { select(item.value) }
         .accessibilityLabel(item.label)
-        // SwiftUI has no role for a tab, so its label and this carry it.
-        .accessibilityAddTraits(isSelected && !item.disabled ? .isSelected : [])
         .modifier(CloseAction(close: onClose.map { onClose in { onClose(item.value) } }))
-        .nockerlFocusable(isTabbable)
-        .nockerlFocusEffectDisabled()
-        .focused($focusedTab, equals: item.value)
         .id(item.value)
     }
 
@@ -450,7 +462,7 @@ public struct NockerlTabs<Panel: View>: View {
     private func select(_ value: String) {
         guard let item = tabs.first(where: { $0.value == value }), !item.disabled else { return }
         selection = value
-        focusedTab = value
+        isFocused = true
     }
 
     private func move(_ step: Int) {
@@ -488,6 +500,15 @@ private struct CloseAction: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+// MARK: - Where each tab is
+
+private struct NockerlTabPlacesKey: PreferenceKey {
+    static var defaultValue: [String: Anchor<CGRect>] { [:] }
+    static func reduce(value: inout [String: Anchor<CGRect>], nextValue: () -> [String: Anchor<CGRect>]) {
+        value.merge(nextValue()) { $1 }
     }
 }
 

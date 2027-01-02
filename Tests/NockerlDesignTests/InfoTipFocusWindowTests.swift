@@ -93,7 +93,7 @@ final class InfoTipFocusWindowTests: XCTestCase {
             }
             .padding(20)
             .frame(width: 320, height: 200, alignment: .topLeading)
-            .onChange(of: focus) { box.focus = $0 }
+            .onChange(of: focus) { _, now in box.focus = now }
         }
     }
 
