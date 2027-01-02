@@ -6,7 +6,7 @@
  * they never stand in both. On a phone the pill is there at the newest message, and makes room while somebody reads what came before it. Beside a
  * NockerlNavLine it goes by the whole window and not by what the names of that leave, so nothing disappears when somebody brings those out.
  */
-import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { NavPages } from '../behaviors/NavPages.js';
 import { PaneHead, wordId } from '../behaviors/PaneHead.js';
@@ -123,9 +123,15 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
   if (its && its.id !== shown) setShown(its.id);
   // From below it only comes when somebody asks for it.
   const [asked, setAsked] = useState({ tool, hasPane, is: false });
+  // What says what the project is. It has no sign in the pill: a click on the name opens it.
+  const about = tools.find((one) => one.isAbout);
+  const aboutId = about?.id;
+  const aboutLabel = about?.label;
+  const pillTools = useMemo(() => (about ? tools.filter((one) => !one.isAbout) : tools), [tools, about]);
   if (asked.tool !== tool || asked.hasPane !== hasPane) setAsked({ tool, hasPane, is: !hasPane && asked.tool !== tool });
   const isInPane = hasPane && !!its;
   const isInSheet = !hasPane && !!its && asked.is;
+  const isAboutOpen = aboutId !== undefined && its?.id === aboutId && (isInPane || isInSheet);
   const isDrawn = usePane({ whole, place, isThere: isInPane, width: size && (paneWidth ?? PANE.wide) });
 
   const isAsking = sessions.filter(({ state }) => state === 'asks').length;
@@ -142,16 +148,31 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
     setAsked({ ...asked, is: id !== undefined });
     onTool?.(id);
   };
+  // The line does the same with the open name while the names stand beside the page.
+  const toggleAbout = useRef<() => void>(() => {});
+  toggleAbout.current = () => puts(isAboutOpen ? undefined : aboutId);
+  const setAbout = frame?.setAbout;
+  useEffect(() => {
+    if (!setAbout || aboutId === undefined || aboutLabel === undefined) return;
+    return setAbout({ isOpen: isAboutOpen, label: aboutLabel, toggle: () => toggleAbout.current() });
+  }, [setAbout, aboutId, aboutLabel, isAboutOpen]);
   // A tool goes from the pill into the pane, and back. The keyboard goes with it, but only when somebody has done that.
   useEffect(() => {
     if (!isHisDoing.current) return;
     isHisDoing.current = false;
-    if (!focusIsLost()) return;
+    if (!focusIsLost() || isInSheet) return;
     const page = whole.current!;
     const find = (what: string): HTMLElement | null => page.querySelector<HTMLElement>(what);
-    const goal = isInPane ? (find('.nk-pp__pane [role="tab"][tabindex="0"]') ?? find('.nk-pp__pane button')) : find(`[data-tool="${CSS.escape(shown ?? '')}"]`);
-    goal?.focus({ preventScroll: true });
-  }, [isInPane, shown]);
+    if (isInPane) {
+      (find('.nk-pp__pane [role="tab"][tabindex="0"]') ?? find('.nk-pp__pane button'))?.focus({ preventScroll: true });
+    } else if (shown !== undefined && shown === aboutId) {
+      // The name of the project is the sign of the tool that says what it is. With all names beside the page, it stands there.
+      if (frame?.hasNames && frame.focusOpen) frame.focusOpen();
+      else find('.nk-edge--upper button')?.focus({ preventScroll: true });
+    } else {
+      find(`[data-tool="${CSS.escape(shown ?? '')}"]`)?.focus({ preventScroll: true });
+    }
+  }, [isInPane, isInSheet, shown, aboutId, frame]);
 
   const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
   const top = PILL_AT[isSmall ? 'across' : 'side'] + PILL + (runsOn ? RUNS_ON : 0) + FREE;
@@ -166,9 +187,10 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
             open={open}
             onOpen={onOpen}
             title={name}
+            onTitle={aboutId === undefined ? undefined : () => toggleAbout.current()}
             onAdd={onAdd}
             onHold={onHold}
-            tools={isInPane ? NO_TOOLS : tools}
+            tools={isInPane ? NO_TOOLS : pillTools}
             tool={isInSheet ? tool : undefined}
             onTool={puts}
             panel={panel}

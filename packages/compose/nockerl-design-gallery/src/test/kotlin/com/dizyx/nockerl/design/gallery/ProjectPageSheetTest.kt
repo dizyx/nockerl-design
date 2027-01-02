@@ -118,6 +118,48 @@ class ProjectPageSheetTest {
     }
 
     @Test
+    @Config(qualifiers = "w443dp-h970dp-mdpi")
+    fun `on a phone a tap on the name opens About in a sheet, and tapping the open project in names closes them`() {
+        app.tools = GreenhousePageTools
+        show(Garden(443, 970)) {
+            assertEquals(listOf("Tasks", "Files"), inPill(GreenhousePageTools))
+            onNode(hasText("Greenhouse")).performClick()
+            rests()
+            assertEquals(listOf("tool about"), app.heard)
+            assertTrue(isThere("about"))
+            word("Tasks").assertExists()
+            word("Files").assertExists()
+            word("About").assertIsSelected()
+            runOnIdle { app.system.onBackPressed() }
+            rests()
+            assertFalse(isThere("about"))
+            // A tap on the open project in the list of names on a phone still closes the list, never opens About.
+            sign("Greenhouse").performClick()
+            rests()
+            onAllNodes(hasContentDescription("Greenhouse"))[1].performClick()
+            rests()
+            assertFalse(isThere("about"))
+            assertEquals(listOf("tool about", "tool null"), app.heard)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-mdpi")
+    fun `on a foldable with names above the page, tapping the open sign closes the names instead of opening About`() {
+        app.tools = GreenhousePageTools
+        show(Garden(852, 883)) {
+            sign("Greenhouse").performClick()
+            rests()
+            assertTrue(areNamesThere())
+            sign("Greenhouse").performClick()
+            rests()
+            assertFalse(areNamesThere())
+            assertFalse(isThere("about"))
+            assertEquals(emptyList<String>(), app.heard)
+        }
+    }
+
+    @Test
     @Config(qualifiers = "w1280dp-h800dp-mdpi")
     fun `a window that gets smaller takes the pane away, and brings nothing in its place`() {
         app.tool = "tasks"

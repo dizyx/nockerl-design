@@ -45,11 +45,13 @@ export interface Shown extends Pick<NockerlNavLineProps, 'defaultOut'> {
   /** A place opens beside what is open, and goes with a second click. This one is there from the beginning. */
   beside?: string;
   opensBeside?: boolean;
+  /** Somebody can change an organization, with a pencil behind the name of the open one in the list with all projects. */
+  edits?: boolean;
 }
 
 const ALL = GROUPS.flatMap(({ projects }) => projects);
 
-function App({ open: first = 'greenhouse', only, others = {}, links = false, deaf = false, adds = false, closes = false, moves = false, asks = false, beside: other, opensBeside = false, ...props }: Shown) {
+function App({ open: first = 'greenhouse', only, others = {}, links = false, deaf = false, adds = false, closes = false, moves = false, asks = false, beside: other, opensBeside = false, edits = false, ...props }: Shown) {
   const [open, setOpen] = useState(first);
   const [beside, setBeside] = useState(other);
   const [added, setAdded] = useState<string[]>([]);
@@ -110,6 +112,7 @@ function App({ open: first = 'greenhouse', only, others = {}, links = false, dea
             }
           : undefined
       }
+      onEditGroup={edits ? (name) => void heard.push(`edits ${name}`) : undefined}
       onOutChange={(isOut) => void heard.push(isOut ? 'out' : 'in')}
       animateBackground={false}
       {...(asks && {

@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -65,6 +66,15 @@ internal class NavLineModel(
 
     /** The page beside the open one. */
     val second = NavLineSecond()
+
+    /** What each page says a tap on its open name beside the names does. Keyed by page id so a leaving page never blocks the next one. */
+    val abouts = mutableStateMapOf<String, NavAbout>()
+
+    /** What the open project says a tap on its name beside the names does. */
+    fun aboutOf(sign: NavSign): NavAbout? =
+        abouts[shown]?.takeIf {
+            sign.kind == NavSignKind.PROJECT && sign.id == shown && isOut && !isAll && room?.isBeside == true
+        }
 
     /** The page that stands alone, or first. Where there is no room for two, that is the second one, because it came later. */
     val shown: String get() = second.id?.takeIf { room?.isBeside == false } ?: open
@@ -263,13 +273,17 @@ internal class NavLineModel(
     fun hasCross(sign: NavSign): Boolean = sign.id == shown && canClose(sign) && sign.id != hold.id
 
     /** What a tap on a sign does. At the open one there is nowhere to go, so the names come, or they go. */
-    fun tap(sign: NavSign) =
+    fun tap(sign: NavSign) {
+        val about = aboutOf(sign)
         when {
             sign.kind == NavSignKind.PLUS -> goAll(!isAll)
             sign.kind == NavSignKind.DOTS && room?.shape == NavLineShape.SIDE -> goAll(!isAll)
+            // Beside the names, the open one opens what the page says the project is, or puts it away.
+            about != null -> about.toggle()
             sign.leads && sign.id != shown -> goTo(sign.id)
             else -> goOut(!isOut)
         }
+    }
 
     /**
      * A tap on the line itself. Between two signs it brings the names. When it is out, it goes back with a tap on its peak.

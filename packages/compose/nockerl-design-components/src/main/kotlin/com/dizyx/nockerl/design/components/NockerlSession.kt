@@ -117,6 +117,8 @@ data class NockerlTool(
     val icon: ImageVector,
     /** A number behind its name, like how many tasks are open. */
     val count: Int = 0,
+    /** It says what the project is. A tap on the name of the project opens it, and it has no sign in the pill. There is one of them at most. */
+    val isAbout: Boolean = false,
 ) {
     internal val said: String get() = if (count > 0) "$label, $count" else label
 }

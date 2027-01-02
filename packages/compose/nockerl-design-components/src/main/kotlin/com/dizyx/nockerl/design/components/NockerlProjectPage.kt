@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -119,11 +121,24 @@ fun NockerlProjectPage(
     val fromBelow = rememberToolFromBelow(its, hasPane)
     val isInPane = hasPane && its != null
     val isInSheet = !hasPane && its != null && fromBelow.isAsked
-    val keys = rememberKeysOfPane(isInPane, its)
+    // What says what the project is. It has no sign in the pill: a tap on the name opens it.
+    val about = tools.firstOrNull { it.isAbout }
+    val aboutId = about?.id
+    val aboutLabel = about?.label
+    val pillTools = if (about == null) tools else tools.filter { !it.isAbout }
+    val isAboutOpen = aboutId != null && its == aboutId && (isInPane || isInSheet)
+    val keys = rememberKeysOfPane(isInPane, its, aboutId, frame)
     val puts = { id: String? ->
         keys.willMove()
         fromBelow.isAsked = id != null
         onTool(id)
+    }
+    // The line does the same with the open name while the names stand beside the page.
+    val toggleAbout by rememberUpdatedState { puts(if (isAboutOpen) null else aboutId) }
+    DisposableEffect(frame, aboutId, aboutLabel, isAboutOpen) {
+        val mine = aboutLabel?.let { NavAbout(isAboutOpen, it) { toggleAbout() } }
+        if (mine != null) frame?.setsAbout(mine)
+        onDispose { if (mine != null) frame?.takesBackAbout(mine) }
     }
     // While it goes, it still shows what it had.
     val shown = remember { LastTool() }.of(its)
@@ -152,9 +167,10 @@ fun NockerlProjectPage(
                                 open = open,
                                 onOpen = onOpen,
                                 title = name,
+                                onTitle = if (aboutId != null) ({ toggleAbout() }) else null,
                                 onAdd = onAdd,
                                 onHold = onHold,
-                                tools = if (isInPane) emptyList() else tools,
+                                tools = if (isInPane) emptyList() else pillTools,
                                 tool = its.takeIf { isInSheet },
                                 onTool = puts,
                                 panel = panel,
