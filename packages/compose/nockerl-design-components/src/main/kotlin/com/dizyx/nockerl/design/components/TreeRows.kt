@@ -192,7 +192,7 @@ private fun arrowTurn(
     return turn
 }
 
-/** A row that only says something: what an open folder loads, or that it has nothing in it. */
+/** A row that only says something, in italics: what an open folder loads, or that it has nothing in it. */
 @Composable
 internal fun TreeNoteView(
     note: TreeNote,
@@ -216,10 +216,7 @@ internal fun TreeNoteView(
                 {
                     Text(
                         text = if (note == TreeNote.LOADING) WORD_LOADING else WORD_EMPTY,
-                        style =
-                            letters(size = 14, line = 20).copy(
-                                fontStyle = if (note == TreeNote.EMPTY) FontStyle.Italic else FontStyle.Normal,
-                            ),
+                        style = letters(size = 14, line = 20).copy(fontStyle = FontStyle.Italic),
                         color = colors.onCardMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

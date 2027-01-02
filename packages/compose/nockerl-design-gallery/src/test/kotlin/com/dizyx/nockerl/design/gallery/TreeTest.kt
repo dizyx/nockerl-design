@@ -345,7 +345,7 @@ class TreeTest {
     }
 
     @Test
-    fun `an open folder that loads shows the ring and Loading, and an empty one says empty in italics`() {
+    fun `an open folder that loads shows the ring and Loading, and an empty one says empty, both in italics`() {
         tree.nodes = TreeFixtures.MORE
         tree.expanded = setOf("beds", "seeds")
         tree.show { colors ->
@@ -354,7 +354,7 @@ class TreeTest {
             val loading = onNodeWithText("Loading…", useUnmergedTree = true).fetchSemanticsNode()
             assertEquals("one row below its folder", at + 14f, loading.place.top, 0.5f)
             assertEquals("where the name of a file would stand", 72f, loading.place.left, 0.01f)
-            assertEquals(FontStyle.Normal, loading.lines.layoutInput.style.fontStyle)
+            assertEquals("both are quiet words", FontStyle.Italic, loading.lines.layoutInput.style.fontStyle)
             val empty = onNodeWithText("empty", useUnmergedTree = true).fetchSemanticsNode()
             assertEquals(off + 14f, empty.place.top, 0.5f)
             assertEquals(72f, empty.place.left, 0.01f)
