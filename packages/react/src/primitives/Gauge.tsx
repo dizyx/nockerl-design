@@ -6,15 +6,12 @@
  * the usage ring, and any future "X of Y, getting full" meter a single edit, not a
  * hand-rolled copy. Composes ONLY tokens + pure SVG/CSS geometry; no other primitive.
  *
- * Sourced from the shipped apps (never the web dashboard):
- *   • thresholds come from `chat/ui/SessionChipsBar.kt` CONTEXT_LOW_THRESHOLD = 0.60 /
- *     CONTEXT_HIGH_THRESHOLD = 0.85: usage is colored cyan (< .60, the harness accent,
- *     HEALTHY) → amber (< .85, elevated) → red (>= .85, critical) over a faint empty
- *     track. Warm = status; cyan only while healthy. This band model previously lived
- *     copy-pasted as `ContextGaugeDemo.bandOf/BAND_FILL` and `ChartDemo.ringColor`;
- *     it is unified here and exported so consumers reuse it for their own chrome.
- *   • the ring/arc donut + linear bar are the AgentTranscriptPanel / SessionChipsBar
- *     gauge forms (utilizationPercent over a contextWindow).
+ * The band model, in one place and exported, so a consumer builds its own chrome on it:
+ *   • usage reads cyan below 0.60 (healthy, the accent) → amber below 0.85 (elevated) →
+ *     red at 0.85 and up (critical) over a faint empty track: warm is for status, and
+ *     cyan only while healthy. The same two thresholds as the context line of the app.
+ *   • the ring/arc donut and the linear bar are the two forms, both showing a percentage
+ *     of a whole (utilizationPercent over a contextWindow).
  *
  * What it keeps to:
  *   • brand cyan is the HEALTHY band ONLY; the warm STATUS ladder carries elevated +

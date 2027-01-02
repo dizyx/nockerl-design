@@ -1,7 +1,7 @@
 /**
  * NockerlIcon - the Tier-1 stroke-icon primitive. ONE home for the SVG shell every demo was
  * hand-rolling (the per-file 'stroke' const + the re-typed chevron). Composes ONLY
- * tokens; imports no other component (tier law: a primitive depends only on tokens).
+ * tokens; imports no other component (a primitive depends only on tokens).
  *
  * The shell matches the Lucide geometry the demos already use:
  * viewBox 0 0 24 24, fill none, currentColor stroke, strokeWidth 2, round caps. So

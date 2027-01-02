@@ -8,8 +8,8 @@
  * and drives it) and NOT the progress-bar (that is one continuous fill; a NockerlStepper is
  * discrete, named stops).
  *
- * No formal stepper ships in Android or Voice yet, so the look is designed from the
- * laws + the real precedents (flagged honestly on the page as drift):
+ * No stepper ships in the apps yet, so the look is designed here, from the same depth
+ * and motion the rest of the system uses:
  *   - the disc DEPTH mirrors the apps' "lit from above" surfaces - a neutral drop
  *     shadow + a top catch-light inset, never a glow / colored shadow.
  *   - DONE uses the cyan accent (no green in the system), CURRENT uses the cyan accent

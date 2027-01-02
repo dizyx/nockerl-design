@@ -12,13 +12,12 @@
  * an enclosed pill), never a connected track. Use NockerlSegmentedControl for single-select pill
  * toolbars; use NockerlTabs when each option reveals its own panel.
  *
- * Sourced from the shipped apps (never the web dashboard). Android's signature motif is
- * the 1.5dp cyan "signature line" under every sheet header (Inbox / Tasks / Files). The
- * underline indicator is that line slid under the active tab. Android RETIRED the all-cyan
- * Material PrimaryTabRow (too much cyan): inactive tabs are MUTED, only the ACTIVE tab
- * gets the cyan label + underline (InboxSheet.kt). The enclosed/pill variant mirrors
- * NockerlSegmented's active soft-cyan fill. Voice/Swift has no shipped tabs-with-panels
- * yet (settings use a sidebar), flagged as drift.
+ * Android marks a sheet header with a 1.5dp cyan "signature line", and the underline
+ * indicator here is that line slid under the active tab. Inactive tabs are muted and
+ * only the active one gets the cyan label and underline; an all-cyan Material
+ * PrimaryTabRow is too much cyan. The enclosed and pill variants mirror the soft cyan
+ * fill of NockerlSegmented. The apps ship no tabs with panels yet: their settings use a
+ * sidebar.
  *
  * What it keeps to:
  *   • the INDICATOR is ONE element whose static cyan fill NEVER tweens. It SLIDES
@@ -187,7 +186,7 @@ export const NOCKERL_TABS_STYLES = `
 .nk-tb__fade--l { left: 0; background: linear-gradient(90deg, var(--color-canvas), color-mix(in srgb, var(--color-canvas) 0%, transparent)); }
 .nk-tb__fade--r { right: 0; background: linear-gradient(270deg, var(--color-canvas), color-mix(in srgb, var(--color-canvas) 0%, transparent)); }
 
-/* ── The PANEL: aligned to the tablist, lifts off the ground (card law). Bg / hairline /
+/* ── The PANEL: aligned to the tablist, lifts off the ground. Bg / hairline /
    radius / shadow come from the NockerlSurface primitive; only margin + padding stay. ─────── */
 .nk-tb__panel { box-sizing: border-box; overflow-wrap: break-word; margin-top: var(--space-4);
   padding: var(--space-5); min-height: var(--size-panel-min); }

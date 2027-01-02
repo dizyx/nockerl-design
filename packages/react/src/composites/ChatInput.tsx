@@ -1,8 +1,7 @@
 /**
- * NockerlChatInput: the FLOATING PILL bottom-of-chat input, brought up from
- * the Android app (chat/ui/ChatInputBar.kt) as design-system truth. The
- * web mirror of the shipped Compose `NockerlChatInput`. The native component is the
- * reference; this is 1:1 the same grammar.
+ * NockerlChatInput: the FLOATING PILL bottom-of-chat input. It is the web mirror of the
+ * shipped Compose `NockerlChatInput`, the input bar of the Android app; the native
+ * component is the reference, and this is 1:1 the same grammar.
  *
  * The praised design is KEPT verbatim: a large, fully-rounded pill that FLOATS above
  * the message cards: chrome plane + the floating border of a layer over content

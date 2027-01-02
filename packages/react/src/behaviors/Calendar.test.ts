@@ -1,4 +1,4 @@
-// Unit tests for the pure calendar date helpers exported from NockerlCalendar.tsx.
+// Unit tests for the pure calendar date helpers exported from Calendar.tsx.
 // These are side-effect-free + deterministic (no Date.now / random; every Date is
 // constructed from explicit Y/M/D), so they pin the exact month-grid math both date
 // pickers depend on. Imported via the real module path (the same barrel surface).

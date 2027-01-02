@@ -58,7 +58,7 @@ export const NOCKERL_SPARKLINE_STYLES = `
    trailing dot + the round stroke caps never clip at the coordinate-box edge. */
 .nk-spark { display: block; overflow: visible; }
 .nk-spark__line { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-/* Draw-on: only the interpolatable stroke-dashoffset animates (the law). The dash
+/* Draw-on: only the interpolatable stroke-dashoffset animates. The dash
    length is an approximation (real path length is unknown at author time), but long
    enough to cover the box; it FREEZES under reduced-motion. */
 .nk-spark__line--draw { stroke-dasharray: var(--nk-len, 200); animation: nk-spark-draw .8s var(--motion-easing-standard) both; }

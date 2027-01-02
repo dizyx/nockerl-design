@@ -12,7 +12,7 @@
  *     < .85 → red, the same thresholds as the context line / NockerlGauge);
  *   • footer: an open slot (chips, a models-loaded count, an action).
  *
- * Laws: cards lift (neutral shadow + catch-light, no glow); status lives in the DOT,
+ * What it keeps to: cards lift (neutral shadow + catch-light, no glow); status lives in the DOT,
  * never a rail or a tinted card; values read in the mono family with tabular
  * numerals so a scanning wall of nodes doesn't jitter.
  *

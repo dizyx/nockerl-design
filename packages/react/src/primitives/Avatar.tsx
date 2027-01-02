@@ -4,13 +4,11 @@
  * the overlapping group stack, so a future avatar change is ONE edit, not many.
  * Composes ONLY tokens.
  *
- * The look is sourced from the SHIPPED Android app: the avatar is a CIRCULAR
- * profile image (core/ui/GlobalTopBar.kt + AvatarSettingsSheet.kt, both CircleShape
- * + ContentScale.Crop), tappable to open settings. Android ships only the image
- * form; the fallbacks (initials / icon), the size ramp, the presence dot, and the
- * overlap stack are designed ORIGINALLY here, from the existing
- * component vocabulary (the same pickOnAccent luminance-contrast rule the controls
- * use, the BadgedBox "+N / 99+" overflow count, the Voice PulsingDot).
+ * An avatar is a CIRCULAR profile image that opens settings when it is tapped. The
+ * apps ship only that one form; the fallbacks (initials / icon), the size ramp, the
+ * presence dot, and the overlap stack are designed here, from the existing component
+ * vocabulary (the same pickOnAccent luminance-contrast rule the controls use, the
+ * "+N / 99+" overflow count, the pulsing dot of Voice).
  *
  * What it keeps to:
  *   - depth = neutral drop shadow + a TOP catch-light (inset highlight). NO glow,

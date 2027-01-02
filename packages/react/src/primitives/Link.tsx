@@ -2,18 +2,17 @@
  * NockerlLink is the Tier-1 hyperlink/anchor primitive. ONE home for the cyan accent-text
  * treatment, the underline-is-the-affordance rule, the hover/visited/focus grammar,
  * and the external / download icon slots. A future link-rule change is ONE edit,
- * not many. Composes ONLY tokens; imports only the NockerlIcon primitive (tier law: a
- * primitive depends on tokens + lower-tier primitives, never a demo).
+ * not many. Composes ONLY tokens; imports only the NockerlIcon primitive (a primitive
+ * depends on tokens + lower-tier primitives, never a demo).
  *
  * A link is DISTINCT from a button: it is a true navigational <a>, both INLINE within
  * prose and STANDALONE, and its emphasis is carried by TEXT treatment (cyan accent
  * color + underline + hover/visited/focus), not by a filled control. (The button is a
  * filled/outlined action; the link is text that goes somewhere.)
  *
- * Sourced from the apps: Android renders links through the markdown renderer's
- * TextLinkStyles + LinkAnnotation/UriHandler (chat/ui/MarkdownContent.kt), and the
- * brand link color is the single cyan accent. There is no bespoke link color override
- * there, so the treatment is: accent text + underline.
+ * Links read as accent text with an underline. The markdown renderer of the Android app
+ * styles them the same way (TextLinkStyles + LinkAnnotation/UriHandler), and the brand
+ * accent is the only link color it uses.
  *
  * What it keeps to:
  *   • cyan accent is the only brand color. Links use --color-accent-primary; the

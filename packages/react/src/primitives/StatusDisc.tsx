@@ -19,7 +19,7 @@
  *   • the color lives ONLY in the filled coin; the glyph is knocked out to the dark
  *     canvas ground (a stencil), never a second hue.
  *   • `success` has no color: its coin is the gray tile of a tool, with a light sign.
- *   • depth = a NEUTRAL drop + an inner top catch-light (the lift law). No glow, no
+ *   • depth = a NEUTRAL drop + an inner top catch-light. No glow, no
  *     colored shadow.
  *   • a true circle (flex:0 0 auto), sized to a token; the optional line-box nudge
  *     centres it on the first text line of a multi-line alert.

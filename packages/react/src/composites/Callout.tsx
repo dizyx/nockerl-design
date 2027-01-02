@@ -56,8 +56,8 @@ export interface NockerlCalloutProps {
 // Callout cannot drift; the tone NAMES + the rendered colors are unchanged:
 //   important → info (== --color-accent-primary, the editorial cyan,
 //   token-identical) · warning → warning · caution → error.
-// `note` and `quote` are the QUIET asides that stay on-card (NEVER cyan, per the
-// header law); they have no status peer, so they are kept local on purpose (NOT
+// `note` and `quote` are the QUIET asides that stay on-card (NEVER cyan); they have
+// no status peer, so they are kept local on purpose (NOT
 // sourced from ALERT_INTENT.info, which would turn them cyan and change the look).
 // `tip` is advice and says nothing about how something went, so it keeps its green.
 const TONE_COLOR: Record<NockerlCalloutTone, string> = {
@@ -105,7 +105,7 @@ const TONE_LABEL_COLORED: Record<NockerlCalloutTone, boolean> = {
   quote: false,
 };
 
-// A RECESSED, content-embedded aside. The depth law inverted: this SINKS into the
+// A RECESSED, content-embedded aside. The depth is inverted here: this SINKS into the
 // page (a darker inset well + an INNER top shadow), the opposite of the banner's
 // lifted card. NORMAL tones carry color in the family DISC; `important` instead
 // gets NESTED HAIRLINE FRAMES. The tone rides in on --co-c (token-reactive).
@@ -191,7 +191,7 @@ export const NOCKERL_CALLOUT_STYLES = `
   box-shadow: inset 0 var(--space-px) 0 var(--color-surface-highlight);
 }
 /* inner frame 1: a TIGHT 2px step in (a subtle doubling, not a wide moat), opacity falls.
-   Radius nests to the outer per the radius law (outer radius − inset). */
+   Radius nests to the outer one (outer radius − inset). */
 .nk-co-frame::before { box-sizing: border-box; content: ""; position: absolute; inset: var(--space-0-5);
   border-radius: calc(var(--radius-card) - var(--space-0-5)); pointer-events: none;
   border: var(--space-px) solid color-mix(in srgb, var(--co-c) 32%, transparent); }

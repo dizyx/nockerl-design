@@ -2,7 +2,7 @@
  * NockerlBottomSheet: the Tier-3 pull-up bottom-sheet composite. ONE home for the modal
  * that rises from the BOTTOM edge, laid out as: scrim → panel → grip → header → scrolling
  * content, rounded TOP corners only. Mirrors the Compose `NockerlBottomSheet` +
- * `NockerlSheetGrip` (core/theme/NockerlBottomSheet.kt). It is the mobile, thumb-reachable
+ * `NockerlSheetGrip`. It is the mobile, thumb-reachable
  * surface for a longer, scrollable list of actions or settings, distinct from NockerlDialog
  * (a CENTERED card, confirms / short forms) and NockerlDrawer (the edge-anchored side panel).
  *

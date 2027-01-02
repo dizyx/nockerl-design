@@ -4,8 +4,8 @@
  * flash-free hover/press feedback, the focus ring, and the accordion reveal, so a
  * future list-row change is ONE edit, not many. Composes ONLY tokens.
  *
- * Mirrors the Compose `NockerlListItemRow` + `NockerlLeadingStatusMark`
- * (core/ui/NockerlListItem.kt): a row is leading slot -> primary + secondary text
+ * Mirrors the Compose `NockerlListItemRow` + `NockerlLeadingStatusMark`: a row is leading
+ * slot -> primary + secondary text
  * -> trailing slot, laid out ON a containing card. The depth lives in the CARD;
  * the rows themselves are FLAT.
  *
@@ -126,7 +126,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
   isolation: isolate;
   width: 100%;
   display: flex;
-  min-height: calc(var(--space-12) + var(--space-2));   /* 56, clears the 48dp law */
+  min-height: calc(var(--space-12) + var(--space-2));   /* 56, clears 48dp, the smallest target a finger hits */
   border-radius: var(--radius-none);
   color: var(--color-on-card);
   transition: transform .12s var(--motion-easing-standard);

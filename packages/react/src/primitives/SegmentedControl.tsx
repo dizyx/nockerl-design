@@ -193,7 +193,7 @@ export const NOCKERL_SEGMENTED_CONTROL_STYLES = `
 .nk-sg__seg:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 .nk-sg__seg:disabled { cursor: not-allowed; color: var(--color-on-card-muted); opacity: .5; }
 
-/* sizes: each one must clear the ≥24px target law */
+/* sizes: each one must clear a 24px target */
 .nk-sg--sm .nk-sg__seg { font-size: var(--font-size-12); padding: var(--space-1) var(--space-3); }
 .nk-sg--md .nk-sg__seg { font-size: var(--font-size-14); padding: var(--space-2) var(--space-4); }
 /* icon-only segments stay square-ish so the glyph is optically centered */

@@ -103,7 +103,7 @@ const INTENT_ROLE: Record<NockerlBannerIntent, 'alert' | 'status'> = {
 };
 
 // A SOLID, lifted inline surface on the canvas: panel radius, a neutral drop
-// shadow + a top catch-light (the depth law), the card surface (NOT a wash). The
+// shadow + a top catch-light, the card surface (NOT a wash). The
 // intent color lives in the leading DISC, the RECESSED inset well (intent glyph + soft
 // wash + whisper border). The intent rides in on the --bn-c custom property so one rule
 // serves every intent (token-reactive). Feedback never tweens the fill.

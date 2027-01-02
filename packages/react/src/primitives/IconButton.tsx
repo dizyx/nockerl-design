@@ -5,7 +5,7 @@
  *   - filled-circle - a solid accent CIRCLE, the single true-circle affordance, reserved
  *                     for the prominent send / stop slot.
  *
- * Laws encoded here: flash-free feedback (fill STATIC; hover/active animate brightness +
+ * What it keeps to: flash-free feedback (fill STATIC; hover/active animate brightness +
  * transform + a NEUTRAL shadow only), focus is a cyan OUTLINE (never a colored shadow),
  * no glow/emission (the circle catch-light is a top inset sheen). Every icon button MUST
  * carry an accessible name (`label`) - icon-only controls have no visible text.

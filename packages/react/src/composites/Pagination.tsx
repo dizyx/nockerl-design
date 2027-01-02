@@ -61,10 +61,10 @@ export const NOCKERL_PAGINATION_STYLES = `
 /* compact "Page X of Y" label between the prev/next controls. */
 .nk-pg__count { font-size: var(--font-size-14); line-height: var(--font-line-height-20); color: var(--color-on-card); font-weight: var(--font-weight-label);
   font-variant-numeric: tabular-nums; min-width: calc(var(--space-16) + var(--space-6)); text-align: center; }
-/* <b> marks the current page semantically; per the Nockerl type law (weight caps at medium;
-   emphasis is by contrast, never additive bold) it INHERITS the phrase weight (overriding the UA
-   700) and its COLOR follows the tone (inherit). So the label is uniformly neutral (default) or
-   uniformly accent, never a lone cyan digit (). */
+/* <b> marks the current page semantically. The type caps at the medium weight and takes
+   emphasis from contrast, never from more bold, so it INHERITS the phrase weight (overriding
+   the UA 700) and its COLOR follows the tone (inherit). So the label is uniformly neutral
+   (default) or uniformly accent, never a lone cyan digit. */
 .nk-pg__count b { color: inherit; font-weight: inherit; }
 /* tone="accent": the ENTIRE phrase is cyan (opt-in; the default is neutral per accent-restraint). */
 .nk-pg__count--accent { color: var(--color-accent-primary); }

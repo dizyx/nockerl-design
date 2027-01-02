@@ -14,7 +14,7 @@
  *     seen-vs-unseen ink rule as NockerlJobRow); the running row keeps full ink;
  *     a blocked row voices its reason in a warm detail line.
  *
- * Laws: the card lifts (neutral shadow + catch-light); state lives in the GLYPH,
+ * What it keeps to: the card lifts (neutral shadow + catch-light); state lives in the GLYPH,
  * never a rail or a row wash; the meter fill is cyan (progress is progress, not a
  * status). TOKEN-REACTIVE; literals are pure glyph geometry. No backticks in STYLES.
  */
