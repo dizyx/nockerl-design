@@ -156,6 +156,28 @@ test('the name of the project brings all names, and is gone while they stand bes
   expect([await isSeen(), await page.locator('.nk-nl--out').count()]).toEqual([true, 1]);
 });
 
+test('a name that opens what the project is: a tap on a phone, and a click in the list beside the page', async () => {
+  // On a phone, a tap on the name opens the sheet with About, and Escape brings the keyboard back to it.
+  await show({ hasAbout: true }, 443, 970);
+  const name = page.locator('.nk-edge--upper button');
+  await name.tap();
+  await rests();
+  expect([await sheet(page).getByRole('tab').allTextContents(), await sheet(page).locator('[role="tab"][aria-selected="true"]').textContent()]).toEqual([['Tasks', 'Files', 'About'], 'About']);
+  await page.keyboard.press('Escape');
+  await rests();
+  expect([await sheet(page).count(), await focused()]).toEqual([0, 'Greenhouse']);
+  // On a wide screen, the name stands in the list. A click on it opens the pane with About, and a second one closes it.
+  await show({ hasAbout: true }, 1440, 800);
+  const row = page.locator('.nk-nl__signs').getByRole('button', { name: /^Greenhouse/ });
+  expect(await page.locator('.nk-pp__pane').count()).toBe(0);
+  await row.click();
+  await rests();
+  expect(await inPane()).toEqual(['Tasks, 5 false', 'Files false', 'About true']);
+  await row.click();
+  await rests();
+  expect(await inPane()).toEqual([]);
+});
+
 test('in a smaller window the same comes from below, but only when somebody asks for it', async () => {
   await show({ tool: 'tasks' }, 850);
   expect([await sheet(page).count(), await inPill()]).toEqual([0, ['tasks', 'files']]);

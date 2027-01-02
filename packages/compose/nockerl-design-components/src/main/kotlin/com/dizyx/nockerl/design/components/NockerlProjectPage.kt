@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -119,11 +120,22 @@ fun NockerlProjectPage(
     val fromBelow = rememberToolFromBelow(its, hasPane)
     val isInPane = hasPane && its != null
     val isInSheet = !hasPane && its != null && fromBelow.isAsked
-    val keys = rememberKeysOfPane(isInPane, its)
+    // What says what the project is. It has no sign in the pill: a tap on the name opens it.
+    val about = tools.firstOrNull { it.isAbout }
+    val aboutId = about?.id
+    val pillTools = if (about == null) tools else tools.filter { !it.isAbout }
+    val isAboutOpen = aboutId != null && its == aboutId && (isInPane || isInSheet)
+    val keys = rememberKeysOfPane(isInPane, its, aboutId)
     val puts = { id: String? ->
         keys.willMove()
         fromBelow.isAsked = id != null
         onTool(id)
+    }
+    // The line does the same with the open name while the names stand beside the page.
+    DisposableEffect(frame, aboutId, isAboutOpen) {
+        val mine = if (frame != null && aboutId != null) NavAbout(isAboutOpen) { puts(if (isAboutOpen) null else aboutId) } else null
+        if (frame != null && mine != null) frame.setsAbout(mine)
+        onDispose { if (frame != null && mine != null) frame.takesBackAbout(mine) }
     }
     // While it goes, it still shows what it had.
     val shown = remember { LastTool() }.of(its)
@@ -152,9 +164,10 @@ fun NockerlProjectPage(
                                 open = open,
                                 onOpen = onOpen,
                                 title = name,
+                                onTitle = if (aboutId != null) ({ puts(if (isAboutOpen) null else aboutId) }) else null,
                                 onAdd = onAdd,
                                 onHold = onHold,
-                                tools = if (isInPane) emptyList() else tools,
+                                tools = if (isInPane) emptyList() else pillTools,
                                 tool = its.takeIf { isInSheet },
                                 onTool = puts,
                                 panel = panel,

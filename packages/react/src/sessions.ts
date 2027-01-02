@@ -66,6 +66,8 @@ export interface NockerlTool {
   icon: ReactNode;
   /** A number behind its name, like how many tasks are open. */
   count?: number | undefined;
+  /** It says what the project is. A click on the name of the project opens it, and it has no sign in the pill. There is one of them at most. */
+  isAbout?: boolean | undefined;
 }
 
 /** All of it as one sentence, because nobody hears a sign or a line: "Builder 1, Large, works, 2 subagents, context 72 percent full". */

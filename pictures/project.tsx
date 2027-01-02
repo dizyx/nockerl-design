@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { NockerlNavLine, NockerlProjectPage, NockerlSessionPanel, type NockerlProjectPageProps, type NockerlSession } from '../packages/react/src/index';
 import { fonts } from './look';
 import { GROUPS, PLACES, PROJECTS } from './scenes-navline';
-import { Talk } from './scenes-project';
+import { PAGE_TOOLS, Talk } from './scenes-project';
 import { SESSIONS, TOOLS } from './scenes-sessions';
 
 const place = document.getElementById('picture')!;
@@ -35,9 +35,11 @@ export interface Shown extends Pick<NockerlProjectPageProps, 'back'> {
   state?: NockerlSession['state'];
   /** The session that a panel is about. */
   about?: string;
+  /** Whether the project has what says what it is. A click on its name opens it. */
+  hasAbout?: boolean;
 }
 
-function Page({ id, tool: first, long = 0, fromEnd, state, back, about }: Shown & { id: string }) {
+function Page({ id, tool: first, long = 0, fromEnd, state, back, about, hasAbout = false }: Shown & { id: string }) {
   const [open, setOpen] = useState('main');
   const [tool, setTool] = useState(first);
   return (
@@ -49,7 +51,7 @@ function Page({ id, tool: first, long = 0, fromEnd, state, back, about }: Shown 
         heard.push(`opens ${one}`);
         setOpen(one);
       }}
-      tools={TOOLS}
+      tools={hasAbout ? PAGE_TOOLS : TOOLS}
       tool={tool}
       onTool={(one) => {
         heard.push(`tool ${one}`);

@@ -45,6 +45,7 @@ import kotlin.math.max
 internal fun NavLineSigns(
     model: NavLineModel,
     grown: Float,
+    onEditGroup: ((String) -> Unit)?,
 ) {
     val colors = LocalNockerlColors.current
     val names = rememberNavLineNames()
@@ -74,7 +75,7 @@ internal fun NavLineSigns(
                     }
                 },
                 { if (hasNames && !isSide) NavLineList(model, grown) },
-                { if (hasAll) OnSolid { NavLineAll(model, grown) } },
+                { if (hasAll) OnSolid { NavLineAll(model, grown, onEditGroup) } },
                 { seen.firstOrNull { it.hasCard }?.let { NavRowInHand(it, model, names) } },
                 { LetGoHint(model) },
                 { SaysPlace(model) },
@@ -148,8 +149,15 @@ private fun NavLineSign(
         } else {
             Modifier.clickable(source, indication = null, role = Role.Button) { model.tap(sign) }
         }
-    // Where a tap leads to no other page, a screen reader says what it does.
-    val does = if (model.isOut) "Hide the names" else "Show the names"
+    // Where a tap leads to no other page, a screen reader says what it does. Beside the names, the open one opens what the
+    // page says the project is, or puts it away.
+    val about = model.aboutFirst?.takeIf { sign.kind == NavSignKind.PROJECT && sign.id == model.shown && model.isOut && model.room?.isBeside == true }
+    val does =
+        when {
+            about != null -> if (about.isOpen) "Hide About" else "Show About"
+            model.isOut -> "Hide the names"
+            else -> "Show the names"
+        }
     // A tap on something that is off is no tap on the line between two signs either.
     val nothing = if (sign.stop.enabled) Modifier else Modifier.pointerInput(Unit) { detectTapGestures {} }
     Box(

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -402,12 +403,14 @@ fun NockerlSessionChipsBar(
             }
             if (title != null) {
                 val opens = onTitle ?: frame?.let { { it.toggleNames() } }
+                val toolKeys = LocalToolKeys.current
                 TagInEdge(
                     colors.accentPrimary,
                     opens.takeUnless { hasNames },
                     Modifier
                         .layoutId(BarEdge.UPPER)
                         .semantics { traversalIndex = -1f }
+                        .then(if (toolKeys != null) Modifier.focusRequester(toolKeys.title) else Modifier)
                         .then(name.seen),
                 ) {
                     WordsInTag(AnnotatedString(title), colors.onChrome)

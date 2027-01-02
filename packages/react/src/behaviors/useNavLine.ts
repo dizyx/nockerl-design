@@ -8,7 +8,7 @@ import { keepGone, type Kept } from '../kept.js';
 import { isEscape, lift, spendEscape } from '../layers.js';
 import type { NavFound } from '../navFind.js';
 import { DOTS, dotsFor, LOGO, PLUS, signsOf, type NavSign, type NockerlNavGroup, type NockerlNavStop } from '../navLine.js';
-import type { NavFrame } from '../navFrame.js';
+import type { NavAbout, NavFrame } from '../navFrame.js';
 import { navMovement, type NavMovement } from '../navMovement.js';
 import { AROUND_SECOND, hasTwoPages, leadsToAll, roomOn, secondWidth, WIDE_FOR_BOTH, type NavRoom } from '../navRoom.js';
 import { seenOf } from '../navHold.js';
@@ -105,6 +105,17 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   /** The names lie above the page, or the list with all projects does. */
   const liesAbove = !!room && (isAll || (isOut && !room.isBeside));
 
+  /** What the page in each of the two places says a click on the open name does. A page that goes takes that back. */
+  const [about, setAbout] = useState<{ first?: NavAbout | undefined; second?: NavAbout | undefined }>({});
+  const setAboutFirst = useCallback((one: NavAbout) => {
+    setAbout((all) => (all.first === one ? all : { ...all, first: one }));
+    return () => setAbout((all) => (all.first === one ? { ...all, first: undefined } : all));
+  }, []);
+  const setAboutSecond = useCallback((one: NavAbout) => {
+    setAbout((all) => (all.second === one ? all : { ...all, second: one }));
+    return () => setAbout((all) => (all.second === one ? { ...all, second: undefined } : all));
+  }, []);
+
   const goOut = useCallback(
     (next: boolean): void => {
       if (!room || next === isOut) return;
@@ -162,6 +173,8 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
       movement.current?.choose(id);
       onOpen(id);
     } else if (!isOut) return goOut(true);
+    // Beside the names, the open one opens what the page says the project is, or puts it away.
+    else if (kind === 'project' && room.isBeside && about.first) return about.first.toggle();
     clear();
   };
 
@@ -241,8 +254,8 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   const frames = useMemo<{ first: NavFrame; second: NavFrame } | undefined>(() => {
     if (frameWidth === undefined) return undefined;
     const all = { isAcross, hasNames, letters, toggleNames: () => toggles.current() };
-    return { first: { ...all, width: frameWidth - (wide && wide + 2 * AROUND_SECOND) }, second: { ...all, width: wide } };
-  }, [frameWidth, isAcross, hasNames, letters, wide]);
+    return { first: { ...all, width: frameWidth - (wide && wide + 2 * AROUND_SECOND), setAbout: setAboutFirst }, second: { ...all, width: wide, setAbout: setAboutSecond } };
+  }, [frameWidth, isAcross, hasNames, letters, wide, setAboutFirst, setAboutSecond]);
   useLayoutEffect(() => (liesAbove ? lift({ element: line.current!, close: () => back.current(), isDialog: false }) : undefined), [liesAbove]);
 
   // ── The keyboard. Tab comes to the line once, to the sign with the peak, and the next one leads into the page. From there the arrows go along the line ──
@@ -361,6 +374,8 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
       isMirrored: size!.isMirrored,
       /** So far from the side somebody can click on the line itself: as far as the page begins, when it has room beside the line. */
       pageAt: room.strip + (isOut && !isAll ? room.outBase - room.base : 0),
+      /** What the page at the open one says a click on its name does. */
+      about: about.first,
     },
     go,
     choose,

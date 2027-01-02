@@ -10,6 +10,15 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/** What a page with a tool that says what the project is tells the line: a tap on the open name opens that tool, or puts it away. */
+@Stable
+internal class NavAbout(
+    /** Whether the tool is open now. */
+    val isOpen: Boolean,
+    /** Opens the tool, or puts it away when it is open already. */
+    val toggle: () -> Unit,
+)
+
 /**
  * What a page of a [NockerlNavLine] knows about the line around it.
  *
@@ -47,6 +56,20 @@ internal class NavFrame(
 
     /** Brings all names, or takes them away. */
     fun toggleNames() = if (model.isAll || model.isOut) model.pushBack() else model.goOut(true)
+
+    /** Tells the line what a tap on the name of the open project does. */
+    fun setsAbout(about: NavAbout) {
+        if (isSecond) model.aboutSecond = about else model.aboutFirst = about
+    }
+
+    /** A page that goes takes back what it has told the line, as long as nobody else has told it something since. */
+    fun takesBackAbout(about: NavAbout) {
+        if (isSecond) {
+            if (model.aboutSecond === about) model.aboutSecond = null
+        } else if (model.aboutFirst === about) {
+            model.aboutFirst = null
+        }
+    }
 }
 
 /** How wide the card of a second page is at rest. */

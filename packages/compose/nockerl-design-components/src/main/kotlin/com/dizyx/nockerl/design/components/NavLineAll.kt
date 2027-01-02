@@ -62,6 +62,7 @@ import com.dizyx.nockerl.design.tokens.Space
 internal fun NavLineAll(
     model: NavLineModel,
     grown: Float,
+    onEditGroup: ((String) -> Unit)?,
 ) {
     val room = model.room ?: return
     val isSide = room.shape == NavLineShape.SIDE
@@ -85,7 +86,7 @@ internal fun NavLineAll(
             ),
     ) {
         // The words look in all of them, so none is the open one then.
-        Groups(model.groups.map { it.name }, chosen.takeIf { words.isBlank() }) {
+        Groups(model.groups.map { it.name }, chosen.takeIf { words.isBlank() }, onEditGroup) {
             chosen = it
             words = ""
         }
@@ -108,11 +109,12 @@ internal fun NavLineAll(
     }
 }
 
-/** The organizations beside each other. The chosen one is larger. */
+/** The organizations beside each other. The chosen one is larger, and has a pencil behind it when somebody can change it. */
 @Composable
 private fun Groups(
     names: List<String>,
     chosen: String?,
+    onEditGroup: ((String) -> Unit)?,
     onChoose: (String) -> Unit,
 ) {
     val colors = LocalNockerlColors.current
@@ -123,22 +125,37 @@ private fun Groups(
     ) {
         for (name in names) {
             val isChosen = name == chosen
-            Text(
-                text = name,
-                // All of them stand on one line, also when none of them is large.
-                modifier =
-                    Modifier
-                        .selectable(isChosen, role = Role.Tab) { onChoose(name) }
-                        .paddingFromBaseline(top = 36.sp, bottom = 12.sp),
-                color = if (isChosen) colors.accentPrimary else colors.onChromeMuted,
-                style =
-                    MaterialTheme.typography.headlineMedium.copy(
-                        fontSize = if (isChosen) FontSize.size32 else FontSize.size20,
-                        lineHeight = 1.25.em,
-                        fontWeight = if (isChosen) FontWeight.ExtraLight else FontWeight.Light,
-                    ),
-                maxLines = 1,
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Space.space3),
+            ) {
+                Text(
+                    text = name,
+                    // All of them stand on one line, also when none of them is large.
+                    modifier =
+                        Modifier
+                            .selectable(isChosen, role = Role.Tab) { onChoose(name) }
+                            .paddingFromBaseline(top = 36.sp, bottom = 12.sp),
+                    color = if (isChosen) colors.accentPrimary else colors.onChromeMuted,
+                    style =
+                        MaterialTheme.typography.headlineMedium.copy(
+                            fontSize = if (isChosen) FontSize.size32 else FontSize.size20,
+                            lineHeight = 1.25.em,
+                            fontWeight = if (isChosen) FontWeight.ExtraLight else FontWeight.Light,
+                        ),
+                    maxLines = 1,
+                )
+                if (isChosen && onEditGroup != null) {
+                    NockerlIconButton(
+                        icon = PencilSign,
+                        contentDescription = "Edit $name",
+                        onClick = { onEditGroup(name) },
+                        modifier = Modifier.align(Alignment.CenterVertically).size(18.dp),
+                        tint = colors.onChromeMuted,
+                        size = 18.dp,
+                        iconSize = 18.dp,
+                    )
+                }
+            }
         }
     }
 }

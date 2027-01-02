@@ -24,7 +24,12 @@ export interface NavAllProps {
   /** Whether it is there. While it goes, everybody in it stays where he was. */
   isAll: boolean;
   onChoose: (found: NavFound) => void;
+  /** Somebody wants to change the open organization. Without it, there is no pencil behind its name. */
+  onEditGroup?: ((name: string) => void) | undefined;
 }
+
+/** Lucide: pencil. The one that changes a name in a session panel. */
+const PENCIL = 'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4';
 
 export const NAV_ALL_STYLES = `
 .nk-na { position: absolute; inset-block-start: 0; inset-inline: var(--space-4); box-sizing: border-box; display: flex; flex-direction: column; padding-top: var(--space-2); color: var(--color-on-chrome); pointer-events: auto; }
@@ -32,9 +37,13 @@ export const NAV_ALL_STYLES = `
 /* All organizations stand on one line, also when none of them is large. More than there is room for scroll sideways. */
 .nk-na__groups { box-sizing: border-box; flex: 0 0 auto; display: flex; gap: var(--space-5); align-items: baseline; height: var(--space-12); padding-inline: var(--space-3); overflow: auto hidden; scrollbar-width: none; white-space: nowrap; }
 .nk-na__groups::before { content: "\\200b"; margin-inline-end: calc(-1 * var(--space-5)); font: var(--font-weight-extralight) var(--font-size-32)/var(--space-12) var(--font-family-sans); }
+.nk-na__group-cell { display: inline-flex; align-items: baseline; gap: var(--space-3); }
 .nk-na__group { all: unset; cursor: pointer; border-radius: var(--radius-control); color: var(--color-on-chrome-muted); font: var(--font-weight-light) var(--font-size-20)/var(--space-12) var(--font-family-sans); }
 .nk-na__group[aria-pressed="true"] { color: var(--color-accent-primary); font-size: var(--font-size-32); font-weight: var(--font-weight-extralight); }
 .nk-na__group:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
+/* The pencil lies behind the name of the open one. It stands in the middle of its height and never joins the baseline of the words. */
+.nk-na__edit { align-self: center; }
+.nk-na__edit.nk-ico svg { display: block; width: var(--icon-lg); height: var(--icon-lg); }
 .nk-well.nk-na__field { flex: 0 0 auto; min-height: var(--space-12); margin-block: var(--space-1) var(--space-2); padding-inline: var(--space-3) 0; gap: var(--space-3); cursor: text; }
 .nk-na__field > svg { flex: 0 0 auto; display: block; color: var(--color-on-chrome-muted); }
 .nk-na__field > input { all: unset; flex: 1 1 0; min-width: 0; color: var(--color-on-chrome); font: var(--font-weight-light) var(--font-size-16)/var(--font-line-height-24) var(--font-family-sans); }
@@ -77,7 +86,7 @@ function Row({ found: { sign, where, kind }, isOpen, onChoose }: { found: NavFou
 }
 
 export const NavAll = memo(
-  function NavAll({ on, room, open, onChoose }: NavAllProps) {
+  function NavAll({ on, room, open, onChoose, onEditGroup }: NavAllProps) {
     const { groups } = on;
     const [chosen, setChosen] = useState(() => (groups.find(({ projects }) => projects.some(({ id }) => id === open)) ?? groups[0])?.name);
     const [words, setWords] = useState('');
@@ -112,20 +121,27 @@ export const NavAll = memo(
           <>
             {/* The words look in all of them, so none is the open one then. */}
             <div className="nk-na__groups" role="group" aria-label="Organizations">
-              {groups.map(({ name }) => (
-                <button
-                  key={name}
-                  type="button"
-                  className="nk-na__group"
-                  aria-pressed={isBlank && name === chosen}
-                  onClick={() => {
-                    setChosen(name);
-                    setWords('');
-                  }}
-                >
-                  {name}
-                </button>
-              ))}
+              {groups.map(({ name }) => {
+                const isChosen = isBlank && name === chosen;
+                return (
+                  <span key={name} className="nk-na__group-cell">
+                    <button
+                      type="button"
+                      className="nk-na__group"
+                      aria-pressed={isChosen}
+                      onClick={() => {
+                        setChosen(name);
+                        setWords('');
+                      }}
+                    >
+                      {name}
+                    </button>
+                    {isChosen && onEditGroup && (
+                      <NockerlIconButton className="nk-na__edit" icon={<NockerlIcon size={18} strokeWidth={1.6} path={PENCIL} />} label={`Edit ${name}`} size={18} onClick={() => onEditGroup(name)} />
+                    )}
+                  </span>
+                );
+              })}
             </div>
             <NockerlWell as="label" layout="field" className="nk-na__field">
               <NockerlIcon size={18} strokeWidth={1.5}>
