@@ -80,7 +80,7 @@ export const NOCKERL_COMBOBOX_STYLES = `
 }
 `;
 
-const IconSearch = <NockerlIcon><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></NockerlIcon>;
+const IconSearch = <NockerlIcon strokeWidth={1.5}><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></NockerlIcon>;
 const IconChevron = <NockerlIcon name="chevronDown" />;
 
 export interface NockerlComboboxProps<Multiple extends boolean = false> {

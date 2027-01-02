@@ -104,12 +104,12 @@ export const NOCKERL_SEARCH_FIELD_STYLES = `
 `;
 
 const IconSearch = (
-  <NockerlIcon>
+  <NockerlIcon strokeWidth={1.5}>
     <circle cx="11" cy="11" r="7" />
     <path d="m21 21-4.3-4.3" />
   </NockerlIcon>
 );
-const IconX = <NockerlIcon name="x" />;
+const IconX = <NockerlIcon name="x" strokeWidth={1.5} />;
 
 /**
  * A single search field with a leading magnifier, a clear x, an optional shortcut hint, and a loading ring.
