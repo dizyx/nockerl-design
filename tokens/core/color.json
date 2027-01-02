@@ -1,5 +1,5 @@
 {
-  "$description": "CORE / GLOBAL color primitives: the brand's raw color truth, shared by ALL platforms. Semantic tokens reference these; nothing downstream should hardcode a hex. Extracted from the shipped apps (Android NockerlPalettes.kt + web index.css), 2026-06.",
+  "$description": "CORE / GLOBAL color primitives: the brand's raw color truth, shared by ALL platforms. Semantic tokens reference these; nothing downstream should hardcode a hex. Extracted from the colors the shipped apps use (the Android palette and the web stylesheet), 2026-06.",
   "color": {
     "core": {
       "white": {
