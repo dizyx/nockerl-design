@@ -47,6 +47,7 @@ import { SIGNS } from '../primitives/SignChip.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
+import { nockerlWave, registerWaveBox, touchWaveBox } from '../ground/clock.js';
 import { useGrowsWithText } from '../growsWithText.js';
 import { IS_SOLID } from '../onTriangles.js';
 import { focusIsLost } from '../opening.js';
@@ -287,6 +288,7 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   if (action && action !== lastAction) setLastAction(action);
 
   const fieldRef = useRef<HTMLTextAreaElement | null>(null);
+  const pillRef = useRef<HTMLDivElement | null>(null);
   const setFieldRef = useCallback(
     (el: HTMLTextAreaElement | null) => {
       fieldRef.current = el;
@@ -300,8 +302,18 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
 
   const fireSend = useCallback(() => {
     setOverride(null);
+    if (pillRef.current) {
+      touchWaveBox(pillRef.current);
+      nockerlWave('sent', pillRef.current);
+    }
     onSend();
   }, [onSend]);
+
+  useEffect(() => {
+    const el = pillRef.current;
+    if (!el) return;
+    return registerWaveBox(el);
+  }, []);
 
   const onKeyDown = useCallback(
     (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -350,9 +362,16 @@ export const NockerlChatInput = forwardRef<HTMLTextAreaElement, NockerlChatInput
   /** Whoever is writing goes on writing: a click on a button of the box leaves the cursor in the field. */
   const keepFocus = (e: MouseEvent): void => e.preventDefault();
 
+  const markBoxUsed = useCallback(() => {
+    if (pillRef.current) touchWaveBox(pillRef.current);
+  }, []);
+
   // Everything around it always stands in the same place, so that the field stays the same one while somebody writes.
   const pill = (
     <div
+      ref={pillRef}
+      onFocusCapture={markBoxUsed}
+      onPointerDownCapture={markBoxUsed}
       className={['nk-ci', disabled && 'nk-ci--disabled', aside && 'nk-ci--aside'].filter(Boolean).join(' ')}
       style={maxLines !== 5 ? ({ ['--nk-ci-max-lines' as string]: String(maxLines) } as React.CSSProperties) : undefined}
     >

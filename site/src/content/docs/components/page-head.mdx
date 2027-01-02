@@ -10,7 +10,7 @@ import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
 The top of a page that belongs to no project, like the machines or the settings. It stands right on the
-[triangles](/components/faceted-background/), and has no card and no line below it.
+[ground](/components/faceted-background/), and has no card and no line below it.
 
 <Example caption="Live · web">
   <PageHeadDemo client:visible />
@@ -18,7 +18,9 @@ The top of a page that belongs to no project, like the machines or the settings.
 
 - **The open word is large and cyan.** The others are small and gray, and a click on one of them goes there.
 - **A page without any others has a title:** its word is large and white, and nobody can click it.
-- **Something open on the page has a way back.** With `back`, the word that leads back stands in place of all others.
+- **Something open on the page has a way back.** With `back`, the word that leads back stands in place of all others. Add `title`
+  to show the name of the open subpage as the `h1` on its own line below `back`, clamped at two lines; without `back`, `title` draws
+  nothing.
 - **A page can have a search.** With `onSearch`, a magnifier stands in front of the buttons. A click on it, and a field takes the place of
   everything in the head, as in the [inbox](/components/inbox/). The x and Escape end it, and "Back" on Android.
 - **On a phone, the words scroll sideways** when there is no room for all of them, and the open one is always in view.
@@ -207,6 +209,7 @@ Each page is a `NockerlPageWord`:
     { name: 'onOpen', type: '(String) -> Unit', default: '{}', description: 'Somebody goes to another one, with its <code>id</code>.' },
     { name: 'back', type: 'String?', default: 'null', description: 'Something of the open page is open itself, like one machine. This word stands in place of all others then, and leads back: "Machines".' },
     { name: 'onBack', type: '(() -> Unit)?', default: 'null', description: 'A tap on that word, and "Back" of the system. Without it, the system does what it always does.' },
+    { name: 'title', type: 'String?', default: 'null', description: 'The name of what is open on the page, on a line of its own below <code>back</code>. Without <code>back</code>, it draws nothing.' },
     { name: 'search', type: 'String?', default: 'null', description: 'What somebody searches for on the open page. An empty text is the empty field, and without one nobody searches.' },
     { name: 'onSearch', type: '((String?) -> Unit)?', default: 'null', description: 'Called with each letter, and with <code>null</code> when the search is over. With it, there is a magnifier before the <code>actions</code>.' },
     { name: 'searchLabel', type: 'String', default: '"Search"', description: 'What a screen reader calls the magnifier and the field, like "Search in all tasks".' },

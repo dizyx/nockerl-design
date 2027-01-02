@@ -2,14 +2,18 @@ package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -24,18 +28,26 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlHarness
 import com.dizyx.nockerl.design.components.NockerlRunsOn
 import com.dizyx.nockerl.design.components.NockerlSession
 import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
+import com.dizyx.nockerl.design.components.NockerlSessionState
 import com.dizyx.nockerl.design.components.NockerlSessionState.ASKS
+import com.dizyx.nockerl.design.components.NockerlSessionState.FAILED
+import com.dizyx.nockerl.design.components.NockerlSessionState.NEW
+import com.dizyx.nockerl.design.components.NockerlSessionState.RESTS
 import com.dizyx.nockerl.design.components.NockerlSessionState.WORKS
+import com.dizyx.nockerl.design.tokens.NockerlTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -355,19 +367,143 @@ class SessionChipsBarTest {
 
     @Test
     @Config(sdk = [35], qualifiers = "w852dp-h883dp-mdpi")
-    fun `with one short session, what stands on both edges is still there to the last letter`() {
+    fun `with one short session, the pill widens for its widest edge label and centers the chips`() {
         sessions = listOf(NockerlSession("main", "PM", runsOn = NockerlRunsOn("Large 2.1", "Personal 2", left = 0.1f)))
         tools = emptyList()
         show {
-            assertTrue("the pill is narrow", placeOf("New session").right < 160)
             assertEquals(emptyList<String>(), cutOff())
-            val (name, runsOn) =
-                listOf("Greenhouse", "Large 2.1 · Personal 2 · 10% left").map {
-                    onNode(hasText(it))
-                        .fetchSemanticsNode()
-                        .place.center.x
+            val runsLabel = onNode(hasText("Large 2.1 · Personal 2 · 10% left")).fetchSemanticsNode().place
+            val nameLabel = onNode(hasText("Greenhouse")).fetchSemanticsNode().place
+            val pmChip = placeOf("PM")
+            val plus = placeOf("New session")
+            val chipsCenter = (pmChip.left + plus.right) / 2f
+            val pillWidth = (runsLabel.width + 70f)
+            assertEquals("both labels share the middle", nameLabel.center.x, runsLabel.center.x, 1f)
+            assertEquals("chips and plus stand in the middle", runsLabel.center.x, chipsCenter, 1.5f)
+            assertEquals("35 on the left of the widest label", 12f + 35f, runsLabel.left, 1.5f)
+            assertTrue("pill widened past chips width", pillWidth > (plus.right - pmChip.left) + 40f)
+        }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w852dp-h883dp-mdpi")
+    fun `opening another session widens and narrows the pill smoothly, caps at room, and snaps with reduced motion`() {
+        val two =
+            listOf(
+                NockerlSession("short", "PM", runsOn = NockerlRunsOn("Fast 1")),
+                NockerlSession("long", "Local", runsOn = NockerlRunsOn("Mountain-Weather-Station-4.1", "Personal 1")),
+            )
+        // Motion ON: smooth intermediate widths, chips stay centered on every frame.
+        var active by mutableStateOf("short")
+        runComposeUiTest {
+            setContent {
+                NockerlTheme {
+                    Box(Modifier.width(600.dp), contentAlignment = Alignment.TopCenter) {
+                        NockerlSessionChipsBar(
+                            sessions = two,
+                            open = active,
+                            onOpen = { active = it },
+                            onAdd = {},
+                            onHold = {},
+                            modifier = Modifier.testTag("bar"),
+                        )
+                    }
                 }
-            assertEquals("both in the middle", name, runsOn, 1f)
+            }
+            waitForIdle()
+            val startW = onNodeWithTag("bar").fetchSemanticsNode().place.width
+            mainClock.autoAdvance = false
+            Snapshot.withMutableSnapshot { active = "long" }
+            val widths = mutableListOf<Float>()
+            val offs = mutableListOf<Float>()
+            repeat(30) {
+                mainClock.advanceTimeByFrame()
+                val bar = onNodeWithTag("bar").fetchSemanticsNode().place
+                val pm = onNode(hasContentDescription("PM", substring = true)).fetchSemanticsNode().place
+                val plus = onNode(hasContentDescription("New session")).fetchSemanticsNode().place
+                widths += bar.width
+                offs += kotlin.math.abs((pm.left + plus.right) / 2f - bar.center.x)
+            }
+            val endLabelW = onNodeWithText("Mountain-Weather-Station-4.1 · Personal 1").fetchSemanticsNode().place.width
+            val endW = widths.last()
+            assertEquals("widened to label + 70", endLabelW + 70f, endW, 1.5f)
+            assertTrue(
+                "animated through intermediate widths: $widths",
+                widths.count { it > startW + 2f && it < endW - 2f } >= 3,
+            )
+            assertTrue("chips stayed centered on every frame: $offs", offs.all { it <= 2f })
+
+            // Switch back to short: narrows smoothly back to startW with chips centered on every frame.
+            Snapshot.withMutableSnapshot { active = "short" }
+            val backWidths = mutableListOf<Float>()
+            val backOffs = mutableListOf<Float>()
+            repeat(30) {
+                mainClock.advanceTimeByFrame()
+                val bar = onNodeWithTag("bar").fetchSemanticsNode().place
+                val pm = onNode(hasContentDescription("PM", substring = true)).fetchSemanticsNode().place
+                val plus = onNode(hasContentDescription("New session")).fetchSemanticsNode().place
+                backWidths += bar.width
+                backOffs += kotlin.math.abs((pm.left + plus.right) / 2f - bar.center.x)
+            }
+            assertEquals("narrowed back to start width", startW, backWidths.last(), 1.5f)
+            assertTrue(
+                "narrowed through intermediate widths: $backWidths",
+                backWidths.count { it > startW + 2f && it < endW - 2f } >= 3,
+            )
+            assertTrue("chips stayed centered while narrowing: $backOffs", backOffs.all { it <= 2f })
+        }
+
+        // Reduced motion: snaps on the very next frame.
+        active = "short"
+        runComposeUiTest(effectContext = AnimationScale(0f)) {
+            setContent {
+                NockerlTheme {
+                    Box(Modifier.width(600.dp), contentAlignment = Alignment.TopCenter) {
+                        NockerlSessionChipsBar(
+                            sessions = two,
+                            open = active,
+                            onOpen = { active = it },
+                            onAdd = {},
+                            onHold = {},
+                            modifier = Modifier.testTag("bar"),
+                        )
+                    }
+                }
+            }
+            waitForIdle()
+            mainClock.autoAdvance = false
+            Snapshot.withMutableSnapshot { active = "long" }
+            mainClock.advanceTimeByFrame()
+            val labelW = onNodeWithText("Mountain-Weather-Station-4.1 · Personal 1").fetchSemanticsNode().place.width
+            assertEquals("snapped at once", labelW + 70f, onNodeWithTag("bar").fetchSemanticsNode().place.width, 1.5f)
+        }
+
+        // Tight room: pill never exceeds room, and label within room stays uncut (as in A).
+        runComposeUiTest {
+            setContent {
+                NockerlTheme {
+                    Box(Modifier.width(210.dp)) {
+                        NockerlSessionChipsBar(
+                            sessions =
+                                listOf(
+                                    NockerlSession(
+                                        "long",
+                                        "Local",
+                                        runsOn = NockerlRunsOn("Large 2.1", "Personal 2", left = 0.1f),
+                                    ),
+                                ),
+                            open = "long",
+                            onOpen = {},
+                            onAdd = {},
+                            modifier = Modifier.testTag("bar"),
+                        )
+                    }
+                }
+            }
+            waitForIdle()
+            val barW = onNodeWithTag("bar").fetchSemanticsNode().place.width
+            assertEquals("capped at available room", 210f, barW, 1f)
+            assertEquals("label inside room is not cut", emptyList<String>(), cutOff())
         }
     }
 
@@ -563,6 +699,66 @@ class SessionChipsBarTest {
                 "subagents fits inside narrowed chip at 1.3x ($sub in $atStart)",
                 sub.left >= atStart.left && sub.right <= atStart.right + 1f,
             )
+        }
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w852dp-h883dp-mdpi")
+    fun `with a harness, the name stays put through all five states, height stays 40, and TalkBack says the harness`() {
+        val flake = NockerlHarness("Large", FlakeLogo)
+        var currentState by mutableStateOf(WORKS)
+        sessions =
+            listOf(
+                NockerlSession("plain", "Plain", RESTS, context = 0.2f),
+                NockerlSession("b1", "Builder 1", currentState, context = 0.72f, subagents = 2, harness = flake),
+            )
+        open = "b1"
+        tools = emptyList()
+        show {
+            val plainChip = placeOf("Plain")
+            val plainName = onNodeWithText("Plain", useUnmergedTree = true).fetchSemanticsNode().place
+            val plainOffset = plainName.left - plainChip.left
+
+            var firstOffset: Float? = null
+            for (state in NockerlSessionState.entries) {
+                runOnIdle {
+                    currentState = state
+                    sessions =
+                        listOf(
+                            NockerlSession("plain", "Plain", RESTS, context = 0.2f),
+                            NockerlSession("b1", "Builder 1", state, context = 0.72f, subagents = 2, harness = flake),
+                        )
+                }
+                waitForIdle()
+                val chipRect = placeOf("Builder 1")
+                val nameRect = onNodeWithText("Builder 1", useUnmergedTree = true).fetchSemanticsNode().place
+                val offset = nameRect.left - chipRect.left
+                assertEquals("chip height stays 40 in $state", 40f, chipRect.height, 0.1f)
+                // Harness sign box is 20dp vs plain 13dp (+7dp before the name).
+                assertEquals("20dp sign box adds 7dp before name in $state", plainOffset + 7f, offset, 0.5f)
+                if (firstOffset == null) {
+                    firstOffset = offset
+                } else {
+                    assertEquals("name never moves in $state", firstOffset, offset, 0.1f)
+                }
+                val expectedState =
+                    when (state) {
+                        WORKS -> "works"
+                        NEW -> "something new"
+                        ASKS -> "waits for an answer"
+                        FAILED -> "failed"
+                        RESTS -> null
+                    }
+                val expectedDesc =
+                    listOfNotNull("Builder 1", "Large", expectedState, "2 subagents", "context 72 percent full")
+                        .joinToString()
+                val desc =
+                    session("Builder 1")
+                        .fetchSemanticsNode()
+                        .config[SemanticsProperties.ContentDescription]
+                        .single()
+                assertEquals(expectedDesc, desc)
+            }
         }
     }
 }

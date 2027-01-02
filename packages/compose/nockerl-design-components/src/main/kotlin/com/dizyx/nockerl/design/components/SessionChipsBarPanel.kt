@@ -134,6 +134,7 @@ internal class BarSurfaceLayout(
     private val hasPanel: Boolean,
     private val hasRunsOn: Boolean,
     private val motion: SessionPanelMotion,
+    private val edgeWidth: EdgeWidthState,
     private val closedRowWidthPx: () -> Int,
     private val toolsWidthPx: () -> Int,
     private val widestClosed: Dp,
@@ -147,8 +148,24 @@ internal class BarSurfaceLayout(
     ): MeasureResult {
         val rowMeasurable = measurables[0].first()
         if (!isThere) {
-            val row = rowMeasurable.measure(constraints)
-            return layout(row.width, row.height) { row.placeRelative(0, 0) }
+            val row =
+                rowMeasurable.measure(
+                    Constraints(
+                        minWidth = if (isNarrow && constraints.hasBoundedWidth) constraints.maxWidth else 0,
+                        maxWidth = constraints.maxWidth,
+                    ),
+                )
+            if (!isNarrow && constraints.hasBoundedWidth) edgeWidth.lastChipsW = row.width
+            val wide =
+                if (isNarrow) {
+                    row.width
+                } else {
+                    maxOf(row.width, constraints.minWidth).coerceAtMost(constraints.maxWidth)
+                }
+            return layout(wide, row.height) {
+                val startX = if (isNarrow) 0 else ((wide - row.width) / 2).coerceAtLeast(0)
+                row.placeRelative(startX, 0)
+            }
         }
         val dividerMeasurable = measurables[1].firstOrNull()
         val contentMeasurable = measurables[2].firstOrNull()
@@ -168,8 +185,9 @@ internal class BarSurfaceLayout(
                 openW
             } else {
                 val natural = closedRowWidthPx() + toolsW + sidePad
-                if (natural > sidePad) {
-                    minOf(openW, widestClosed.roundToPx(), natural)
+                val closedTarget = maxOf(natural, edgeWidth.targetForLabelPx)
+                if (closedTarget > sidePad) {
+                    minOf(openW, widestClosed.roundToPx(), closedTarget)
                 } else {
                     minOf(openW, widestClosed.roundToPx())
                 }
@@ -242,8 +260,10 @@ internal class BarSurfaceLayout(
             }
 
         val totalH = topRow.height + visibleFrameH
+        val closedOffset = if (isNarrow) 0 else ((liveClosedW - topRow.width).coerceAtLeast(0)) / 2
+        val startX = (closedOffset * (1f - p)).roundToInt()
         return layout(pillW, totalH) {
-            topRow.placeRelative(0, 0)
+            topRow.placeRelative(startX, 0)
             if (visibleFrameH > 0) {
                 divider?.placeRelative(0, topRow.height)
                 content?.placeRelative(0, topRow.height + dividerH)
@@ -255,7 +275,9 @@ internal class BarSurfaceLayout(
 /** Outer layout for the pill + upper/lower edge tags while a panel is open or closing, capping height above freeBelow / keyboard. */
 internal class PanelBarLayout(
     private val isNarrow: Boolean,
+    private val isUpperAway: Boolean,
     private val motion: SessionPanelMotion,
+    private val edgeWidth: EdgeWidthState,
     private val freeBelow: Dp,
     private val shoulder: Dp,
     private val imeBottomPx: Int,
@@ -270,9 +292,23 @@ internal class PanelBarLayout(
         val mostW = if (isNarrow) constraints.maxWidth else min(constraints.maxWidth, PANEL_MAX_WIDTH.dp.roundToPx())
         val leastW = if (isNarrow && constraints.hasBoundedWidth) mostW else 0
 
-        val freeTag = Constraints(maxWidth = mostW.without(2 * shoulder.roundToPx()))
+        val freeTag = Constraints(maxWidth = mostW)
         val upper = measurables.firstOrNull { it.layoutId == BarEdge.UPPER }?.measure(freeTag)
         val lower = measurables.firstOrNull { it.layoutId == BarEdge.LOWER }?.measure(freeTag)
+        val closedCap = if (isNarrow) mostW else min(mostW, BAR_WIDEST.roundToPx())
+        val labelW = maxOf(if (isUpperAway) 0 else upper?.width ?: 0, lower?.width ?: 0)
+        edgeWidth.targetForLabelPx =
+            if (labelW > 0) {
+                pillWidthForEdge(
+                    chipsWidth = 0,
+                    labelWidth = labelW,
+                    maxWidth = closedCap,
+                    shoulder = shoulder.roundToPx(),
+                )
+            } else {
+                0
+            }
+        edgeWidth.wasPanel = true
         val above = (upper?.height ?: 0) / 2
         val lowerHalf = (lower?.height ?: 0) / 2
         val below = lowerHalf - (lowerHalf * p).roundToInt()

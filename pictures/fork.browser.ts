@@ -34,7 +34,7 @@ type FrameSnapshot = {
 type OnPage = {
   show: (initial?: ForkStageState) => Promise<void>;
   patch: (partial: Partial<ForkStageState>) => void;
-  triggerFork: (opts?: { omitFrom?: boolean; unknownFrom?: boolean; insertAt?: number; openFirst?: boolean }) => void;
+  triggerFork: (opts?: { omitFrom?: boolean; unknownFrom?: boolean; insertAt?: number; openFirst?: boolean; withHarness?: boolean }) => void;
   DEFAULT_ROWS: ForkRowDef[];
 };
 
@@ -433,6 +433,49 @@ test('7. last picture of flight and first picture of real chip match pixel by pi
         expect(diffPixels, `open=${openFirst}, maxChannelDiff=${maxDiffChannel}`).toBe(0);
         break;
       }
+    }
+  }
+});
+
+test('8. fork flight into a chip with a harness carries its 20x20 logo sign and lands within 1px', async () => {
+  await setup({ rows: THREE_ROWS.slice(0, 1) }, 443, 800);
+  await page.evaluate(() => (globalThis as unknown as OnPage).triggerFork({ withHarness: true }));
+
+  let sawHarnessInFlight = false;
+  let lastFlyBox: Box | null = null;
+  for (let step = 0; step < 120; step++) {
+    const info = await page.evaluate(() => {
+      const fly = document.querySelector<HTMLElement>('.nk-scb__fly');
+      const chip = [...document.querySelectorAll<HTMLElement>('.nk-scb__row > .nk-cchip')].find((c) =>
+        (c.getAttribute('aria-label') ?? '').startsWith('South Ridge, Leaf'),
+      );
+      if (!fly) {
+        const cr = chip?.getBoundingClientRect();
+        return {
+          flying: false,
+          hasHarness: chip?.querySelector('.nk-cchip__does--harness .nk-cchip__logo svg') !== null,
+          box: cr ? { left: cr.left, top: cr.top, width: cr.width, height: cr.height } : null,
+        };
+      }
+      const fr = fly.getBoundingClientRect();
+      const hasHarness = fly.querySelector('.nk-scb__fly-to .nk-cchip__does--harness .nk-cchip__logo svg') !== null;
+      return {
+        flying: true,
+        hasHarness,
+        box: { left: fr.left, top: fr.top, width: fr.width, height: fr.height },
+      };
+    });
+    if (info.flying) {
+      if (info.hasHarness) sawHarnessInFlight = true;
+      lastFlyBox = info.box;
+      await page.clock.runFor(16);
+    } else {
+      expect(sawHarnessInFlight).toBe(true);
+      expect(info.hasHarness).toBe(true);
+      expect(lastFlyBox).not.toBeNull();
+      expect(info.box).not.toBeNull();
+      expect(maxDiff(lastFlyBox!, info.box!)).toBeLessThanOrEqual(1);
+      break;
     }
   }
 });

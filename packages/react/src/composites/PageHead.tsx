@@ -31,6 +31,8 @@ export interface NockerlPageHeadProps {
   back?: string | undefined;
   /** A click on that word. */
   onBack?: (() => void) | undefined;
+  /** The name of what is open on the page, on a line of its own below `back`. Without `back`, it draws nothing. */
+  title?: string | undefined;
   /** Buttons at its end, like a plus. */
   actions?: ReactNode;
   /** What somebody searches for on the open page. An empty text is the empty field, and without it nobody searches. */
@@ -46,17 +48,26 @@ export interface NockerlPageHeadProps {
 }
 
 /** Beside the line, the page begins 32 from it, so that the peak has its room. The words stand 12 further in than a card below them. */
-const SIDE = `--nk-pgh-high: ${92}px; --nk-pgh-top: ${30}px; --nk-pgh-end: var(--space-8); --nk-pgh-between: var(--space-4); --nk-pgh-open: var(--font-size-36); --nk-pgh-other: var(--font-size-20); --nk-pnh-start: ${36}px;`;
+const SIDE = `--nk-pgh-high: ${92}px; --nk-pgh-top: ${30}px; --nk-pgh-end: var(--space-8); --nk-pgh-between: var(--space-4); --nk-pgh-open: var(--font-size-36); --nk-pgh-other: var(--font-size-20); --nk-pgh-title-line: var(--font-line-height-44); --nk-pnh-start: ${36}px;`;
 /** Where it lies across the top, the peak comes from above, so the words stand further down and begin at the edge. */
-const ACROSS = `--nk-pgh-high: ${84}px; --nk-pgh-top: ${38}px; --nk-pgh-end: var(--space-3); --nk-pgh-between: var(--space-2); --nk-pgh-open: var(--font-size-32); --nk-pgh-other: var(--font-size-18); --nk-pnh-start: var(--space-5);`;
+const ACROSS = `--nk-pgh-high: ${84}px; --nk-pgh-top: ${38}px; --nk-pgh-end: var(--space-3); --nk-pgh-between: var(--space-2); --nk-pgh-open: var(--font-size-32); --nk-pgh-other: var(--font-size-18); --nk-pgh-title-line: var(--font-line-height-40); --nk-pnh-start: var(--space-5);`;
 
 export const NOCKERL_PAGE_HEAD_STYLES = `
 .nk-pgh { box-sizing: border-box; container: nk-pgh / inline-size; width: 100%; }
-.nk-pgh > .nk-pnh { ${SIDE} align-items: flex-start; height: var(--nk-pgh-high); color: var(--color-on-canvas-muted);
+.nk-pgh > .nk-pnh, .nk-pgh > .nk-pgh__title { ${SIDE} }
+.nk-pgh > .nk-pnh { align-items: flex-start; height: var(--nk-pgh-high); color: var(--color-on-canvas-muted);
   --nk-hs-start: var(--nk-pnh-start); --nk-hs-end: var(--nk-pgh-end); --nk-hs-top: var(--nk-pgh-top); --nk-hs-ink: var(--color-on-canvas); --nk-hs-muted: var(--color-on-canvas-muted); }
-.nk-pgh--across > .nk-pnh { ${ACROSS} }
+.nk-pgh--across > .nk-pnh, .nk-pgh--across > .nk-pgh__title { ${ACROSS} }
 @container nk-pgh (width < ${600}px) {
-  .nk-pgh:not(.nk-pgh--side) > .nk-pnh { ${ACROSS} }
+  .nk-pgh:not(.nk-pgh--side) > .nk-pnh, .nk-pgh:not(.nk-pgh--side) > .nk-pgh__title { ${ACROSS} }
+}
+/* With a title below the way back, only 2px stay between the 44px back row and the title; the bottom space sits on the head so line-clamp clips cleanly. */
+.nk-pgh--titled { padding-block-end: var(--space-3); }
+.nk-pgh--titled > .nk-pnh { height: calc(var(--nk-pgh-top) + ${46}px); }
+.nk-pgh__title {
+  box-sizing: border-box; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  margin: 0; margin-inline: var(--nk-pnh-start) var(--nk-pgh-end); padding: 0; border: 0;
+  color: var(--color-on-canvas); font: var(--font-weight-extralight) var(--nk-pgh-open)/var(--nk-pgh-title-line) var(--font-family-sans); letter-spacing: normal;
 }
 .nk-pgh .nk-pnh__words { align-self: stretch; gap: var(--nk-pgh-between); padding-block-start: var(--nk-pgh-top); padding-inline-end: var(--nk-pgh-end); }
 .nk-pgh .nk-pnh__word { position: relative; font-size: var(--nk-pgh-other); line-height: var(--font-line-height-28); }
@@ -75,11 +86,13 @@ export const NOCKERL_PAGE_HEAD_STYLES = `
 .nk-pgh .nk-pnh--finds .nk-pnh__back { max-width: calc(100% - var(--nk-pnh-start) + var(--space-1)); }
 `;
 
-export function NockerlPageHead({ pages, open, onOpen, bodyId, back, onBack, actions, search, onSearch, searchLabel, className, style }: NockerlPageHeadProps) {
+export function NockerlPageHead({ pages, open, onOpen, bodyId, back, onBack, title, actions, search, onSearch, searchLabel, className, style }: NockerlPageHeadProps) {
   const frame = useContext(NavFrameContext);
+  const hasTitle = back !== undefined && Boolean(title);
   return (
-    <div className={['nk-pgh', frame && (frame.isAcross ? 'nk-pgh--across' : 'nk-pgh--side'), className].filter(Boolean).join(' ')} style={style}>
+    <div className={['nk-pgh', frame && (frame.isAcross ? 'nk-pgh--across' : 'nk-pgh--side'), hasTitle && 'nk-pgh--titled', className].filter(Boolean).join(' ')} style={style}>
       <PaneHead {...{ pages, open, onOpen, bodyId, back, onBack, actions, onSearch, searchLabel }} search={onSearch && search} isPage />
+      {hasTitle && <h1 className="nk-pgh__title">{title}</h1>}
       <ComponentStyles name="page-head" css={NOCKERL_PAGE_HEAD_STYLES} />
     </div>
   );

@@ -12,6 +12,7 @@
  * What comes out must not have a tag in it. So a component that is new on a page stops the build here, until it
  * is clear what a text says in its place.
  */
+import { NOCKERL_GROUND_LIST } from '@dizyx/nockerl-react';
 import components from './components-nav.json';
 import { menu } from './menu';
 import { nativeTagOf, oneOf, rowsOf, type PropRow } from './props';
@@ -141,6 +142,14 @@ export function pageAsText(page: Page, site: Site): string {
       [...products.matchAll(/product="(\w+)"/g)].map((m) => `- Nockerl ${m[1]}`).join('\n'),
     )
     .replace(/<(?:StartStage|StartParts)\b[^>]*\/>/g, '')
+    .replace(
+      /<GroundNames \/>/g,
+      () =>
+        NOCKERL_GROUND_LIST.map(
+          (g, i) =>
+            `${i > 0 ? (i === NOCKERL_GROUND_LIST.length - 1 ? ', and ' : ', ') : ''}**${g.name}**${i === 0 ? ' (the default)' : ''}`,
+        ).join(''),
+    )
     .replace(/\{pkg\.version\}/g, site.version);
 
   const words = sentences(text, TAG_OR_EXPRESSION)
