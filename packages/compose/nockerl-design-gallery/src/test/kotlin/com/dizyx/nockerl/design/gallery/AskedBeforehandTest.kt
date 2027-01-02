@@ -35,6 +35,9 @@ import com.dizyx.nockerl.design.components.NockerlBadgeTone
 import com.dizyx.nockerl.design.components.NockerlBanner
 import com.dizyx.nockerl.design.components.NockerlBarList
 import com.dizyx.nockerl.design.components.NockerlBarRow
+import com.dizyx.nockerl.design.components.NockerlButton
+import com.dizyx.nockerl.design.components.NockerlButtonSize
+import com.dizyx.nockerl.design.components.NockerlCard
 import com.dizyx.nockerl.design.components.NockerlChangedFile
 import com.dizyx.nockerl.design.components.NockerlChanges
 import com.dizyx.nockerl.design.components.NockerlChatAside
@@ -48,6 +51,7 @@ import com.dizyx.nockerl.design.components.NockerlFieldRecordingPhase
 import com.dizyx.nockerl.design.components.NockerlFilterPill
 import com.dizyx.nockerl.design.components.NockerlFilterValue
 import com.dizyx.nockerl.design.components.NockerlGroundChoice
+import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.components.NockerlInbox
 import com.dizyx.nockerl.design.components.NockerlJumpToLatest
 import com.dizyx.nockerl.design.components.NockerlKeyValue
@@ -512,6 +516,40 @@ class AskedBeforehandTest {
             "a cut card" to { NockerlCutCard(parts = sampleCutCardParts()) },
             "an open cut card" to { NockerlCutCard(parts = sampleCutCardParts(), defaultOpen = "voice") },
             "a list item" to { NockerlListItem(primary = "Backup", secondary = REASON, chevron = true, onClick = {}) },
+            "a card with a head and a foot" to {
+                NockerlCard(
+                    title = "Session settings",
+                    note = REASON,
+                    icon = ClockIcon,
+                    count = 3,
+                    actions = {
+                        NockerlIconButton(ClockIcon, "Refresh", onClick = {}, size = 32.dp)
+                        NockerlIconButton(SearchIcon, "Search", onClick = {}, size = 32.dp)
+                    },
+                    foot = {
+                        Text("Unsaved changes", Modifier.weight(1f))
+                        NockerlButton("Save", onClick = {}, size = NockerlButtonSize.SM)
+                    },
+                ) { Text(SCRIPT) }
+            },
+            "a closed expandable card" to {
+                NockerlCard(
+                    title = "Context window",
+                    note = "Closed",
+                    expandable = true,
+                    defaultExpanded = false,
+                    foot = { Text("Foot") },
+                ) { Text(SCRIPT) }
+            },
+            "an open expandable card" to {
+                NockerlCard(
+                    title = "Context window",
+                    note = "Open",
+                    expandable = true,
+                    defaultExpanded = true,
+                    foot = { Text("Foot") },
+                ) { Text(SCRIPT) }
+            },
         )
 
     @Test
@@ -546,6 +584,15 @@ class AskedBeforehandTest {
         val actions = List(4) { NockerlMessageAction("Load some more") {} }
         opened(hasText("Steps") and CLOSED) {
             NockerlSubagentCard("Write the tests", steps = { Text("a") }, stepsActions = actions)
+        }
+        opened(hasText("Context window") and CLOSED) {
+            NockerlCard(
+                title = "Context window",
+                note = "Closed",
+                expandable = true,
+                defaultExpanded = false,
+                foot = { Text("Foot") },
+            ) { Text(SCRIPT) }
         }
     }
 
