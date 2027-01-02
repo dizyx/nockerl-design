@@ -6,6 +6,63 @@ import XCTest
 @testable import NockerlDesign
 
 final class FacetedBackgroundTests: XCTestCase {
+    @MainActor
+    private func metalViews(in view: NSView?) -> [GroundMetalNSView] {
+        guard let view else { return [] }
+        var out: [GroundMetalNSView] = []
+        if let mv = view as? GroundMetalNSView { out.append(mv) }
+        for sub in view.subviews { out.append(contentsOf: metalViews(in: sub)) }
+        return out
+    }
+
+    @MainActor
+    private static var didFinishAppLaunch = false
+
+    @MainActor
+    private func ensureAppLaunched() {
+        guard !Self.didFinishAppLaunch else { return }
+        Self.didFinishAppLaunch = true
+        NSApplication.shared.setActivationPolicy(.accessory)
+        NSApplication.shared.finishLaunching()
+    }
+
+    @MainActor
+    private func clickWindow<V: View>(width: CGFloat, height: CGFloat, @ViewBuilder _ body: () -> V) -> NSWindow {
+        ensureAppLaunched()
+        let rect = NSRect(x: 0, y: 0, width: width, height: height)
+        let win = NSWindow(contentRect: rect, styleMask: [.borderless], backing: .buffered, defer: false)
+        win.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) - 1)
+        win.isOpaque = false
+        win.backgroundColor = .clear
+        win.isReleasedWhenClosed = false
+        let view = NSHostingView(rootView: body().frame(width: width, height: height))
+        view.frame = rect
+        win.contentView = view
+        win.orderFrontRegardless()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.12))
+        return win
+    }
+
+    @MainActor
+    private func click(_ window: NSWindow, x: CGFloat, y: CGFloat) throws {
+        let content = try XCTUnwrap(window.contentView)
+        let loc = NSPoint(x: x, y: content.bounds.height - y)
+        let now = ProcessInfo.processInfo.systemUptime
+        let down = try XCTUnwrap(NSEvent.mouseEvent(
+            with: .leftMouseDown, location: loc, modifierFlags: [], timestamp: now,
+            windowNumber: window.windowNumber, context: nil,
+            eventNumber: 1, clickCount: 1, pressure: 1
+        ))
+        let up = try XCTUnwrap(NSEvent.mouseEvent(
+            with: .leftMouseUp, location: loc, modifierFlags: [], timestamp: now + 0.02,
+            windowNumber: window.windowNumber, context: nil,
+            eventNumber: 2, clickCount: 1, pressure: 0
+        ))
+        window.sendEvent(down)
+        window.sendEvent(up)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.08))
+    }
+
     func testMetalMatchesFillPixelByPixelForAllEightGrounds() throws {
         guard let engine = GroundMetalEngine.shared else {
             throw XCTSkip("No Metal device available")
@@ -77,6 +134,10 @@ final class FacetedBackgroundTests: XCTestCase {
         XCTAssertEqual(row[0].height, 220, accuracy: 0.01)
         XCTAssertGreaterThan(row[0].width, row[1].width * 2.5)
         XCTAssertEqual(row[7].maxX, 760, accuracy: 0.01)
+
+        // Fixed pattern size in a row is 46% of the real container width (not width + overlaps).
+        XCTAssertEqual(NockerlGroundChoice.stripGroundSize(containerWidth: 760).width, 760 * 0.46, accuracy: 0.01)
+        XCTAssertEqual(NockerlGroundChoice.stripGroundSize(containerWidth: 760).height, 220, accuracy: 0.01)
     }
 
     @MainActor
@@ -89,7 +150,10 @@ final class FacetedBackgroundTests: XCTestCase {
             }
             .nockerlGround(selected)
         }
-        defer { host.close() }
+        defer {
+            host.window.contentView = nil
+            host.close()
+        }
 
         NockerlWaves.shared.sent()
         NockerlWaves.shared.answer()
@@ -107,7 +171,10 @@ final class FacetedBackgroundTests: XCTestCase {
             NockerlGroundChoice(selection: binding)
                 .frame(width: 760)
         }
-        defer { host.close() }
+        defer {
+            host.window.contentView = nil
+            host.close()
+        }
 
         let paper = try host.heard("Folded paper")
         XCTAssertTrue(paper.isButton)
@@ -119,6 +186,222 @@ final class FacetedBackgroundTests: XCTestCase {
         XCTAssertTrue(needles.press())
         host.settle(0.1)
         XCTAssertEqual(picked, .needles)
+    }
+
+    // MARK: - Regression tests for window lifecycle, pause, slanted hit-testing, strip size, and Return
+
+    @MainActor
+    func testClosedOrOrderedOutWindowResumesClockWhenReopened() throws {
+        guard GroundMetalEngine.shared != nil else { throw XCTSkip("No Metal device available") }
+        let host = InAWindow(width: 300, height: 200) {
+            NockerlFacetedBackground(ground: .plates)
+        }
+        defer {
+            host.window.contentView = nil
+            host.close()
+        }
+
+        XCTAssertTrue(GroundHostClock.shared.isRunning, "clock must run while window is visible")
+
+        // Closing a retained window (`isReleasedWhenClosed = false`) stops the clock, and reopening resumes it.
+        host.window.close()
+        host.settle(0.05)
+        XCTAssertFalse(GroundHostClock.shared.isRunning, "clock must stop when window closes")
+
+        host.window.orderFrontRegardless()
+        host.settle(0.05)
+        XCTAssertTrue(GroundHostClock.shared.isRunning, "clock must resume when closed window reopens")
+
+        // The same for orderOut / orderFront.
+        host.window.orderOut(nil)
+        host.settle(0.05)
+        XCTAssertFalse(GroundHostClock.shared.isRunning, "clock must stop when window orders out")
+
+        host.window.orderFrontRegardless()
+        host.settle(0.05)
+        XCTAssertTrue(GroundHostClock.shared.isRunning, "clock must resume when ordered-out window returns")
+    }
+
+    private final class PauseModel: ObservableObject {
+        @Published var ground: NockerlGround = .plates
+        @Published var paused = false
+        @Published var reduceMotion = false
+    }
+
+    private struct PauseStage: View {
+        @ObservedObject var model: PauseModel
+        var body: some View {
+            NockerlFacetedBackground(ground: model.ground, paused: model.paused)
+                .environment(\._accessibilityReduceMotion, model.reduceMotion)
+        }
+    }
+
+    @MainActor
+    func testPausedKeepsLastDrawnTimeWhileReduceMotionShowsStill() throws {
+        guard GroundMetalEngine.shared != nil else { throw XCTSkip("No Metal device available") }
+        var timeOffset = 0.0
+        GroundHostClock.shared.nowProvider = { ProcessInfo.processInfo.systemUptime + timeOffset }
+        defer { GroundHostClock.shared.nowProvider = { ProcessInfo.processInfo.systemUptime } }
+
+        let model = PauseModel()
+        let host = InAWindow(width: 300, height: 200) {
+            PauseStage(model: model)
+        }
+        defer {
+            host.window.contentView = nil
+            host.close()
+        }
+
+        let mv = try XCTUnwrap(metalViews(in: host.window.contentView).first)
+        // Advance the shared clock so the ground has moved well past `Ground.still` (24 s).
+        for _ in 0..<20 {
+            timeOffset += 0.04
+            GroundHostClock.shared.step()
+        }
+        host.settle(0.05)
+        let movedTime = mv.lastDrawnTime
+        XCTAssertGreaterThan(movedTime, Ground.still + 0.4, "clock must advance before testing pause")
+
+        // Pausing alone must NOT draw a new picture and must keep the last shown time.
+        let countBeforePause = mv.drawCount
+        model.paused = true
+        host.settle(0.08)
+        XCTAssertFalse(GroundHostClock.shared.isRunning)
+        XCTAssertEqual(mv.drawCount, countBeforePause, "toggling paused alone must not redraw")
+        XCTAssertEqual(mv.lastDrawnTime, movedTime, accuracy: 1e-6, "paused must keep the picture that is there")
+
+        // Changing ground while paused redraws at the last shown time, NOT 24 s.
+        model.ground = .paper
+        host.settle(0.08)
+        XCTAssertGreaterThan(mv.drawCount, countBeforePause, "changing ground while paused must redraw")
+        XCTAssertEqual(mv.lastDrawnTime, movedTime, accuracy: 1e-6, "redrawing while paused must use the last shown time")
+
+        // Only Reduce Motion resets to Ground.still (24 s).
+        model.reduceMotion = true
+        host.settle(0.08)
+        XCTAssertEqual(mv.lastDrawnTime, Ground.still, accuracy: 1e-6, "Reduce Motion must show Ground.still (24 s)")
+    }
+
+    private final class ChoiceModel: ObservableObject {
+        @Published var selection: NockerlGround = .plates
+    }
+
+    private struct ChoiceStage: View {
+        @ObservedObject var model: ChoiceModel
+        let width: CGFloat
+        var reduceMotion = true
+        var body: some View {
+            NockerlGroundChoice(selection: $model.selection)
+                .frame(width: width)
+                .environment(\._accessibilityReduceMotion, reduceMotion)
+        }
+    }
+
+    @MainActor
+    func testGroundChoiceClickHitsSlantedWedgeInRowAndStackedModes() throws {
+        // Row mode (760 x 220): with Plates (strip 0) selected, strip 1 (Folded paper) and strip 2 (Lines)
+        // overlap horizontally across x in [308, 335]. Near the top (320, 20) is visually Folded paper
+        // inside Lines' bounding rectangle; near the bottom (325, 200) is visually Lines.
+        let rowModel = ChoiceModel()
+        let rowWindow = clickWindow(width: 760, height: 220) {
+            ChoiceStage(model: rowModel, width: 760)
+        }
+        defer {
+            rowWindow.contentView = nil
+            rowWindow.orderOut(nil)
+            rowWindow.close()
+        }
+
+        try click(rowWindow, x: 320, y: 20)
+        XCTAssertEqual(rowModel.selection, .paper, "upper side of slanted cut must hit Folded paper, not Lines")
+
+        rowModel.selection = .plates
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.08))
+        try click(rowWindow, x: 325, y: 200)
+        XCTAssertEqual(rowModel.selection, .lines, "lower side of slanted cut must hit Lines")
+
+        // Stacked mode (360 x 617): with Plates (strip 0) selected, strip 1 (Folded paper) and strip 2 (Lines)
+        // overlap vertically across y in [232, 251]. Left of the cut (30, 240) is visually Folded paper
+        // inside Lines' bounding rectangle; right of the cut (330, 240) is visually Lines.
+        let stackModel = ChoiceModel()
+        let stackWindow = clickWindow(width: 360, height: NockerlGroundChoice.stackedTotalHeight) {
+            ChoiceStage(model: stackModel, width: 360)
+        }
+        defer {
+            stackWindow.contentView = nil
+            stackWindow.orderOut(nil)
+            stackWindow.close()
+        }
+
+        try click(stackWindow, x: 30, y: 240)
+        XCTAssertEqual(stackModel.selection, .paper, "left side of stacked slanted cut must hit Folded paper, not Lines")
+
+        stackModel.selection = .plates
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.08))
+        try click(stackWindow, x: 330, y: 240)
+        XCTAssertEqual(stackModel.selection, .lines, "right side of stacked slanted cut must hit Lines")
+    }
+
+    @MainActor
+    func testGroundChoiceRowPatternUsesRealWidthAndStaysConstantDuringSelection() throws {
+        guard GroundMetalEngine.shared != nil else { throw XCTSkip("No Metal device available") }
+        let model = ChoiceModel()
+        let host = InAWindow(width: 760, height: 220) {
+            ChoiceStage(model: model, width: 760, reduceMotion: false)
+        }
+        defer {
+            host.window.contentView = nil
+            host.close()
+        }
+
+        let views = metalViews(in: host.window.contentView)
+        XCTAssertEqual(views.count, 8)
+        let expectedWidth = 760.0 * 0.46
+        for mv in views {
+            let w = try XCTUnwrap(mv.fixedLogicalSize?.width)
+            XCTAssertEqual(w, expectedWidth, accuracy: 0.5, "strip pattern width must be 46% of real container width (349.6), not including overlaps")
+        }
+
+        // Switch selection (animated over 320 ms) and check both mid-transition and settled.
+        model.selection = .needles
+        host.settle(0.06)
+        for mv in views {
+            let w = try XCTUnwrap(mv.fixedLogicalSize?.width)
+            XCTAssertEqual(w, expectedWidth, accuracy: 0.5, "strip pattern width must stay constant during the 320 ms animation")
+        }
+        host.settle(0.35)
+        for mv in views {
+            let w = try XCTUnwrap(mv.fixedLogicalSize?.width)
+            XCTAssertEqual(w, expectedWidth, accuracy: 0.5)
+        }
+    }
+
+    @MainActor
+    func testGroundChoiceLeavesReturnKeyForTheWindow() throws {
+        guard #available(macOS 14.0, *) else { throw XCTSkip("onKeyPress needs macOS 14") }
+        let model = ChoiceModel()
+        let host = InAWindow(width: 760, height: 220) {
+            ChoiceStage(model: model, width: 760, reduceMotion: false)
+        }
+        defer {
+            host.window.contentView = nil
+            host.close()
+        }
+
+        if host.window.firstResponder === host.window {
+            host.window.selectNextKeyView(nil)
+            host.settle()
+        }
+
+        // Right arrow is handled by the radio group and does not escape to the window.
+        try host.type(String(UnicodeScalar(NSRightArrowFunctionKey)!), code: 124)
+        XCTAssertEqual(model.selection, .paper, "right arrow must move selection so the focus test is real")
+        XCTAssertEqual(host.window.left, [])
+
+        // Return must NOT be swallowed so a dialog's default button still receives it.
+        try host.type("\r", code: 36)
+        XCTAssertEqual(host.window.left, ["\r"], "Return must stay free for the window / dialog")
+        XCTAssertEqual(model.selection, .paper)
     }
 }
 #endif

@@ -76,7 +76,6 @@ public struct NockerlGroundChoice: View {
                 .onKeyPress(.downArrow) { move(1); return .handled }
                 .onKeyPress(.home) { selection = NockerlGround.allCases.first ?? .plates; return .handled }
                 .onKeyPress(.end) { selection = NockerlGround.allCases.last ?? .ribbons; return .handled }
-                .onKeyPress(.return) { return .handled }
                 .onKeyPress(.space) { return .handled }
         } else {
             group
@@ -95,10 +94,21 @@ public struct NockerlGroundChoice: View {
                         isSelected: ground == selection,
                         isGroupFocused: isFocused,
                         palette: palette,
-                        reduceMotion: reduceMotion
+                        reduceMotion: reduceMotion,
+                        overrideContainerWidth: measuredWidth > 0 ? measuredWidth : nil
                     ) {
                         selection = ground
                     }
+                }
+            }
+            .background(
+                GeometryReader { geo in
+                    Color.clear.preference(key: GroundChoiceWidthKey.self, value: geo.size.width)
+                }
+            )
+            .onPreferenceChange(GroundChoiceWidthKey.self) { nextWidth in
+                if abs(nextWidth - measuredWidth) > 0.5 {
+                    measuredWidth = nextWidth
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: NockerlRadius.control, style: .continuous))
@@ -163,6 +173,16 @@ public struct NockerlGroundChoice: View {
 
     private func move(_ step: Int) {
         selection = Self.nextGround(from: selection, step: step)
+    }
+
+    /// Fixed logical ground size inside each strip for a given container width. Stays constant
+    /// while a strip opens or closes so the pattern never flows during the 320 ms transition.
+    static func stripGroundSize(containerWidth: CGFloat) -> CGSize {
+        if containerWidth >= rowMinWidth {
+            return CGSize(width: containerWidth * 0.46, height: rowHigh)
+        } else {
+            return CGSize(width: containerWidth, height: stripOpen + cutStack)
+        }
     }
 
     /// Computes exact overlapping frames for all eight strips inside `containerWidth`.
@@ -364,8 +384,7 @@ private struct GroundChoiceStrip: View {
                 )
             }
             .clipShape(outerShape)
-            .nockerlOnPress(onSelect)
-            .contentShape(outerShape)
+            .nockerlOnPress(in: outerShape, onSelect)
             .accessibilityLabel(ground.name)
             .accessibilityAddTraits(isSelected ? [.isSelected] : [])
         }
@@ -373,12 +392,22 @@ private struct GroundChoiceStrip: View {
 
     private func fixedGroundSize(isRow: Bool, stripWidth: CGFloat) -> CGSize {
         if isRow {
-            let containerW = overrideContainerWidth
-                ?? (isSelected ? stripWidth / 0.278 : stripWidth / 0.103)
-            return CGSize(width: max(120, containerW * 0.46), height: NockerlGroundChoice.rowHigh)
+            let containerW: CGFloat
+            if let measured = overrideContainerWidth, measured > 0 {
+                containerW = measured
+            } else {
+                // Pass-1 fallback (e.g. ImageRenderer before preference change): subtract the
+                // 7 strip overlaps (cutRow - stripGap) so the width matches the real container width.
+                let totalWeight = CGFloat(count - 1) + NockerlGroundChoice.selectedFlexGrow
+                let weight: CGFloat = isSelected ? NockerlGroundChoice.selectedFlexGrow : 1.0
+                let overlapSum = CGFloat(count - 1) * (NockerlGroundChoice.cutRow - NockerlGroundChoice.stripGap)
+                containerW = max(NockerlGroundChoice.rowMinWidth, stripWidth * (totalWeight / weight) - overlapSum)
+            }
+            return NockerlGroundChoice.stripGroundSize(containerWidth: containerW)
         } else {
+            let containerW = (overrideContainerWidth ?? 0) > 0 ? overrideContainerWidth! : stripWidth
             return CGSize(
-                width: max(120, stripWidth),
+                width: max(120, containerW),
                 height: NockerlGroundChoice.stripOpen + NockerlGroundChoice.cutStack
             )
         }

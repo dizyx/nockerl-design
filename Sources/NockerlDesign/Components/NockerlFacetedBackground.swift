@@ -101,6 +101,7 @@ struct GroundSurface: View {
                 baseB: baseRGB.2,
                 clip: clipSpec
             )
+            .allowsHitTesting(false)
             .accessibilityHidden(true)
         } else {
             GroundStillSurface(
@@ -112,6 +113,7 @@ struct GroundSurface: View {
                 baseG: baseRGB.1,
                 baseB: baseRGB.2
             )
+            .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
         #else
@@ -124,6 +126,7 @@ struct GroundSurface: View {
             baseG: baseRGB.1,
             baseB: baseRGB.2
         )
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
         #endif
     }
@@ -304,7 +307,7 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
     private var paused = false
     private var reduceMotion = false
     private(set) var groundZoom: Double = 1.0
-    private var fixedLogicalSize: CGSize?
+    private(set) var fixedLogicalSize: CGSize?
     private var baseR = 0.094
     private var baseG = 0.106
     private var baseB = 0.125
@@ -312,7 +315,10 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
 
     private var clockId: UInt64?
     private var windowObservers: [NSObjectProtocol] = []
+    private var visibilityObservation: NSKeyValueObservation?
     private var hasDrawnFirstFrame = false
+    private(set) var lastDrawnTime: Double = Ground.still
+    private(set) var drawCount: Int = 0
     private var lastDrawableSize: CGSize = .zero
     private let inFlightLock = NSLock()
     private var asyncInFlight = false
@@ -385,7 +391,7 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
         guard pw > 0, ph > 0,
               let rgba = engine.renderOffscreen(
                   ground: ground, w: w, h: h, dpr: scale,
-                  time: reduceMotion ? Ground.still : GroundHostClock.shared.currentTime,
+                  time: reduceMotion ? Ground.still : (paused ? lastDrawnTime : GroundHostClock.shared.currentTime),
                   waves: [],
                   baseR: baseR, baseG: baseG, baseB: baseB,
                   zoom: groundZoom,
@@ -425,7 +431,8 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
             || self.fixedLogicalSize != fixedLogicalSize
             || self.baseR != baseR || self.baseG != baseG || self.baseB != baseB
             || self.clip != clip
-        let motionChanged = self.paused != paused || self.reduceMotion != reduceMotion
+        let pausedChanged = self.paused != paused
+        let reduceMotionChanged = self.reduceMotion != reduceMotion
 
         self.ground = ground
         self.paused = paused
@@ -452,10 +459,11 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
             }
         }
 
-        if motionChanged {
+        if pausedChanged || reduceMotionChanged {
             syncClockRegistration()
         }
-        if visualChanged || motionChanged {
+        // Changing `paused` alone keeps the exact picture already on screen without redrawing.
+        if visualChanged || reduceMotionChanged {
             drawImmediate(synchronous: !hasDrawnFirstFrame || inLiveResize)
         }
     }
@@ -553,6 +561,13 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
     }
 
     private func installWindowObservers(for window: NSWindow) {
+        visibilityObservation = window.observe(\.isVisible, options: [.new]) { [weak self] _, _ in
+            if Thread.isMainThread {
+                MainActor.assumeIsolated { self?.updateVisibility() }
+            } else {
+                Task { @MainActor [weak self] in self?.updateVisibility() }
+            }
+        }
         let nc = NotificationCenter.default
         let names: [(Notification.Name, Any?)] = [
             (NSWindow.didChangeOcclusionStateNotification, window),
@@ -566,10 +581,13 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
             nc.addObserver(forName: name, object: obj, queue: .main) { [weak self] note in
                 let isClosing = note.name == NSWindow.willCloseNotification
                 Task { @MainActor [weak self] in
+                    guard let self else { return }
                     if isClosing {
-                        self?.tearDown()
+                        if let id = self.clockId {
+                            GroundHostClock.shared.setVisible(id, false)
+                        }
                     } else {
-                        self?.updateVisibility()
+                        self.updateVisibility()
                     }
                 }
             }
@@ -577,6 +595,8 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
     }
 
     private func removeWindowObservers() {
+        visibilityObservation?.invalidate()
+        visibilityObservation = nil
         let nc = NotificationCenter.default
         for obs in windowObservers {
             nc.removeObserver(obs)
@@ -642,14 +662,19 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
         if reduceMotion {
             time = Ground.still
             waves = []
+        } else if paused {
+            time = lastDrawnTime
+            waves = []
         } else if let id = clockId {
             time = GroundHostClock.shared.currentTime
             waves = GroundHostClock.shared.waves(for: id)
         } else {
-            time = Ground.still
+            time = lastDrawnTime
             waves = []
         }
         guard let job = makeJob(time: time, waves: waves) else { return }
+        lastDrawnTime = time
+        drawCount += 1
         if synchronous {
             metalLayer.presentsWithTransaction = true
             engine.render(to: metalLayer, job: job, synchronous: true)
@@ -663,6 +688,8 @@ final class GroundMetalNSView: NSView, GroundClockTarget {
     func drawFromClock(time: Double, waves: [Ground.Wave]) {
         guard !paused, !reduceMotion, let metalLayer, let engine = GroundMetalEngine.shared else { return }
         guard let job = makeJob(time: time, waves: waves) else { return }
+        lastDrawnTime = time
+        drawCount += 1
         dispatchAsync(engine: engine, layer: metalLayer, job: job)
     }
 
