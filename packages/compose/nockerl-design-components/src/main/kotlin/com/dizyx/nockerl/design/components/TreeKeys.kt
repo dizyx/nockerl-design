@@ -140,13 +140,16 @@ internal class TreeKeys {
 
     /** The rows that one can see now, in the order in which they stand. */
     var rows: List<TreeRow> = emptyList()
+        set(value) {
+            field = value
+            stops = value.mapNotNull { it.node?.id }
+        }
 
     /** The ids of the folders that are open now. */
     var expandedIds: Set<String> = emptySet()
 
     /** The rows that a key can go to. A row that only says something is none of them. */
-    private val stops: List<String>
-        get() = rows.mapNotNull { it.node?.id }
+    private var stops: List<String> = emptyList()
 
     fun requester(id: String): FocusRequester = requesters.getOrPut(id) { FocusRequester() }
 
