@@ -122,6 +122,8 @@ fun NockerlSessionChipsBar(
     val windowWidthPx = windowSize.width
     val windowHeightPx = windowSize.height
     val motion = remember { SessionPanelMotion(initialOpen = hasPanel, initialAbout = panelAbout) }
+    val edgeWidth = remember { EdgeWidthState() }
+    edgeWidth.animationsOff = animationsOff
     val forkFlight = remember(motion, graphicsContext) { ForkFlightController(motion, graphicsContext) }
     val peakTracker = remember { SessionPeakTracker() }
     val peakHalfWPx = with(density) { PEAK_HALF_W.dp.toPx() }
@@ -147,6 +149,7 @@ fun NockerlSessionChipsBar(
     }
 
     LaunchedEffect(motion) { motion.live() }
+    LaunchedEffect(edgeWidth) { edgeWidth.run() }
     DisposableEffect(Unit) {
         onDispose {
             forkFlight.dispose()
@@ -186,12 +189,23 @@ fun NockerlSessionChipsBar(
 
     val outerPolicy =
         if (!isThere) {
-            if (isNarrow) NARROW_BAR else WIDE_BAR
+            remember(isNarrow, hasNames, edgeWidth) { BarLayout(isNarrow, hasNames, edgeWidth) }
         } else {
-            remember(isNarrow, motion, panelFreeBelow, imeBottomPx, windowHeightPx, barTopInWindowPx) {
+            remember(
+                isNarrow,
+                hasNames,
+                motion,
+                edgeWidth,
+                panelFreeBelow,
+                imeBottomPx,
+                windowHeightPx,
+                barTopInWindowPx,
+            ) {
                 PanelBarLayout(
                     isNarrow = isNarrow,
+                    isUpperAway = hasNames,
                     motion = motion,
+                    edgeWidth = edgeWidth,
                     freeBelow = panelFreeBelow,
                     shoulder = BAR_SHOULDER,
                     imeBottomPx = imeBottomPx,
@@ -202,13 +216,24 @@ fun NockerlSessionChipsBar(
         }
 
     val surfacePolicy =
-        remember(isNarrow, isThere, hasPanel, runsOn != null, motion, forkFlight, chipsStateRef, density.density) {
+        remember(
+            isNarrow,
+            isThere,
+            hasPanel,
+            runsOn != null,
+            motion,
+            edgeWidth,
+            forkFlight,
+            chipsStateRef,
+            density.density,
+        ) {
             BarSurfaceLayout(
                 isNarrow = isNarrow,
                 isThere = isThere,
                 hasPanel = hasPanel,
                 hasRunsOn = runsOn != null,
                 motion = motion,
+                edgeWidth = edgeWidth,
                 closedRowWidthPx = { chipsStateRef[0]?.naturalClosedWidthPx ?: 0 },
                 toolsWidthPx = { toolsWidthRef[0] },
                 widestClosed = BAR_WIDEST,
@@ -371,6 +396,7 @@ fun NockerlSessionChipsBar(
                                 }
                             },
                         ),
+                    modifier = Modifier.align(Alignment.TopCenter),
                     measurePolicy = surfacePolicy,
                 )
             }

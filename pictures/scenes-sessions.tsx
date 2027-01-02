@@ -194,4 +194,38 @@ const sessionPanel: Scene = {
   ),
 };
 
-export const SESSION_SCENES: Scene[] = [pill, chips, sessionPanel];
+/** A single short session whose pill widens so the edge label ends about where the straight part of the edge ends. */
+const pillWideForLabel: Scene = {
+  name: 'pill-wide-for-label',
+  widths: SCREENS.slice(0, 2),
+  on: 'chat',
+  show: () => (
+    <div className="column" style={{ paddingTop: 4 }}>
+      <NockerlSessionChipsBar
+        sessions={[{ id: 'primary', name: 'Primary', state: 'rests', context: 0.25, runsOn: { model: 'Large 2.1', account: 'Personal 1', icon: star } }]}
+        open="primary"
+        onOpen={nothing}
+        onAdd={nothing}
+        onHold={nothing}
+      />
+      <NockerlSessionChipsBar
+        sessions={[{ id: 'pm', name: 'PM', state: 'rests', context: 0.25, runsOn: { model: 'Large 2.1', account: 'Personal 1', icon: star } }]}
+        open="pm"
+        title="Greenhouse"
+        onTitle={nothing}
+        onOpen={nothing}
+        onAdd={nothing}
+        onHold={nothing}
+      />
+      <NockerlSessionChipsBar
+        sessions={[{ id: 'local', name: 'Local', state: 'rests', context: 0.25, runsOn: { model: 'Mountain-Fast-4.1', account: 'Personal 1', icon: star } }]}
+        open="local"
+        onOpen={nothing}
+        onAdd={nothing}
+        onHold={nothing}
+      />
+    </div>
+  ),
+};
+
+export const SESSION_SCENES: Scene[] = [pill, pillWideForLabel, chips, sessionPanel];

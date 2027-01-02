@@ -285,3 +285,92 @@ test('a row that somebody has moved stays where it is when the font comes', asyn
   await late({ open: 'windows', many: true }, () => void (document.querySelector('.nk-pnh__words')!.scrollLeft = 7));
   expect((await moved())[0]).toBe(7);
 });
+
+test('with back and title, the title stands on its own line below the way back, clamps at two lines, and nothing jumps sideways', async () => {
+  const LONG = 'Watering schedules and greenhouse moisture sensors for the alpine meadow station in late winter';
+  for (const [width, start, high, fontSize, lineHigh, rowHigh] of [
+    [443, 20, 136, '32px', 40, 84],
+    [1440, 36, 132, '36px', 44, 76],
+  ] as const) {
+    // Compare parent head, back-only head, and back+title head: arrow, words, actions and magnifier never jump sideways.
+    await show({ open: 'pumps', finds: true }, width);
+    const parentFirst = (await words())[0]!.left;
+    const parentEnd = await its();
+
+    // Without back, title draws nothing and keeps exact height.
+    await show({ open: 'pumps', finds: true, pageTitle: 'Projects' }, width);
+    const noBackHead = await box('.nk-pgh');
+    expect([width, noBackHead.bottom - noBackHead.top, await page.locator('.nk-pgh__title').count()]).toEqual([width, width === 443 ? 84 : 92, 0]);
+
+    // Back alone: arrow starts where the first word stood.
+    await show({ open: 'pumps', back: 'Settings', finds: true }, width);
+    const backOnlyArrow = await box('.nk-pnh__back svg');
+    const backOnlyEnd = await its();
+
+    // Back + title: title on line 2, actions and magnifier stay at exact same place on line 1.
+    await show({ open: 'pumps', back: 'Settings', pageTitle: 'Projects', finds: true }, width);
+    const head = await box('.nk-pgh');
+    const row = await box('.nk-pnh');
+    const arrow = await box('.nk-pnh__back svg');
+    const titledEnd = await its();
+    const h1 = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('h1.nk-pgh__title')!;
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return {
+        left: Math.round(r.left),
+        top: Math.round(r.top),
+        height: Math.round(r.height),
+        fontSize: cs.fontSize,
+        fontWeight: cs.fontWeight,
+        lineHeight: parseFloat(cs.lineHeight),
+        color: cs.color,
+        white: getComputedStyle(document.querySelector('.nk-pgh')!).color,
+      };
+    });
+    expect([width, Math.round(head.bottom - head.top), Math.round(row.bottom - row.top)]).toEqual([width, high, rowHigh]);
+    expect([width, h1.left - Math.round(head.left), h1.top - Math.round(head.top), h1.height, h1.fontSize, h1.fontWeight, h1.lineHeight, h1.color]).toEqual([
+      width,
+      start,
+      rowHigh,
+      lineHigh,
+      fontSize,
+      '200',
+      lineHigh,
+      h1.white,
+    ]);
+    // Nothing jumps sideways or vertically on row 1.
+    expect([Math.abs(arrow.left - parentFirst) <= 2, Math.abs(arrow.left - backOnlyArrow.left) <= 0.5, Math.abs(arrow.top - backOnlyArrow.top) <= 0.5]).toEqual([true, true, true]);
+    expect([titledEnd.plus.from, titledEnd.plus.middle, titledEnd.button.from, titledEnd.sign.middle]).toEqual([
+      parentEnd.plus.from,
+      parentEnd.plus.middle,
+      backOnlyEnd.button.from,
+      backOnlyEnd.sign.middle,
+    ]);
+
+    // A long title clamps to two lines and never leaks into the bottom space.
+    await show({ open: 'pumps', back: 'Settings', pageTitle: LONG, finds: true }, width);
+    const clamped = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('h1.nk-pgh__title')!;
+      const headEl = document.querySelector<HTMLElement>('.nk-pgh')!;
+      const er = el.getBoundingClientRect();
+      const hr = headEl.getBoundingClientRect();
+      return {
+        height: Math.round(er.height),
+        clamped: el.scrollHeight > el.clientHeight,
+        bottomGap: Math.round(hr.bottom - er.bottom),
+      };
+    });
+    expect([width, clamped.height, clamped.bottomGap]).toEqual([width, lineHigh * 2, 12]);
+    if (width === 443) expect(clamped.clamped).toBe(true);
+  }
+
+  // Mirrored (RTL): title starts at `start` from the right edge.
+  await show({ open: 'pumps', back: 'Settings', pageTitle: 'Projects', mirrored: true }, 443);
+  const rtlGap = await page.evaluate(() => {
+    const head = document.querySelector('.nk-pgh')!.getBoundingClientRect();
+    const title = document.querySelector('h1.nk-pgh__title')!.getBoundingClientRect();
+    return Math.round(head.right - title.right);
+  });
+  expect(rtlGap).toBe(20);
+});

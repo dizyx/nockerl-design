@@ -4174,6 +4174,13 @@
           "description": "A click on that word."
         },
         {
+          "name": "title",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The name of what is open on the page, on a line of its own below <code>back</code>. Without <code>back</code>, it draws nothing."
+        },
+        {
           "name": "actions",
           "type": "ReactNode",
           "optional": true,

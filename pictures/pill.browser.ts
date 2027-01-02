@@ -179,24 +179,118 @@ test('a pill without sessions and without a plus is as high as one with a sessio
   expect(await height({ only: 0, plus: false, title: undefined })).toBe(withoutName);
 });
 
-test('with one short session, what stands on both edges is still there to the last letter, in the middle of the pill', async () => {
-  const labels = (): Promise<{ cut: boolean; off: number; left: number; right: number }[]> =>
+test('with one short session, the pill widens to fit its widest edge label with 35 on each side and centers the chips', async () => {
+  const inspect = () =>
     page.evaluate(() => {
       const pill = document.querySelector('.nk-scb')!.getBoundingClientRect();
-      return [...document.querySelectorAll('.nk-edge__label')].map((label) => {
-        const [{ left, right }, words] = [label.getBoundingClientRect(), label.querySelector('.nk-edge__words')!];
-        return { cut: words.scrollWidth > words.clientWidth, off: Math.abs(left + right - pill.left - pill.right) / 2, left, right };
+      const rowEl = document.querySelector('.nk-scb__row')!.getBoundingClientRect();
+      const edgeLabels = [...document.querySelectorAll('.nk-edge__label')].map((label) => {
+        const [{ left, right, width }, words] = [label.getBoundingClientRect(), label.querySelector('.nk-edge__words')!];
+        return { cut: words.scrollWidth > words.clientWidth, off: Math.abs(left + right - pill.left - pill.right) / 2, left, right, width };
       });
+      return {
+        pillWidth: pill.width,
+        pillLeft: pill.left,
+        pillRight: pill.right,
+        rowWidth: rowEl.width,
+        chipsOff: Math.abs(rowEl.left + rowEl.right - pill.left - pill.right) / 2,
+        labels: edgeLabels,
+      };
     });
   for (const width of [600, 850]) {
     await show({ only: 1, left: 0.12, title: 'The greenhouse behind the house', tools: [] }, width);
-    expect((await page.locator('.nk-scb').boundingBox())!.width, `${width}`).toBeLessThan(200);
-    const both = await labels();
-    expect(both.map(({ cut, off }) => [cut, off < 1]), `${width}`).toEqual([[false, true], [false, true]]);
+    const s = await inspect();
+    const widest = Math.max(...s.labels.map((l) => l.width));
+    expect(Math.abs(s.pillWidth - (widest + 70)), `${width}: pill=${s.pillWidth} widest=${widest}`).toBeLessThanOrEqual(1.5);
+    expect(s.chipsOff, `${width}: chips centered`).toBeLessThanOrEqual(1);
+    expect(s.labels.map(({ cut, off }) => [cut, off < 1]), `${width}`).toEqual([[false, true], [false, true]]);
   }
+  // When the room is narrower than label + 70, the pill caps at the room; a label within the room stays uncut (as in A),
+  // and only truncates when wider than all of the room.
+  await show({ only: 1, left: 0.12, title: 'Greenhouse', tools: [], room: 260 }, 850);
+  const tight = await inspect();
+  expect(Math.abs(tight.pillWidth - 260)).toBeLessThanOrEqual(1);
+  expect(tight.labels.every((l) => !l.cut)).toBe(true);
+
   await show({ only: 1, left: 0.12, title: 'The greenhouse behind the house that is right next to the old mill', tools: [] }, 320);
-  const [long] = await labels();
-  expect([long!.cut, long!.left > 34, long!.right < 320 - 34], 'a narrow window ends it').toEqual([true, true, true]);
+  const narrow = await inspect();
+  const [long] = narrow.labels;
+  expect([long!.cut, long!.left >= narrow.pillLeft - 1, long!.right <= narrow.pillRight + 1], 'a narrow window ends it at all of the room').toEqual([true, true, true]);
+});
+
+test('switching sessions or lengthening a label widens and narrows the pill smoothly, and snaps with reduced motion', async () => {
+  const two = [
+    { id: 'short', name: 'PM', state: 'rests' as const, runsOn: { model: 'Fast 1' } },
+    { id: 'long', name: 'Local', state: 'works' as const, runsOn: { model: 'Mountain-Weather-Station-4.1', account: 'Personal 1' } },
+  ];
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await show({ sessions: two, open: 'short', title: undefined, tools: [] }, 850);
+  const before = await page.evaluate(() => {
+    const pill = document.querySelector('.nk-scb')!.getBoundingClientRect();
+    const label = document.querySelector('.nk-edge--lower .nk-edge__label')!.getBoundingClientRect();
+    return { pillW: pill.width, labelW: label.width };
+  });
+  const sampleMove = (next: Shown) =>
+    page.evaluate(async (props) => {
+      const samples: { w: number; off: number }[] = [];
+      const sample = () => {
+        const p = document.querySelector('.nk-scb')!.getBoundingClientRect();
+        const r = document.querySelector('.nk-scb__row')!.getBoundingClientRect();
+        return { w: p.width, off: Math.abs(r.left + r.right - p.left - p.right) / 2 };
+      };
+      await (globalThis as unknown as OnPage).show(props, false);
+      for (let i = 0; i < 40; i++) {
+        samples.push(sample());
+        await new Promise((done) => requestAnimationFrame(done));
+      }
+      return samples;
+    }, next);
+
+  // Switch to the session with the wider label: widens smoothly with chips centered on every frame.
+  const widenFrames = await sampleMove({ sessions: two, open: 'long', title: undefined, tools: [] });
+  const after = await page.evaluate(() => {
+    const pill = document.querySelector('.nk-scb')!.getBoundingClientRect();
+    const label = document.querySelector('.nk-edge--lower .nk-edge__label')!.getBoundingClientRect();
+    return { pillW: pill.width, labelW: label.width };
+  });
+  expect(after.pillW).toBeGreaterThan(before.pillW + 60);
+  expect(Math.abs(after.pillW - (after.labelW + 70))).toBeLessThanOrEqual(1.5);
+  expect(widenFrames.filter(({ w }) => w > before.pillW + 5 && w < after.pillW - 5).length).toBeGreaterThanOrEqual(3);
+  expect(widenFrames.every(({ off }) => off <= 1.5)).toBe(true);
+
+  // Switch back to the short session: narrows smoothly back to chips width without jumping.
+  const narrowFrames = await sampleMove({ sessions: two, open: 'short', title: undefined, tools: [] });
+  const backW = await page.evaluate(() => document.querySelector('.nk-scb')!.getBoundingClientRect().width);
+  expect(Math.abs(backW - before.pillW)).toBeLessThanOrEqual(1.5);
+  expect(narrowFrames.filter(({ w }) => w > before.pillW + 5 && w < after.pillW - 5).length).toBeGreaterThanOrEqual(3);
+  expect(narrowFrames.every(({ off }) => off <= 1.5)).toBe(true);
+
+  // With reduced motion it is there at once.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await show({ sessions: two, open: 'short', title: undefined, tools: [] }, 850);
+  const snapW = await page.evaluate(async (sessions) => {
+    await (globalThis as unknown as OnPage).show({ sessions, open: 'long', title: undefined, tools: [] }, false);
+    return document.querySelector('.nk-scb')!.getBoundingClientRect().width;
+  }, two);
+  expect(Math.abs(snapW - (after.labelW + 70))).toBeLessThanOrEqual(1.5);
+
+  // Opening and closing a panel on a label-widened pill returns to label + 70 with chips centered.
+  const single = [two[1]!];
+  await show({ sessions: single, open: 'long', title: 'Greenhouse', tools: [] }, 850);
+  const closedBefore = await page.evaluate(() => document.querySelector('.nk-scb')!.getBoundingClientRect().width);
+  expect(Math.abs(closedBefore - (after.labelW + 70))).toBeLessThanOrEqual(1.5);
+  await change({ sessions: single, open: 'long', title: 'Greenhouse', tools: [], hasPanel: true, panelAbout: 'long' });
+  const openW = await page.evaluate(() => document.querySelector('.nk-scb')!.getBoundingClientRect().width);
+  expect(openW).toBeGreaterThan(closedBefore + 100);
+  await change({ sessions: single, open: 'long', title: 'Greenhouse', tools: [], hasPanel: false });
+  const closedAfter = await page.evaluate(() => {
+    const p = document.querySelector('.nk-scb')!.getBoundingClientRect();
+    const r = document.querySelector('.nk-scb__row')!.getBoundingClientRect();
+    return { w: p.width, off: Math.abs(r.left + r.right - p.left - p.right) / 2 };
+  });
+  expect(Math.abs(closedAfter.w - closedBefore)).toBeLessThanOrEqual(1.5);
+  expect(closedAfter.off).toBeLessThanOrEqual(1);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
 });
 
 test('the right button of the mouse and the menu key ask what can be done with a session, and do not open it', async () => {

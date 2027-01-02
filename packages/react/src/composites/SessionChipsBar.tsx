@@ -10,6 +10,7 @@ import { useContext, useMemo, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { EdgeLabel } from '../behaviors/EdgeLabel.js';
 import { useForkFlight } from '../behaviors/useForkFlight.js';
+import { usePillEdgeWidth } from '../behaviors/usePillEdgeWidth.js';
 import { useSessionPanelFrame } from '../behaviors/useSessionPanelFrame.js';
 import { useSessionRow } from '../behaviors/useSessionRow.js';
 import { ComponentStyles } from '../ComponentStyles.js';
@@ -44,7 +45,7 @@ const outTo = (end: string): string => `calc(-1 * min(var(--nk-scb-held-${end}, 
 export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb {
   ${IS_SOLID}
-  box-sizing: border-box; position: relative; display: flex; align-items: center; width: fit-content; max-width: min(100%, ${CLOSED_PILL_MAX}px); padding: var(--nk-scb-above) var(--space-2) var(--nk-scb-below); pointer-events: auto;
+  box-sizing: border-box; position: relative; display: flex; align-items: center; justify-content: center; width: fit-content; min-width: var(--nk-scb-edge-w, 0px); max-width: min(100%, ${CLOSED_PILL_MAX}px); padding: var(--nk-scb-above) var(--space-2) var(--nk-scb-below); pointer-events: auto;
   --nk-scb-above: var(--space-2); --nk-scb-below: var(--space-2);
   --nk-scb-end-pad: var(--space-2); --nk-scb-gap: var(--space-2);
   /* Somebody pulls the line of the app down to another project, and this one belongs to the open one. */
@@ -89,10 +90,11 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 .nk-scb--runs { margin-bottom: ${LABEL_OUT}; --nk-scb-below: ${LABEL_IN}; }
 /* Open with a panel: keeps lower padding; panel frame mirrors --nk-scb-below above and negatively below so both ends have the exact same height. */
 .nk-scb--panel {
-  display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
-  width: min(100%, ${PANEL_MAX_WIDTH}px); max-width: min(100%, ${PANEL_MAX_WIDTH}px);
+  display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; justify-content: normal;
+  width: min(100%, ${PANEL_MAX_WIDTH}px); min-width: 0; max-width: min(100%, ${PANEL_MAX_WIDTH}px);
   border-radius: ${CORNER_OPEN}px;
 }
+.nk-scb--panel > .nk-scb__sessions { margin-inline-start: calc(-1 * var(--space-2) + var(--nk-scb-center, 0px)); }
 .nk-scb--panel.nk-scb--tools { grid-template-columns: minmax(0, max-content) auto; }
 .nk-scb--panel.nk-scb--runs {
   margin-bottom: calc(${LABEL_OUT} * (1 - var(--nk-scb-open, 1)));
@@ -229,7 +231,7 @@ export const NOCKERL_SESSION_CHIPS_BAR_STYLES = `
 @media (prefers-reduced-motion: reduce) { .nk-scb, .nk-scb__scroll, .nk-scb__panel-frame { scroll-behavior: auto; transition: none; } }
 /* A phone: the pill is as wide as it can be, and tools are only signs. */
 @media (width < ${PANEL_WIDE}px) {
-  .nk-scb { width: 100%; --nk-scb-gap: calc(var(--space-1) + var(--space-0-5)); }
+  .nk-scb { width: 100%; min-width: 0; justify-content: flex-start; --nk-scb-gap: calc(var(--space-1) + var(--space-0-5)); }
   .nk-scb--panel.nk-scb--tools { grid-template-columns: minmax(0, 1fr) auto; }
   .nk-scb__sessions { flex: 1 1 0; }
   .nk-scb__row .nk-cchip__body, .nk-scb__flight .nk-cchip__body { padding-left: calc(var(--space-2) + var(--space-px)); padding-right: calc(var(--space-2) + var(--space-0-5)); }
@@ -319,7 +321,10 @@ export function NockerlSessionChipsBar({
     across: true,
     skip: forkFlight.isFlying,
   });
+  const frame = useContext(NavFrameContext);
+  const isBeside = !!frame?.hasNames;
   const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
+  const warning = runsOn && warningOf(runsOn);
   const { waits, bringsToMiddle, bringsIntoView, syncHold, rowMetrics } = useSessionRow(box, seen, open, children, hasPanelProp ? 1 : 0);
   const { hasPanel, isThere, shownPanel, onRootKeyDown } = useSessionPanelFrame({
     rootRef,
@@ -343,11 +348,10 @@ export function NockerlSessionChipsBar({
     rowMetrics,
     forkFlight,
   });
+  const labelKey = `${isBeside ? '' : (title ?? '')}|${runsOn ? `${runsOn.model}:${runsOn.account ?? ''}:${warning?.words ?? ''}` : ''}`;
+  usePillEdgeWidth({ rootRef, scrollRef: box, toolsRef: its, isThere, labelKey });
 
   const seenTools = useComesAndGoes(useMemo(() => (tools.length > 0 ? [RULE, ...tools] : NOTHING), [tools]), { elements: () => its.current?.children, across: true });
-  const frame = useContext(NavFrameContext);
-  const isBeside = !!frame?.hasNames;
-  const warning = runsOn && warningOf(runsOn);
   const classes = [
     'nk-scb',
     title && (isBeside ? 'nk-scb--named-beside' : 'nk-scb--named'),

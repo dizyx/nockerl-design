@@ -77,6 +77,73 @@ fun GallerySessionChipsBarWide() =
         Bar(GreenhouseSessions.take(1))
     }
 
+/** Single short sessions whose pill widens to fit the edge label with 35dp on each side and centered chips. */
+@ShowkaseComposable(name = "SessionChipsBar · Wide edge 850dp", group = GROUP, widthDp = FOLDABLE)
+@Preview(widthDp = FOLDABLE)
+@Composable
+fun GallerySessionChipsBarWideEdge() = WideEdgeBars()
+
+/** The same on a phone, where the pill is already full width. */
+@ShowkaseComposable(name = "SessionChipsBar · Wide edge 411dp", group = GROUP)
+@Preview
+@Composable
+fun GallerySessionChipsBarWideEdgePhone() = WideEdgeBars()
+
+@Composable
+private fun WideEdgeBars() =
+    OnTheGround {
+        NockerlSessionChipsBar(
+            sessions =
+                listOf(
+                    NockerlSession(
+                        "primary",
+                        "Primary",
+                        RESTS,
+                        context = 0.25f,
+                        runsOn = NockerlRunsOn("Large 2.1", "Personal 1", Star),
+                    ),
+                ),
+            open = "primary",
+            onOpen = {},
+            onAdd = {},
+            onHold = {},
+        )
+        NockerlSessionChipsBar(
+            sessions =
+                listOf(
+                    NockerlSession(
+                        "pm",
+                        "PM",
+                        RESTS,
+                        context = 0.25f,
+                        runsOn = NockerlRunsOn("Large 2.1", "Personal 1", Star),
+                    ),
+                ),
+            open = "pm",
+            onOpen = {},
+            title = "Greenhouse",
+            onTitle = {},
+            onAdd = {},
+            onHold = {},
+        )
+        NockerlSessionChipsBar(
+            sessions =
+                listOf(
+                    NockerlSession(
+                        "local",
+                        "Local",
+                        RESTS,
+                        context = 0.25f,
+                        runsOn = NockerlRunsOn("Mountain-Fast-4.1", "Personal 1", Star),
+                    ),
+                ),
+            open = "local",
+            onOpen = {},
+            onAdd = {},
+            onHold = {},
+        )
+    }
+
 /** The way back to the newest message, above the end of a chat, and with letters twice as large. */
 @ShowkaseComposable(name = "JumpToLatest", group = GROUP)
 @Preview
@@ -106,6 +173,7 @@ internal fun withLeft(left: Float) =
     GreenhouseSessions.map { it.copy(runsOn = NockerlRunsOn("Large 2.1", "Personal 2", Cloud, left, until = "7 AM")) }
 
 private val Cloud = drawing("M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z", thick = 1.75f)
+private val Star = drawing("M12 6v12M17.2 9 6.8 15M6.8 9l10.4 6", thick = 2f)
 
 @Composable
 private fun OnTheGround(content: @Composable () -> Unit) =
