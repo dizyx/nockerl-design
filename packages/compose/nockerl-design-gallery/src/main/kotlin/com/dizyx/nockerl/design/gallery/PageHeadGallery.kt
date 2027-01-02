@@ -39,6 +39,18 @@ fun GalleryPageHeadTablet() = Pumps(TABLET, 800)
 @Composable
 fun GalleryPageHeadPhone() = Pumps(443, 480)
 
+/** A page inside of another one on a tablet: the way back stands above, and the name on its own line below. */
+@ShowkaseComposable(name = "PageHead · Subpage 1280dp", group = GROUP, widthDp = TABLET)
+@Preview(widthDp = TABLET, heightDp = 520)
+@Composable
+fun GalleryPageHeadSubpageTablet() = Subpage(TABLET, 520)
+
+/** A page inside of another one on a phone. */
+@ShowkaseComposable(name = "PageHead · Subpage 443dp", group = GROUP, widthDp = 443)
+@Preview(widthDp = 443, heightDp = 480)
+@Composable
+fun GalleryPageHeadSubpagePhone() = Subpage(443, 480)
+
 /** Without a line: a title, the way back, and more words than there is room for. */
 @ShowkaseComposable(name = "PageHead · Alone 443dp", group = GROUP, widthDp = 443)
 @Preview(widthDp = 443)
@@ -117,6 +129,45 @@ private fun Pumps(
                 OnePump("south", 25)
                 HorizontalDivider(color = LocalNockerlColors.current.divider)
                 OnePump("pond", 120)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Subpage(
+    width: Int,
+    height: Int,
+) = NockerlNavLine(
+    projects = Projects,
+    open = "settings",
+    onOpen = {},
+    modifier = Modifier.size(width.dp, height.dp),
+    places = Places.map { if (it.id == "inbox") it.copy(count = 2) else it },
+    groups = Groups,
+    onAdd = {},
+    animateBackground = false,
+    insets = WindowInsets(0),
+) {
+    Column(Modifier.widthIn(max = 948.dp)) {
+        NockerlPageHead(
+            pages = listOf(NockerlPageWord("settings", "Settings")),
+            open = "settings",
+            back = "Settings",
+            onBack = {},
+            title = "Projects",
+            onSearch = {},
+            actions = { NewOne() },
+        )
+        val isPhone = width < 600
+        val card = if (isPhone) Modifier.padding(12.dp) else Modifier.padding(24.dp, 20.dp, 32.dp)
+        NockerlCard(card) {
+            Column {
+                OnePump("Greenhouse", 40)
+                HorizontalDivider(color = LocalNockerlColors.current.divider)
+                OnePump("Pond", 25)
+                HorizontalDivider(color = LocalNockerlColors.current.divider)
+                OnePump("Kitchen", 120)
             }
         }
     }

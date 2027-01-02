@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NockerlContextChip, NockerlSessionChip, contextLineColor, type NockerlSessionChipProps } from './SessionChip.js';
 import { NockerlSessionChipsBar } from './SessionChipsBar.js';
 import { NavFrameContext } from '../navFrame.js';
+import { CLOSED_PILL_MAX, EDGE_SHOULDER, pillWidthForEdge } from '../sessionPanelSizes.js';
 import type { NockerlSession } from '../sessions.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
@@ -164,4 +165,14 @@ test('the budget says how much is left only when that is little, and when it beg
 test('without a session that is open, nothing stands in the lower edge', async () => {
   expect((await draw(<NockerlSessionChipsBar sessions={SESSIONS} />)).querySelectorAll('.nk-edge').length).toBe(0);
   expect((await draw(<NockerlSessionChipsBar sessions={[]} onAdd={() => undefined} />)).querySelectorAll('button').length).toBe(1);
+});
+
+test('the closed pill widens to label plus 35 on each side, keeps wide pills as they are, and never exceeds its room', () => {
+  expect(EDGE_SHOULDER).toBe(35);
+  expect(pillWidthForEdge(130, 200, CLOSED_PILL_MAX)).toBe(270);
+  expect(pillWidthForEdge(260, 120, CLOSED_PILL_MAX)).toBe(260);
+  expect(pillWidthForEdge(130, 380, 400)).toBe(400);
+  expect(pillWidthForEdge(130, 0, CLOSED_PILL_MAX)).toBe(130);
+  expect(pillWidthForEdge(130, 650, CLOSED_PILL_MAX)).toBe(CLOSED_PILL_MAX);
+  expect(pillWidthForEdge(130, 200, 250)).toBe(250);
 });

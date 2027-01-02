@@ -57,6 +57,7 @@ import org.robolectric.annotation.GraphicsMode
 class PageHeadSearchTest {
     private var open by mutableStateOf("pumps")
     private var back by mutableStateOf<String?>(null)
+    private var title by mutableStateOf<String?>(null)
     private var search by mutableStateOf<String?>(null)
     private var finds by mutableStateOf(true)
     private var direction by mutableStateOf(LayoutDirection.Ltr)
@@ -89,6 +90,7 @@ class PageHeadSearchTest {
                     },
                     back = back,
                     onBack = { heard += "goes back" },
+                    title = title,
                     search = search,
                     onSearch = hears.takeIf { finds },
                     searchLabel = "Search in all pumps",
@@ -204,6 +206,15 @@ class PageHeadSearchTest {
             }
             runOnIdle { system.onBackPressed() }
             assertEquals("and then Back does what it did before", listOf<String?>("goes back"), said())
+
+            // With back and title, Escape on the head ends the search and the title stays.
+            title = "Projects"
+            waitForIdle()
+            begins()
+            onNode(field).assertIsFocused().performTextInput("g")
+            press(Key.Escape)
+            assertEquals(listOf("", "g", null), said())
+            assertEquals(true to false, isThere(hasText("Projects")) to isThere(field))
         }
 
     @Test

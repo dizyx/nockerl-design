@@ -122,20 +122,33 @@ class ForkFlightMathTest {
                 RowPiece(412, 512),
             )
 
-        assertEquals(
-            0,
-            scrollTargetForNew(places, listOf(1, 2), openIndex = 0, viewWidth = 360, currentScroll = 0, fade = 30),
-        )
+        assertEquals(0, places.scrollsTo(listOf(1, 2), openIndex = 0, viewWidth = 360))
 
-        val scrollGroup =
-            scrollTargetForNew(places, listOf(2, 3), openIndex = 1, viewWidth = 340, currentScroll = 0, fade = 30)
+        val scrollGroup = places.scrollsTo(listOf(2, 3), openIndex = 1, viewWidth = 340)
         assertTrue("scrollGroup=$scrollGroup >= 64", scrollGroup >= 64)
         assertTrue(scrollGroup + 340 >= places[3].to)
         assertTrue(places[2].from >= scrollGroup + 100)
 
-        val scrollFirst =
-            scrollTargetForNew(places, listOf(2, 3, 4), openIndex = 1, viewWidth = 220, currentScroll = 0, fade = 30)
+        val scrollFirst = places.scrollsTo(listOf(2, 3, 4), openIndex = 1, viewWidth = 220)
         assertTrue(places[2].from >= scrollFirst)
         assertTrue(places[2].to <= scrollFirst + 220)
     }
+
+    @Test
+    fun `a long open chip gets narrower at the edge, so the new one behind it has room`() {
+        // 40 percent of 360 are 144. With all of its 300 the open one would push the new one out of view.
+        val long = listOf(RowPiece(0, 80), RowPiece(88, 388), RowPiece(396, 496))
+        for (from in listOf(0, 200)) {
+            val scroll = long.scrollsTo(listOf(2), openIndex = 1, viewWidth = 360, from = from)
+            assertTrue("from $from it goes to $scroll", long[2].from >= scroll + 144)
+            assertTrue("from $from it goes to $scroll", long[2].to + 30 <= scroll + 360)
+        }
+    }
+
+    private fun List<RowPiece>.scrollsTo(
+        new: List<Int>,
+        openIndex: Int,
+        viewWidth: Int,
+        from: Int = 0,
+    ): Int = scrollTargetForNew(this, new, openIndex, viewWidth, currentScroll = from, fade = 30, leastHeld = 72)
 }

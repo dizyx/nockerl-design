@@ -50,7 +50,29 @@ test('something that is open on the page leads back to it, and the buttons of th
   const head = await draw({ back: 'Servers', onBack: () => (back += 1), actions: <span id="plus">+</span> });
   const way = head.querySelector('button')!;
   expect([words(head), way.getAttribute('aria-label'), way.textContent, !!head.querySelector('.nk-pnh__end #plus')]).toEqual([[], 'Back to Servers', 'Servers', true]);
+  expect([head.classList.contains('nk-pgh--titled'), head.querySelectorAll('h1').length]).toEqual([false, 0]);
   await act(() => way.click());
+  expect(back).toBe(1);
+});
+
+test('with back and title, the title is the h1 on its own line, and without back it draws nothing', async () => {
+  let back = 0;
+  // Without back, title draws nothing on multi-page or single-page heads.
+  const multi = await draw({ title: 'Projects' });
+  expect([multi.classList.contains('nk-pgh--titled'), multi.querySelectorAll('h1').length, words(multi).length]).toEqual([false, 0, 3]);
+  const single = await draw({ pages: [{ id: 'tasks', label: 'Tasks' }], open: 'tasks', title: 'Ignored' });
+  expect([single.classList.contains('nk-pgh--titled'), single.querySelector('h1')!.textContent]).toEqual([false, 'Tasks']);
+  // Empty title with back draws nothing extra.
+  const empty = await draw({ back: 'Settings', title: '' });
+  expect([empty.classList.contains('nk-pgh--titled'), empty.querySelectorAll('h1').length]).toEqual([false, 0]);
+  // With back and title, the title is the h1, and back + actions + search stay on the first line.
+  const head = await draw({ back: 'Settings', title: 'Projects', onBack: () => (back += 1), actions: <span id="plus">+</span>, onSearch: () => {} });
+  const h1 = head.querySelector('h1.nk-pgh__title')!;
+  const row = head.querySelector('.nk-pnh')!;
+  expect([head.classList.contains('nk-pgh--titled'), head.querySelectorAll('h1').length, h1.textContent]).toEqual([true, 1, 'Projects']);
+  expect([!!row.querySelector('.nk-pnh__back'), !!row.querySelector('.nk-hs__find'), !!row.querySelector('.nk-pnh__end #plus')]).toEqual([true, true, true]);
+  expect(row.contains(h1)).toBe(false);
+  await act(() => row.querySelector<HTMLButtonElement>('.nk-pnh__back')!.click());
   expect(back).toBe(1);
 });
 

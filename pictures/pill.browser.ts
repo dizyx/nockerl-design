@@ -179,24 +179,118 @@ test('a pill without sessions and without a plus is as high as one with a sessio
   expect(await height({ only: 0, plus: false, title: undefined })).toBe(withoutName);
 });
 
-test('with one short session, what stands on both edges is still there to the last letter, in the middle of the pill', async () => {
-  const labels = (): Promise<{ cut: boolean; off: number; left: number; right: number }[]> =>
+test('with one short session, the pill widens to fit its widest edge label with 35 on each side and centers the chips', async () => {
+  const inspect = () =>
     page.evaluate(() => {
       const pill = document.querySelector('.nk-scb')!.getBoundingClientRect();
-      return [...document.querySelectorAll('.nk-edge__label')].map((label) => {
-        const [{ left, right }, words] = [label.getBoundingClientRect(), label.querySelector('.nk-edge__words')!];
-        return { cut: words.scrollWidth > words.clientWidth, off: Math.abs(left + right - pill.left - pill.right) / 2, left, right };
+      const rowEl = document.querySelector('.nk-scb__row')!.getBoundingClientRect();
+      const edgeLabels = [...document.querySelectorAll('.nk-edge__label')].map((label) => {
+        const [{ left, right, width }, words] = [label.getBoundingClientRect(), label.querySelector('.nk-edge__words')!];
+        return { cut: words.scrollWidth > words.clientWidth, off: Math.abs(left + right - pill.left - pill.right) / 2, left, right, width };
       });
+      return {
+        pillWidth: pill.width,
+        pillLeft: pill.left,
+        pillRight: pill.right,
+        rowWidth: rowEl.width,
+        chipsOff: Math.abs(rowEl.left + rowEl.right - pill.left - pill.right) / 2,
+        labels: edgeLabels,
+      };
     });
   for (const width of [600, 850]) {
     await show({ only: 1, left: 0.12, title: 'The greenhouse behind the house', tools: [] }, width);
-    expect((await page.locator('.nk-scb').boundingBox())!.width, `${width}`).toBeLessThan(200);
-    const both = await labels();
-    expect(both.map(({ cut, off }) => [cut, off < 1]), `${width}`).toEqual([[false, true], [false, true]]);
+    const s = await inspect();
+    const widest = Math.max(...s.labels.map((l) => l.width));
+    expect(Math.abs(s.pillWidth - (widest + 70)), `${width}: pill=${s.pillWidth} widest=${widest}`).toBeLessThanOrEqual(1.5);
+    expect(s.chipsOff, `${width}: chips centered`).toBeLessThanOrEqual(1);
+    expect(s.labels.map(({ cut, off }) => [cut, off < 1]), `${width}`).toEqual([[false, true], [false, true]]);
   }
+  // When the room is narrower than label + 70, the pill caps at the room; a label within the room stays uncut (as in A),
+  // and only truncates when wider than all of the room.
+  await show({ only: 1, left: 0.12, title: 'Greenhouse', tools: [], room: 260 }, 850);
+  const tight = await inspect();
+  expect(Math.abs(tight.pillWidth - 260)).toBeLessThanOrEqual(1);
+  expect(tight.labels.every((l) => !l.cut)).toBe(true);
+
   await show({ only: 1, left: 0.12, title: 'The greenhouse behind the house that is right next to the old mill', tools: [] }, 320);
-  const [long] = await labels();
-  expect([long!.cut, long!.left > 34, long!.right < 320 - 34], 'a narrow window ends it').toEqual([true, true, true]);
+  const narrow = await inspect();
+  const [long] = narrow.labels;
+  expect([long!.cut, long!.left >= narrow.pillLeft - 1, long!.right <= narrow.pillRight + 1], 'a narrow window ends it at all of the room').toEqual([true, true, true]);
+});
+
+test('switching sessions or lengthening a label widens and narrows the pill smoothly, and snaps with reduced motion', async () => {
+  const two = [
+    { id: 'short', name: 'PM', state: 'rests' as const, runsOn: { model: 'Fast 1' } },
+    { id: 'long', name: 'Local', state: 'works' as const, runsOn: { model: 'Mountain-Weather-Station-4.1', account: 'Personal 1' } },
+  ];
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await show({ sessions: two, open: 'short', title: undefined, tools: [] }, 850);
+  const before = await page.evaluate(() => {
+    const pill = document.querySelector('.nk-scb')!.getBoundingClientRect();
+    const label = document.querySelector('.nk-edge--lower .nk-edge__label')!.getBoundingClientRect();
+    return { pillW: pill.width, labelW: label.width };
+  });
+  const sampleMove = (next: Shown) =>
+    page.evaluate(async (props) => {
+      const samples: { w: number; off: number }[] = [];
+      const sample = () => {
+        const p = document.querySelector('.nk-scb')!.getBoundingClientRect();
+        const r = document.querySelector('.nk-scb__row')!.getBoundingClientRect();
+        return { w: p.width, off: Math.abs(r.left + r.right - p.left - p.right) / 2 };
+      };
+      await (globalThis as unknown as OnPage).show(props, false);
+      for (let i = 0; i < 40; i++) {
+        samples.push(sample());
+        await new Promise((done) => requestAnimationFrame(done));
+      }
+      return samples;
+    }, next);
+
+  // Switch to the session with the wider label: widens smoothly with chips centered on every frame.
+  const widenFrames = await sampleMove({ sessions: two, open: 'long', title: undefined, tools: [] });
+  const after = await page.evaluate(() => {
+    const pill = document.querySelector('.nk-scb')!.getBoundingClientRect();
+    const label = document.querySelector('.nk-edge--lower .nk-edge__label')!.getBoundingClientRect();
+    return { pillW: pill.width, labelW: label.width };
+  });
+  expect(after.pillW).toBeGreaterThan(before.pillW + 60);
+  expect(Math.abs(after.pillW - (after.labelW + 70))).toBeLessThanOrEqual(1.5);
+  expect(widenFrames.filter(({ w }) => w > before.pillW + 5 && w < after.pillW - 5).length).toBeGreaterThanOrEqual(3);
+  expect(widenFrames.every(({ off }) => off <= 1.5)).toBe(true);
+
+  // Switch back to the short session: narrows smoothly back to chips width without jumping.
+  const narrowFrames = await sampleMove({ sessions: two, open: 'short', title: undefined, tools: [] });
+  const backW = await page.evaluate(() => document.querySelector('.nk-scb')!.getBoundingClientRect().width);
+  expect(Math.abs(backW - before.pillW)).toBeLessThanOrEqual(1.5);
+  expect(narrowFrames.filter(({ w }) => w > before.pillW + 5 && w < after.pillW - 5).length).toBeGreaterThanOrEqual(3);
+  expect(narrowFrames.every(({ off }) => off <= 1.5)).toBe(true);
+
+  // With reduced motion it is there at once.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await show({ sessions: two, open: 'short', title: undefined, tools: [] }, 850);
+  const snapW = await page.evaluate(async (sessions) => {
+    await (globalThis as unknown as OnPage).show({ sessions, open: 'long', title: undefined, tools: [] }, false);
+    return document.querySelector('.nk-scb')!.getBoundingClientRect().width;
+  }, two);
+  expect(Math.abs(snapW - (after.labelW + 70))).toBeLessThanOrEqual(1.5);
+
+  // Opening and closing a panel on a label-widened pill returns to label + 70 with chips centered.
+  const single = [two[1]!];
+  await show({ sessions: single, open: 'long', title: 'Greenhouse', tools: [] }, 850);
+  const closedBefore = await page.evaluate(() => document.querySelector('.nk-scb')!.getBoundingClientRect().width);
+  expect(Math.abs(closedBefore - (after.labelW + 70))).toBeLessThanOrEqual(1.5);
+  await change({ sessions: single, open: 'long', title: 'Greenhouse', tools: [], hasPanel: true, panelAbout: 'long' });
+  const openW = await page.evaluate(() => document.querySelector('.nk-scb')!.getBoundingClientRect().width);
+  expect(openW).toBeGreaterThan(closedBefore + 100);
+  await change({ sessions: single, open: 'long', title: 'Greenhouse', tools: [], hasPanel: false });
+  const closedAfter = await page.evaluate(() => {
+    const p = document.querySelector('.nk-scb')!.getBoundingClientRect();
+    const r = document.querySelector('.nk-scb__row')!.getBoundingClientRect();
+    return { w: p.width, off: Math.abs(r.left + r.right - p.left - p.right) / 2 };
+  });
+  expect(Math.abs(closedAfter.w - closedBefore)).toBeLessThanOrEqual(1.5);
+  expect(closedAfter.off).toBeLessThanOrEqual(1);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
 });
 
 test('the right button of the mouse and the menu key ask what can be done with a session, and do not open it', async () => {
@@ -230,4 +324,229 @@ test('from right to left everything is mirrored', async () => {
   await scrollBy(-200);
   expect(await placeOf('Main')).toEqual(before);
   await page.evaluate(() => (document.documentElement.dir = ''));
+});
+
+const LONG_SESSIONS = [
+  { id: 's1', name: 'North Hut', state: 'rests', context: 0.2 },
+  { id: 's2', name: 'East Shed', state: 'new', context: 0.4 },
+  { id: 'lake', name: 'The long way around the lake', state: 'works', context: 0.65, subagents: 2 },
+  { id: 's4', name: 'West Mill', state: 'rests', context: 0.3 },
+  { id: 's5', name: 'South Pond', state: 'asks', context: 0.5 },
+] as const;
+
+test('a long open session narrows smoothly at both edges in steps of 10, moves no sibling, keeps signs whole, and gives freed room to clicks behind it', async () => {
+  await show({ sessions: [...LONG_SESSIONS], open: 'lake' }, 411);
+  // Capture natural positions of every chip relative to the row and the open chip's full dimensions.
+  const baseline = await page.evaluate(() => {
+    const rowEl = document.querySelector<HTMLElement>('.nk-scb__row')!;
+    const scrollEl = document.querySelector<HTMLElement>('.nk-scb__scroll')!;
+    const style = getComputedStyle(rowEl);
+    const padStart = parseFloat(style.paddingInlineStart) || 0;
+    const padEnd = parseFloat(style.paddingInlineEnd) || 0;
+    const viewWide = scrollEl.clientWidth - padStart - padEnd;
+    const most = Math.max(72, Math.round(viewWide * 0.4));
+    const chips = [...rowEl.querySelectorAll<HTMLElement>('.nk-cchip')];
+    const rowLeft = rowEl.getBoundingClientRect().left;
+    const places = chips.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { from: r.left - rowLeft - padStart, to: r.right - rowLeft - padStart, width: r.width };
+    });
+    const openEl = rowEl.querySelector<HTMLElement>('.nk-cchip--on')!;
+    const doesW = openEl.querySelector('.nk-cchip__does')!.getBoundingClientRect().width;
+    const subW = openEl.querySelector('.nk-cchip__subagents')!.getBoundingClientRect().width;
+    const maxScroll = Math.max(0, scrollEl.scrollWidth - scrollEl.clientWidth);
+    return { padStart, padEnd, viewWide, most, places, doesW, subW, maxScroll };
+  });
+
+  const lakePlace = baseline.places[2]!;
+  expect(lakePlace.width).toBeGreaterThan(baseline.most + 20);
+  expect(baseline.maxScroll).toBeGreaterThan(100);
+
+  // Scroll from 0 to maxScroll in steps of 10 (covering held-at-end, middle, and held-at-start), then back to 0.
+  const steps: number[] = [];
+  for (let s = 0; s <= baseline.maxScroll; s += 10) steps.push(s);
+  if (steps.at(-1) !== baseline.maxScroll) steps.push(baseline.maxScroll);
+  for (let s = baseline.maxScroll - 10; s >= 0; s -= 10) steps.push(s);
+  if (steps.at(-1) !== 0) steps.push(0);
+
+  const faults: string[] = [];
+  for (const target of steps) {
+    await page.evaluate(async (left) => {
+      const scroller = document.querySelector<HTMLElement>('.nk-scb__scroll')!;
+      scroller.scrollTo({ left, behavior: 'instant' });
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    }, target);
+    const snap = await page.evaluate(
+      ({ padStart, padEnd, most, lake }) => {
+        const scrollEl = document.querySelector<HTMLElement>('.nk-scb__scroll')!;
+        const rowEl = document.querySelector<HTMLElement>('.nk-scb__row')!;
+        const sr = scrollEl.getBoundingClientRect();
+        const rowLeft = rowEl.getBoundingClientRect().left;
+        const from = scrollEl.scrollLeft;
+        const to = from + scrollEl.clientWidth - padStart - padEnd;
+        const openEl = rowEl.querySelector<HTMLElement>('.nk-cchip--on')!;
+        const body = openEl.querySelector<HTMLElement>('.nk-cchip__body')!;
+        const br = body.getBoundingClientRect();
+        const doesR = openEl.querySelector<HTMLElement>('.nk-cchip__does')!.getBoundingClientRect();
+        const subR = openEl.querySelector<HTMLElement>('.nk-cchip__subagents')!.getBoundingClientRect();
+        const nameEl = openEl.querySelector<HTMLElement>('.nk-cchip__name')!;
+        const lineR = openEl.querySelector<HTMLElement>('.nk-cchip__line')!.getBoundingClientRect();
+        const siblings = [...rowEl.querySelectorAll<HTMLElement>('.nk-cchip')].map((el, i) => {
+          if (i === 2) return null;
+          const r = el.getBoundingClientRect();
+          return r.left - rowLeft - padStart;
+        });
+        const heldStart = from - lake.from >= 1;
+        const heldEnd = !heldStart && lake.to - to >= 1 && lake.width <= to - from;
+        const expectedW = heldStart
+          ? Math.min(lake.width, Math.max(most, lake.to - from))
+          : heldEnd
+            ? Math.min(lake.width, Math.max(most, to - lake.from))
+            : lake.width;
+        const pinnedEdgeOk = heldStart
+          ? Math.abs(br.left - (sr.left + padStart)) <= 1.5
+          : heldEnd
+            ? Math.abs(br.right - (sr.right - padEnd)) <= 1.5
+            : true;
+        return {
+          from,
+          expectedW,
+          actualW: br.width,
+          pinnedEdgeOk,
+          doesW: doesR.width,
+          subW: subR.width,
+          insideBody: doesR.left >= br.left && subR.right <= br.right + 0.5,
+          ellipsized: expectedW < lake.width ? nameEl.scrollWidth > nameEl.clientWidth : true,
+          lineMatches: Math.abs(lineR.width - (br.width - parseFloat(getComputedStyle(body).paddingLeft) - parseFloat(getComputedStyle(body).paddingRight) - parseFloat(getComputedStyle(body).borderLeftWidth) - parseFloat(getComputedStyle(body).borderRightWidth))) <= 1.5,
+          siblings,
+        };
+      },
+      { padStart: baseline.padStart, padEnd: baseline.padEnd, most: baseline.most, lake: lakePlace },
+    );
+
+    if (Math.abs(snap.actualW - snap.expectedW) > 1.5) faults.push(`scroll=${target}: width ${snap.actualW} != ${snap.expectedW}`);
+    if (!snap.pinnedEdgeOk) faults.push(`scroll=${target}: edge not pinned`);
+    if (Math.abs(snap.doesW - baseline.doesW) > 0.5 || Math.abs(snap.subW - baseline.subW) > 0.5 || !snap.insideBody) {
+      faults.push(`scroll=${target}: sign/subagents squeezed (${snap.doesW}, ${snap.subW})`);
+    }
+    if (!snap.ellipsized) faults.push(`scroll=${target}: name did not ellipsize`);
+    if (!snap.lineMatches) faults.push(`scroll=${target}: context line width mismatch`);
+    snap.siblings.forEach((pos, idx) => {
+      if (pos !== null && Math.abs(pos - baseline.places[idx]!.from) > 1) {
+        faults.push(`scroll=${target}: sibling ${idx} moved (${pos} != ${baseline.places[idx]!.from})`);
+      }
+    });
+  }
+  expect(faults).toEqual([]);
+
+  // Held at start (scrolled all the way to the end): freed space to the right of the narrowed body clicks the chip behind it.
+  await page.evaluate((left) => document.querySelector<HTMLElement>('.nk-scb__scroll')!.scrollTo({ left, behavior: 'instant' }), baseline.maxScroll);
+  await rests();
+  const atStart = await page.evaluate(() => {
+    const openEl = document.querySelector<HTMLElement>('.nk-cchip--on')!;
+    const body = openEl.querySelector<HTMLElement>('.nk-cchip__body')!;
+    const or = openEl.getBoundingClientRect();
+    const br = body.getBoundingClientRect();
+    return { bodyX: br.left + br.width / 2, bodyY: br.top + br.height / 2, freedX: br.right + (or.right - br.right) / 2, freedY: br.top + br.height / 2, freedWide: or.right - br.right };
+  });
+  expect(atStart.freedWide).toBeGreaterThan(30);
+  await heard();
+  await page.mouse.click(atStart.bodyX, atStart.bodyY);
+  expect(await heard()).toEqual(['opens lake']);
+  await page.mouse.click(atStart.freedX, atStart.freedY);
+  const behindStart = await heard();
+  expect(behindStart.length).toBe(1);
+  expect(behindStart[0]).not.toBe('opens lake');
+
+  // Held at end (scrolled to 0): freed space to the left of the narrowed body clicks the chip behind it.
+  await page.evaluate(() => document.querySelector<HTMLElement>('.nk-scb__scroll')!.scrollTo({ left: 0, behavior: 'instant' }));
+  await rests();
+  const atEnd = await page.evaluate(() => {
+    const openEl = document.querySelector<HTMLElement>('.nk-cchip--on')!;
+    const body = openEl.querySelector<HTMLElement>('.nk-cchip__body')!;
+    const or = openEl.getBoundingClientRect();
+    const br = body.getBoundingClientRect();
+    return { bodyX: br.left + br.width / 2, bodyY: br.top + br.height / 2, freedX: or.left + (br.left - or.left) / 2, freedY: br.top + br.height / 2, freedWide: br.left - or.left };
+  });
+  expect(atEnd.freedWide).toBeGreaterThan(30);
+  await heard();
+  await page.mouse.click(atEnd.bodyX, atEnd.bodyY);
+  expect(await heard()).toEqual(['opens lake']);
+  await page.mouse.click(atEnd.freedX, atEnd.freedY);
+  const behindEnd = await heard();
+  expect(behindEnd.length).toBe(1);
+  expect(behindEnd[0]).not.toBe('opens lake');
+});
+
+test('fades, waiting hand, panel peak, and RTL all use the narrowed visible width of the open chip', async () => {
+  // Open chip is narrowed at the start edge; waiting hand and fade begin right beside its visible body, and panel peak points at the body middle.
+  await show({ sessions: [...LONG_SESSIONS], open: 'lake', hasPanel: true, panelAbout: 'lake', states: { s1: 'asks', s5: 'rests' } }, 411);
+  await scrollBy(400);
+  const metrics = await page.evaluate(() => {
+    const scroll = document.querySelector<HTMLElement>('.nk-scb__scroll')!;
+    const body = document.querySelector<HTMLElement>('.nk-cchip--on .nk-cchip__body')!;
+    const sessions = document.querySelector<HTMLElement>('.nk-scb__sessions')!;
+    const handEl = document.querySelector<HTMLElement>('.nk-scb__waits--start')!;
+    const svg = document.querySelector<SVGSVGElement>('.nk-scb__line')!;
+    const d = svg.querySelector('path')!.getAttribute('d') ?? '';
+    const match = /L(-?[\d.]+) 0\.5/.exec(d);
+    const tipX = svg.getBoundingClientRect().left + Number(match![1]);
+    const br = body.getBoundingClientRect();
+    const sr = scroll.getBoundingClientRect();
+    const hr = handEl.getBoundingClientRect();
+    return {
+      heldStartVar: parseFloat(sessions.style.getPropertyValue('--nk-scb-held-start')),
+      expectedHeldStart: br.right - sr.left,
+      handLeft: hr.left,
+      bodyRight: br.right,
+      tipX,
+      bodyCenter: br.left + br.width / 2,
+    };
+  });
+  expect(Math.abs(metrics.heldStartVar - metrics.expectedHeldStart)).toBeLessThanOrEqual(1.5);
+  expect(Math.abs(metrics.handLeft - metrics.bodyRight)).toBeLessThanOrEqual(1.5);
+  expect(Math.abs(metrics.tipX - metrics.bodyCenter)).toBeLessThanOrEqual(1.5);
+
+  // Keyboard Shift+Tab from a chip after the narrowed open chip brings the focused chip clear of the narrowed body.
+  await show({ sessions: [...LONG_SESSIONS], open: 'lake' }, 411);
+  await scrollBy(400);
+  await page.getByRole('button', { name: 'South Pond' }).focus();
+  await page.keyboard.press('Shift+Tab');
+  await rests();
+  const keyCheck = await page.evaluate(() => {
+    const body = document.querySelector<HTMLElement>('.nk-cchip--on .nk-cchip__body')!.getBoundingClientRect();
+    const active = document.activeElement!.getBoundingClientRect();
+    return { name: document.activeElement!.getAttribute('aria-label')!.split(',')[0]!, activeLeft: active.left, bodyRight: body.right };
+  });
+  expect(keyCheck.name).toBe('West Mill');
+  expect(keyCheck.activeLeft).toBeGreaterThanOrEqual(keyCheck.bodyRight - 1);
+
+  // RTL: narrowed at start (right edge) and end (left edge), freed space clicks chip behind it.
+  await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+  try {
+    await show({ sessions: [...LONG_SESSIONS], open: 'lake' }, 411);
+    await scrollBy(-400);
+    const rtlStart = await page.evaluate(() => {
+      const scroll = document.querySelector<HTMLElement>('.nk-scb__scroll')!;
+      const openEl = document.querySelector<HTMLElement>('.nk-cchip--on')!;
+      const body = openEl.querySelector<HTMLElement>('.nk-cchip__body')!;
+      const sr = scroll.getBoundingClientRect();
+      const or = openEl.getBoundingClientRect();
+      const br = body.getBoundingClientRect();
+      return {
+        pinnedRight: Math.abs(br.right - (sr.right - 8)) <= 1.5,
+        narrower: br.width < or.width - 20,
+        freedX: or.left + (br.left - or.left) / 2,
+        freedY: br.top + br.height / 2,
+      };
+    });
+    expect([rtlStart.pinnedRight, rtlStart.narrower]).toEqual([true, true]);
+    await heard();
+    await page.mouse.click(rtlStart.freedX, rtlStart.freedY);
+    const behindRtl = await heard();
+    expect(behindRtl.length).toBe(1);
+    expect(behindRtl[0]).not.toBe('opens lake');
+  } finally {
+    await page.evaluate(() => (document.documentElement.dir = ''));
+  }
 });

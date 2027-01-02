@@ -36,7 +36,7 @@ import { PANEL_WIDE, panelCorner } from '../sessionPanelMovement.js';
 import { availableWidth } from '../sessionPanelSizes.js';
 import type { NockerlSession } from '../sessions.js';
 import { isStill, play, pull, wantsLessMotion, type Moving } from '../spring.js';
-import type { RowMetrics } from './useSessionRow.js';
+import { LEAST_HELD, type RowMetrics } from './useSessionRow.js';
 
 const MIN_FLIGHT_PIXELS = 120;
 
@@ -139,7 +139,7 @@ function prepareFlight(
   const finalViewW = Math.max(0, finalClosedW - geom.borderX - (toolsW > 0 ? 4 + toolsW : 0) - startPad - endPad);
   const startScroll = Math.abs(scroll.scrollLeft);
   flyingIndices.sort((a, b) => a - b);
-  const targetScroll = scrollTargetForNew(places, flyingIndices, openIndex, finalViewW, startScroll, EDGE_FADE_PX);
+  const targetScroll = scrollTargetForNew(places, flyingIndices, openIndex, finalViewW, startScroll, EDGE_FADE_PX, LEAST_HELD);
   const pixels = Math.max(geom.targetH, Math.abs(geom.openW - finalClosedW), maxSpan, MIN_FLIGHT_PIXELS);
 
   return {
