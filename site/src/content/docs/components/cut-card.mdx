@@ -94,14 +94,10 @@ export function SettingsPage() {
 <Fragment slot="kotlin">
 
 ```kotlin
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -114,6 +110,8 @@ import com.dizyx.nockerl.design.components.NockerlAvatarSize
 import com.dizyx.nockerl.design.components.NockerlCutCard
 import com.dizyx.nockerl.design.components.NockerlCutPart
 import com.dizyx.nockerl.design.components.NockerlListItem
+import com.dizyx.nockerl.design.components.NockerlPageHead
+import com.dizyx.nockerl.design.components.NockerlPageWord
 import com.dizyx.nockerl.design.components.NockerlSelect
 import com.dizyx.nockerl.design.components.NockerlSwitch
 
@@ -122,54 +120,54 @@ var open by remember { mutableStateOf<String?>("voice") }
 var backup by remember { mutableStateOf("DeepInfra") }
 var vibrate by remember { mutableStateOf(true) }
 
-// Pass the page's scrollState so the card fills what is left of the page and scrolls opened parts into view.
-Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-    NockerlCutCard(
-        parts = listOf(
-            NockerlCutPart(
-                id = "voice",
-                name = "Voice",
-                sign = { Icon(Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(48.dp)) },
-            ) {
-                NockerlListItem(
-                    primary = "Backup",
-                    secondary = "When the cluster is off",
-                    trailing = {
-                        NockerlSelect(
-                            label = "Backup",
-                            options = listOf("DeepInfra", "Venice"),
-                            selected = backup,
-                            onSelect = { backup = it },
-                            optionLabel = { it },
-                            quiet = true,
-                        )
-                    },
-                )
-                NockerlListItem(
-                    primary = "Vibrate",
-                    trailing = {
-                        NockerlSwitch(
-                            checked = vibrate,
-                            onCheckedChange = { vibrate = it },
-                            contentDescription = "Vibrate",
-                        )
-                    },
-                )
-            },
-            NockerlCutPart(
-                id = "account",
-                name = "Account",
-                sign = { NockerlAvatar(name = "Ada Lovelace", size = NockerlAvatarSize.LG) },
-            ) {
-                NockerlListItem(primary = "Ada Lovelace", secondary = "ada@garden.example")
-            },
-        ),
-        open = open,
-        onOpenChange = { open = it },
-        scrollState = scroll,
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
+// The card owns its scrolling page: `above` scrolls away with it, and closed parts fill what is left.
+NockerlCutCard(
+    parts = listOf(
+        NockerlCutPart(
+            id = "voice",
+            name = "Voice",
+            sign = { Icon(Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(48.dp)) },
+        ) {
+            NockerlListItem(
+                primary = "Backup",
+                secondary = "When the cluster is off",
+                trailing = {
+                    NockerlSelect(
+                        label = "Backup",
+                        options = listOf("DeepInfra", "Venice"),
+                        selected = backup,
+                        onSelect = { backup = it },
+                        optionLabel = { it },
+                        quiet = true,
+                    )
+                },
+            )
+            NockerlListItem(
+                primary = "Vibrate",
+                trailing = {
+                    NockerlSwitch(
+                        checked = vibrate,
+                        onCheckedChange = { vibrate = it },
+                        contentDescription = "Vibrate",
+                    )
+                },
+            )
+        },
+        NockerlCutPart(
+            id = "account",
+            name = "Account",
+            sign = { NockerlAvatar(name = "Ada Lovelace", size = NockerlAvatarSize.LG) },
+        ) {
+            NockerlListItem(primary = "Ada Lovelace", secondary = "ada@garden.example")
+        },
+    ),
+    open = open,
+    onOpenChange = { open = it },
+    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp),
+    above = { NockerlPageHead(pages = listOf(NockerlPageWord("settings", "Settings")), open = "settings") },
+    scrollState = scroll,
+    modifier = Modifier.fillMaxSize(),
+)
 ```
 
 </Fragment>
@@ -217,11 +215,13 @@ Each item in `parts` is a `NockerlCutPart`:
   nameLabel="Parameter"
   rows={[
     { name: 'parts', type: 'List<NockerlCutPart>', required: true, description: 'The parts of the card, in order.' },
-    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxSize()</code> when the card is the page.' },
     { name: 'open', type: 'String?', default: 'null', description: 'The open part id when controlled, or <code>null</code> when all parts are closed. Used when <code>onOpenChange</code> is passed.' },
     { name: 'onOpenChange', type: '((String?) -> Unit)?', default: 'null', description: 'Called with the next open part id, or <code>null</code> when closed. Omit to let the card keep track by itself.' },
     { name: 'defaultOpen', type: 'String?', default: 'null', description: 'The part that starts open while uncontrolled.' },
-    { name: 'scrollState', type: 'ScrollState?', default: 'null', description: 'Pass the enclosing page\'s <code>ScrollState</code> so the card fills remaining page height when stacked and keeps opened parts in view.' },
+    { name: 'contentPadding', type: 'PaddingValues', default: 'PaddingValues(0.dp)', description: 'Padding around the card and at the top and bottom of the scrollable page.' },
+    { name: 'above', type: '(@Composable () -> Unit)?', default: 'null', description: 'Optional content above the card that scrolls away with it, such as <code>NockerlPageHead</code>.' },
+    { name: 'scrollState', type: 'ScrollState', default: 'rememberScrollState()', description: 'Scroll state driving the card when given a bounded height. Inside an already-scrolling container, the card does not scroll on its own.' },
   ]}
 />
 
@@ -248,7 +248,7 @@ There is no `NockerlCutCard` on Swift yet.
 
 <DocCallout tone="note" title="Where the platforms differ">
 - **Web and Kotlin:** both ship `NockerlCutCard` with the same 3-degree cut geometry, springs, lazy content mounting, slanted focus
-  ring, and 980 layout switch. On the web, the card fills a flex column by itself; on Kotlin, passing `scrollState` fills the
-  remaining viewport inside a scrolling `Column` without counting pixels.
+  ring, and 980 layout switch. On the web, the card grows inside a flex column page; on Kotlin, the card owns its scrollable page
+  with `contentPadding`, `above`, and `scrollState` (and falls back to its natural height inside an already-scrolling parent).
 - **Swift:** has none yet.
 </DocCallout>

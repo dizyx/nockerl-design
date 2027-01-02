@@ -9,4 +9,5 @@
 
 ### Android
 
+- **New: `NockerlCutCard` owns its scrolling page,** with `contentPadding`, `above`, and `scrollState`, filling the remaining viewport on the first frame when bounded and falling back to its natural height inside an already-scrolling parent.
 - **New: `NockerlListItem`,** a flat row for settings and action lists with leading icon, primary and secondary text, trailing controls, navigation chevron, danger tone, hairline dividers, 56 dp minimum height, and TalkBack row merging with independent trailing controls.
