@@ -67,7 +67,7 @@ async function mountCard(opts: MountCardOpts): Promise<void> {
           title="SupercalifragilisticexpialidociousConfigurationManagerIdentifier"
           note={'A '.repeat(100)}
           icon={gear}
-          count={42}
+          count={1280}
           actions={actions3}
           foot={(
             <>

@@ -99,6 +99,7 @@ export const NOCKERL_CARD_STYLES = `
 .nk-card__lead { flex: 1 1 min(8.5rem, calc(100% - var(--space-10))); min-width: 0; display: flex; align-items: center; gap: var(--space-3); }
 .nk-card__titles { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
 .nk-card__title-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.nk-card__title-row > .nk-badge { flex: none; }
 .nk-card__title { flex: 0 1 auto; min-width: 0; margin: 0; font-size: var(--font-size-14); font-weight: var(--font-weight-label); line-height: var(--font-line-height-20); color: var(--color-on-card); }
 .nk-card__title-text { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-card__note { margin: 0; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

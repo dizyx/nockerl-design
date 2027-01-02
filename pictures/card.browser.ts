@@ -44,11 +44,13 @@ test('stress: long unbroken title, 200-letter note, 3 actions at 224px and 320px
           overflowsX: card.scrollWidth > card.clientWidth + 1,
           titleVisible: tr.width > 40 && tr.right <= cr.right + 1 && tr.left >= cr.left - 1,
           allActionsInside: btns.every((b) => b.left >= cr.left - 1 && b.right <= cr.right + 1 && b.width >= 30),
+          // A name without an end never squeezes the number behind it.
+          countWhole: [...card.querySelectorAll<HTMLElement>('.nk-badge')].every((b) => b.scrollWidth <= b.clientWidth),
         };
       });
     });
     for (const item of check) {
-      expect({ ...cfg, ...item }).toEqual({ ...cfg, id: item.id, overflowsX: false, titleVisible: true, allActionsInside: true });
+      expect({ ...cfg, ...item }).toEqual({ ...cfg, id: item.id, overflowsX: false, titleVisible: true, allActionsInside: true, countWhole: true });
     }
     // At 224px the two-word title is not cut off because actions wrap neatly onto a second row.
     if (cfg.width === 224) {
