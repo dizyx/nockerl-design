@@ -47,9 +47,9 @@ enum class NockerlButtonVariant {
 
     /**
      * **Secondary** is the soft *tonal* cyan echo: a low-alpha
-     * [NockerlColors.accentPrimarySoft] fill plus a thin cyan hairline and cyan
-     * label. The supporting action next to a Primary (e.g. "Allow all" beside
-     * "Approve").
+     * [NockerlColors.accentPrimarySoft] fill plus a thin cyan edge, that accent at
+     * 28 %, and a cyan label. The supporting action next to a Primary (e.g. "Allow all"
+     * beside "Approve").
      */
     SECONDARY,
 
@@ -77,6 +77,15 @@ enum class NockerlButtonVariant {
 }
 
 /**
+ * The edge of a [NockerlButtonVariant.SECONDARY] button: its accent at this strength, as the browser
+ * and the Mac draw it.
+ */
+private const val SECONDARY_EDGE_ALPHA = 0.28f
+
+/** How much of the card's ink a [NockerlButtonVariant.PRIMARY] and a [NockerlButtonVariant.SECONDARY] still have as a ground when nobody can press them. */
+private const val DISABLED_GROUND_ALPHA = 0.04f
+
+/**
  * Resolve a [NockerlButtonVariant] to its concrete fill/content/border colors. A solid
  * fill has no [content] of its own: the ink is picked for the fill.
  */
@@ -100,7 +109,7 @@ private fun NockerlButtonVariant.resolve(colors: NockerlColors): VariantColors =
             VariantColors(
                 fill = colors.accentPrimarySoft,
                 content = colors.onAccentPrimarySoft,
-                border = colors.accentPrimary,
+                border = colors.accentPrimary.copy(alpha = SECONDARY_EDGE_ALPHA),
             )
 
         NockerlButtonVariant.TERTIARY ->
@@ -122,6 +131,36 @@ private fun NockerlButtonVariant.resolve(colors: NockerlColors): VariantColors =
                 fill = Color.Transparent,
                 content = colors.onCardError,
                 border = colors.statusError,
+            )
+    }
+
+/**
+ * The look of a button that nobody can press: gray words, and the thin gray edge of a card. Only
+ * [NockerlButtonVariant.PRIMARY] and [NockerlButtonVariant.SECONDARY] keep a ground, the same faint
+ * wash, and a ghost keeps only its words.
+ */
+@Composable
+private fun NockerlButtonVariant.resolveWhenDisabled(colors: NockerlColors): VariantColors =
+    when (this) {
+        NockerlButtonVariant.PRIMARY, NockerlButtonVariant.SECONDARY ->
+            VariantColors(
+                fill = colors.onCard.copy(alpha = DISABLED_GROUND_ALPHA),
+                content = colors.onCardMuted,
+                border = colors.cardHairline,
+            )
+
+        NockerlButtonVariant.TERTIARY, NockerlButtonVariant.DESTRUCTIVE ->
+            VariantColors(
+                fill = Color.Transparent,
+                content = colors.onCardMuted,
+                border = colors.cardHairline,
+            )
+
+        NockerlButtonVariant.GHOST ->
+            VariantColors(
+                fill = Color.Transparent,
+                content = colors.onCardMuted,
+                border = null,
             )
     }
 
@@ -164,7 +203,9 @@ enum class NockerlButtonSize(
  * @param variant the fill-ladder style (defaults to [NockerlButtonVariant.PRIMARY]).
  * @param size the shared sm/md/lg ramp (defaults to [NockerlButtonSize.MD]);
  *   the touch target never drops below the platform floor.
- * @param enabled when `false`, the button is dimmed and non-interactive.
+ * @param enabled when `false`, the button is non-interactive and wears the quiet gray look:
+ *   `onCardMuted` words, the thin `cardHairline` edge, and the faint wash of `onCard` as its ground,
+ *   except a ghost, which keeps only its gray words.
  * @param contentPadding inner padding around the content row.
  * @param maxLines maximum label lines before the text ellipsizes (defaults to
  *   [Int.MAX_VALUE], no cap). Pass `1` for a single-line button whose label
@@ -187,13 +228,14 @@ fun NockerlButton(
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
-    val look = variant.resolve(LocalNockerlColors.current)
+    val colors = LocalNockerlColors.current
+    val look = if (enabled) variant.resolve(colors) else variant.resolveWhenDisabled(colors)
     val isLit = variant == NockerlButtonVariant.PRIMARY
     ButtonWithLook(
         text = text,
         onClick = onClick,
         modifier = modifier,
-        v = look,
+        look = look,
         isLit = isLit,
         size = size,
         enabled = enabled,
@@ -212,7 +254,14 @@ internal fun NeutralButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val look = LocalNockerlColors.current.run { VariantColors(Color.Transparent, content = onCard, border = divider) }
+    val colors = LocalNockerlColors.current
+    val look =
+        if (enabled) {
+            VariantColors(Color.Transparent, content = colors.onCard, border = colors.divider)
+        } else {
+            // A button that nobody can press looks like one of the quiet variants, as a TERTIARY does.
+            VariantColors(Color.Transparent, content = colors.onCardMuted, border = colors.cardHairline)
+        }
     val size = NockerlButtonSize.MD
     ButtonWithLook(text, onClick, modifier, look, isLit = false, size, enabled, size.padding, Int.MAX_VALUE)
 }
@@ -222,7 +271,7 @@ private fun ButtonWithLook(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier,
-    v: VariantColors,
+    look: VariantColors,
     isLit: Boolean,
     size: NockerlButtonSize,
     enabled: Boolean,
@@ -232,11 +281,7 @@ private fun ButtonWithLook(
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
     val colors = LocalNockerlColors.current
-    val fill = if (enabled) v.fill else v.fill.copy(alpha = v.fill.alpha * DISABLED_ALPHA)
-    val ink = v.content ?: colors.inkOn(fill)
-    val content = if (enabled) ink else ink.copy(alpha = DISABLED_ALPHA)
-    val border =
-        v.border?.let { if (enabled) it else it.copy(alpha = DISABLED_ALPHA) }
+    val ink = look.content ?: colors.inkOn(look.fill)
 
     val inCard = isInCardChrome()
     val touchModifier =
@@ -252,20 +297,20 @@ private fun ButtonWithLook(
     NockerlControlContainer(
         onClick = onClick,
         enabled = enabled,
-        fill = fill,
-        border = border,
+        fill = look.fill,
+        border = look.border,
         minWidth = size.height,
         minHeight = size.height,
         // The solid primary wears the top catch-light (enabled only,
         // a dimmed disabled fill stays flat).
         litHighlight = isLit && enabled,
-        // Everything with an edge. The primary one is solid anyway, and a ghost has no ground at all.
-        isSolid = v.border != null,
+        // Everything with an edge, a primary that nobody can press included. A ghost has no ground at all.
+        isSolid = look.border != null,
         // Touch floor: the visual box may be 32dp (SM); the interactive area keeps
         // the platform minimum (48dp on Android).
         modifier = touchModifier,
     ) {
-        CompositionLocalProvider(LocalContentColor provides content) {
+        CompositionLocalProvider(LocalContentColor provides ink) {
             Row(
                 modifier = Modifier.padding(contentPadding),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -280,7 +325,7 @@ private fun ButtonWithLook(
                         } else {
                             NockerlControlTextStyle
                         },
-                    color = content,
+                    color = ink,
                     maxLines = maxLines,
                     overflow = TextOverflow.Ellipsis,
                     // What stands behind the words is measured first, so a long label doesn't push it out.

@@ -107,9 +107,10 @@ export const NOCKERL_BUTTON_STYLES = `
   box-shadow: ${dropShadow('level2')}, inset 0 var(--space-px) 0 var(--color-surface-highlight); }
 .nk-btn--primary:active:not(:disabled) { filter: brightness(.9); transform: translateY(0) scale(.985);
   box-shadow: ${dropShadow('level1')}, inset 0 var(--space-px) var(--space-0-5) color-mix(in srgb, var(--color-shadow-tint) 25%, transparent); }
-.nk-btn--primary:disabled { background: var(--color-card-surface1); color: var(--color-on-card-muted); box-shadow: none; }
+/* A primary that cannot be pressed has the ground and the edge of a secondary that cannot be pressed, so on a card one still sees a button. */
+.nk-btn--primary:disabled { --nk-btn-wash: color-mix(in srgb, var(--color-on-card) 4%, transparent); background-color: var(--nk-btn-wash); color: var(--color-on-card-muted); box-shadow: none; border-color: var(--color-card-hairline); }
 /* On the triangles each of these is solid like a card, and lies on them. On a card it is only its edge and its wash. */
-.nk-btn--secondary, .nk-btn--tertiary, .nk-btn--destructive, .nk-btn.is-pressed {
+.nk-btn--secondary, .nk-btn--tertiary, .nk-btn--destructive, .nk-btn--primary:disabled, .nk-btn.is-pressed {
   background-image: ${ON_TRIANGLES} linear-gradient(var(--nk-btn-wash), var(--nk-btn-wash)), linear-gradient(180deg, var(--color-card-surface2), var(--color-card-surface1));
   background-origin: border-box; }
 .nk-btn--secondary, .nk-btn--tertiary, .nk-btn--destructive, .nk-btn.is-pressed:not(.nk-btn--primary) {

@@ -143,8 +143,8 @@ public struct NockerlButtonStyle: ButtonStyle {
             // (enabled only: a dimmed disabled fill stays flat).
             let lit = variant == .primary && isEnabled
             // On the triangles, a button with an edge is solid like a card and lies on them. A full one is solid anyway,
-            // and one without an edge is only words.
-            let isSolid = onTriangles && variant != .primary && variant != .ghost
+            // and one without an edge is only words. A primary that cannot be pressed has a gray edge, so it lies there too.
+            let isSolid = onTriangles && variant != .ghost && (variant != .primary || !isEnabled)
 
             configuration.label
                 .font(.nockerl(size: size.fontSize, weight: .light))
@@ -196,11 +196,11 @@ private struct ButtonVariantSpec {
 
     init(variant: NockerlButtonVariant, palette: NockerlPalette, enabled: Bool) {
         // Disabled damps the whole family to a muted label + hairline border + reduced fill,
-        // and stays clearly visible (never invisible).
+        // and stays clearly visible (never invisible). Only a ghost has no edge at all.
         guard enabled else {
             self.fill = AnyShapeStyle(palette.cardSurface1)
             self.label = palette.onCardMuted
-            self.border = variant == .primary || variant == .ghost ? nil : palette.cardHairline
+            self.border = variant == .ghost ? nil : palette.cardHairline
             return
         }
 
