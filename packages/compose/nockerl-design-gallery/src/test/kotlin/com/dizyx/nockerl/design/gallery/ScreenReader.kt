@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import org.robolectric.RuntimeEnvironment
@@ -59,6 +60,34 @@ private fun SemanticsNode.words(): String {
     val names = config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
     val texts = config.getOrNull(SemanticsProperties.Text).orEmpty()
     return (names + texts).joinToString()
+}
+
+/** Labels exposed inside an editable field's real Android accessibility subtree. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.fieldAccessibilityLabels(): List<String> {
+    val field =
+        onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode()
+    val provider = (field.root as ViewRootForTest).view.accessibilityNodeProvider
+    val out = mutableListOf<String>()
+
+    fun walk(node: SemanticsNode) {
+        for (child in node.children) {
+            val info = provider.createAccessibilityNodeInfo(child.id)
+            if (info?.isClickable == true) continue
+            if (info != null && info.isImportantForAccessibility) {
+                val label =
+                    info.text?.toString()?.takeIf { it.isNotEmpty() }
+                        ?: info.contentDescription?.toString()?.takeIf { it.isNotEmpty() }
+                if (label != null) out += label
+            }
+            walk(child)
+        }
+    }
+    walk(field)
+    return out
 }
 
 /** Under this name, Compose tells its own tests which one is read next. */

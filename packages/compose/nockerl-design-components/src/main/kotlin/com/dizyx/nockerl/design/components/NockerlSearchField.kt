@@ -12,8 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -65,13 +67,26 @@ fun NockerlSearchField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.semantics { this.contentDescription = accessibleName },
+        modifier = modifier,
         enabled = enabled,
-        placeholder = { Text(placeholder) },
+        placeholder = {
+            Text(
+                text = placeholder,
+                modifier = if (placeholder == accessibleName) Modifier.clearAndSetSemantics {} else Modifier,
+            )
+        },
         leadingIcon = {
+            // Compose drops contentDescription on merging EditText nodes with children; binding the
+            // name as text on the always-present leading icon keeps it in TalkBack and uiautomator.
             Icon(
                 imageVector = Icons.Filled.Search,
-                contentDescription = null, // decorative; the field itself is named
+                contentDescription = null,
+                modifier =
+                    if (accessibleName.isNotEmpty()) {
+                        Modifier.semantics { text = AnnotatedString(accessibleName) }
+                    } else {
+                        Modifier
+                    },
                 tint = colors.onCardMuted,
             )
         },
