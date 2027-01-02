@@ -54,7 +54,7 @@ interface Mounted {
   render: (next?: Partial<MountedProps>) => Promise<void>;
 }
 interface MountedProps {
-  tools: NockerlTool[];
+  tools: readonly NockerlTool[];
   startTool: string | undefined;
   around: (one: React.ReactElement) => React.ReactElement;
   name: string;
@@ -80,7 +80,9 @@ async function mount(props: Partial<NockerlProjectPageProps> = {}, around: (one:
           heard.push(id);
           setTool(id);
         }}
-      />,
+      >
+        {props.children ?? null}
+      </NockerlProjectPage>,
     );
   }
   const shown = (next: Partial<MountedProps> = {}): Partial<MountedProps> => ({
@@ -123,10 +125,10 @@ test('a click on the name opens it like a sign of a tool, and puts it away when 
     ['Files', 'false'],
     ['About', 'true'],
   ]);
-  expect(host.querySelector('[data-page="about"]')).not.toBeNull();
+  expect(host.querySelector('[data-page="about"]') !== null).toBe(true);
   await act(() => void nameButton(host).click());
   expect(heard).toEqual(['about', undefined]);
-  expect(host.querySelector('.nk-pp__pane')).toBeNull();
+  expect(host.querySelector('.nk-pp__pane') === null).toBe(true);
   // The app can open it, and a click on the name closes it again.
   await render({ startTool: 'about' });
   await act(() => void nameButton(host).click());
@@ -163,12 +165,22 @@ test('without such a tool, a click on the name brings the names of the line', as
   expect([taps, second.heard]).toEqual([[], ['about']]);
 });
 
-test('when the pane closes, the keyboard goes back to the name at the pill', async () => {
-  const { host, heard } = await mount({ tool: 'about' });
+test('when the pane closes, the keyboard goes back to the name at the pill, or to the open row beside the page', async () => {
+  const { host } = await mount({ tool: 'about' });
   const tab = host.querySelector<HTMLElement>('.nk-pp__pane [role="tab"][tabindex="0"]')!;
   await act(() => tab.focus());
-  expect(document.activeElement).toBe(tab);
+  expect(document.activeElement === tab).toBe(true);
   const close = host.querySelector<HTMLButtonElement>('.nk-pp__pane button[aria-label="Close"]')!;
   await act(() => void close.click());
-  expect(document.activeElement).toBe(nameButton(host));
+  expect(document.activeElement === nameButton(host)).toBe(true);
+  await act(() => root?.unmount());
+  root = undefined;
+  document.body.replaceChildren();
+  const focused: string[] = [];
+  const frame: NavFrame = { width: 1440, isAcross: false, hasNames: true, toggleNames: () => {}, setAbout: () => () => {}, focusOpen: () => void focused.push('open') };
+  const wide = await mount({ tool: 'about' }, (one) => <NavFrameContext value={frame}>{one}</NavFrameContext>);
+  const wideTab = wide.host.querySelector<HTMLElement>('.nk-pp__pane [role="tab"][tabindex="0"]')!;
+  await act(() => wideTab.focus());
+  await act(() => void wide.host.querySelector<HTMLButtonElement>('.nk-pp__pane button[aria-label="Close"]')!.click());
+  expect(focused).toEqual(['open']);
 });

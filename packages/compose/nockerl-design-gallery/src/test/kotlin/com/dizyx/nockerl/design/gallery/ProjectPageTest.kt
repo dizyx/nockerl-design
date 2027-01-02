@@ -1,18 +1,32 @@
 package com.dizyx.nockerl.design.gallery
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlNavGroup
 import com.dizyx.nockerl.design.components.NockerlRunsOn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -193,4 +207,169 @@ class ProjectPageTest {
             rests()
             toolButton("Files").assertIsFocused()
         }
+
+    @Test
+    fun `the pill leaves out the About tool, and a tap on the name opens and closes it`() {
+        app.tools = GreenhousePageTools
+        show {
+            assertEquals(listOf("Tasks", "Files"), inPill(GreenhousePageTools))
+            onNode(hasText("Greenhouse")).performClick()
+            rests()
+            assertEquals(listOf("tool about"), app.heard)
+            assertTrue(isPaneThere("Tasks, Files, About"))
+            word("About").assertIsSelected()
+            onNodeWithTag("about").assertExists()
+            onNode(hasText("Greenhouse")).performClick()
+            rests()
+            assertEquals(listOf("tool about", "tool null"), app.heard)
+            assertFalse(isPaneThere("Tasks, Files, About"))
+        }
+    }
+
+    @Test
+    fun `without an About tool, a tap on the name brings all names of the line`() {
+        show {
+            assertFalse(areNamesThere())
+            onNode(hasText("Greenhouse")).performClick()
+            rests()
+            assertTrue(areNamesThere())
+            assertEquals(emptyList<String>(), app.heard)
+        }
+    }
+
+    @Test
+    fun `when the About pane closes, the keyboard goes back to the name at the pill, or to the open row`() {
+        app.tools = GreenhousePageTools
+        app.tool = "about"
+        show {
+            enterByKeys(app, onNode(hasContentDescription("Close")))
+            rests()
+            onNode(hasText("Greenhouse")).assertIsFocused()
+        }
+        val garden = Garden(1440, 800).apply { defaultOut = true }
+        app.tool = "about"
+        showInChat(content = {
+            Column {
+                // A focusable before the line ensures focus returns to the open row on purpose, not by fallback.
+                Box(Modifier.size(1.dp).focusable())
+                garden.App { app.Page() }
+            }
+        }) {
+            enterByKeys(app, onNode(hasContentDescription("Close")))
+            rests()
+            sign("Greenhouse").assertIsFocused()
+        }
+    }
+
+    @Test
+    fun `beside the names, a tap on the open name opens About, and a screen reader hears what it does`() {
+        app.tools = GreenhousePageTools
+        val garden =
+            Garden(1280, 800).apply {
+                defaultOut = true
+                groups = listOf(NockerlNavGroup("Garden", projects))
+            }
+        show(garden) {
+            fun openAction(): String? =
+                sign("Greenhouse")
+                    .fetchSemanticsNode()
+                    .config
+                    .getOrNull(SemanticsActions.OnClick)
+                    ?.label
+
+            assertEquals("Show About", openAction())
+            sign("Greenhouse").performClick()
+            rests()
+            assertEquals(listOf("tool about"), app.heard)
+            assertTrue(isPaneThere("Tasks, Files, About"))
+            assertEquals("Hide About", openAction())
+            sign("Greenhouse").performClick()
+            rests()
+            assertEquals(listOf("tool about", "tool null"), app.heard)
+            assertFalse(isPaneThere("Tasks, Files, About"))
+            assertEquals("Show About", openAction())
+            // With all projects open, a tap on the open sign does not toggle About.
+            onNode(hasContentDescription("Add a project")).performClick()
+            rests()
+            assertEquals("Hide the names", openAction())
+            sign("Greenhouse").performClick()
+            rests()
+            assertEquals(listOf("tool about", "tool null"), app.heard)
+        }
+    }
+
+    @Test
+    fun `the signs alone bring the names, and never the About tool`() {
+        app.tools = GreenhousePageTools
+        val garden = Garden(1280, 800)
+        show(garden) {
+            assertFalse(areNamesThere())
+            sign("Greenhouse").performClick()
+            rests()
+            assertTrue(areNamesThere())
+            assertEquals(emptyList<String>(), app.heard)
+        }
+    }
+
+    @Test
+    fun `a page that goes away takes its About back, also when the next page comes in the same moment`() {
+        app.tools = GreenhousePageTools
+        val watering =
+            GreenhousePage().apply {
+                name = "Watering"
+                tools = GreenhousePageTools
+            }
+        var hasGreenhouse by mutableStateOf(true)
+        var wateringHasAbout by mutableStateOf(false)
+        val garden =
+            Garden(1280, 800).apply {
+                defaultOut = true
+                groups = listOf(NockerlNavGroup("Garden", projects))
+            }
+        showInChat(content = {
+            garden.App { id ->
+                when {
+                    id == "greenhouse" && hasGreenhouse -> app.Page()
+                    id == "watering" && wateringHasAbout -> watering.Page()
+                    else -> Box(Modifier.fillMaxSize().testTag("plain $id"))
+                }
+            }
+        }) {
+            fun actionOf(name: String): String? =
+                sign(name)
+                    .fetchSemanticsNode()
+                    .config
+                    .getOrNull(SemanticsActions.OnClick)
+                    ?.label
+
+            assertEquals("Show About", actionOf("Greenhouse"))
+            hasGreenhouse = false
+            waitForIdle()
+            assertEquals("Hide the names", actionOf("Greenhouse"))
+            sign("Greenhouse").performClick()
+            rests()
+            assertEquals(emptyList<String>(), app.heard)
+            // Bring Greenhouse back with About, then switch to Watering (no About) while Greenhouse fades out.
+            hasGreenhouse = true
+            sign("Greenhouse").performClick()
+            rests()
+            assertEquals("Show About", actionOf("Greenhouse"))
+            mainClock.autoAdvance = false
+            garden.open = "watering"
+            goes(frames = 2)
+            assertEquals("Hide the names", actionOf("Watering"))
+            mainClock.autoAdvance = true
+            rests()
+            // Switch from Greenhouse (About) to Watering (also About): Greenhouse leaving never clears Watering.
+            wateringHasAbout = true
+            garden.open = "greenhouse"
+            rests()
+            garden.open = "watering"
+            rests()
+            assertEquals("Show About", actionOf("Watering"))
+            sign("Watering").performClick()
+            rests()
+            assertEquals(listOf("tool about"), watering.heard)
+        }
+    }
 }
