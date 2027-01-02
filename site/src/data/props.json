@@ -859,6 +859,139 @@
         }
       ]
     },
+    "NockerlCard": {
+      "file": "packages/react/src/composites/Card.tsx",
+      "propsType": "NockerlCardProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLElement>, 'title' | 'onSelect' | 'children'>, LinkAttributes",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Heading of the card. With a title, the card gets a head and corners of 12; without one, corners of 16."
+        },
+        {
+          "name": "headingLevel",
+          "type": "NockerlCardHeadingLevel",
+          "optional": true,
+          "default": "3",
+          "description": "Heading level for screen readers. Defaults to 3."
+        },
+        {
+          "name": "note",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A smaller, muted line below the title."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A sign in the head, drawn round and sunken (32px, glyph 16px). A screen reader does not hear it."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "optional": true,
+          "default": null,
+          "description": "A number shown as a soft NockerlBadge right behind the title."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Controls at the end of the head. Still pressed on their own when the card is expandable or clickable."
+        },
+        {
+          "name": "foot",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "A row at the bottom, one step lighter. Words take the room that is left, and buttons stand at its end."
+        },
+        {
+          "name": "flush",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Removes the 16px padding around the content so rows, tables, or pictures reach the card's clipped edges."
+        },
+        {
+          "name": "expandable",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Makes the whole head open and close the card, with a rotating arrow at its end."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Whether an expandable card is open (controlled)."
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Whether an expandable card starts open (uncontrolled). Defaults to false."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "optional": true,
+          "default": null,
+          "description": "Called when an expandable card is opened or closed."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Where the whole card leads. Renders a real link; with <code>onSelect</code>, a plain click calls <code>onSelect</code> instead, for a router."
+        },
+        {
+          "name": "onSelect",
+          "type": "() => void",
+          "optional": true,
+          "default": null,
+          "description": "Called on a click on the whole card (or a plain click on an <code>href</code> card). Ignored when <code>expandable</code>."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Accessible name for a clickable or link card, especially when it has no <code>title</code>."
+        },
+        {
+          "name": "level",
+          "type": "NockerlSurfaceLevel",
+          "optional": true,
+          "default": "2",
+          "description": "Elevation rung from 1 to 4. Defaults to 2."
+        },
+        {
+          "name": "flat",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Leaves out the thin line around the card."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "What stands in the card."
+        }
+      ]
+    },
     "NockerlChanges": {
       "file": "packages/react/src/composites/Changes.tsx",
       "propsType": "NockerlChangesProps",

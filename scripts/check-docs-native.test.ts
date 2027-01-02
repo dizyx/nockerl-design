@@ -53,6 +53,14 @@ test('names: something we ship, used without the import a reader needs', () => {
   expect(checkNames('NockerlBanner(message: "x")', 'swift', swift)).toEqual(['uses NockerlBanner without importing it from NockerlDesign']);
 });
 
+test('names: overloads across two Kotlin packages can be imported from either one', () => {
+  const dual: NativeApi = new Map();
+  readKotlin('package com.dizyx.nockerl.design.tokens\n@Composable\nfun NockerlCard(onClick: (() -> Unit)? = null) {}', 'A.kt', dual);
+  readKotlin('package com.dizyx.nockerl.design.components\n@Composable\nfun NockerlCard(title: String) {}', 'B.kt', dual);
+  expect(checkNames('import com.dizyx.nockerl.design.tokens.NockerlCard\nNockerlCard()', 'kotlin', dual)).toEqual([]);
+  expect(checkNames('import com.dizyx.nockerl.design.components.NockerlCard\nNockerlCard(title = "x")', 'kotlin', dual)).toEqual([]);
+});
+
 test('names: a ternary is not an argument label', () => {
   expect(checkNames('import NockerlDesign\nNockerlBanner(message: on ? a : b, intent: on ? .info : .notice)', 'swift', swift)).toEqual([]);
 });

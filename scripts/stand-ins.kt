@@ -53,6 +53,9 @@ fun confirmDelete() {}
 
 // == card
 fun openProject() {}
+fun refresh() {}
+fun reset() {}
+fun save() {}
 @Composable fun SessionSettings(modifier: Modifier = Modifier) {}
 
 // == changes
