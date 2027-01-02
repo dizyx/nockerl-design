@@ -20,7 +20,7 @@ const WEB = [
 ];
 
 /** Our app for Android needs them, and the Kotlin package does not have them. */
-const ANDROID = ['tree'];
+const ANDROID: string[] = [];
 
 export interface Unfinished {
   /** The name that the package does not have yet. */

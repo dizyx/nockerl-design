@@ -481,6 +481,9 @@ class Said(val id: String, val sentAt: Long, val from: com.dizyx.nockerl.design.
 val messages = listOf<Said>()
 fun nameOfTheDay(firstMoment: Long) = "Saturday"
 
+// == tree
+@Composable fun contentOf(path: String): com.dizyx.nockerl.design.components.NockerlFileContent? = null
+
 // == widget-grid
 class DataOfWidget(val title: String, val value: String?, val body: com.dizyx.nockerl.design.components.NockerlWidgetBody?)
 @Composable fun rememberDataOf(id: String) = DataOfWidget(id, null, null)
