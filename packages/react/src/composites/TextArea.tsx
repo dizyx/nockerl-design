@@ -228,13 +228,16 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
     corner,
     className,
     style,
+    id: givenId,
+    'aria-describedby': describedBy,
     onFocus,
     onBlur,
     ...rest
   },
   ref,
 ) {
-  const id = useId();
+  const ownId = useId();
+  const id = givenId ?? ownId;
   const helpId = `${id}-help`;
   const field = useRef<HTMLTextAreaElement>(null);
   const [focused, setFocused] = useState(false);
@@ -365,7 +368,7 @@ export const NockerlTextArea = forwardRef<HTMLTextAreaElement, NockerlTextAreaPr
           required={required || undefined}
           rows={minRows}
           aria-invalid={invalid || undefined}
-          aria-describedby={message ? helpId : undefined}
+          aria-describedby={[describedBy, message ? helpId : ''].filter(Boolean).join(' ') || undefined}
           onChange={
             inert || recording
               ? undefined

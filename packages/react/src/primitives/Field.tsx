@@ -132,11 +132,14 @@ export const NockerlTextField = forwardRef<HTMLInputElement, NockerlTextFieldPro
   type = 'text',
   className,
   style,
+  id: givenId,
+  'aria-describedby': describedBy,
   onFocus,
   onBlur,
   ...rest
 }, ref) {
-  const id = useId();
+  const ownId = useId();
+  const id = givenId ?? ownId;
   const helpId = `${id}-help`;
   const [focused, setFocused] = useState(false);
   const inert = disabled || readOnly;
@@ -205,7 +208,7 @@ export const NockerlTextField = forwardRef<HTMLInputElement, NockerlTextFieldPro
           readOnly={readOnly}
           required={required || undefined}
           aria-invalid={invalid || undefined}
-          aria-describedby={message ? helpId : undefined}
+          aria-describedby={[describedBy, message ? helpId : ''].filter(Boolean).join(' ') || undefined}
           onChange={inert ? undefined : (e) => onChange?.(e.target.value)}
           onFocus={(e) => {
             setFocused(true);
