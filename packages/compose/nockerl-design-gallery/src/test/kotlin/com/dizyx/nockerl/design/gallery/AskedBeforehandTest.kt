@@ -121,6 +121,7 @@ import com.dizyx.nockerl.design.components.NockerlToolSecondLine
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 import com.dizyx.nockerl.design.components.NockerlToolStatus.RUNNING
 import com.dizyx.nockerl.design.components.NockerlToolStatus.STOPPED
+import com.dizyx.nockerl.design.components.NockerlTree
 import com.dizyx.nockerl.design.components.NockerlWaits.NEXT_STEP
 import com.dizyx.nockerl.design.components.nockerlPanelRow
 import com.dizyx.nockerl.design.tokens.NockerlGround
@@ -319,6 +320,12 @@ class AskedBeforehandTest {
                 { NockerlChanges(ChangesFixtures.SAMPLE, onOpen = { _, _ -> }, open = "pictures/pump.png") },
             "what has changed in many files" to { NockerlChanges(ChangesFixtures.SIXTY, onOpen = { _, _ -> }) },
             "what has changed in no files" to { NockerlChanges(emptyList<NockerlChangedFile>(), onOpen = { _, _ -> }) },
+            "the files of a project" to {
+                NockerlTree(TreeFixtures.FILES, TreeFixtures.OPEN, {}, "All files", selectedId = "packages/garden.ts")
+            },
+            "the files of a project with a folder that loads and an empty one" to {
+                NockerlTree(TreeFixtures.MORE, TreeFixtures.MORE_OPEN, {}, "All files")
+            },
             "a menu around its button" to { NockerlMenu(expanded = false, {}, emptyList(), {}) { Text("More") } },
             "photos" to { NockerlPhotos(Photos.of(Photos.TEN)) },
             "one photo" to { NockerlPhotos(Photos.of(listOf(Photos.WINDOW))) },
