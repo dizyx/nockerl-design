@@ -41,22 +41,20 @@ private var crossY = 0.0
 
 /**
  * Where the fold `col` crosses the row `row`. `zig` is 1 at every second fold, where the row is
- * down, and 0 at the others. The movements depend on the place itself, so it comes closer in four
+ * down, and 0 at the others. The movements depend on the place itself, so it comes closer in three
  * steps. Writes its result to [crossX] and [crossY] to avoid per-frame allocation.
  */
 private fun crossing(
-    col: Double,
-    row: Double,
-    zig: Double,
+    col: Int,
+    row: Int,
+    zig: Int,
     time: Double,
 ) {
     var x = col * WIDE
     var y = row * TALL + zig * DEEP
-    for (i in 0 until 4) {
-        for (k in 0 until 2) {
-            val sway = swayAt(x, y, time)
-            x -= ((x / WIDE + SWAY * sin(sway) - col) * WIDE) / tightAt(sway)
-        }
+    for (i in 0 until 3) {
+        val sway = swayAt(x, y, time)
+        x -= ((x / WIDE + SWAY * sin(sway) - col) * WIDE) / tightAt(sway)
         y = TALL * (row - ROLL * sin(rollAt(x, y, time))) + zig * DEEP * (0.55 + 0.45 * tightAt(swayAt(x, y, time)))
     }
     crossX = x
@@ -83,48 +81,52 @@ internal fun paper(
         grays = FloatArray(needed)
     }
 
-    val waves = view.waves
-    val waveCount = view.waveCount
     var at = 0
     for (j in 0..rows) {
         for (i in 0..cols) {
-            val col = i - 3
-            val row = j - 3
-            val isOdd = col % 2 != 0
-            crossing(col.toDouble(), row.toDouble(), if (isOdd) 0.0 else 1.0, time)
-            var x = crossX
-            var y = crossY
-            for (wIdx in 0 until waveCount) {
-                val wave = waves[wIdx]
-                val dx = x - wave.x
-                val dy = y - wave.y
-                val dist = hypot(dx, dy)
-                val by = (PUSH * ringOf(wave, x, y)) / (if (dist == 0.0) 1.0 else dist)
-                x += dx * by
-                y += dy * by
-            }
-            xs[at] = x.toFloat()
-            ys[at] = y.toFloat()
-            if (i != cols && j != rows) {
-                // The side to the right and below. All of it has the gray of its middle.
-                crossing(col + 0.5, row + 0.5, 0.5, time)
-                val mx = crossX
-                val my = crossY
-                val sway = swayAt(mx, my, time)
-                val roll = rollAt(mx, my, time)
-                val lift = ring(view, mx, my)
-                val tight = tightAt(sway)
-                val flat = flatAt(roll)
-                grays[at] =
-                    (
-                        (if (isOdd) 1.0 else -1.0) * 0.034 * (tight * tight) * cos(sun) * (1.0 + 2.0 * lift) +
-                            (if (row % 2 != 0) 1.0 else -1.0) * 0.018 * (flat * flat) * sin(sun) +
-                            0.014 * sin(sway + roll) +
-                            0.012 * (chance(col + 900, row + 900) - 0.5) +
-                            0.035 * lift
-                    ).toFloat()
-            }
+            crossing(i - 3, j - 3, i % 2, time)
+            xs[at] = crossX.toFloat()
+            ys[at] = crossY.toFloat()
             at++
+        }
+    }
+
+    // Each side has one gray, the one of its middle.
+    for (j in 0 until rows) {
+        for (i in 0 until cols) {
+            val a = j * across + i
+            val d = a + across
+            val x = (xs[a].toDouble() + xs[a + 1].toDouble() + xs[d].toDouble() + xs[d + 1].toDouble()) / 4.0
+            val y = (ys[a].toDouble() + ys[a + 1].toDouble() + ys[d].toDouble() + ys[d + 1].toDouble()) / 4.0
+            val sway = swayAt(x, y, time)
+            val roll = rollAt(x, y, time)
+            val lift = ring(view, x, y)
+            val tight = tightAt(sway)
+            val flat = flatAt(roll)
+            grays[a] =
+                (
+                    (if (i % 2 == 0) 1.0 else -1.0) * 0.034 * (tight * tight) * cos(sun) * (1.0 + 2.0 * lift) +
+                        (if (j % 2 == 0) 1.0 else -1.0) * 0.018 * (flat * flat) * sin(sun) +
+                        0.014 * sin(sway + roll) +
+                        0.012 * (chance(i + 897, j + 897) - 0.5) +
+                        0.035 * lift
+                ).toFloat()
+        }
+    }
+
+    val waves = view.waves
+    val waveCount = view.waveCount
+    for (wIdx in 0 until waveCount) {
+        val wave = waves[wIdx]
+        for (idx in 0 until needed) {
+            val x = xs[idx].toDouble()
+            val y = ys[idx].toDouble()
+            val dx = x - wave.x
+            val dy = y - wave.y
+            val dist = hypot(dx, dy)
+            val by = (PUSH * ringOf(wave, x, y)) / (if (dist == 0.0) 1.0 else dist)
+            xs[idx] = (x + dx * by).toFloat()
+            ys[idx] = (y + dy * by).toFloat()
         }
     }
 
