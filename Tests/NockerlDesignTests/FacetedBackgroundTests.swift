@@ -356,6 +356,49 @@ final class FacetedBackgroundTests: XCTestCase {
     }
 
     @MainActor
+    private func clickDiagnostics(rowWindow: NSWindow) throws -> String {
+        let hit = rowWindow.contentView?.hitTest(NSPoint(x: 320, y: 200))
+        let hitName = hit.map { String(describing: type(of: $0)) } ?? "nil"
+
+        var focusHit = false
+        let fWin = clickWindow(width: 120, height: 120) {
+            Color.clear.frame(width: 120, height: 120).contentShape(Rectangle())
+                .onTapGesture { focusHit = true }.nockerlFocusable()
+        }
+        try click(fWin, x: 60, y: 60)
+        fWin.contentView = nil; fWin.orderOut(nil); fWin.close()
+
+        var shapeHit = false
+        let sWin = clickWindow(width: 120, height: 120) {
+            Color.clear.frame(width: 120, height: 120)
+                .nockerlOnPress(in: NockerlGroundChoice.stripShape(at: 1, isRow: true)) { shapeHit = true }
+        }
+        try click(sWin, x: 60, y: 60)
+        sWin.contentView = nil; sWin.orderOut(nil); sWin.close()
+
+        var noHitChild = false
+        let nWin = clickWindow(width: 120, height: 120) {
+            ZStack { Color.clear.allowsHitTesting(false) }
+                .frame(width: 120, height: 120)
+                .nockerlOnPress(in: NockerlGroundChoice.stripShape(at: 1, isRow: true)) { noHitChild = true }
+        }
+        try click(nWin, x: 60, y: 60)
+        nWin.contentView = nil; nWin.orderOut(nil); nWin.close()
+
+        GroundSurface.preferStillSurface = true
+        let stillModel = ChoiceModel()
+        let stWin = clickWindow(width: 760, height: 220) {
+            ChoiceStage(model: stillModel, width: 760)
+        }
+        try click(stWin, x: 320, y: 20)
+        let stillRes = stillModel.selection.rawValue
+        stWin.contentView = nil; stWin.orderOut(nil); stWin.close()
+        GroundSurface.preferStillSurface = false
+
+        return "hit=\(hitName) focusable=\(focusHit) shape=\(shapeHit) noHitChild=\(noHitChild) stillChoice=\(stillRes) bounds=\(rowWindow.contentView?.bounds ?? .zero)"
+    }
+
+    @MainActor
     func testGroundChoiceClickHitsSlantedWedgeInRowAndStackedModes() throws {
         try XCTSkipUnless(
             try hostDeliversSyntheticClicks(),
@@ -375,6 +418,11 @@ final class FacetedBackgroundTests: XCTestCase {
         }
 
         try click(rowWindow, x: 320, y: 20)
+        if rowModel.selection != .paper {
+            let diag = try clickDiagnostics(rowWindow: rowWindow)
+            XCTFail("upper side of slanted cut hit \(rowModel.selection.rawValue), expected paper (\(diag))")
+            return
+        }
         XCTAssertEqual(rowModel.selection, .paper, "upper side of slanted cut must hit Folded paper, not Lines")
 
         rowModel.selection = .plates
