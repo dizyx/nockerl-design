@@ -57,7 +57,7 @@ can be sent as JSON: no functions, no HTML, and no addresses. On Kotlin, `nocker
 - **A color is a state,** and there are only four. No server can send another one.
 - **Every time and every number with its unit is a word** that stands there as it was sent: "4 min", "18 GB".
 - **Where something leads knows only the app.** `onOpen` and `hrefOf` get the `id` of a row, of a line or of a picture, and nothing for the whole card. With `hrefOf`,
-  whatever gets no address leads nowhere. On Kotlin, `canOpen` says what does.
+  whatever gets no address leads nowhere, and a full address of another origin gets the small sign and a tab of its own in rows and tables. On Kotlin, `canOpen` says what leads somewhere, and `isExternal` says which rows and table rows lead to another website.
 - **A picture is loaded by the app,** with `picture`, when its address needs a login.
 - **A card that somebody makes larger says more,** with `largeBody`: a list of up to four of them, one below the other. One with a `title` has that above it, such as "Backups"
   below the servers. On Kotlin, `nockerlWidgetLargeBody(json)` reads the same JSON list. The second line of a row in a table, `says`, stands only there.
@@ -99,7 +99,7 @@ hears the smallest number, the largest and the last one. A table is a table: the
 its marks, or that there are none.
 
 With `onOpen` or an `href`, a whole row is a button or a link. The marks are one stop for the keyboard. It begins at the last one, and the arrow keys, Home and
-End go to the others. A row that leads to another website takes `external`: the name gets a small sign behind it, and on the web a click opens a tab of its own.
+End go to the others. A row of `NockerlWidgetRows` or `NockerlWidgetTable` that leads to another website shows a small sign behind its name, and on the web a click opens a tab of its own: when `external` is left out, a full `http:`, `https:` or `//` address of another origin does this by itself, while `external: true` and `external: false` still count as given. On Kotlin, `external` sets it on a row and `isExternal` sets it for a `body` or `largeBody` on `NockerlWidget`.
 </DocCallout>
 
 ## Code
@@ -336,6 +336,7 @@ fun ServerWidget(id: String, modifier: Modifier = Modifier, onOpen: (row: String
     { name: 'onRetry', type: '(() -> Unit)?', default: 'null', description: 'Called with "Try again". Without it, there is no button.' },
     { name: 'onOpen', type: '((id: String?) -> Unit)?', default: 'null', description: 'Makes the whole card a button, and is called without an <code>id</code> then. With a <code>body</code>, everything in a list is a button, too, and that gives its <code>id</code>.' },
     { name: 'canOpen', type: '(id: String?) -> Boolean', default: '{ true }', description: 'Whether something leads somewhere, by the same <code>id</code>, and by none for the whole card. What does not is no button.' },
+    { name: 'isExternal', type: '((id: String) -> Boolean)?', default: 'null', description: 'Whether a row of a <code>body</code> or <code>largeBody</code> leads to another website, by the <code>id</code> that the server has sent. A row without an <code>id</code>, or one that <code>canOpen</code> refuses, gets no sign.' },
     { name: 'content', type: '(@Composable () -> Unit)?', default: 'null', description: 'What stands in it, in place of a <code>body</code>. It gets all of the height that is left.' },
   ]}
 />

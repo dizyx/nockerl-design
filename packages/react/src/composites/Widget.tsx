@@ -63,7 +63,7 @@ export interface NockerlWidgetProps extends Omit<HTMLAttributes<HTMLElement>, 't
   onOpen?: ((id?: string) => void) | undefined;
   /** Makes the whole card a link, unless it grows. With `onOpen`, a plain click calls that, and any other one is for the browser. */
   href?: string | undefined;
-  /** The same for everything in a `body`: called with an `id` for a row, a line or a picture, and without one for the whole card. What gets no address leads nowhere. */
+  /** The same for everything in a `body`: called with an `id` for a row, a line or a picture, and without one for the whole card. What gets no address leads nowhere, and a full address of another origin gets the external sign and opens a tab of its own in rows and tables. */
   hrefOf?: ((id?: string) => string | undefined) | undefined;
   /** What stands in it, in place of a `body`. It gets all of the height that is left. */
   children?: ReactNode;

@@ -154,5 +154,9 @@ export const signsAt = ({ isSide, base }: Pick<NavRoom, 'isSide' | 'base'>): num
 /** The sign that the list of all projects stands behind. */
 export const leadsToAll = ({ at }: Pick<NavRoom, 'at'>): string => (at.has(PLUS.id) ? PLUS.id : DOTS.id);
 
+/** The sign on the line that stands for `id`: its own, or the dots (or plus) when it has none. */
+export const signOf = ({ at }: Pick<NavRoom, 'at'>, id: string): string =>
+  at.has(id) ? id : at.has(DOTS.id) ? DOTS.id : at.has(PLUS.id) ? PLUS.id : id;
+
 /** Whoever has no sign of his own is behind the dots, or behind the plus. */
-export const placeOf = ({ at }: Pick<NavRoom, 'at'>, id: string): number => at.get(id) ?? at.get(DOTS.id) ?? at.get(PLUS.id) ?? FIRST;
+export const placeOf = ({ at }: Pick<NavRoom, 'at'>, id: string): number => at.get(signOf({ at }, id)) ?? FIRST;

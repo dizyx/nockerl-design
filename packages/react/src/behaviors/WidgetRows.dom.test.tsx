@@ -1,15 +1,18 @@
 // The rows of a card: what a screen reader hears, where the color of a state stands, what a click does, and how many of them have room.
 import { afterEach, expect, test } from 'bun:test';
-import { act } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
+import { act, StrictMode } from 'react';
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { NockerlWidgetRows, type NockerlWidgetRow, type NockerlWidgetRowsProps } from './WidgetRows.js';
 
 let root: Root | undefined;
 const measured = HTMLElement.prototype.getBoundingClientRect;
+const setPage = (url: string): void => (window as unknown as { happyDOM: { setURL: (next: string) => void } }).happyDOM.setURL(url);
 afterEach(() => {
   void act(() => root?.unmount());
   document.body.replaceChildren();
   HTMLElement.prototype.getBoundingClientRect = measured;
+  setPage('about:blank');
 });
 function mount(props: NockerlWidgetRowsProps): HTMLElement {
   const host = document.body.appendChild(document.createElement('div'));
@@ -119,16 +122,17 @@ test('fewer than five begin at the top of a high card, but mountains have all of
 });
 
 test('a row that leads to another website has a small sign behind its name, and opens a tab of its own', () => {
+  setPage('https://home.example/overview');
   const host = mount({
     onOpen: () => undefined,
     rows: [
       { id: 'a', name: 'Garden', href: 'https://garden.example', external: true },
-      { id: 'b', name: 'Pond', href: 'https://pond.example', external: true, end: '4 min' },
+      { id: 'b', name: 'Pond', href: '/pond', external: true, end: '4 min' },
       { id: 'c', name: 'Weather', external: true },
-      { id: 'd', name: 'Shop', href: 'https://shop.example' },
+      { id: 'd', name: 'Shop', href: 'https://shop.example', external: false },
     ],
   });
-  // Without an address there is no other page, so `Weather` has nothing to say.
+  // Without an address there is no other page, so `Weather` has nothing to say. Explicit `external: true` and `false` count as given.
   expect(words(host, 'li')).toEqual(['Garden(opens in a new tab)', 'Pond, 4 min(opens in a new tab)', 'Weather', 'Shop']);
   expect([...host.querySelectorAll('a')].map((one) => [one.getAttribute('target'), one.getAttribute('rel')])).toEqual([
     ['_blank', 'noopener noreferrer'],
@@ -139,4 +143,75 @@ test('a row that leads to another website has a small sign behind its name, and 
   // arrow that leaves it: the head, the shaft, and the square.
   const signs = [...host.querySelectorAll('.nk-wr__out')];
   expect([signs.length, signs.every((one) => one.getAttribute('aria-hidden') === 'true' && one.previousElementSibling!.classList.contains('nk-wr__name')), signs.every((one) => one.querySelectorAll('svg path').length === 3)]).toEqual([2, true, true]);
+});
+
+test('leaving external out decides from the address and its origin, and never breaks on other kinds', () => {
+  setPage('https://home.example/overview');
+  const host = mount({
+    rows: [
+      { id: 'https', name: 'Garden', href: 'https://garden.example/beds' },
+      { id: 'http', name: 'Old', href: 'http://home.example/beds' },
+      { id: 'proto', name: 'Pond', href: '//pond.example/water' },
+      { id: 'same-full', name: 'Home', href: 'https://home.example/logs' },
+      { id: 'same-proto', name: 'Same', href: '//home.example/logs' },
+      { id: 'path', name: 'Path', href: '/logs' },
+      { id: 'hash', name: 'Hash', href: '#top' },
+      { id: 'mail', name: 'Mail', href: 'mailto:hi@home.example' },
+      { id: 'broken', name: 'Broken', href: 'http://[not-an-address' },
+      { id: 'slashes', name: 'Slashes', href: '//' },
+    ],
+  });
+  expect(
+    [...host.querySelectorAll('a')].map((one) => [
+      one.querySelector('.nk-wr__name')!.textContent,
+      one.querySelectorAll('.nk-wr__out').length,
+      one.getAttribute('target'),
+    ]),
+  ).toEqual([
+    ['Garden', 1, '_blank'],
+    ['Old', 1, '_blank'],
+    ['Pond', 1, '_blank'],
+    ['Home', 0, null],
+    ['Same', 0, null],
+    ['Path', 0, null],
+    ['Hash', 0, null],
+    ['Mail', 0, null],
+    ['Broken', 0, null],
+    ['Slashes', 0, null],
+  ]);
+});
+
+test('on a server rows wait for the browser origin, hydrate without a warning, and then add the sign', async () => {
+  setPage('https://home.example/overview');
+  const page = (
+    <StrictMode>
+      <NockerlWidgetRows
+        rows={[
+          { id: 'out', name: 'Garden', href: 'https://garden.example' },
+          { id: 'in', name: 'Home', href: 'https://home.example/logs' },
+          { id: 'said', name: 'Pond', href: '/pond', external: true },
+        ]}
+      />
+    </StrictMode>
+  );
+  const html = renderToString(page);
+  // Server does not know the page origin, so only explicit external has the sign in SSR HTML.
+  const host = document.body.appendChild(document.createElement('div'));
+  host.innerHTML = html;
+  expect([...host.querySelectorAll('a')].map((one) => [one.querySelectorAll('.nk-wr__out').length, one.getAttribute('target')])).toEqual([
+    [0, null],
+    [0, null],
+    [1, '_blank'],
+  ]);
+  const said: unknown[] = [];
+  await act(() => {
+    root = hydrateRoot(host, page, { onRecoverableError: (problem) => void said.push(problem) });
+  });
+  expect(said).toEqual([]);
+  // After hydration, the browser knows its origin and corrects the cross-origin row.
+  expect([...host.querySelectorAll('a')].map((one) => [one.querySelectorAll('.nk-wr__out').length, one.getAttribute('target')])).toEqual([
+    [1, '_blank'],
+    [0, null],
+    [1, '_blank'],
+  ]);
 });

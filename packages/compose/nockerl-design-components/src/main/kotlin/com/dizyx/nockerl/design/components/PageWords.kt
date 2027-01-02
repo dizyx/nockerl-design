@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -297,7 +298,15 @@ private fun Word(
                 .requiredHeight(WORDS_LINE.inDp())
                 .then(room),
     ) {
-        Row(Modifier.paddingFromBaseline(top = look.baseline).underFinger(touches).padding(horizontal = AROUND_WORD)) {
+        // Large letters can be a few pixels taller than WORDS_LINE; unbounded height keeps TextLayoutResult from
+        // reporting didOverflowHeight while preserving the exact baseline and row height.
+        Row(
+            Modifier
+                .wrapContentHeight(Alignment.Top, unbounded = true)
+                .paddingFromBaseline(top = look.baseline)
+                .underFinger(touches)
+                .padding(horizontal = AROUND_WORD),
+        ) {
             Text(page.label, Modifier.alignByBaseline(), color = color, style = style, maxLines = 1, softWrap = false)
             if (isOpen && page.count > 0) {
                 Text(

@@ -16,11 +16,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsProperties.Heading
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsMatcher.Companion.expectValue
 import androidx.compose.ui.test.SemanticsMatcher.Companion.keyIsDefined
 import androidx.compose.ui.test.assertHasNoClickAction
@@ -244,6 +246,46 @@ class PageHeadTest {
         back = "Settings"
         title = "Projects"
         alone(fontScale = 2f) { assertEquals(emptyList<String>(), cutOff()) }
+    }
+
+    @Test
+    fun `every name in every look has all the height it needs, at normal and larger letters`() {
+        fun ComposeUiTest.heightOverflows(): List<String> =
+            onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .filter { it.layoutInfo.isPlaced && it.lines.didOverflowHeight }
+                .map { it.lines.layoutInput.text.text }
+
+        for (density in listOf(1f, 1.5f)) {
+            for (scale in listOf(1f, 1.3f, 2f)) {
+                for (wide in listOf(1280, 443)) {
+                    val garden = Garden(wide, 600)
+                    pages = PumpWords
+                    open = "pumps"
+                    back = null
+                    title = null
+                    showInChat(density = density, fontScale = scale, content = {
+                        garden.App { Column(Modifier.fillMaxSize()) { Head() } }
+                    }) {
+                        val at = "wide=$wide scale=$scale d=$density"
+                        assertEquals("tabs $at", emptyList<String>(), heightOverflows())
+                        // Single title.
+                        pages = listOf(NockerlPageWord("tasks", "Tasks", count = 24))
+                        open = "tasks"
+                        waitForIdle()
+                        assertEquals("single $at", emptyList<String>(), heightOverflows())
+                        // Way back alone.
+                        back = "Settings"
+                        waitForIdle()
+                        assertEquals("back $at", emptyList<String>(), heightOverflows())
+                        // Way back with subpage title.
+                        title = "Projects"
+                        waitForIdle()
+                        assertEquals("subpage $at", emptyList<String>(), heightOverflows())
+                    }
+                }
+            }
+        }
     }
 
     @Test

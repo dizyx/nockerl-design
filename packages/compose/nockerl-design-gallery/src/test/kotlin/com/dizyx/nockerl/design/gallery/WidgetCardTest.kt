@@ -36,9 +36,13 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlButton
 import com.dizyx.nockerl.design.components.NockerlWidget
 import com.dizyx.nockerl.design.components.NockerlWidgetBody
+import com.dizyx.nockerl.design.components.NockerlWidgetGrid
+import com.dizyx.nockerl.design.components.NockerlWidgetGridItem
+import com.dizyx.nockerl.design.components.NockerlWidgetShape
 import com.dizyx.nockerl.design.components.NockerlWidgetSign.Letters
 import com.dizyx.nockerl.design.components.NockerlWidgetState.FAILED
 import com.dizyx.nockerl.design.components.nockerlWidgetBody
+import com.dizyx.nockerl.design.components.nockerlWidgetLargeBody
 import com.dizyx.nockerl.design.tokens.NockerlColors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -140,6 +144,122 @@ class WidgetCardTest {
             tap(40f, 26f)
             assertEquals(emptyList<String?>(), opened)
         }
+
+    @Test
+    fun `isExternal marks rows and table rows of body and largeBody by their server id`() {
+        val asked = mutableListOf<String>()
+        val dupRows =
+            nockerlWidgetBody(
+                """{ "kind": "rows", "rows": [
+                    { "id": "ext", "name": "Garden" },
+                    { "id": "ext", "name": "Greenhouse" },
+                    { "id": "blocked", "name": "Blocked" },
+                    { "id": "local", "name": "Local" },
+                    { "name": "Nameless" }] }""",
+            )
+        shown(high = 320, card = {
+            NockerlWidget(
+                title = "Links",
+                body = dupRows,
+                onOpen = { opened += it },
+                canOpen = { it != "blocked" },
+                isExternal = { id ->
+                    asked += id
+                    id == "ext" || id == "blocked"
+                },
+            )
+        }) {
+            assertEquals(
+                listOf(
+                    "Links",
+                    "Garden, leads to another website",
+                    "Greenhouse, leads to another website",
+                    "Blocked",
+                    "Local",
+                    "Nameless",
+                ),
+                readingOrder(),
+            )
+            assertTrue("isExternal receives server ids without suffixes", asked.all { '\n' !in it && it.isNotEmpty() })
+        }
+
+        val tableBody =
+            nockerlWidgetBody(
+                """{ "kind": "table", "rows": [
+                    { "id": "ext", "name": "garden.example", "values": ["41 GB"] },
+                    { "id": "blocked", "name": "blocked.example", "values": ["12 GB"] },
+                    { "name": "anon.example", "values": ["1 GB"] }] }""",
+            )
+        shown(card = {
+            NockerlWidget(
+                title = "Sites",
+                body = tableBody,
+                onOpen = { opened += it },
+                canOpen = { it != "blocked" },
+                isExternal = { it == "ext" || it == "blocked" },
+            )
+        }) {
+            assertEquals(
+                listOf(
+                    "Sites",
+                    "garden.example, 41 GB, leads to another website",
+                    "blocked.example, 12 GB",
+                    "anon.example, 1 GB",
+                ),
+                readingOrder(),
+            )
+        }
+
+        // Without onOpen, nothing gets the external sign.
+        shown(card = {
+            NockerlWidget(title = "Sites", body = tableBody, isExternal = { true })
+        }) {
+            assertEquals(
+                listOf("Sites", "garden.example, 41 GB", "blocked.example, 12 GB", "anon.example, 1 GB"),
+                readingOrder(),
+            )
+        }
+
+        // In largeBody, both rows and table respect isExternal.
+        val large =
+            nockerlWidgetLargeBody(
+                """[
+                    { "kind": "rows", "title": "Pages", "rows": [
+                        { "id": "ext", "name": "Garden" },
+                        { "id": "in", "name": "Home" }] },
+                    { "kind": "table", "title": "Hosts", "rows": [
+                        { "id": "ext", "name": "pond.example", "values": ["9 GB"] },
+                        { "id": "in", "name": "home.example", "values": ["2 GB"] }] }
+                ]""",
+            )
+        val gridItem =
+            NockerlWidgetGridItem(
+                "card",
+                "Sites",
+                NockerlWidgetShape.SQUARE,
+                grows = NockerlWidgetShape.LARGE,
+            )
+        showInChat(content = {
+            NockerlWidgetGrid(
+                widgets = listOf(gridItem),
+                large = listOf("card"),
+            ) { _, _ ->
+                NockerlWidget(
+                    title = "Sites",
+                    body = tableBody,
+                    largeBody = large,
+                    onOpen = { opened += it },
+                    isExternal = { it == "ext" },
+                )
+            }
+        }) {
+            val order = readingOrder()
+            assertTrue("large rows external: $order", "Garden, leads to another website" in order)
+            assertTrue("large rows local: $order", "Home" in order)
+            assertTrue("large table external: $order", "pond.example, 9 GB, leads to another website" in order)
+            assertTrue("large table local: $order", "home.example, 2 GB" in order)
+        }
+    }
 
     @Test
     fun `what an app puts into it answers by itself`() =

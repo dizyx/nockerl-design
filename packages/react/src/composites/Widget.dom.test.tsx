@@ -7,9 +7,11 @@ import type { NockerlWidgetBody } from '../widget.js';
 import { NockerlWidget, type NockerlWidgetProps } from './Widget.js';
 
 let root: Root | undefined;
+const setPage = (url: string): void => (window as unknown as { happyDOM: { setURL: (next: string) => void } }).happyDOM.setURL(url);
 afterEach(() => {
   void act(() => root?.unmount());
   document.body.replaceChildren();
+  setPage('about:blank');
 });
 function mount(all: ReactNode): HTMLElement {
   const host = document.body.appendChild(document.createElement('div'));
@@ -85,6 +87,45 @@ test('with hrefOf, only what gets an address is a link', () => {
   expect([...host.querySelectorAll('button, a')].map((one) => [one.textContent, one.getAttribute('href')])).toEqual([['Shop', '/shop']]);
   const all = card({ body: ROWS, hrefOf: (id) => `/${id ?? 'all'}` });
   expect([...all.querySelectorAll('a')].map((one) => one.getAttribute('href'))).toEqual(['/all', '/shop', '/mail']);
+});
+
+test('with hrefOf, rows and table rows whose address leads to another origin get the external sign by themselves', () => {
+  setPage('https://home.example/overview');
+  const rowsHost = card({
+    body: ROWS,
+    hrefOf: (id) => (id === 'shop' ? 'https://shop.example/pr/1' : id === 'mail' ? 'https://home.example/mail' : undefined),
+  });
+  expect(
+    [...rowsHost.querySelectorAll('li a')].map((one) => [
+      one.getAttribute('href'),
+      one.querySelectorAll('.nk-wr__out').length,
+      one.getAttribute('target'),
+    ]),
+  ).toEqual([
+    ['https://shop.example/pr/1', 1, '_blank'],
+    ['https://home.example/mail', 0, null],
+  ]);
+
+  const tableHost = card({
+    body: {
+      kind: 'table',
+      rows: [
+        { id: 'ext', name: 'garden.example', values: ['41 GB'] },
+        { id: 'local', name: 'home.example', values: ['12 GB'] },
+      ],
+    },
+    hrefOf: (id) => (id === 'ext' ? '//garden.example/dash' : id === 'local' ? '/servers/home' : undefined),
+  });
+  expect(
+    [...tableHost.querySelectorAll('tbody a')].map((one) => [
+      one.getAttribute('href'),
+      one.querySelectorAll('.nk-wt__out').length,
+      one.getAttribute('target'),
+    ]),
+  ).toEqual([
+    ['//garden.example/dash', 1, '_blank'],
+    ['/servers/home', 0, null],
+  ]);
 });
 
 test('what an app puts into it answers by itself, too', () => {

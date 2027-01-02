@@ -140,6 +140,7 @@ private fun NavLineSign(
     val isSide = model.room?.shape != NavLineShape.TOP
     val sign = if (state.sign.kind == NavSignKind.DOTS) model.dots() else state.sign
     val isOpen = model.isOpen(sign.id)
+    val standsForOpen = model.standsForOpen(sign.id)
     val source = remember { MutableInteractionSource() }
     val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
     UnderMouse(source, sign.id, model)
@@ -175,12 +176,12 @@ private fun NavLineSign(
         NavSignPicture(
             sign = sign,
             isOpen = isOpen,
-            isLit = isOpen || sign.id == model.lit,
+            isLit = standsForOpen || sign.id == model.lit,
             onSolid = !isSide,
             source = source,
             isHeld = sign.id == model.hold.id && !state.isRow,
             // At the side, the peak of the open one is where its mark would be.
-            isMarkAtStart = isOpen && isSide,
+            isMarkAtStart = standsForOpen && isSide,
             ring = if (state.hasRing) ({ model.frame.let { (state.ring.at * (1 - state.disc)).toFloat() } }) else null,
             mark = { model.frame.let { 1 - max(model.namesStay, state.disc).toFloat() } },
             // Behind the last one across the top, the screen ends.

@@ -243,3 +243,39 @@ test('without onEditGroup there is no pencil, and without a group none is the op
   expect(pencil(host) === null).toBe(true);
   expect(host.querySelectorAll('.nk-na__group').length).toBe(2);
 });
+
+test('the three dots are open when the open page stands behind them, across the top and at the side', async () => {
+  const places = [
+    { id: 'inbox', name: 'Inbox', count: 3 },
+    { id: 'cluster', name: 'Cluster' },
+  ];
+  const renderWith = async (open: string, width: number, height: number): Promise<HTMLElement> => {
+    view = { width, height };
+    if (root) await act(() => root!.unmount());
+    document.body.replaceChildren();
+    host = document.body.appendChild(document.createElement('div'));
+    root = createRoot(host);
+    await act(() =>
+      root!.render(
+        <NockerlNavLine projects={PROJECTS} places={places} open={open} onOpen={() => {}}>
+          {(id) => <div data-page={id} />}
+        </NockerlNavLine>,
+      ),
+    );
+    return host;
+  };
+  const dotsClass = (el: HTMLElement): string => el.querySelector('[data-sign="nockerl:dots"] .nk-ns')!.className;
+  const dotsCount = (el: HTMLElement): string | null => el.querySelector('[data-sign="nockerl:dots"] .nk-ns__count')?.textContent ?? null;
+
+  // Across the top (closed Fold, 443 wide): open page behind dots lights the dots and keeps the unread count.
+  const acrossHidden = await renderWith('cluster', 443, 970);
+  expect([dotsClass(acrossHidden).includes('nk-ns--open'), dotsCount(acrossHidden)]).toEqual([true, '3']);
+  // When an on-line project is open, the dots stay unlit.
+  const acrossShown = await renderWith('greenhouse', 443, 970);
+  expect([dotsClass(acrossShown).includes('nk-ns--open'), dotsCount(acrossShown)]).toEqual([false, '3']);
+  // At the side on a low screen where places stand behind the dots: dots are lit and mark moves to the start side.
+  const sideHidden = await renderWith('cluster', 850, 220);
+  expect([dotsClass(sideHidden).includes('nk-ns--open'), dotsClass(sideHidden).includes('nk-ns--start'), dotsCount(sideHidden)]).toEqual([true, true, '3']);
+  const sideShown = await renderWith('greenhouse', 850, 220);
+  expect([dotsClass(sideShown).includes('nk-ns--open'), dotsClass(sideShown).includes('nk-ns--start')]).toEqual([false, false]);
+});

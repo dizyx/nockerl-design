@@ -25,6 +25,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -417,6 +419,48 @@ class NavLineTest {
             waitForIdle()
             val xs = signs().values.map { it.x }
             assertEquals("the first one is at the right", xs.sortedDescending(), xs)
+        }
+    }
+
+    @Test
+    fun `the three dots are cyan when the open page stands behind them, across the top and at the side`() {
+        val garden = Garden(443, 970)
+        garden.places = Garden.stops("Inbox", "Cluster").map { if (it.id == "inbox") it.copy(count = 3) else it }
+        showInChat(content = { garden.App() }) { colors ->
+            fun dotsAreCyan(label: String): Boolean {
+                val center =
+                    onNode(hasContentDescription(label, substring = true) and hasClickAction())
+                        .fetchSemanticsNode()
+                        .place.center
+                val picture = screenshot()
+                // The three dots sit centered at (center.x + {-6.4, 0, +6.4}, center.y), well clear of the count badge.
+                return (-7..7).any { dx ->
+                    (-2..2).any { dy ->
+                        isLike(picture.getPixel(center.x.toInt() + dx, center.y.toInt() + dy), colors.accentPrimary)
+                    }
+                }
+            }
+            // Across the top: open page on the line -> dots stay gray.
+            garden.open = "greenhouse"
+            waitForIdle()
+            assertEquals("top, on-line open", false, dotsAreCyan("All names"))
+            // Across the top: open page behind the dots -> dots turn cyan, and count stays.
+            garden.open = "cluster"
+            waitForIdle()
+            assertEquals("top, hidden place open", true, dotsAreCyan("All names"))
+            onNodeWithText("3", useUnmergedTree = true).assertExists()
+            // Across the top: open page is a project not on the line -> dots turn cyan.
+            garden.open = "bees"
+            waitForIdle()
+            assertEquals("top, unlisted project open", true, dotsAreCyan("All names"))
+            // At the side on a low screen where places stand behind the dots -> dots turn cyan when open is behind them.
+            garden.size = 850 to 260
+            garden.open = "cluster"
+            waitForIdle()
+            assertEquals("side, hidden place open", true, dotsAreCyan("More projects"))
+            garden.open = "greenhouse"
+            waitForIdle()
+            assertEquals("side, on-line open", false, dotsAreCyan("More projects"))
         }
     }
 }
