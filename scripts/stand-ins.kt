@@ -309,6 +309,7 @@ fun createSession() {}
 
 // == prose
 val guide = "https://example.com"
+val screenPainter: Painter = ColorPainter(Color.Gray)
 
 // == number-tiles
 var values by mutableStateOf(mapOf<String, Double>())

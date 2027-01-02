@@ -14,6 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -81,6 +84,7 @@ import com.dizyx.nockerl.design.components.NockerlPhotos
 import com.dizyx.nockerl.design.components.NockerlPlan
 import com.dizyx.nockerl.design.components.NockerlProjectPage
 import com.dizyx.nockerl.design.components.NockerlProseHeading
+import com.dizyx.nockerl.design.components.NockerlProsePicture
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseQuote
 import com.dizyx.nockerl.design.components.NockerlProseTable
@@ -261,6 +265,14 @@ class AskedBeforehandTest {
             "a point" to { NockerlProsePoint("1.") { Text("Run this:") } },
             "a task" to { NockerlProseTask(done = true) { Text("Tests") } },
             "a quote" to { NockerlProseQuote { Text("It is enough.") } },
+            "a picture" to { NockerlProsePicture(SamplePhonePainter, "The garden screen") },
+            "a picture before it arrives" to { NockerlProsePicture(UnknownPainter, "Still loading") },
+            "a picture in a message of the user" to {
+                NockerlMessage(from = USER) {
+                    Text("Look:")
+                    NockerlProsePicture(SamplePhonePainter, "The garden screen")
+                }
+            },
             "a table" to { NockerlProseTable(listOf("File", "Lines"), listOf(listOf("backoff.ts", "12"))) },
             "an inbox" to { NockerlInbox(HutInbox.messages, onArchive = {}, onSearch = {}) },
             "an inbox with a row for several messages" to
@@ -681,6 +693,12 @@ class AskedBeforehandTest {
         val BARS = listOf("Backlog", REASON, "To do").mapIndexed { i, name -> NockerlBarRow("$i", name, i) }
         val PEAKS = BARS.map { NockerlPeak(it.id, it.label, it.value) }
         val MONTH = List(30) { NockerlPeak("$it", "Dec ${it + 1}", it) }
+        val UnknownPainter =
+            object : Painter() {
+                override val intrinsicSize = Size.Unspecified
+
+                override fun DrawScope.onDraw() = Unit
+            }
         val FACTS =
             listOf(
                 NockerlKeyValueItem("file_path", "/home/patrick/projects/dashboard/packages/web/src", mono = true),

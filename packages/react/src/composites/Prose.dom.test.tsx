@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { contrast, TEXT_GROUNDS, THEMES } from '../../../../scripts/contrast';
 import { NOCKERL_LINK_STYLES } from '../primitives/Link.js';
 import { NOCKERL_PROSE_STYLES, NockerlProse, NockerlProseTable } from './Prose.js';
+import { NockerlProsePicture } from './ProsePicture.js';
 
 function mount(element: React.ReactElement): HTMLElement {
   const host = document.createElement('div');
@@ -51,4 +52,27 @@ test('links can be read on every ground, in normal and in gray text', () => {
 test('so can code in a line, on its wash', () => {
   const [, words, wash] = / code \{.*? color: (.+?); background: (.+?);/.exec(NOCKERL_PROSE_STYLES)!;
   for (const theme of THEMES) for (const ground of TEXT_GROUNDS) for (const ink of INKS) expect(contrast(words!.replace('currentColor', ink), wash!.replace('currentColor', ink), ground, theme), `${ground}, ${theme}`).toBeGreaterThan(4.5);
+});
+
+test('on a server, a picture in a text is a plain img, and the styles cap its height except on a page', () => {
+  const html = renderToStaticMarkup(
+    <NockerlProse density="compact">
+      <p>
+        <NockerlProsePicture src="/garden.png" alt="The garden page" width={1163} height={2546} />
+      </p>
+    </NockerlProse>,
+  );
+  const host = document.createElement('div');
+  host.innerHTML = html;
+  const img = host.querySelector('.nk-prose img') as HTMLImageElement | null;
+  expect([img?.getAttribute('src'), img?.getAttribute('alt'), img?.getAttribute('width'), host.querySelectorAll('button').length]).toEqual([
+    '/garden.png',
+    'The garden page',
+    '1163',
+    0,
+  ]);
+  expect(NOCKERL_PROSE_STYLES).toContain('--nk-prose-picture-max: 70svh;');
+  expect(NOCKERL_PROSE_STYLES).toContain('--nk-prose-picture-max: none;');
+  expect(NOCKERL_PROSE_STYLES).toContain('object-fit: contain;');
+  expect(NOCKERL_PROSE_STYLES).not.toMatch(/img \{[^}]*\bwidth: auto;/);
 });
