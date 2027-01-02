@@ -248,7 +248,7 @@ fun NockerlListItem(
                 .defaultMinSize(minHeight = LIST_ITEM_MIN_HEIGHT)
                 .then(if (divider) Modifier.line(hairline, atTop = true) else Modifier)
                 .then(interactive)
-                .padding(horizontal = Space.space4, vertical = Space.space3),
+                .padding(horizontal = Space.space4),
         horizontalArrangement = Arrangement.spacedBy(Space.space3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -263,7 +263,7 @@ fun NockerlListItem(
             }
         }
         Column(
-            modifier = Modifier.weight(1f).alpha(contentAlpha),
+            modifier = Modifier.weight(1f).padding(vertical = Space.space3).alpha(contentAlpha),
             verticalArrangement = Arrangement.spacedBy(Space.space05),
         ) {
             Text(
@@ -286,6 +286,7 @@ fun NockerlListItem(
         }
         if (trailing != null || chevron) {
             Row(
+                modifier = Modifier.padding(vertical = Space.space1),
                 horizontalArrangement = Arrangement.spacedBy(Space.space2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
