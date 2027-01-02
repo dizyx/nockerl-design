@@ -30,6 +30,8 @@ internal class SessionChipsState(
     val scroll: ScrollState,
     /** So many pixels are free around the chips, for the ring of the keyboard and for their shadow. */
     val around: Int,
+    /** So many pixels the open one keeps at an edge, whatever room there is. */
+    val leastHeld: Int,
 ) {
     /** Where each one would stand, if there was room for all of them. */
     var places by mutableStateOf<Map<String, RowPiece>>(emptyMap())
@@ -71,7 +73,7 @@ internal class SessionChipsState(
     ): Int {
         val p = panelProgress()
         val view = effectiveView(p)
-        val openHeld = places[open]?.takeIf { it.isHeldAt(view) == end }?.wide ?: 0
+        val openHeld = places[open]?.takeIf { it.isHeldAt(view) == end }?.heldWide(view, leastHeld) ?: 0
         if (end == RowEnd.START) return openHeld
         val endTake = if (addWidthPx > 0 && p > 0f) ((addWidthPx + gapPx) * p).roundToInt() else 0
         return when {
@@ -90,7 +92,7 @@ internal class SessionChipsState(
         val view = effectiveView()
         val out =
             these.mapNotNull { one ->
-                val end = places[one.id]?.isOutOfView(places[open], view, sign) ?: return@mapNotNull null
+                val end = places[one.id]?.isOutOfView(places[open], view, sign, leastHeld) ?: return@mapNotNull null
                 OutOfView(one, end, heldAt(end, open))
             }
         return out.firstOrNull { it.end == RowEnd.END } ?: out.lastOrNull()
@@ -113,7 +115,7 @@ internal class SessionChipsState(
         val view = effectiveView(p)
         val openOne = later[open] ?: places[open]
         val held = if (openOne != null && id != open) openOne.isHeldAt(view) else null
-        val takes = if (held != null) openOne!!.wide else 0
+        val takes = if (held != null) openOne!!.heldWide(view, leastHeld) else 0
         val first = if (held == RowEnd.START) takes else 0
         val free = RowPiece(view.from + first, maxOf(view.from + first, view.to - takes + first))
         return (place.comesInto(free, beside) - first).coerceAtLeast(0)

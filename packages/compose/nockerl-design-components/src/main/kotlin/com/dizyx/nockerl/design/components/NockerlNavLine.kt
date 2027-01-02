@@ -161,6 +161,7 @@ fun NockerlNavLine(
                         { model.second.shown?.let { SecondPage(it, pages, model.second::has) } },
                         { if (model.liesAbove) TapBeside(model::clear) },
                         { NavLineSigns(model, grown) },
+                        { if (!model.isOut && !model.isAll) NavLinePeak(model) },
                     ),
                 measurePolicy =
                     remember(model, all, stays, grown, insets) { NavLineFrame(model, all, stays, grown, insets) },

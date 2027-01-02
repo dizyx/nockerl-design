@@ -7,7 +7,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import type { Kept } from '../kept.js';
 import { hasRing } from '../opening.js';
-import { comesInto, heldAt, outOfView, wideOf, type RowEnd, type RowPiece } from '../sessionRow.js';
+import { comesInto, heldAt, heldWide, outOfView, wideOf, type RowEnd, type RowPiece } from '../sessionRow.js';
 import type { NockerlSession } from '../sessions.js';
 
 /** So far the row fades where it goes on, and so far when a hand stands there, so that nobody misses a session below it. */
@@ -15,6 +15,16 @@ const FADES = 30;
 const FADES_AT_HAND = 64;
 /** So much of a chip has to be in view that one sees the hand in it. */
 const SEES_HAND = 28;
+/** How narrow the open one can get at an edge. */
+export const LEAST_HELD = 72;
+
+function clearHeld(el: HTMLElement): void {
+  delete el.dataset.held;
+  el.style.width = '';
+  el.style.removeProperty('--nk-scb-open-wide');
+  el.style.removeProperty('--nk-scb-trim-start');
+  el.style.removeProperty('--nk-scb-trim-end');
+}
 
 /** Somebody who waits out of view: his place in the row, and at which end of it that is. */
 export interface Waits {
@@ -81,9 +91,22 @@ export function useSessionRow(
       const endTake = addW > 0 ? (addW + gap) * p : 0;
       const view = endTake > 0 ? { from: seen.from, to: seen.to - endTake } : seen;
       const held = openOne && heldAt(openOne, view);
+      const openWide = openOne ? heldWide(openOne, view, LEAST_HELD) : 0;
+      if (openEl && openOne) {
+        const full = wideOf(openOne);
+        if (held && openWide < full) {
+          openEl.dataset.held = held;
+          openEl.style.width = `${full}px`;
+          openEl.style.setProperty('--nk-scb-open-wide', `${openWide}px`);
+          openEl.style.setProperty('--nk-scb-trim-start', held === 'end' ? `${full - openWide}px` : '0px');
+          openEl.style.setProperty('--nk-scb-trim-end', held === 'start' ? `${full - openWide}px` : '0px');
+        } else if (openEl.dataset.held !== undefined) {
+          clearHeld(openEl);
+        }
+      }
       const out = sessions.flatMap(({ item: { state }, gone }, at): Waits[] => {
         // A pill that nobody sees, like in a closed drawer, has no width, and then nobody is out of view.
-        const side = state === 'asks' && !gone && at !== its && outer.clientWidth > 0 && outOfView(places[at]!, openOne, view, SEES_HAND);
+        const side = state === 'asks' && !gone && at !== its && outer.clientWidth > 0 && outOfView(places[at]!, openOne, view, SEES_HAND, LEAST_HELD);
         return side ? [{ at, end: side }] : [];
       });
       // When somebody waits at both ends, the one further on counts, and of many the closest one.
@@ -91,11 +114,11 @@ export function useSessionRow(
       const goesOn = { start: seen.from >= 1, end: long - seen.to >= 1 };
       const stickyEnd = -addW + (addW + end) * p;
       const addStuck = addW > 0 && p > 0 && stickyEnd > seen.to + end - long;
-      let heldStart = held === 'start' ? start + wideOf(openOne!) : 0;
+      let heldStart = held === 'start' ? start + openWide : 0;
       let heldEnd = !goesOn.end
         ? 0
         : held === 'end'
-          ? end + endTake + wideOf(openOne!)
+          ? end + endTake + openWide
           : addStuck
             ? (end + addW) * p
             : 0;
@@ -105,7 +128,7 @@ export function useSessionRow(
       // The open session never fades. When it stands where a fade would be, the fade ends at its edge.
       if (openEl && outer.clientWidth > 0) {
         const or = outer.getBoundingClientRect();
-        const cr = openEl.getBoundingClientRect();
+        const cr = (openEl.querySelector('.nk-cchip__body') ?? openEl).getBoundingClientRect();
         if (or.width > 0 && cr.width > 0) {
           const rtl = getComputedStyle(outer).direction === 'rtl';
           const openStartEdge = rtl ? or.right - cr.right : cr.left - or.left;
@@ -129,6 +152,7 @@ export function useSessionRow(
     };
     lookRef.current = look;
     const measure = (): void => {
+      if (openEl?.dataset.held !== undefined) clearHeld(openEl);
       const style = getComputedStyle(inner), gap = numberOf(style.columnGap);
       let from = 0;
       // The browser holds the open one at an edge, so where it is says nothing about its place. The widths of all of them do.
@@ -163,7 +187,7 @@ export function useSessionRow(
         const { places, gap, addW } = room.current, seen = seenIn(outer, room.current), openOne = places[its];
         const endTake = addW > 0 ? (addW + gap) * holdPRef.current : 0;
         const view = endTake > 0 ? { from: seen.from, to: seen.to - endTake } : seen;
-        const held = openOne && heldAt(openOne, view), takes = held ? wideOf(openOne) : 0, first = held === 'start' ? takes : 0;
+        const held = openOne && heldAt(openOne, view), takes = held ? heldWide(openOne, view, LEAST_HELD) : 0, first = held === 'start' ? takes : 0;
         const free = { from: view.from + first, to: view.to - takes + first };
         goTo(outer, comesInto(places[at]!, free, FADES) - first);
       });
@@ -175,6 +199,7 @@ export function useSessionRow(
     sizes.observe(outer);
     sizes.observe(inner);
     return () => {
+      if (openEl?.dataset.held !== undefined) clearHeld(openEl);
       lookRef.current = undefined;
       inner.removeEventListener('focusin', onFocus);
       outer.removeEventListener('scroll', look);
@@ -202,7 +227,7 @@ export function useSessionRow(
     const view = endTake > 0 ? { from: seen.from, to: seen.to - endTake } : seen;
     const openOne = places[its];
     const held = openOne && at !== its ? heldAt(openOne, view) : undefined;
-    const takes = held ? wideOf(openOne!) : 0;
+    const takes = held ? heldWide(openOne!, view, LEAST_HELD) : 0;
     const first = held === 'start' ? takes : 0;
     const free = { from: view.from + first, to: view.to - takes + first };
     goTo(outer, Math.max(0, comesInto(place, free, FADES) - first), atOnce);

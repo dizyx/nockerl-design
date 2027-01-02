@@ -298,6 +298,7 @@ internal class ForkFlightController(
                 viewWidth = viewW,
                 currentScroll = startScroll,
                 fade = fadeWidthPx,
+                leastHeld = state.leastHeld,
             )
 
         flight.startScroll = startScroll

@@ -139,19 +139,29 @@ describe('scrollTargetForNew', () => {
   ];
 
   test('stays put when new chips already fit in view', () => {
-    expect(scrollTargetForNew(places, [1, 2], 0, 360, 0, 30)).toBe(0);
+    expect(scrollTargetForNew(places, [1, 2], 0, 360, 0, 30, 72)).toBe(0);
   });
 
   test('scrolls so both new chips fit when room allows', () => {
-    const scroll = scrollTargetForNew(places, [2, 3], 1, 340, 0, 30);
+    const scroll = scrollTargetForNew(places, [2, 3], 1, 340, 0, 30, 72);
     expect(scroll).toBeGreaterThanOrEqual(64);
     expect(scroll + 340).toBeGreaterThanOrEqual(places[3]!.to);
     expect(places[2]!.from).toBeGreaterThanOrEqual(scroll + 100);
   });
 
   test('when new chips together exceed view width, keeps at least the first one in view', () => {
-    const scroll = scrollTargetForNew(places, [2, 3, 4], 1, 220, 0, 30);
+    const scroll = scrollTargetForNew(places, [2, 3, 4], 1, 220, 0, 30, 72);
     expect(places[2]!.from).toBeGreaterThanOrEqual(scroll);
     expect(places[2]!.to).toBeLessThanOrEqual(scroll + 220);
+  });
+
+  test('a long open chip gets narrower at the edge, so the new one behind it has room', () => {
+    // 40 percent of 360 are 144. With all of its 300 the open one would push the new one out of view.
+    const long = [{ from: 0, to: 80 }, { from: 88, to: 388 }, { from: 396, to: 496 }];
+    for (const from of [0, 200]) {
+      const scroll = scrollTargetForNew(long, [2], 1, 360, from, 30, 72);
+      expect(long[2]!.from).toBeGreaterThanOrEqual(scroll + 144);
+      expect(long[2]!.to + 30).toBeLessThanOrEqual(scroll + 360);
+    }
   });
 });
