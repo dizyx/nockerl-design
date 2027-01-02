@@ -184,3 +184,38 @@ test('when the pane closes, the keyboard goes back to the name at the pill, or t
   await act(() => void wide.host.querySelector<HTMLButtonElement>('.nk-pp__pane button[aria-label="Close"]')!.click());
   expect(focused).toEqual(['open']);
 });
+
+test('in a narrow window, defaultToolSheet opens an initial tool in the sheet right away without changing default or resize behavior', async () => {
+  view = { width: 443, height: 970 };
+  // Without defaultToolSheet, an initial tool stays closed in a narrow window.
+  const without = await mount({ tool: 'tasks' });
+  expect(without.host.querySelector('[data-page="tasks"]') === null).toBe(true);
+  await act(() => root?.unmount());
+  root = undefined;
+  document.body.replaceChildren();
+
+  // With defaultToolSheet, an initial tool opens in the sheet right away and can be dismissed.
+  const opened = await mount({ tool: 'tasks', defaultToolSheet: true });
+  expect(opened.host.querySelector('[data-page="tasks"]') !== null).toBe(true);
+  expect(tabs(opened.host)).toEqual([
+    ['Tasks, 5', 'true'],
+    ['Files', 'false'],
+    ['About', 'false'],
+  ]);
+  await act(() => root?.unmount());
+  root = undefined;
+  document.body.replaceChildren();
+
+  // In a wide window, defaultToolSheet still opens the pane and narrowing does not open the sheet.
+  const withWidth = (width: number) => (one: React.ReactElement) => (
+    <NavFrameContext value={{ width, isAcross: width < 600, hasNames: false, toggleNames: () => {}, setAbout: () => () => {} }}>
+      {one}
+    </NavFrameContext>
+  );
+  const wide = await mount({ tool: 'tasks', defaultToolSheet: true }, withWidth(1280));
+  expect(wide.host.querySelector('.nk-pp__pane [data-page="tasks"]') !== null).toBe(true);
+  expect(wide.host.querySelector('[role="dialog"]') === null).toBe(true);
+  await wide.render({ startTool: 'tasks', around: withWidth(800) });
+  expect(wide.host.querySelector('.nk-pp__pane') === null).toBe(true);
+  expect(wide.host.querySelector('[data-page="tasks"]') === null).toBe(true);
+});

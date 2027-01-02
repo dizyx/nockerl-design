@@ -4836,6 +4836,13 @@
           "description": "The <code>id</code> of the open one of them. In a window from 1240 on it stands in a pane beside the chat. A smaller window shows it only when somebody asks for it: not in the beginning, and not when a window gets smaller."
         },
         {
+          "name": "defaultToolSheet",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Opens <code>tool</code> in the sheet right away in a window below 1240, such as when an address leads directly to a tool. Without it, a tool that is already set at the beginning stays closed there until somebody asks for it."
+        },
+        {
           "name": "onTool",
           "type": "(id: string | undefined) => void",
           "optional": true,
