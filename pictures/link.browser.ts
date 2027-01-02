@@ -53,3 +53,29 @@ test('it goes to its address, with the mouse and with Enter', async () => {
     await page.waitForFunction(() => location.hash === '#there');
   }
 });
+
+test('the arrow of a link that leads out stands beside its last word, and never alone in the next line', async () => {
+  const alone = await page.evaluate(() => {
+    const widths: number[] = [];
+    for (let width = 60; width <= 420; width += 1) {
+      (globalThis as unknown as { inSentence: (width: number) => void }).inSentence(width);
+      const arrow = document.querySelector('.nk-lnk__icon--ext')!.getBoundingClientRect();
+      const words = document.createRange();
+      words.selectNodeContents([...document.querySelector('.nk-lnk')!.childNodes].find((one) => one.nodeType === Node.TEXT_NODE)!);
+      const last = [...words.getClientRects()].at(-1)!;
+      if (arrow.top > last.bottom) widths.push(width);
+    }
+    return widths;
+  });
+  expect(alone).toEqual([]);
+});
+
+test('its line is as high as every other one, and the arrow stands as high as a sign in front of the words', async () => {
+  const [line, sign, arrow] = await page.evaluate(() => {
+    (globalThis as unknown as { inSentence: (width: number) => void }).inSentence(480);
+    const topOf = (one: string): number => document.querySelector(one)!.getBoundingClientRect().top;
+    return [document.querySelector('[data-sentence]')!.getBoundingClientRect().height, topOf('.nk-lnk__icon--lead svg'), topOf('.nk-lnk__icon--ext svg')] as const;
+  });
+  expect(line).toBe(24);
+  expect(arrow).toBeCloseTo(sign, 1);
+});

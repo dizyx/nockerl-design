@@ -33,9 +33,7 @@
  */
 import { useEffect, useState } from 'react';
 
-import { NockerlButton, NockerlEmptyState, NockerlFacetedBackground, NockerlIcon, NockerlSurface } from '@dizyx/nockerl-react';
-
-import { SearchField } from './SearchFieldDemo';
+import { NockerlButton, NockerlEmptyState, NockerlFacetedBackground, NockerlIcon, NockerlSearchField, NockerlSurface } from '@dizyx/nockerl-react';
 
 // ─── Inline stroke glyphs (currentColor → each slot tints from its token) ──────
 // strokeWidth 1.6 across this set (the empty-state mark is lighter than the 2 default).
@@ -160,7 +158,7 @@ export default function EmptyStateDemo() {
         <NockerlSurface level={2} className="nk-es-region">
           <RegionHeader title="Tasks · search" />
           <div style={{ padding: 'var(--space-3) var(--space-4) 0' }}>
-            <SearchField
+            <NockerlSearchField
               label="Filter tasks"
               value={query}
               onChange={setQuery}

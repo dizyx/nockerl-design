@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
@@ -98,6 +99,23 @@ internal fun NavLineSigns(
                     }
                 }.drawBehind { drawNavLine(model, names, colors) },
         measurePolicy = remember(model) { NavLineStrip(model) },
+    )
+}
+
+/** What the peak takes of the page across the top. A finger does the same there as on the strip. */
+@Composable
+internal fun NavLinePeak(model: NavLineModel) {
+    val haptics = LocalHapticFeedback.current
+    val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+
+    fun Density.begins() = model.room?.let { peakOnPage(it, model.shown).topLeft } ?: IntOffset.Zero
+    Box(
+        Modifier
+            .pointerInput(model, isMirrored) {
+                pullsLine(model, isMirrored, onFeel = haptics::performHapticFeedback) { begins() }
+            }.pointerInput(model) {
+                detectTapGestures { model.tap((begins().y + it.y) / density.toDouble()) }
+            },
     )
 }
 

@@ -1,6 +1,6 @@
 ---
 title: Search field
-description: Finds something on the screen while somebody types. Not on the web yet.
+description: Finds something on the screen while somebody types.
 ---
 
 import Example from '../../../components/Example.astro';
@@ -9,11 +9,8 @@ import SearchFieldDemo from '../../../components/demos/SearchFieldDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, a
-[text field](/components/text-field/) of the type `search` does it.
-
-For finding something in what is on the screen already, like a list of sessions: it gets shorter with every letter. To choose a
-value out of a long list, take a [combobox](/components/combobox/).
+For finding something in what is on the screen already, like a list of weather stations: it gets shorter with every letter. To
+choose a value out of a long list, take a [combobox](/components/combobox/).
 
 <Example caption="Live · web">
   <SearchFieldDemo client:visible />
@@ -26,14 +23,20 @@ value out of a long list, take a [combobox](/components/combobox/).
 
 ```tsx
 import { useState } from 'react';
-import { NockerlTextField } from '@dizyx/nockerl-react';
+import { NockerlSearchField } from '@dizyx/nockerl-react';
 
 export function SessionFilter({ sessions }: { sessions: Session[] }) {
   const [query, setQuery] = useState('');
   const found = sessions.filter((session) => session.name.toLowerCase().includes(query.toLowerCase()));
   return (
     <>
-      <NockerlTextField label="Search sessions" type="search" value={query} onChange={setQuery} />
+      <NockerlSearchField
+        label="Search sessions"
+        value={query}
+        onChange={setQuery}
+        placeholder="Search sessions…"
+        shortcut="⌘K"
+      />
       {found.length === 0 ? <p>No session has "{query}" in its name.</p> : <SessionList sessions={found} />}
     </>
   );
@@ -80,6 +83,18 @@ NockerlSearchField(
 ## Parameters
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+The magnifier is there by itself, and the ✕ as soon as there is a text.
+
+<PropsTable nameLabel="Prop" component="NockerlSearchField" />
+
+- **The ✕ empties the field,** and the focus stays in it. Pressing Escape empties it as well when there is text; in an empty
+  field, Escape goes on to whatever encloses it so a window or dialog can close.
+- **Enter calls `onSearch`** with the text in the field.
+- **Ref and input attributes:** a `ref` points to the `<input>`, and native `<input>` attributes pass through to it.
+
+</Fragment>
 <Fragment slot="kotlin">
 
 The magnifier is there by itself, and the ✕ as soon as there is a text.
@@ -123,6 +138,7 @@ Use SwiftUI's own `.disabled(_:)` to turn the field off.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Kotlin and Swift:** have the same `NockerlSearchField`. Only the one on Kotlin can be a pill.
-- **Web:** has none yet.
+- **Web, Kotlin and Swift:** all have `NockerlSearchField`.
+- **Pill shape:** web (`shape="pill"`) and Kotlin (`NockerlPillShape`).
+- **Compact size and shortcut hint:** only web (`size="sm"` and `shortcut`).
 </DocCallout>

@@ -20,6 +20,11 @@ export interface NockerlSession {
   /** How many subagents run for it. */
   subagents?: number | undefined;
   /**
+   * The program that runs the session. Its logo is the sign of the session then: a ring turns around it while the session works, a dot at its corner says that
+   * something is new, and the yellow hand and the red x take its place.
+   */
+  harness?: NockerlHarness | undefined;
+  /**
    * Which model answers there, and whose budget that uses. For the open session it stands in the lower edge of the pill.
    */
   runsOn?: NockerlRunsOn | undefined;
@@ -27,6 +32,14 @@ export interface NockerlSession {
   href?: string | undefined;
   /** The `id` of the `NockerlPanelRow` that this session came out of. Counts only when the session arrives as the panel closes. */
   from?: string | undefined;
+}
+
+/** What program runs a session, shown as its logo in front of the session name. */
+export interface NockerlHarness {
+  /** What the program is called, like "Large". A screen reader says it after the name of the session. */
+  name: string;
+  /** Its logo, kept in its own colors. A screen reader does not read it. */
+  logo: ReactNode;
 }
 
 /** What a session runs on. */
@@ -55,9 +68,9 @@ export interface NockerlTool {
   count?: number | undefined;
 }
 
-/** All of it as one sentence, because nobody hears a sign or a line: "Main, works, 2 subagents, context 34 percent full". */
-export const saidOfSession = (name: string, does: string | undefined, subagents = 0, context: number | null | undefined = null): string =>
-  [name, does, subagents > 0 && `${subagents} ${subagents === 1 ? 'subagent' : 'subagents'}`, context !== null && `context ${Math.round(Math.min(1, Math.max(0, context)) * 100)} percent full`].filter(Boolean).join(', ');
+/** All of it as one sentence, because nobody hears a sign or a line: "Builder 1, Large, works, 2 subagents, context 72 percent full". */
+export const saidOfSession = (name: string, does: string | undefined, subagents = 0, context: number | null | undefined = null, harness?: string | undefined): string =>
+  [name, harness?.trim() || undefined, does, subagents > 0 && `${subagents} ${subagents === 1 ? 'subagent' : 'subagents'}`, context !== null && `context ${Math.round(Math.min(1, Math.max(0, context)) * 100)} percent full`].filter(Boolean).join(', ');
 
 /** From here on, somebody should know how much is left. */
 const LOW = 0.15;

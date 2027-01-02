@@ -1,6 +1,6 @@
 ---
 title: Combobox
-description: Chooses one thing from a long list, which gets shorter while somebody types. Not on the web yet.
+description: Chooses one or several things from a long list, which gets shorter while somebody types.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -10,11 +10,8 @@ import ChooseSeveralDemo from '../../../components/demos/ChooseSeveralDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-The web package does not have this part yet. The example shows how it is drawn. Today, take a [select](/components/select/): it
-jumps to an entry as soon as somebody types its first letters.
-
-For choosing one thing from a list that nobody wants to read, like a project out of a hundred. Elsewhere it is called an
-autocomplete. To find something in what is on the screen already, take a [search field](/components/search-field/).
+For choosing one or several things from a list that nobody wants to read, like a weather station out of a hundred. Elsewhere it is
+called an autocomplete. To find something in what is on the screen already, take a [search field](/components/search-field/).
 
 <Example caption="Live · web">
   <ComboboxDemo client:visible />
@@ -23,6 +20,47 @@ autocomplete. To find something in what is on the screen already, take a [search
 ## Code
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+// The list lies above the whole page, also inside a scrolling column,
+// a dialog, or a window.
+import { useState } from 'react';
+import { NockerlCombobox } from '@dizyx/nockerl-react';
+
+export function StationPicker() {
+  const [station, setStation] = useState<string | null>('south-garden');
+  const [plant, setPlant] = useState<string | null>('pine-cone');
+
+  return (
+    <>
+      <NockerlCombobox
+        label="Weather station"
+        value={station}
+        onChange={setStation}
+        placeholder="Search stations…"
+        options={[
+          { value: 'north-ridge', label: 'North ridge', secondary: 'Wind mast · 1,840 m', status: 'info' },
+          { value: 'south-garden', label: 'South garden', secondary: 'Soil and sun bed', status: 'success' },
+          { value: 'ubersee', label: 'Übersee hut', secondary: 'East slope barometer', status: 'warning' },
+        ]}
+      />
+      <NockerlCombobox
+        label="Plant"
+        value={plant}
+        onChange={setPlant}
+        grouped
+        options={[
+          { value: 'pine-cone', label: 'Mountain pine', secondary: 'Dry ridge conifer', group: 'Trees' },
+          { value: 'cafe-mint', label: 'Café mint', secondary: 'South garden bed', group: 'Herbs' },
+        ]}
+      />
+    </>
+  );
+}
+```
+
+</Fragment>
 <Fragment slot="kotlin">
 
 ```kotlin
@@ -70,9 +108,11 @@ if matches.isEmpty {
 
 ## To choose several
 
-For several things from a list, like the labels of a task. What is chosen stands above it as [chips](/components/chip/), and each can be
-taken away again. No platform has this as one part, so it is put together from chips and [checkboxes](/components/checkbox/). When there
-are only a few things to choose from, the checkboxes alone are enough.
+On the web, `NockerlCombobox` with `multiple` takes a list of values and shows what is chosen as removable [chips](/components/chip/)
+inside the field. The list stays open after each pick, and Backspace in an empty field takes the last chip away.
+
+When there are only a few things to choose from, or on Kotlin and Swift, [chips](/components/chip/) above [checkboxes](/components/checkbox/)
+do the same.
 
 <Example caption="Live · web">
   <ChooseSeveralDemo client:visible />
@@ -83,30 +123,26 @@ are only a few things to choose from, the checkboxes alone are enough.
 
 ```tsx
 import { useState } from 'react';
-import { NockerlCheckbox, NockerlChip } from '@dizyx/nockerl-react';
+import { NockerlCombobox } from '@dizyx/nockerl-react';
 
-export function LabelPicker({ labels }: { labels: string[] }) {
-  const [chosen, setChosen] = useState(['bug']);
-  const drop = (label: string) => setChosen(chosen.filter((one) => one !== label));
+const TAGS = [
+  { value: 'frost', label: 'Frost hardy' },
+  { value: 'sun', label: 'Full sun' },
+  { value: 'loam', label: 'Sandy loam' },
+  { value: 'alpine', label: 'Alpine hut' },
+];
+
+export function GardenTags() {
+  const [chosen, setChosen] = useState(['frost', 'sun']);
   return (
-    <>
-      {/* What is chosen. */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-        {chosen.map((label) => (
-          <NockerlChip key={label} text={label} onRemove={() => drop(label)} />
-        ))}
-      </div>
-
-      {/* What can be chosen. */}
-      {labels.map((label) => (
-        <NockerlCheckbox
-          key={label}
-          label={label}
-          checked={chosen.includes(label)}
-          onChange={(on) => (on ? setChosen([...chosen, label]) : drop(label))}
-        />
-      ))}
-    </>
+    <NockerlCombobox
+      label="Garden tags"
+      options={TAGS}
+      multiple
+      value={chosen}
+      onChange={setChosen}
+      placeholder="Search tags…"
+    />
   );
 }
 ```
@@ -172,6 +208,23 @@ ForEach(labels, id: \.self) { label in
 ## Parameters
 
 <DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlCombobox" />
+
+Each entry is a `NockerlComboboxOption`, which has the same fields as `NockerlSelectOption`:
+
+<PropsTable nameLabel="Field" component="NockerlSelectOption" />
+
+- **Filtering:** matches the label and second line without case or accents ("uber" finds "Über"). What begins with the typed
+  letters ranks ahead of mid-word matches. In `grouped` mode, groups stay in their original order.
+- **Uncommitted text never stays:** leaving the field without choosing restores the previous choice.
+- **The keyboard:** arrow keys open and walk the list, Enter chooses, Escape closes only the list, Tab moves on without
+  choosing, and Home and End move inside the text. With `multiple`, Backspace in an empty field removes the last chip.
+- **Screen reader:** uses the ARIA combobox-with-listbox pattern with `aria-activedescendant`, and announces the match count
+  when typing pauses.
+
+</Fragment>
 <Fragment slot="kotlin">
 
 <PropsTable
@@ -199,6 +252,7 @@ and it jumps to an entry as well.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
+- **Web:** has `NockerlCombobox` for single and `multiple` selection, with groups, status dots, accent folding, loading, and errors.
 - **Kotlin:** has `NockerlCombobox`, for choosing one thing.
-- **Web and Swift:** have none.
+- **Swift:** has none; pair `NockerlSearchField` with a list, or use `NockerlSelect`.
 </DocCallout>

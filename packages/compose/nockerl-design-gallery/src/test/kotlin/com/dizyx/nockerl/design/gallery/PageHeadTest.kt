@@ -54,6 +54,7 @@ class PageHeadTest {
     private var pages by mutableStateOf(PumpWords)
     private var open by mutableStateOf("pumps")
     private var back by mutableStateOf<String?>(null)
+    private var title by mutableStateOf<String?>(null)
     private val heard = mutableListOf<String>()
 
     @Before
@@ -71,6 +72,7 @@ class PageHeadTest {
             },
             back = back,
             onBack = { heard += "back" },
+            title = title,
             actions = { NockerlIconButton(FileIcon, "New", onClick = { heard += "new" }) },
         )
 
@@ -239,5 +241,66 @@ class PageHeadTest {
         alone(fontScale = 2f) { assertEquals(emptyList<String>(), cutOff()) }
         back = "A machine with a very long name that has no room there"
         alone { assertTrue(onNode(hasContentDescription("New")).fetchSemanticsNode().place.right <= 443f) }
+        back = "Settings"
+        title = "Projects"
+        alone(fontScale = 2f) { assertEquals(emptyList<String>(), cutOff()) }
+    }
+
+    @Test
+    fun `with back and title, the title stands below the way back, clamps at two lines, and nothing jumps sideways`() {
+        val garden = Garden(1280, 800)
+        showInChat(content = { garden.App { Column(Modifier.fillMaxSize()) { Head() } } }) {
+            for ((wide, start, high, lineHigh, rowHigh) in listOf(
+                listOf(443, 20, 136, 40, 84),
+                listOf(1280, 36, 132, 44, 76),
+            )) {
+                garden.size = wide to 800
+                back = null
+                title = "Projects"
+                waitForIdle()
+                // Without back, title draws nothing and keeps exact height.
+                onNodeWithText("Projects").assertDoesNotExist()
+                assertEquals("$wide without back", if (wide == 443) 84f else 92f, high())
+                val firstX = lettersOf("Heating").x
+                val buttonBefore = onNode(hasContentDescription("New")).fetchSemanticsNode().place.center
+
+                // Back alone: exact same height as today.
+                back = "Settings"
+                title = null
+                waitForIdle()
+                assertEquals("$wide back only", if (wide == 443) 84f else 92f, high())
+                val backLeftOnly = onNode(hasContentDescription("Back to Settings")).fetchSemanticsNode().place.left
+
+                // Back + title: heading on line 2, actions and back stay in place.
+                title = "Projects"
+                waitForIdle()
+                val head = onNodeWithTag("head").fetchSemanticsNode().place
+                val heading = onNode(keyIsDefined(Heading) and hasText("Projects")).fetchSemanticsNode().place
+                assertEquals("$wide total height", high.toFloat(), high(), 1.5f)
+                assertEquals("$wide title start", start.toFloat(), heading.left - head.left, 0.5f)
+                assertEquals("$wide title top", rowHigh.toFloat(), heading.top - head.top, 0.5f)
+                assertEquals("$wide title line height", lineHigh.toFloat(), heading.height, 1f)
+                assertEquals(
+                    "$wide back does not jump",
+                    backLeftOnly,
+                    onNode(hasContentDescription("Back to Settings")).fetchSemanticsNode().place.left,
+                    0.5f,
+                )
+                assertEquals("$wide title aligns with first word", firstX, heading.left - head.left, 0.5f)
+                assertEquals(
+                    "$wide button stays on row 1",
+                    buttonBefore,
+                    onNode(hasContentDescription("New")).fetchSemanticsNode().place.center,
+                )
+
+                // Long title clamps to two lines.
+                title =
+                    "Watering schedules and greenhouse moisture sensors for the alpine meadow station in late winter"
+                waitForIdle()
+                val longNode = onNode(keyIsDefined(Heading)).fetchSemanticsNode()
+                assertTrue("$wide at most two lines", longNode.lines.lineCount <= 2)
+                if (wide == 443) assertTrue("$wide overflows with ellipsis", longNode.lines.hasVisualOverflow)
+            }
+        }
     }
 }

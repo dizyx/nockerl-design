@@ -130,6 +130,7 @@ of it.
     { name: 'contentPadding', type: 'PaddingValues', default: 'size.padding', description: 'Padding inside the button. By default it follows <code>size</code>.' },
     { name: 'maxLines', type: 'Int', default: 'MAX_VALUE', description: 'How many lines the words may take before they are cut off.' },
     { name: 'leadingContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'Something before the words, usually an icon.' },
+    { name: 'trailingContent', type: '(@Composable () -> Unit)?', default: 'null', description: 'The same behind the words, like a small arrow that says that a menu opens. Long words make room for it.' },
   ]}
 />
 
@@ -153,7 +154,7 @@ Use SwiftUI's own `.disabled(_:)` to turn a button off.
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **An icon:** `leadingIcon` and `trailingIcon` on the web, `leadingContent` on Kotlin. Swift has none.
+- **An icon:** `leadingIcon` and `trailingIcon` on the web, `leadingContent` and `trailingContent` on Kotlin. Swift has none.
 - **While it loads, and one that stays on:** only the web has `loading` and `pressed`.
 - **To turn it off:** `disabled` on the web, `enabled` on Kotlin, `.disabled(_:)` on Swift.
 - **A sixth variant:** Swift has a gray outline, `.neutralOutline`, for something that is empty or not in use yet.

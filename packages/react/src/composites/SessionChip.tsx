@@ -9,7 +9,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { dropShadow } from '../dropShadow.js';
 import { SIGNS } from '../primitives/SignChip.js';
 import { NockerlSpinner } from '../primitives/Spinner.js';
-import { saidOfSession } from '../sessions.js';
+import { saidOfSession, type NockerlHarness } from '../sessions.js';
 
 /** Cyan, yellow from 0.6 on, and red from 0.85 on, when there is hardly any room left. */
 export function contextLineColor(ratio: number): string {
@@ -46,11 +46,20 @@ export const NOCKERL_SESSION_CHIP_STYLES = `
   box-shadow: ${dropShadow('level1')}, inset 0 var(--space-px) 0 var(--color-surface-highlight);
   transition: transform .14s var(--motion-easing-standard), filter .14s, box-shadow .14s;
 }
-.nk-cchip__label { display: flex; align-items: center; gap: var(--space-2); }
-.nk-cchip__name { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.nk-cchip__label { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.nk-cchip__name { flex: 0 1 auto; min-width: 0; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
 /* What it does always has the same room, so that its name stays where it is when that changes. */
 .nk-cchip__does { flex: 0 0 auto; display: grid; place-items: center; width: var(--icon-sm); height: var(--icon-sm); }
 .nk-cchip__does svg { display: block; width: var(--icon-sm); height: var(--icon-sm); }
+/* A logo has a little more room, and the row is not higher for it. */
+.nk-cchip__does--harness { position: relative; width: var(--icon-xl); height: var(--icon-xl); margin-block: calc(-1 * (var(--space-1) - var(--space-px))); }
+.nk-cchip__does--harness > * { grid-area: 1 / 1; }
+.nk-cchip__logo { display: grid; place-items: center; width: var(--icon-sm); height: var(--icon-sm); }
+.nk-cchip__does--harness .nk-cchip__logo > * { max-width: 100%; max-height: 100%; }
+.nk-cchip__does--harness .nk-cchip__logo :is(svg, img) { display: block; width: 100%; height: 100%; object-fit: contain; }
+.nk-cchip__does--works .nk-cchip__logo { width: calc(var(--space-3) - var(--space-px)); height: calc(var(--space-3) - var(--space-px)); }
+.nk-cchip__does--works .nk-spin, .nk-cchip__does--works .nk-spin svg { width: var(--icon-xl); height: var(--icon-xl); }
+.nk-cchip__does--new .nk-cchip__dot--new { position: absolute; inset-inline-end: calc(-1 * var(--space-0-5)); top: 0; }
 .nk-cchip__asks { color: var(--color-status-warning); }
 .nk-cchip__failed { color: var(--color-status-error); }
 .nk-cchip__dot { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--color-dot-idle); }
@@ -87,6 +96,11 @@ export interface NockerlSessionChipProps {
    * dot, and `active` and `idle` are a gray one.
    */
   dot: NockerlSessionChipDot;
+  /**
+   * The program that runs the session. Its logo is the sign of the session then: a ring turns around it while the session works, a dot at its corner says that
+   * something is new, and the yellow hand and the red x take its place.
+   */
+  harness?: NockerlHarness | undefined;
   /** Another sign in front of its name, like for where it runs. */
   engineGlyph?: ReactNode;
   /** Its name. What has no room is cut off. */
@@ -127,14 +141,60 @@ export interface NockerlContextChipProps {
   ariaLabel?: string | undefined;
 }
 
+/** The sign in front of the name. With a harness, its logo is the sign. */
+function doesOf(dot: NockerlSessionChipDot, harness?: NockerlHarness): { className: string; sign: ReactNode } {
+  if (!harness) return { className: 'nk-cchip__does', sign: DOES[dot].sign };
+  if (dot === 'attention' || dot === 'failed') return { className: 'nk-cchip__does nk-cchip__does--harness', sign: DOES[dot].sign };
+  const logo = <span className="nk-cchip__logo">{harness.logo}</span>;
+  if (dot === 'streaming') {
+    return {
+      className: 'nk-cchip__does nk-cchip__does--harness nk-cchip__does--works',
+      sign: (
+        <>
+          {DOES.streaming.sign}
+          {logo}
+        </>
+      ),
+    };
+  }
+  if (dot === 'unread') {
+    return {
+      className: 'nk-cchip__does nk-cchip__does--harness nk-cchip__does--new',
+      sign: (
+        <>
+          {logo}
+          {DOES.unread.sign}
+        </>
+      ),
+    };
+  }
+  return { className: 'nk-cchip__does nk-cchip__does--harness', sign: logo };
+}
+
 /** What stands in the pill: a row of words, and the line below it. */
-function ChipBody({ does, engineGlyph, name, subagents = 0, mark, ratio }: { does?: ReactNode; engineGlyph?: ReactNode; name: ReactNode; subagents?: number | undefined; mark?: ReactNode; ratio: number | null }) {
+function ChipBody({
+  does,
+  doesClass = 'nk-cchip__does',
+  engineGlyph,
+  name,
+  subagents = 0,
+  mark,
+  ratio,
+}: {
+  does?: ReactNode;
+  doesClass?: string | undefined;
+  engineGlyph?: ReactNode;
+  name: ReactNode;
+  subagents?: number | undefined;
+  mark?: ReactNode;
+  ratio: number | null;
+}) {
   const full = ratio === null ? null : Math.min(1, Math.max(0, ratio));
   return (
     <span className="nk-cchip__body">
       <span className="nk-cchip__label">
         {does && (
-          <span className="nk-cchip__does" aria-hidden="true">
+          <span className={doesClass} aria-hidden="true">
             {does}
           </span>
         )}
@@ -161,12 +221,13 @@ function ChipBody({ does, engineGlyph, name, subagents = 0, mark, ratio }: { doe
 }
 
 /** A session that somebody can open. In a row of them, take a `NockerlSessionChipsBar`. */
-export function NockerlSessionChip({ active, dot, engineGlyph, name, subagents, mark, ratio, onSelect, onHold, href, className, style, ariaLabel }: NockerlSessionChipProps) {
-  const { sign, said } = DOES[dot];
+export function NockerlSessionChip({ active, dot, harness, engineGlyph, name, subagents, mark, ratio, onSelect, onHold, href, className, style, ariaLabel }: NockerlSessionChipProps) {
+  const { said } = DOES[dot];
+  const { className: doesClass, sign } = doesOf(dot, harness);
   const props = {
     className: ['nk-cchip', active ? 'nk-cchip--on' : 'nk-cchip--off', className].filter(Boolean).join(' '),
     style,
-    'aria-label': ariaLabel ?? saidOfSession(name, said, subagents, ratio),
+    'aria-label': ariaLabel ?? saidOfSession(name, said, subagents, ratio, harness?.name),
     onContextMenu:
       onHold &&
       ((event: MouseEvent) => {
@@ -174,7 +235,7 @@ export function NockerlSessionChip({ active, dot, engineGlyph, name, subagents, 
         onHold();
       }),
   };
-  const body = <ChipBody does={sign} engineGlyph={engineGlyph} name={name} subagents={subagents} mark={active ? mark : undefined} ratio={ratio} />;
+  const body = <ChipBody does={sign} doesClass={doesClass} engineGlyph={engineGlyph} name={name} subagents={subagents} mark={active ? mark : undefined} ratio={ratio} />;
   if (href === undefined)
     return (
       <button type="button" {...props} aria-pressed={active} onClick={() => onSelect?.()}>

@@ -91,6 +91,25 @@ test('7. chip out of view: row scrolls so at least the first new chip is in view
   expect(firstInView).toEqual({ leftOk: true, rightOk: true });
 });
 
+test('an open session with a long name makes room for the new one behind it, when both together are wider than the row', async () => {
+  const many = await page.evaluate(() => (globalThis as unknown as OnPage).MANY_SESSIONS);
+  const sessions = many!.map((one) => (one.id === 's6' ? { ...one, name: 'Every station along the river' } : one));
+  await setup({ sessions, open: 's6', panelAbout: 's6', rows: FOUR_ROWS.slice(0, 1), withTools: true }, 360);
+  const sides = (): Promise<{ row: number; open: [number, number]; first: [number, number] }> =>
+    page.evaluate(() => {
+      const of = (one: Element): [number, number] => [one.getBoundingClientRect().left, one.getBoundingClientRect().right];
+      const first = [...document.querySelectorAll('.nk-scb__row > .nk-cchip')].find((one) => one.getAttribute('aria-label')?.startsWith('North Meadow'));
+      return { row: of(document.querySelector('.nk-scb__scroll')!)[1], open: of(document.querySelector('.nk-cchip--on .nk-cchip__body')!), first: first ? of(first) : [0, 0] };
+    });
+  const before = (await sides()).open;
+  await page.evaluate(() => (globalThis as unknown as OnPage).triggerFork());
+  await settle();
+  const { row, open, first } = await sides();
+  expect(before[1] - before[0] + first[1] - first[0]).toBeGreaterThan(row - open[0]);
+  expect(first[0]).toBeGreaterThanOrEqual(open[1]);
+  expect(first[1]).toBeLessThanOrEqual(row);
+});
+
 test('8. scrolled panel: completely out-of-view row does not fly, and half-visible row flies from its visible half', async () => {
   await setup({ rows: FOUR_ROWS.slice(0, 3), spacerAfter: 400, panelFreeBelow: 320 }, 443, 620);
 

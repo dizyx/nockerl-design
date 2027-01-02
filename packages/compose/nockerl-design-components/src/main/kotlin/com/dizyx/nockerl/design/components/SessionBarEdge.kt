@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -14,7 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +52,11 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 import com.dizyx.nockerl.design.tokens.NockerlPillShape
 import com.dizyx.nockerl.design.tokens.Space
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** How much room the name of the project takes in the pill, and how much one sees of it. */
 internal class NameInEdge(
@@ -90,22 +100,149 @@ internal fun Modifier.belowBottomPx(room: Density.() -> Int): Modifier =
 
 internal enum class BarEdge { UPPER, LOWER }
 
+/** How wide the closed pill needs to be for its chips and its widest edge label, within [maxWidth]. */
+internal fun pillWidthForEdge(
+    chipsWidth: Int,
+    labelWidth: Int,
+    maxWidth: Int,
+    shoulder: Int,
+): Int {
+    val forLabel = if (labelWidth > 0) labelWidth + 2 * shoulder else 0
+    val wanted = maxOf(chipsWidth, forLabel)
+    return if (maxWidth > 0 && maxWidth != Constraints.Infinity) minOf(maxWidth, wanted) else wanted
+}
+
+/**
+ * Tracks the closed pill width needed by the widest visible edge label and eases smoothly when that label changes.
+ * Never mutates Compose snapshot state during measurement; requests are sent over a conflated channel to [run].
+ */
+@Stable
+internal class EdgeWidthState {
+    /** Latest raw width needed for the widest visible label (`label + 2 * shoulder`), capped by the outer layout. */
+    var targetForLabelPx: Int = 0
+
+    /** Latest measured natural content width of the closed row + tools, recorded by [BarSurfaceLayout]. */
+    var lastChipsW: Int = 0
+
+    /** Latest actual drawn pill width, recorded by [BarLayout]. */
+    var lastDrawnW: Int = 0
+    var animationsOff: Boolean = false
+    var wasPanel: Boolean = false
+
+    private val anim = Animatable(0f)
+    private val requests = Channel<Pair<Float, Float>>(Channel.CONFLATED)
+    private var active by mutableStateOf(false)
+
+    private var initialized = false
+    private var lastForLabel = 0
+    private var lastMost = 0
+    private var waitingForAnim = false
+    private var holdW = 0f
+
+    suspend fun run() {
+        requests.receiveAsFlow().collectLatest { (from, to) ->
+            if (abs(to - from) <= 0.5f || animationsOff) {
+                anim.snapTo(to)
+                active = false
+                waitingForAnim = false
+                return@collectLatest
+            }
+            if (!active) anim.snapTo(from)
+            active = true
+            waitingForAnim = false
+            anim.animateTo(to, tween(NockerlMotionDuration.slowMs, easing = NockerlMotionEasing.standard))
+            active = false
+        }
+    }
+
+    /** Resolves the minimum closed pill width in pixels to pass to [BarSurfaceLayout] for the current [forLabel] and [maxWidth]. */
+    fun resolveMinWidth(
+        forLabel: Int,
+        maxWidth: Int,
+        minWidth: Int = 0,
+    ): Int {
+        val bounded = maxWidth != Constraints.Infinity
+        val clampedLabel = if (bounded) minOf(maxWidth, forLabel) else forLabel
+        val targetMin = maxOf(minWidth, clampedLabel).let { if (bounded) it.coerceAtMost(maxWidth) else it }
+        if (!bounded) return targetMin
+
+        val resized = lastMost > 0 && lastMost != maxWidth
+        if (!initialized || wasPanel || animationsOff || resized) {
+            initialized = true
+            wasPanel = false
+            lastForLabel = clampedLabel
+            lastMost = maxWidth
+            if (active || waitingForAnim) {
+                waitingForAnim = false
+                requests.trySend(targetMin.toFloat() to targetMin.toFloat())
+            }
+            return targetMin
+        }
+
+        val floor = maxOf(lastChipsW, minWidth)
+        val targetW = maxOf(floor, clampedLabel).coerceAtMost(maxWidth)
+
+        if (clampedLabel != lastForLabel) {
+            val fromW = if (active) anim.value else maxOf(lastDrawnW, floor).toFloat()
+            lastForLabel = clampedLabel
+            lastMost = maxWidth
+            if (abs(targetW - fromW) > 0.5f) {
+                if (!active) {
+                    waitingForAnim = true
+                    holdW = fromW
+                }
+                requests.trySend(fromW to targetW.toFloat())
+                val shown = if (active) anim.value.roundToInt() else holdW.roundToInt()
+                return maxOf(minWidth, shown).coerceAtMost(maxWidth)
+            }
+            return targetMin
+        }
+
+        val current =
+            when {
+                active -> anim.value.roundToInt()
+                waitingForAnim -> holdW.roundToInt()
+                else -> clampedLabel
+            }
+        return maxOf(minWidth, current).coerceAtMost(maxWidth)
+    }
+}
+
 /** The pill, and in the middle of its upper and its lower edge a small label. */
 internal class BarLayout(
     private val isNarrow: Boolean,
+    private val isUpperAway: Boolean,
+    private val edgeWidth: EdgeWidthState,
 ) : MeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<Measurable>,
         constraints: Constraints,
     ): MeasureResult {
         val most = if (isNarrow) constraints.maxWidth else minOf(constraints.maxWidth, BAR_WIDEST.roundToPx())
-        val least = if (isNarrow && constraints.hasBoundedWidth) most else 0
-        val pill = measurables.first().measure(Constraints(minWidth = least, maxWidth = most))
-        val free = Constraints(maxWidth = (pill.width - 2 * BAR_SHOULDER.roundToPx()).coerceAtLeast(0))
+        val baseLeast =
+            if (isNarrow && constraints.hasBoundedWidth) {
+                most
+            } else {
+                constraints.minWidth.coerceAtMost(most)
+            }
+        // Labels may use all of the room and only truncate when wider than all of it.
+        val free = Constraints(maxWidth = most)
         val (upper, lower) =
             BarEdge.entries.map { edge ->
                 measurables.firstOrNull { it.layoutId == edge }?.measure(free)
             }
+        val labelW = maxOf(if (isUpperAway) 0 else upper?.width ?: 0, lower?.width ?: 0)
+        val shoulder = BAR_SHOULDER.roundToPx()
+        val forLabel =
+            if (labelW > 0) {
+                pillWidthForEdge(chipsWidth = 0, labelWidth = labelW, maxWidth = most, shoulder = shoulder)
+            } else {
+                0
+            }
+        edgeWidth.targetForLabelPx = forLabel
+        val least = if (isNarrow) baseLeast else edgeWidth.resolveMinWidth(forLabel, most, baseLeast)
+        val pill = measurables.first().measure(Constraints(minWidth = least, maxWidth = most))
+        if (!isNarrow && most != Constraints.Infinity) edgeWidth.lastDrawnW = pill.width
         val above = (upper?.height ?: 0) / 2
         val below = (lower?.height ?: 0) / 2
         return layout(pill.width, above + pill.height + below) {
@@ -115,9 +252,6 @@ internal class BarLayout(
         }
     }
 }
-
-internal val NARROW_BAR = BarLayout(isNarrow = true)
-internal val WIDE_BAR = BarLayout(isNarrow = false)
 
 /** A small label that lies on the edge of the pill, like the ones on the message box. */
 @Composable
@@ -196,5 +330,5 @@ internal val BAR_WIDEST = 680.dp
 internal val BAR_INSIDE = Space.space2 + NockerlFloatingBorderWidth
 internal val BAR_AT_LABEL = 14.dp + NockerlFloatingBorderWidth
 
-/** A label stays on the straight part of the edge. */
-internal val BAR_SHOULDER = 34.dp
+/** Space left on each side of the widest edge label so it ends about where the straight part of the edge ends. */
+internal val BAR_SHOULDER = 35.dp

@@ -2,6 +2,62 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.21.4
+
+Released 2027-01-01. Seven repairs for the web and Android, most of them for a phone. Nothing has to change in an app, and for Swift nothing is different.
+
+### Every platform
+
+- **The open session leaves room for the others at the edge of a `NockerlSessionChipsBar`.** One with a long name took all of a narrow row, and nobody could get to whoever was behind it. Now the edge pushes it together, down to 40 percent of what one sees of the row.
+- **On a phone, the pill of a `NockerlProjectPage` is there at the newest message, and away while somebody reads what came before.** Until now it was the other way round. It comes back at the newest message, already on the way there when somebody goes down a long way at once, and when a session waits for an answer.
+- **It goes the same way as it comes:** up behind the line, and out from there. Before, it only faded.
+- **The peak of a line across the top no longer touches the name of the pill.** 6 are free between the two.
+
+### React
+
+- **What scrolls in a `NockerlPane` cannot be moved sideways any more.** The ground of a row reached beyond its edge, so a finger or a trackpad could move the whole list to and fro by 8.
+
+### Android
+
+- **The peak of a `NockerlNavLine` across the top takes a finger, too.** Until now only the strip above it did, and a pull that began on the peak went to the page.
+- **The pill also comes back when the app itself brings the chat to the newest message,** when a `NockerlProjectPage` has its list in `messages`.
+
+## 2.21.3
+
+Released 2027-01-01. Four repairs: one for the web and Android, and three for the web alone. Nothing has to change in an app, and for Swift nothing is different.
+
+### Every platform
+
+- **A `NockerlSessionChipsBar` keeps its height without a session and without a plus.** As long as an app waited for its sessions, it was a thin strip, and then it jumped.
+
+### React
+
+- **The tiles of a `NockerlRadioGroup` stay inside a narrow grid or flex row.** In there, the group never got narrower than 180 for each tile, so three of them reached out of a phone.
+- **The words at the head of a page stand at the edge, also when the font comes late.** The letters that stand there until then are wider. The row had moved to the side for them and stayed there, so the first word was cut.
+- **A press on a `NockerlFilterPill` that is still opening does not close it any more.** Until its mountain stands, a browser gives a press on the place of a row to the page behind.
+
+## 2.21.2
+
+Released 2027-01-01. Two repairs: one for the web and Android, and one for the web alone. Nothing has to change in an app, and for Swift nothing is different.
+
+### Every platform
+
+- **What stands on the edge of the sessions is there to the last letter,** also around a single one with a short name. From a width of 600 on, the model and the account in the lower edge of a `NockerlSessionChipsBar` could be cut down to "O…" there. Now a label reaches out of such a short pill at both ends.
+
+### React
+
+- **The arrow of a link that leads out never stands alone in the next line.** It stays beside the last word of the `NockerlLink`, and goes to the next line together with it.
+
+## 2.21.1
+
+Released 2027-01-01. Only repairs, nothing new: three of them, all on the web. Nothing has to change in an app, and for Android and Swift nothing is different.
+
+### React
+
+- **Whoever leaves a page with a `NockerlWidgetGrid` no longer finds an error in the console.** In its last moment the grid heard that it has no size any more, and looked for itself. The same could happen to a `NockerlNavLine` with a finger on one of its signs, and to an open `NockerlFilterPill`. Every part now has a test that takes its page away.
+- **Three segments with signs have room on a narrow phone,** when a `NockerlSegmentedControl` is as wide as what is around it (`fullWidth`). Before, the last word was cut off in the panel of a session at a width of 390.
+- **The filter of a page stands at its right place after a jump of the window.** When a window got wide at once, a `NockerlFilterPill` right inside of what scrolls stood 4 pixels too low on a page that is not full, and 4 too high the other way round.
+
 ## 2.21.0
 
 Released 2027-01-01. Android has the panel out of the pill with the sessions, the page with widgets that somebody can arrange, the list of files that have changed, and a field for a prompt with a microphone. On the web, the line of the message box shows the plan of a session, and the rows of a list in a window begin where its title begins. Nothing has to change in an app, and for Swift nothing is different.
