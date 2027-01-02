@@ -10,7 +10,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
@@ -28,11 +32,13 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlChatAction
 import com.dizyx.nockerl.design.components.NockerlChatInput
+import com.dizyx.nockerl.design.components.NockerlRunning
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -76,6 +82,31 @@ class MessageBoxDraftTest {
             field().assertIsFocused()
             field().performTextInput(" at six")
             assertEquals("Water the tomatoes at six", draft.text.toString())
+        }
+    }
+
+    @Test
+    fun `the app puts the cursor into the field, whatever else stands there`() {
+        lateinit var input: InputModeManager
+        val cursor = FocusRequester()
+        box.cursor = cursor
+        box.stops = true
+        box.running = NockerlRunning(listOf(box.tests), "1 running")
+        for (draft in listOf(null, TextFieldState())) {
+            box.draft = draft
+            showInChat(content = {
+                input = LocalInputModeManager.current
+                box.Chat()
+            }) {
+                // With a keyboard, every button takes the focus, too. The tag is the first one.
+                runOnIdle { input.requestInputMode(InputMode.Keyboard) }
+                runningTag().requestFocus()
+                // A message comes back, because he wants to change it.
+                runOnIdle { cursor.requestFocus() }
+                field().assertIsFocused()
+                field().performTextInput("Water the tomatoes")
+                assertEquals("Water the tomatoes", draft?.text?.toString() ?: box.text)
+            }
         }
     }
 

@@ -3,6 +3,7 @@
 // - chosen strip opens wider / taller and turns its name cyan
 // - keyboard navigation (Tab, Arrow keys, Home, End) moves selection and focus
 // - :focus-visible renders a visible ring on an unselected strip inside clip-path
+// - that ring moves neither the name nor the ground
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { open } from './serve';
 
@@ -109,4 +110,26 @@ test('keyboard arrows, Home, and End navigate strips, and :focus-visible paints 
   expect(unselectedFocus.ringLeft).toBeGreaterThanOrEqual(3);
   expect(unselectedFocus.bg).not.toBe('rgba(0, 0, 0, 0)');
   expect(unselectedFocus.beforeContent).not.toBe('none');
+});
+
+test.each([420, 740])('the focus ring moves neither the name nor the ground, in a box of %d', async (width) => {
+  await mountInBrowser(width, false);
+  const places = (): Promise<number[][]> =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.nk-gc__strip')].slice(0, 2).map((strip) =>
+        [...strip.querySelectorAll('.nk-gc__name, .nk-gc__behind')].flatMap((one) => {
+          const { left, top } = one.getBoundingClientRect();
+          return [left, top].map((n) => Math.round(n * 10) / 10);
+        }),
+      ),
+    );
+  const before = await places();
+  // First the chosen one has the focus, and then the one beside it. A key comes first, because only a focus from the keyboard gets the ring.
+  await page.keyboard.press('Tab');
+  await page.locator('.nk-gc__strip[aria-checked="true"]').focus();
+  for (const key of ['Shift', 'ArrowRight']) {
+    await page.keyboard.press(key);
+    expect(await page.evaluate(() => document.activeElement?.matches('.nk-gc__strip:focus-visible') ?? false)).toBe(true);
+    expect(await places()).toEqual(before);
+  }
 });

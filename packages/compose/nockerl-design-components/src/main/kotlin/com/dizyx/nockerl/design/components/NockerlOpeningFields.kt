@@ -55,7 +55,8 @@ import kotlin.math.roundToInt
  * @property id names the field.
  * @property label what it is, like "Model". One reads it as long as there is no [value], and a screen reader always says it.
  * @property value what is set there now, like "Opus 5.6".
- * @property icon a sign before the words.
+ * @property icon a sign before the words, in the gray of all signs there.
+ * @property logo a logo before the words, in its own colors. It takes the place of [icon].
  */
 @Immutable
 data class NockerlOpeningField(
@@ -63,6 +64,7 @@ data class NockerlOpeningField(
     val label: String,
     val value: String? = null,
     val icon: ImageVector? = null,
+    val logo: ImageVector? = null,
 )
 
 /**
@@ -118,7 +120,8 @@ private fun OpeningField(
 ) {
     val colors = LocalNockerlColors.current
     val source = remember { MutableInteractionSource() }
-    val sign = Modifier.size(16.dp.grownWith(14.sp))
+    val large = 16.dp.grownWith(14.sp)
+    val sign = Modifier.size(large)
     Row(
         modifier =
             Modifier
@@ -135,7 +138,10 @@ private fun OpeningField(
         horizontalArrangement = Arrangement.spacedBy(GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (field.icon != null) Icon(field.icon, contentDescription = null, sign, tint = colors.onChromeMuted)
+        when {
+            field.logo != null -> Logo(field.logo, large)
+            field.icon != null -> Icon(field.icon, contentDescription = null, sign, tint = colors.onChromeMuted)
+        }
         Text(
             text = field.value ?: field.label,
             modifier = Modifier.weight(1f),

@@ -1,6 +1,5 @@
 package com.dizyx.nockerl.design.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -37,8 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -223,11 +220,11 @@ internal fun SessionSign(
                     Icon(state.sign!!, null, Modifier.size(glyphSize), tint = tone)
                 NockerlSessionState.WORKS -> {
                     SmallRing(boxSize)
-                    HarnessLogo(harness.logo, workLogoSize)
+                    Logo(harness.logo, workLogoSize)
                 }
-                NockerlSessionState.RESTS -> HarnessLogo(harness.logo, glyphSize)
+                NockerlSessionState.RESTS -> Logo(harness.logo, glyphSize)
                 NockerlSessionState.NEW -> {
-                    HarnessLogo(harness.logo, glyphSize)
+                    Logo(harness.logo, glyphSize)
                     Spacer(
                         Modifier
                             .align(Alignment.TopEnd)
@@ -240,18 +237,6 @@ internal fun SessionSign(
         }
     }
 }
-
-/** Draws the harness logo untouched so multi-color marks keep their own colors. */
-@Composable
-private fun HarnessLogo(
-    logo: ImageVector,
-    size: Dp,
-) = Image(
-    imageVector = logo,
-    contentDescription = null,
-    modifier = Modifier.size(size),
-    contentScale = ContentScale.Fit,
-)
 
 @Composable
 private fun Dot(color: Color) = Spacer(Modifier.size(Space.space2.grownWith(12.sp)).background(color, CircleShape))

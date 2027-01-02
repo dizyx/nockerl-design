@@ -13,6 +13,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { MORE_STYLES, moreSaid } from '../moreRows.js';
 import { ONLY_SAID } from '../onlySaid.js';
+import { OUTSIDE_SIGN, OUTSIDE_WORDS } from '../primitives/goesOut.js';
 import { Mountains } from '../primitives/Mountains.js';
 import { NOCKERL_PEAK_CHART_STYLES } from '../primitives/PeakChart.js';
 import { StateSign, stateWords } from '../primitives/StateSign.js';
@@ -42,10 +43,12 @@ export interface NockerlWidgetRow {
   values?: readonly number[] | undefined;
   /** Makes the row a link. With `onOpen`, a plain click calls that, and any other one is for the browser. With `null` it leads nowhere, also when all others are buttons. */
   href?: string | null | undefined;
+  /** It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Without an `href` it draws nothing. */
+  external?: boolean | undefined;
 }
 
 export interface NockerlWidgetRowsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** The rows, from the top to the bottom: `{ id, sign, name, says, end, state, values, href }`. */
+  /** The rows, from the top to the bottom: `{ id, sign, name, says, end, state, values, href, external }`. */
   rows: readonly NockerlWidgetRow[];
   /** With 2, a name may take two lines. */
   lines?: 1 | 2 | undefined;
@@ -71,6 +74,10 @@ ${sharesHeight('.nk-wr__rows', '.nk-wr__row')}
 .nk-wr__sign > svg:not(.nk-mark, .nk-ts) { display: block; width: var(--icon-lg); height: var(--icon-lg); stroke-width: 1.5; }
 .nk-wr__words { display: grid; min-width: 0; }
 .nk-wr__name, .nk-wr__says { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A name that leads out has the small sign behind it. The name gives way first, and the sign is never cut off. */
+.nk-wr__line { display: flex; align-items: center; min-width: 0; }
+.nk-wr__out { flex: none; display: inline-flex; margin-inline-start: calc(var(--space-2) - var(--space-px)); color: var(--color-on-card-muted); }
+.nk-wr__out svg { display: block; width: var(--icon-sm); height: var(--icon-sm); stroke-width: 1.6; }
 .nk-wr__says { color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
 .nk-wr__end { display: flex; align-items: center; gap: var(--space-1); min-width: 0; color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); font-weight: var(--font-weight-label); white-space: nowrap; }
 .nk-wr__end > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -124,9 +131,11 @@ const inWords = (values: readonly number[]): string => {
 const enough = (values: readonly number[]): readonly number[] => (values.length > 1 ? values : [0, 0, ...values].slice(-2));
 
 function Row({ row, onOpen }: { row: NockerlWidgetRow } & Pick<NockerlWidgetRowsProps, 'onOpen'>) {
-  const { id, sign, name, says, end, state, values, href } = row;
+  const { id, sign, name, says, end, state, values, href, external } = row;
   const isSigned = Boolean(sign);
   const isBelow = values && !isSigned;
+  // Without an address there is no other page, so the sign would say something that is not true.
+  const goesOut = Boolean(external) && typeof href === 'string';
   // With a sign and something at the end, both take the color. With only one of them, the sign of the state has the other place. Above mountains it has none of its
   // own, so there it stands in front of what is at the end.
   const its = state && <StateSign state={state} />;
@@ -140,6 +149,7 @@ function Row({ row, onOpen }: { row: NockerlWidgetRow } & Pick<NockerlWidgetRows
       {state && <Said>{state}</Said>}
     </>
   );
+  const theName = <span className={!isSigned && state === 'failed' ? 'nk-wr__name nk-wr__name--failed' : 'nk-wr__name'}>{nameSaid}</span>;
   const all = (
     <>
       {first && (
@@ -148,10 +158,20 @@ function Row({ row, onOpen }: { row: NockerlWidgetRow } & Pick<NockerlWidgetRows
         </span>
       )}
       {values && isSigned ? (
+        // Behind mountains the name is only said, so the small sign has nothing to stand behind.
         <span className="nk-wr__said">{nameSaid}</span>
       ) : (
         <span className="nk-wr__words">
-          <span className={!isSigned && state === 'failed' ? 'nk-wr__name nk-wr__name--failed' : 'nk-wr__name'}>{nameSaid}</span>
+          {goesOut ? (
+            <span className="nk-wr__line">
+              {theName}
+              <span className="nk-wr__out" aria-hidden="true">
+                {OUTSIDE_SIGN}
+              </span>
+            </span>
+          ) : (
+            theName
+          )}
           {says && !values && (
             <span className="nk-wr__says">
               <Said />
@@ -169,10 +189,11 @@ function Row({ row, onOpen }: { row: NockerlWidgetRow } & Pick<NockerlWidgetRows
         </span>
       )}
       {isBelow && <Range values={values} />}
+      {goesOut && <span className="nk-wr__said">{OUTSIDE_WORDS}</span>}
     </>
   );
   return (
-    <Opens id={id} href={href} onOpen={onOpen} className={`nk-wr__row${first ? ' nk-wr__row--signed' : ''}`}>
+    <Opens id={id} href={href} external={goesOut} onOpen={onOpen} className={`nk-wr__row${first ? ' nk-wr__row--signed' : ''}`}>
       {all}
     </Opens>
   );

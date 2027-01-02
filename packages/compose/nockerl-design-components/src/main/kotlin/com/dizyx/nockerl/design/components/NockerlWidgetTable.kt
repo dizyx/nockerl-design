@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -17,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
+import com.dizyx.nockerl.design.tokens.Space
 
 /**
  * One column of a [NockerlWidgetTable], behind the one with the names.
@@ -48,6 +52,8 @@ data class NockerlWidgetValue(
  * @property values what stands behind the name, from left to right. A row may have fewer than the others.
  * @property says a second line below the name, small and gray, for a card with much room.
  * @property canOpen with `false` it leads nowhere, and is no button when all others are.
+ * @property external it leads to another website: the name gets a small sign behind it, and what `onOpen` opens is the page of
+ *   that site. Without `onOpen` it draws nothing.
  */
 @Immutable
 data class NockerlWidgetTableRow(
@@ -56,6 +62,7 @@ data class NockerlWidgetTableRow(
     val values: List<NockerlWidgetValue>,
     val says: String? = null,
     val canOpen: Boolean = true,
+    val external: Boolean = false,
 )
 
 /**
@@ -111,11 +118,12 @@ fun NockerlWidgetTable(
                             val line = if (i > 0 || hasHead) lineAbove else Modifier
                             val opens = onOpen?.takeIf { row.canOpen }
                             val focusMod = if (isLarge) Modifier else there.modifierOf(i)
-                            Spacer(focusMod.then(line).opensWhole(row.id, opens, row.said(columns)))
+                            val said = row.said(columns, outside = row.goesOut(onOpen))
+                            Spacer(focusMod.then(line).opensWhole(row.id, opens, said))
                         }
                     }
                 },
-                { for (row in made) key(row.id) { NameCell(row, words) } },
+                { for (row in made) key(row.id) { NameCell(row, words, outside = row.goesOut(onOpen)) } },
                 {
                     for (row in made) {
                         key(row.id) { for (i in 0 until values) ValueCell(row, i, row.values.getOrNull(i), words) }
@@ -132,15 +140,21 @@ fun NockerlWidgetTable(
 }
 
 /** "website, Load: 41 %, Memory: 18 GB" */
-private fun NockerlWidgetTableRow.said(columns: List<NockerlWidgetColumn>): String {
+private fun NockerlWidgetTableRow.said(
+    columns: List<NockerlWidgetColumn>,
+    outside: Boolean = false,
+): String {
     val its =
         values.mapIndexedNotNull { i, value ->
             val words = listOfNotNull(value.text?.takeIf { it.isNotEmpty() }, value.state?.said).joinToString()
             val label = columns.getOrNull(i)?.label.orEmpty()
             if (words.isEmpty() || label.isEmpty()) words.ifEmpty { null } else "$label: $words"
         }
-    return (listOfNotNull(name, says) + its).joinToString()
+    return (listOfNotNull(name, says) + its + listOfNotNull(OUTSIDE_WORDS.takeIf { outside })).joinToString()
 }
+
+/** Without anything that opens, there is no other page, so the sign would say something that is not true. */
+private fun NockerlWidgetTableRow.goesOut(onOpen: ((String) -> Unit)?): Boolean = external && canOpen && onOpen != null
 
 @Composable
 private fun HeadCell(
@@ -167,27 +181,45 @@ private fun HeadCell(
     }
 }
 
+/** The name of a row, cut off at the end of the room that is left. */
+@Composable
+private fun NameWord(
+    row: NockerlWidgetTableRow,
+    words: TextStyle,
+    modifier: Modifier = Modifier,
+) = Text(
+    text = row.name,
+    modifier =
+        modifier.glideWord(
+            "word ${row.name}",
+            row = row.name,
+            slot = "${row.id}:name",
+            fontSize = words.fontSize,
+            cut = true,
+        ),
+    color = LocalNockerlColors.current.onCard,
+    overflow = TextOverflow.Ellipsis,
+    maxLines = 1,
+    style = words,
+)
+
 @Composable
 private fun NameCell(
     row: NockerlWidgetTableRow,
     words: TextStyle,
+    outside: Boolean,
 ) = Column(modifier = Unsaid) {
     val colors = LocalNockerlColors.current
-    Text(
-        text = row.name,
-        modifier =
-            Modifier.glideWord(
-                "word ${row.name}",
-                row = row.name,
-                slot = "${row.id}:name",
-                fontSize = words.fontSize,
-                cut = true,
-            ),
-        color = colors.onCard,
-        overflow = TextOverflow.Ellipsis,
-        maxLines = 1,
-        style = words,
-    )
+    if (outside) {
+        // The name gives way first, and the sign behind it is never cut off.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            NameWord(row, words, Modifier.weight(1f, fill = false))
+            Spacer(Modifier.width(OUTSIDE_ROOM))
+            Icon(OutsideSign, contentDescription = null, Modifier.size(OUTSIDE_SIGN_SIZE), tint = colors.onCardMuted)
+        }
+    } else {
+        NameWord(row, words)
+    }
     row.says?.let {
         val small = cardSmall()
         Text(
@@ -247,3 +279,7 @@ private fun ValueCell(
         )
     }
 }
+
+/** Room between a name and the sign that it leads out, and how large that sign is. */
+private val OUTSIDE_ROOM = Space.space2 - Space.spacePx
+private val OUTSIDE_SIGN_SIZE = 14.dp

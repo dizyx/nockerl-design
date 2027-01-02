@@ -117,3 +117,26 @@ test('fewer than five begin at the top of a high card, but mountains have all of
   withRoom(111, 26);
   expect(few({ rows: many(2) })).toBe(false);
 });
+
+test('a row that leads to another website has a small sign behind its name, and opens a tab of its own', () => {
+  const host = mount({
+    onOpen: () => undefined,
+    rows: [
+      { id: 'a', name: 'Garden', href: 'https://garden.example', external: true },
+      { id: 'b', name: 'Pond', href: 'https://pond.example', external: true, end: '4 min' },
+      { id: 'c', name: 'Weather', external: true },
+      { id: 'd', name: 'Shop', href: 'https://shop.example' },
+    ],
+  });
+  // Without an address there is no other page, so `Weather` has nothing to say.
+  expect(words(host, 'li')).toEqual(['Garden(opens in a new tab)', 'Pond, 4 min(opens in a new tab)', 'Weather', 'Shop']);
+  expect([...host.querySelectorAll('a')].map((one) => [one.getAttribute('target'), one.getAttribute('rel')])).toEqual([
+    ['_blank', 'noopener noreferrer'],
+    ['_blank', 'noopener noreferrer'],
+    [null, null],
+  ]);
+  // The sign stands behind the name, and a screen reader does not read it, only what it means. It is a square with an
+  // arrow that leaves it: the head, the shaft, and the square.
+  const signs = [...host.querySelectorAll('.nk-wr__out')];
+  expect([signs.length, signs.every((one) => one.getAttribute('aria-hidden') === 'true' && one.previousElementSibling!.classList.contains('nk-wr__name')), signs.every((one) => one.querySelectorAll('svg path').length === 3)]).toEqual([2, true, true]);
+});
