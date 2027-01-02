@@ -134,9 +134,13 @@ internal fun NockerlIconButton(
     val glyph = if (isCircle) LocalNockerlColors.current.inkOn(resolvedFill) else tint
     val resolvedGlyph = if (enabled) glyph else glyph.copy(alpha = DISABLED_ALPHA)
 
+    val inCard = LocalInCardChrome.current
+    val overhang = ((CARD_TOUCH_FLOOR - size) / 2).coerceAtLeast(0.dp)
     Box(
         modifier =
             modifier
+                .then(if (inCard && overhang > 0.dp) Modifier.touchOverhang(overhang, overhang) else Modifier)
+                .then(if (inCard && overhang > 0.dp) Modifier.bleedTouchVertically(size) else Modifier)
                 // Listening is enough to keep a touch: without this, a tap on the empty room
                 // around the button goes to whatever lies under it, like a list.
                 .then(if (keepsTouches) Modifier.pointerInput(Unit) {} else Modifier)

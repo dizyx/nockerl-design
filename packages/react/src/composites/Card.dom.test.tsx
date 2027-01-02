@@ -183,3 +183,44 @@ test('titleless pressable card uses ariaLabel and forwards ref, level, flat, cla
     tapped,
   ]).toEqual([true, true, true, true, '300px', 'card-root', 'Open project', 1]);
 });
+
+test('empty title, note, icon, and actions render no head, line, icon well, or actions wrapper', async () => {
+  for (const emptyTitle of [null, false, ''] as const) {
+    const bare = await renderCard({ title: emptyTitle, expandable: true, children: <p>Only body</p> });
+    expect([
+      bare.classList.contains('nk-surface--panel'),
+      bare.querySelectorAll('.nk-card__head').length,
+      bare.querySelectorAll('.nk-card__panel--lined').length,
+      bare.querySelector('.nk-card__body')?.textContent,
+    ]).toEqual([false, 0, 0, 'Only body']);
+  }
+
+  const clean = await renderCard({
+    title: 'Plain head',
+    note: '',
+    icon: false,
+    actions: null,
+    children: <p>Body</p>,
+  });
+  expect([
+    clean.querySelectorAll('.nk-card__head').length,
+    clean.querySelectorAll('.nk-card__note').length,
+    clean.querySelectorAll('.nk-inset').length,
+    clean.querySelectorAll('.nk-card__actions').length,
+    clean.querySelectorAll('.nk-card__end').length,
+  ]).toEqual([1, 0, 0, 0, 0]);
+
+  const arrayEmpty = await renderCard({
+    title: 'Still clean',
+    note: false,
+    icon: '',
+    actions: [null, false, ''],
+    children: <p>Body</p>,
+  });
+  expect([
+    arrayEmpty.querySelectorAll('.nk-card__note').length,
+    arrayEmpty.querySelectorAll('.nk-inset').length,
+    arrayEmpty.querySelectorAll('.nk-card__actions').length,
+    arrayEmpty.querySelectorAll('.nk-card__end').length,
+  ]).toEqual([0, 0, 0, 0]);
+});

@@ -47,6 +47,7 @@ import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
 import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
+import com.dizyx.nockerl.design.tokens.NockerlPanelRadius
 import com.dizyx.nockerl.design.tokens.NockerlPanelShape
 import com.dizyx.nockerl.design.tokens.Space
 import com.dizyx.nockerl.design.tokens.nockerlHardShadow
@@ -117,15 +118,28 @@ fun NockerlCard(
         onExpandedChange?.invoke(next)
     }
 
+    val cardSource = remember { MutableInteractionSource() }
+    val cardClick = if (expandable) null else onClick
     val surfaceModifier =
         modifier
             .fillMaxWidth()
             .then(place.modifier)
             .semantics { isTraversalGroup = true }
             .nockerlHardShadow(elevation = elevation, shape = NockerlPanelShape)
+            .then(if (cardClick != null) Modifier.ringForKeys(cardSource, corner = NockerlPanelRadius) else Modifier)
             .clip(NockerlPanelShape)
-            .then(if (!expandable && onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .background(color = colors.cardSurface1, shape = NockerlPanelShape)
+            .then(
+                if (cardClick != null) {
+                    Modifier.clickable(
+                        interactionSource = cardSource,
+                        indication = LocalIndication.current,
+                        role = Role.Button,
+                        onClick = cardClick,
+                    )
+                } else {
+                    Modifier
+                },
+            ).background(color = colors.cardSurface1, shape = NockerlPanelShape)
             .border(CARD_BORDER, colors.cardHairline, NockerlPanelShape)
             .nockerlLitSurface(shape = NockerlPanelShape)
             .padding(CARD_BORDER)
@@ -250,11 +264,7 @@ private fun CardHeader(
                 },
                 {
                     if (actions != null) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(Space.space1),
-                            verticalAlignment = Alignment.CenterVertically,
-                            content = actions,
-                        )
+                        CardActionsRow(content = actions)
                     }
                 },
                 {
@@ -299,6 +309,7 @@ private fun CardPanel(
                         CompositionLocalProvider(
                             LocalContentColor provides colors.onCardMuted,
                             LocalTextStyle provides MaterialTheme.typography.bodySmall.withFullLines(),
+                            LocalInCardChrome provides true,
                         ) {
                             Row(
                                 modifier =

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -16,24 +17,35 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlButton
 import com.dizyx.nockerl.design.components.NockerlButtonSize
+import com.dizyx.nockerl.design.components.NockerlButtonVariant
 import com.dizyx.nockerl.design.components.NockerlCard
 import com.dizyx.nockerl.design.components.NockerlIconButton
 import com.dizyx.nockerl.design.components.NockerlListItem
@@ -252,26 +264,168 @@ class CardTest {
     }
 
     @Test
-    fun `flush removes content padding and onClick makes a non-expandable card tappable`() {
+    fun `flush removes content padding and onClick makes a non-expandable card a button with a focus ring`() {
         var taps = 0
+        lateinit var input: InputModeManager
         showInChat(content = {
-            NockerlCard(
-                title = "Greenhouse",
-                flush = true,
-                onClick = { taps += 1 },
-                modifier = Modifier.testTag("card"),
-            ) {
-                NockerlListItem(primary = "Tomatoes", modifier = Modifier.testTag("row"))
+            input = LocalInputModeManager.current
+            Column(Modifier.padding(12.dp)) {
+                NockerlCard(
+                    title = "Greenhouse",
+                    flush = true,
+                    onClick = { taps += 1 },
+                    modifier = Modifier.testTag("card"),
+                ) {
+                    NockerlListItem(primary = "Tomatoes", modifier = Modifier.testTag("row"))
+                }
             }
-        }) {
-            val card = onNodeWithTag("card").fetchSemanticsNode().boundsInRoot
+        }) { colors ->
+            val cardNode = onNodeWithTag("card")
+            cardNode.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            val card = cardNode.fetchSemanticsNode().boundsInRoot
             val row = onNodeWithTag("row").fetchSemanticsNode().boundsInRoot
             // Only the 1dp card border separates the flush row from the card edges.
             assertTrue("flush left gap ${row.left - card.left}", row.left - card.left <= 2f)
             assertTrue("flush right gap ${card.right - row.right}", card.right - row.right <= 2f)
-            onNodeWithTag("card").performClick()
+
+            // Focus ring draws in accent cyan outside the card bounds when focused by keyboard.
+            val cyan = colors.accentPrimary.toArgb()
+            assertTrue("no ring before keyboard focus", cyan !in screenshot().colors())
+            runOnIdle { input.requestInputMode(InputMode.Keyboard) }
+            cardNode.requestFocus()
+            waitForIdle()
+            assertTrue("cyan keyboard focus ring around focused clickable card", cyan in screenshot().colors())
+
+            cardNode.performClick()
             waitForIdle()
             assertEquals(1, taps)
+        }
+    }
+
+    @Test
+    fun `buttons do not inflate head or foot, align icons to 32dp and text to 16dp, and keep 48dp touch`() {
+        showInChat(content = {
+            Column(Modifier.width(380.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                NockerlCard(
+                    title = "Plain head",
+                    note = "garden · main",
+                    icon = Icons.Filled.Settings,
+                    count = 3,
+                    modifier = Modifier.testTag("head-plain"),
+                )
+                NockerlCard(
+                    title = "Icon actions",
+                    note = "garden · main",
+                    icon = Icons.Filled.Settings,
+                    count = 3,
+                    actions = {
+                        NockerlIconButton(Icons.Filled.Refresh, "Refresh", onClick = {}, size = 32.dp)
+                        NockerlIconButton(Icons.Filled.MoreVert, "More", onClick = {}, size = 32.dp)
+                    },
+                    modifier = Modifier.testTag("head-icons"),
+                )
+                NockerlCard(
+                    title = "Text action",
+                    note = "garden · main",
+                    actions = {
+                        NockerlButton(
+                            "Edit",
+                            onClick = {},
+                            size = NockerlButtonSize.SM,
+                            modifier = Modifier.testTag("edit-btn"),
+                        )
+                    },
+                    modifier = Modifier.testTag("head-text-btn"),
+                )
+                NockerlCard(
+                    title = "Foot words",
+                    foot = { Text("Saved 2 minutes ago", Modifier.weight(1f)) },
+                    modifier = Modifier.testTag("foot-words"),
+                )
+                NockerlCard(
+                    title = "Foot buttons",
+                    foot = {
+                        Text("Unsaved changes", Modifier.weight(1f))
+                        NockerlButton(
+                            "Reset",
+                            onClick = {},
+                            variant = NockerlButtonVariant.GHOST,
+                            size = NockerlButtonSize.SM,
+                        )
+                        NockerlButton("Save", onClick = {}, size = NockerlButtonSize.SM)
+                    },
+                    modifier = Modifier.testTag("foot-buttons"),
+                )
+            }
+        }) {
+            val plainH = onNodeWithTag("head-plain").fetchSemanticsNode().boundsInRoot.height
+            val iconsH = onNodeWithTag("head-icons").fetchSemanticsNode().boundsInRoot.height
+            val textBtnH = onNodeWithTag("head-text-btn").fetchSemanticsNode().boundsInRoot.height
+            assertEquals("head with icons matches plain head", plainH, iconsH, 0.5f)
+            assertEquals("head with SM button matches plain head", plainH, textBtnH, 0.5f)
+            // Head without buttons: 62dp inner + 2dp borders = 64dp total.
+            assertEquals("closed head height", 64f, plainH, 1f)
+
+            // Trailing 32dp icon button center sits 32dp from inner edge (33dp from outer card edge).
+            val iconCard = onNodeWithTag("head-icons").fetchSemanticsNode().boundsInRoot
+            val more = onNodeWithContentDescription("More").fetchSemanticsNode().boundsInRoot
+            val refresh = onNodeWithContentDescription("Refresh").fetchSemanticsNode().boundsInRoot
+            assertEquals("icon center from inner edge", 32f, (iconCard.right - 1f) - more.center.x, 1f)
+            assertTrue("two icon buttons do not overlap", refresh.right <= more.left + 0.5f)
+
+            // Trailing text button ends 16dp from inner edge (17dp from outer card edge).
+            val textCard = onNodeWithTag("head-text-btn").fetchSemanticsNode().boundsInRoot
+            val edit = onNodeWithTag("edit-btn").fetchSemanticsNode().boundsInRoot
+            assertEquals("text button end from inner edge", 16f, (textCard.right - 1f) - edit.right, 1f)
+
+            // Foot heights: card height minus (title-only 56dp head + 2dp outer border + 1dp panel top hairline).
+            val footWordsCard = onNodeWithTag("foot-words").fetchSemanticsNode().boundsInRoot.height
+            val footButtonsCard = onNodeWithTag("foot-buttons").fetchSemanticsNode().boundsInRoot.height
+            val headOnly = 56f + 2f + 1f
+            assertEquals("foot with only words", 40f, footWordsCard - headOnly, 1f)
+            assertEquals("foot with SM buttons", 56f, footButtonsCard - headOnly, 1f)
+        }
+
+        // Verify a finger hits both adjacent 32dp icon buttons across their full 48dp x 48dp areas
+        // without triggering an expandable card head behind them, and both adjacent foot buttons too.
+        val around = listOf(Offset(-23f, 0f), Offset(23f, 0f), Offset(0f, -23f), Offset(0f, 23f))
+        for (away in around) {
+            val hits = mutableListOf<String>()
+            showInChat(content = {
+                NockerlCard(
+                    title = "Session settings",
+                    note = "garden · main",
+                    expandable = true,
+                    defaultExpanded = true,
+                    onExpandedChange = { hits += "toggle" },
+                    actions = {
+                        NockerlIconButton(
+                            Icons.Filled.Refresh,
+                            "Refresh",
+                            onClick = { hits += "refresh" },
+                            size = 32.dp,
+                        )
+                        NockerlIconButton(Icons.Filled.MoreVert, "More", onClick = { hits += "more" }, size = 32.dp)
+                    },
+                    foot = {
+                        Text("Unsaved", Modifier.weight(1f))
+                        NockerlButton(
+                            "Reset",
+                            onClick = { hits += "reset" },
+                            variant = NockerlButtonVariant.GHOST,
+                            size = NockerlButtonSize.SM,
+                        )
+                        NockerlButton("Save", onClick = { hits += "save" }, size = NockerlButtonSize.SM)
+                    },
+                ) { Text("Body") }
+            }) {
+                onNodeWithContentDescription("Refresh").performTouchInput { click(center + away) }
+                onNodeWithContentDescription("More").performTouchInput { click(center + away) }
+                onNodeWithText("Reset").performTouchInput { click(center + away) }
+                onNodeWithText("Save").performTouchInput { click(center + away) }
+                waitForIdle()
+                assertEquals("48dp touch area at offset $away", listOf("refresh", "more", "reset", "save"), hits)
+            }
         }
     }
 

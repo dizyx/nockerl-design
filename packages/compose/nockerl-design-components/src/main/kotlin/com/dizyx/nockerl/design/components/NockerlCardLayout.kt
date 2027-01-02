@@ -1,10 +1,225 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.HorizontalAlignmentLine
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.Measured
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.ParentDataModifierNode
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.Space
+
+/**
+ * Inside a card head or foot, compact controls ([NockerlIconButton], [NockerlButton]) report their visual
+ * height so they do not inflate the bar, while their 48dp touch area extends into the card's vertical padding.
+ */
+internal val LocalInCardChrome = staticCompositionLocalOf { false }
+
+/** Horizontal touch-target overhang beyond a control's visual edges, read by [CardActionsRow]. */
+internal data class TouchOverhangData(
+    val start: Dp,
+    val end: Dp,
+)
+
+internal fun Modifier.touchOverhang(
+    start: Dp,
+    end: Dp,
+): Modifier = then(TouchOverhangElement(start, end))
+
+private data class TouchOverhangElement(
+    val start: Dp,
+    val end: Dp,
+) : ModifierNodeElement<TouchOverhangNode>() {
+    override fun create() = TouchOverhangNode(start, end)
+
+    override fun update(node: TouchOverhangNode) {
+        node.start = start
+        node.end = end
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "touchOverhang"
+        properties["start"] = start
+        properties["end"] = end
+    }
+}
+
+private class TouchOverhangNode(
+    var start: Dp,
+    var end: Dp,
+) : Modifier.Node(),
+    ParentDataModifierNode {
+    override fun Density.modifyParentData(parentData: Any?): Any = TouchOverhangData(start, end)
+}
+
+/**
+ * Keeps the child's full 48dp touch target vertically (centered) while reporting [visualHeight] to the
+ * surrounding layout and intrinsics, so buttons in a card head or foot bleed into the bar's padding rather
+ * than making the bar taller. When font scaling pushes the control past 48dp, its real height is preserved.
+ */
+internal fun Modifier.bleedTouchVertically(visualHeight: Dp): Modifier = then(BleedTouchVerticallyElement(visualHeight))
+
+private data class BleedTouchVerticallyElement(
+    val visualHeight: Dp,
+) : ModifierNodeElement<BleedTouchVerticallyNode>() {
+    override fun create() = BleedTouchVerticallyNode(visualHeight)
+
+    override fun update(node: BleedTouchVerticallyNode) {
+        node.visualHeight = visualHeight
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "bleedTouchVertically"
+        properties["visualHeight"] = visualHeight
+    }
+}
+
+private class BleedTouchVerticallyNode(
+    var visualHeight: Dp,
+) : Modifier.Node(),
+    LayoutModifierNode {
+    override fun MeasureScope.measure(
+        measurable: Measurable,
+        constraints: Constraints,
+    ): MeasureResult {
+        val minTouch = CARD_TOUCH_FLOOR.roundToPx()
+        val touchMaxH =
+            if (constraints.maxHeight == Constraints.Infinity) {
+                Constraints.Infinity
+            } else {
+                maxOf(constraints.maxHeight, minTouch)
+            }
+        val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = touchMaxH))
+        val takes = reportedHeight(placeable.height)
+        return layout(placeable.width, takes) {
+            placeable.place(0, (takes - placeable.height) / 2)
+        }
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurable: IntrinsicMeasurable,
+        width: Int,
+    ): Int = reportedHeight(measurable.minIntrinsicHeight(width))
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+        measurable: IntrinsicMeasurable,
+        width: Int,
+    ): Int = reportedHeight(measurable.maxIntrinsicHeight(width))
+
+    private fun Density.reportedHeight(measured: Int): Int {
+        val minTouch = CARD_TOUCH_FLOOR.roundToPx()
+        return if (measured > minTouch) measured else visualHeight.roundToPx().coerceAtMost(measured)
+    }
+}
+
+/**
+ * Lays out card head actions so each button keeps its full 48dp touch width while any trailing icon-button
+ * overhang extends into the head's 16dp end padding. Icon buttons therefore center 32dp from the inner edge
+ * (matching web) and text buttons end 16dp from the inner edge.
+ */
+@Composable
+internal fun CardActionsRow(content: @Composable RowScope.() -> Unit) {
+    CompositionLocalProvider(LocalInCardChrome provides true) {
+        Layout(
+            content = { CardActionsScope.content() },
+            measurePolicy = CardActionsLayout,
+        )
+    }
+}
+
+private object CardActionsScope : RowScope {
+    override fun Modifier.weight(
+        weight: Float,
+        fill: Boolean,
+    ): Modifier = this
+
+    override fun Modifier.align(alignment: Alignment.Vertical): Modifier = this
+
+    override fun Modifier.alignBy(alignmentLine: HorizontalAlignmentLine): Modifier = this
+
+    override fun Modifier.alignByBaseline(): Modifier = this
+
+    override fun Modifier.alignBy(alignmentLineBlock: (Measured) -> Int): Modifier = this
+}
+
+private object CardActionsLayout : MeasurePolicy {
+    private fun Density.gapsAndEnd(
+        items: List<IntrinsicMeasurable>,
+        widths: List<Int>,
+    ): Pair<List<Int>, Int> {
+        val baseGap = Space.space1.roundToPx()
+        val gaps =
+            if (items.size <= 1) {
+                emptyList()
+            } else {
+                List(items.size - 1) { i ->
+                    val right = (items[i].parentData as? TouchOverhangData)?.end?.roundToPx() ?: 0
+                    val left = (items[i + 1].parentData as? TouchOverhangData)?.start?.roundToPx() ?: 0
+                    (baseGap - right - left).coerceAtLeast(0)
+                }
+            }
+        val lastEnd = (items.lastOrNull()?.parentData as? TouchOverhangData)?.end?.roundToPx() ?: 0
+        val rawW = widths.sum() + gaps.sum()
+        return gaps to (rawW - lastEnd).coerceAtLeast(0)
+    }
+
+    override fun MeasureScope.measure(
+        measurables: List<Measurable>,
+        constraints: Constraints,
+    ): MeasureResult {
+        if (measurables.isEmpty()) return layout(0, 0) {}
+        val childConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+        val placeables = measurables.map { it.measure(childConstraints) }
+        val (gaps, reportedW) = gapsAndEnd(measurables, placeables.map { it.width })
+        val totalH = placeables.maxOf { it.height }
+        val finalW = reportedW.coerceIn(constraints.minWidth, constraints.maxWidth)
+        val finalH = totalH.coerceIn(constraints.minHeight, constraints.maxHeight)
+        return layout(finalW, finalH) {
+            var x = 0
+            placeables.forEachIndexed { i, p ->
+                p.placeRelative(x, (finalH - p.height) / 2)
+                x += p.width + (gaps.getOrNull(i) ?: 0)
+            }
+        }
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ): Int = gapsAndEnd(measurables, measurables.map { it.minIntrinsicWidth(height) }).second
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ): Int = gapsAndEnd(measurables, measurables.map { it.maxIntrinsicWidth(height) }).second
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ): Int = measurables.maxOfOrNull { it.minIntrinsicHeight(width) } ?: 0
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ): Int = measurables.maxOfOrNull { it.maxIntrinsicHeight(width) } ?: 0
+}
 
 /**
  * Arranges head + optional panel. When the card is stretched taller than its natural height (for example in a
@@ -191,5 +406,6 @@ internal object CardHeaderLayout : ArrangedLayout() {
     }
 }
 
+internal val CARD_TOUCH_FLOOR = 48.dp
 private val CARD_HEAD_MIN_HEIGHT = 56.dp
 private val CARD_TITLE_MIN_ROOM = 112.dp

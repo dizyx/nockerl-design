@@ -183,7 +183,10 @@ export const NockerlCard = forwardRef<HTMLElement, NockerlCardProps>(function No
 
   const reactId = useId();
   const bodyId = `nk-card-body-${reactId}`;
-  const hasHead = title !== undefined;
+  const hasHead = isFilled(title);
+  const hasNote = isFilled(note);
+  const hasIcon = isFilled(icon);
+  const hasActions = isFilled(actions);
   const canExpand = expandable && hasHead;
 
   const [ownOpen, setOwnOpen] = useState(defaultExpanded);
@@ -297,7 +300,7 @@ export const NockerlCard = forwardRef<HTMLElement, NockerlCardProps>(function No
           onPointerEnter={(event) => showsCut(event.currentTarget)}
         >
           <div className="nk-card__lead">
-            {icon && <InsetIcon size={32}>{icon}</InsetIcon>}
+            {hasIcon && <InsetIcon size={32}>{icon}</InsetIcon>}
             <div className="nk-card__titles">
               <div className="nk-card__title-row">
                 <Heading className="nk-card__title">{headingContent}</Heading>
@@ -305,12 +308,12 @@ export const NockerlCard = forwardRef<HTMLElement, NockerlCardProps>(function No
                   <NockerlBadge count={count} max={Infinity} variant="soft" tone="neutral" ariaLabel={`${count}`} />
                 )}
               </div>
-              {note !== undefined && note !== null && note !== false && <div className="nk-card__note">{note}</div>}
+              {hasNote && <div className="nk-card__note">{note}</div>}
             </div>
           </div>
-          {(actions || canExpand) && (
+          {(hasActions || canExpand) && (
             <div className="nk-card__end">
-              {actions && <div className="nk-card__actions">{actions}</div>}
+              {hasActions && <div className="nk-card__actions">{actions}</div>}
               {canExpand && (
                 <span className={`nk-card__chev${open ? ' nk-card__chev--open' : ''}`} aria-hidden="true">
                   <NockerlIcon name="chevronDown" />
