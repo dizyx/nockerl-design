@@ -10,6 +10,7 @@ import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -23,7 +24,26 @@ internal val STRIP_OPEN = 168.dp
 internal val ROW_HIGH = 220.dp
 internal val ROW_MIN_WIDTH = 560.dp
 internal const val ROW_OPEN_GROW = 2.7f
+internal const val ROW_OPEN_FIXED_DP = 63f
+internal const val ROW_OPEN_TEXT_DP = 167f
 internal const val CHOICE_ZOOM = 0.5f
+
+internal fun rowMinWidthDp(fontScale: Float): Dp = (ROW_MIN_WIDTH.value * fontScale.coerceAtLeast(1f)).dp
+
+internal fun rowOpenMinDp(fontScale: Float): Dp =
+    (ROW_OPEN_FIXED_DP + ROW_OPEN_TEXT_DP * fontScale.coerceAtLeast(0f)).dp
+
+internal fun rowOpenGrow(
+    containerWidthPx: Float,
+    overlapPx: Float,
+    openMinPx: Float,
+    count: Int,
+): Float {
+    val closed = (count - 1).coerceAtLeast(1)
+    val totalSpan = containerWidthPx + closed * overlapPx
+    val denom = (totalSpan - openMinPx).coerceAtLeast(1f)
+    return maxOf(ROW_OPEN_GROW, closed * openMinPx / denom)
+}
 
 internal class ChoiceLayoutState(
     count: Int,
@@ -44,7 +64,7 @@ internal class GroundChoiceMeasurePolicy(
         constraints: Constraints,
     ): MeasureResult {
         val count = measurables.size
-        val rowMinPx = ROW_MIN_WIDTH.roundToPx()
+        val rowMinPx = rowMinWidthDp(fontScale).roundToPx()
         val totalWidth =
             if (constraints.hasBoundedWidth) {
                 constraints.maxWidth
@@ -65,15 +85,16 @@ internal class GroundChoiceMeasurePolicy(
         if (isRow) {
             val rowH = ROW_HIGH.roundToPx().coerceIn(constraints.minHeight, constraints.maxHeight)
             val totalSpan = totalWidth + (count - 1) * overlapPx
+            val openGrow = rowOpenGrow(totalWidth.toFloat(), overlapPx, rowOpenMinDp(fontScale).toPx(), count)
             var weightSum = 0f
             for (i in 0 until count) {
-                weightSum += 1f + (ROW_OPEN_GROW - 1f) * openStates[i].value
+                weightSum += 1f + (openGrow - 1f) * openStates[i].value
             }
             val widths = IntArray(count)
             val xs = IntArray(count)
             var cursor = 0f
             for (i in 0 until count) {
-                val weight = 1f + (ROW_OPEN_GROW - 1f) * openStates[i].value
+                val weight = 1f + (openGrow - 1f) * openStates[i].value
                 val rawW = totalSpan * (weight / weightSum)
                 val x = cursor.roundToInt()
                 val w =
@@ -143,13 +164,13 @@ internal class GroundChoiceMeasurePolicy(
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(
         measurables: List<IntrinsicMeasurable>,
         height: Int,
-    ): Int = ROW_MIN_WIDTH.roundToPx()
+    ): Int = rowMinWidthDp(fontScale).roundToPx()
 
     private fun IntrinsicMeasureScope.intrinsicHeightFor(
         width: Int,
         count: Int,
     ): Int =
-        if (width >= ROW_MIN_WIDTH.roundToPx()) {
+        if (width >= rowMinWidthDp(fontScale).roundToPx()) {
             ROW_HIGH.roundToPx()
         } else {
             val closed = (count - 1).coerceAtLeast(0)
