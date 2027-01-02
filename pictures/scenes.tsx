@@ -26,6 +26,7 @@ import { PHOTOS } from './scenes-photos';
 import { PAGE_SCENES } from './scenes-page';
 import { PROJECT_SCENES } from './scenes-project';
 import { PROMPT } from './scenes-prompt';
+import { SEARCH_SCENES } from './scenes-search';
 import { SESSION_SCENES } from './scenes-sessions';
 import { SIGNS } from './scenes-signs';
 import { SUBAGENTS } from './scenes-subagents';
@@ -273,6 +274,7 @@ export const SCENES: Scene[] = [
   logo,
   tabs,
   ...FIELDS,
+  ...SEARCH_SCENES,
   ...PROMPT,
   ...SIGNS,
   ...LISTS,
