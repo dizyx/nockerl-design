@@ -34,15 +34,18 @@ export interface Shown {
   cards?: number;
   /** The ground behind the page moves. */
   moves?: boolean;
+  /** The frame has a colour of its own instead of a ground. */
+  isPlain?: boolean;
 }
 
-function App({ cards = 12, moves = false }: Shown) {
+function App({ cards = 12, moves = false, isPlain = false }: Shown) {
   const [value, setValue] = useState<NockerlFilterValue>({});
   const shown = shownFor(value).slice(0, cards);
   return (
     <NockerlNavLine projects={NAV_PROJECTS} places={NAV_PLACES} groups={NAV_GROUPS} open="garden" onOpen={noop} animateBackground={moves} ariaLabel="Projects">
       {() => (
         <div data-cards style={{ boxSizing: 'border-box', padding: '24px 16px 0' }}>
+          {isPlain && <style>{'.nk-nl { background: var(--color-canvas); } .nk-nl > .nk-fb--bare { display: none; }'}</style>}
           <h1 style={{ margin: '0 0 16px', font: '200 32px/40px var(--font-family-sans)' }}>Widgets</h1>
           <div style={CARDS}>
             <Cards of={shown} />
@@ -65,4 +68,6 @@ Object.assign(globalThis, {
     flushSync(() => root.render(<App key={++app} {...what} />));
     await fonts;
   },
+  /** The same page goes on with other cards. */
+  change: (what: Shown): void => flushSync(() => root.render(<App key={app} {...what} />)),
 });

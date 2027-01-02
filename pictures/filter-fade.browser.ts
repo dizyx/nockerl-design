@@ -11,7 +11,7 @@ setDefaultTimeout(120_000);
 /** What the camera of the pictures is given as well, so that two pictures of the same page show the same. */
 const CAMERA = ['--disable-partial-raster'];
 
-type OnPage = { show: (what: Shown, theme: 'dark' | 'light') => Promise<void>; wave: () => void };
+type OnPage = { show: (what: Shown, theme: 'dark' | 'light') => Promise<void>; change: (what: Shown) => void; wave: () => void };
 type Screen = Awaited<ReturnType<typeof open>>['page'];
 
 const TONES = ['dark', 'light'] as const;
@@ -20,6 +20,13 @@ const SIZES = [[443, 970], [1280, 800]] as const;
 /** Draws the page from the beginning, in a theme. */
 const show = (page: Screen, what: Shown, theme: (typeof TONES)[number]): Promise<void> =>
   page.evaluate(([one, tone]) => (globalThis as unknown as OnPage).show(one as Shown, tone as 'dark' | 'light'), [what, theme] as const);
+
+/** How strongly the strip shows, or that it is not there at all. */
+const strength = (page: Screen): Promise<string> =>
+  page.evaluate(() => {
+    const { display, opacity } = getComputedStyle(document.querySelector('.nk-fp__fade')!);
+    return display === 'none' ? display : opacity;
+  });
 
 /** Scrolls the page to its middle, and takes the pill and its card out of the way: what is compared is the cards only. */
 const middle = (page: Screen): Promise<void> =>
@@ -44,17 +51,23 @@ function apart(one: PNG, other: PNG): { changed: number; most: number } {
 }
 
 /** The two pictures of one page: one with the strip, and one with a mask on the cards instead. */
-async function two(page: Screen, what: Shown, theme: (typeof TONES)[number], width: number, height: number): Promise<{ changed: number; most: number }> {
-  await page.setViewportSize({ width, height });
-  await show(page, what, theme);
+async function both(page: Screen): Promise<{ changed: number; most: number }> {
   await middle(page);
   await page.waitForTimeout(120);
   const withStrip = PNG.sync.read(await page.screenshot());
   await mask(page);
   await page.waitForTimeout(120);
-  const withMask = PNG.sync.read(await page.screenshot());
-  return apart(withStrip, withMask);
+  return apart(withStrip, PNG.sync.read(await page.screenshot()));
 }
+
+async function two(page: Screen, what: Shown, theme: (typeof TONES)[number], width: number, height: number): Promise<{ changed: number; most: number }> {
+  await page.setViewportSize({ width, height });
+  await show(page, what, theme);
+  return both(page);
+}
+
+/** A mask puts the page into a layer of its own, and in one the browser draws letters with another smoothing. So both pictures get one. */
+const ownLayer = (page: Screen): Promise<void> => page.evaluate(() => void ((document.querySelector('.nk-np__page') as HTMLElement).style.willChange = 'transform'));
 
 test('the strip looks like the mask of his drawing, in both themes and at both sizes', async () => {
   const { page, close } = await open('filter-fade.tsx', CAMERA);
@@ -85,29 +98,56 @@ test('and with the same at twice the pixels', async () => {
 test('where the page has a colour of its own instead of a ground, it looks like the mask, too', async () => {
   const { page, close } = await open('filter-fade.tsx', CAMERA);
   try {
+    await page.setViewportSize({ width: 443, height: 970 });
     for (const theme of TONES) {
-      await page.setViewportSize({ width: 443, height: 970 });
-      await show(page, {}, theme);
-      // No ground behind the page: the colour of the frame itself is what gets copied.
-      await page.evaluate(() => {
-        for (const one of document.querySelectorAll<HTMLElement>('.nk-fb--bare')) one.style.display = 'none';
-        (document.querySelector('.nk-nl') as HTMLElement).style.background = 'var(--color-canvas)';
-        // A mask puts the page into a layer of its own, and in one the browser draws letters with another smoothing. So both pictures get one.
-        (document.querySelector('.nk-np__page') as HTMLElement).style.willChange = 'transform';
-      });
-      await middle(page);
-      await page.waitForTimeout(120);
-      const withStrip = PNG.sync.read(await page.screenshot());
-      await mask(page);
-      await page.waitForTimeout(120);
-      const withMask = PNG.sync.read(await page.screenshot());
-      const { changed, most } = apart(withStrip, withMask);
+      await show(page, { isPlain: true }, theme);
+      await ownLayer(page);
+      const { changed, most } = await both(page);
       expect([theme, changed, most <= 3]).toEqual([theme, 0, true]);
     }
   } finally {
     await close();
   }
 }, 120_000);
+
+test('another theme: the strip has the new colour at once, on a ground and on a colour', async () => {
+  const { page, close } = await open('filter-fade.tsx', CAMERA);
+  try {
+    await page.setViewportSize({ width: 443, height: 970 });
+    for (const isPlain of [false, true]) {
+      await show(page, { isPlain }, 'light');
+      await ownLayer(page);
+      await page.evaluate(() => void (document.documentElement.dataset['theme'] = 'dark'));
+      // Some signs on the cards take a moment to change their colour.
+      await page.waitForTimeout(600);
+      const { changed, most } = await both(page);
+      expect([isPlain, changed, most <= 3]).toEqual([isPlain, 0, true]);
+    }
+  } finally {
+    await close();
+  }
+}, 120_000);
+
+test('fewer cards on the page, or cards that grow by themselves, and nobody has scrolled: it is as strong as it should be now', async () => {
+  const { page, close } = await open('filter-fade.tsx', CAMERA);
+  try {
+    await page.setViewportSize({ width: 443, height: 970 });
+    await show(page, {}, 'dark');
+    const seen = [await strength(page)];
+    await page.evaluate(() => (globalThis as unknown as OnPage).change({ cards: 2 }));
+    await page.waitForTimeout(600);
+    seen.push(await strength(page));
+    // Something in a card has arrived late, and the number in the pill is still the same.
+    for (const high of ['1800px', '']) {
+      await page.evaluate((most) => void ((document.querySelector('[data-cards] > div') as HTMLElement).style.minHeight = most), high);
+      await page.waitForTimeout(120);
+      seen.push(await strength(page));
+    }
+    expect(seen).toEqual(['1', '0', '1', '0']);
+  } finally {
+    await close();
+  }
+}, 60_000);
 
 test('it is never late: right after the ground has drawn, the lowest row of the strip is the row of the ground at that place', async () => {
   const { page, close } = await open('filter-fade.tsx', CAMERA);
@@ -162,15 +202,10 @@ test('in forced colors there is no strip, and when they are over it is back', as
     await page.setViewportSize({ width: 443, height: 970 });
     await page.emulateMedia({ forcedColors: 'active' });
     await show(page, {}, 'dark');
-    const strip = (): Promise<[string, string]> =>
-      page.evaluate(() => {
-        const one = document.querySelector<HTMLElement>('.nk-fp__fade')!;
-        return [one.style.display, one.style.opacity];
-      });
-    expect(await strip()).toEqual(['none', '0']);
+    expect(await strength(page)).toBe('none');
     await page.emulateMedia({ forcedColors: 'none' });
     await page.waitForTimeout(200);
-    expect(await strip()).toEqual(['', '1']);
+    expect(await strength(page)).toBe('1');
   } finally {
     await close();
   }

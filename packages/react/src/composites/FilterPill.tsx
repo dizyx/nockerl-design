@@ -88,6 +88,7 @@ export const NOCKERL_FILTER_PILL_STYLES = `
 /* The strip through which the cards fade towards the pill. It stands behind the pill and its card, and shows what lies behind the page. */
 .nk-fp__fade { position: absolute; bottom: 0; left: 0; width: 100%; height: calc(${FADE_ABOVE + PILL_HIGH}px + var(--nk-fp-foot)); pointer-events: none; opacity: 0; }
 .nk-fp__fade > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (forced-colors: active) { .nk-fp__fade { display: none; } }
 /* The middle of the lower edge of the pill. */
 .nk-fp__box, .nk-fp__still { position: absolute; bottom: var(--nk-fp-foot); left: 50%; width: 0; height: 0; }
 .nk-fp__box { transform-origin: 0 ${-PILL_HIGH / 2}px; }
@@ -137,6 +138,7 @@ export const NockerlFilterPill = forwardRef<HTMLDivElement, NockerlFilterPillPro
   useImperativeHandle(ref, () => root.current!);
   const cardId = useId();
   const movement = useRef<FilterMovement>(undefined);
+  const placed = useRef<() => void>(undefined);
   const announce = useAnnounce();
 
   const [own, setOwn] = useState(defaultExpanded);
@@ -170,7 +172,7 @@ export const NockerlFilterPill = forwardRef<HTMLDivElement, NockerlFilterPillPro
     return [...used, ...all.filter((one) => !used.includes(one) && !groups.some(({ id }) => id === one.group))];
   }, [words, found, now, all, groups, last]);
 
-  const room = useFilterPage({ root, stage, button: press, movement, isOpen, value, tried });
+  const room = useFilterPage({ root, stage, button: press, movement, placed, isOpen, value, tried });
   const isWide = !!room && room.wide >= WIDE;
   const wide = room ? Math.min(WIDEST, room.wide - 2 * (isWide ? BESIDE_CARD.wide : BESIDE_CARD.phone)) : 0;
 
@@ -376,7 +378,7 @@ export const NockerlFilterPill = forwardRef<HTMLDivElement, NockerlFilterPillPro
   return (
     <div {...rest} className={['nk-fp', isWide && 'nk-fp--wide', className].filter(Boolean).join(' ')} ref={root} onKeyDown={onKeyDown}>
       <div className="nk-fp__stage" ref={stage}>
-        <FilterFade root={root} movement={movement} />
+        <FilterFade root={root} movement={movement} placed={placed} />
         <div className="nk-fp__box" ref={box}>
           <svg className="nk-fp__shape" aria-hidden="true">
             <clipPath id={`${cardId}-inside`}>

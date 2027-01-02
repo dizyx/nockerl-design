@@ -115,7 +115,7 @@ interface DevicePixels {
 }
 
 /** Watches theme/ground attributes on ancestors, system color scheme, and exact device-pixel canvas size. */
-function watchPaintInputs(
+export function watchPaintInputs(
   canvas: HTMLCanvasElement,
   onChange: (devPx: DevicePixels | null | undefined) => void,
 ): () => void {
