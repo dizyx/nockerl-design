@@ -4,7 +4,7 @@
  * step/tick model, and the full drag + keyboard logic, so a future slider change
  * is ONE edit, not many. Composes ONLY tokens.
  *
- * The DEDICATED, canonical slider: a recessed track + a draggable lifted thumb that
+ * The slider: a recessed track + a draggable lifted thumb that
  * SETS a value (an INPUT), distinct from the progress-bar (output/status) and the
  * context-gauge (banded token-budget meter). It reuses their shared vocabulary (the
  * recessed well + the cyan active fill); the new piece is the THUMB, a lifted disc
@@ -21,7 +21,7 @@
  *     Android (single-thumb Material NockerlSlider only). They were designed ORIGINALLY
  *     here and are flagged as such.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • the TRACK is a recessed WELL (darkest edge token + inner shadow, the inverse of a
  *     card); the active FILL is FLAT cyan + a top catch-light (never a glow); the THUMB
  *     is a lifted disc: only interpolatable props move (transform / brightness / shadow),

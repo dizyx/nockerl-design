@@ -3,7 +3,7 @@
  * hand-rolling (the per-file 'stroke' const + the re-typed chevron). Composes ONLY
  * tokens; imports no other component (tier law: a primitive depends only on tokens).
  *
- * The shell matches the canonical Lucide-geometry convention the demos already use:
+ * The shell matches the Lucide geometry the demos already use:
  * viewBox 0 0 24 24, fill none, currentColor stroke, strokeWidth 2, round caps. So
  * swapping an inline <svg> for <NockerlIcon> is a pixel-identical (no-op) refactor.
  *

@@ -23,7 +23,7 @@
  *     Toggle(...).toggleStyle(.checkbox). Tri-state / multi-select list ship on
  *     neither app yet. They were designed here originally; see the drift note.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • depth = neutral shadow + top catch-light, never a glow. The UNCHECKED box is
  *     a RECESSED WELL (darker than the card + inner shadow, because fields sink). The
  *     CHECKED box is a STATIC cyan gradient lit from above.
@@ -50,7 +50,7 @@ export type CheckedState = boolean | 'mixed';
 /**
  * NockerlCheckbox extends the native input attributes (minus the ones it owns) + forwards a ref
  * to the underlying <input>, so it works in a real form: `name`, `onBlur`, `required`,
- * and aria-* / data-* pass straight through to the <input> (convention §7), and a form
+ * and aria-* / data-* pass straight through to the <input>, and a form
  * library can register/focus the control via the ref. `onChange` keeps its value-first
  * `(next: boolean)` signature; `checked` is tri-state; `size` is the box-scale union.
  * All three are therefore Omitted from the DOM attributes.

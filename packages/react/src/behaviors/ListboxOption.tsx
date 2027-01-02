@@ -17,7 +17,7 @@
  * type-ahead keyboard, and the open/close + commit state; this primitive owns only the
  * option ROW (its markup, the active/selected/disabled visuals, and click/hover wiring).
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • SELECTION ≠ STATUS on color: the leading status dot uses STATUS tokens only; cyan is
  *     reserved for the selection (the trailing check / the multi checkbox fill / the active
  *     highlight ring). The selected row is a cyan EDGE + cyan ink + a check, never a fill.
@@ -125,10 +125,10 @@ export const NOCKERL_LISTBOX_OPTION_STYLES = `
 /* ACTIVE (keyboard) is a neutral highlight + a 1px cyan inset ring (distinct from selected).
    DELIBERATELY UNTOUCHED by : --active is the keyboard CURSOR, not a selection.
    The selection tokens govern "this one is chosen"; borrowing them here would assert the
-   cursor IS a selection and collide with the §6/ cursor rule (cursor = ink, no box).
+   cursor IS a selection and collide with the rule for that cursor (cursor = ink, no box).
    Migrating this ring to ink-only is tracked follow-up, not bundled into this cut. */
 .nk-opt--active { background: var(--color-surface-highlight); box-shadow: inset 0 0 0 var(--space-px) color-mix(in srgb, var(--color-accent-primary) 55%, transparent); }
-/* SELECTED (law 6, reduce-fills): the cyan EDGE at the selection weight plus cyan ink,
+/* SELECTED: the cyan EDGE at the selection weight plus cyan ink,
    alongside the trailing check the row already carries. No wash, so selection never reads as
    a fill. A row can be both selected and active: the neutral cursor highlight still applies
    underneath, because the keyboard cursor and the chosen row are different questions. */

@@ -20,7 +20,7 @@
  * NockerlSegmented's active soft-cyan fill. Voice/Swift has no shipped tabs-with-panels
  * yet (settings use a sidebar), flagged as drift.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • the INDICATOR is ONE element whose static cyan fill NEVER tweens. It SLIDES
  *     (translateX) + resizes (width) to the active tab; labels cross-fade their color
  *     only. 12px control radius on the enclosed track + pill (never a stadium).

@@ -14,7 +14,7 @@
  * The corner and the stack are `NockerlToastHost`, and `nockerlToast()` shows one from
  * anywhere. NockerlToast is the single card, for whoever builds that by himself.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   - surfaces are SOLID + dimensional: the toast is `--color-card-surface2` with a NEUTRAL
  *     sheet drop shadow + a top catch-light (lift), NO glow, NO colored shadow, NO status
  *     wash. The intent color lives ONLY in the leading filled DISC (glyph knocked out).
@@ -25,7 +25,7 @@
  *   - THE COUNTDOWN: the disc IS the timer (no generic bottom bar). A thin status-color RING
  *     wraps the leading disc and DRAINS clockwise (a conic sweep, full → empty) as auto-dismiss
  *     elapses. The ring is a masked conic gradient on an `@property`-registered <angle> so CSS
- *     truly TWEENS it (law 7, never a fill swap). Hover/focus FREEZE the angle; reduced-motion
+ *     truly TWEENS it (never a fill swap). Hover/focus FREEZE the angle; reduced-motion
  *     shows a STATIC full rim; a persistent toast keeps the pin marker and wears no ring.
  *
  * A11y: hover OR focus PAUSES the countdown; action + close are real focusable buttons with
@@ -100,7 +100,7 @@ const INTENT_ASSERTIVE: Record<NockerlToastIntent, boolean> = { info: false, suc
 // raised surface2 fill (one tier above NockerlSurface's surface1) and the intent-whisper border
 // REPLACE NockerlSurface's flat surface1 + plain hairline, which takes both classes: .nk-to.nk-surface.
 export const NOCKERL_TOAST_STYLES = `
-/* Register the countdown angle as a real <angle> so the conic ring can TWEEN (law 7). An animation, because Safari does
+/* Register the countdown angle as a real <angle> so the conic ring can TWEEN. An animation, because Safari does
    not draw a transition of it. */
 @property --nk-to-sweep { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
 @keyframes nk-to-drain { from { --nk-to-sweep: 360deg; } to { --nk-to-sweep: 0deg; } }
@@ -138,7 +138,7 @@ export const NOCKERL_TOAST_STYLES = `
    first-line centring. The coin recipe (fill / radius / lift / knockout ink) is single-sourced. */
 /* THE COUNTDOWN RING: a conic sweep masked to a thin annulus around the coin (reads in
    BOTH themes): a faint full TRACK (::before) under a brighter status ARC that shrinks to
-   nothing as --nk-to-sweep tweens to 0. Only the angle animates (law 7), no flash, no glow. */
+   nothing as --nk-to-sweep tweens to 0. Only the angle animates, no flash, no glow. */
 .nk-to__ring, .nk-to__ring::before {
   position: absolute; inset: 0; border-radius: var(--radius-pill);
   /* donut mask (#000 = mask channel, not a color): hide centre, keep a thin rim. */
@@ -210,7 +210,7 @@ const ICONS: Record<NockerlToastIntent, React.ReactNode> = {
     </svg>
   ),
 };
-// Stroke glyphs (the canonical 0 0 24 24 / stroke-2 shell via the NockerlIcon primitive). IconX
+// Stroke glyphs (the 0 0 24 24 / stroke-2 shell via the NockerlIcon primitive). IconX
 // is sized by its <NockerlIconButton> host; .nk-to__pin svg sizes the pin. FILLED discs stay inline.
 const IconX = <NockerlIcon path="M6 6l12 12M18 6 6 18" />;
 const IconPin = <NockerlIcon path="M9 4h6M10 4l-1 7-3 2v1h12v-1l-3-2-1-7M12 17v3" />;

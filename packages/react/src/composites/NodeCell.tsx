@@ -8,7 +8,7 @@
  *     an optional soft role NockerlBadge ("GPU · prod");
  *   • metrics: label/value rows, each optionally carrying a viz UNDER the row:
  *     a NockerlSparkline trend (util over time) or a NockerlProgressTrack pressure
- *     bar whose tone follows the ratified gauge band ladder (cyan < .60 → amber
+ *     bar whose tone follows the gauge band ladder (cyan < .60 → amber
  *     < .85 → red, the same thresholds as the context line / NockerlGauge);
  *   • footer: an open slot (chips, a models-loaded count, an action).
  *

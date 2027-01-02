@@ -6,14 +6,14 @@
  * standing notice a surface carries until it is resolved or dismissed: a SOLID lifted card
  * whose intent lives in the leading status disc.
  *
- * Design laws encoded here (do not re-derive in a consumer):
- *   - Law 6: severity rides a status DISC at the leading edge. There is no left rail, no
+ * What it keeps to:
+ *   - Severity rides a status DISC at the leading edge. There is no left rail, no
  *     vertical stripe and no tinted-background wash. Being the persistent inline form, the
- *     banner is the one member the law lets sink its disc into a RECESSED INSET WELL: the
+ *     banner is the one member that may sink its disc into a RECESSED INSET WELL: the
  *     intent color rides the glyph plus a soft wash and a whisper border, still a disc,
  *     now informational and non-interactive.
- *   - Law 1: depth is a neutral lift plus a top catch-light. No glow, no colored shadow.
- *   - Law 7: the dismiss animation moves interpolatable properties only, a height collapse
+ *   - Depth is a neutral lift plus a top catch-light. No glow, no colored shadow.
+ *   - The dismiss animation moves interpolatable properties only, a height collapse
  *     with a fade. What stands below it moves up with it. The disc and the surface never tween.
  *
  * Intent colors are single-sourced from ALERT_INTENT so Banner, Toast and Callout cannot
@@ -136,7 +136,7 @@ export const NOCKERL_BANNER_STYLES = `
 /* THE SIGNATURE is a status DISC. It lives in the NockerlStatusDisc primitive (.nk-disc), which
    the alert family shares. Banner renders <NockerlStatusDisc inset>, the RECESSED well form
    the intent color sits in the glyph + a soft wash + a whisper border, sunk under an
-   inner top shade. Still a disc (Law 6), informational + non-interactive. The recipe
+   inner top shade. Still a disc, informational + non-interactive. The recipe
    (well / radius / inset shade / status ink) is owned in the primitive, single-sourced; the
    raised filled coin stays the default for toast / callout / transcript. */
 
@@ -232,9 +232,9 @@ export function NockerlBanner({
           // resolves to the same --bn-c token, so the coin is pixel-identical.
           intent={intent === 'neutral' ? 'info' : DISC_INTENT[intent]}
           {...(intent === 'neutral' ? { color: INTENT_COLOR.neutral } : {})}
-          // INSET (ratified): the banner sinks its status coin into a recessed
+          // INSET: the banner sinks its status coin into a recessed
           // well. The intent color moves to the glyph + a soft wash + a whisper border.
-          // Informational + non-interactive; status still lives in a disc (Law 6).
+          // Informational + non-interactive; status still lives in a disc.
           inset
           // the first-line-box centring nudge Banner's disc always carried.
           lineNudge="calc((var(--font-line-height-20) - var(--space-6)) / 2)"

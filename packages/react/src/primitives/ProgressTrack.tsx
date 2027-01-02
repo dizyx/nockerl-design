@@ -22,7 +22,7 @@
  *     Android (its CircularProgressIndicator is indeterminate-only = the spinner).
  *     They were designed ORIGINALLY here from the laws; drift is flagged.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • the TRACK is a recessed WELL (card-hairline base + inner shadow), the inverse
  *     of a card: depth that sinks, never a glow.
  *   • the FILL is FLAT cyan (a subtle top catch-light, NOT a glow); only the

@@ -12,7 +12,7 @@
  * centered card, its scale-in motion (keyed off NockerlOverlay's data-shown), and the
  * Enter=confirm shortcut. With a `stage` it stays inside of that element, for a live example.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   - the CARD LIFTS: card-surface ground + neutral drop shadow + top catch-light
  *     (radius.card 16; NEVER a glow / colored shadow); the SCRIM (owned by NockerlOverlay) is a
  *     flat --color-scrim dim, opacity-only.

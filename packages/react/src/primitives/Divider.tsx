@@ -17,7 +17,7 @@
  *     .frame(width: 1, height: 22) (RecordingHUD pill), .frame(width: 1)
  *     (DashboardView sidebar).
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • A divider is a crisp HAIRLINE. Never a shadow, never a glow. Structure only.
  *   • Standard rule = --color-divider; on the alternate (sheet) plane =
  *     --color-alt-hairline; the inverse, the SIGNATURE boundary line, is the one

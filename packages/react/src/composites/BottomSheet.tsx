@@ -1,7 +1,7 @@
 /**
  * NockerlBottomSheet: the Tier-3 pull-up bottom-sheet composite. ONE home for the modal
  * that rises from the BOTTOM edge, laid out as: scrim → panel → grip → header → scrolling
- * content, rounded TOP corners only. Mirrors the canonical Compose `NockerlBottomSheet` +
+ * content, rounded TOP corners only. Mirrors the Compose `NockerlBottomSheet` +
  * `NockerlSheetGrip` (core/theme/NockerlBottomSheet.kt). It is the mobile, thumb-reachable
  * surface for a longer, scrollable list of actions or settings, distinct from NockerlDialog
  * (a CENTERED card, confirms / short forms) and NockerlDrawer (the edge-anchored side panel).
@@ -12,8 +12,8 @@
  * only the pull-up panel + its slide-up motion (keyed off the data-shown NockerlOverlay hands
  * back). With a `stage` it stays inside of that element, for a live example.
  *
- * Design laws encoded here (do not re-derive in a demo):
- *   - GROUND is the ratified vertical gradient cardAlt → canvasAlt (the alternate plane),
+ * What it keeps to:
+ *   - GROUND is the vertical gradient cardAlt → canvasAlt (the alternate plane),
  *     clipped to the panel's rounded top: one solid panel; the grip rides the same ground.
  *   - depth = the dimmed page + a top hairline + a catch-light. NO drop shadow: a shadow
  *     falls straight down, and below the sheet is the edge of the screen. The scrim (owned
@@ -26,7 +26,7 @@
  *     --color-on-accent.
  *
  * A11y: opening moves focus into the sheet; the DRAG HANDLE + scrim tap + Esc close it
- * (Material canon: there is NO X by default; the close button is opt-in via `showClose`);
+ * (as a Material sheet: no X by default; the close button is opt-in via `showClose`);
  * focus returns to the trigger on close; focus is trapped (Tab cycles); role="dialog"
  * aria-modal + labelled title; rings are an OUTLINE. TOKEN-REACTIVE: every color / font /
  * radius / spacing is a var(--token); literals remain only for geometry.
@@ -79,7 +79,7 @@ export interface NockerlBottomSheetProps {
   children: React.ReactNode;
 }
 
-// The sheet GROUND is the cardAlt → canvasAlt gradient (the ratified .sheetFix),
+// The sheet GROUND is the cardAlt → canvasAlt gradient,
 // clipped to the rounded TOP. Depth = a hairline + a catch-light over the dimmed page.
 // Motion animates transform (slide) + opacity only. The SCRIM + the bottom-anchored WRAP
 // are owned by the NockerlOverlay primitive (.nk-ov-scrim / .nk-ov-wrap--bottom); this composite
@@ -113,7 +113,7 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
 .nk-bs-grip--over { position: absolute; z-index: 1; inset-block-start: 0; inset-inline: 0; pointer-events: none; }
 .nk-bs-own { box-sizing: border-box; flex: 0 0 auto; padding-inline: var(--space-3); }
 .nk-bs-own + .nk-bs-body { padding-inline: var(--space-3); }
-/* HEADER: title + optional subtitle; the close (X) is OPT-IN (Material canon: no X by
+/* HEADER: title + optional subtitle; the close (X) is OPT-IN (as a Material sheet: no X by
    default; the grip + scrim-tap + Esc dismiss). When present it sits at the trailing edge. */
 .nk-bs-head {
   box-sizing: border-box;
@@ -124,7 +124,7 @@ export const NOCKERL_BOTTOM_SHEET_STYLES = `
      elevation cue. The header is transparent over the praised gradient (untouched). */
   position: relative; z-index: 1;
   border-bottom: var(--space-px) solid var(--color-alt-hairline);
-  /* the elevation cue fades in (law §7: interpolate the shadow, never a fill) when content
+  /* the elevation cue fades in (interpolate the shadow, never a fill) when content
      passes under; a NEUTRAL downward drop from the hairline. Reserved in both states. */
   box-shadow: 0 0 0 0 transparent;
   transition: box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
@@ -153,7 +153,7 @@ ${betweenFields('nk-bs-body', 'var(--space-2)')}
 .nk-bs-body--footed { padding-bottom: var(--space-3); }
 /* PINNED FOOTER, the approve/deny bar that never scrolls away: the sheet's
    own plane, a persistent neutral hairline on top, actions right-aligned (the Dialog CTA
-   grammar), and an UPWARD scroll-under cue (§7: interpolate the shadow, never a fill)
+   grammar), and an UPWARD scroll-under cue (interpolate the shadow, never a fill)
    when more body remains beneath. */
 .nk-bs-foot { box-sizing: border-box; flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center;
   gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-4);
@@ -180,7 +180,7 @@ const IconClose = <NockerlIcon path="M18 6 6 18M6 6l12 12" />;
  * open/close lifecycle + focus-trap + Esc + focus in and back are the shared NockerlOverlay
  * primitive (placement=bottom); this composite supplies the panel and its slide-up motion
  * (keyed off the data-shown NockerlOverlay hands back). The drag handle + scrim tap + Esc
- * dismiss (Material canon).
+ * dismiss (as a Material sheet does).
  */
 export function NockerlBottomSheet({
   open, onDismiss, title, head, subtitle, leadingIcon, detent = 'half', grip = true, showClose = false, stage,
@@ -259,7 +259,7 @@ export function NockerlBottomSheet({
                 </h2>
                 {subtitle && <span className="nk-bs-sub">{subtitle}</span>}
               </div>
-              {/* Material canon: NO X by default. The drag handle + scrim-tap + Esc are the
+              {/* As a Material sheet: no X by default. The drag handle + scrim-tap + Esc are the
                   dismissal; the X is opt-in via `showClose` for the rare persistent-affordance case. */}
               {showClose && (
                 <NockerlIconButton
@@ -291,7 +291,7 @@ export function NockerlBottomSheet({
   );
 }
 
-// CONTAINER: composes NockerlOverlay (bottom scrim/focus-trap) + NockerlSurface + NockerlIconButton (the opt-in close X, only when showClose). Body is arbitrary sheet content, so slot `default` accepts '*'; `footer` is an open slot (compose the ratified CTA grammar, real NockerlButtons); the back affordance composes NockerlIconButton. `title`/`subtitle` are plain text and `leadingIcon` a decorative aria-hidden glyph (not slots); the grip is an aria-hidden drag-handle bar (not a facsimile). No owns.
+// CONTAINER: composes NockerlOverlay (bottom scrim/focus-trap) + NockerlSurface + NockerlIconButton (the opt-in close X, only when showClose). Body is arbitrary sheet content, so slot `default` accepts '*'; `footer` is an open slot (compose the CTA grammar, real NockerlButtons); the back affordance composes NockerlIconButton. `title`/`subtitle` are plain text and `leadingIcon` a decorative aria-hidden glyph (not slots); the grip is an aria-hidden drag-handle bar (not a facsimile). No owns.
 export const compose = {
   slots: { default: { accepts: '*', required: true }, footer: { accepts: '*', required: false } },
 } satisfies ComposeContract;

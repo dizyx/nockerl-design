@@ -13,9 +13,9 @@
  * Sourced from the apps: Android renders links through the markdown renderer's
  * TextLinkStyles + LinkAnnotation/UriHandler (chat/ui/MarkdownContent.kt), and the
  * brand link color is the single cyan accent. There is no bespoke link color override
- * there, so the canonical treatment is: accent text + underline.
+ * there, so the treatment is: accent text + underline.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • cyan accent is the only brand color. Links use --color-accent-primary; the
  *     underline IS the affordance (color-alone is never the only signal).
  *   • flash-free feedback: hover/active animate color BRIGHTNESS + the underline

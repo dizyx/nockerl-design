@@ -3,7 +3,7 @@
  * "Nockerl Voice". It is the one way to write the name, on every surface.
  *
  * "Nockerl" is very light (200), the word of the product regular (400) and cyan. Both are in normal
- * words, close together, and a little smaller than the sign (design-laws section 11).
+ * words, close together, and a little smaller than the sign.
  *
  * The sign comes by itself. A word that is a product of Nockerl brings its own, and any other word, or
  * none, keeps the peaks. "Nockerl" takes the text color around it. A tone sets all colors, for a surface

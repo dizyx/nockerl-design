@@ -14,7 +14,7 @@
  *   • READ vs UNREAD: an inbox is a list of things that were seen and things
  *     that were not: unread rows keep the ListItem's full voice (+ the badge); read rows
  *     DIM their content (muted ink, regular weight). Emphasis lives in the INK,
- *     never a left-rail or a wash (law §6 keeps status in the leading mark).
+ *     never a left-rail or a wash (status lives in the leading mark).
  *
  * The "JobCard" of the catalog is a VIEW of this row: the same NockerlJobRow hosted
  * on a lifted card surface (see the doc page). It is not a second component.

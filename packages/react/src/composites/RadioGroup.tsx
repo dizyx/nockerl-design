@@ -29,7 +29,7 @@
  *     gets a `checkmark`. Radio cards + an error/required group ship on neither
  *     app yet (designed here originally); see the drift note.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • depth = neutral shadow + top catch-light, never a glow. The UNSELECTED
  *     circle is a RECESSED WELL (darker + inner shadow: fields sink); the
  *     SELECTED ring is a STATIC cyan gradient lit from above.
@@ -196,7 +196,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 /* A chosen card: the cyan ring alone (a SHAPE, not a halo, and not a fill).
    The ring states a CHOICE, so it carries the SELECTION weight at 45%. The
    thicker floating weight is reserved for surfaces that sit ON TOP of content. */
-/* The chosen card reads by OUTLINE only (LAW 6, reduce-fills): the selection-weight cyan
+/* The chosen card reads by OUTLINE only: the selection-weight cyan
    ring plus the filled dot, with no wash behind it. */
 .nk-ro--card:has(.nk-ro__input:checked) {
   border-width: var(--border-width-selection);

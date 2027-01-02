@@ -4,18 +4,17 @@
  * deliberately HOST-AGNOSTIC. It is pure content: no overlay, no scrim, no host
  * chrome. Mount it inside a NockerlBottomSheet (title on the sheet, actions PINNED in
  * the sheet's footer slot), a NockerlDialog (actions via the dialog's own CTAs), or an
- * inline panel (title + actions inline). The RATIFIED stance (2026-07-05 adjudication
- * addendum) is one anatomy, platform-idiomatic hosts: web desktop/pointer hosts inline
- * panels (Panel/Dialog grammar), compact/touch web widths + Android host the
- * BottomSheet. The component works in all of them unchanged.
+ * inline panel (title + actions inline). One anatomy, and a host that fits the platform:
+ * web with a pointer hosts inline panels (Panel/Dialog grammar), compact and touch web
+ * widths and Android host the BottomSheet. The component works in all of them unchanged.
  *
  * Anatomy (top-down): optional TITLE row (for hosts without their own header) →
  * PREVIEW slot (a tool card, a text, a diff) → OPTIONS slot (RadioGroup /
  * Checkbox / TextField rows) → RISK-NOTE slot (a Banner / Callout) → optional inline
  * ACTIONS row.
  *
- * `NockerlApprovalActions` is exported SEPARATELY as the ratified CTA grammar (Dialog
- * canon: outline confirm · ghost cancel · destructive = outline-red; never a filled
+ * `NockerlApprovalActions` is exported SEPARATELY as the CTA grammar (outline confirm ·
+ * ghost cancel · destructive = outline-red; never a filled
  * primary on a lifted surface), so sheet hosts can pin it in the footer while panel
  * hosts render it inline. One grammar, any host.
  *
@@ -133,7 +132,7 @@ export function NockerlApprovalContent({ title, subtitle, preview, options, risk
 
 // CONTAINER: pure slots (preview / options / riskNote / actions all accept anything;
 // the views are CONFIGS of these slots per the component-vs-view rule). The actions
-// row composes real NockerlButtons (the ratified Dialog CTA grammar). No owns.
+// row composes real NockerlButtons (the dialog CTA grammar). No owns.
 export const compose = {
   slots: {
     preview: { accepts: '*', required: false },

@@ -5,7 +5,7 @@
  * the segmented RULE, so a future segmented-control change is ONE edit, not many.
  * Composes ONLY tokens (and the NockerlIcon primitive for its glyphs).
  *
- * The CANONICAL connected single-track view/mode switch: touching segments on one
+ * The one connected single-track view/mode switch: touching segments on one
  * neutral hairline track with ONE sliding cyan outline gliding to the active segment. It
  * makes the inline toggles already shipped in App shell (layout) and the diff (Unified
  * / Split) into one reusable component that now has a sliding indicator.
@@ -29,10 +29,10 @@
  *     on-accent pick is moot; unselected stays muted.
  * The Compose control is the same.
  *
- * Design laws encoded here (do not re-derive in a demo): which peer is active is a STATE,
- * so it reads by OUTLINE and never by fill (law 6). The indicator is ONE element whose
+ * What it keeps to: which peer is active is a STATE,
+ * so it reads by OUTLINE and never by fill. The indicator is ONE element whose
  * colour never tweens; it SLIDES (translateX) and resizes, both interpolatable, and labels
- * cross-fade colour (law 7). 12px control radius (a rounded rectangle, not a stadium). Cyan
+ * cross-fade colour. 12px control radius (a rounded rectangle, not a stadium). Cyan
  * is the selection signal only. Focus is an OUTLINE. A real control: roving tabindex (ONE
  * tab stop), Arrow/Home/End move AND select, Space/Enter select, >=24px target, a disabled
  * segment is skipped but legible. prefers-reduced-motion: the indicator still MOVES, it
@@ -144,7 +144,7 @@ export const SEGMENT_ICONS = {
 // SLIDES (transform) and resizes to the active segment. Labels cross-fade colour only, and
 // no fill exists to tween. All values are tokens; literals are pure geometry and curves.
 export const NOCKERL_SEGMENTED_CONTROL_STYLES = `
-/* The TRACK is a FLAT NEUTRAL HAIRLINE container (law 6, reduce-fills): ZERO fill and no
+/* The TRACK is a FLAT NEUTRAL HAIRLINE container: ZERO fill and no
    recessed inset-shade. It groups the segments as connected peers, and stripping it degrades
    the control to Tabs. 12px rounded rect, never a stadium; inset so the indicator nests. */
 .nk-sg { box-sizing: border-box; position: relative; display: inline-flex; align-items: stretch;
@@ -154,8 +154,8 @@ export const NOCKERL_SEGMENTED_CONTROL_STYLES = `
 .nk-sg--disabled { opacity: .55; cursor: not-allowed; }   /* dimmed but still legible */
 
 /* The sliding INDICATOR: one element wearing the selection-weight cyan BORDER and NO fill
-   (law 6: which peer is active is a STATE, so it reads by outline). It SLIDES (transform)
-   and resizes, both interpolatable, and its colour never tweens (law 7). border-box keeps
+   (which peer is active is a STATE, so it reads by outline). It SLIDES (transform)
+   and resizes, both interpolatable, and its colour never tweens. border-box keeps
    the measured width exact once the border is added. */
 .nk-sg__pill { position: absolute; top: var(--space-0-5); bottom: var(--space-0-5); left: 0;
   box-sizing: border-box;

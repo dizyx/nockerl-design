@@ -24,11 +24,11 @@
  * `render(row)` so the grid owns no app vocabulary (status pills, name cells, currency are the
  * caller's renderers). Pagination is its own composite (NockerlPagination). Compose it beneath.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   - depth lives in the CARD (neutral shadow + catch-light, never a glow); the header band,
  *     rows + hairlines inside are FLAT; row separators bind to --color-divider.
  *   - a SELECTED row reads via a cyan hairline bounding the row, with no fill (NOT a glow /
- *     fill-swap / left rail, per LAW 6);
+ *     fill-swap / left rail);
  *     the tick ON the cyan box uses --color-on-accent.
  *   - fills are STATIC: hover = neutral wash, press = transform + neutral shadow only; focus is
  *     an OUTLINE ring (from the composed NockerlButton / NockerlCheckbox).
@@ -52,7 +52,7 @@ export type NockerlTableAlign = 'start' | 'end' | 'center';
 export type NockerlTableSortDir = 'asc' | 'desc';
 export type NockerlTableDensity = 'comfortable' | 'compact';
 
-// The data-table alignment CANON: text LEFT (start, the default), numbers RIGHT (end, so figures
+// The data-table alignment rule: text LEFT (start, the default), numbers RIGHT (end, so figures
 // compare digit-to-digit), status chips / badges CENTER. Smart type-based default: a `mono`
 // (numeric) column with no explicit align right-aligns automatically. An explicit `align` always wins.
 const effAlign = (align: NockerlTableAlign | undefined, mono: boolean | undefined): NockerlTableAlign =>
@@ -195,7 +195,7 @@ export const NOCKERL_TABLE_STYLES = `
 .nk-tbl--compact tbody td, .nk-tbl--compact tbody th { padding-top: var(--space-1); padding-bottom: var(--space-1); }
 
 /* Hover / selected treatment. The cell bg paints (td/th, not tr, so the sticky header never
-   inherits it). Selection = an OUTLINE, never a fill (LAW 6, reduce-fills): a cyan hairline
+   inherits it). Selection = an OUTLINE, never a fill: a cyan hairline
    runs above and below the row across every cell, closed off at the first and last cell, so
    the row reads as one outlined band with no internal verticals and no left rail. The
    explicit indicator is the row's own select checkbox. Drawn with inset shadows, so the row

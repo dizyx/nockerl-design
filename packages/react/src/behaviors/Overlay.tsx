@@ -23,7 +23,7 @@
  * `panelProps` (data-shown + tabIndex + the trap onKeyDown) onto the panel and put
  * `ref={panelRef}` on it so the trap + initial focus can find the focusables inside.
  *
- * No forwardRef (API convention §9): NockerlOverlay is a controller. It renders a scrim + wrap
+ * No forwardRef: NockerlOverlay is a controller. It renders a scrim + wrap
  * while the consumer supplies the panel via the render-prop (and receives `panelRef`), so
  * there is no single root element a forwarded ref could point to. Deliberate exemption.
  *

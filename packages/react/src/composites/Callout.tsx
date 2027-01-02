@@ -6,16 +6,16 @@
  * annotates: a SOLID recessed well on the canvas-alt ground with a neutral inner top
  * shadow, never a lifted card and never an outer drop shadow.
  *
- * Design laws encoded here (do not re-derive in a consumer):
- *   - Law 6: severity rides a filled status DISC at the leading edge. There is no left
+ * What it keeps to:
+ *   - Severity rides a filled status DISC at the leading edge. There is no left
  *     rail, no vertical stripe and no tinted-background wash. The border carries at most a
  *     whisper of the tone.
- *   - Law 6, the emphasis case: the `important` tone wears NESTED HAIRLINE FRAMES,
- *     concentric borders stepping inward with falling opacity, the dimensional
- *     box-in-a-box the law names.
- *   - Law 10: warm tones are status only. Cyan is the ONE editorial-emphasis tone
+ *   - The emphasis case: the `important` tone wears NESTED HAIRLINE FRAMES,
+ *     concentric borders stepping inward with falling opacity, a dimensional
+ *     box-in-a-box.
+ *   - Warm tones are status only. Cyan is the ONE editorial-emphasis tone
  *     (`important`); `note` and `quote` stay neutral on-card ink and never take cyan.
- *   - Law 1: depth is the recess plus a neutral inner shade. No glow, no colored shadow.
+ *   - Depth is the recess plus a neutral inner shade. No glow, no colored shadow.
  *
  * Intent colors are single-sourced from ALERT_INTENT so Banner, Toast and Callout cannot
  * drift. TOKEN-REACTIVE: every color, radius, space and type size is a var(--token); the

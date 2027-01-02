@@ -5,7 +5,7 @@
  * edit, not many. Composes ONLY tokens.
  *
  * This is the DEDICATED semantic STATE dot, distinct from `badge` (a count /
- * notification overlay). It mirrors the canonical Compose `NockerlStatusDot` +
+ * notification overlay). It mirrors the Compose `NockerlStatusDot` +
  * `PulsingDot` / `PulsingChipDot` (`chat/ui/SessionChipsBar.kt`,
  * `chat/ui/ChatIndicators.kt`) and the Voice `PulsingDot`
  * (`UI/RecordingHUD.swift`): a small filled circle whose color encodes one state,
@@ -15,7 +15,7 @@
  * `core/theme/NockerlColors.kt` dot states + the `--color-status-*` ramp), so the
  * vocabulary stays consistent with avatar presence + the session chips.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • a status dot is a SHAPE, never a glow. Depth is read by the dot sitting in a
  *     surface-colored NOTCH (a ring punched the color of the host), not by emission.
  *     No colored shadow / halo anywhere; the "live" ring is the SAME token at low

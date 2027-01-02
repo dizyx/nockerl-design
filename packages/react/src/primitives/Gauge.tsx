@@ -16,7 +16,7 @@
  *   • the ring/arc donut + linear bar are the AgentTranscriptPanel / SessionChipsBar
  *     gauge forms (utilizationPercent over a contextWindow).
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • brand cyan is the HEALTHY band ONLY; the warm STATUS ladder carries elevated +
  *     critical (status = warm, never decorative).
  *   • the TRACK is a recessed WELL (canvas-edge base + inner shadow), the inverse of a
@@ -70,7 +70,7 @@ export const GAUGE_BAND_WORD: Record<GaugeBand, string> = {
   critical: 'critical',
 };
 
-// Canonical ring geometry, the named-meter donut (the SessionChipsBar gauge size).
+// The ring geometry, the named-meter donut (the SessionChipsBar gauge size).
 const RING_SIZE = 104;
 const RING_C = RING_SIZE / 2; // center
 const RING_R = 40;

@@ -16,7 +16,7 @@
  * card-hairline recessed track, and the "only the interpolatable offset animates, the
  * fill never tweens, freeze under reduced-motion" law.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • the TRACK circle is the recessed card-hairline ring (the inverse of a card):
  *     depth that sinks, never a glow.
  *   • the value ARC is FLAT, static color per tone; ONLY the interpolatable

@@ -5,7 +5,7 @@
  * summary stay with the consumer (they speak the limit/offset/total vocabulary the apps
  * use); NockerlPagination owns only the control row.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   - every cell is the house control (12px radius, static fill, flash-free feedback).
  *     It is a NockerlButton, so that rule lives in ONE place.
  *   - the CURRENT page has the outline of whatever is chosen, cyan words and aria-current="page". Nothing

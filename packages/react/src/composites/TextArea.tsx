@@ -35,7 +35,7 @@ export interface NockerlFieldRecording
  * NockerlTextArea extends the native textarea attributes (minus the `value` it narrows to
  * `string`) + forwards a ref to the underlying <textarea>, merged with the internal
  * auto-grow measurement ref so BOTH run. `name`, `onBlur`, `required`, and aria-* /
- * data-* pass straight through to the <textarea> (convention §7); the value-change
+ * data-* pass straight through to the <textarea>; the value-change
  * callback is the unified `onChange` (value-first `(value) => void`). The native DOM
  * `onChange` is also Omitted so the custom value-first handler doesn't collide with it.
  */

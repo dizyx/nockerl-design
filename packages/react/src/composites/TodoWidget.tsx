@@ -144,7 +144,7 @@ export function NockerlTodoWidget({ title = 'Plan', items, headerAccessory, clas
 }
 
 // A fixed composition of NockerlProgressSegments + NockerlSpinner over its own quiet
-// list markup, with one open header ACCESSORY seat for host chrome (the ratified name).
+// list markup, with one open header ACCESSORY seat for host chrome.
 export const compose = {
   slots: { headerAccessory: { accepts: '*', required: false } },
 } satisfies ComposeContract;

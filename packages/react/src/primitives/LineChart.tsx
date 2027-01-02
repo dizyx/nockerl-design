@@ -11,7 +11,7 @@
  *     grid + muted labels) is the Voice HomeSection chart-card vocabulary, redrawn by hand
  *     in SVG for web. Primary = brand cyan; extra series take the CATEGORICAL ramp.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • the plot is FLAT inside its card (no glow, no colored shadow); depth lives in the
  *     card the consumer wraps it in.
  *   • flash-free draw-in: the line strokes in via the interpolatable stroke-dashoffset

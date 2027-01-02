@@ -11,10 +11,10 @@
  * stays cyan-tinted when active; a NockerlListItem is a card-context row whose selection swaps
  * the leading slot for a check. Do not conflate them.
  *
- * Design laws encoded here (do not re-derive in a shell):
+ * What it keeps to:
  *   - SELECTION (active) = a thin cyan BORDER + a cyan icon/label at medium weight +
  *     `aria-current="page"`, with NO fill behind it. The icon STAYS (never a check swap),
- *     and there is NEVER a left-rail / stripe (design-laws section 6). This is the
+ *     and there is NEVER a left-rail / stripe. This is the
  *     treatment Voice ships, which reads selection as border plus ink plus weight.
  *   - depth is flat: nav rows carry no shadow; the chrome panel they sit on carries it.
  *   - chrome context: text/hover read from --color-on-chrome*, not the card tokens.
@@ -97,7 +97,7 @@ export const NOCKERL_NAV_ITEM_STYLES = `
 }
 /* HOVER on an unselected row is the Swift nav row's ladder exactly: the ink raises from
    on-chrome-muted to on-chrome AND a NEUTRAL GRAY divider hairline appears. No wash, because
-   reduce-fills applies to hover as much as to selection (law 6). The token is the DIVIDER
+   selection is an outline and never a fill, and hover follows the same rule. The token is the DIVIDER
    one, deliberately a step stronger than the card hairline, and it is never cyan, because
    cyan is what tells you which row is selected. The resting rule above already reserves this
    border at the same width in transparent, so the edge appears without moving the row.
@@ -112,7 +112,7 @@ export const NOCKERL_NAV_ITEM_STYLES = `
    HOVER on an already-selected row answers on the channel selection ALREADY owns: the cyan
    edge goes to full strength from its resting selection weight. It is one interpolatable
    property on an edge that is already there, so it adds no second visual channel and no
-   wash (law 6), and it animates rather than swapping a fill (law 7). The neutral gray edge
+   wash, and it animates rather than swapping a fill. The neutral gray edge
    the unselected row takes is deliberately NOT reused here: on an already-cyan edge it would
    read as a downgrade, and a selected row that answers nothing at all reads as disabled. */
 .nk-nav--on { color: var(--color-accent-primary);
@@ -127,7 +127,7 @@ export const NOCKERL_NAV_ITEM_STYLES = `
 .nk-nav--flat.nk-nav--on { background: transparent; border-color: transparent; }
 .nk-nav--flat.nk-nav--on:hover:not(:disabled) { border-color: var(--color-divider); }
 
-/* leading icon slot (width 20, matching the canonical nav frame) */
+/* leading icon slot (width 20, matching the nav frame) */
 .nk-nav__ico { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 20px; }
 .nk-nav__ico svg { width: 20px; height: 20px; display: block; }
 /* status dot riding the icon corner (status colors only, never cyan) */

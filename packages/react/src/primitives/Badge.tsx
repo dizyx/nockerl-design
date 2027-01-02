@@ -5,7 +5,7 @@
  * edit, not many. Composes ONLY tokens.
  *
  * A badge is a PASSIVE indicator (not a chip; chips are interactive filters): a
- * tiny count, an unseen dot, or a compact status label. It mirrors the canonical
+ * tiny count, an unseen dot, or a compact status label. It mirrors the
  * Compose BadgedBox + NockerlBadge in core/ui/GlobalTopBar.kt (the inbox bell that carries
  * an unread count -> "99+" overflow -> a bare 8dp dot when there is only
  * unseen-but-uncounted activity), plus the small tonal status pills the app uses
@@ -13,7 +13,7 @@
  * label in the same tone). Voice ships only the outlined ProviderBadge (a tiny
  * capsule label) and has no count/dot badge. See the drift note.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   - a count/anchored badge is a PILL (a count keycap / dot is the one place the
  *     stadium is allowed alongside chips + the input bar); a standalone label
  *     badge is also a compact pill, never the control radius of a button.

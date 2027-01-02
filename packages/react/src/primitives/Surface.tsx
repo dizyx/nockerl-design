@@ -4,13 +4,13 @@
  * surface radius, a NEUTRAL shadow-tint drop shadow per L1-L4 rung, and the inset
  * surface-highlight sheen (the top catch-light). Composes ONLY tokens.
  *
- * Design law, encoded so a surface-depth change is one edit: surfaces LIFT off the dark
+ * One place for the depth rules, so a surface-depth change is one edit: surfaces LIFT off the dark
  * ground; the fill is STATIC per rung (the shadow grows, never the lightness); depth is
  * shadow + sheen with NO glow and NO colored shadow.
  *
  * Two sanctioned axes (a divergence that the SYSTEM has = a variant prop, not drift):
  *   - variant: 'card' (--radius-card, 16) | 'panel' (--radius-panel, 12). Default card.
- *   - level:   1-4, the canonical neutral shadow ladder. OPTIONAL - omit it for a surface
+ *   - level:   1-4, the neutral shadow ladder. OPTIONAL - omit it for a surface
  *              that lies flat, or that sits at the edge of the screen (a bottom sheet). With
  *              no level, NockerlSurface emits no shadow class.
  *
@@ -18,7 +18,7 @@
  * rules can reference it. Renders an element with the shared .nk-surface classes. What they
  * set, a consumer replaces with both classes: .nk-x__card.nk-surface { background: ... }.
  *
- *   <NockerlSurface level={2} className="nk-x__card">...</NockerlSurface>          // canonical card
+ *   <NockerlSurface level={2} className="nk-x__card">...</NockerlSurface>          // a card
  *   <NockerlSurface variant="panel" level={3}>...</NockerlSurface>                 // floating panel
  */
 import { forwardRef } from 'react';

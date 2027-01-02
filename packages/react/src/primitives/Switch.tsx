@@ -19,7 +19,7 @@
  *   • The web look continues the nk-li__switch precedent already in ListItemDemo
  *     (pill track + a thumb that translates + cyan when on).
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • depth = neutral shadow + top catch-light, never a glow. The OFF track is a
  *     RECESSED WELL (darker + inner shadow) because fields sink; the thumb is a
  *     LIFTED disc (drop shadow + catch-light) because it rises. ON track is a

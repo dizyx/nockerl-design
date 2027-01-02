@@ -10,7 +10,7 @@
  *     a small corner radius, over a baseline axis. Each bar takes a CATEGORICAL tint (a
  *     data color, never a second brand accent); brand cyan leads.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • the bars are FLAT color inside the card, no glow; the only lift is the top
  *     catch-light sheen (a highlight gradient), never a colored shadow.
  *   • flash-free rise-in: ONLY the interpolatable transform (scaleY) animates; the fill
