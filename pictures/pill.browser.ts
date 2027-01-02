@@ -550,3 +550,129 @@ test('fades, waiting hand, panel peak, and RTL all use the narrowed visible widt
     await page.evaluate(() => (document.documentElement.dir = ''));
   }
 });
+
+test('with a harness, the box is 20x20, row height stays 40, every state matches the spec, and the name never moves', async () => {
+  await show({ withHarness: true, tools: [] }, 850);
+
+  // Measure every chip's sign box, logo/ring/dot/icon geometry, and chip height across all 5 states.
+  const all = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.nk-cchip')].map((chip) => {
+      const cr = chip.getBoundingClientRect();
+      const does = chip.querySelector<HTMLElement>('.nk-cchip__does')!;
+      const dr = does.getBoundingClientRect();
+      const name = chip.querySelector<HTMLElement>('.nk-cchip__name')!;
+      const nr = name.getBoundingClientRect();
+      const logo = does.querySelector<HTMLElement>('.nk-cchip__logo');
+      const lr = logo?.getBoundingClientRect();
+      const spin = does.querySelector<HTMLElement>('.nk-spin');
+      const sr = spin?.getBoundingClientRect();
+      const spinSvg = does.querySelector<SVGSVGElement>('.nk-spin svg');
+      const spinSvgCs = spinSvg ? getComputedStyle(spinSvg) : null;
+      const dot = does.querySelector<HTMLElement>('.nk-cchip__dot--new');
+      const dotR = dot?.getBoundingClientRect();
+      const stateIcon = does.querySelector<SVGSVGElement>('.nk-cchip__asks svg, .nk-cchip__failed svg');
+      const ir = stateIcon?.getBoundingClientRect();
+      return {
+        name: name.textContent!,
+        chipH: cr.height,
+        doesW: dr.width,
+        doesH: dr.height,
+        doesCx: dr.left + dr.width / 2,
+        doesCy: dr.top + dr.height / 2,
+        nameOffset: nr.left - cr.left,
+        logoW: lr?.width ?? null,
+        logoH: lr?.height ?? null,
+        logoCx: lr ? lr.left + lr.width / 2 : null,
+        logoCy: lr ? lr.top + lr.height / 2 : null,
+        spinW: sr?.width ?? null,
+        spinH: sr?.height ?? null,
+        spinSvgW: spinSvgCs ? parseFloat(spinSvgCs.width) : null,
+        spinSvgH: spinSvgCs ? parseFloat(spinSvgCs.height) : null,
+        dotW: dotR?.width ?? null,
+        dotH: dotR?.height ?? null,
+        dotOverRight: dotR ? dotR.right - dr.right : null,
+        dotTopDelta: dotR ? dotR.top - dr.top : null,
+        iconW: ir?.width ?? null,
+        iconH: ir?.height ?? null,
+        iconCx: ir ? ir.left + ir.width / 2 : null,
+        iconCy: ir ? ir.top + ir.height / 2 : null,
+      };
+    }),
+  );
+
+  for (const one of all) {
+    expect(Math.round(one.chipH), `${one.name} chip height`).toBe(40);
+    expect([Math.round(one.doesW), Math.round(one.doesH)], `${one.name} box`).toEqual([20, 20]);
+  }
+  const byName = Object.fromEntries(all.map((one) => [one.name, one]));
+  // works: 20x20 ring around 11x11 centered logo
+  for (const n of ['PM', 'Builder 1']) {
+    const w = byName[n]!;
+    expect([w.spinW, w.spinH, w.spinSvgW, w.spinSvgH], n).toEqual([20, 20, 20, 20]);
+    expect([w.logoW, w.logoH], n).toEqual([11, 11]);
+    expect(Math.abs(w.logoCx! - w.doesCx), `${n} logo cx`).toBeLessThan(0.5);
+    expect(Math.abs(w.logoCy! - w.doesCy), `${n} logo cy`).toBeLessThan(0.5);
+  }
+  // rests: 14x14 centered logo, no dot
+  const rests = byName['Review']!;
+  expect([rests.logoW, rests.logoH, rests.dotW]).toEqual([14, 14, null]);
+  expect(Math.abs(rests.logoCx! - rests.doesCx)).toBeLessThan(0.5);
+  expect(Math.abs(rests.logoCy! - rests.doesCy)).toBeLessThan(0.5);
+  // new: 14x14 centered logo, 8x8 cyan dot 2px beyond right edge at top
+  const unread = byName['Local']!;
+  expect([unread.logoW, unread.logoH, unread.dotW, unread.dotH]).toEqual([14, 14, 8, 8]);
+  expect(Math.abs(unread.dotOverRight! - 2)).toBeLessThan(0.5);
+  expect(Math.abs(unread.dotTopDelta!)).toBeLessThan(0.5);
+  // asks & failed: 14x14 icon centered in 20x20 box, no logo
+  for (const n of ['Builder 2', 'Night']) {
+    const s = byName[n]!;
+    expect([s.logoW, s.iconW, s.iconH], n).toEqual([null, 14, 14]);
+    expect(Math.abs(s.iconCx! - s.doesCx), `${n} icon cx`).toBeLessThan(0.5);
+    expect(Math.abs(s.iconCy! - s.doesCy), `${n} icon cy`).toBeLessThan(0.5);
+  }
+
+  // Name position stays identical on the same session through all five states.
+  const nameXs: number[] = [];
+  const chipHeights: number[] = [];
+  for (const state of ['works', 'rests', 'new', 'asks', 'failed'] as const) {
+    await change({ withHarness: true, tools: [], states: { review: state } });
+    const pos = await page.evaluate(() => {
+      const chip = [...document.querySelectorAll<HTMLElement>('.nk-cchip')].find((el) => el.querySelector('.nk-cchip__name')?.textContent === 'Review')!;
+      const cr = chip.getBoundingClientRect();
+      const nr = chip.querySelector<HTMLElement>('.nk-cchip__name')!.getBoundingClientRect();
+      return { nameOffset: nr.left - cr.left, chipH: cr.height };
+    });
+    nameXs.push(pos.nameOffset);
+    chipHeights.push(pos.chipH);
+  }
+  for (let i = 1; i < nameXs.length; i++) {
+    expect(Math.abs(nameXs[i]! - nameXs[0]!), `state index ${i}`).toBeLessThan(0.1);
+    expect(Math.abs(chipHeights[i]! - 40), `height index ${i}`).toBeLessThan(0.1);
+  }
+
+  // RTL: cyan dot mirrors to 2px beyond the left (inline-end) edge of the 20x20 box.
+  await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+  try {
+    await show({ withHarness: true, tools: [] }, 850);
+    const rtlDot = await page.evaluate(() => {
+      const chip = [...document.querySelectorAll<HTMLElement>('.nk-cchip')].find((el) => el.querySelector('.nk-cchip__name')?.textContent === 'Local')!;
+      const dr = chip.querySelector<HTMLElement>('.nk-cchip__does')!.getBoundingClientRect();
+      const dotR = chip.querySelector<HTMLElement>('.nk-cchip__dot--new')!.getBoundingClientRect();
+      return { overLeft: dr.left - dotR.left, topDelta: dotR.top - dr.top };
+    });
+    expect(Math.abs(rtlDot.overLeft - 2)).toBeLessThan(0.5);
+    expect(Math.abs(rtlDot.topDelta)).toBeLessThan(0.5);
+  } finally {
+    await page.evaluate(() => (document.documentElement.dir = ''));
+  }
+
+  // Reduced motion: the turning ring stops just as it does without a harness.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  try {
+    await show({ withHarness: true, tools: [] }, 850);
+    const anim = await page.evaluate(() => getComputedStyle(document.querySelector('.nk-cchip__does--works .nk-spin__svg')!).animationName);
+    expect(anim).toBe('none');
+  } finally {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+  }
+});

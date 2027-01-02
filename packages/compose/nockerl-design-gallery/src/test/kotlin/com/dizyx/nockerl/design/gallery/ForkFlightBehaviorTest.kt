@@ -30,6 +30,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlDialog
+import com.dizyx.nockerl.design.components.NockerlHarness
 import com.dizyx.nockerl.design.components.NockerlSession
 import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
 import com.dizyx.nockerl.design.components.NockerlSessionPanel
@@ -435,5 +436,50 @@ class ForkFlightBehaviorTest {
                 waitForIdle()
             }
             assertEquals(0, onAllNodes(hasScrollAction()).fetchSemanticsNodes().size)
+        }
+
+    @Test
+    fun `fork flight carries a harness session cleanly and lands on its 40dp chip`() =
+        runComposeUiTest {
+            val leaf = NockerlHarness("Leaf", LeafLogo)
+            var sessions by mutableStateOf(forkBaseSessions())
+            var panelOpen by mutableStateOf(true)
+            setContent {
+                ForkTestStage(
+                    sessions = sessions,
+                    panelOpen = panelOpen,
+                    onPanelClose = { panelOpen = false },
+                    rows = FORK_THREE_ROWS.take(1),
+                )
+            }
+            waitForIdle()
+            mainClock.autoAdvance = false
+            Snapshot.withMutableSnapshot {
+                val base = forkBaseSessions()
+                val r = FORK_THREE_ROWS.first()
+                sessions =
+                    base.take(2) +
+                    NockerlSession(
+                        id = "fork-${r.id}",
+                        name = r.name,
+                        state = NockerlSessionState.WORKS,
+                        context = 0.31f,
+                        from = r.id,
+                        harness = leaf,
+                    ) +
+                    base.drop(2)
+                panelOpen = false
+            }
+            repeat(60) {
+                mainClock.advanceTimeByFrame()
+                waitForIdle()
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            val chip =
+                onNodeWithContentDescription(
+                    "South Ridge, Leaf, works, context 31 percent full",
+                ).fetchSemanticsNode()
+            assertEquals(40f, chip.place.height, 0.5f)
         }
 }

@@ -260,6 +260,8 @@ declare function setHarness(next: string): void;
 // == sessions
 declare function Chat(props: { of: string }): ReactNode;
 declare const cloudIcon: ReactNode;
+declare const leafLogo: ReactNode;
+declare const flakeLogo: ReactNode;
 declare const tasksIcon: ReactNode;
 declare const filesIcon: ReactNode;
 declare function createSession(): void;

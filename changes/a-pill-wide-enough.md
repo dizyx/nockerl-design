@@ -1,7 +1,7 @@
 ### React
 
-- **`NockerlSessionChipsBar` widens for its edge labels:** on screens from 600 on, a narrow closed pill widens smoothly to fit its widest visible label (35 on each side) with the chips and plus centered, capped at the available room.
+- **The pill of the sessions is as wide as its words need:** from a width of 600 on, a label at its edge has 35 free on each side, and the chips stand in the middle. So a project with one session says in full what that session runs on.
 
 ### Android
 
-- **`NockerlSessionChipsBar` widens for its edge labels:** on screens from 600dp on, a narrow closed pill widens smoothly to fit its widest visible label (35dp on each side) with the chips and plus centered, capped at the available room.
+- **The pill of the sessions is as wide as its words need:** from a width of 600 on, a label at its edge has 35 free on each side, and the chips stand in the middle. So a project with one session says in full what that session runs on.
