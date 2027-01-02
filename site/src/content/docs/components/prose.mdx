@@ -35,6 +35,7 @@ import {
   NockerlCodeBlock,
   NockerlLink,
   NockerlProse,
+  NockerlProsePicture,
   NockerlProseTable,
 } from '@dizyx/nockerl-react';
 
@@ -45,6 +46,9 @@ type Code = ReactElement<{ className?: string; children: string }>;
 const components: Components = {
   table: ({ children }) => (
     <NockerlProseTable>{children}</NockerlProseTable>
+  ),
+  img: ({ src, alt }) => (
+    <NockerlProsePicture src={src} alt={alt} />
   ),
   a: ({ href = '', children }) => (
     <NockerlLink href={href} external={href.startsWith('http')}>
@@ -82,6 +86,7 @@ import com.dizyx.nockerl.design.components.NockerlMessageFrom
 import com.dizyx.nockerl.design.components.NockerlProseBlock
 import com.dizyx.nockerl.design.components.NockerlProseDensity
 import com.dizyx.nockerl.design.components.NockerlProseHeading
+import com.dizyx.nockerl.design.components.NockerlProsePicture
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseQuote
 import com.dizyx.nockerl.design.components.NockerlProseTable
@@ -133,6 +138,11 @@ NockerlMessage(from = NockerlMessageFrom.AGENT) {
         align = listOf(TextAlign.Start, TextAlign.End),
         style = prose,
     )
+    NockerlProsePicture(
+        painter = screenPainter,
+        contentDescription = "The garden screen",
+        style = prose,
+    )
 }
 ```
 
@@ -170,6 +180,8 @@ Text(text)
 
 <PropsTable nameLabel="Prop" component="NockerlProseTable" of="NockerlProseTable" />
 
+`NockerlProsePicture` takes the same attributes as `<img>`. It stands in the middle on a line of its own, capped at 70 % of the window height in `compact` and `comfortable`, and opens in `NockerlPhotoViewer` on click or keyboard. Pictures not higher than 32 stay inline, and one inside a link stays a link.
+
 </Fragment>
 <Fragment slot="kotlin">
 
@@ -189,7 +201,7 @@ What is in it:
 | `text`, `h1` to `h6`, `quote`, `table`, `tableHead`, `listMark` | The style of a whole text. The ones that are gray have their color with them, the others take it from around them. |
 | `code`, `strong`, `emphasis`, `deleted`, `link` | For words in a text. |
 | `spaceAbove()`, `spaceAboveInside()`, `spaceToNextItem()` | The space above a block of the text, above a block inside of a point, and between two points. |
-| `listIndent`, `cell`, `line`, `pictureShape` | How far the words of a list stand in, the room in a cell, the color of a line, and the corners of a picture. |
+| `listIndent`, `cell`, `line`, `pictureShape`, `pictureHeightShare` | How far the words of a list stand in, the room in a cell, the color of a line, the corners of a picture, and how much of the window height a picture may take (`0.7f`, or `null` in `PAGE`). |
 
 **For a library that draws a text by itself,** these styles go into its settings. For a paragraph and the words of a point,
 let it use `NockerlProseText`, which draws the box behind code, and for a heading `NockerlProseHeading`. While an answer is
@@ -269,6 +281,20 @@ letter.
 A table is as wide as its text, and the words in it break. With too many columns for that, it scrolls sideways, with a
 finger and with the arrow keys.
 
+<PropsTable
+  of="NockerlProsePicture"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'painter', type: 'Painter', required: true, description: 'What is drawn. Each of its points is one dp, capped at the text width and <code>style.pictureHeightShare</code> of the app window height, and 180dp high while its size is unknown.' },
+    { name: 'contentDescription', type: 'String', required: true, description: 'What the picture shows, for a screen reader. Blank falls back to "Picture".' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'style', type: 'NockerlProseStyle', default: 'nockerlProseStyle()', description: 'The style of the text around it, for its corners and window height limit.' },
+    { name: 'onOpen', type: '(() -> Unit)?', default: 'null', description: 'Called on tap instead of opening a viewer of its own, so an app with several pictures in one text can show all of them.' },
+    { name: 'places', type: 'NockerlPhotoPlaces?', default: 'null', description: 'Where the picture stands, for an app\'s own <code>NockerlPhotoViewer</code> together with <code>onOpen</code> and <code>id</code>.' },
+    { name: 'id', type: 'String', default: '""', description: 'The id of this picture in <code>places</code>.' },
+  ]}
+/>
+
 </Fragment>
 <Fragment slot="swift">
 
@@ -312,8 +338,10 @@ and so has every heading for which the table says nothing else. A cell of a tabl
 - **A task** has its box where every other point of a list begins, and the words of both stand below each other. One that is done is gray and
   struck out. The box is only a sign here, and nobody can click on it.
 
+- **A picture in a reply** is at most 70 % of the window high, in its own proportions, centered on a line of its own, and opens in `NockerlPhotoViewer` when tapped or clicked. Small badges (not higher than 32 on the web) stay in their line of text, and `page` density keeps no height limit.
+
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** ships `NockerlProse` and `NockerlProseTable`. HTML has lists, tasks and quotes by itself.
+- **Web:** ships `NockerlProse`, `NockerlProseTable` and `NockerlProsePicture`. HTML has lists, tasks and quotes by itself.
 - **Kotlin:** Compose has no style sheets. So there are values instead of a frame, and a part of its own for each point,
   task and quote, and for a text with code in it.
 - **Swift:** has none. Simple Markdown works with SwiftUI alone.

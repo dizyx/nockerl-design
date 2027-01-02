@@ -5089,6 +5089,12 @@
         }
       ]
     },
+    "NockerlProsePicture": {
+      "file": "packages/react/src/composites/ProsePicture.tsx",
+      "propsType": "NockerlProsePictureProps",
+      "extendsClause": null,
+      "props": []
+    },
     "NockerlProseTable": {
       "file": "packages/react/src/composites/Prose.tsx",
       "propsType": "NockerlProseTableProps",

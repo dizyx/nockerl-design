@@ -127,6 +127,7 @@ class ProseStyleTest {
             assertEquals(listOf(12.dp, 8.dp, 12.dp, 8.dp), style.roomInCell())
             assertEquals(28.dp, style.listIndent)
         }
+        assertEquals(listOf(0.7f, 0.7f, null), listOf(chat, other, page).map { it.pictureHeightShare })
     }
 
     @Test

@@ -74,6 +74,7 @@ export { NockerlPhotos, type NockerlPhotosProps } from './composites/Photos.js';
 export { NockerlPhotoViewer, type NockerlPhotoViewerProps } from './composites/PhotoViewer.js';
 export { NOCKERL_PROJECT_PAGE_STYLES, NockerlProjectPage, type NockerlProjectPageProps } from './composites/ProjectPage.js';
 export { NOCKERL_PROSE_STYLES, NockerlProse, NockerlProseTable, type NockerlProseDensity, type NockerlProseProps, type NockerlProseTableProps } from './composites/Prose.js';
+export { NOCKERL_PROSE_PICTURE_STYLES, NockerlProsePicture, type NockerlProsePictureProps } from './composites/ProsePicture.js';
 export { NOCKERL_OPENING_FIELDS_STYLES, NockerlOpeningFields, type NockerlOpeningField, type NockerlOpeningFieldsProps } from './composites/OpeningFields.js';
 export { NOCKERL_NUMBER_TILES_STYLES, NockerlNumberTiles, type NockerlNumber, type NockerlNumberTilesProps } from './composites/NumberTiles.js';
 export { NOCKERL_RADIO_GROUP_STYLES, NockerlRadioGroup, type NockerlRadioGroupProps, type RadioSize } from './composites/RadioGroup.js';

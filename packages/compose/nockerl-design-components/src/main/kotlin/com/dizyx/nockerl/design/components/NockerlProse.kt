@@ -106,6 +106,8 @@ data class NockerlProseStyle(
     val line: Color,
     /** For a picture in a text. It is as wide as the text at most. */
     val pictureShape: Shape,
+    /** How much of the app's window height a picture may take at most, or `null` for no limit (as in [NockerlProseDensity.PAGE]). */
+    val pictureHeightShare: Float? = PICTURE_HEIGHT_SHARE,
     /** Between two blocks. */
     val betweenBlocks: Dp,
     /** Above one of the two largest headings. */
@@ -296,6 +298,7 @@ internal fun proseStyle(
         link = if (inChat && inCard) linkInCard(colors) else linkStyles(ink, colors, thick),
         line = colors.divider,
         pictureShape = NockerlControlShape,
+        pictureHeightShare = if (isPage) null else PICTURE_HEIGHT_SHARE,
         betweenBlocks = pick(Space.space2, Space.space3, Space.space4, Space.space5),
         aboveChapter = pick(Space.space3, Space.space6 + Space.space1, Space.space6, Space.space10),
         aboveHeading = pick(Space.space3, Space.space4 + Space.space05, Space.space6, Space.space6 + Space.space1),
@@ -359,3 +362,4 @@ private val NARROW = 600.dp
 
 private const val CODE_WASH = 0.1f
 private const val LINK_TONE = 0.85f
+private const val PICTURE_HEIGHT_SHARE = 0.7f

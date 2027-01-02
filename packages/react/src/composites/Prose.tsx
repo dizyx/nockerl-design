@@ -1,18 +1,19 @@
 /**
  * NockerlProse is the look of text that comes from a parser: a reply in a chat, a README, a page of docs.
  *
- * It is a frame around plain HTML, and it brings no parser. Three things need more than a look, so there
- * are parts to plug into the parser: NockerlProseTable for `table`, NockerlCodeBlock for `pre`, NockerlLink for
- * `a`. Without them, a table and code look the same, but there is nothing to copy with, and the keyboard
- * cannot scroll them.
+ * It is a frame around plain HTML, and it brings no parser. Four things need more than a look, so there
+ * are parts to plug into the parser: NockerlProseTable for `table`, NockerlProsePicture for `img`,
+ * NockerlCodeBlock for `pre`, NockerlLink for `a`. Without them, a table, a picture and code look the same,
+ * but there is nothing to copy or open with, and the keyboard cannot scroll them.
  *
  * The look ends where another part of Nockerl begins. So a card inside a text keeps its own headings.
  */
-import { forwardRef, useRef } from 'react';
+import { forwardRef, useMemo, useRef } from 'react';
 import type { HTMLAttributes, TableHTMLAttributes } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { IS_SOLID } from '../onTriangles.js';
+import { createProsePicturesStore, ProsePicturesContext } from '../prosePictures.js';
 import { useScrollsSideways } from '../scrollsSideways.js';
 
 /** How large the letters are, and how much space there is between them. */
@@ -46,7 +47,7 @@ export const NOCKERL_PROSE_STYLES = `
    weight of the headings from h4 on. */
 .nk-prose { --nk-prose-gap: var(--space-4); --nk-prose-chapter: var(--space-6); --nk-prose-above: var(--space-6); --nk-prose-below-1: var(--space-2); --nk-prose-below-2: var(--space-2); --nk-prose-item: var(--space-2);
   --nk-prose-in: var(--space-6); --nk-prose-beside: var(--space-1); --nk-prose-box: var(--space-4); --nk-prose-box-gap: var(--space-2); --nk-prose-point: "•  "; --nk-prose-point-ink: var(--color-on-card-muted); --nk-prose-code: .86em; --nk-prose-code-room: .12em .38em;
-  --nk-prose-link: var(--font-weight-medium); --nk-prose-link-line: color-mix(in srgb, currentColor 45%, transparent); --nk-prose-link-below: .18em;
+  --nk-prose-link: var(--font-weight-medium); --nk-prose-link-line: color-mix(in srgb, currentColor 45%, transparent); --nk-prose-link-below: .18em; --nk-prose-picture-max: 70svh;
   --nk-prose-line: var(--font-line-height-26); --nk-prose-text: var(--font-size-16)/var(--nk-prose-line); --nk-prose-small: var(--font-size-14)/var(--font-line-height-20); --nk-prose-table: var(--font-size-14)/var(--font-line-height-24);
   --nk-prose-h1: var(--font-weight-medium) var(--font-size-24)/var(--font-line-height-32); --nk-prose-h2: var(--font-weight-medium) var(--font-size-20)/var(--font-line-height-28);
   --nk-prose-h3: var(--font-weight-medium) var(--font-size-18)/var(--font-line-height-26); --nk-prose-h4: var(--font-size-16)/var(--font-line-height-24); --nk-prose-h4-ink: currentColor; --nk-prose-thick: var(--font-weight-medium); --nk-prose-tight: var(--font-tracking-snug); --nk-prose-small-tight: var(--font-tracking-snug);
@@ -60,6 +61,7 @@ export const NOCKERL_PROSE_STYLES = `
   --nk-prose-h4: var(--nk-prose-text); --nk-prose-h4-ink: var(--color-on-card-muted); --nk-prose-tight: var(--font-tracking-normal); }
 /* A page to read has the largest letters, and the same thin headings as a chat. Even its smallest headings and its links are only one step thicker than the text. */
 .nk-prose--page { --nk-prose-gap: var(--space-5); --nk-prose-chapter: var(--space-10); --nk-prose-above: calc(var(--space-6) + var(--space-1)); --nk-prose-below-1: var(--space-4); --nk-prose-below-2: var(--space-3);
+  --nk-prose-picture-max: none;
   --nk-prose-line: var(--font-line-height-28); --nk-prose-text: var(--font-size-18)/var(--nk-prose-line); --nk-prose-small: var(--font-size-16)/var(--font-line-height-24); --nk-prose-table: var(--font-size-16)/var(--font-line-height-28);
   --nk-prose-h1: var(--font-weight-extralight) var(--font-size-36)/var(--font-line-height-44); --nk-prose-h2: var(--font-weight-extralight) var(--font-size-28)/var(--font-line-height-36); --nk-prose-h3: var(--font-weight-light) var(--font-size-20)/var(--font-line-height-28);
   --nk-prose-h4: var(--nk-prose-text); --nk-prose-thick: var(--font-weight-regular); --nk-prose-link: var(--font-weight-regular); }
@@ -117,7 +119,7 @@ export const NOCKERL_PROSE_STYLES = `
   kbd, samp { font-family: var(--font-family-mono); font-size: 1em; }
   hr { height: var(--space-px); border: 0; background: var(--color-divider); }
   /* Tailwind makes a block of every picture, and that tears the sentence apart in which it stands. */
-  img { display: inline; max-width: 100%; height: auto; border-radius: var(--radius-control); vertical-align: middle; }
+  img { display: inline; max-width: 100%; height: auto; max-height: var(--nk-prose-picture-max); border-radius: var(--radius-control); vertical-align: middle; object-fit: contain; }
 
   ul, ol { padding: 0 0 0 var(--nk-prose-in); }
   ul { list-style: var(--nk-prose-point); }
@@ -170,15 +172,16 @@ export const NOCKERL_PROSE_STYLES = `
  *
  * @example
  * <NockerlProse density="compact">
- *   <Markdown components={{ table: NockerlProseTable }}>{reply}</Markdown>
+ *   <Markdown components={{ table: NockerlProseTable, img: NockerlProsePicture }}>{reply}</Markdown>
  * </NockerlProse>
  */
 export const NockerlProse = forwardRef<HTMLDivElement, NockerlProseProps>(function NockerlProse({ density = 'comfortable', className, ...rest }, ref) {
+  const store = useMemo(createProsePicturesStore, []);
   return (
-    <>
+    <ProsePicturesContext.Provider value={store}>
       <div {...rest} ref={ref} className={['nk-prose', density === 'comfortable' ? '' : `nk-prose--${density}`, className].filter(Boolean).join(' ')} />
       <ComponentStyles name="prose" css={NOCKERL_PROSE_STYLES} />
-    </>
+    </ProsePicturesContext.Provider>
   );
 });
 
