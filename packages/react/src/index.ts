@@ -32,6 +32,7 @@ export { NOCKERL_ATTACHMENT_POPOVER_STYLES, NockerlAttachmentPopover, type Nocke
 export { NOCKERL_BANNER_STYLES, NockerlBanner, type NockerlBannerIntent, type NockerlBannerProps } from './composites/Banner.js';
 export { NOCKERL_BOTTOM_SHEET_STYLES, NockerlBottomSheet, type NockerlBottomSheetProps, type SheetDetent } from './composites/BottomSheet.js';
 export { NOCKERL_CALLOUT_STYLES, NockerlCallout, type NockerlCalloutProps, type NockerlCalloutTone } from './composites/Callout.js';
+export { NOCKERL_CARD_STYLES, NockerlCard, type NockerlCardHeadingLevel, type NockerlCardProps } from './composites/Card.js';
 export { NOCKERL_CHAT_INPUT_STYLES, NockerlChatInput, type NockerlChatAction, type NockerlChatInputProps } from './composites/ChatInput.js';
 export type { NockerlChatAside } from './behaviors/ChatAside.js';
 export type { NockerlQuestion } from './behaviors/LineQuestion.js';
