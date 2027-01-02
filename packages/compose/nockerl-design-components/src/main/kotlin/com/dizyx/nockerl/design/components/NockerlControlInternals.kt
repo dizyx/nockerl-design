@@ -1,11 +1,13 @@
 package com.dizyx.nockerl.design.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -19,6 +21,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -79,6 +83,13 @@ internal fun TextStyle.lineInDp(): Dp =
 @Composable
 internal fun Dp.grownWith(letters: TextUnit): Dp =
     this * with(LocalDensity.current) { letters.toDp() / letters.value.dp }
+
+/** A logo in its own colors. An `Icon` would paint all of it in one. */
+@Composable
+internal fun Logo(
+    logo: ImageVector,
+    size: Dp,
+) = Image(logo, contentDescription = null, modifier = Modifier.size(size), contentScale = ContentScale.Fit)
 
 /**
  * Cuts off what is drawn outside of [shape]. `clip` does the same, but it also decides what a finger

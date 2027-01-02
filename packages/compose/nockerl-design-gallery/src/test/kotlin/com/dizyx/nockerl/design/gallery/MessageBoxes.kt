@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
@@ -62,6 +63,9 @@ internal class BoxOverChat {
     var action by mutableStateOf<NockerlChatAction?>(null)
     var aside by mutableStateOf<NockerlChatAside?>(null)
 
+    /** With one, the app puts the cursor into the field. */
+    var cursor by mutableStateOf<FocusRequester?>(null)
+
     /** Something above the box that belongs to it, like a recording. */
     var above by mutableStateOf<(@Composable () -> Unit)?>(null)
 
@@ -97,6 +101,7 @@ internal class BoxOverChat {
                     action = action,
                     keyboardSends = keyboardSends,
                     aside = aside,
+                    focusRequester = cursor,
                 )
             }
             NockerlChatInput(
@@ -119,6 +124,7 @@ internal class BoxOverChat {
                 keyboardSends = keyboardSends,
                 onOpenHeight = { heights += it.value },
                 aside = aside,
+                focusRequester = cursor,
             )
         }
     }

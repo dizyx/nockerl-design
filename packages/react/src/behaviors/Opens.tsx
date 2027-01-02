@@ -5,22 +5,26 @@
 import type { ReactNode } from 'react';
 import { isPlainClick } from '../asLink.js';
 import type { ComposeContract } from '../compose-contract.js';
+import { OUTSIDE_TAB } from '../primitives/goesOut.js';
 
 /** What a row, or anything else in a card, says about where it leads. */
 export interface OpensProps {
   id: string;
   /** Where it leads. With `null` it leads nowhere, also when the app has an `onOpen`. */
   href?: string | null | undefined;
+  /** It leads to another website, so it opens a tab of its own. Without an `href` there is no tab to open. */
+  external?: boolean | undefined;
   /** A plain click calls it with the `id`. Any other one on a link is for the browser. */
   onOpen?: ((id: string) => void) | undefined;
 }
 
-export function Opens({ id, href, onOpen, className, children }: OpensProps & { className: string; children: ReactNode }) {
+export function Opens({ id, href, external = false, onOpen, className, children }: OpensProps & { className: string; children: ReactNode }) {
   if (typeof href === 'string')
     return (
       <a
         className={className}
         href={href}
+        {...(external ? OUTSIDE_TAB : {})}
         onClick={(event) => {
           if (!onOpen || !isPlainClick(event)) return;
           event.preventDefault();

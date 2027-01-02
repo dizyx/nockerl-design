@@ -275,4 +275,4 @@ function read(): { lines: number; missing: string[] } {
 }
 
 SCENES.push(...MORE);
-Object.assign(globalThis, { scenes: SCENES.map(({ name, widths, high, waitFor, mouse }) => ({ name, widths, high, waitFor, mouse })), measure, read });
+Object.assign(globalThis, { scenes: SCENES.map(({ name, widths, high, waitFor, mouse, focus }) => ({ name, widths, high, waitFor, mouse, focus })), measure, read });

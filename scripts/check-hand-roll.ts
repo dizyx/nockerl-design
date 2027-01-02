@@ -43,9 +43,9 @@ interface MarkerEntry {
 const MARKERS: MarkerEntry[] = [
   {
     canonical: 'NockerlFacetedBackground',
-    file: 'packages/react/src/primitives/FacetedBackground.tsx',
-    // the facet-mesh triangulation builder + its deterministic hash (the signature field's guts).
-    markers: ['buildFacetField', 'jitter01'],
+    file: 'packages/react/src/ground/chip.ts',
+    // the shared WebGL 2 ground painter shaders and compiler (the signature field's guts).
+    markers: ['GROUND_VERTEX', 'GROUND_FRAGMENT', 'compileGroundProgram'],
   },
   {
     canonical: 'NockerlLogo',

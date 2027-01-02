@@ -27,10 +27,10 @@
  */
 import { forwardRef } from 'react';
 import type { AnchorHTMLAttributes, MouseEvent } from 'react';
-import { NockerlIcon } from './Icon.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { ONLY_SAID } from '../onlySaid.js';
+import { OUTSIDE_SIGN, OUTSIDE_TAB, OUTSIDE_WORDS } from './goesOut.js';
 
 export type NockerlLinkVariant = 'default' | 'muted';
 
@@ -134,16 +134,6 @@ export const NOCKERL_LINK_STYLES = `
 }
 `;
 
-// ─── Inline glyphs (stroke icons in currentColor, so each link tints them) ───
-// Lucide: external-link.
-const IconExternal = (
-  <NockerlIcon>
-    <path d="M14 5h5v5" />
-    <path d="M19 5 10 14" />
-    <path d="M19 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18V7a1.5 1.5 0 0 1 1.5-1.5H11" />
-  </NockerlIcon>
-);
-
 /**
  * A single Nockerl link is a true anchor whose emphasis is TEXT (cyan accent +
  * underline + hover/visited/focus), inline or standalone, never a filled control.
@@ -175,9 +165,7 @@ export const NockerlLink = forwardRef<HTMLAnchorElement, NockerlLinkProps>(funct
     .join(' ');
 
   // External links open in a new tab; rel closes the opener + referrer leak.
-  const externalAttrs = external
-    ? { target: '_blank', rel: 'noopener noreferrer' }
-    : {};
+  const externalAttrs = external ? OUTSIDE_TAB : {};
 
   return (
     <a
@@ -205,9 +193,9 @@ export const NockerlLink = forwardRef<HTMLAnchorElement, NockerlLinkProps>(funct
       {external && (
         <>
           <span className="nk-lnk__icon nk-lnk__icon--ext" aria-hidden="true">
-            {IconExternal}
+            {OUTSIDE_SIGN}
           </span>
-          <span className="nk-lnk__said">(opens in a new tab)</span>
+          <span className="nk-lnk__said">{OUTSIDE_WORDS}</span>
         </>
       )}
       <ComponentStyles name="link" css={NOCKERL_LINK_STYLES} />

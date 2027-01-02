@@ -44,19 +44,19 @@ export const listComponentFiles = (): string[] => {
   return out.sort();
 };
 
-/** In the web package, the folder of a component is its tier. */
-const FOLDERS: Record<string, number> = { primitives: 1, behaviors: 2, composites: 3 };
+/** In the web package, the folder of a component is its tier. `ground` is shared low-level code (tier 0), like files directly in `src`. */
+const FOLDERS: Record<string, number> = { ground: 0, primitives: 1, behaviors: 2, composites: 3 };
 
 /**
- * The tier of a file in the web package: 0 for what lies directly in `src`, because every component can use it, and 4
- * for `index.ts`, which has all of them. `undefined` for a file that is not in the package.
+ * The tier of a file in the web package: 0 for what lies directly in `src` or in `ground`, because every component can
+ * use it, and 4 for `index.ts`, which has all of them. `undefined` for a file that is not in the package.
  */
 export function packageTier(file: string): number | undefined {
   const [, folder, name] = /(?:^|\/)packages\/react\/src\/(?:([^/]+)\/)?([^/]+)\.tsx?$/.exec(file) ?? [];
   if (!name) return undefined;
   if (!folder) return name === 'index' ? 4 : 0;
   const tier = FOLDERS[folder];
-  if (!tier) throw new Error(`registry.ts: which tier is the folder packages/react/src/${folder}? Add it to FOLDERS.`);
+  if (tier === undefined) throw new Error(`registry.ts: which tier is the folder packages/react/src/${folder}? Add it to FOLDERS.`);
   return tier;
 }
 

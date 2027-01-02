@@ -56,6 +56,7 @@ fun GalleryWidgetRows() =
                 ),
             )
         }
+        WidgetCard(3, 4, "Leads out") { NockerlWidgetRows(LEADS_OUT, onOpen = {}) }
     }
 
 /** A name, and a few values behind it. All rows are equally high. */
@@ -98,6 +99,13 @@ fun GalleryWidgetTable() =
             )
         }
         WidgetCard(1, 2, "In a wide card", wide = 2) { NockerlWidgetTable(NODES.take(3), columns = COLUMNS, more = 3) }
+        WidgetCard(3, 2, "Sites") {
+            NockerlWidgetTable(
+                listOf("garden.example" to "41 GB", "pond.example" to "12 GB", "greenhouse.example" to "1 GB")
+                    .map { (name, uses) -> row(name, uses).copy(external = true) },
+                onOpen = {},
+            )
+        }
     }
 
 private val SERVICES =
@@ -157,6 +165,13 @@ private val SITES =
         NockerlWidgetRow("a", "shop.example", end = "18 GB", values = WidgetDays.shop),
         NockerlWidgetRow("b", "a-very-long-name.example", end = "7 GB", values = WidgetDays.site),
         NockerlWidgetRow("c", "photos.example", end = "91 GB", state = WAITS, values = WidgetDays.app),
+    )
+
+private val LEADS_OUT =
+    listOf(
+        NockerlWidgetRow("garden", "garden.example", external = true),
+        NockerlWidgetRow("pond", "pond.example", end = "12 GB", external = true),
+        NockerlWidgetRow("long", "A name much too long for this card", external = true),
     )
 
 private val LONG_WORDS =

@@ -2073,6 +2073,13 @@
       "extendsClause": "HTMLAttributes<HTMLDivElement>",
       "props": [
         {
+          "name": "ground",
+          "type": "NockerlGround",
+          "optional": true,
+          "default": null,
+          "description": "Which of the eight grounds to draw. Without it, reads <code>data-ground</code> from the nearest ancestor and defaults to <code>plates</code>."
+        },
+        {
           "name": "reduced",
           "type": "boolean",
           "optional": true,
@@ -2084,7 +2091,7 @@
           "type": "boolean",
           "optional": true,
           "default": "false",
-          "description": "Only the triangles, without the edge, the round corners and the shadow of a card. It fills the element around it, and that one needs a <code>position</code>."
+          "description": "Only the ground, without the edge, the round corners and the shadow of a card. It fills the element around it, and that one needs a <code>position</code>."
         },
         {
           "name": "children",
@@ -2435,6 +2442,34 @@
           "optional": true,
           "default": null,
           "description": "Its id."
+        }
+      ]
+    },
+    "NockerlGroundChoice": {
+      "file": "packages/react/src/primitives/GroundChoice.tsx",
+      "propsType": "NockerlGroundChoiceProps",
+      "extendsClause": "Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>",
+      "props": [
+        {
+          "name": "value",
+          "type": "NockerlGround",
+          "optional": false,
+          "default": null,
+          "description": "The chosen ground."
+        },
+        {
+          "name": "onChange",
+          "type": "(next: NockerlGround) => void",
+          "optional": false,
+          "default": null,
+          "description": "Called with the <code>id</code> of the ground that somebody chooses."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "default": "'Background'",
+          "description": "What there is to choose, for a screen reader. Defaults to \"Background\"."
         }
       ]
     },
@@ -3022,7 +3057,7 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The main text, on one line. What has no room is cut off, and the browser shows all of it under the mouse."
+          "description": "The main text, on one line. What has no room is cut off, and the browser shows all of it under the mouse. While an <code>expandable</code> row is open, all of it is there, on as many lines as it needs."
         },
         {
           "name": "secondary",
@@ -8147,7 +8182,7 @@
           "type": "readonly NockerlWidgetRow[]",
           "optional": false,
           "default": null,
-          "description": "The rows, from the top to the bottom: <code>{ id, sign, name, says, end, state, values, href }</code>."
+          "description": "The rows, from the top to the bottom: <code>{ id, sign, name, says, end, state, values, href, external }</code>."
         },
         {
           "name": "lines",
@@ -8196,7 +8231,7 @@
           "type": "readonly NockerlWidgetTableRow[]",
           "optional": false,
           "default": null,
-          "description": "The rows, from the top to the bottom: <code>{ id, name, says, values, href }</code>."
+          "description": "The rows, from the top to the bottom: <code>{ id, name, says, values, href, external }</code>."
         },
         {
           "name": "more",
@@ -9768,7 +9803,7 @@
           "type": "ReactElement",
           "optional": true,
           "default": null,
-          "description": "A sign before the words."
+          "description": "A sign before the words. A logo keeps its own colors, as an <code>&lt;svg&gt;</code> that has some or as an <code>&lt;img&gt;</code>."
         },
         {
           "name": "content",
@@ -10940,6 +10975,13 @@
           "optional": true,
           "default": null,
           "description": "Makes the row a link. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser. With <code>null</code> it leads nowhere, also when all others are buttons."
+        },
+        {
+          "name": "external",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Without an <code>href</code> it draws nothing."
         }
       ]
     },
@@ -10982,6 +11024,13 @@
           "optional": true,
           "default": null,
           "description": "Makes the row a link. With <code>onOpen</code>, a plain click calls that, and any other one is for the browser. With <code>null</code> it leads nowhere, also when all others are buttons."
+        },
+        {
+          "name": "external",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Without an <code>href</code> it draws nothing."
         }
       ]
     },
