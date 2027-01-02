@@ -89,6 +89,7 @@ internal fun Greenhouse(
     onAdd = {},
     onClose = {},
     onMove = {},
+    onEditGroup = {},
     beside = beside,
     defaultOut = defaultOut,
     animateBackground = false,

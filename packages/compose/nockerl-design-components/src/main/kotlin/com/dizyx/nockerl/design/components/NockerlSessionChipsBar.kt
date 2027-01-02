@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -402,12 +403,14 @@ fun NockerlSessionChipsBar(
             }
             if (title != null) {
                 val opens = onTitle ?: frame?.let { { it.toggleNames() } }
+                val toolKeys = LocalToolKeys.current
                 TagInEdge(
                     colors.accentPrimary,
                     opens.takeUnless { hasNames },
                     Modifier
                         .layoutId(BarEdge.UPPER)
                         .semantics { traversalIndex = -1f }
+                        .then(if (toolKeys != null) Modifier.focusRequester(toolKeys.title) else Modifier)
                         .then(name.seen),
                 ) {
                     WordsInTag(AnnotatedString(title), colors.onChrome)

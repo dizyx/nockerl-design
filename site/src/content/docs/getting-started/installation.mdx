@@ -179,15 +179,16 @@ differ.
   }
   ```
 
-  Then `NockerlTheme` goes around the whole app. The font comes along:
+  Then `NockerlTheme` goes around the whole app. The font and the chosen ground come along:
 
   ```kotlin
+  import com.dizyx.nockerl.design.tokens.NockerlGround
   import com.dizyx.nockerl.design.tokens.NockerlTheme
   import com.dizyx.nockerl.design.tokens.ThemeMode
   import com.dizyx.nockerl.design.components.NockerlButton
 
   setContent {
-    NockerlTheme(mode = ThemeMode.DEFAULT) {
+    NockerlTheme(mode = ThemeMode.DEFAULT, ground = NockerlGround.PLATES) {
       NockerlButton(text = "Save", onClick = { save() })
     }
   }

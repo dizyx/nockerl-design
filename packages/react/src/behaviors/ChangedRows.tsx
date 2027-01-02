@@ -28,8 +28,9 @@ export const CHANGED_ROWS_STYLES = `
   background: transparent; color: var(--color-on-card); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); letter-spacing: normal; text-align: start; text-transform: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: background-color .12s, transform .12s var(--motion-easing-standard); }
 @media (pointer: coarse) { .nk-chr__row { min-height: var(--space-12); } }
-@media (hover: hover) { .nk-chr__row:hover { background: ${UNDER_THE_MOUSE}; } }
-.nk-chr__row:active { background: ${UNDER_THE_MOUSE}; transform: scale(.992); }
+@media (hover: hover) { .nk-chr__row:not([aria-disabled="true"]):hover { background: ${UNDER_THE_MOUSE}; } }
+.nk-chr__row:not([aria-disabled="true"]):active { background: ${UNDER_THE_MOUSE}; transform: scale(.992); }
+.nk-chr__row[aria-disabled="true"] { cursor: default; }
 .nk-chr__row[aria-current] { box-shadow: inset 0 0 0 var(--space-px) color-mix(in srgb, var(--color-accent-primary) 45%, transparent); }
 .nk-chr__row:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 .nk-chr__sign { flex: 0 0 auto; box-sizing: border-box; width: var(--icon-lg); height: var(--icon-lg); padding: var(--space-px); color: var(--color-on-card-muted); transition: color .25s var(--motion-easing-standard); }
@@ -91,6 +92,7 @@ const FIELDS = ['id', 'path', 'from', 'added', 'removed', 'state', 'isWriting'] 
 const Place = memo(
   function Place({ file, comes, goes, isOpen, isStop, calls, onDone }: PlaceProps) {
     const { id, path, from, added, removed, state = 'changed', isWriting = false } = file;
+    const isLocked = isWriting && !((added ?? 0) > 0 || (removed ?? 0) > 0);
     const { row, box, there } = useRow({ id, comes, goes, onDone });
     const name = path.slice(path.lastIndexOf('/') + 1);
     const folder = path.slice(0, Math.max(0, path.length - name.length - 1));
@@ -105,8 +107,11 @@ const Place = memo(
               data-id={id}
               aria-label={unseenSaid(fileSaid(file))}
               aria-current={isOpen || undefined}
+              aria-disabled={isLocked || undefined}
               tabIndex={isStop ? 0 : -1}
-              onClick={(event) => calls.current(id, event.currentTarget)}
+              onClick={(event) => {
+                if (!isLocked) calls.current(id, event.currentTarget);
+              }}
             >
               <FileSign path={path} className="nk-chr__sign" />
               <span className="nk-chr__says">

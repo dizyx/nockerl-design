@@ -1,6 +1,6 @@
 ---
 title: Line
-description: The frame of a whole app as one thin line. Each project has a sign on it, and at the open one the line points at the page. An early version, on the web and on Kotlin.
+description: The frame of a whole app as one thin line. Each project has a sign on it, and at the open one the line points at the page. On the web and on Kotlin.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -16,9 +16,6 @@ import projectsDark from '../../../../../packages/compose/nockerl-design-gallery
 import projectsLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-projects-850dp.png';
 import twoPagesDark from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/dark/navline-two-pages-1280dp.png';
 import twoPagesLight from '../../../../../packages/compose/nockerl-design-gallery/src/test/screenshots/gallery/light/navline-two-pages-1280dp.png';
-
-**This is an early version.** What one can do with the line will still change, and its options with it. So it is there to try, and not
-ready for an app yet.
 
 <Example caption="Live · web">
   <NavLineDemo client:visible />
@@ -216,6 +213,65 @@ NockerlNavLine(
         // Whoever stands at its place now opens.
         if (open == id) open = onLine[minOf(place, onLine.lastIndex)].id
     },
+) { id ->
+    Page(id)
+}
+```
+
+</Fragment>
+</DocTabs>
+
+### Changing an organization
+
+With `onEditGroup`, a pencil button stands behind the name of the open organization in the list with all projects. A click or tap
+calls it with that organization's name. Without `onEditGroup` there is no pencil, and while somebody searches no organization is
+open so the pencil stays hidden too.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlNavLine, type NockerlNavStop } from '@dizyx/nockerl-react';
+
+const garden: NockerlNavStop[] = ['Greenhouse', 'Watering', 'Pond'].map((name) => ({ id: name.toLowerCase(), name }));
+
+function App() {
+  const [open, setOpen] = useState('greenhouse');
+
+  return (
+    <NockerlNavLine
+      projects={garden.slice(0, 2)}
+      open={open}
+      onOpen={setOpen}
+      groups={[{ name: 'Garden', projects: garden }]}
+      onAdd={(id) => setOpen(id)}
+      onEditGroup={(name) => editGroup(name)}
+    >
+      {(id) => <Page id={id} />}
+    </NockerlNavLine>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlNavGroup
+import com.dizyx.nockerl.design.components.NockerlNavLine
+import com.dizyx.nockerl.design.components.NockerlNavStop
+
+val garden = listOf("Greenhouse", "Watering", "Pond").map { NockerlNavStop(id = it.lowercase(), name = it) }
+var open by rememberSaveable { mutableStateOf("greenhouse") }
+
+NockerlNavLine(
+    projects = garden.take(2),
+    open = open,
+    onOpen = { open = it },
+    groups = listOf(NockerlNavGroup("Garden", garden)),
+    onAdd = { id -> open = id },
+    onEditGroup = { name -> editGroup(name) },
 ) { id ->
     Page(id)
 }
@@ -428,6 +484,7 @@ What belongs together is a `NockerlNavGroup`:
     { name: 'onAdd', type: '((String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a project that somebody wants to have on the line. The app puts it at the end of <code>projects</code> and opens it. Without this, there is no plus.' },
     { name: 'onClose', type: '((String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a project that somebody takes off the line, with the x behind its name. The app then opens another one. Without this, nobody can. The last one has no x.' },
     { name: 'onMove', type: '((List<String>) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of all projects in a new order, after somebody has put one somewhere else on the line. The app keeps that. Without this, nobody can.' },
+    { name: 'onEditGroup', type: '((String) -> Unit)?', default: 'null', description: 'Called with the name of an organization that somebody wants to change. A pencil stands behind the name of the open one then, in the list with all projects. Without this, there is no pencil.' },
     { name: 'beside', type: 'String?', default: 'null', description: 'The <code>id</code> of a second page. From 1000dp on it stands beside the open one, as a card. A tap on its sign or "Back" calls <code>onOpen</code> with its <code>id</code> once more, so that the app can close it. On a smaller screen it stands there alone, and "Back" calls <code>onOpen</code> with the <code>id</code> of the first one.' },
     { name: 'defaultOut', type: 'Boolean', default: 'false', description: 'Whether the names stand beside the page in the beginning, on a screen that is wide enough.' },
     { name: 'onOutChange', type: '(Boolean) -> Unit', default: '{}', description: 'Called when somebody lets the names stand there, or pushes them back, so that the app can remember it.' },

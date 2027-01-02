@@ -81,7 +81,14 @@ export function captureForkRows(
     if (rowRect.width < 1 || rowRect.height < 1) continue;
 
     const bodyEl = boxEl.closest<HTMLElement>('.nk-spn__body');
-    const clipRect = bodyEl ? intersectRects(frameClip, toRect(bodyEl.getBoundingClientRect())) : frameClip;
+    let clipRect = bodyEl ? intersectRects(frameClip, toRect(bodyEl.getBoundingClientRect())) : frameClip;
+    const footEl = bodyEl?.querySelector<HTMLElement>('.nk-spn__page:not(.nk-spn__page--leaving) > .nk-spn__foot');
+    if (footEl) {
+      const footTop = footEl.getBoundingClientRect().top;
+      if (footTop < clipRect.top + clipRect.height) {
+        clipRect = { ...clipRect, height: Math.max(0, footTop - clipRect.top) };
+      }
+    }
     const visRect = visiblePortion(rowRect, clipRect);
     if (!visRect) continue;
 

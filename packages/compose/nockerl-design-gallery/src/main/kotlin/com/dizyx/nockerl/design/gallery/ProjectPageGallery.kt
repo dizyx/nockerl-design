@@ -29,6 +29,7 @@ import com.dizyx.nockerl.design.components.NockerlNavLine
 import com.dizyx.nockerl.design.components.NockerlPane
 import com.dizyx.nockerl.design.components.NockerlProjectPage
 import com.dizyx.nockerl.design.components.NockerlTaskList
+import com.dizyx.nockerl.design.components.NockerlTool
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
 /** In a wide window, the tasks stand beside the chat, and not in the pill. */
@@ -36,6 +37,12 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 @Preview(widthDp = TABLET, heightDp = 800)
 @Composable
 fun GalleryProjectPageTablet() = GreenhouseInApp(TABLET, 800, tool = "tasks")
+
+/** What the project is, beside the chat on a wide screen. */
+@ShowkaseComposable(name = "ProjectPage · About 1440dp", group = GROUP, widthDp = 1440)
+@Preview(widthDp = 1440, heightDp = 800)
+@Composable
+fun GalleryProjectPageAboutWide() = GreenhouseInApp(1440, 800, tool = "about", defaultOut = true)
 
 /** Here a tap on the tasks brings the same from below. */
 @ShowkaseComposable(name = "ProjectPage · 850dp", group = GROUP, widthDp = 850)
@@ -82,6 +89,7 @@ internal fun GreenhouseInApp(
     width: Int,
     height: Int,
     tool: String? = null,
+    defaultOut: Boolean = false,
     onTool: (String?) -> Unit = {},
 ) = NockerlNavLine(
     projects = Projects,
@@ -91,6 +99,8 @@ internal fun GreenhouseInApp(
     places = Places,
     groups = Groups,
     onAdd = {},
+    onEditGroup = {},
+    defaultOut = defaultOut,
     animateBackground = false,
     insets = WindowInsets(0),
 ) {
@@ -101,17 +111,20 @@ internal fun GreenhouseInApp(
         onOpen = {},
         onAdd = {},
         onHold = {},
-        tools = GreenhouseTools,
+        tools = GreenhousePageTools,
         tool = tool,
         onTool = onTool,
         toolPage = { id, end -> GreenhouseTool(id, end) },
-        actions = { NewTask() },
+        actions = { if (tool == "about") EditProject() else NewTask() },
         insets = WindowInsets(0),
     ) { _, _ -> GreenhouseChat() }
 }
 
 @Composable
 private fun NewTask() = NockerlIconButton(PlusIcon, "New task", onClick = {}, iconSize = 22.dp)
+
+@Composable
+private fun EditProject() = NockerlIconButton(PencilIcon, "Edit Greenhouse", onClick = {}, iconSize = 18.dp)
 
 /** What stands in the pane. */
 @Composable
@@ -121,10 +134,27 @@ internal fun GreenhouseTool(
 ) {
     val free = PaddingValues(bottom = end)
     if (id == "tasks") return NockerlTaskList(TASKS, GardenTasks.inPane, onOpen = {}, contentPadding = free)
+    if (id == "about") return AboutProject(end)
     LazyColumn(contentPadding = free) {
         items(Files) { (name, says, sign) ->
             InPane(name, says, sign)
             HorizontalDivider(color = LocalNockerlColors.current.divider)
+        }
+    }
+}
+
+@Composable
+private fun AboutProject(end: Dp) {
+    val colors = LocalNockerlColors.current
+    Column(Modifier.fillMaxWidth().padding(bottom = end)) {
+        Text(
+            "Waters, heats and airs the greenhouse behind the house, and says when something is wrong.",
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            color = colors.onCard,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Light),
+        )
+        for ((name, says, sign) in AboutRows) {
+            InPane(name, says, sign)
         }
     }
 }
@@ -159,10 +189,27 @@ private fun OneTask(end: Dp) =
     }
 
 private val PlusIcon = drawing("M5 12h14M12 5v14", thick = 1.5f)
+private val InfoIcon = drawing("M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20ZM12 16v-4M12 8h.01", thick = 1.5f)
+private val CodeIcon = drawing("m16 18 6-6-6-6M8 6l-6 6 6 6", thick = 1.5f)
+private val ServerIcon =
+    drawing(
+        "M4 2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" +
+            "M4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2ZM6 6h.01M6 18h.01",
+        thick = 1.5f,
+    )
 private val FolderIcon =
     drawing("M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z")
 
+internal val AboutTool = NockerlTool("about", "About", InfoIcon, isAbout = true)
+internal val GreenhousePageTools = GreenhouseTools + AboutTool
+
 private const val TASKS = "Tasks of the greenhouse"
+private val AboutRows =
+    listOf(
+        Triple("Code", "garden/greenhouse", CodeIcon),
+        Triple("Website", "greenhouse.example", GlobeIcon),
+        Triple("Shed", "Runs for 41 days", ServerIcon),
+    )
 private val Files =
     listOf(
         Triple("sensors", "2 files", FolderIcon),

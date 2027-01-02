@@ -2,7 +2,7 @@
  * SessionPanelForkDemo: live interactive example of a fork. Two rows stand in the open panel; pressing the start arrow
  * adds both sessions with `from` and closes the panel in one update so each row flies into its chip in the pill.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   NockerlButton,
   NockerlFacetedBackground,
@@ -21,7 +21,9 @@ const CROSS = <NockerlIcon path="M18 6 6 18M6 6l12 12" size="sm" />;
 const PLUS = <NockerlIcon name="plus" size="sm" />;
 
 const STAGE_HEIGHT = 540;
-const STAGE_HEIGHT_PHONE = 640;
+const STAGE_HEIGHT_PHONE = 760;
+/** As many rows as the stage has room for. */
+const MOST = 4;
 const PANEL_WIDE = 600;
 
 const STYLES = `
@@ -97,10 +99,27 @@ export default function SessionPanelForkDemo() {
     setRows((prev) => [...prev, { id: `row-${Date.now()}-${idx}`, name, text: '', account: 'Personal 2' }]);
   };
 
+  // A new row stands at the end, where the last line of the page may cover it, so it comes into view. A NockerlPanelRow has no box of its own, and what it holds has one.
+  const rowsBox = useRef<HTMLDivElement>(null);
+  const before = useRef(rows.length);
+  useEffect(() => {
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (rows.length > before.current) rowsBox.current?.lastElementChild?.firstElementChild?.scrollIntoView({ block: 'nearest', behavior });
+    before.current = rows.length;
+  }, [rows.length]);
+
   const panel = panelOpen ? (
-    <NockerlSessionPanel title="Fork" onStart={startFork} startDisabled={!canStart} startLabel="Start all" page="fork">
+    <NockerlSessionPanel
+      title="Fork"
+      onStart={startFork}
+      startDisabled={!canStart}
+      startLabel="Start all"
+      page="fork"
+      // With nothing in it, the line and its arrow stay where they are.
+      foot={rows.length < MOST ? <NockerlButton variant="ghost" size="sm" leadingIcon={PLUS} text="Another one" onClick={addRow} /> : <></>}
+    >
       <p className="nk-fkdemo__says">Each one has the whole chat until here, and goes its own way.</p>
-      <div className="nk-fkdemo__rows">
+      <div ref={rowsBox} className="nk-fkdemo__rows">
         {rows.map((r, i) => (
           <NockerlPanelRow key={r.id} id={r.id}>
             <NockerlTextArea
@@ -127,9 +146,6 @@ export default function SessionPanelForkDemo() {
             />
           </NockerlPanelRow>
         ))}
-      </div>
-      <div>
-        <NockerlButton variant="ghost" size="sm" leadingIcon={PLUS} text="Another one" onClick={addRow} />
       </div>
     </NockerlSessionPanel>
   ) : undefined;

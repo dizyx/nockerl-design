@@ -230,6 +230,50 @@ class NavLineNamesTest {
     }
 
     @Test
+    fun `the open organization has a pencil behind its name, without moving the baseline`() {
+        val garden = Garden(1280, 800)
+        garden.groups = Groups
+        garden.editsGroups = true
+        show(garden) {
+            button("Add a project").performClick()
+            waitForIdle()
+            val withPencil = listOf("Garden", "House").associateWith { onNode(hasText(it)).place().bottom }
+            button("Edit Garden").performClick()
+            assertEquals(listOf("Garden"), garden.editedGroups)
+            // Switching organization moves the pencil to the newly chosen one.
+            button("House").performClick()
+            waitForIdle()
+            onNode(hasContentDescription("Edit Garden")).assertDoesNotExist()
+            button("Edit House").performClick()
+            assertEquals(listOf("Garden", "House"), garden.editedGroups)
+            // While searching, no organization is open, so there is no pencil and the words keep their baseline.
+            onNode(hasSetTextAction()).performTextInput("green")
+            waitForIdle()
+            onNode(hasContentDescription("Edit House")).assertDoesNotExist()
+            onNode(hasContentDescription("Edit Garden")).assertDoesNotExist()
+            assertEquals(withPencil, listOf("Garden", "House").associateWith { onNode(hasText(it)).place().bottom })
+        }
+    }
+
+    @Test
+    fun `without onEditGroup there is no pencil, and the baseline stays the same`() {
+        val garden = Garden(1280, 800)
+        garden.groups = Groups
+        garden.editsGroups = false
+        show(garden) {
+            button("Add a project").performClick()
+            waitForIdle()
+            onNode(hasContentDescription("Edit Garden")).assertDoesNotExist()
+            val without = listOf("Garden", "House").associateWith { onNode(hasText(it)).place().bottom }
+            garden.editsGroups = true
+            waitForIdle()
+            button("Edit Garden").assertExists()
+            val with = listOf("Garden", "House").associateWith { onNode(hasText(it)).place().bottom }
+            assertEquals(without, with)
+        }
+    }
+
+    @Test
     fun `without room for the logo, the name of the app does not stand there either`() {
         for ((high, hasLogo) in listOf(1200 to true, 500 to false)) {
             val garden = Garden(1300, high)

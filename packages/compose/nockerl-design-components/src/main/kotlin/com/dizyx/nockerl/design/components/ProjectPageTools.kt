@@ -133,10 +133,18 @@ internal class KeysOfPane(
     fun moves(
         isInPane: Boolean,
         last: String?,
+        about: String?,
+        frame: NavFrame?,
     ) {
         if (!isHisDoing) return
         isHisDoing = false
-        (if (isInPane) inPane else tools.of(last ?: return)).requestFocus()
+        when {
+            isInPane -> inPane.requestFocus()
+            last == null -> Unit
+            // The tool that says what the project is has no sign in the pill. Its sign is the name of the project.
+            last == about -> if (frame?.hasNames == true) frame.focusOpen() else tools.title.requestFocus()
+            else -> tools.of(last).requestFocus()
+        }
     }
 }
 
@@ -144,10 +152,12 @@ internal class KeysOfPane(
 internal fun rememberKeysOfPane(
     isInPane: Boolean,
     tool: String?,
+    about: String?,
+    frame: NavFrame?,
 ): KeysOfPane {
     val inputs = LocalInputModeManager.current
     val keys = remember(inputs) { KeysOfPane(inputs) }
     val last = remember { LastTool() }.of(tool)
-    LaunchedEffect(keys, isInPane) { keys.moves(isInPane, last) }
+    LaunchedEffect(keys, isInPane) { keys.moves(isInPane, last, about, frame) }
     return keys
 }

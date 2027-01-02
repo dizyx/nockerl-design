@@ -1,6 +1,6 @@
 ---
 title: Project page
-description: The page of one project, with its chat, all of its sessions in a pill above that, and a pane beside it with its tasks and its files. An early version, on the web and on Kotlin.
+description: The page of one project, with its chat, all of its sessions in a pill above that, and a pane beside it with its tasks, its files and what it is. On the web and on Kotlin.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -10,16 +10,13 @@ import PaneDemo from '../../../components/demos/PaneDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-**This is an early version,** as the [line](/components/nav-line/) is that it belongs to. It is there to try, and not ready for an
-app yet.
-
 <Example caption="Live · web">
   <ProjectPageDemo client:visible />
 </Example>
 
 Everything that belongs to one project stands on it: the chat with the open session, [the pill](/components/sessions/) with all of
-them, and a pane with the tasks and the files. An app only says what there is. The page knows what has room, and the same thing never
-stands there twice.
+them, and a pane with the tasks, the files and [what the project is](#what-the-project-is). An app only says what there is. The page
+knows what has room, and the same thing never stands there twice. It belongs to the [line](/components/nav-line/).
 
 <DocCallout tone="tip" title="What has room">
 - **From a width of 1240 on, the pane stands beside the chat,** with 400, and with 440 from 1440 on. Its words are not in the pill
@@ -122,12 +119,100 @@ fun Greenhouse() {
 </Fragment>
 </DocTabs>
 
+## What the project is
+
+One tool in `tools` can carry `isAbout: true` (`isAbout = true` on Kotlin). It stands in the head of the pane and the sheet like
+the others, at its place in the list, and has no sign in the pill. A click or tap on the name of the project opens it, and a second
+one puts it away. When all names of a `NockerlNavLine` stand beside the page, the open project row in the line does the same, with
+nothing extra from the app. Without such a tool, a click on the name brings all names of the line as before.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import { NockerlProjectPage, type NockerlSession, type NockerlTool } from '@dizyx/nockerl-react';
+
+const sessions: NockerlSession[] = [{ id: 'main', name: 'Main', state: 'works' }];
+const tools: NockerlTool[] = [
+  { id: 'tasks', label: 'Tasks', icon: tasksIcon, count: 5 },
+  { id: 'files', label: 'Files', icon: filesIcon },
+  { id: 'about', label: 'About', icon: aboutIcon, isAbout: true },
+];
+
+function Greenhouse() {
+  const [tool, setTool] = useState<string | undefined>();
+
+  return (
+    <NockerlProjectPage
+      name="Greenhouse"
+      sessions={sessions}
+      open="main"
+      onOpen={() => {}}
+      tools={tools}
+      tool={tool}
+      onTool={setTool}
+      toolPage={(id) => (id === 'tasks' ? <Tasks /> : id === 'about' ? <About /> : <Files />)}
+    >
+      {(top) => <Chat of="main" style={{ paddingTop: top }} />}
+    </NockerlProjectPage>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlProjectPage
+import com.dizyx.nockerl.design.components.NockerlSession
+import com.dizyx.nockerl.design.components.NockerlSessionState
+import com.dizyx.nockerl.design.components.NockerlTool
+
+val sessions = listOf(NockerlSession("main", "Main", NockerlSessionState.WORKS))
+val tools = listOf(
+    NockerlTool("tasks", "Tasks", tasksIcon, count = 5),
+    NockerlTool("files", "Files", filesIcon),
+    NockerlTool("about", "About", aboutIcon, isAbout = true),
+)
+
+@Composable
+fun Greenhouse() {
+    var tool by rememberSaveable { mutableStateOf<String?>(null) }
+    val messages = rememberLazyListState()
+
+    NockerlProjectPage(
+        name = "Greenhouse",
+        sessions = sessions,
+        open = "main",
+        onOpen = {},
+        tools = tools,
+        tool = tool,
+        onTool = { tool = it },
+        toolPage = { id, end ->
+            when (id) {
+                "tasks" -> Tasks(end)
+                "about" -> About(end)
+                else -> Files(end)
+            }
+        },
+        messages = messages,
+    ) { session, top ->
+        Chat(session, messages, PaddingValues(top = top))
+    }
+}
+```
+
+</Fragment>
+</DocTabs>
+
 ## Beside a line
 
 A `NockerlNavLine` around it changes four things, and an app does nothing for that:
 
-- **The name of the project is a button.** It brings all names of the line. While those stand beside the page, it is gone, because it
-  stands there already.
+- **The name of the project is a button.** Without an `isAbout` tool, it brings all names of the line; with one, it opens that tool
+  instead. While all names stand beside the page, the name is gone from the pill, and the open row in the line opens or closes that
+  tool.
 - **The width of the whole window counts,** and not what the names leave of it. So the pane stays when somebody brings them out.
 - **A second page takes its room from the first one.** So the pane goes when the rest is too narrow for it, and its words come to the
   end of the pill.

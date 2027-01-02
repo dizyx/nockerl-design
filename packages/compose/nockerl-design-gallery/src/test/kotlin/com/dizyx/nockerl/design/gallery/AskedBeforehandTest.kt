@@ -46,6 +46,7 @@ import com.dizyx.nockerl.design.components.NockerlDiff
 import com.dizyx.nockerl.design.components.NockerlFieldRecordingPhase
 import com.dizyx.nockerl.design.components.NockerlFilterPill
 import com.dizyx.nockerl.design.components.NockerlFilterValue
+import com.dizyx.nockerl.design.components.NockerlGroundChoice
 import com.dizyx.nockerl.design.components.NockerlInbox
 import com.dizyx.nockerl.design.components.NockerlJumpToLatest
 import com.dizyx.nockerl.design.components.NockerlKeyValue
@@ -123,6 +124,7 @@ import com.dizyx.nockerl.design.components.NockerlToolStatus.STOPPED
 import com.dizyx.nockerl.design.components.NockerlTree
 import com.dizyx.nockerl.design.components.NockerlWaits.NEXT_STEP
 import com.dizyx.nockerl.design.components.nockerlPanelRow
+import com.dizyx.nockerl.design.tokens.NockerlGround
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -225,7 +227,12 @@ class AskedBeforehandTest {
                     panelAbout = "main",
                     onPanelClose = {},
                     panel = {
-                        NockerlSessionPanel(title = "Fork", onStart = {}, page = "fork") {
+                        NockerlSessionPanel(
+                            title = "Fork",
+                            onStart = {},
+                            page = "fork",
+                            foot = { Text("Another one") },
+                        ) {
                             NockerlTextArea(
                                 value = SCRIPT,
                                 onValueChange = {},
@@ -485,6 +492,7 @@ class AskedBeforehandTest {
             },
             "the filter of a page" to { FilteredPage(expanded = false) },
             "the open filter of a page" to { FilteredPage(expanded = true) },
+            "the choice of a ground" to { NockerlGroundChoice(NockerlGround.PLATES, onChange = {}) },
         )
 
     @Test

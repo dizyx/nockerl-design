@@ -165,11 +165,11 @@ class TrianglesTest {
 
         val TURNED_OFF = setOf("Nobody can write here", "Turned off", "Not yet", "Not now", "Nor this")
 
-        /** As on the web. Where a triangle is at its darkest, the red words have 3.4. */
+        /** As on the web: the red words of a field with a mistake, right on the ground. It has nearly the same gray everywhere. */
         val KNOWN =
             setOf(
-                "LIGHT, triangles, Name: 4.0",
-                "LIGHT, triangles, Another document has this name: 4.1",
+                "LIGHT, triangles, Name: 3.5",
+                "LIGHT, triangles, Another document has this name: 3.5",
                 "LIGHT, flat page, New document: 4.5",
             )
     }

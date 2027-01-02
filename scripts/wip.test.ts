@@ -9,7 +9,7 @@ import { wip } from '../site/src/wip';
 import { nativeApi } from './native-api';
 
 const web = new Set([...readFileSync(join(import.meta.dir, '../packages/react/src/index.ts'), 'utf8').matchAll(/\bNockerl[A-Z]\w*/g)].map(([name]) => name));
-const native = { kotlin: nativeApi('kotlin'), swift: nativeApi('swift') };
+const kotlin = nativeApi('kotlin');
 
 const DOCS = join(import.meta.dir, '../site/src/content/docs');
 const inMenu = nav.flatMap((group) => group.items.map((item) => item.slug));
@@ -20,16 +20,8 @@ function firstOf(page: string): string | undefined {
 }
 
 test('a part that is there has no "WIP" any more', () => {
-  const missing = [...wip].filter(([, { on }]) => on !== 'early');
-  const there = missing.filter(([, { name, on }]) => (on === 'web' ? web : native.kotlin).has(name));
+  const there = [...wip].filter(([, { name, on }]) => (on === 'web' ? web : kotlin).has(name));
   expect(there.map(([page, { name }]) => `${name} is there. Take ${page} out of site/src/wip.ts`)).toEqual([]);
-});
-
-test('an early version is in a package, and its page says at the top that it is one', () => {
-  for (const [page, { name }] of [...wip].filter(([, { on }]) => on === 'early')) {
-    expect([web, native.kotlin, native.swift].some((names) => names.has(name)), name).toBe(true);
-    expect(firstOf(page), page).toContain('early version');
-  }
 });
 
 test('every page of the list is in the menu, and says it there', () => {

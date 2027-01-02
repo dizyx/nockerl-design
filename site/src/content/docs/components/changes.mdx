@@ -162,7 +162,7 @@ One file:
     { name: 'added', type: 'Int?', default: 'null', description: 'How many lines are new in it. A picture has none.' },
     { name: 'removed', type: 'Int?', default: 'null', description: 'How many of the old lines are gone.' },
     { name: 'state', type: 'NockerlChangedFileState', default: 'NockerlChangedFileState.CHANGED', description: 'Whether it is <code>NEW</code>, <code>CHANGED</code>, or <code>GONE</code>.' },
-    { name: 'isWriting', type: 'Boolean', default: 'false', description: 'Whether somebody writes it right now.' },
+    { name: 'isWriting', type: 'Boolean', default: 'false', description: 'Whether somebody writes it right now. Without any new or old lines yet, the row cannot be opened.' },
   ]}
 />
 

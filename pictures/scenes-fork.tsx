@@ -45,7 +45,13 @@ const FORK_SCENE_STYLES = `
 
 function ForkPanel() {
   return (
-    <NockerlSessionPanel title="Fork" onStart={nothing} startLabel="Start all" page="fork">
+    <NockerlSessionPanel
+      title="Fork"
+      onStart={nothing}
+      startLabel="Start all"
+      page="fork"
+      foot={<NockerlButton variant="ghost" size="sm" leadingIcon={PLUS} text="Another one" onClick={nothing} />}
+    >
       <p className="nk-fk-says">Each one has the whole chat until here, and goes its own way.</p>
       <div className="nk-fk-rows">
         {FORK_ROWS.map((r, i) => (
@@ -68,9 +74,6 @@ function ForkPanel() {
             />
           </NockerlPanelRow>
         ))}
-      </div>
-      <div>
-        <NockerlButton variant="ghost" size="sm" leadingIcon={PLUS} text="Another one" onClick={nothing} />
       </div>
     </NockerlSessionPanel>
   );

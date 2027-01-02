@@ -71,6 +71,8 @@ import com.dizyx.nockerl.design.tokens.NockerlCardShape
  * [projects] and opens it. Without this, there is no plus.
  * @param onClose called with the id of a project that somebody takes off the line, with the x behind its name. The app then
  * opens another one. Without this, nobody can. The last one has no x.
+ * @param onEditGroup called with the name of an organization that somebody wants to change. A pencil stands behind the name
+ * of the open one then, in the list with all projects. Without this, there is no pencil.
  * @param onMove called with the ids of all projects in a new order, after somebody has put one somewhere else on the line. The
  * app keeps that. Without this, nobody can.
  * @param beside the id of a second page beside the open one, or nothing. It has a peak of its own. From 1000dp on, it is a
@@ -95,6 +97,7 @@ fun NockerlNavLine(
     onAdd: ((String) -> Unit)? = null,
     onClose: ((String) -> Unit)? = null,
     onMove: ((List<String>) -> Unit)? = null,
+    onEditGroup: ((String) -> Unit)? = null,
     beside: String? = null,
     defaultOut: Boolean = false,
     onOutChange: (Boolean) -> Unit = {},
@@ -130,26 +133,29 @@ fun NockerlNavLine(
     LaunchedEffect(model) { model.live() }
     val grown = LocalDensity.current.fontScale.coerceIn(1f, MOST_GROWN)
     val stays = setOfNotNull(open, beside)
-    val (first, card) = remember(model) { NavFrame(model, isSecond = false) to NavFrame(model, isSecond = true) }
     val pages =
         rememberNavLinePages { id ->
-            val frame = if (model.second.has(id)) card else first
+            val isSecond = model.second.has(id)
+            val frame = remember(model, isSecond, id) { NavFrame(model, isSecond = isSecond, pageId = id) }
             CompositionLocalProvider(LocalNavFrame provides frame) { page(id) }
         }
+    val clock = LocalGroundClock.current
     // "Back" is for the pages first, so this comes before them. Then the second one goes, as with a tap on its sign.
     val second = beside.takeIf { it != open }
     GoesBack(second != null) { onOpen(if (model.shown == second) open else second ?: open) }
     Box(
-        modifier.onPreviewKeyEvent {
-            val isHeld = model.hold.id != null
-            val closes = it.key == Key.Escape && (isHeld || model.liesAbove)
-            when {
-                !closes || it.type != KeyEventType.KeyDown -> {}
-                isHeld -> model.hold.putBack()
-                else -> model.goBack().also { model.keys.comeBack() }
-            }
-            closes
-        },
+        modifier
+            .wakeGroundOnPointer(clock)
+            .onPreviewKeyEvent {
+                val isHeld = model.hold.id != null
+                val closes = it.key == Key.Escape && (isHeld || model.liesAbove)
+                when {
+                    !closes || it.type != KeyEventType.KeyDown -> {}
+                    isHeld -> model.hold.putBack()
+                    else -> model.goBack().also { model.keys.comeBack() }
+                }
+                closes
+            },
     ) {
         NockerlFacetedBackground(Modifier.matchParentSize(), animate = animateBackground)
         OnTriangles {
@@ -160,7 +166,7 @@ fun NockerlNavLine(
                         { key(model.swaps) { NavLinePage(model.shown, pages) { !model.second.has(it) } } },
                         { model.second.shown?.let { SecondPage(it, pages, model.second::has) } },
                         { if (model.liesAbove) TapBeside(model::clear) },
-                        { NavLineSigns(model, grown) },
+                        { NavLineSigns(model, grown, onEditGroup) },
                         { if (!model.isOut && !model.isAll) NavLinePeak(model) },
                     ),
                 measurePolicy =

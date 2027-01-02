@@ -19,7 +19,7 @@ export interface NockerlChangedFile {
   removed?: number | undefined;
   /** Whether it is a new one, or gone. Without it, it has changed. */
   state?: 'new' | 'changed' | 'gone' | undefined;
-  /** Whether somebody writes it right now. */
+  /** Whether somebody writes it right now. Without any new or old lines yet, the row cannot be opened. */
   isWriting?: boolean | undefined;
 }
 

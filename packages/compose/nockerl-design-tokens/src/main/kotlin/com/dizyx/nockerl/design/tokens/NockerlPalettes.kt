@@ -87,6 +87,13 @@ fun ThemeMode.colors(systemInDark: Boolean): NockerlColors =
 val LocalNockerlColors =
     staticCompositionLocalOf { DarkColors }
 
+/**
+ * CompositionLocal carrying the active [NockerlGround]. Defaults to [NockerlGround.PLATES] when no
+ * choice has been set.
+ */
+val LocalNockerlGround =
+    staticCompositionLocalOf { NockerlGround.PLATES }
+
 // ─────────────────────────────────────────────────────────────────────────────
 // DARK: near-black canvas, dark chat-field ground, mid-dark cards a step above
 // ─────────────────────────────────────────────────────────────────────────────

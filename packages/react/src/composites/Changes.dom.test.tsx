@@ -175,3 +175,60 @@ test('while somebody has a finger on it or scrolls, no row goes anywhere, and it
   show([a!, b!, c!]);
   expect(names()).toEqual(['a.ts', 'b.ts', 'c.ts']);
 });
+
+test('a file that is only being written without lines yet cannot be opened, stays reachable by arrows, and unlocks on the same button', () => {
+  opened = [];
+  const initial: NockerlChangedFile[] = [
+    { path: 'src/draft.ts', isWriting: true },
+    { path: 'src/zero.ts', isWriting: true, added: 0, removed: 0 },
+    { path: 'src/live.ts', isWriting: true, added: 1 },
+    { path: 'pictures/pump.png' },
+  ];
+  show(initial);
+
+  const buttons = rows() as HTMLButtonElement[];
+  expect(buttons.map((b) => [b.getAttribute('aria-disabled'), b.disabled])).toEqual([
+    ['true', false],
+    ['true', false],
+    [null, false],
+    [null, false],
+  ]);
+
+  // Click, Enter, and Space do nothing on locked rows; unlocked writing row and binary file still open.
+  act(() => buttons[0]!.click());
+  act(() => buttons[1]!.click());
+  act(() => buttons[0]!.focus());
+  press('Enter');
+  press(' ');
+  expect(opened.length).toBe(0);
+
+  act(() => buttons[2]!.click());
+  act(() => buttons[3]!.click());
+  expect(opened.map(([id]) => id)).toEqual(['src/live.ts', 'pictures/pump.png']);
+
+  // Arrow keys still move onto and across locked rows.
+  act(() => buttons[2]!.focus());
+  expect([press('ArrowUp'), at(), press('ArrowUp'), at(), press('ArrowDown'), at()]).toEqual([
+    true, 'src/zero.ts', true, 'src/draft.ts', true, 'src/zero.ts',
+  ]);
+  act(() => buttons[0]!.focus());
+  const draftBefore = buttons[0]!;
+  expect(document.activeElement === draftBefore).toBe(true);
+
+  // When the first line arrives, it unlocks without remounting and keeps keyboard focus.
+  opened = [];
+  show([
+    { path: 'src/draft.ts', isWriting: true, added: 1 },
+    { path: 'src/zero.ts', isWriting: true, removed: 1 },
+    { path: 'src/live.ts', isWriting: true, added: 1 },
+    { path: 'pictures/pump.png' },
+  ]);
+  const after = rows() as HTMLButtonElement[];
+  expect(after[0] === draftBefore).toBe(true);
+  expect(document.activeElement === draftBefore).toBe(true);
+  expect(after.map((b) => b.getAttribute('aria-disabled'))).toEqual([null, null, null, null]);
+
+  act(() => after[0]!.click());
+  act(() => after[1]!.click());
+  expect(opened.map(([id]) => id)).toEqual(['src/draft.ts', 'src/zero.ts']);
+});
