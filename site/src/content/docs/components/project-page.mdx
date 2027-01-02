@@ -1,6 +1,6 @@
 ---
 title: Project page
-description: The page of one project, with its chat, all of its sessions in a pill above that, and a pane beside it with its tasks and its files. An early version, on the web and on Kotlin.
+description: The page of one project, with its chat, all of its sessions in a pill above that, and a pane beside it with its tasks, its files and what it is. On the web and on Kotlin.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -10,16 +10,13 @@ import PaneDemo from '../../../components/demos/PaneDemo.tsx';
 import DocTabs from '../../../components/DocTabs.astro';
 import DocCallout from '../../../components/DocCallout.astro';
 
-**This is an early version,** as the [line](/components/nav-line/) is that it belongs to. It is there to try, and not ready for an
-app yet.
-
 <Example caption="Live · web">
   <ProjectPageDemo client:visible />
 </Example>
 
 Everything that belongs to one project stands on it: the chat with the open session, [the pill](/components/sessions/) with all of
-them, and a pane with the tasks and the files. An app only says what there is. The page knows what has room, and the same thing never
-stands there twice.
+them, and a pane with the tasks, the files and [what the project is](#what-the-project-is). An app only says what there is. The page
+knows what has room, and the same thing never stands there twice. It belongs to the [line](/components/nav-line/).
 
 <DocCallout tone="tip" title="What has room">
 - **From a width of 1240 on, the pane stands beside the chat,** with 400, and with 440 from 1440 on. Its words are not in the pill

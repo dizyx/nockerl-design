@@ -1,9 +1,9 @@
 /**
- * ProjectPageDemo: the page of a greenhouse. A click on a session opens its chat, and one on a tool brings the tasks or the files.
+ * ProjectPageDemo: the page of a greenhouse. A click on a session opens its chat, one on a tool brings the tasks or the files, and one on its name says what it is.
  */
 import { useState } from 'react';
 import { NockerlFacetedBackground, NockerlMessage, NockerlProjectPage, type NockerlSession } from '@dizyx/nockerl-react';
-import { FILES, TASKS, TOOLS, toolPage } from './_greenhouse';
+import { ABOUT, FILES, TASKS, TOOLS, toolPage } from './_greenhouse';
 
 const STYLES = `
 .nk-ppd__stage { position: relative; height: 560px; border: var(--space-px) solid var(--color-card-hairline); border-radius: var(--radius-card); overflow: hidden; }
@@ -11,6 +11,7 @@ const STYLES = `
 .nk-ppd__chat { box-sizing: border-box; height: 100%; overflow-y: auto; scrollbar-width: none; padding-inline: var(--space-4); padding-bottom: var(--space-5); }
 `;
 
+const ALL_TOOLS = [...TOOLS, ABOUT];
 const large = { model: 'Large 2.1', account: 'Personal 2' };
 const SESSIONS: NockerlSession[] = [
   { id: 'main', name: 'Main', state: 'works', context: 0.34, runsOn: large },
@@ -45,7 +46,7 @@ export default function ProjectPageDemo() {
   return (
     <div className="nk-ppd__stage">
       <NockerlFacetedBackground bare aria-hidden="true" />
-      <NockerlProjectPage name="Greenhouse" sessions={sessions} open={open} onOpen={go} tools={TOOLS} tool={tool} onTool={setTool} toolPage={(id) => toolPage(id, { tasks: TASKS, files: FILES })}>
+      <NockerlProjectPage name="Greenhouse" sessions={sessions} open={open} onOpen={go} tools={ALL_TOOLS} tool={tool} onTool={setTool} toolPage={(id) => toolPage(id, { tasks: TASKS, files: FILES })}>
         {(top) => (
           <div className="nk-ppd__chat" style={{ paddingTop: top }}>
             {SAYS[open]!.map(([from, text]) => (
