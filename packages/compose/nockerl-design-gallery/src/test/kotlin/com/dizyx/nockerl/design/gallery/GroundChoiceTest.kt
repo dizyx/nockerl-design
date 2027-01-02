@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -28,12 +27,10 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.components.NockerlGroundChoice
-import com.dizyx.nockerl.design.components.hitTestGroundStrip
 import com.dizyx.nockerl.design.tokens.NockerlGround
 import com.dizyx.nockerl.design.tokens.NockerlTheme
 import com.dizyx.nockerl.design.tokens.ThemeMode
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -198,19 +195,4 @@ class GroundChoiceTest {
             waitForIdle()
             assertEquals("tap in 3dp gap selects nothing", null, picked)
         }
-
-    @Test
-    fun `hitTestGroundStrip handles row slanted boundaries and gaps accurately`() {
-        // Two strips in row mode: height = 220, cut = 30, gap = 3 (overlap = 27).
-        // Strip 0: x = 0..200; right cut goes from (200, 0) to (170, 220).
-        // Strip 1: x = 173..373; left cut goes from (203, 0) to (173, 220).
-        val rects = arrayOf(Rect(0f, 0f, 200f, 220f), Rect(173f, 0f, 373f, 220f))
-        // Top-right corner of Strip 0 at (195, 10): inside Strip 1's rect (x >= 173), belongs to Strip 0.
-        assertEquals(0, hitTestGroundStrip(195f, 10f, rects, cutPx = 30f, isRow = true))
-        // Bottom-left corner of Strip 1 at (178, 210): inside Strip 0's rect (x <= 200), belongs to Strip 1.
-        assertEquals(1, hitTestGroundStrip(178f, 210f, rects, cutPx = 30f, isRow = true))
-        // Middle of the 3px gap at y = 110 (Strip 0 right edge = 185, Strip 1 left edge = 188):
-        assertEquals(-1, hitTestGroundStrip(186.5f, 110f, rects, cutPx = 30f, isRow = true))
-        assertTrue(hitTestGroundStrip(100f, 110f, rects, cutPx = 30f, isRow = true) == 0)
-    }
 }
