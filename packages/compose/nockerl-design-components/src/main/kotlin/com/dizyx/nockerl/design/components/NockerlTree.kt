@@ -40,6 +40,7 @@ fun NockerlTree(
     onSelect: ((id: String, place: NockerlPlace) -> Unit)? = null,
 ) {
     val rows = remember(nodes, expandedIds) { visibleRows(nodes, expandedIds) }
+    val isStill = animationsAreOff()
     val keys = remember { TreeKeys() }
     keys.rows = rows
     keys.expandedIds = expandedIds
@@ -52,7 +53,7 @@ fun NockerlTree(
                 .semantics { this.contentDescription = contentDescription }
                 .focusGroup(),
     ) {
-        TreeLevel(nodes, depth = 0, expandedIds, selectedId, toggle, onSelect, keys)
+        TreeLevel(nodes, depth = 0, expandedIds, selectedId, toggle, onSelect, keys, isStill)
     }
 }
 
@@ -96,6 +97,7 @@ private fun TreeLevel(
     onToggle: (String) -> Unit,
     onSelect: ((String, NockerlPlace) -> Unit)?,
     keys: TreeKeys,
+    isStill: Boolean,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         for (node in nodes) {
@@ -116,6 +118,7 @@ private fun TreeLevel(
                         depth = depth,
                         isOpen = isOpen,
                         isSelected = selectedId == node.id,
+                        isStill = isStill,
                         keys = keys,
                         onTap = { place ->
                             if (node.enabled) {
@@ -125,7 +128,7 @@ private fun TreeLevel(
                         onToggle = closes,
                     )
                     if (isFolder) {
-                        OpensBelow(isOpen = isOpen, place = keeps) {
+                        val inside: @Composable () -> Unit = {
                             when {
                                 node.isLoading -> TreeNoteView(TreeNote.LOADING, depth + 1)
                                 node.children.isNullOrEmpty() -> TreeNoteView(TreeNote.EMPTY, depth + 1)
@@ -138,9 +141,17 @@ private fun TreeLevel(
                                         onToggle,
                                         onSelect,
                                         keys,
+                                        isStill,
                                     )
                                 }
                             }
+                        }
+                        // With less motion in the system there is nothing to open: the rows of an open folder are
+                        // there with the next picture.
+                        if (isStill) {
+                            if (isOpen) inside()
+                        } else {
+                            OpensBelow(isOpen = isOpen, place = keeps, content = inside)
                         }
                     }
                 }

@@ -66,6 +66,7 @@ internal fun TreeRowView(
     depth: Int,
     isOpen: Boolean,
     isSelected: Boolean,
+    isStill: Boolean,
     keys: TreeKeys,
     onTap: (NockerlPlace) -> Unit,
     onToggle: () -> Unit,
@@ -77,11 +78,7 @@ internal fun TreeRowView(
     val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
     // The arrow stands on its side while the folder is closed, and on the side of the words: to the end of its line.
     val side = if (isMirrored) TREE_TURN else -TREE_TURN
-    val turn by animateFloatAsState(
-        targetValue = if (isOpen) 0f else side,
-        animationSpec = OPENING,
-        label = "nockerlTreeArrow",
-    )
+    val turn = arrowTurn(isOpen = isOpen, side = side, isStill = isStill)
     val box = TREE_BOX.grownWith(TREE_LETTERS)
     val glyph = TREE_GLYPH.grownWith(TREE_LETTERS)
     val rowModifier =
@@ -173,6 +170,24 @@ internal fun TreeRowView(
         modifier = rowModifier,
         measurePolicy = remember(depth, box) { TreeRowLayout(depth, box) },
     )
+}
+
+/**
+ * How far the arrow of a folder is turned, in degrees. With less motion in the system it is where it belongs from the
+ * first picture on.
+ *
+ * @param side how far it stands turned while the folder is closed.
+ */
+@Composable
+private fun arrowTurn(
+    isOpen: Boolean,
+    side: Float,
+    isStill: Boolean,
+): Float {
+    val to = if (isOpen) 0f else side
+    if (isStill) return to
+    val turn by animateFloatAsState(targetValue = to, animationSpec = OPENING, label = "nockerlTreeArrow")
+    return turn
 }
 
 /** A row that only says something: what an open folder loads, or that it has nothing in it. */
@@ -295,7 +310,7 @@ private val TREE_GAP = Space.space2
 private val TREE_END = Space.space1 + Space.space05
 
 /** How high a row is. */
-internal val TREE_ROW_HEIGHT = Space.space12
+private val TREE_ROW_HEIGHT = Space.space12
 
 /** The ring that stands in an open folder while it loads. */
 private val TREE_RING = 13.dp

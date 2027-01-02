@@ -1,8 +1,10 @@
 package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,7 +39,9 @@ import com.dizyx.nockerl.design.components.NockerlFileName
 import com.dizyx.nockerl.design.components.NockerlFileViewer
 import com.dizyx.nockerl.design.components.NockerlPlace
 import com.dizyx.nockerl.design.components.NockerlTreeNode
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlBorderOpacity
+import com.dizyx.nockerl.design.tokens.NockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlTheme
 import com.dizyx.nockerl.design.tokens.ThemeMode
 import kotlinx.coroutines.runBlocking
@@ -485,23 +489,34 @@ class TreeTest {
         }
 
     @Test
-    fun `with less motion in the system, a folder is open with the next pictures`() {
+    fun `with less motion in the system, a folder is open with the next picture`() {
         tree.expanded = setOf("packages")
         runComposeUiTest(effectContext = AnimationScale(0f)) {
+            lateinit var colors: NockerlColors
             setContent {
                 NockerlTheme(mode = ThemeMode.DARK) {
-                    Box(Modifier.width(370.dp)) { tree.Tree() }
+                    colors = LocalNockerlColors.current
+                    Column(Modifier.fillMaxSize().background(colors.chatBg)) {
+                        Box(Modifier.width(370.dp)) { tree.Tree() }
+                    }
                 }
             }
             waitForIdle()
             val below = rowTop("notes")
+            val arrow = Rect(20f, rowTop("garden") + 2f, 38f, rowTop("garden") + 46f)
             mainClock.autoAdvance = false
             onNodeWithText("garden").performClick()
-            repeat(4) {
-                mainClock.advanceTimeByFrame()
-                waitForIdle()
-            }
-            assertEquals("it is there at once", below + 48f, rowTop("notes"), 0.5f)
+            // One picture, and the folder is open: its rows are there and its arrow points down.
+            frame()
+            assertEquals("it is open at once", below + 48f, rowTop("notes"), 0.5f)
+            val open = screenshot().inkBox(arrow, colors.chatBg)!!
+            assertTrue("the arrow points down at once: $open", open.width > open.height)
+            // And one picture after the next tap it is closed again.
+            onNodeWithText("garden").performClick()
+            frame()
+            assertEquals("it is closed at once", below, rowTop("notes"), 0.5f)
+            val shut = screenshot().inkBox(arrow, colors.chatBg)!!
+            assertTrue("the arrow is on its side at once: $shut", shut.height > shut.width)
         }
     }
 }
