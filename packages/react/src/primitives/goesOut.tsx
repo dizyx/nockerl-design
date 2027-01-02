@@ -2,6 +2,7 @@
  * What anything that leads to another website says: the small sign behind its words, the tab that it opens, and the words
  * that only a screen reader hears. NockerlLink has it, and the rows of a widget take it from here.
  */
+import type { ComposeContract } from '../compose-contract.js';
 import { NockerlIcon } from './Icon.js';
 
 /** A page of another site opens in a tab of its own, and that tab learns nothing about this one. */
@@ -18,3 +19,6 @@ export const OUTSIDE_SIGN = (
     <path d="M19 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18V7a1.5 1.5 0 0 1 1.5-1.5H11" />
   </NockerlIcon>
 );
+
+/** LEAF: the sign of a link that leaves this site, and what a screen reader hears instead. */
+export const compose = { tier: 'leaf' } satisfies ComposeContract;
