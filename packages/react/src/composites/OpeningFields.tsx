@@ -19,7 +19,7 @@ export interface NockerlOpeningField {
   label: string;
   /** What is set there now, like "Opus 5.6". */
   value?: string | undefined;
-  /** A sign before the words. */
+  /** A sign before the words. A logo keeps its own colors, as an `<svg>` that has some or as an `<img>`. */
   icon?: ReactElement | undefined;
   /** What stands below the field while it is open. */
   content: ReactNode;
@@ -45,7 +45,8 @@ export const NOCKERL_OPENING_FIELDS_STYLES = `
 ${flatTile('nk-of__field')}
 .nk-of__field { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-width: 0; height: var(--size-min-touch); margin: var(--space-2) 0 0; padding: 0 var(--space-3);
   font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans); }
-.nk-of__field > svg { flex: none; width: var(--icon-md); height: var(--icon-md); stroke-width: 1.8; color: var(--color-on-chrome-muted); }
+.nk-of__field > :is(svg, img) { flex: none; width: var(--icon-md); height: var(--icon-md); object-fit: contain; }
+.nk-of__field > svg { stroke-width: 1.8; color: var(--color-on-chrome-muted); }
 .nk-of__field > svg:last-child { transition: transform var(--motion-duration-base); }
 .nk-of__words { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nk-of__field[aria-expanded="true"] { border-color: var(--color-accent-primary); color: var(--color-accent-primary); }
