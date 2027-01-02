@@ -293,27 +293,31 @@ internal class MessageBoxState(
 
     /** One thousandth of a second further. */
     private fun step() {
-        // An open box closes first, and then its tag goes.
-        val closes = heights.tag.at >= CLOSED
-        for (tag in tags) tag.step(waits = tag === tagOf(content) && closes)
-        for (row in rows) row.step(isThere = row.isThere || !hasJobs && closes)
-        for (row in planRows) row.step(isThere = row.isThere || !hasSteps && closes)
+        for (tag in tags) tag.step(waits(tag))
+        val (jobsWait, stepsWait) = waits(rows) to waits(planRows)
+        for (row in rows) row.step(row.isThere || jobsWait)
+        for (row in planRows) row.step(row.isThere || stepsWait)
         heights.step(isOpen)
         alone.forEach { it.step() }
         change.step(1.0, COMES)
     }
 
-    /** When the last job or step is gone, the box closes with everything in it. */
-    private val hasJobs: Boolean get() = rows.any { it.isThere }
-    private val hasSteps: Boolean get() = planRows.any { it.isThere }
+    /** An open box closes first, and then its tag goes. */
+    private fun waits(tag: TagState<*>): Boolean = tag === tagOf(content) && isUp
 
+    /** When the last job or step is gone, the box closes with everything in it. */
+    private fun waits(list: List<LineRowState<*>>): Boolean = isUp && list.none { it.isThere }
+
+    private val isUp: Boolean get() = heights.tag.at >= CLOSED
+
+    /** Nothing has to move any more. What waits stands still, too, and the box can stay open for as long as somebody wants. */
     private fun isStill(): Boolean =
         heights.isStill(isOpen) &&
             change.isStill(1.0) &&
             alone.all { it.isStill(0.5) } &&
-            tags.all { it.isStill() } &&
-            rows.all { it.isStill() } &&
-            planRows.all { it.isStill() }
+            tags.all { it.isStill(waits(it)) } &&
+            waits(rows).let { waits -> rows.all { it.isStill(it.isThere || waits) } } &&
+            waits(planRows).let { waits -> planRows.all { it.isStill(it.isThere || waits) } }
 
     /** Everything is where it has to go. */
     private fun rest() {
@@ -321,7 +325,7 @@ internal class MessageBoxState(
         change.rest(1.0)
         before = null
         alone.forEach { it.rest() }
-        tags.forEach { it.rest() }
+        tags.forEach { it.rest(waits(it)) }
         rows.removeAll { !it.isThere }
         rows.forEach { it.rest() }
         planRows.removeAll { !it.isThere }
@@ -384,10 +388,10 @@ internal class LineRowState<T>(
         high.step()
     }
 
-    fun isStill(): Boolean = part.isStill(if (isThere) 1.0 else 0.0) && high.isStill(0.5)
+    fun isStill(isThere: Boolean): Boolean = part.isStill(if (isThere) 1.0 else 0.0) && high.isStill(0.5)
 
     fun rest() {
-        part.rest(if (isThere) 1.0 else 0.0)
+        part.rest(1.0)
         high.rest()
     }
 
