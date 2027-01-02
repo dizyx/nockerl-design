@@ -139,7 +139,7 @@ const rectOf = (el: Element): DOMRect => {
   return { left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) } as DOMRect;
 };
 
-function setRect(el: Element, rect: { left?: number; top?: number; width: number; height: number }): void {
+function setRect(el: Element, rect: { left?: number | undefined; top?: number | undefined; width: number; height: number }): void {
   const left = rect.left ?? 0;
   const top = rect.top ?? 0;
   canvasRects.set(el, {
@@ -220,6 +220,7 @@ function installEnv(): void {
   const saved = {
     getContext: proto.getContext,
     getBoundingClientRect: proto.getBoundingClientRect,
+    htmlGetBoundingClientRect: HTMLElement.prototype.getBoundingClientRect,
     getComputedStyle: globalThis.getComputedStyle,
     MutationObserver: globalThis.MutationObserver,
     ResizeObserver: globalThis.ResizeObserver,
@@ -463,12 +464,15 @@ function installEnv(): void {
   restoreEnv = () => {
     proto.getContext = saved.getContext;
     proto.getBoundingClientRect = saved.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = saved.htmlGetBoundingClientRect;
     globalThis.getComputedStyle = saved.getComputedStyle;
     globalThis.MutationObserver = saved.MutationObserver;
     globalThis.ResizeObserver = saved.ResizeObserver;
     globalThis.IntersectionObserver = saved.IntersectionObserver;
-    globalThis.OffscreenCanvas = saved.OffscreenCanvas;
-    globalThis.ImageData = saved.ImageData;
+    if (saved.OffscreenCanvas === undefined) delete (globalThis as unknown as { OffscreenCanvas?: unknown }).OffscreenCanvas;
+    else globalThis.OffscreenCanvas = saved.OffscreenCanvas;
+    if (saved.ImageData === undefined) delete (globalThis as unknown as { ImageData?: unknown }).ImageData;
+    else globalThis.ImageData = saved.ImageData;
     window.addEventListener = saved.winAdd;
     window.removeEventListener = saved.winRemove;
     document.addEventListener = saved.docAdd;
