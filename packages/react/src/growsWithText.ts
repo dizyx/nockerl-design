@@ -28,6 +28,9 @@ export function useGrowsWithText(
   { most = Infinity, typed, rest, onRest }: Growing = {},
 ): void {
   const grownAt = useRef<number | undefined>(undefined);
+  const lastText = useRef<string>(text);
+  const minHeight = useRef<number | undefined>(undefined);
+  const lastHeight = useRef<number | undefined>(undefined);
   const moves = useRef<{ high: Moving; stop: () => void } | undefined>(undefined);
   const wasResting = useRef(false);
   const wasTold = useRef(false);
@@ -35,22 +38,40 @@ export function useGrowsWithText(
   tell.current = onRest;
 
   const grow = useCallback(
-    (softly: boolean) => {
+    (softly: boolean, nextText?: string) => {
       const el = field.current;
       if (!el) return;
+      const prev = lastText.current;
+      if (nextText !== undefined) lastText.current = nextText;
+      const isNew = grownAt.current === undefined;
+      const resting = rest !== undefined;
+      const isTurn = wasResting.current !== resting;
+      // Fast path while typing: if width, resting state and line count did not change and text only grew
+      // (or the field is already at its minimum height), avoid toggling height to 'auto' and forcing a reflow.
+      if (
+        !isNew &&
+        !isTurn &&
+        !resting &&
+        !moves.current &&
+        nextText !== undefined &&
+        el.clientWidth === grownAt.current &&
+        el.clientWidth > 0 &&
+        el.scrollHeight <= el.clientHeight &&
+        (nextText.startsWith(prev) || (minHeight.current !== undefined && lastHeight.current === minHeight.current))
+      ) {
+        return;
+      }
       const before = moves.current;
       before?.stop();
       moves.current = undefined;
-      const isNew = grownAt.current === undefined;
       grownAt.current = el.clientWidth;
       // As long as nobody sees it, it has no height at all, and keeps the one that it had.
       if (el.getClientRects().length === 0) return;
       const from = el.offsetHeight;
       el.style.height = 'auto';
       const whole = el.scrollHeight;
-      const resting = rest !== undefined;
+      if (minHeight.current === undefined && (nextText ?? prev) === '') minHeight.current = whole;
       // Rest and focus change the height by themselves, and that goes in both directions with the spring as well.
-      const isTurn = wasResting.current !== resting;
       wasResting.current = resting;
       const to = resting ? Math.min(whole, most, rest) : Math.min(whole, most);
       const clips = resting && whole > rest;
@@ -64,6 +85,7 @@ export function useGrowsWithText(
       const end = (): void => {
         moves.current = undefined;
         el.style.height = `${to}px`;
+        lastHeight.current = to;
         el.style.overflowY = resting ? 'hidden' : '';
         if (resting || isTurn) el.scrollTop = 0;
         else if (softly) el.scrollTop = whole;
@@ -87,7 +109,7 @@ export function useGrowsWithText(
     },
     [field, most, rest],
   );
-  useLayoutEffect(() => grow(typed !== undefined && typed.current !== text), [grow, typed, text]);
+  useLayoutEffect(() => grow(typed !== undefined && typed.current !== text, text), [grow, typed, text]);
 
   // In another width the lines break anew.
   const latest = useRef(grow);

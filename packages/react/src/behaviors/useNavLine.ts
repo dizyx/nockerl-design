@@ -145,19 +145,7 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
   /** The project whose whole row somebody holds. When he lets go, it is up until it lies in its place. */
   const [raised, setRaised] = useState<string>();
   const isThere = useRef({ hasAll: isAll, hasSecond: isTwo, raised });
-  useLayoutEffect(() => {
-    isThere.current = { hasAll: isAll, hasSecond: isTwo, raised: heldRow };
-    if (!room) return;
-    movement.current ??= navMovement(line.current!, page.current!, () => {
-      const { hasAll: all, hasSecond: two, raised: up } = isThere.current;
-      setRaised(up);
-      setState((now) => {
-        const isDone = now.hasAll === all && now.hasSecond === two && !now.seen.some(({ gone }) => gone);
-        return isDone ? now : { ...now, seen: now.seen.filter(({ gone }) => !gone), hasAll: all, hasSecond: two };
-      });
-    });
-    movement.current.show({ room, signs: seen, open, second, isOut, isAll, isMirrored: size!.isMirrored });
-  });
+  const isMirrored = size?.isMirrored;
   useEffect(() => () => movement.current?.stop(), []);
 
   /** One step back: from all projects to where they came from, and from the names to the page. */
@@ -241,6 +229,21 @@ export function useNavLine({ projects, places, groups, open: main, beside: other
     onNames: () => goOut(true),
     onBack: pushBack,
   });
+
+  // Only when something of it has changed, and not whenever the app draws: it looks at each sign and each name, with the whole chat around them.
+  useLayoutEffect(() => {
+    isThere.current = { hasAll: isAll, hasSecond: isTwo, raised: heldRow };
+    if (!room) return;
+    movement.current ??= navMovement(line.current!, page.current!, () => {
+      const { hasAll: all, hasSecond: two, raised: up } = isThere.current;
+      setRaised(up);
+      setState((now) => {
+        const isDone = now.hasAll === all && now.hasSecond === two && !now.seen.some(({ gone }) => gone);
+        return isDone ? now : { ...now, seen: now.seen.filter(({ gone }) => !gone), hasAll: all, hasSecond: two };
+      });
+    });
+    movement.current.show({ room, signs: seen, open, second, isOut, isAll, isMirrored: isMirrored! });
+  }, [room, seen, open, second, isOut, isAll, isMirrored, isTwo, heldRow, raised, hasAll, hasSecond, isPulled]);
 
   /** A click on the line itself, on its peak, or on the name of the open project above its page. */
   const toggle = (): void => (isAll || isOut ? pushBack() : goOut(true));

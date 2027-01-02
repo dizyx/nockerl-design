@@ -14,6 +14,8 @@ const FAR_ENOUGH = 14;
 const IS_THERE = 4;
 /** A list goes on by itself when a finger has pushed it. As long as no picture is missing, that is still his doing, and the same go. */
 const AT_ONCE = 160;
+/** With more than so many messages, a chat is higher than any window. */
+const FEW = 50;
 
 export interface ReadsOn {
   /** Whether the pill makes room. */
@@ -78,15 +80,25 @@ export function useReadsOn(isAsked: boolean, round: number): ReadsOn {
     else if (up.current.by > FAR_ENOUGH) setAwayIn(round);
   };
 
-  // Nothing is left to scroll, for example because the chat begins anew. Then he could not bring it back himself.
+  // Nothing is left to scroll, for example because the chat begins anew or a card closes. Then he could not bring it back himself.
   useEffect(() => {
     const box = last.current?.of;
     if (!isAway || !box) return;
     const sizes = new ResizeObserver(() => {
       if (box.scrollHeight - box.clientHeight < IS_THERE) setAwayIn(undefined);
     });
-    for (const one of [box, ...box.children]) sizes.observe(one);
-    return () => sizes.disconnect();
+    // Nobody has to watch hundreds of messages for that: only the number of them counts then.
+    const watch = (): void => {
+      sizes.disconnect();
+      for (const one of box.children.length > FEW ? [box] : [box, ...box.children]) sizes.observe(one);
+    };
+    watch();
+    const messages = new MutationObserver(watch);
+    messages.observe(box, { childList: true });
+    return () => {
+      sizes.disconnect();
+      messages.disconnect();
+    };
   }, [isAway]);
 
   return {

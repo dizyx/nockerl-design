@@ -11,12 +11,12 @@
 import { useCallback, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { NavAll } from '../behaviors/NavAll.js';
-import { NavClose } from '../behaviors/NavClose.js';
-import { NavInPeak, NavList, NavNames, NavRowUp } from '../behaviors/NavNames.js';
+import { NAV_CLOSE_STYLES, NavClose } from '../behaviors/NavClose.js';
+import { NAV_NAMES_STYLES, NavInPeak, NavList, NavNames, NavRowUp } from '../behaviors/NavNames.js';
 import { NavPages } from '../behaviors/NavPages.js';
-import { NavSign } from '../behaviors/NavSign.js';
+import { NAV_SIGN_STYLES, NavSign } from '../behaviors/NavSign.js';
 import { NavStop } from '../behaviors/NavStop.js';
-import { NockerlTooltip } from '../behaviors/Tooltip.js';
+import { NOCKERL_TOOLTIP_STYLES, NockerlTooltip } from '../behaviors/Tooltip.js';
 import { useNavLine } from '../behaviors/useNavLine.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -35,15 +35,16 @@ const NO_GROUPS: readonly NockerlNavGroup[] = [];
 const FALLS = 'color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-level3) * 100%), transparent)';
 
 export const NOCKERL_NAV_LINE_STYLES = `
-.nk-nl { position: relative; box-sizing: border-box; width: 100%; height: 100%; min-height: 240px; overflow: clip; isolation: isolate; color: var(--color-on-canvas); }
-.nk-nl--top { --nk-ns-ink: var(--color-on-chrome); --nk-ns-quiet: var(--color-on-chrome-muted); }
-.nk-nl--above, .nk-nl--pulled { --nk-ns-ink: var(--color-on-chrome); --nk-ns-quiet: var(--color-on-chrome-muted); }
+.nk-nl { position: relative; box-sizing: border-box; width: 100%; height: 100%; min-height: 240px; overflow: clip; isolation: isolate; color: var(--color-on-canvas); container: nk-nl / inline-size; }
+.nk-nl--top > .nk-nl__line { --nk-ns-ink: var(--color-on-chrome); --nk-ns-quiet: var(--color-on-chrome-muted); }
+.nk-nl--above > .nk-nl__line, .nk-nl--pulled > .nk-nl__line { --nk-ns-ink: var(--color-on-chrome); --nk-ns-quiet: var(--color-on-chrome-muted); }
 .nk-nl > .nk-np { inset-inline-start: ${PAGE_AT}px; }
-.nk-nl--top > .nk-np { inset-block-start: ${NAV_HEAD}px; inset-inline-start: 0; --nk-np-from: 24px; }
+.nk-nl--side.nk-nl--out:not(.nk-nl--above) > .nk-np { inset-inline-start: ${PAGE_BESIDE_NAMES}px; }
+.nk-nl--top > .nk-np { inset-block-start: ${NAV_HEAD}px; inset-inline-start: 0; }
+.nk-nl--top > .nk-np > .nk-np__page--comes { --nk-np-from: 24px; }
 /* The page is there before the line is: a server sends only the page, and what is in it measures itself before the line has looked how much room there is. So
    until then its own width says where the page begins: below the line, beside it, or beside the names, where those are there from the beginning. When a second
    page comes beside it, the room for that is free already. */
-.nk-nl--first { container: nk-nl / inline-size; }
 @container nk-nl (width < ${WIDE_ENOUGH}px) { .nk-nl--first > .nk-np { inset-block-start: ${NAV_HEAD}px; inset-inline-start: 0; } }
 @container nk-nl (width >= ${WIDE_FOR_NAMES}px) {
   .nk-nl--first-two > .nk-np { inset-inline-end: ${roomForSecond(PAGE_AT)}; }
@@ -253,6 +254,10 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
         {pageOf}
       </NavPages>
       <ComponentStyles name="nav-line" css={NOCKERL_NAV_LINE_STYLES} />
+      <ComponentStyles name="nav-names" css={NAV_NAMES_STYLES} />
+      <ComponentStyles name="nav-sign" css={NAV_SIGN_STYLES} />
+      <ComponentStyles name="nav-close" css={NAV_CLOSE_STYLES} />
+      <ComponentStyles name="tooltip" css={NOCKERL_TOOLTIP_STYLES} />
     </div>
   );
 }

@@ -138,6 +138,7 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
   /** The card with the second page, and the page itself. */
   let cards: HTMLElement[] = [];
   let hintSize = { width: 0, height: 0 };
+  let lastGone = '';
 
   /** Finds the elements again after React has drawn something. */
   function look(): void {
@@ -153,7 +154,7 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
       return { id: one.dataset['inPeak']!, name, group, widths: [name.offsetWidth, group?.offsetWidth ?? 0] };
     });
     const before = cards;
-    cards = [...page.querySelectorAll<HTMLElement>(':scope > [data-second]')];
+    cards = [...page.children].filter((one): one is HTMLElement => one instanceof HTMLElement && one.hasAttribute('data-second'));
     // A page that has gone from the card to the first place is as wide as that.
     for (const one of before) if (!cards.includes(one)) one.style.width = '';
   }
@@ -262,15 +263,24 @@ export function navMovement(line: HTMLElement, page: HTMLElement, onRest: () => 
     const [x, y] = isSide ? [way * base, tipAt] : [way * tipAt, base];
     styles('peak')?.setProperty('transform', `translate(${x}px, ${y}px)`);
     const from = room.strip + (isBeside ? lineAt(nameBase) - lineAt(room.base) : 0);
-    page.style.insetInlineStart = isSide ? `${from}px` : '';
+    const nextStart = isSide ? `${from}px` : '';
+    if (page.style.insetInlineStart !== nextStart) page.style.insetInlineStart = nextStart;
     // The card comes from the other side, and the first page makes room for it. It stands beside that one, so it only has to know how wide it is.
     const wide = sharp(secondWidth(width, from));
-    page.style.insetInlineEnd = two.at === 0 ? '' : `${sharp((wide + 2 * AROUND_SECOND) * Math.max(0, two.at))}px`;
+    const nextEnd = two.at === 0 ? '' : `${sharp((wide + 2 * AROUND_SECOND) * Math.max(0, two.at))}px`;
+    if (page.style.insetInlineEnd !== nextEnd) page.style.insetInlineEnd = nextEnd;
     for (const one of cards) if (one.style.width !== `${wide}px`) one.style.width = `${wide}px`;
 
     // Across the top one name stands in the peak. What belongs to the open project above its page is gone then.
-    if (isSide) page.style.removeProperty('--nk-nl-gone');
-    else page.style.setProperty('--nk-nl-gone', `${rises(pulled, 1, 20)}`);
+    // Skip writing '--nk-nl-gone: 0' on the page wrapper when it already defaults to 0, because mutating a custom
+    // property on the ancestor of a long chat invalidates styles across every message inside it.
+    const gone = isSide ? 0 : rises(pulled, 1, 20);
+    const nextGone = gone > 0 ? `${gone}` : '';
+    if (nextGone !== lastGone) {
+      lastGone = nextGone;
+      if (nextGone) page.style.setProperty('--nk-nl-gone', nextGone);
+      else page.style.removeProperty('--nk-nl-gone');
+    }
     for (const { id, name, group, widths } of inPeak) {
       const is = id === atFinger && pulled > 5 ? nameInPeak(first, ...widths, width) : undefined;
       name.style.opacity = `${is?.seen ?? 0}`;

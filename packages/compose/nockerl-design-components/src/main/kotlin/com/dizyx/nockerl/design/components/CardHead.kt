@@ -14,13 +14,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -231,7 +230,7 @@ internal fun CardEnd(
     canOpen: () -> Boolean,
     status: @Composable RowScope.() -> Unit,
 ) {
-    val turn by arrowTurn(isOpen)
+    val turn = arrowTurn(isOpen)
     Row(
         modifier = Modifier.clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(GAP),
@@ -245,7 +244,7 @@ internal fun CardEnd(
                 Modifier
                     .size(16.dp.grownWith(LETTERS))
                     .drawWithContent { if (canOpen()) drawContent() }
-                    .rotate(turn),
+                    .graphicsLayer { rotationZ = turn.value },
             tint = LocalNockerlColors.current.onCardMuted,
         )
     }

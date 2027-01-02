@@ -4,7 +4,7 @@
  *
  * What is inside is only created while the card is open. So a long conversation with many closed cards stays fast.
  */
-import { forwardRef, useState } from 'react';
+import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -43,13 +43,26 @@ export const CardFrame = forwardRef<HTMLElement, CardFrameProps>(function CardFr
   const [ownOpen, setOwnOpen] = useState(defaultExpanded);
   const more = filled || cut.line || cut.labels.length > 0 || cut.secondLine;
   const open = more && (expanded ?? ownOpen);
+  // What is cut off only counts for an open card, which shows it below, and for one that has nothing else to show. All others keep it for later: hundreds of
+  // closed cards would be drawn twice before a long chat is there.
+  const counts = !filled || open;
+  const latest = useRef({ cut: NOTHING_CUT, counts });
+  const onCut = useCallback((next: CardCut): void => {
+    latest.current.cut = next;
+    if (latest.current.counts) setCut(next);
+  }, []);
+  useLayoutEffect(() => {
+    latest.current.counts = counts;
+    if (counts) setCut(latest.current.cut);
+  }, [counts]);
   const toggle = (): void => {
+    setCut(latest.current.cut);
     setOwnOpen(!open);
     onExpandedChange?.(!open);
   };
   return (
     <NockerlSurface {...rest} {...(!flat && { level: 1 })} ref={ref} variant="panel" className={['nk-frame', className].filter(Boolean).join(' ')}>
-      <CardHead {...head} open={open} onToggle={more ? toggle : undefined} onCut={setCut} />
+      <CardHead {...head} open={open} onToggle={more ? toggle : undefined} onCut={onCut} />
       <Unfolds open={open} can={more}>{() => <div className="nk-frame__body">{children(cut)}</div>}</Unfolds>
       <ComponentStyles name="card-frame" css={CARD_FRAME_STYLES} />
     </NockerlSurface>

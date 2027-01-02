@@ -340,6 +340,32 @@ test('what sends the pill away is his doing, and much else brings it back', asyn
   expect(await isAway()).toBe(false);
 });
 
+test('when ten messages sit directly in the scroll box and closing a card makes everything fit, the pill comes back', async () => {
+  await showChat(411);
+  // Put 10 messages directly inside the scroll box, one holding an open tall card so the box overflows.
+  await page.evaluate(() => {
+    const chat = document.querySelector<HTMLElement>('[data-chat]')!;
+    chat.replaceChildren();
+    for (let i = 0; i < 10; i++) {
+      const row = document.createElement('div');
+      row.style.height = i === 5 ? '500px' : '40px';
+      row.dataset.row = `${i}`;
+      chat.append(row);
+    }
+    chat.scrollTop = chat.scrollHeight;
+  });
+  await page.waitForTimeout(60);
+  await scrolls(-120);
+  expect(await isAway()).toBe(true);
+  // Closing the card shrinks row 5 so all ten messages fit without scrolling: the pill must return.
+  await page.evaluate(() => {
+    const row = document.querySelector<HTMLElement>('[data-chat] > [data-row="5"]')!;
+    row.style.height = '40px';
+  });
+  await page.waitForTimeout(100);
+  expect(await isAway()).toBe(false);
+});
+
 test('with room for more than a phone has, the pill always stays', async () => {
   await showChat(850);
   await scrolls(-600);

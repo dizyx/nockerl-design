@@ -359,6 +359,91 @@ NockerlMessage(
 </Fragment>
 </DocTabs>
 
+## In a long chat
+
+In a chat with hundreds of messages, a new word should only draw the last one of them. So each message has a key that stays the same, and a finished one is a component of its own that is only drawn again when its text changes. What somebody writes in the message box is kept apart from the messages, or each letter would draw all of them: in a component of its own on the web, and in a `TextFieldState` on Android. There, `meta` and `actions` are remembered for each message as well, because Compose takes two lists for the same only when they are one and the same object.
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { memo, useMemo } from 'react';
+import { NockerlMessage } from '@dizyx/nockerl-react';
+
+interface ChatItem {
+  id: string;
+  from: 'user' | 'agent';
+  text: string;
+  time: string;
+}
+
+const ChatRow = memo(function ChatRow({ item }: { item: ChatItem }) {
+  const meta = useMemo(() => [item.time], [item.time]);
+  return (
+    <NockerlMessage from={item.from} meta={meta}>
+      {item.text}
+    </NockerlMessage>
+  );
+});
+
+export function LongChat({ items, liveText }: { items: ChatItem[]; liveText: string }) {
+  return (
+    <>
+      {items.map((item) => (
+        <ChatRow key={item.id} item={item} />
+      ))}
+      <NockerlMessage from="agent" status="working">
+        {liveText}
+      </NockerlMessage>
+    </>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.dizyx.nockerl.design.components.NockerlMessage
+import com.dizyx.nockerl.design.components.NockerlMessageFrom
+import com.dizyx.nockerl.design.components.NockerlMessageStatus
+
+data class ChatEntry(
+    val id: String,
+    val from: NockerlMessageFrom,
+    val text: String,
+    val time: String,
+)
+
+@Composable
+fun LongChat(
+    entries: List<ChatEntry>,
+    liveText: String,
+) {
+    LazyColumn {
+        items(entries, key = { it.id }) { entry ->
+            val meta = remember(entry.time) { listOf(entry.time) }
+            NockerlMessage(from = entry.from, meta = meta) {
+                Text(entry.text)
+            }
+        }
+        item(key = "live-reply") {
+            NockerlMessage(from = NockerlMessageFrom.AGENT, status = NockerlMessageStatus.WORKING) {
+                Text(liveText)
+            }
+        }
+    }
+}
+```
+
+</Fragment>
+</DocTabs>
+
 <DocCallout tone="note" title="Where the platforms differ">
 - **Width:** up to 730 on the web and 760 on Android. A chat needs 794 and 826 for that. A message from somewhere else is up to 666 and
   694 wide.

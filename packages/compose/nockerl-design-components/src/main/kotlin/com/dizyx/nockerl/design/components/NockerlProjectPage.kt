@@ -127,16 +127,22 @@ fun NockerlProjectPage(
     val about = tools.firstOrNull { it.isAbout }
     val aboutId = about?.id
     val aboutLabel = about?.label
-    val pillTools = if (about == null) tools else tools.filter { !it.isAbout }
+    val pillTools = remember(tools, about) { if (about == null) tools else tools.filter { !it.isAbout } }
     val isAboutOpen = aboutId != null && its == aboutId && (isInPane || isInSheet)
     val keys = rememberKeysOfPane(isInPane, its, aboutId, frame)
-    val puts = { id: String? ->
-        keys.willMove()
-        fromBelow.isAsked = id != null
-        onTool(id)
-    }
+    val onToolNow by rememberUpdatedState(onTool)
+    val puts =
+        remember(keys, fromBelow) {
+            { id: String? ->
+                keys.willMove()
+                fromBelow.isAsked = id != null
+                onToolNow(id)
+            }
+        }
+    val dismiss = remember(puts) { { puts(null) } }
     // The line does the same with the open name while the names stand beside the page.
     val toggleAbout by rememberUpdatedState { puts(if (isAboutOpen) null else aboutId) }
+    val onTitle = remember(aboutId) { if (aboutId != null) ({ toggleAbout() }) else null }
     DisposableEffect(frame, aboutId, aboutLabel, isAboutOpen) {
         val mine = aboutLabel?.let { NavAbout(isAboutOpen, it) { toggleAbout() } }
         if (mine != null) frame?.setsAbout(mine)
@@ -169,7 +175,7 @@ fun NockerlProjectPage(
                                 open = open,
                                 onOpen = onOpen,
                                 title = name,
-                                onTitle = if (aboutId != null) ({ toggleAbout() }) else null,
+                                onTitle = onTitle,
                                 onAdd = onAdd,
                                 onHold = onHold,
                                 tools = if (isInPane) emptyList() else pillTools,
@@ -186,7 +192,7 @@ fun NockerlProjectPage(
                 {
                     if (shown != null && (isInPane || pane.isSeen)) {
                         Box(if (isInPane) Modifier else Modifier.isGone()) {
-                            CardOfPane(tools, shown, puts, { puts(null) }, back, onBack, actions, toolPage, keys.pane)
+                            CardOfPane(tools, shown, puts, dismiss, back, onBack, actions, toolPage, keys.pane)
                         }
                     }
                 },
@@ -197,7 +203,7 @@ fun NockerlProjectPage(
             remember(pane, room, insets, keyboard) { ProjectPageFrame(pane, room.pane, insets, keyboard) },
     )
     if (shown != null && !hasPane) {
-        ToolSheet(isInSheet, onDismiss = { puts(null) }, tools, shown, puts, back, onBack, actions, toolPage)
+        ToolSheet(isInSheet, onDismiss = dismiss, tools, shown, puts, back, onBack, actions, toolPage)
     }
 }
 
