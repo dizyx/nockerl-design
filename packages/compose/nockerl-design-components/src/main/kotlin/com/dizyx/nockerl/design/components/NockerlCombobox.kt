@@ -43,6 +43,7 @@ import com.dizyx.nockerl.design.tokens.NockerlControlShape
  * @param modifier outer modifier (typically `fillMaxWidth()`).
  * @param placeholder hint while empty.
  * @param enabled when `false`, dimmed and non-interactive.
+ * @param optionEnabled whether an option can be chosen. `false` dims the row and keeps it from being picked.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,6 +56,7 @@ fun <T> NockerlCombobox(
     modifier: Modifier = Modifier,
     placeholder: String = "Type to filter…",
     enabled: Boolean = true,
+    optionEnabled: (T) -> Boolean = { true },
 ) {
     val colors = LocalNockerlColors.current
     var expanded by remember { mutableStateOf(false) }
@@ -113,13 +115,17 @@ fun <T> NockerlCombobox(
             } else {
                 filtered.forEach { option ->
                     val isSelected = option == selected
+                    val isOptionEnabled = optionEnabled(option)
                     DropdownMenuItem(
                         text = { Text(optionLabel(option)) },
                         onClick = {
-                            expanded = false
-                            query = optionLabel(option)
-                            onSelect(option)
+                            if (isOptionEnabled) {
+                                expanded = false
+                                query = optionLabel(option)
+                                onSelect(option)
+                            }
                         },
+                        enabled = isOptionEnabled,
                         trailingIcon =
                             if (isSelected) {
                                 {
@@ -127,7 +133,12 @@ fun <T> NockerlCombobox(
                                     Icon(
                                         imageVector = Icons.Filled.Check,
                                         contentDescription = "Selected",
-                                        tint = colors.accentPrimary,
+                                        tint =
+                                            if (isOptionEnabled) {
+                                                colors.accentPrimary
+                                            } else {
+                                                colors.accentPrimary.copy(alpha = 0.5f)
+                                            },
                                         modifier = Modifier.size(18.dp),
                                     )
                                 }

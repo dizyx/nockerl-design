@@ -566,6 +566,45 @@ class TextAreaTest {
         }
     }
 
+    @Test
+    fun `field keeps its label in Android accessibility when showLabel is false and placeholder matches`() {
+        turnScreenReaderOn()
+        val host =
+            AreaHost().apply {
+                label = "What should it do?"
+                placeholder = "What should it do?"
+                showLabel = false
+                value = ""
+            }
+        showInChat(content = { host.Content() }) {
+            val node = fieldNode().fetchSemanticsNode()
+            val provider = (node.root as ViewRootForTest).view.accessibilityNodeProvider
+            val emptyInfo = provider.createAccessibilityNodeInfo(node.id)!!
+            assertEquals("", emptyInfo.text.toString())
+            assertNull(emptyInfo.contentDescription)
+            assertEquals(listOf("What should it do?"), fieldAccessibilityLabels())
+
+            host.placeholder = "Describe the step"
+            waitForIdle()
+            val withOtherPlaceholder = fieldAccessibilityLabels()
+            assertTrue("keeps label: $withOtherPlaceholder", "What should it do?" in withOtherPlaceholder)
+            assertTrue("keeps placeholder: $withOtherPlaceholder", "Describe the step" in withOtherPlaceholder)
+
+            host.placeholder = "What should it do?"
+            host.value = "Water it"
+            waitForIdle()
+            val filledInfo = provider.createAccessibilityNodeInfo(fieldNode().fetchSemanticsNode().id)!!
+            assertEquals("Water it", filledInfo.text.toString())
+            assertNull(filledInfo.contentDescription)
+            assertEquals(listOf("What should it do?"), fieldAccessibilityLabels())
+
+            host.value = ""
+            host.showLabel = true
+            waitForIdle()
+            assertEquals(listOf("What should it do?"), fieldAccessibilityLabels())
+        }
+    }
+
     private fun androidx.compose.ui.test.ComposeUiTest.edgeContrast(tag: String): Float {
         val place = onNodeWithTag(tag).fetchSemanticsNode().place
         val left = place.left + 8 * 3

@@ -117,4 +117,13 @@ class SessionRowTest {
         assertNull(RowPiece(190, 260).isOutOfView(all[3], seenFrom(100), sign = 28, least = 72))
         assertEquals(RowEnd.END, RowPiece(195, 260).isOutOfView(all[3], seenFrom(100), sign = 28, least = 72))
     }
+
+    @Test
+    fun `the fade width grows with how much stands behind the edge and caps at its full width`() {
+        assertEquals(0f, sessionFadeWidth(0f, full = 30f, hasHand = false), 0.001f)
+        assertEquals(6f, sessionFadeWidth(6f, full = 30f, hasHand = false), 0.001f)
+        assertEquals(30f, sessionFadeWidth(30f, full = 30f, hasHand = false), 0.001f)
+        assertEquals(30f, sessionFadeWidth(80f, full = 30f, hasHand = false), 0.001f)
+        assertEquals(64f, sessionFadeWidth(20f, full = 64f, hasHand = true), 0.001f)
+    }
 }

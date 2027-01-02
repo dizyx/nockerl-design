@@ -42,3 +42,17 @@ test('the letters of a sign find it, and it comes first', () => {
   expect(on.groups[0]!.projects.at(-1)!.letters).toBe('SA');
   expect([find('sa')[0], find('po')[0]]).toEqual([['Seeds and herbs', 'Garden'], ['Pond', 'Garden']]);
 });
+
+test('two organizations with the same name stay distinct by id', () => {
+  const same = signsOf(
+    stops('Greenhouse'),
+    [],
+    [
+      { id: 'org-1', name: 'Shared', projects: stops('Greenhouse', 'Pond') },
+      { id: 'org-2', name: 'Shared', projects: stops('Kitchen') },
+    ],
+    { add: true },
+  );
+  expect(findAll('', 'org-1', same, []).map(({ sign }) => sign.stop.name)).toEqual(['Pond', 'Greenhouse']);
+  expect(findAll('', 'org-2', same, []).map(({ sign }) => sign.stop.name)).toEqual(['Kitchen']);
+});

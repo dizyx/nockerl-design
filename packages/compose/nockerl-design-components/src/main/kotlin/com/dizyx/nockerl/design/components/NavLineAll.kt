@@ -66,9 +66,11 @@ internal fun NavLineAll(
 ) {
     val room = model.room ?: return
     val isSide = room.shape == NavLineShape.SIDE
-    var chosen by rememberSaveable { mutableStateOf(model.groupOfOpen() ?: model.groups.firstOrNull()?.name) }
+    val fallback = model.groupOfOpen() ?: model.groups.firstOrNull()?.id
+    var chosen by rememberSaveable { mutableStateOf(fallback) }
+    val active = chosen?.takeIf { id -> model.groups.any { it.id == id } } ?: fallback
     var words by rememberSaveable { mutableStateOf("") }
-    val found = model.find(words, chosen)
+    val found = model.find(words, active)
     val field = remember { FocusRequester() }
     // With a real keyboard, somebody can just type.
     val byKeys = LocalInputModeManager.current.inputMode == InputMode.Keyboard
@@ -86,7 +88,7 @@ internal fun NavLineAll(
             ),
     ) {
         // The words look in all of them, so none is the open one then.
-        Groups(model.groups.map { it.name }, chosen.takeIf { words.isBlank() }, onEditGroup) {
+        Groups(model.groups, active.takeIf { words.isBlank() }, onEditGroup) {
             chosen = it
             words = ""
         }
@@ -112,7 +114,7 @@ internal fun NavLineAll(
 /** The organizations beside each other. The chosen one is larger, and has a pencil behind it when somebody can change it. */
 @Composable
 private fun Groups(
-    names: List<String>,
+    groups: List<NavGroup>,
     chosen: String?,
     onEditGroup: ((String) -> Unit)?,
     onChoose: (String) -> Unit,
@@ -123,18 +125,18 @@ private fun Groups(
         modifier = Modifier.horizontalScroll(scroll).selectableGroup().padding(horizontal = Space.space3),
         horizontalArrangement = Arrangement.spacedBy(Space.space5),
     ) {
-        for (name in names) {
-            val isChosen = name == chosen
+        for (group in groups) {
+            val isChosen = group.id == chosen
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Space.space2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = name,
+                    text = group.name,
                     // All of them stand on one line, also when none of them is large.
                     modifier =
                         Modifier
-                            .selectable(isChosen, role = Role.Tab) { onChoose(name) }
+                            .selectable(isChosen, role = Role.Tab) { onChoose(group.id) }
                             .paddingFromBaseline(top = 36.sp, bottom = 12.sp),
                     color = if (isChosen) colors.accentPrimary else colors.onChromeMuted,
                     style =
@@ -148,8 +150,8 @@ private fun Groups(
                 if (isChosen && onEditGroup != null) {
                     NockerlIconButton(
                         icon = PencilSign,
-                        contentDescription = "Edit $name",
-                        onClick = { onEditGroup(name) },
+                        contentDescription = "Edit ${group.name}",
+                        onClick = { onEditGroup(group.id) },
                         modifier = Modifier.size(24.dp),
                         tint = colors.onChromeMuted,
                         size = 24.dp,

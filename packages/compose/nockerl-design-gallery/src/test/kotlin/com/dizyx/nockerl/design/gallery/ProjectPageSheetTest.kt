@@ -175,4 +175,32 @@ class ProjectPageSheetTest {
             assertTrue(isPaneThere())
         }
     }
+
+    @Test
+    fun `defaultToolOpen opens an initial tool in the sheet right away in a narrow window`() {
+        app.tool = "tasks"
+        app.defaultToolOpen = true
+        show {
+            assertTrue("opened immediately from address", isThere("tasks"))
+            word("Tasks").assertIsSelected()
+            runOnIdle { app.system.onBackPressed() }
+            rests()
+            assertFalse(isThere("tasks"))
+            assertEquals(listOf("tool null"), app.heard)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-mdpi")
+    fun `defaultToolOpen opens the pane when wide and narrowing still does not open the sheet`() {
+        app.tool = "tasks"
+        app.defaultToolOpen = true
+        val garden = Garden()
+        show(garden) {
+            assertTrue(isPaneThere())
+            garden.size = 1000 to 800
+            rests()
+            assertFalse(isPaneThere() || isThere("tasks"))
+        }
+    }
 }

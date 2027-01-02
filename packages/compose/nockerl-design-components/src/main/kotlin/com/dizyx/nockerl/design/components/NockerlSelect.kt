@@ -107,6 +107,7 @@ data class NockerlSelectChosen(
  * @param optionIcon a sign before the name, in the open list only.
  * @param optionSecondary a second line below the name, in the open list only.
  * @param optionWhenChosen what the closed field says when this option is chosen. Without it, that is its name.
+ * @param optionEnabled whether an option can be chosen. `false` dims the row, skips it with the keyboard, and marks it disabled for a screen reader.
  * @param helperText a line below the field that helps with choosing.
  * @param errorText what went wrong. It stands in the place of [helperText], in red, and the field gets a red edge.
  * @param isLoading the options are on their way. Nobody can open the list then, and what is chosen stays.
@@ -127,6 +128,7 @@ fun <T> NockerlSelect(
     optionIcon: (T) -> ImageVector? = { null },
     optionSecondary: (T) -> String? = { null },
     optionWhenChosen: (T) -> NockerlSelectChosen? = { null },
+    optionEnabled: (T) -> Boolean = { true },
     helperText: String? = null,
     errorText: String? = null,
     isLoading: Boolean = false,
@@ -183,7 +185,7 @@ fun <T> NockerlSelect(
         },
     ) { shown ->
         SelectWindow(
-            rows = options.map { SelectRow(optionLabel(it), optionIcon(it), optionSecondary(it)) },
+            rows = options.map { SelectRow(optionLabel(it), optionIcon(it), optionSecondary(it), optionEnabled(it)) },
             chosen = options.indexOf(selected),
             isOpen = isOpen,
             field = if (quiet) 0 else wide,

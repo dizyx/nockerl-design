@@ -227,9 +227,12 @@ export const NockerlCheckbox = forwardRef<HTMLInputElement, NockerlCheckboxProps
   ariaLabel,
   className,
   style,
+  id: givenId,
+  'aria-describedby': describedBy,
   ...rest
 }, ref) {
-  const id = useId();
+  const ownId = useId();
+  const id = givenId ?? ownId;
   const errId = `${id}-err`;
   const isMixed = checked === 'mixed';
   const isOn = checked === true;
@@ -262,7 +265,7 @@ export const NockerlCheckbox = forwardRef<HTMLInputElement, NockerlCheckboxProps
         aria-checked={isMixed ? 'mixed' : isOn}
         aria-label={label ? undefined : ariaLabel}
         aria-invalid={invalid || undefined}
-        aria-describedby={invalid && label ? errId : undefined}
+        aria-describedby={[describedBy, invalid && label ? errId : ''].filter(Boolean).join(' ') || undefined}
         disabled={disabled}
         onChange={disabled ? undefined : (e) => onChange?.(e.target.checked)}
       />

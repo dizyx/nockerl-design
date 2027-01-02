@@ -236,6 +236,7 @@ Each entry is a `NockerlSelectOption`:
     { name: 'optionIcon', type: '(T) -> ImageVector?', default: '{ null }', description: 'A sign before the name, in the open list only. When one choice has a sign, the names of all others begin at the same place.' },
     { name: 'optionSecondary', type: '(T) -> String?', default: '{ null }', description: 'A second line below the name, in the open list only.' },
     { name: 'optionWhenChosen', type: '(T) -> NockerlSelectChosen?', default: '{ null }', description: 'What the closed field says when this choice is taken. Without it, that is its name.' },
+    { name: 'optionEnabled', type: '(T) -> Boolean', default: '{ true }', description: 'Whether an option can be chosen. <code>false</code> dims the row, skips it with the keyboard, and marks it disabled for a screen reader.' },
     { name: 'helperText', type: 'String?', default: 'null', description: 'A line below the field that helps with choosing.' },
     { name: 'errorText', type: 'String?', default: 'null', description: 'What went wrong, in the place of <code>helperText</code>. The field gets a red edge.' },
     { name: 'isLoading', type: 'Boolean', default: 'false', description: 'The choices are on their way: a ring stands in the place of the arrow, and nobody can open the list. What is chosen stays, and otherwise the field shows the <code>placeholder</code>.' },

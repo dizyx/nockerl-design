@@ -25,7 +25,7 @@ export interface NavAllProps {
   isAll: boolean;
   onChoose: (found: NavFound) => void;
   /** Somebody wants to change the open organization. Without it, there is no pencil behind its name. */
-  onEditGroup?: ((name: string) => void) | undefined;
+  onEditGroup?: ((id: string) => void) | undefined;
 }
 
 /** Lucide: pencil. The one that changes a name in a session panel. */
@@ -89,14 +89,16 @@ function Row({ found: { sign, where, kind }, isOpen, onChoose }: { found: NavFou
 export const NavAll = memo(
   function NavAll({ on, room, open, onChoose, onEditGroup }: NavAllProps) {
     const { groups } = on;
-    const [chosen, setChosen] = useState(() => (groups.find(({ projects }) => projects.some(({ id }) => id === open)) ?? groups[0])?.name);
+    const fallback = (groups.find(({ projects }) => projects.some(({ id }) => id === open)) ?? groups[0])?.id;
+    const [chosen, setChosen] = useState(fallback);
+    const active = groups.some(({ id }) => id === chosen) ? chosen : fallback;
     const [words, setWords] = useState('');
     const own = useRef<HTMLDivElement>(null);
     const field = useRef<HTMLInputElement>(null);
     const rowsId = useId();
     const isBlank = words.trim() === '';
     // Across the top, all names stand in the list that leads here.
-    const found = findAll(words, chosen, on, room.isSide ? room.hidden : []);
+    const found = findAll(words, active, on, room.isSide ? room.hidden : []);
     useEffect(() => {
       if (canType()) (field.current ?? own.current!.querySelector<HTMLElement>('button, a'))?.focus({ preventScroll: true });
     }, []);
@@ -122,23 +124,23 @@ export const NavAll = memo(
           <>
             {/* The words look in all of them, so none is the open one then. */}
             <div className="nk-na__groups" role="group" aria-label="Organizations">
-              {groups.map(({ name }) => {
-                const isChosen = isBlank && name === chosen;
+              {groups.map(({ id, name }) => {
+                const isChosen = isBlank && id === active;
                 return (
-                  <span key={name} className="nk-na__group-cell">
+                  <span key={id} className="nk-na__group-cell">
                     <button
                       type="button"
                       className="nk-na__group"
                       aria-pressed={isChosen}
                       onClick={() => {
-                        setChosen(name);
+                        setChosen(id);
                         setWords('');
                       }}
                     >
                       {name}
                     </button>
                     {isChosen && onEditGroup && (
-                      <NockerlIconButton className="nk-na__edit" icon={<NockerlIcon size={18} strokeWidth={1.6} path={PENCIL} />} label={`Edit ${name}`} size={32} onClick={() => onEditGroup(name)} />
+                      <NockerlIconButton className="nk-na__edit" icon={<NockerlIcon size={18} strokeWidth={1.6} path={PENCIL} />} label={`Edit ${name}`} size={32} onClick={() => onEditGroup(id)} />
                     )}
                   </span>
                 );

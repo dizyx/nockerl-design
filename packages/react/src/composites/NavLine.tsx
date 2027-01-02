@@ -124,8 +124,8 @@ export interface NockerlNavLineProps {
    * the line. The app then opens another one. Without this, nobody can. The last one has no x.
    */
   onClose?: ((id: string) => void) | undefined;
-  /** Somebody wants to change an organization. A pencil stands behind the name of the open one then, in the list with all projects. */
-  onEditGroup?: ((name: string) => void) | undefined;
+  /** Somebody wants to change an organization. A pencil stands behind the name of the open one then, in the list with all projects, and calls this with its `id` (or its `name` when it has none). */
+  onEditGroup?: ((id: string) => void) | undefined;
   /**
    * Somebody has put a project at another place: he has held its sign, or its row while the names stand beside it, or pressed Alt with up or down. It hears
    * the `id` of every project in the new order, and the app keeps that. Without this, nobody can.

@@ -239,6 +239,7 @@ Each entry is a `NockerlComboboxOption`, which has the same fields as `NockerlSe
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
     { name: 'placeholder', type: 'String', default: '"Type to filter…"', description: 'Stands in the field while it is empty.' },
     { name: 'enabled', type: 'Boolean', default: 'true', description: '<code>false</code> dims the field, and nobody can write in it.' },
+    { name: 'optionEnabled', type: '(T) -> Boolean', default: '{ true }', description: 'Whether an option can be chosen. <code>false</code> dims the row and keeps it from being picked.' },
   ]}
 />
 

@@ -44,6 +44,7 @@ internal class GreenhousePage {
     var open by mutableStateOf("main")
     var tools by mutableStateOf<List<NockerlTool>>(GreenhouseTools)
     var tool by mutableStateOf<String?>(null)
+    var defaultToolOpen by mutableStateOf(false)
     var back by mutableStateOf<String?>(null)
     var insets by mutableStateOf(WindowInsets(0))
     var messages: ScrollableState? = null
@@ -86,6 +87,7 @@ internal class GreenhousePage {
             messages = messages,
             below = below,
             insets = insets,
+            defaultToolOpen = defaultToolOpen,
         ) { session, top ->
             this.top = top
             Box(Modifier.fillMaxSize().testTag("chat $session")) { chat(session, top) }
