@@ -2924,7 +2924,7 @@
           "type": "string",
           "optional": false,
           "default": null,
-          "description": "The main text. On one line, and what has no room is cut off, and the browser shows all of it under the mouse. All of it stands there while the row is open, on as many lines as it needs."
+          "description": "The main text, on one line. What has no room is cut off, and the browser shows all of it under the mouse. While an <code>expandable</code> row is open, all of it is there, on as many lines as it needs."
         },
         {
           "name": "secondary",

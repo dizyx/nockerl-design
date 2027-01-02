@@ -270,7 +270,8 @@ class WidgetRowsTest {
         // Without anything that opens, there is no other page.
         shown(rows) { assertEquals(listOf("Garden", "Pond, 4 min"), readingOrder()) }
         shown(rows, opens = true) {
-            assertEquals(listOf("Garden, (opens in a new tab)", "Pond, 4 min, (opens in a new tab)"), readingOrder())
+            val said = listOf("Garden, leads to another website", "Pond, 4 min, leads to another website")
+            assertEquals(said, readingOrder())
         }
     }
 

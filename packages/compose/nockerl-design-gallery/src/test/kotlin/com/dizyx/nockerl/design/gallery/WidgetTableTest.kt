@@ -218,7 +218,7 @@ class WidgetTableTest {
             )
         shown(rows) {
             assertEquals(
-                listOf("garden.example, 41 GB, (opens in a new tab)", "pond.example, 12 GB"),
+                listOf("garden.example, 41 GB, leads to another website", "pond.example, 12 GB"),
                 readingOrder(),
             )
         }

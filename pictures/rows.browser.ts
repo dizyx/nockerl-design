@@ -139,7 +139,16 @@ test('an open row shows all of its name, and the row gets higher in one movement
     // The clock of the page stands still, and goes on by one picture of the screen at a time.
     await moving.clock.install();
     await moving.clock.pauseAt(new Date(Date.now() + 1000));
-    const row = (): Promise<number> => moving.evaluate(() => document.querySelector('.nk-li.folds')!.getBoundingClientRect().height);
+    /** How high the row is, and how far below its upper edge the first letters stand. */
+    const row = (): Promise<[number, number]> =>
+      moving.evaluate(() => {
+        const one = document.querySelector('.nk-li.folds')!;
+        const letters = document.createRange();
+        letters.setStart(one.querySelector('.nk-li__primary')!.firstChild!, 0);
+        letters.setEnd(letters.startContainer, 3);
+        const [all, first] = [one.getBoundingClientRect(), letters.getBoundingClientRect()];
+        return [all.height, first.top - all.top];
+      });
     /** The height of the name, and whether the last of its letters is cut off. */
     const name = (): Promise<[number, boolean]> =>
       moving.evaluate(() => {
@@ -147,21 +156,22 @@ test('an open row shows all of its name, and the row gets higher in one movement
         return [one.getBoundingClientRect().height, one.scrollWidth > one.clientWidth];
       });
     const click = (): Promise<void> => moving.evaluate(() => document.querySelector<HTMLElement>('.nk-li.folds .nk-li__main')!.click());
-    /** The height of the row in each picture, until it stands still for ten of them. */
+    /** The height of the row in each picture, until all of it stands still for ten of them. The first line of the name holds its place all the way. */
     const pictures = async (): Promise<number[]> => {
       const all = [await row()];
       for (let still = 0; still < 10 && all.length < 120; ) {
         await moving.clock.runFor(16);
         all.push(await row());
-        still = all.at(-1) === all.at(-2) ? still + 1 : 0;
+        still = `${all.at(-1)}` === `${all.at(-2)}` ? still + 1 : 0;
       }
-      return all;
+      expect(Math.max(...all.slice(1).map(([, top], i) => Math.abs(top - all[i]![1])))).toBeLessThan(3);
+      return all.map(([height]) => height);
     };
     const step = (heights: number[]): number => Math.max(...heights.slice(1).map((one, i) => Math.abs(one - heights[i]!)));
 
     // It stands open in this page. Closed, its name is one line and the last of it is cut off. The picture before the click
     // belongs to the way, too: something that jumps does so from there.
-    const was = await row();
+    const [was] = await row();
     await click();
     const closes = [was, ...(await pictures())];
     const closed = closes.at(-1)!;

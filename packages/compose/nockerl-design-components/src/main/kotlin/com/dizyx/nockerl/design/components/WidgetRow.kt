@@ -265,7 +265,7 @@ internal fun NockerlWidgetRow.said(outside: Boolean = false): String {
 }
 
 /** What a screen reader says behind a row that leads to another website. */
-internal const val OUTSIDE_WORDS = "(opens in a new tab)"
+internal const val OUTSIDE_WORDS = "leads to another website"
 
 /** What mountains show, in words. All of the numbers would be too much to listen to. */
 private fun List<Number>.inWords(): String {
