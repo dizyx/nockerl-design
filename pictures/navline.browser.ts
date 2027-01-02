@@ -652,6 +652,34 @@ test('whoever hides it for a moment gets the same line back', async () => {
   expect(after).toEqual(before);
 });
 
+test('the three dots turn cyan when the open page stands behind them, across the top and at the side', async () => {
+  const colors = (): Promise<{ dots: string; accent: string; count: string | null }> =>
+    page.evaluate(() => {
+      const dots = document.querySelector<HTMLElement>('[data-sign="nockerl:dots"] .nk-ns')!;
+      const edge = document.querySelector<SVGElement>('.nk-nl__edge')!;
+      return {
+        dots: getComputedStyle(dots).color,
+        accent: getComputedStyle(edge).stroke,
+        count: dots.querySelector('.nk-ns__count')?.textContent ?? null,
+      };
+    });
+  // Across the top (443 wide): open page is a place behind the dots.
+  await show({ open: 'cluster' }, 443, 970);
+  const topHidden = await colors();
+  expect([topHidden.dots === topHidden.accent, topHidden.count]).toEqual([true, '3']);
+  // Open page is on the line: dots are not cyan.
+  await show({ open: 'greenhouse' }, 443, 970);
+  const topShown = await colors();
+  expect(topShown.dots === topShown.accent).toBe(false);
+  // At the side on a low screen where places stand behind the dots.
+  await show({ open: 'cluster' }, 850, 260);
+  const sideHidden = await colors();
+  expect(sideHidden.dots === sideHidden.accent).toBe(true);
+  await show({ open: 'greenhouse' }, 850, 260);
+  const sideShown = await colors();
+  expect(sideShown.dots === sideShown.accent).toBe(false);
+});
+
 test('at rest nothing is drawn', async () => {
   await show();
   await sign('Watering').click();

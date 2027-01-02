@@ -109,11 +109,11 @@ function Middle({ sign: { kind, letters = '', stop } }: { sign: Sign }) {
   return <Letters>{letters}</Letters>;
 }
 
-/** The hand, the red x, or how much there is to read. It is always only one of them, the strongest. The open one has no number, because its own page says it. */
-export function NavMark({ sign: { stop }, isOpen }: Pick<NavSignProps, 'sign' | 'isOpen'>) {
+/** The hand, the red x, or how much there is to read. It is always only one of them, the strongest. The open one has no number, because its own page says it; the dots keep theirs for everything else behind them. */
+export function NavMark({ sign: { kind, stop }, isOpen }: Pick<NavSignProps, 'sign' | 'isOpen'>) {
   if (stop.mark === 'asks') return <span className="nk-ns__mark">{SIGNS.hand}</span>;
   if (stop.mark === 'failed') return <span className="nk-ns__mark nk-ns__mark--failed">{SIGNS.x}</span>;
-  return stop.count && !isOpen ? <span className="nk-ns__count">{countText(stop.count)}</span> : null;
+  return stop.count && (!isOpen || kind === 'dots') ? <span className="nk-ns__count">{countText(stop.count)}</span> : null;
 }
 
 export function NavSign({ sign, isOpen, hasRing = false, isMarkAtStart = false, isLast = false, hasNoMark = false }: NavSignProps) {

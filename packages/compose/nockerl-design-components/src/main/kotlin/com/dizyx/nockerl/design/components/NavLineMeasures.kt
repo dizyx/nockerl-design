@@ -39,8 +39,11 @@ internal data class NavLineRoom(
     /** Whoever has no room. */
     val hidden: List<NavSign>,
 ) {
+    /** The sign on the line that stands for [id]: its own, or the dots (or plus) when it has none. */
+    fun signOf(id: String): String = listOf(id, NAV_DOTS.id, NAV_PLUS.id).firstOrNull { it in at } ?: id
+
     /** Whoever has no sign of his own is behind the dots, or behind the plus. */
-    fun placeOf(id: String): Double = listOf(id, NAV_DOTS.id, NAV_PLUS.id).firstNotNullOfOrNull { at[it] } ?: NAV_FIRST
+    fun placeOf(id: String): Double = at[signOf(id)] ?: NAV_FIRST
 
     /** The sign that the list of all projects stands behind. */
     val leadsToAll: String get() = if (NAV_PLUS.id in at) NAV_PLUS.id else NAV_DOTS.id

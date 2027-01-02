@@ -470,6 +470,12 @@ internal class NavLineModel(
     /** Whether somebody sees this page right now. */
     fun isOpen(id: String): Boolean = id == shown || id == second.id
 
+    /** Whether this sign stands for an open page on the line: its own, or the dots/plus behind which it stands. */
+    fun standsForOpen(id: String): Boolean {
+        val room = room ?: return isOpen(id)
+        return room.signOf(shown) == id || second.id?.let(room::signOf) == id
+    }
+
     /** Around the open one there is only a ring when its name stands beside it. Without that, its peak says enough. */
     private fun showsRing(state: NavSignState): Boolean =
         state.sign.run { stop.works && (!isOpen(id) || isOut && room?.shape == NavLineShape.SIDE) }

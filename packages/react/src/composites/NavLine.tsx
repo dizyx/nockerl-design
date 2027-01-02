@@ -23,7 +23,7 @@ import type { ComposeContract } from '../compose-contract.js';
 import { saidOfSign, type NavSign as Sign, type NockerlNavGroup, type NockerlNavStop } from '../navLine.js';
 import { NavFrameContext } from '../navFrame.js';
 import { hasRing } from '../navMovement.js';
-import { leadsToAll, NAV_HEAD, PAGE_AT, PAGE_BESIDE_NAMES, roomForSecond, WIDE_ENOUGH, WIDE_FOR_BOTH, WIDE_FOR_NAMES } from '../navRoom.js';
+import { leadsToAll, NAV_HEAD, PAGE_AT, PAGE_BESIDE_NAMES, roomForSecond, signOf, WIDE_ENOUGH, WIDE_FOR_BOTH, WIDE_FOR_NAMES } from '../navRoom.js';
 import { ONLY_SAID } from '../onlySaid.js';
 import { IS_SOLID } from '../onTriangles.js';
 import { NockerlFacetedBackground } from '../primitives/FacetedBackground.js';
@@ -169,9 +169,10 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
   const besideSign = now?.isMirrored ? 'left' : 'right';
   const rowWidth = room && { '--nk-nl-row': `${room.outBase - 24}px` };
   /** The sign with the peak. */
-  const lit = room && isAll ? leadsToAll(room) : open;
+  const lit = room && (isAll ? leadsToAll(room) : signOf(room, open));
+  const secondSign = room && second !== undefined ? signOf(room, second) : undefined;
   const isOpen = (id: string): boolean => id === open || id === second;
-  const hasPeak = (id: string): boolean => id === lit || id === second;
+  const hasPeak = (id: string): boolean => id === lit || id === secondSign;
   const hasCross = ({ kind }: Sign): boolean => !!now?.on.hasCrosses && hasNames && kind === 'project';
   const wantsCross = (sign: Sign): boolean => hasCross(sign) && (isOpen(sign.id) || sign.id === pointed);
   /** A row in somebody's hand says what goes on there. */
