@@ -1,0 +1,254 @@
+---
+title: Cut card
+description: One card cut into parts by slanted lines. Each part opens in its place, and its name and sign turn straight.
+---
+
+import PropsTable from '../../../components/PropsTable.astro';
+import Example from '../../../components/Example.astro';
+import CutCardDemo from '../../../components/demos/CutCardDemo.tsx';
+import DocTabs from '../../../components/DocTabs.astro';
+import DocCallout from '../../../components/DocCallout.astro';
+
+For a page with three to six parts, such as settings, where the card **is** the page. A closed part shows only its name and its
+sign (or a photo) along a 3-degree slanted line. Tapping opens the part in place, turns its name and sign straight in cyan, draws
+a cyan edge around the cut shape, and reveals the rows inside. Only one part is open at a time, and tapping the open part closes it.
+
+Below 980 of its own width, the parts lie below each other and share the height of the page when closed; when an open part needs
+more room, the page scrolls. From 980 on, the parts stand beside each other with upright names along the slant. For a few sections
+inside a longer page, use an [accordion](/components/accordion/) or [rows](/components/list-item/) with `expandable`.
+
+<Example caption="Live · web">
+  <CutCardDemo client:visible />
+</Example>
+
+## Code
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+```tsx
+import { useState } from 'react';
+import {
+  NockerlAvatar,
+  NockerlCutCard,
+  NockerlListItem,
+  NockerlSelect,
+  NockerlSwitch,
+  type NockerlCutPart,
+} from '@dizyx/nockerl-react';
+
+export function SettingsPage() {
+  const [open, setOpen] = useState<string | null>('voice');
+  const [backup, setBackup] = useState('deepinfra');
+  const [vibrate, setVibrate] = useState(true);
+
+  const parts: NockerlCutPart[] = [
+    {
+      id: 'voice',
+      name: 'Voice',
+      sign: <MicIcon />,
+      content: () => (
+        <>
+          <NockerlListItem
+            primary="Backup"
+            secondary="When the cluster is off"
+            trailing={
+              <NockerlSelect
+                label="Backup"
+                quiet
+                value={backup}
+                onChange={setBackup}
+                options={[
+                  { value: 'deepinfra', label: 'DeepInfra' },
+                  { value: 'venice', label: 'Venice' },
+                ]}
+              />
+            }
+          />
+          <NockerlListItem
+            primary="Vibrate"
+            trailing={<NockerlSwitch checked={vibrate} onChange={setVibrate} ariaLabel="Vibrate" />}
+          />
+        </>
+      ),
+    },
+    {
+      id: 'account',
+      name: 'Account',
+      sign: <NockerlAvatar name="Ada Lovelace" size="lg" />,
+      content: () => <NockerlListItem primary="Ada Lovelace" secondary="ada@garden.example" />,
+    },
+  ];
+
+  // In a flex column page, the card grows to fill what is left without counting pixels.
+  // Leave out `open` and `onOpenChange` to let the card keep track by itself.
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
+      <NockerlCutCard parts={parts} open={open} onOpenChange={setOpen} />
+    </div>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.components.NockerlAvatar
+import com.dizyx.nockerl.design.components.NockerlAvatarSize
+import com.dizyx.nockerl.design.components.NockerlCutCard
+import com.dizyx.nockerl.design.components.NockerlCutPart
+import com.dizyx.nockerl.design.components.NockerlListItem
+import com.dizyx.nockerl.design.components.NockerlSelect
+import com.dizyx.nockerl.design.components.NockerlSwitch
+
+val scroll = rememberScrollState()
+var open by remember { mutableStateOf<String?>("voice") }
+var backup by remember { mutableStateOf("DeepInfra") }
+var vibrate by remember { mutableStateOf(true) }
+
+// Pass the page's scrollState so the card fills what is left of the page and scrolls opened parts into view.
+Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+    NockerlCutCard(
+        parts = listOf(
+            NockerlCutPart(
+                id = "voice",
+                name = "Voice",
+                sign = { Icon(Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(48.dp)) },
+            ) {
+                NockerlListItem(
+                    primary = "Backup",
+                    secondary = "When the cluster is off",
+                    trailing = {
+                        NockerlSelect(
+                            label = "Backup",
+                            options = listOf("DeepInfra", "Venice"),
+                            selected = backup,
+                            onSelect = { backup = it },
+                            optionLabel = { it },
+                            quiet = true,
+                        )
+                    },
+                )
+                NockerlListItem(
+                    primary = "Vibrate",
+                    trailing = {
+                        NockerlSwitch(
+                            checked = vibrate,
+                            onCheckedChange = { vibrate = it },
+                            contentDescription = "Vibrate",
+                        )
+                    },
+                )
+            },
+            NockerlCutPart(
+                id = "account",
+                name = "Account",
+                sign = { NockerlAvatar(name = "Ada Lovelace", size = NockerlAvatarSize.LG) },
+            ) {
+                NockerlListItem(primary = "Ada Lovelace", secondary = "ada@garden.example")
+            },
+        ),
+        open = open,
+        onOpenChange = { open = it },
+        scrollState = scroll,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+```
+
+</Fragment>
+<Fragment slot="swift">
+
+```swift
+// There is no NockerlCutCard on Swift yet.
+```
+
+</Fragment>
+</DocTabs>
+
+## How it behaves
+
+- **Lazy content:** a closed part does not mount or compose its `content` at all. Pass a function on the web (`content: () => ...`)
+  when the content holds something heavy, like a live ground or a player. Closing keeps the content mounted until the fade finishes,
+  then removes it.
+- **One width check:** switching between stacked (below each other) and side-by-side (beside each other) follows 980 of the card's
+  own width, never the window width.
+- **Keyboard and touch:** each head is a heading with a button announcing its expanded state. Tab moves from head to head and into
+  the open part; Enter and Space toggle. Taps test the exact slanted polygon and ignore the 3 gap between parts.
+- **Reduced motion:** when the system asks for less motion, parts switch in place without spring movement.
+
+## Parameters
+
+<DocTabs surface={false}>
+<Fragment slot="typescript">
+
+<PropsTable nameLabel="Prop" component="NockerlCutCard" />
+
+Each item in `parts` is a `NockerlCutPart`:
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | Stable identifier passed to `open` and `onOpenChange`. |
+| `name` | `string` | yes | Heading of the part. |
+| `sign` | `ReactNode` | yes | Sign (drawn 48 at stroke 1) or photo, such as `NockerlAvatar`, that turns with the name. |
+| `content` | `ReactNode \| (() => ReactNode)` | yes | What renders inside the part while open. Not mounted while closed. |
+
+</Fragment>
+<Fragment slot="kotlin">
+
+<PropsTable
+  of="NockerlCutCard"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'parts', type: 'List<NockerlCutPart>', required: true, description: 'The parts of the card, in order.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, usually <code>Modifier.fillMaxWidth()</code>.' },
+    { name: 'open', type: 'String?', default: 'null', description: 'The open part id when controlled, or <code>null</code> when all parts are closed. Used when <code>onOpenChange</code> is passed.' },
+    { name: 'onOpenChange', type: '((String?) -> Unit)?', default: 'null', description: 'Called with the next open part id, or <code>null</code> when closed. Omit to let the card keep track by itself.' },
+    { name: 'defaultOpen', type: 'String?', default: 'null', description: 'The part that starts open while uncontrolled.' },
+    { name: 'scrollState', type: 'ScrollState?', default: 'null', description: 'Pass the enclosing page\'s <code>ScrollState</code> so the card fills remaining page height when stacked and keeps opened parts in view.' },
+  ]}
+/>
+
+Each part is a `NockerlCutPart`:
+
+<PropsTable
+  of="NockerlCutPart"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'id', type: 'String', required: true, description: 'Stable identifier passed to <code>open</code> and <code>onOpenChange</code>.' },
+    { name: 'name', type: 'String', required: true, description: 'The heading of the part.' },
+    { name: 'sign', type: '@Composable () -> Unit', required: true, description: 'A sign (drawn 48 dp) or a photo, such as <code>NockerlAvatar</code>, that turns with the name.' },
+    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'What stands inside the part while it is open. Not composed while closed.' },
+  ]}
+/>
+
+</Fragment>
+<Fragment slot="swift">
+
+There is no `NockerlCutCard` on Swift yet.
+
+</Fragment>
+</DocTabs>
+
+<DocCallout tone="note" title="Where the platforms differ">
+- **Web and Kotlin:** both ship `NockerlCutCard` with the same 3-degree cut geometry, springs, lazy content mounting, slanted focus
+  ring, and 980 layout switch. On the web, the card fills a flex column by itself; on Kotlin, passing `scrollState` fills the
+  remaining viewport inside a scrolling `Column` without counting pixels.
+- **Swift:** has none yet.
+</DocCallout>

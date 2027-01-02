@@ -65,12 +65,57 @@ export function SessionList({ sessions, activeId, onSelect }: SessionListProps) 
 <Fragment slot="kotlin">
 
 ```kotlin
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import com.dizyx.nockerl.design.components.NockerlLeadingStatusMark
+import com.dizyx.nockerl.design.components.NockerlListItem
 import com.dizyx.nockerl.design.components.NockerlListItemRow
+import com.dizyx.nockerl.design.components.NockerlSelect
+import com.dizyx.nockerl.design.components.NockerlSwitch
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 
-// The row adds no padding, background or click of its own. Those
-// go on the modifier.
+// Finished rows on a card, for settings and action lists.
+NockerlListItem(
+    primary = "Backup",
+    secondary = "When the cluster is off",
+    leadingIcon = { Icon(Icons.Filled.Cloud, contentDescription = null) },
+    trailing = {
+        NockerlSelect(
+            label = "Backup",
+            options = listOf("DeepInfra", "Venice"),
+            selected = backup,
+            onSelect = { backup = it },
+            optionLabel = { it },
+            quiet = true,
+        )
+    },
+)
+NockerlListItem(
+    primary = "API tokens",
+    leadingIcon = { Icon(Icons.Filled.Key, contentDescription = null) },
+    trailing = { Text("3") },
+    chevron = true,
+    divider = true,
+    onClick = ::openTokens,
+)
+NockerlListItem(
+    primary = "Vibrate",
+    divider = true,
+    trailing = {
+        NockerlSwitch(
+            checked = vibrate,
+            onCheckedChange = { vibrate = it },
+            contentDescription = "Vibrate",
+        )
+    },
+)
+
+// NockerlListItemRow adds no padding, background or click of its own.
+// Use it for custom task or inbox layouts that bring their own status mark.
 NockerlListItemRow(
     leadingMark = {
         NockerlLeadingStatusMark(
@@ -86,24 +131,6 @@ NockerlListItemRow(
     trailing = { Icon(Icons.Filled.ChevronRight, contentDescription = null) },
 ) {
     Text(task.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-}
-
-// The same row for a setting and its value.
-NockerlListItemRow(
-    leadingMark = {
-        NockerlLeadingStatusMark(
-            icon = Icons.Filled.Palette,
-            tint = LocalNockerlColors.current.onCardMuted,
-            contentDescription = null,               // the text beside it already says "Theme"
-        )
-    },
-    modifier = Modifier
-        .fillMaxWidth()
-        .clickable(onClick = ::openThemePicker)
-        .padding(horizontal = 16.dp, vertical = 12.dp),
-) {
-    Text("Theme", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-    Text("System", color = LocalNockerlColors.current.onCardMuted, style = MaterialTheme.typography.bodyMedium)
 }
 ```
 
@@ -296,6 +323,28 @@ NockerlCard {
 </Fragment>
 <Fragment slot="kotlin">
 
+`NockerlListItem` is a flat finished row for settings and action lists: at least 56 dp high (48 dp touch floor), thin `cardHairline`
+divider when requested (or automatically inside [`NockerlCutCard`](/components/cut-card/)), and one TalkBack node for the row while
+keeping switches, buttons, and selects at the end as separate controls. Status signs, expandable details, and selection checks are not
+part of `NockerlListItem` on Kotlin yet.
+
+<PropsTable
+  of="NockerlListItem"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'primary', type: 'String', required: true, description: 'Main text of the row.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'secondary', type: 'String?', default: 'null', description: 'Smaller second line below <code>primary</code>.' },
+    { name: 'leadingIcon', type: '(@Composable () -> Unit)?', default: 'null', description: 'Icon at the start of the row, tinted from the row state.' },
+    { name: 'trailing', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'Content at the end of the row, before any <code>chevron</code> (switch, quiet select, count, or button).' },
+    { name: 'chevron', type: 'Boolean', default: 'false', description: 'Shows a navigation arrow at the end when the row leads somewhere.' },
+    { name: 'danger', type: 'Boolean', default: 'false', description: 'Tints the text and leading icon in the error color for a destructive action.' },
+    { name: 'enabled', type: 'Boolean', default: 'true', description: 'Dims the row and disables <code>onClick</code> when <code>false</code>.' },
+    { name: 'divider', type: 'Boolean', default: 'false', description: 'Draws a 1 dp <code>cardHairline</code> along the top edge of the row.' },
+    { name: 'onClick', type: '(() -> Unit)?', default: 'null', description: 'Makes the whole row one clickable button.' },
+  ]}
+/>
+
 `NockerlListItemRow` puts a mark, some content and something at the end beside each other. It adds no height, no padding, no
 background and no click.
 
@@ -344,10 +393,11 @@ group of rows:
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Web:** `NockerlListItem` is a finished row. It brings its padding, the line to the next row, the look of a chosen row and
+- **Web:** `NockerlListItem` is a finished row. It brings its padding, the line to the next row, status signs, the look of a chosen row,
   what a click does, and it can open.
-- **Kotlin:** `NockerlListItemRow` only puts the parts beside each other. Padding, click, background and the line to the next row
-  are up to the app.
+- **Kotlin:** `NockerlListItem` covers settings and action rows (leading icon, primary and secondary text, trailing controls, chevron,
+  danger, enabled, divider, click, and TalkBack merging), but has no status signs, no opening, and no check for a chosen row yet.
+  `NockerlListItemRow` remains the lower-level scaffold for custom task and inbox rows.
 - **Swift:** has no row, but a heading for a group.
 - **A row that is chosen:** only the web draws it, with cyan words, a check, and cyan lines to the rows beside it. On Kotlin and
   Swift the app draws it, and without a colored ground.
