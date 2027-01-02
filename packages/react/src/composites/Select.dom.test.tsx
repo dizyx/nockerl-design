@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { NockerlSelect, type NockerlSelectOption, type NockerlSelectProps } from './Select.js';
+import { NockerlTextArea } from './TextArea.js';
 
 const act = (React as unknown as { act: (run: () => void | Promise<void>) => Promise<void> }).act;
 let root: Root | undefined;
@@ -189,4 +190,126 @@ test('each group has its heading once', async () => {
   const { host, button } = await show({ grouped: true });
   await act(() => button.click());
   expect([...host.querySelectorAll('.nk-sel__group')].map((heading) => heading.textContent)).toEqual(['Cloud', 'Own']);
+});
+
+const ACCOUNTS: readonly NockerlSelectOption[] = [
+  { value: 'p2', label: 'Personal 2', note: '38% left', secondary: '38% left' },
+  { value: 'p1', label: 'Personal 1', note: '26% left', secondary: '26% left, reads the whole chat once' },
+  { value: 'club', label: 'Alpine Club', note: '100% left', secondary: '100% left, reads the whole chat once' },
+];
+
+test('a note stands behind the chosen name in the normal field too, and without one nothing changes', async () => {
+  const plain = await show({ value: 'l' });
+  expect([plain.host.querySelectorAll('.nk-sel__note').length, plain.host.querySelectorAll('.nk-sel__text').length, plain.button.textContent]).toEqual([0, 0, 'Large']);
+
+  const withNote = await show({ label: 'Account', options: ACCOUNTS, value: 'p2' });
+  expect([
+    withNote.host.querySelector('.nk-sel__value')?.textContent,
+    withNote.host.querySelector('.nk-sel__note')?.textContent,
+    withNote.host.querySelectorAll('.nk-well').length,
+  ]).toEqual(['Personal 2', '38% left', 1]);
+});
+
+test('a quiet select has no well, visible label, or help line, and a screen reader still hears its label', async () => {
+  const { host, button, options, open } = await show({
+    label: 'Account',
+    options: ACCOUNTS,
+    value: 'p2',
+    helperText: 'Ignored in quiet mode',
+    errorText: 'Also ignored in quiet mode',
+    quiet: true,
+  });
+  expect([
+    host.querySelectorAll('label').length,
+    host.querySelectorAll('.nk-well').length,
+    host.querySelectorAll('.nk-sel__help').length,
+    button.classList.contains('nk-sel__trigger--quiet'),
+    button.getAttribute('aria-label'),
+    button.hasAttribute('aria-labelledby'),
+    host.querySelector('.nk-sel__value')?.textContent,
+    host.querySelector('.nk-sel__note')?.textContent,
+  ]).toEqual([0, 0, 0, true, 'Account', false, 'Personal 2', '38% left']);
+
+  await act(() => button.click());
+  const list = host.querySelector('[role=listbox]')!;
+  expect([open(), list.getAttribute('aria-label'), list.hasAttribute('aria-labelledby')]).toEqual([true, 'Account', false]);
+  expect(options().map((o) => o.querySelector('.nk-opt__primary')?.textContent)).toEqual(['Personal 2', 'Personal 1', 'Alpine Club']);
+  expect(options().map((o) => o.querySelector('.nk-opt__secondary')?.textContent)).toEqual([
+    '38% left',
+    '26% left, reads the whole chat once',
+    '100% left, reads the whole chat once',
+  ]);
+});
+
+test('a quiet select supports all keys of the normal select', async () => {
+  const { host, button, press, open, heard, at } = await show({ label: 'Account', options: ACCOUNTS, value: 'p2', quiet: true });
+  await press('Enter');
+  expect([open(), at()?.startsWith('Personal 2')]).toEqual([true, true]);
+  await press('ArrowDown');
+  expect(at()?.startsWith('Personal 1')).toBe(true);
+  await press('End');
+  expect(at()?.startsWith('Alpine Club')).toBe(true);
+  await press('Home');
+  expect(at()?.startsWith('Personal 2')).toBe(true);
+  await press('a');
+  expect(at()?.startsWith('Alpine Club')).toBe(true);
+  await press('Enter');
+  expect([open(), heard, host.querySelector('.nk-sel__value')?.textContent, host.querySelector('.nk-sel__note')?.textContent]).toEqual([
+    false,
+    ['club'],
+    'Alpine Club',
+    '100% left',
+  ]);
+
+  // Escape and Tab close without choosing.
+  await press('ArrowDown', 'ArrowDown', 'Escape');
+  expect([open(), heard]).toEqual([false, ['club']]);
+  await press(' ', 'ArrowDown', 'Tab');
+  expect([open(), heard]).toEqual([false, ['club']]);
+
+  // Closed type-ahead picks without opening.
+  setSystemTime(Date.now() + 1000);
+  await press('p');
+  expect([open(), heard]).toEqual([false, ['club', 'p2']]);
+  expect(button.getAttribute('aria-expanded')).toBe('false');
+});
+
+test('a quiet select inside NockerlTextArea opens on click without moving focus into the textarea', async () => {
+  await act(() => root?.unmount());
+  const host = document.body.appendChild(document.createElement('div'));
+  root = createRoot(host);
+  function Row() {
+    const [text, setText] = useState('Check the south ridge');
+    const [account, setAccount] = useState<string | null>('p2');
+    return (
+      <NockerlTextArea
+        label="Idea 1"
+        showLabel={false}
+        value={text}
+        onChange={setText}
+        onMic={() => {}}
+        accessory={<NockerlSelect quiet label="Account" options={ACCOUNTS} value={account} onChange={setAccount} />}
+      />
+    );
+  }
+  await act(() => root!.render(<Row />));
+  const ta = host.querySelector('textarea')!;
+  const sel = host.querySelector<HTMLButtonElement>('button[role=combobox]')!;
+  await act(() => void sel.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })));
+  await act(() => sel.click());
+  expect([
+    document.activeElement === ta,
+    document.activeElement === sel,
+    host.querySelectorAll('.nk-above:not([inert]) [role=listbox]').length,
+  ]).toEqual([false, true, 1]);
+});
+
+test('a quiet select renders no list on the server and does nothing when disabled', async () => {
+  const html = renderToString(<NockerlSelect quiet label="Account" options={ACCOUNTS} value="p2" onChange={() => {}} />);
+  expect([html.includes('Personal 2'), html.includes('38% left'), html.includes('Personal 1'), html.includes('popover=')]).toEqual([true, true, false, false]);
+
+  const off = await show({ label: 'Account', options: ACCOUNTS, value: 'p2', quiet: true, disabled: true });
+  await act(() => off.button.click());
+  await off.press('Enter', 'a');
+  expect([off.button.disabled, off.open(), off.heard]).toEqual([true, false, []]);
 });

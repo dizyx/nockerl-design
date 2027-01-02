@@ -111,6 +111,8 @@ data class NockerlSelectChosen(
  * @param errorText what went wrong. It stands in the place of [helperText], in red, and the field gets a red edge.
  * @param isLoading the options are on their way. Nobody can open the list then, and what is chosen stays.
  * @param onRetry a small button "Retry" at the end of the [errorText]. It is only there together with it.
+ * @param quiet for a place that already has a ground of its own, such as the lower line of a [NockerlTextArea]. Closed,
+ *   it is only the chosen words, their note, and a small arrow, with no ground, edge, visible label, or line below.
  */
 @Composable
 fun <T> NockerlSelect(
@@ -129,6 +131,7 @@ fun <T> NockerlSelect(
     errorText: String? = null,
     isLoading: Boolean = false,
     onRetry: (() -> Unit)? = null,
+    quiet: Boolean = false,
 ) {
     val canOpen = enabled && !isLoading && options.isNotEmpty()
     var hasOpened by remember { mutableStateOf(false) }
@@ -136,7 +139,7 @@ fun <T> NockerlSelect(
     // A list that had to close does not come back by itself.
     LaunchedEffect(canOpen) { if (!canOpen) hasOpened = false }
     var wide by remember { mutableIntStateOf(0) }
-    val placing = rememberMenuPlacing(isOfField = true)
+    val placing = rememberMenuPlacing(isOfField = !quiet)
     val field = remember { FocusRequester() }
     val look =
         SelectLook(
@@ -153,18 +156,28 @@ fun <T> NockerlSelect(
         placing = placing,
         modifier = modifier.onSizeChanged { wide = it.width },
         button = {
-            Column(verticalArrangement = Arrangement.spacedBy(Space.space1)) {
-                Text(
-                    text = label,
-                    // The field says it, too.
-                    modifier = Modifier.semantics { hideFromAccessibility() },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = LocalNockerlColors.current.onCardMuted,
+            if (quiet) {
+                SelectQuietField(
+                    label = label,
+                    look = look,
+                    placing = placing,
+                    modifier = Modifier.focusRequester(field),
+                    onOpen = { hasOpened = canOpen },
                 )
-                SelectField(label, look, Modifier.focusRequester(field), onOpen = { hasOpened = canOpen })
-                SelectHelp(label, helperText, errorText, onRetry) {
-                    // The button goes away in a moment, and whoever came with the keyboard stays here.
-                    field.requestFocus()
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.space1)) {
+                    Text(
+                        text = label,
+                        // The field says it, too.
+                        modifier = Modifier.semantics { hideFromAccessibility() },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = LocalNockerlColors.current.onCardMuted,
+                    )
+                    SelectField(label, look, Modifier.focusRequester(field), onOpen = { hasOpened = canOpen })
+                    SelectHelp(label, helperText, errorText, onRetry) {
+                        // The button goes away in a moment, and whoever came with the keyboard stays here.
+                        field.requestFocus()
+                    }
                 }
             }
         },
@@ -173,7 +186,7 @@ fun <T> NockerlSelect(
             rows = options.map { SelectRow(optionLabel(it), optionIcon(it), optionSecondary(it)) },
             chosen = options.indexOf(selected),
             isOpen = isOpen,
-            field = wide,
+            field = if (quiet) 0 else wide,
             placing = placing,
             shown = shown,
             onLeave = { hasOpened = false },
@@ -186,7 +199,7 @@ fun <T> NockerlSelect(
 }
 
 /** What the closed field shows. */
-private class SelectLook(
+internal class SelectLook(
     val chosen: NockerlSelectChosen?,
     val placeholder: String,
     val errorText: String?,

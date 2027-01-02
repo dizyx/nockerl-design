@@ -8,9 +8,11 @@ import {
   NockerlIcon,
   NockerlIconButton,
   NockerlPanelRow,
+  NockerlSelect,
   NockerlSessionChipsBar,
   NockerlSessionPanel,
   NockerlTextArea,
+  type NockerlSelectOption,
   type NockerlSession,
 } from '../packages/react/src/index';
 import type { Scene } from './scene';
@@ -18,8 +20,13 @@ import type { Scene } from './scene';
 const nothing = (): void => undefined;
 const CLOUD = <NockerlIcon strokeWidth={1.75} path="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />;
 const CROSS = <NockerlIcon path="M18 6 6 18M6 6l12 12" size="sm" />;
-const CHEV = <NockerlIcon path="m6 9 6 6 6-6" size="xs" />;
 const PLUS = <NockerlIcon name="plus" size="sm" />;
+
+const FORK_ACCOUNTS: NockerlSelectOption[] = [
+  { value: 'p2', label: 'Personal 2', note: '38% left', secondary: '38% left' },
+  { value: 'p1', label: 'Personal 1', note: '26% left', secondary: '26% left, reads the whole chat once' },
+  { value: 'club', label: 'Alpine Club', note: '100% left', secondary: '100% left, reads the whole chat once' },
+];
 
 const FORK_BASE: NockerlSession[] = [
   { id: 'main', name: 'Main', state: 'works', context: 0.44, runsOn: { model: 'Large 2.1', account: 'Personal 2', icon: CLOUD, left: 0.71 } },
@@ -28,8 +35,8 @@ const FORK_BASE: NockerlSession[] = [
 ];
 
 const FORK_ROWS = [
-  { id: 'one', name: 'South Ridge', text: 'Check the rain gauge along the south ridge', account: 'Personal 2' },
-  { id: 'two', name: 'East Fence', text: 'Read the soil sensors by the east fence', account: 'Alpine Club' },
+  { id: 'one', name: 'South Ridge', text: 'Check the rain gauge along the south ridge', account: 'p2' },
+  { id: 'two', name: 'East Fence', text: 'Read the soil sensors by the east fence', account: 'club' },
 ];
 
 const FORK_SCENE_STYLES = `
@@ -38,7 +45,6 @@ const FORK_SCENE_STYLES = `
   .nk-fk-rows { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 }
 .nk-fk-says { margin: 0; color: var(--color-on-chrome-muted); }
-.nk-fk-acc { display: inline-flex; align-items: center; padding-inline-start: var(--space-1); }
 .nk-fk-slot { display: flex; justify-content: center; width: 100%; }
 .nk-fk-mid { min-height: 260px; align-items: flex-start; }
 `;
@@ -67,9 +73,13 @@ function ForkPanel() {
               onMic={nothing}
               corner={<NockerlIconButton icon={CROSS} label={`Remove ${r.name}`} size={32} onClick={nothing} />}
               accessory={
-                <span className="nk-fk-acc">
-                  <NockerlButton variant="ghost" size="sm" text={r.account} trailingIcon={CHEV} onClick={nothing} />
-                </span>
+                <NockerlSelect
+                  quiet
+                  label={`Account for ${r.name}`}
+                  options={FORK_ACCOUNTS}
+                  value={r.account}
+                  onChange={nothing}
+                />
               }
             />
           </NockerlPanelRow>
