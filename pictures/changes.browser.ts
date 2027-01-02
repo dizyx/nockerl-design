@@ -174,3 +174,81 @@ test('a finger has more room than a mouse', async () => {
   await show(FILES);
   expect(await highs()).toEqual([48, 44]);
 });
+
+test('a file that is only being written without lines yet has default pointer, no hover or press feel, ignores click/Enter/Space, and unlocks on the same button', async () => {
+  await close();
+  await begins();
+  const draft: NockerlChangedFile = { path: 'src/draft.ts', isWriting: true };
+  await show([draft, ...FILES]);
+
+  const draftRow = page.locator('.nk-chr__row[data-id="src/draft.ts"]');
+  const liveRow = page.locator('.nk-chr__row[data-id="src/a.ts"]');
+
+  // Normal pointer on locked row, hand pointer on openable row.
+  const cursors = await page.evaluate(() => [
+    getComputedStyle(document.querySelector('.nk-chr__row[data-id="src/draft.ts"]')!).cursor,
+    getComputedStyle(document.querySelector('.nk-chr__row[data-id="src/a.ts"]')!).cursor,
+  ]);
+  expect(cursors).toEqual(['default', 'pointer']);
+
+  // Hovering the locked row adds no background ground; hovering an openable row does.
+  const draftBox = (await draftRow.boundingBox())!;
+  const liveBox = (await liveRow.boundingBox())!;
+  await page.mouse.move(draftBox.x + draftBox.width / 2, draftBox.y + draftBox.height / 2);
+  await wait(200);
+  const draftHoverBg = await draftRow.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(draftHoverBg).toBe('rgba(0, 0, 0, 0)');
+
+  // Pressing the locked row does not shrink or light up, and releasing does not call onOpen.
+  await page.mouse.down();
+  await wait(200);
+  const draftActive = await draftRow.evaluate((el) => ({
+    bg: getComputedStyle(el).backgroundColor,
+    transform: getComputedStyle(el).transform,
+  }));
+  expect(draftActive).toEqual({ bg: 'rgba(0, 0, 0, 0)', transform: 'none' });
+  await page.mouse.up();
+  expect(await opened()).toEqual([]);
+
+  // Contrast: hovering and pressing an openable row lights up and shrinks.
+  await page.mouse.move(liveBox.x + liveBox.width / 2, liveBox.y + liveBox.height / 2);
+  await wait(200);
+  const liveHoverBg = await liveRow.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(liveHoverBg).not.toBe('rgba(0, 0, 0, 0)');
+  await page.mouse.down();
+  await wait(200);
+  const liveActiveTransform = await liveRow.evaluate((el) => getComputedStyle(el).transform);
+  expect(liveActiveTransform).not.toBe('none');
+  await page.mouse.up();
+  expect(await opened()).toEqual(['src/a.ts']);
+  await wait(1500);
+  await page.keyboard.press('Escape');
+  await wait(1500);
+
+  // Arrow keys still reach the locked row, and Enter/Space do nothing while locked.
+  await page.evaluate(() => document.querySelector<HTMLElement>('.nk-chr__row[data-id="src/a.ts"]')!.focus());
+  await page.keyboard.press('ArrowUp');
+  expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset['id'])).toBe('src/draft.ts');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
+  expect(await opened()).toEqual([]);
+
+  // Once the first line arrives, the exact same button stays focused, becomes pointer, and Enter opens it.
+  await page.evaluate(() => {
+    (globalThis as unknown as { __draftBtn?: Element }).__draftBtn = document.querySelector('.nk-chr__row[data-id="src/draft.ts"]')!;
+  });
+  await give([{ ...draft, added: 1 }, ...FILES]);
+  await wait(50);
+  const unlocked = await page.evaluate(() => {
+    const btn = document.querySelector<HTMLElement>('.nk-chr__row[data-id="src/draft.ts"]')!;
+    return {
+      sameNode: btn === (globalThis as unknown as { __draftBtn?: Element }).__draftBtn,
+      stillFocused: document.activeElement === btn,
+      ariaDisabled: btn.getAttribute('aria-disabled'),
+      cursor: getComputedStyle(btn).cursor,
+    };
+  });
+  expect(unlocked).toEqual({ sameNode: true, stillFocused: true, ariaDisabled: null, cursor: 'pointer' });
+  await page.keyboard.press('Enter');
+  expect(await opened()).toEqual(['src/draft.ts']);
+});

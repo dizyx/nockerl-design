@@ -3,8 +3,8 @@
  * at the top of its page.
  *
  * A part is not finished when one of our apps needs it on a platform where it is missing. A platform that never needs a
- * part does not count. Nockerl Voice has no chat, for example, so nobody misses a message on the Mac. And an early version
- * is in a package already, but not as it will stay. A part that is in no package at all has no page.
+ * part does not count. Nockerl Voice has no chat, for example, so nobody misses a message on the Mac. A part that is in no
+ * package at all has no page.
  *
  * Is a part there? Then take out its line. scripts/wip.test.ts says so, too, as soon as the package has it.
  */
@@ -22,13 +22,10 @@ const WEB = [
 /** Our app for Android needs them, and the Kotlin package does not have them. */
 const ANDROID = ['tree'];
 
-/** They are there to try, and will still change. */
-const EARLY = ['nav-line', 'project-page'];
-
 export interface Unfinished {
-  /** The name that the package does not have yet, or only early. */
+  /** The name that the package does not have yet. */
   name: string;
-  on: 'web' | 'kotlin' | 'early';
+  on: 'web' | 'kotlin';
   /** In words. */
   missing: string;
 }
@@ -39,5 +36,4 @@ const all = (pages: string[], on: Unfinished['on'], missing: string): [string, U
 export const wip = new Map([
   ...all(WEB, 'web', 'Not in the web package yet'),
   ...all(ANDROID, 'kotlin', 'Not in the Kotlin package yet'),
-  ...all(EARLY, 'early', 'An early version, and it will still change'),
 ]);

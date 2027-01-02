@@ -5,6 +5,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
+import { useSessionPanelFoot } from '../behaviors/useSessionPanelFoot.js';
 import { useSessionPanelPages } from '../behaviors/useSessionPanelPages.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
@@ -30,61 +31,30 @@ const PENCIL_ICON = (
 
 export const NOCKERL_SESSION_PANEL_STYLES = `
 .nk-spn {
-  container: nk-session-panel / inline-size;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  width: 100%;
-  min-height: 0;
-  color: var(--color-on-chrome);
-  font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans);
+  container: nk-session-panel / inline-size; box-sizing: border-box; display: flex; flex-direction: column; flex: 1 1 auto; width: 100%; min-height: 0;
+  color: var(--color-on-chrome); font: var(--font-weight-light) var(--font-size-14)/var(--font-line-height-20) var(--font-family-sans);
 }
 .nk-spn:focus { outline: none; }
 
 /* The head stays fixed when the page below scrolls. Below 600, choice wraps onto a full-width second row. */
 .nk-spn__head {
-  box-sizing: border-box;
-  flex: 0 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-3);
-  row-gap: calc(var(--space-3) + var(--space-0-5));
+  box-sizing: border-box; flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center;
+  column-gap: var(--space-3); row-gap: calc(var(--space-3) + var(--space-0-5));
   padding: calc(var(--space-2) + var(--space-0-5)) calc(var(--space-3) + var(--space-0-5)) 0;
 }
 .nk-spn__title {
-  box-sizing: border-box;
-  order: 1;
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: var(--space-12);
-  display: flex;
-  align-items: center;
-  padding-inline-start: var(--space-1);
+  box-sizing: border-box; order: 1; flex: 1 1 0; min-width: 0; min-height: var(--space-12);
+  display: flex; align-items: center; padding-inline-start: var(--space-1);
 }
 .nk-spn__name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: var(--font-weight-extralight) var(--font-size-28)/var(--font-line-height-36) var(--font-family-sans);
-  color: var(--color-on-chrome);
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: var(--font-weight-extralight) var(--font-size-28)/var(--font-line-height-36) var(--font-family-sans); color: var(--color-on-chrome);
 }
 .nk-spn__title--editable .nk-spn__name { cursor: text; }
 .nk-spn__pencil {
-  box-sizing: border-box;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-inline-start: var(--space-2);
-  padding: var(--space-1);
-  border: 0;
-  border-radius: var(--radius-small);
-  background: transparent;
-  color: var(--color-on-chrome-muted);
-  cursor: pointer;
+  box-sizing: border-box; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  margin-inline-start: var(--space-2); padding: var(--space-1); border: 0; border-radius: var(--radius-small);
+  background: transparent; color: var(--color-on-chrome-muted); cursor: pointer;
   transition: color .12s var(--motion-easing-standard), background-color .12s var(--motion-easing-standard);
 }
 .nk-spn__pencil:hover { color: var(--color-on-chrome); background: color-mix(in srgb, var(--color-on-chrome) 6%, transparent); }
@@ -92,55 +62,24 @@ export const NOCKERL_SESSION_PANEL_STYLES = `
 .nk-spn__pencil svg { display: block; width: ${PENCIL_SIZE}px; height: ${PENCIL_SIZE}px; }
 
 .nk-spn__input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
+  box-sizing: border-box; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; outline: 0; background: transparent;
   font: var(--font-weight-extralight) var(--font-size-28)/var(--font-line-height-36) var(--font-family-sans);
-  color: var(--color-on-chrome);
-  caret-color: var(--color-accent-primary);
+  color: var(--color-on-chrome); caret-color: var(--color-accent-primary);
 }
 .nk-spn__input::placeholder { color: var(--color-on-chrome-muted); }
 .nk-spn__input::selection { background: var(--color-accent-primary-soft); color: var(--color-on-chrome); }
 
-.nk-spn__trailing {
-  box-sizing: border-box;
-  order: 2;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-}
-.nk-spn__choice {
-  box-sizing: border-box;
-  order: 4;
-  flex: 0 0 100%;
-  width: 100%;
-  min-width: 0;
-}
+.nk-spn__trailing { box-sizing: border-box; order: 2; flex: 0 0 auto; display: flex; align-items: center; }
+.nk-spn__choice { box-sizing: border-box; order: 4; flex: 0 0 100%; width: 100%; min-width: 0; }
 
 /* The one filled round button (48). Off: hairline in place of the fill and muted arrow. */
 .nk-spn__start {
-  box-sizing: border-box;
-  order: 3;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: var(--space-12);
-  height: var(--space-12);
-  margin: 0;
-  padding: 0;
-  border: var(--space-px) solid transparent;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-primary);
-  color: var(--color-on-accent);
+  box-sizing: border-box; order: 3; flex: 0 0 auto; display: grid; place-items: center;
+  width: var(--space-12); height: var(--space-12); margin: 0; padding: 0;
+  border: var(--space-px) solid transparent; border-radius: var(--radius-pill);
+  background: var(--color-accent-primary); color: var(--color-on-accent);
   box-shadow: inset 0 var(--space-px) 0 color-mix(in srgb, var(--color-core-white) 28%, transparent);
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   transition: filter .12s var(--motion-easing-standard), transform .12s var(--motion-easing-standard), background-color .16s var(--motion-easing-standard), border-color .16s var(--motion-easing-standard), color .16s var(--motion-easing-standard);
 }
 .nk-spn__start svg { display: block; width: var(--icon-xl); height: var(--icon-xl); }
@@ -148,62 +87,41 @@ export const NOCKERL_SESSION_PANEL_STYLES = `
 .nk-spn__start:active:not(:disabled) { transform: scale(.94); filter: brightness(.92); }
 .nk-spn__start:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 .nk-spn__start:disabled {
-  border-color: var(--color-chrome-hairline);
-  background: none;
-  color: var(--color-on-chrome-muted);
-  box-shadow: none;
-  cursor: not-allowed;
+  border-color: var(--color-chrome-hairline); background: none; color: var(--color-on-chrome-muted); box-shadow: none; cursor: not-allowed;
 }
 
 /* The scrollable page area. Padding lives inside so focus rings are never clipped. */
-.nk-spn__body {
-  box-sizing: border-box;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-.nk-spn__stage {
-  box-sizing: border-box;
-  position: relative;
-}
+.nk-spn__body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.nk-spn__body--foot { scroll-padding-bottom: calc(var(--nk-spn-foot-h, calc(var(--space-12) + var(--space-6))) + var(--space-2)); }
+.nk-spn__stage { box-sizing: border-box; position: relative; }
 .nk-spn__page {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--space-3) + var(--space-0-5));
-  padding: calc(var(--space-3) + var(--space-0-5));
+  box-sizing: border-box; display: flex; flex-direction: column;
+  gap: calc(var(--space-3) + var(--space-0-5)); padding: calc(var(--space-3) + var(--space-0-5));
 }
+.nk-spn__page--foot { padding-bottom: 0; }
 .nk-spn__page:focus { outline: none; }
 .nk-spn__page > p { margin: 0; }
-.nk-spn__page--leaving {
-  position: absolute;
-  inset: 0 0 auto 0;
-  pointer-events: none;
+.nk-spn__page--leaving { position: absolute; inset: 0 0 auto 0; pointer-events: none; }
+.nk-spn__page--entering { position: absolute; inset: 0 0 auto 0; }
+.nk-spn__foot {
+  box-sizing: border-box; position: sticky; bottom: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  margin: 0 calc(-1 * (var(--space-3) + var(--space-0-5)));
+  padding: var(--space-2) calc(var(--space-3) + var(--space-0-5)) calc(var(--space-3) + var(--space-0-5));
+  background: var(--color-chrome-surface);
 }
-.nk-spn__page--entering {
-  position: absolute;
-  inset: 0 0 auto 0;
-}
+.nk-spn__foot:not(:first-child) { margin-top: calc(-1 * var(--space-2)); }
+.nk-spn__foot-start { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+.nk-spn__foot .nk-spn__start { order: 0; }
 
 @container nk-session-panel (width >= ${PANEL_WIDE}px) {
-  .nk-spn__head {
-    flex-wrap: nowrap;
-    gap: var(--space-5);
-    padding: var(--space-3) var(--space-5) 0;
-  }
-  .nk-spn__choice {
-    order: 2;
-    flex: 0 0 ${CHOICE_WIDE}px;
-    width: ${CHOICE_WIDE}px;
-  }
+  .nk-spn__head { flex-wrap: nowrap; gap: var(--space-5); padding: var(--space-3) var(--space-5) 0; }
+  .nk-spn__choice { order: 2; flex: 0 0 ${CHOICE_WIDE}px; width: ${CHOICE_WIDE}px; }
   .nk-spn__trailing { order: 3; }
   .nk-spn__start { order: 4; }
-  .nk-spn__page {
-    gap: var(--space-4);
-    padding: var(--space-4) var(--space-5) var(--space-5);
-  }
+  .nk-spn__page { gap: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); }
+  .nk-spn__page--foot { padding-bottom: 0; }
+  .nk-spn__foot { margin-inline: calc(-1 * var(--space-5)); padding: var(--space-2) var(--space-5) var(--space-5); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -230,6 +148,8 @@ export interface NockerlSessionPanelProps {
   startLabel?: string | undefined;
   /** Identifies the current page. When this changes, the frame transitions smoothly to the new content. */
   page?: string | undefined;
+  /** Stands at the start of a last line of the page, with the start button at its end instead of in the head. */
+  foot?: ReactNode;
   /** What stands on the current page. */
   children?: ReactNode;
   /** Extra class on the panel section. */
@@ -250,6 +170,7 @@ export function NockerlSessionPanel({
   startDisabled = false,
   startLabel,
   page,
+  foot,
   children,
   className,
   style,
@@ -356,16 +277,50 @@ export function NockerlSessionPanel({
     }
   };
 
+  const hasFoot = foot !== undefined && foot !== null && foot !== false;
+  const resolvedStartLabel = startLabel ?? (title.trim() ? `Start ${title.trim()}` : 'Start');
+  const startButton = onStart ? (
+    <button
+      type="button"
+      className="nk-spn__start"
+      aria-label={resolvedStartLabel}
+      disabled={startDisabled}
+      onClick={startDisabled ? undefined : onStart}
+    >
+      {ARROW_RIGHT}
+    </button>
+  ) : null;
+
+  const pageBody = (
+    <>
+      {children}
+      {hasFoot && (
+        <div className="nk-spn__foot">
+          <div className="nk-spn__foot-start">{foot}</div>
+          {startButton}
+        </div>
+      )}
+    </>
+  );
+
   const { visitId, leaving, isTransitioning } = useSessionPanelPages({
     page,
-    children,
+    children: pageBody,
+    hasFoot,
     bodyRef,
     stageRef,
     currentRef,
     leavingRef,
   });
 
-  const resolvedStartLabel = startLabel ?? (title.trim() ? `Start ${title.trim()}` : 'Start');
+  useSessionPanelFoot({ hasFoot, visitId, bodyRef, currentRef });
+
+  const currentPageClass = ['nk-spn__page', hasFoot && 'nk-spn__page--foot', isTransitioning && 'nk-spn__page--entering']
+    .filter(Boolean)
+    .join(' ');
+  const leavingPageClass = leaving?.hasFoot
+    ? 'nk-spn__page nk-spn__page--foot nk-spn__page--leaving'
+    : 'nk-spn__page nk-spn__page--leaving';
 
   return (
     <section
@@ -415,22 +370,12 @@ export function NockerlSessionPanel({
         </div>
         {choice && <div className="nk-spn__choice">{choice}</div>}
         {trailing && <div className="nk-spn__trailing">{trailing}</div>}
-        {onStart && (
-          <button
-            type="button"
-            className="nk-spn__start"
-            aria-label={resolvedStartLabel}
-            disabled={startDisabled}
-            onClick={startDisabled ? undefined : onStart}
-          >
-            {ARROW_RIGHT}
-          </button>
-        )}
+        {!hasFoot && startButton}
       </div>
-      <div ref={bodyRef} className="nk-spn__body">
+      <div ref={bodyRef} className={hasFoot ? 'nk-spn__body nk-spn__body--foot' : 'nk-spn__body'}>
         <div ref={stageRef} className="nk-spn__stage">
           {leaving && (
-            <div key={leaving.id} ref={leavingRef} className="nk-spn__page nk-spn__page--leaving" data-page-state="leaving" inert>
+            <div key={leaving.id} ref={leavingRef} className={leavingPageClass} data-page-state="leaving" inert>
               {leaving.node}
             </div>
           )}
@@ -438,10 +383,10 @@ export function NockerlSessionPanel({
             key={visitId}
             ref={currentRef}
             tabIndex={-1}
-            className={isTransitioning ? 'nk-spn__page nk-spn__page--entering' : 'nk-spn__page'}
+            className={currentPageClass}
             data-page-state={isTransitioning ? 'entering' : 'shown'}
           >
-            {children}
+            {pageBody}
           </div>
         </div>
       </div>
@@ -451,12 +396,12 @@ export function NockerlSessionPanel({
 }
 
 /**
- * CONTAINER: renders the app's page content, optional first choice, and optional trailing label.
+ * CONTAINER: renders the app's page content, optional first choice, optional trailing label, and optional foot line.
  * OWNS button and input: the transparent heading input, the inline rename pencil, and the round 48 start button
  * with a hairline disabled state.
  */
 export const compose = {
-  slots: { default: { accepts: '*' }, choice: { accepts: '*' }, trailing: { accepts: '*' } },
+  slots: { default: { accepts: '*' }, choice: { accepts: '*' }, trailing: { accepts: '*' }, foot: { accepts: '*' } },
   owns: ['button', 'input'],
 } satisfies ComposeContract;
 

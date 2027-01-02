@@ -263,12 +263,16 @@ The mark adds no look of its own. When the start button runs, the app does both 
 ```tsx
 import { useState } from 'react';
 import {
+  NockerlButton,
+  NockerlIcon,
   NockerlPanelRow,
   NockerlSessionChipsBar,
   NockerlSessionPanel,
   NockerlTextArea,
   type NockerlSession,
 } from '@dizyx/nockerl-react';
+
+const PLUS = <NockerlIcon name="plus" size="sm" />;
 
 const initial: NockerlSession[] = [
   { id: 'main', name: 'Main', state: 'works', context: 0.44 },
@@ -302,7 +306,13 @@ export function ForkExample() {
       onPanelClose={() => setPanelOpen(false)}
       panel={
         panelOpen ? (
-          <NockerlSessionPanel title="Fork" onStart={startAll} startLabel="Start all" page="fork">
+          <NockerlSessionPanel
+            title="Fork"
+            onStart={startAll}
+            startLabel="Start all"
+            page="fork"
+            foot={<NockerlButton variant="ghost" size="sm" leadingIcon={PLUS} text="Another one" onClick={() => {}} />}
+          >
             <NockerlPanelRow id="south">
               <NockerlTextArea label="First idea" showLabel={false} value={first} onChange={setFirst} restRows={2} onMic={() => {}} />
             </NockerlPanelRow>
@@ -321,6 +331,9 @@ export function ForkExample() {
 <Fragment slot="kotlin">
 
 ```kotlin
+import com.dizyx.nockerl.design.components.NockerlButton
+import com.dizyx.nockerl.design.components.NockerlButtonSize
+import com.dizyx.nockerl.design.components.NockerlButtonVariant
 import com.dizyx.nockerl.design.components.NockerlSession
 import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
 import com.dizyx.nockerl.design.components.NockerlSessionPanel
@@ -364,7 +377,20 @@ fun ForkExample() {
         panel =
             if (panelOpen) {
                 {
-                    NockerlSessionPanel(title = "Fork", onStart = startAll, startLabel = "Start all", page = "fork") {
+                    NockerlSessionPanel(
+                        title = "Fork",
+                        onStart = startAll,
+                        startLabel = "Start all",
+                        page = "fork",
+                        foot = {
+                            NockerlButton(
+                                text = "Another one",
+                                onClick = {},
+                                variant = NockerlButtonVariant.GHOST,
+                                size = NockerlButtonSize.SM,
+                            )
+                        },
+                    ) {
                         NockerlTextArea(
                             value = first,
                             onValueChange = { first = it },
@@ -421,6 +447,7 @@ fun ForkExample() {
     { name: 'startEnabled', type: 'Boolean', default: 'true', description: 'Whether the start button is enabled. When <code>false</code>, a hairline replaces its fill and the arrow is muted.' },
     { name: 'startLabel', type: 'String?', default: 'null', description: 'Accessible name for the start button. Defaults to "Start" followed by the session name.' },
     { name: 'page', type: 'String?', default: 'null', description: 'Identifies the current page. When this changes, the height glides with the spring and the old page fades out before the new one enters.' },
+    { name: 'foot', type: '(@Composable () -> Unit)?', default: 'null', description: 'Stands at the start of a last line of the page, with the start button at its end instead of in the head.' },
     { name: 'content', type: '@Composable ColumnScope.() -> Unit', required: true, description: 'What stands on the current page.' },
   ]}
 />

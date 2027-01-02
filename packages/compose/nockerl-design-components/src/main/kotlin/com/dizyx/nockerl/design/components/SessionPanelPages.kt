@@ -1,11 +1,13 @@
 package com.dizyx.nockerl.design.components
 
-import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -24,11 +26,14 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalGraphicsContext
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.Space
 import kotlin.math.abs
 import kotlin.math.max
@@ -96,12 +101,15 @@ internal class SessionPageSwitchMotion : SpringClock(moves = false) {
 }
 
 /**
- * Hosts the scrollable page content of [NockerlSessionPanel] and animates transitions whenever [page] changes.
+ * Hosts the scrollable page content of [NockerlSessionPanel] (and its optional sticky [foot] line) and animates
+ * transitions whenever [page] changes.
  */
 @Composable
 internal fun SessionPanelPages(
     page: String?,
-    scrollState: ScrollState,
+    foot: (@Composable () -> Unit)?,
+    startSlot: (@Composable () -> Unit)?,
+    forkRegistry: ForkFlightRegistry?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val graphicsContext = LocalGraphicsContext.current
@@ -136,7 +144,6 @@ internal fun SessionPanelPages(
     }
 
     LaunchedEffect(motion) { motion.live() }
-    LaunchedEffect(visitId) { scrollState.scrollTo(0) }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -170,6 +177,13 @@ internal fun SessionPanelPages(
                 {
                     key(visitId) {
                         val layer = currentLayer
+                        val pageScroll = rememberScrollState()
+                        val bodyCoordsMod =
+                            if (forkRegistry != null) {
+                                Modifier.onGloballyPositioned { forkRegistry.updateBodyCoords(it) }
+                            } else {
+                                Modifier
+                            }
                         val blockHiddenTouches =
                             if (motion.isSwitching) {
                                 Modifier.pointerInput(motion) {
@@ -205,7 +219,29 @@ internal fun SessionPanelPages(
                                         }
                                     },
                         ) {
-                            SessionPanelPagePadding(content = content)
+                            Layout(
+                                contents =
+                                    listOf(
+                                        {
+                                            Box(
+                                                modifier =
+                                                    Modifier
+                                                        .fillMaxWidth()
+                                                        .then(bodyCoordsMod)
+                                                        .verticalScroll(pageScroll),
+                                            ) {
+                                                SessionPanelPagePadding(content = content, hasFoot = foot != null)
+                                            }
+                                        },
+                                        {
+                                            if (foot != null) {
+                                                SessionPanelFootBar(foot = foot, startSlot = startSlot)
+                                            }
+                                        },
+                                    ),
+                                modifier = Modifier.fillMaxWidth(),
+                                measurePolicy = PanelFootPageLayout,
+                            )
                         }
                     }
                 },
@@ -223,9 +259,21 @@ private class SessionPanelStageLayout(
     override fun Density.arrange(
         parts: List<List<Part>>,
         width: Int,
+    ): IntSize = arrangeIn(parts, width, 0..Constraints.Infinity)
+
+    override fun Density.arrangeIn(
+        parts: List<List<Part>>,
+        width: Int,
+        high: IntRange,
     ): IntSize {
         val current = parts.first().singleOrNull() ?: return IntSize(0, 0)
-        current.across(width)
+        if (width == Constraints.Infinity) {
+            current.fit(width)
+        } else if (high.last == Constraints.Infinity || !current.isReal) {
+            current.across(width)
+        } else {
+            current.across(width, 0..high.last)
+        }
         val naturalHeight = current.height
         if (!current.isReal || !motion.isSwitching) {
             if (current.isReal) motion.lastStageHeightPx = naturalHeight
@@ -234,10 +282,106 @@ private class SessionPanelStageLayout(
         }
         motion.updateToHeight(naturalHeight, density)
         val p = motion.progress
-        val stageH = (motion.fromHeightPx + (naturalHeight - motion.fromHeightPx) * p).coerceAtLeast(0.0).roundToInt()
+        val rawH = (motion.fromHeightPx + (naturalHeight - motion.fromHeightPx) * p).coerceAtLeast(0.0).roundToInt()
+        val stageH = if (high.last == Constraints.Infinity) rawH else rawH.coerceAtMost(high.last)
         motion.lastStageHeightPx = stageH
         current.at(0, 0)
         return IntSize(current.width, stageH)
+    }
+}
+
+/**
+ * Places the scrollable rows above the pinned foot bar so the foot stays at the lower edge on solid chrome ground
+ * while scrolling, and any focused or growing text field inside the scroll viewport stays strictly above the foot.
+ */
+private object PanelFootPageLayout : ArrangedLayout() {
+    override fun Density.arrange(
+        parts: List<List<Part>>,
+        width: Int,
+    ): IntSize = arrangeIn(parts, width, 0..Constraints.Infinity)
+
+    override fun Density.arrangeIn(
+        parts: List<List<Part>>,
+        width: Int,
+        high: IntRange,
+    ): IntSize {
+        val body = parts[0].singleOrNull()
+        val foot = parts[1].singleOrNull()
+        if (width == Constraints.Infinity) {
+            foot?.fit(width)
+            body?.fit(width)
+        } else {
+            foot?.across(width)
+            val footH = foot?.height ?: 0
+            if (high.last == Constraints.Infinity || body?.isReal != true) {
+                body?.across(width)
+            } else {
+                body.across(width, 0..(high.last - footH).coerceAtLeast(0))
+            }
+        }
+        val bodyH = body?.height ?: 0
+        val footH = foot?.height ?: 0
+        body?.at(0, 0)
+        foot?.at(0, bodyH)
+        val wide = if (width == Constraints.Infinity) maxOf(body?.width ?: 0, foot?.width ?: 0) else width
+        return IntSize(wide, bodyH + footH)
+    }
+}
+
+/** The last line of a page when `foot` is given: `foot` at the start, optional start arrow at the end. */
+@Composable
+private fun SessionPanelFootBar(
+    foot: @Composable () -> Unit,
+    startSlot: (@Composable () -> Unit)?,
+) {
+    val colors = LocalNockerlColors.current
+    Layout(
+        contents =
+            listOf(
+                foot,
+                { startSlot?.invoke() ?: Unit },
+            ),
+        modifier = Modifier.fillMaxWidth().background(colors.chromeSurface),
+        measurePolicy = SessionPanelFootRowLayout,
+    )
+}
+
+private object SessionPanelFootRowLayout : ArrangedLayout() {
+    override fun Density.arrange(
+        parts: List<List<Part>>,
+        width: Int,
+    ): IntSize {
+        val foot = parts[0].singleOrNull()
+        val start = parts[1].singleOrNull()
+        val isWide = width != Constraints.Infinity && width >= PANEL_WIDE.dp.roundToPx()
+        val padSide = (if (isWide) Space.space5 else PAGE_PAD_NARROW).roundToPx()
+        val padTop = FOOT_TOP_PAD.roundToPx()
+        val padBottom = (if (isWide) Space.space5 else PAGE_PAD_NARROW).roundToPx()
+        val gap = Space.space3.roundToPx()
+        val innerW = width.without(padSide * 2)
+
+        start?.fit(innerW)
+        val startTakes = if (start != null) start.width + gap else 0
+        foot?.fit(innerW.without(startTakes))
+
+        val rowH = maxOf(foot?.height ?: 0, start?.height ?: 0)
+        foot?.at(padSide, padTop + (rowH - foot.height) / 2)
+        if (start != null) {
+            val sx =
+                if (innerW == Constraints.Infinity) {
+                    padSide + (foot?.width ?: 0) + if (foot != null) gap else 0
+                } else {
+                    padSide + innerW - start.width
+                }
+            start.at(sx, padTop + (rowH - start.height) / 2)
+        }
+        val totalW =
+            if (width == Constraints.Infinity) {
+                padSide * 2 + (foot?.width ?: 0) + (if (foot != null && start != null) gap else 0) + (start?.width ?: 0)
+            } else {
+                width
+            }
+        return IntSize(totalW, padTop + rowH + padBottom)
     }
 }
 
@@ -246,7 +390,10 @@ private class SessionPanelStageLayout(
  * bottom from 600dp on) without using BoxWithConstraints, so IntrinsicSize.Min stays exact.
  */
 @Composable
-private fun SessionPanelPagePadding(content: @Composable ColumnScope.() -> Unit) {
+private fun SessionPanelPagePadding(
+    content: @Composable ColumnScope.() -> Unit,
+    hasFoot: Boolean,
+) {
     val gap = if (windowWidth() >= PANEL_WIDE.dp) Space.space4 else PAGE_PAD_NARROW
     Layout(
         contents =
@@ -259,7 +406,7 @@ private fun SessionPanelPagePadding(content: @Composable ColumnScope.() -> Unit)
                     )
                 },
             ),
-        measurePolicy = PanelPagePaddingLayout,
+        measurePolicy = if (hasFoot) PanelPageAboveFootLayout else PanelPagePaddingLayout,
     )
 }
 
@@ -280,4 +427,28 @@ private object PanelPagePaddingLayout : ArrangedLayout() {
     }
 }
 
+private object PanelPageAboveFootLayout : ArrangedLayout() {
+    override fun Density.arrange(
+        parts: List<List<Part>>,
+        width: Int,
+    ): IntSize {
+        val body = parts.first().singleOrNull() ?: return IntSize(0, 0)
+        val isWide = width != Int.MAX_VALUE && width >= PANEL_WIDE.dp.roundToPx()
+        val horiz = (if (isWide) Space.space5 else PAGE_PAD_NARROW).roundToPx()
+        val top = (if (isWide) Space.space4 else PAGE_PAD_NARROW).roundToPx()
+        val footTop = FOOT_TOP_PAD.roundToPx()
+        val gap = (if (isWide) Space.space4 else PAGE_PAD_NARROW).roundToPx()
+        val innerW = width.without(horiz * 2)
+        body.across(innerW)
+        if (body.height == 0) {
+            body.at(horiz, 0)
+            return IntSize(body.width + horiz * 2, (top - footTop).coerceAtLeast(0))
+        }
+        body.at(horiz, top)
+        val bottom = (gap - footTop).coerceAtLeast(0)
+        return IntSize(body.width + horiz * 2, body.height + top + bottom)
+    }
+}
+
 private val PAGE_PAD_NARROW = 14.dp
+private val FOOT_TOP_PAD = Space.space2

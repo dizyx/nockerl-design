@@ -128,16 +128,18 @@ internal fun TaskRow(
 internal fun Modifier.feelsFinger(
     touches: InteractionSource,
     beside: DrawScope.() -> Float = { TASK_LIGHT.toPx() },
-): Modifier = getsSmaller(touches, ROW_SHRINKS).lightsUp(touches, beside)
+    active: Boolean = true,
+): Modifier = getsSmaller(touches, ROW_SHRINKS, active).lightsUp(touches, beside, active = active)
 
 /** Under a finger it gets smaller, [by] a very small part of its size. */
 @Composable
 internal fun Modifier.getsSmaller(
     touches: InteractionSource,
     by: Float,
+    active: Boolean = true,
 ): Modifier {
     val isPressed by touches.collectIsPressedAsState()
-    val touch = animateFloatAsState(if (isPressed) 1f else 0f, ROW_FEELS, label = "nockerlTaskTouch")
+    val touch = animateFloatAsState(if (isPressed && active) 1f else 0f, ROW_FEELS, label = "nockerlTaskTouch")
     return graphicsLayer {
         scaleX = 1f - by * touch.value
         scaleY = scaleX
@@ -150,11 +152,12 @@ internal fun Modifier.lightsUp(
     touches: InteractionSource,
     beside: DrawScope.() -> Float = { TASK_LIGHT.toPx() },
     round: Dp = Radius.control,
+    active: Boolean = true,
 ): Modifier {
     val isPressed by touches.collectIsPressedAsState()
     val isUnderMouse by touches.collectIsHoveredAsState()
     val isReached by touches.collectIsFocusedAsState()
-    val isLit = isPressed || isUnderMouse || isReached
+    val isLit = (isPressed && active) || (isUnderMouse && active) || isReached
     val light = animateFloatAsState(if (isLit) 1f else 0f, ROW_FEELS, label = "nockerlTaskLight")
     val colors = LocalNockerlColors.current
     return drawBehind {

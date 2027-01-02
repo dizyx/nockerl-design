@@ -18,6 +18,7 @@ import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
@@ -37,6 +39,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.LayoutDirection
@@ -49,6 +52,7 @@ import com.dizyx.nockerl.design.components.NockerlFileName
 import com.dizyx.nockerl.design.components.NockerlFileViewer
 import com.dizyx.nockerl.design.components.NockerlPlace
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -315,6 +319,108 @@ class ChangesTest {
                 assertEquals("$num stays on one line", 1, node.lines.lineCount)
                 assertTrue("$num inside 230dp: ${node.place}", node.place.left >= 0f && node.place.right <= 230.5f)
             }
+        }
+    }
+
+    @Test
+    fun `writing file without lines is disabled for TalkBack, ignores tap and keys, and unlocks keeping focus`() {
+        turnScreenReaderOn()
+        files =
+            listOf(
+                NockerlChangedFile(path = "src/draft.ts", isWriting = true),
+                NockerlChangedFile(path = "src/zero.ts", isWriting = true, added = 0, removed = 0),
+                NockerlChangedFile(path = "src/live.ts", isWriting = true, added = 1),
+                NockerlChangedFile(path = "pictures/pump.png"),
+            )
+        lateinit var mode: InputModeManager
+        showInChat(content = {
+            mode = LocalInputModeManager.current
+            Box(Modifier.width(370.dp)) {
+                NockerlChanges(files = files, onOpen = { id, p -> opened += id to p })
+            }
+        }) {
+            val draftDesc = "draft.ts, being written, in src"
+            val zeroDesc = "zero.ts, being written, in src"
+            val liveDesc = "live.ts, being written, 1 new line, in src"
+            val picDesc = "pump.png, in pictures"
+
+            val draftNode = onNodeWithContentDescription(draftDesc).fetchSemanticsNode()
+            val zeroNode = onNodeWithContentDescription(zeroDesc).fetchSemanticsNode()
+            val liveNode = onNodeWithContentDescription(liveDesc).fetchSemanticsNode()
+            val picNode = onNodeWithContentDescription(picDesc).fetchSemanticsNode()
+
+            // TalkBack reports locked rows as disabled buttons, and unlocked rows as enabled buttons.
+            val provider = (draftNode.root as ViewRootForTest).view.accessibilityNodeProvider
+            assertFalse("draft disabled for TalkBack", provider.createAccessibilityNodeInfo(draftNode.id)!!.isEnabled)
+            assertFalse("zero disabled for TalkBack", provider.createAccessibilityNodeInfo(zeroNode.id)!!.isEnabled)
+            assertTrue("live enabled for TalkBack", provider.createAccessibilityNodeInfo(liveNode.id)!!.isEnabled)
+            assertTrue("binary file enabled for TalkBack", provider.createAccessibilityNodeInfo(picNode.id)!!.isEnabled)
+            assertTrue(SemanticsProperties.Disabled in draftNode.config)
+            assertTrue(SemanticsProperties.Disabled in zeroNode.config)
+            assertFalse(SemanticsProperties.Disabled in liveNode.config)
+            assertFalse(SemanticsProperties.Disabled in picNode.config)
+
+            // Tap does nothing on locked rows, and still opens unlocked writing row and binary file.
+            val rowWithoutRing =
+                androidx.compose.ui.geometry.Rect(
+                    draftNode.place.left,
+                    draftNode.place.top,
+                    draftNode.place.right - 28f,
+                    draftNode.place.bottom,
+                )
+            val picBefore = screenshot()
+            onNodeWithContentDescription(draftDesc).performTouchInput { down(center) }
+            waitForIdle()
+            val picPressed = screenshot()
+            assertEquals(
+                "locked row does not light up or shrink under finger",
+                0,
+                countDiffPixels(picBefore, picPressed, rowWithoutRing, tolerance = 2),
+            )
+            onNodeWithContentDescription(draftDesc).performTouchInput { up() }
+            onNodeWithContentDescription(zeroDesc).performClick()
+            waitForIdle()
+            assertEquals(emptyList<String>(), opened.map { it.first })
+
+            onNodeWithContentDescription(liveDesc).performClick()
+            onNodeWithContentDescription(picDesc).performClick()
+            waitForIdle()
+            assertEquals(listOf("src/live.ts", "pictures/pump.png"), opened.map { it.first })
+
+            // Arrow keys still reach locked rows, and Enter/Space do nothing while locked.
+            opened.clear()
+            runOnIdle { mode.requestInputMode(InputMode.Keyboard) }
+            onNodeWithContentDescription(draftDesc).requestFocus()
+            waitForIdle()
+            assertEquals(draftDesc, focusedDesc())
+            press(Key.DirectionDown)
+            assertEquals(zeroDesc, focusedDesc())
+            press(Key.DirectionDown)
+            assertEquals(liveDesc, focusedDesc())
+            press(Key.DirectionUp)
+            assertEquals(zeroDesc, focusedDesc())
+            press(Key.DirectionUp)
+            assertEquals(draftDesc, focusedDesc())
+            press(Key.Enter)
+            press(Key.Spacebar)
+            assertEquals(emptyList<String>(), opened.map { it.first })
+
+            // When the first line arrives, the same row unlocks without losing keyboard focus and Enter opens it.
+            files =
+                listOf(
+                    NockerlChangedFile(path = "src/draft.ts", isWriting = true, added = 1),
+                    NockerlChangedFile(path = "src/zero.ts", isWriting = true, removed = 1),
+                    NockerlChangedFile(path = "src/live.ts", isWriting = true, added = 1),
+                    NockerlChangedFile(path = "pictures/pump.png"),
+                )
+            waitForIdle()
+            val unlockedDesc = "draft.ts, being written, 1 new line, in src"
+            onNodeWithContentDescription(unlockedDesc).assertIsFocused()
+            val unlockedNode = onNodeWithContentDescription(unlockedDesc).fetchSemanticsNode()
+            val enabledNow = provider.createAccessibilityNodeInfo(unlockedNode.id)!!.isEnabled
+            assertTrue("draft enabled once line arrives", enabledNow)
+            press(Key.Enter)
+            assertEquals(listOf("src/draft.ts"), opened.map { it.first })
         }
     }
 

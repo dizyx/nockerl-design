@@ -11,14 +11,12 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -87,6 +85,7 @@ import com.dizyx.nockerl.design.tokens.Space
  * @param startEnabled whether the start button is enabled. When `false`, a hairline replaces its fill and the arrow is muted.
  * @param startLabel accessible name for the start button. Defaults to "Start" followed by the session name.
  * @param page identifies the current page. When this changes, the frame transitions smoothly to the new content.
+ * @param foot stands at the start of a last line of the page, with the start button at its end instead of in the head.
  * @param content what stands on the current page.
  */
 @Composable
@@ -101,11 +100,11 @@ fun NockerlSessionPanel(
     startEnabled: Boolean = true,
     startLabel: String? = null,
     page: String? = null,
+    foot: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalNockerlColors.current
     val focusManager = LocalFocusManager.current
-    val scrollState = rememberScrollState()
     val forkRegistry = LocalForkFlightRegistry.current
 
     if (forkRegistry != null) {
@@ -154,6 +153,16 @@ fun NockerlSessionPanel(
     }
 
     val resolvedStartLabel = startLabel ?: title.trim().takeIf { it.isNotEmpty() }?.let { "Start $it" } ?: "Start"
+    val startSlot: (@Composable () -> Unit)? =
+        onStart?.let { start ->
+            {
+                SessionStartButton(
+                    label = resolvedStartLabel,
+                    enabled = startEnabled,
+                    onClick = start,
+                )
+            }
+        }
 
     // A tap anywhere outside the rename field keeps the edit without stealing the tap from what was touched.
     val outsideTapCommits =
@@ -216,31 +225,15 @@ fun NockerlSessionPanel(
                     },
                     choiceSlot = choice,
                     trailingSlot = trailing,
-                    startSlot =
-                        onStart?.let { start ->
-                            {
-                                SessionStartButton(
-                                    label = resolvedStartLabel,
-                                    enabled = startEnabled,
-                                    onClick = start,
-                                )
-                            }
-                        },
+                    startSlot = if (foot == null) startSlot else null,
                 )
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (forkRegistry != null) {
-                                    Modifier.onGloballyPositioned { forkRegistry.updateBodyCoords(it) }
-                                } else {
-                                    Modifier
-                                },
-                            ).verticalScroll(scrollState),
-                ) {
-                    SessionPanelPages(page = page, scrollState = scrollState, content = content)
-                }
+                SessionPanelPages(
+                    page = page,
+                    foot = foot,
+                    startSlot = if (foot != null) startSlot else null,
+                    forkRegistry = forkRegistry,
+                    content = content,
+                )
             },
             modifier =
                 modifier

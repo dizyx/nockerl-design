@@ -5704,6 +5704,13 @@
           "description": "Identifies the current page. When this changes, the frame transitions smoothly to the new content."
         },
         {
+          "name": "foot",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Stands at the start of a last line of the page, with the start button at its end instead of in the head."
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "optional": true,
@@ -8679,7 +8686,7 @@
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "Whether somebody writes it right now."
+          "description": "Whether somebody writes it right now. Without any new or old lines yet, the row cannot be opened."
         }
       ]
     },

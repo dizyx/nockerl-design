@@ -40,7 +40,7 @@ data class NockerlChangedFile(
     val removed: Int? = null,
     /** Whether it is a new one, or gone. */
     val state: NockerlChangedFileState = NockerlChangedFileState.CHANGED,
-    /** Whether somebody writes it right now. */
+    /** Whether somebody writes it right now. Without any new or old lines yet, the row cannot be opened. */
     val isWriting: Boolean = false,
 ) {
     /** What identifies this file in `open` and `onOpen`. */
