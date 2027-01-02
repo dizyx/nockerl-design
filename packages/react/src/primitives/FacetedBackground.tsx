@@ -33,6 +33,8 @@ export interface GroundCanvasProps {
   ground?: NockerlGround | undefined;
   reduced?: boolean | undefined;
   zoom?: number | undefined;
+  /** Holds the canvas at a specific time and wave list instead of `STILL`, for deterministic wave scenes. */
+  stillAt?: { time: number; waves: readonly Wave[] } | undefined;
   className?: string | undefined;
 }
 
@@ -160,14 +162,16 @@ function watchPaintInputs(
 const useClientEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /** Bare ground `<canvas>` supporting an optional `zoom` factor (e.g. 0.5 for half-scale previews). */
-export function GroundCanvas({ ground, reduced = false, zoom = 1, className }: GroundCanvasProps) {
+export function GroundCanvas({ ground, reduced = false, zoom = 1, stillAt, className }: GroundCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const groundRef = useRef<NockerlGround | undefined>(ground);
   const paintedGroundRef = useRef<NockerlGround | undefined>(ground);
+  const stillAtRef = useRef(stillAt);
   const repaintRef = useRef<(() => void) | null>(null);
   groundRef.current = ground;
+  stillAtRef.current = stillAt;
   const systemReduced = usePrefersReducedMotion();
-  const freeze = reduced || systemReduced;
+  const freeze = reduced || systemReduced || stillAt !== undefined;
 
   useClientEffect(() => {
     const canvas = canvasRef.current;
@@ -208,20 +212,27 @@ export function GroundCanvas({ ground, reduced = false, zoom = 1, className }: G
         // Bitmap renderer unavailable on this canvas: fall back to a static 2D picture.
         useChip = false;
       }
-      drawGroundFallback(canvas, build, pw, ph, drawDpr, STILL, NO_WAVES, base);
+      const fixed = stillAtRef.current;
+      drawGroundFallback(canvas, build, pw, ph, drawDpr, fixed ? fixed.time : STILL, fixed ? fixed.waves : NO_WAVES, base);
     };
 
     const repaintNow = (refreshColor: boolean): void => {
       activeGround = resolveGround(canvas, groundRef.current);
+      const fixed = stillAtRef.current;
       const moving = !freeze && useChip;
-      paint(moving ? sharedGroundClock.currentTime() : STILL, moving ? sharedGroundClock.wavesFor(canvas) : NO_WAVES, refreshColor);
+      paint(
+        fixed ? fixed.time : moving ? sharedGroundClock.currentTime() : STILL,
+        fixed ? fixed.waves : moving ? sharedGroundClock.wavesFor(canvas) : NO_WAVES,
+        refreshColor,
+      );
     };
 
     repaintRef.current = () => repaintNow(false);
     paintedGroundRef.current = groundRef.current;
 
+    const fixed = stillAtRef.current;
     const canMove = !freeze && useChip;
-    paint(canMove ? sharedGroundClock.currentTime() : STILL, NO_WAVES, true);
+    paint(fixed ? fixed.time : canMove ? sharedGroundClock.currentTime() : STILL, fixed ? fixed.waves : NO_WAVES, true);
 
     const stopWatching = watchPaintInputs(canvas, (nextPx) => {
       if (nextPx !== undefined) devPx = nextPx;
@@ -276,7 +287,7 @@ export const NOCKERL_FACETED_BACKGROUND_STYLES = `
 /* Only the ground. It fills the element around it. */
 .nk-fb-surface.nk-fb--bare { position: absolute; inset: 0; width: 100%; height: 100%;
   aspect-ratio: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
-.nk-fb-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.nk-fb-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--color-surface-facet-base); }
 /* What stands on it, from the bottom up. */
 .nk-fb-overlay { box-sizing: border-box; position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
   align-items: flex-start; justify-content: flex-end; gap: var(--space-2);

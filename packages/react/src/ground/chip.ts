@@ -53,8 +53,8 @@ const CONTEXT_OPTIONS: WebGLContextAttributes = {
   powerPreference: 'low-power',
 };
 
-/** Pixel budget for the 2D `fill()` fallback so one still stays near 80 ms on large screens. */
-const MAX_FILL_PIXELS = 1_200_000;
+/** Pixel budget for the 2D `fill()` fallback so one still stays near 80 ms on large screens while keeping 1x screenshots full resolution. */
+const MAX_FILL_PIXELS = 1_400_000;
 
 /** One WebGL 2 program and buffer bound to a canvas (shared OffscreenCanvas or an own HTMLCanvasElement). */
 export class GroundPainter {

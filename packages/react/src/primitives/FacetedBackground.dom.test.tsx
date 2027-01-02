@@ -13,7 +13,7 @@ import { resetGroundChip } from '../ground/chip.js';
 import { CLOCK_START, nockerlWave, sharedGroundClock } from '../ground/clock.js';
 import { GROUNDS, NOCKERL_GROUNDS, STILL, type NockerlGround } from '../ground/grounds.js';
 import { Shapes, SIZE, WAVE_LASTS, type Wave } from '../ground/shapes.js';
-import { GroundCanvas, NockerlFacetedBackground } from './FacetedBackground.js';
+import { GroundCanvas, NOCKERL_FACETED_BACKGROUND_STYLES, NockerlFacetedBackground } from './FacetedBackground.js';
 
 const act = (React as unknown as { act: (cb: () => void) => void }).act;
 
@@ -741,7 +741,7 @@ test('without WebGL 2 or OffscreenCanvas: stands still via fill(), redraws only 
   // Very large surface scales down to keep fill() near 80 ms.
   (window as unknown as { devicePixelRatio: number }).devicePixelRatio = 2;
   fireResize(canvas, 1800, 1200, { inlineSize: 3600, blockSize: 2400 });
-  expect(lastFallback()!.width * lastFallback()!.height).toBeLessThanOrEqual(1_250_000);
+  expect(lastFallback()!.width * lastFallback()!.height).toBeLessThanOrEqual(1_450_000);
   expect(lastFallback()!.width).toBeLessThan(3600);
 });
 
@@ -1037,4 +1037,8 @@ test('clock begins at STILL so the first moving picture matches a still one', ()
   const still = mount(<NockerlFacetedBackground ground="plates" reduced />);
   expect(lastChip()!.firstVertex).toEqual(movingFirst);
   still.unmount();
+});
+
+test('paints --color-surface-facet-base behind the canvas before JS runs or during context loss', () => {
+  expect(NOCKERL_FACETED_BACKGROUND_STYLES).toMatch(/\.nk-fb-canvas\s*\{[^}]*background:\s*var\(--color-surface-facet-base\)/);
 });
