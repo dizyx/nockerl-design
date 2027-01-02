@@ -374,7 +374,6 @@ export function ForkExample() {
 
 ```kotlin
 import com.dizyx.nockerl.design.components.NockerlButton
-import com.dizyx.nockerl.design.components.NockerlButtonSize
 import com.dizyx.nockerl.design.components.NockerlButtonVariant
 import com.dizyx.nockerl.design.components.NockerlSelect
 import com.dizyx.nockerl.design.components.NockerlSelectChosen
@@ -441,7 +440,8 @@ fun ForkExample() {
                                 text = "Another one",
                                 onClick = {},
                                 variant = NockerlButtonVariant.GHOST,
-                                size = NockerlButtonSize.SM,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                leadingContent = { Icon(Icons.Filled.Add, contentDescription = null, Modifier.size(16.dp)) },
                             )
                         },
                     ) {

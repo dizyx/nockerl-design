@@ -3,6 +3,7 @@ package com.dizyx.nockerl.design.gallery
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,7 +23,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.android.showkase.annotation.ShowkaseComposable
 import com.dizyx.nockerl.design.components.NockerlButton
-import com.dizyx.nockerl.design.components.NockerlButtonSize
 import com.dizyx.nockerl.design.components.NockerlButtonVariant
 import com.dizyx.nockerl.design.components.NockerlFacetedBackground
 import com.dizyx.nockerl.design.components.NockerlIconButton
@@ -250,7 +250,7 @@ internal fun SampleForkPanel(
                 text = "Another one",
                 onClick = {},
                 variant = NockerlButtonVariant.GHOST,
-                size = NockerlButtonSize.SM,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 leadingContent = { Icon(PanelPlus, contentDescription = null, Modifier.size(16.dp)) },
             )
         },

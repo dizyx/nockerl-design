@@ -109,14 +109,16 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-sel__trigger--sm .nk-sel__value, .nk-sel__trigger--sm .nk-sel__placeholder, .nk-sel__trigger--sm .nk-sel__note { font-size: var(--font-size-12); }
 .nk-sel__placeholder { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   color: color-mix(in srgb, var(--color-on-card-muted) 78%, transparent); font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
-/* Quiet trigger: for a place that already has a ground of its own. Same height, letters, padding, hover/press wash, and
-   focus outline as a small ghost button, with a 44px touch target that takes no extra room in the line. */
+/* Quiet trigger: for a place that already has a ground of its own. 32 high, words aligned with the field above
+   (no border, 12 inline padding = 13 from the well edge), 14/20 light label and 12/16 muted note on one baseline,
+   16 arrow (drawn 8 wide), hover/press wash and focus outline like a ghost button, and a 44px touch target that
+   takes no extra room in the line. */
 .nk-sel__trigger--quiet {
   box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: flex-start;
-  gap: var(--space-2); max-width: 100%; min-width: 0; height: var(--space-8); padding: var(--space-1) var(--space-3);
-  border: var(--space-px) solid transparent; border-radius: var(--radius-control); background-color: var(--nk-sel-wash);
-  color: var(--color-on-card); font-family: var(--font-family-sans); font-size: var(--font-size-12);
-  font-weight: var(--font-weight-light); letter-spacing: var(--font-tracking-normal); line-height: 1; text-align: left;
+  gap: calc(var(--space-1) + var(--space-0-5)); max-width: 100%; min-width: 0; height: var(--space-8); padding: var(--space-1) var(--space-3);
+  border: 0; border-radius: var(--radius-control); background-color: var(--nk-sel-wash);
+  color: var(--color-on-card); font-family: var(--font-family-sans); font-size: var(--font-size-14);
+  font-weight: var(--font-weight-light); letter-spacing: var(--font-tracking-normal); line-height: var(--font-line-height-20); text-align: left;
   cursor: pointer; transition: transform .12s var(--motion-easing-standard), --nk-sel-wash .12s;
 }
 .nk-sel__trigger--quiet::after {
@@ -129,10 +131,11 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-sel__trigger--quiet:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: var(--space-0-5); }
 .nk-sel__trigger--quiet:disabled { cursor: not-allowed; color: var(--color-on-card-muted); }
 .nk-sel__trigger--quiet:disabled .nk-sel__value, .nk-sel__trigger--quiet:disabled .nk-sel__placeholder { color: var(--color-on-card-muted); }
-.nk-sel__trigger--quiet .nk-sel__text { flex: 0 1 auto; align-items: center; }
-.nk-sel__trigger--quiet .nk-sel__value { flex: 0 1 auto; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: inherit; }
-.nk-sel__trigger--quiet .nk-sel__placeholder { flex: 0 1 auto; font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
-.nk-sel__trigger--quiet .nk-sel__note { font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
+/* overflow: clip preserves baseline alignment while still allowing text-overflow: ellipsis. */
+.nk-sel__trigger--quiet .nk-sel__text { flex: 0 1 auto; align-items: baseline; }
+.nk-sel__trigger--quiet .nk-sel__value { flex: 0 1 auto; overflow: clip; font-size: var(--font-size-14); line-height: var(--font-line-height-20); color: inherit; }
+.nk-sel__trigger--quiet .nk-sel__placeholder { flex: 0 1 auto; overflow: clip; font-size: var(--font-size-14); line-height: var(--font-line-height-20); }
+.nk-sel__trigger--quiet .nk-sel__note { overflow: clip; font-size: var(--font-size-12); line-height: var(--font-line-height-16); }
 /* the trailing chevron flips when open (transform, an interpolatable prop). Mirrors Android ArrowDropDown / Swift chevron. */
 .nk-sel__chev { box-sizing: border-box; flex: 0 0 auto; color: var(--color-on-card-muted); display: inline-flex; padding-right: var(--space-1); transition: transform .16s var(--motion-easing-standard); }
 .nk-sel__trigger--quiet .nk-sel__chev { padding-right: 0; }
@@ -146,7 +149,7 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-well.nk-sel__trigger.is-open { border-width: var(--border-width-selection); border-color: color-mix(in srgb, var(--color-accent-primary) 45%, transparent); }
 .nk-sel__chev svg { display: block; width: 18px; height: 18px; }
 .nk-sel__trigger--sm .nk-sel__chev svg { width: 16px; height: 16px; }
-.nk-sel__trigger--quiet .nk-sel__chev svg { width: var(--icon-xs); height: var(--icon-xs); }
+.nk-sel__trigger--quiet .nk-sel__chev svg { width: var(--icon-md); height: var(--icon-md); }
 /* the option ROW is the NockerlListboxOption primitive (the .nk-opt* recipe); the popup panel
    and group header recipes live in FieldDropdown (.nk-dd*). */
 /* helper / error line under the well. Error turns warm and leads with an icon (color + icon + text). */

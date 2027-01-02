@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,9 +43,6 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.dizyx.nockerl.design.components.NockerlButton
-import com.dizyx.nockerl.design.components.NockerlButtonSize
-import com.dizyx.nockerl.design.components.NockerlButtonVariant
 import com.dizyx.nockerl.design.components.NockerlSelect
 import com.dizyx.nockerl.design.components.NockerlSelectChosen
 import com.dizyx.nockerl.design.components.NockerlSession
@@ -76,19 +72,10 @@ class SelectQuietTest {
     fun host() = declareHostActivity()
 
     @Test
-    fun `matches small ghost button, keeps 48dp touch without inflating its line, and hides label and help`() {
+    fun `has 14-20 light name, 12-16 note on one baseline, 16dp arrow, 32dp height, and 48dp touch`() {
         var chosen by mutableStateOf(SampleForkAccounts[0])
         showInChat(content = {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Row(Modifier.testTag("ghost-row")) {
-                    NockerlButton(
-                        text = "Personal 2",
-                        onClick = {},
-                        variant = NockerlButtonVariant.GHOST,
-                        size = NockerlButtonSize.SM,
-                        trailingContent = { Icon(DownGlyph, contentDescription = null, Modifier.size(12.dp)) },
-                    )
-                }
                 Row(Modifier.testTag("quiet-row")) {
                     NockerlSelect(
                         label = "Account",
@@ -108,13 +95,20 @@ class SelectQuietTest {
         }) {
             val quietBox = onNodeWithTag("quiet-select").fetchSemanticsNode().place
             val quietRow = onNodeWithTag("quiet-row").fetchSemanticsNode().place
-            val ghostWords = onAllNodes(hasText("Personal 2"), useUnmergedTree = true).fetchSemanticsNodes()[0].place
-            val quietWords = onAllNodes(hasText("Personal 2"), useUnmergedTree = true).fetchSemanticsNodes()[1].place
+            val nameNode = words("Personal 2")
+            val noteNode = words("38% left")
             // 32dp visual height in its row without adding 48dp layout inflation.
             assertEquals(32f, quietBox.height, 1f)
             assertEquals(32f, quietRow.height, 1f)
-            // Words start at the exact same x as the small ghost button (12dp inside left edge).
-            assertEquals(ghostWords.left, quietWords.left, 1f)
+            // Name is 14/20 light, note is 12/16, and both stand on the exact same baseline.
+            assertEquals(20f, nameNode.place.height, 1f)
+            assertEquals(16f, noteNode.place.height, 1f)
+            val nameBase = nameNode.place.top + nameNode.lines.firstBaseline
+            val noteBase = noteNode.place.top + noteNode.lines.firstBaseline
+            assertEquals(nameBase, noteBase, 0.5f)
+            // 8dp gap between name and note; 6dp gap between note and 16dp arrow (+ 12dp trailing padding = 34dp).
+            assertEquals(8f, noteNode.place.left - nameNode.place.right, 1f)
+            assertEquals(34f, quietBox.right - noteNode.place.right, 1f)
             // No visible label or helper/error text rendered.
             assertEquals(0, onAllNodes(hasText("Account"), useUnmergedTree = true).fetchSemanticsNodes().size)
             assertEquals(0, onAllNodes(hasText("Hidden help line"), useUnmergedTree = true).fetchSemanticsNodes().size)
@@ -281,6 +275,10 @@ class SelectQuietTest {
             }
         }) {
             val rowBefore = onNodeWithTag("fork-row").fetchSemanticsNode().place
+            val fieldWords = onNode(hasSetTextAction()).fetchSemanticsNode().place
+            val selectWords = words("Personal 2").place
+            // Quiet select words begin at the exact same x as the words of the field above.
+            assertEquals(fieldWords.left, selectWords.left, 0.5f)
             val selectNode = onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList))
 
             // Tap on quiet select: opens list, does not focus textarea or request keyboard, and list extends below panel edge unclipped.
@@ -457,8 +455,4 @@ class SelectQuietTest {
 
     private fun ComposeUiTest.words(text: String): SemanticsNode =
         onAllNodes(hasText(text), useUnmergedTree = true).fetchSemanticsNodes().last()
-
-    private companion object {
-        val DownGlyph = drawing("m6 9 6 6 6-6", thick = 2f)
-    }
 }

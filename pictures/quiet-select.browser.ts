@@ -31,31 +31,45 @@ async function setup(initial: QuietState = {}, width = 443, height = 800): Promi
 const openLists = (): Promise<number> =>
   page.evaluate(() => [...document.querySelectorAll('[role=listbox]')].filter((el) => !el.closest('[inert]')).length);
 
-test('closed quiet select matches the small ghost button in height, start of words, arrow, and hover/focus', async () => {
+test('closed quiet select has 14/20 light label, 12/16 note on one baseline, 16px arrow (8px drawn), 32px height, 44px touch, and ghost hover', async () => {
   await setup({ mode: 'lab' }, 640, 640);
   const metrics = await page.evaluate(() => {
     const ghost = document.querySelector<HTMLButtonElement>('#ghost-btn')!;
-    const quiet = document.querySelector<HTMLButtonElement>('#quiet-line button[role=combobox]')!;
+    const quiet = document.querySelector<HTMLButtonElement>('#quiet-note-line button[role=combobox]')!;
     const ghostRect = ghost.getBoundingClientRect();
     const quietRect = quiet.getBoundingClientRect();
-    const ghostWord = ghost.querySelector('span')!.getBoundingClientRect();
-    const quietWord = quiet.querySelector('.nk-sel__value')!.getBoundingClientRect();
-    const ghostSvg = ghost.querySelector('svg')!.getBoundingClientRect();
-    const quietSvg = quiet.querySelector('svg')!.getBoundingClientRect();
-    const gcs = getComputedStyle(ghost);
+    const valEl = quiet.querySelector<HTMLElement>('.nk-sel__value')!;
+    const noteEl = quiet.querySelector<HTMLElement>('.nk-sel__note')!;
+    const valRect = valEl.getBoundingClientRect();
+    const noteRect = noteEl.getBoundingClientRect();
+    const quietSvg = quiet.querySelector('svg')!;
+    const svgRect = quietSvg.getBoundingClientRect();
+    const pathRect = quietSvg.querySelector('path')!.getBoundingClientRect();
+    const vcs = getComputedStyle(valEl);
+    const ncs = getComputedStyle(noteEl);
     const qcs = getComputedStyle(quiet);
+    const gcs = getComputedStyle(ghost);
     const afterCs = getComputedStyle(quiet, '::after');
+    // Compare rendered text baselines using Range rects on the text nodes themselves.
+    const valRange = document.createRange();
+    valRange.selectNodeContents(valEl.firstChild!);
+    const noteRange = document.createRange();
+    noteRange.selectNodeContents(noteEl.firstChild!);
+    const vr = valRange.getBoundingClientRect();
+    const nr = noteRange.getBoundingClientRect();
     return {
       ghostHeight: ghostRect.height,
       quietHeight: quietRect.height,
       ghostLineHeight: document.querySelector('#ghost-line')!.getBoundingClientRect().height,
-      quietLineHeight: document.querySelector('#quiet-line')!.getBoundingClientRect().height,
-      ghostWordOffset: Math.round(ghostWord.left - ghostRect.left),
-      quietWordOffset: Math.round(quietWord.left - quietRect.left),
-      ghostSvg: [Math.round(ghostSvg.width), Math.round(ghostSvg.height)],
-      quietSvg: [Math.round(quietSvg.width), Math.round(quietSvg.height)],
-      ghostFont: `${gcs.fontWeight} ${gcs.fontSize}`,
-      quietFont: `${qcs.fontWeight} ${qcs.fontSize}`,
+      quietLineHeight: document.querySelector('#quiet-note-line')!.getBoundingClientRect().height,
+      valFont: `${vcs.fontWeight} ${vcs.fontSize}/${vcs.lineHeight}`,
+      noteFont: `${ncs.fontWeight} ${ncs.fontSize}/${ncs.lineHeight}`,
+      noteGap: Math.round(noteRect.left - valRect.right),
+      arrowGap: Math.round(svgRect.left - noteRect.right),
+      drawnArrowGap: Math.round(pathRect.left - noteRect.right),
+      svgSize: [Math.round(svgRect.width), Math.round(svgRect.height)],
+      drawnArrowWidth: Math.round(pathRect.width),
+      baselineDiff: Math.abs(vr.bottom - nr.bottom),
       quietRadius: qcs.borderRadius,
       ghostRadius: gcs.borderRadius,
       quietBg: qcs.backgroundColor,
@@ -63,11 +77,18 @@ test('closed quiet select matches the small ghost button in height, start of wor
       afterBottom: parseFloat(afterCs.bottom),
     };
   });
+  expect(metrics.quietHeight).toBe(32);
   expect(metrics.quietHeight).toBe(metrics.ghostHeight);
   expect(metrics.quietLineHeight).toBe(metrics.ghostLineHeight);
-  expect(metrics.quietWordOffset).toBe(metrics.ghostWordOffset);
-  expect(metrics.quietSvg).toEqual(metrics.ghostSvg);
-  expect(metrics.quietFont).toBe(metrics.ghostFont);
+  expect(metrics.valFont).toBe('300 14px/20px');
+  expect(metrics.noteFont).toBe('300 12px/16px');
+  // 14px and 12px Outfit on one baseline have text-box bottoms within 1px (descent delta ~0.4px).
+  expect(metrics.baselineDiff).toBeLessThanOrEqual(1);
+  expect(metrics.noteGap).toBe(8);
+  expect(metrics.arrowGap).toBe(6);
+  expect(metrics.drawnArrowGap).toBe(10);
+  expect(metrics.svgSize).toEqual([16, 16]);
+  expect(metrics.drawnArrowWidth).toBe(8);
   expect(metrics.quietRadius).toBe(metrics.ghostRadius);
   expect(metrics.quietBg).toBe('rgba(0, 0, 0, 0)');
   // 32px button + 6px above + 6px below = 44px touch target without changing the 32px line height.
@@ -169,6 +190,15 @@ test('open list begins 6 below the words, left-aligned, sized to its names, flip
 
 test('in a fork row: tap does not focus textarea, list extends past panel edge, Escape and outside click close only list, and choosing keeps text and layout', async () => {
   await setup({ mode: 'fork' }, 443, 800);
+
+  // Words of the quiet select begin at the exact same x as the words of the field above.
+  const wordAlignDiff = await page.evaluate(() => {
+    const well = document.querySelectorAll('.nk-area__well')[0]!;
+    const fieldLeft = well.querySelector('textarea')!.getBoundingClientRect().left;
+    const quietLeft = well.querySelector('.nk-sel__value')!.getBoundingClientRect().left;
+    return Math.round(quietLeft - fieldLeft);
+  });
+  expect(wordAlignDiff).toBe(0);
 
   // Type extra text into the second row first.
   const ta = page.getByRole('textbox', { name: 'Idea 2' });
