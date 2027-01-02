@@ -7,6 +7,7 @@ import {
   NockerlIcon,
   NockerlMessage,
   NockerlProse,
+  NockerlProsePicture,
   NockerlProseTable,
   NockerlSurface,
   NockerlSystemLine,
@@ -668,4 +669,27 @@ const messageWaits: Scene = {
   ),
 };
 
-export const CHAT: Scene[] = [message, messageStates, messageOthers, messageFirstWord, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codePage, codeLanguages, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseRead, proseKinds];
+const PHONE_SVG = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1163" height="2546"><rect width="1163" height="2546" fill="#181b20"/><rect x="72" y="120" width="520" height="72" rx="18" fill="#0cc0df" opacity=".4"/><rect x="72" y="256" width="1019" height="960" rx="48" fill="#272c35"/><rect x="72" y="1280" width="1019" height="1140" rx="48" fill="#272c35"/><polygon points="180,2300 420,1760 660,2300" fill="#0cc0df" opacity=".35"/><polygon points="480,2300 760,1620 1000,2300" fill="#9ca3af" opacity=".4"/></svg>')}`;
+
+/** A picture of a phone in a reply: at most 70 % of the window high, in the middle on a line of its own. */
+const prosePicture: Scene = {
+  name: 'prose-picture',
+  widths: [411, 850],
+  high: 800,
+  on: 'chat',
+  show: () => (
+    <NockerlMessage from="agent" onCopy={nothing} meta={['4:12 PM', 'Large 2.1', '8s']}>
+      <NockerlProse density="compact">
+        <p>
+          Here it is. The beds stand at the top, and the weather below them.
+          <br />
+          <NockerlProsePicture src={PHONE_SVG} alt="The garden screen" />
+          <br />
+          The water for tomorrow is planned already. Shall I send the list to everybody?
+        </p>
+      </NockerlProse>
+    </NockerlMessage>
+  ),
+};
+
+export const CHAT: Scene[] = [message, messageStates, messageOthers, messageFirstWord, messageWaits, messageLarge, systemLine, systemLineOpens, code, codeKinds, codePage, codeLanguages, codePrinted, codeLarge, prose, proseHeadings, prosePage, proseRead, proseKinds, prosePicture];

@@ -101,7 +101,7 @@ fun NockerlPhotos(
  * as a photo is large, its message has to stay.
  */
 @Composable
-private fun StaysInItsList(isNeeded: Boolean) {
+internal fun StaysInItsList(isNeeded: Boolean) {
     val list = LocalPinnableContainer.current
     DisposableEffect(list, isNeeded) {
         val held = if (isNeeded) list?.pin() else null

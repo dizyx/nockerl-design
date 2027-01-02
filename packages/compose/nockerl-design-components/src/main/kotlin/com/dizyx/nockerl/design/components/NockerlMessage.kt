@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -266,10 +267,12 @@ fun NockerlMessage(
                 },
             ) {
                 val words = MaterialTheme.typography.bodyMedium.withFullLines()
+                val userBubble = remember(from) { if (from == NockerlMessageFrom.USER) UserBubbleWidth() else null }
                 CompositionLocalProvider(
                     LocalContentColor provides from.ink(colors),
                     LocalTextStyle provides words,
                     LocalInMessage provides true,
+                    LocalUserBubbleWidth provides userBubble,
                     LocalNockerlOnTriangles provides false,
                 ) {
                     Column(
@@ -278,7 +281,17 @@ fun NockerlMessage(
                             Modifier
                                 .padding(Space.space3)
                                 .padding(top = (halfTag - Space.space05 - Space.space1).coerceAtLeast(0.dp))
-                                .heightIn(min = words.lineInDp())
+                                .then(
+                                    if (userBubble != null) {
+                                        Modifier.layout { measurable, constraints ->
+                                            val measured = measurable.measure(constraints)
+                                            userBubble.width = measured.width
+                                            layout(measured.width, measured.height) { measured.placeRelative(0, 0) }
+                                        }
+                                    } else {
+                                        Modifier
+                                    },
+                                ).heightIn(min = words.lineInDp())
                                 .then(if (isReply) Modifier.looksFor(first, isWorking) else Modifier),
                         verticalArrangement = Arrangement.spacedBy(PARTS_GAP),
                     ) {

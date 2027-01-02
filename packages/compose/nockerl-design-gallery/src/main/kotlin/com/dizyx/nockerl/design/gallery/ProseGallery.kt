@@ -9,6 +9,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -33,6 +39,7 @@ import com.dizyx.nockerl.design.components.NockerlProseBlock.TEXT
 import com.dizyx.nockerl.design.components.NockerlProseBlock.TITLE
 import com.dizyx.nockerl.design.components.NockerlProseDensity
 import com.dizyx.nockerl.design.components.NockerlProseHeading
+import com.dizyx.nockerl.design.components.NockerlProsePicture
 import com.dizyx.nockerl.design.components.NockerlProsePoint
 import com.dizyx.nockerl.design.components.NockerlProseQuote
 import com.dizyx.nockerl.design.components.NockerlProseStyle
@@ -142,6 +149,30 @@ fun GalleryProseToRead() = GalleryGroupFullWidth { Everything(NockerlProseDensit
 @Preview(widthDp = 760)
 @Composable
 fun GalleryProseToReadWide() = GalleryGroupFullWidth { Everything(NockerlProseDensity.PAGE) }
+
+/** A picture of a phone in a reply: at most 70 % of the window high, in the middle. */
+@ShowkaseComposable(name = "Prose · Picture in a reply", group = GROUP)
+@Preview
+@Composable
+fun GalleryProsePicture() {
+    ChatStage {
+        NockerlMessage(from = AGENT) {
+            val prose = nockerlProseStyle(NockerlProseDensity.COMPACT)
+            Blocks(
+                prose,
+                TEXT to
+                    { Text("Here it is. The beds stand at the top, and the weather below them.", style = prose.text) },
+                TEXT to { NockerlProsePicture(SamplePhonePainter, "The garden screen", style = prose) },
+                TEXT to {
+                    Text(
+                        "The water for tomorrow is planned already. Shall I send the list to everybody?",
+                        style = prose.text,
+                    )
+                },
+            )
+        }
+    }
+}
 
 /** A message of the user, boxes inside of a list and of a quote, and a table that is too wide for a phone. */
 @ShowkaseComposable(name = "Prose · Boxes and other kinds", group = GROUP, heightDp = TALL)
@@ -419,3 +450,33 @@ private const val LINK = "https://design.nockerl.ai"
 
 /** Higher than a phone, so that the whole text is in the picture. */
 private const val TALL = 1600
+
+/** A made-up phone screen of 1163 by 2546 points, for the gallery and tests. */
+internal val SamplePhonePainter: Painter =
+    object : Painter() {
+        override val intrinsicSize = Size(1163f, 2546f)
+
+        override fun DrawScope.onDraw() {
+            drawRect(Color(0xFF181B20))
+            val pad = size.width * 0.06f
+            val cardW = size.width - 2 * pad
+            drawRoundRect(
+                color = Color(0x660CC0DF),
+                topLeft = Offset(pad, size.height * 0.05f),
+                size = Size(cardW * 0.45f, size.height * 0.03f),
+                cornerRadius = CornerRadius(6f),
+            )
+            drawRoundRect(
+                color = Color(0xFF272C35),
+                topLeft = Offset(pad, size.height * 0.11f),
+                size = Size(cardW, size.height * 0.37f),
+                cornerRadius = CornerRadius(12f),
+            )
+            drawRoundRect(
+                color = Color(0xFF272C35),
+                topLeft = Offset(pad, size.height * 0.51f),
+                size = Size(cardW, size.height * 0.44f),
+                cornerRadius = CornerRadius(12f),
+            )
+        }
+    }

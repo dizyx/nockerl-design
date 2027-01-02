@@ -110,7 +110,8 @@ test('every part looks the same in every app', async () => {
     }
   }
   expect(different).toEqual([]);
-}, 120_000);
+  // Every scene three times: a minute and a half on GitHub, and more than two minutes on one of its slow days.
+}, 300_000);
 
 test('what is closed cannot be reached with the keyboard', async () => {
   for (const page of [alone, inApp]) {
