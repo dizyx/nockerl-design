@@ -38,7 +38,7 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionDuration
 import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
 
 /**
- * The standardized **accordion**, a few collapsible sections on the ratified
+ * The standardized **accordion**, a few collapsible sections on one
  * disclosure grammar: ONE grammar on every platform, a single
  * **THE disclosure-grammar reference.** The family (Accordion,
  * ListItem-expandable, ToolCallCard accordion, Panel/Well collapse) shares ONE
@@ -46,7 +46,7 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
  * the base duration + standard easing motion tokens. The other three quad
  * members live app-side today and adopt this exact spec at extraction.
  *
- * **trailing chevron that ROTATES** 180° on expand (a transform, law §7: the
+ * **trailing chevron that ROTATES** 180° on expand (a transform, so it moves smoothly: the
  * Compose icon-swap and Voice's leading chevron-swap idioms are both retired),
  * and a [mode] param: [NockerlAccordionMode.SINGLE] (default; opening one
  * closes the rest) or [NockerlAccordionMode.MULTIPLE] (independent sections).
@@ -69,7 +69,7 @@ import com.dizyx.nockerl.design.tokens.NockerlMotionEasing
  * @param onExpandedChange fires with the requested next open-id set on a toggle.
  * @param zebra EXPERIMENTAL opt-in: an alternating-row wash (EVEN 1-based
  *   rows take onCard @ 4%; odd rows plain), a resting surface tone BENEATH the
- *   hairlines/selection. Default false = flat rows, byte-identical. NOT ratified.
+ *   hairlines/selection. Default false = flat rows, byte-identical.
  */
 @Composable
 fun NockerlAccordion(
@@ -88,7 +88,7 @@ fun NockerlAccordion(
     Column(modifier = modifier) {
         items.forEachIndexed { index, item ->
             val isExpanded = item.id in currentExpanded
-            // The ONE chevron: trailing, rotating (transform only, law §7).
+            // The ONE chevron: trailing, rotating (a transform, so it animates smoothly).
             val chevronAngle by animateFloatAsState(
                 targetValue = if (isExpanded) 180f else 0f,
                 // The ONE disclosure motion: base duration + standard ease,
@@ -178,7 +178,7 @@ data class NockerlAccordionItem(
     val content: @Composable () -> Unit,
 )
 
-/** The ratified disclosure modes. */
+/** The disclosure modes. */
 enum class NockerlAccordionMode {
     /** One section open at a time: opening one closes the rest (the default). */
     SINGLE,

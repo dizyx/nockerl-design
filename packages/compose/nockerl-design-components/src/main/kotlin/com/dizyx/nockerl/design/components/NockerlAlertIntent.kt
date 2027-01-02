@@ -28,11 +28,11 @@ import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 import com.dizyx.nockerl.design.tokens.nockerlRecessedSurface
 
 /**
- * The canonical **alert intent map**: the ONE home for the alert family's color
+ * The **alert intent map**: the ONE home for the alert family's color
  * bindings (mirrors the web's `ALERT_INTENT`; single-sourced so Banner / Toast /
  * Callout can never diverge).
  *
- * - Cyan is reserved for [INFO] ONLY (design-laws §10): the canonized info
+ * - Cyan is reserved for [INFO] ONLY: the info
  *   mapping on every platform is `accentPrimary` (Voice uses the same accent
  *   slot; there is no separate info-status token by design).
  * - [SUCCESS] is gray (`onCardMuted`): nobody has to look at what went well.
@@ -76,8 +76,8 @@ enum class NockerlAlertIntent {
 
     /**
      * The intent's soft wash: the dedicated soft token where one exists
-     * (info/notice), otherwise the hue at the canonical 16% alert wash (the same
-     * fixed-alpha rule the web's `color-mix(… 16%)` encodes; law §5).
+     * (info/notice), otherwise the hue at a 16% alert wash (the same
+     * fixed alpha the web's `color-mix(… 16%)` encodes).
      */
     fun softColor(colors: NockerlColors): Color =
         when (this) {
@@ -109,7 +109,7 @@ internal const val ALERT_SOFT_WASH_ALPHA = 0.16f
 
 /**
  * The **status disc**: the signature "filled status-color icon disc" every
- * alert leads with (design-laws §6: status lives in a coin, never a left rail).
+ * alert leads with (status lives in a coin, never a left rail).
  * A 24dp circle filled with the intent hue, a 16dp glyph knocked out in the
  * CANVAS ink (the dark ground), a whisper of neutral drop shadow below and a
  * stronger top catch-light above, a small dimensional coin.
@@ -172,7 +172,7 @@ fun NockerlStatusDisc(
                 // The intent fill…
                 .background(color = if (isGray) colors.cardSurface3 else hue, shape = CircleShape)
                 // …then the coin's catch-light on top: STRONGER than a card's, the
-                // core-white primitive at the canon 28% mix (clips to the circle).
+                // core-white primitive at a 28% mix (clips to the circle).
                 .nockerlLitSurface(
                     shape = CircleShape,
                     highlight = Color.White.copy(alpha = DISC_HIGHLIGHT_MIX),
@@ -188,7 +188,7 @@ fun NockerlStatusDisc(
     }
 }
 
-/** Disc diameter: the ratified 24dp coin. */
+/** Disc diameter: the 24dp coin. */
 private val DISC_SIZE = 24.dp
 
 /** Knockout glyph size: 16dp inside the 24dp coin. */
@@ -197,5 +197,5 @@ private val DISC_ICON_SIZE = 16.dp
 /** Whisper intent border alpha on the INSET well (mirrors the web 30%). */
 private const val INSET_BORDER_ALPHA = 0.30f
 
-/** Core-white catch-light mix on the coin's top edge (canon 28%). */
+/** Core-white catch-light mix on the coin's top edge (28%). */
 private const val DISC_HIGHLIGHT_MIX = 0.28f

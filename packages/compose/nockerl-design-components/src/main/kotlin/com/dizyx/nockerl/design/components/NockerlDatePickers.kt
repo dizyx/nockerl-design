@@ -22,7 +22,7 @@ import com.dizyx.nockerl.design.tokens.softInk
 
 /**
  * The shared date/time picker CONTRACT on Compose,
- * wrapping the platform Material 3 pickers (per law §9, the interaction stays
+ * wrapping the platform Material 3 pickers (the interaction stays
  * native; the CONTRACT is what unifies):
  *
  * - **`weekStartsOn`** (0=Sunday … 6=Saturday): the DEFAULT is the device
@@ -102,7 +102,7 @@ fun NockerlDatePicker(
  * date range on the ONE contract, so a standalone range picker is unnecessary.
  * On Compose the platform reality is M3's separate [DateRangePicker] (its state
  * differs from the single picker's), presented here as the family's range mode,
- * NOT a duplicate component (law §9/§12: honor the platform, unify the contract).
+ * NOT a duplicate component (the interaction follows the platform, the contract is one).
  *
  * Both ends report as UTC-midnight millis (the M3 convention); either may be
  * `null` mid-selection. Bounds clamp via the same [SelectableDates] +

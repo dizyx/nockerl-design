@@ -122,7 +122,7 @@ fun GalleryStatusDots() {
     }
 }
 
-/** The brand lockup (law §11): mark + Nockerl (thin) + optional cyan product word, which brings its sign. */
+/** The brand lockup: mark + Nockerl (thin) + optional cyan product word, which brings its sign. */
 @ShowkaseComposable(name = "Lockup · Brand lockup grammar", group = GROUP)
 @Preview
 @Composable

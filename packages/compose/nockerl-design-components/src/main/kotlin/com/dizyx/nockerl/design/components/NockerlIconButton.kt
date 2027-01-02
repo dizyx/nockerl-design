@@ -57,7 +57,7 @@ enum class NockerlIconButtonStyle {
  *   *only* place a control is a true [CircleShape]; the accent defaults to the
  *   palette's engine-cloud cyan so it matches the active-session chrome.
  *
- * **A finger can hit at least 48dp by 48dp** (design-laws §14), also where the
+ * **A finger can hit at least 48dp by 48dp**, also where the
  * button looks smaller. The rest is empty room around the button, so a row with one
  * in it is at least 48dp high. Where that is too much, also pass the size as
  * `Modifier.size`: then the button takes only that much room, and what a finger can

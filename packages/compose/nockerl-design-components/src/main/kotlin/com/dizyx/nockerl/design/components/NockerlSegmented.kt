@@ -59,10 +59,10 @@ import kotlin.math.sign
  * The standardized **segmented control**, the same on every platform: equal segments
  * inside a thin neutral line on the shared control radius, the track. ONE thin cyan
  * outline marks the chosen segment, and it **slides** to the next one: its OFFSET
- * animates, its color never does (design-laws §7).
+ * animates, its color never does.
  *
- * Which segment is chosen is a state, so it reads by outline and never by fill
- * (design-laws §6). The outline has the weight and the strength of every chosen
+ * Which segment is chosen is a state, so it reads by outline and never by fill.
+ * The outline has the weight and the strength of every chosen
  * edge: [NockerlBorder.widthSelection] at [NockerlBorderOpacity.selection]. The track
  * has no fill either, so the words stand on whatever is behind the control.
  *
@@ -106,7 +106,7 @@ fun <T> NockerlSegmented(
     val trackColor = colors.divider.copy(alpha = colors.divider.alpha * alpha)
     val edgeColor = colors.accentPrimary.copy(alpha = NockerlBorderOpacity.selection * alpha)
     // The ONE outline: its position animates (interpolatable transform);
-    // its color never tweens (law §7). Only what draws it reads this.
+    // its color never tweens. Only what draws it reads this.
     val at =
         animateFloatAsState(
             targetValue = options.indexOf(selected).coerceAtLeast(0).toFloat(),
@@ -273,7 +273,7 @@ enum class NockerlSegmentedSize(
     /** Dense: tight settings rows (labelSmall, 4dp vertical rhythm). */
     SM(verticalPadding = 4.dp, iconSize = 14.dp),
 
-    /** Default (labelMedium, the ratified 6dp rhythm). */
+    /** Default (labelMedium, the 6dp rhythm). */
     MD(verticalPadding = 6.dp, iconSize = 16.dp),
     ;
 

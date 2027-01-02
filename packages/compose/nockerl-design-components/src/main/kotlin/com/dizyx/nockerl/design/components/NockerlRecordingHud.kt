@@ -49,16 +49,16 @@ import kotlin.math.ln
 
 /**
  * The **recording HUD**: the floating "Nockerl is listening" pill, aligned
- * VALUE-EXACT to the web canon (site RecordingHudDemo.tsx), so it
+ * VALUE-EXACT to the web version (site RecordingHudDemo.tsx), so it
  * looks just like the web version. Twin of the Swift NockerlRecordingHUD.
  *
  * **Anatomy** (left → right, [showBrand] default true): `[ NockerlLogo (16) ] → [
  * gray vertical divider ] → [ CONTENT that morphs per [phase] ] → [ optional ghost
  * Cancel ]`.
  *
- * **The color split (the core fix: kills the over-warming, law §10):** the record
+ * **The color split:** the record
  * DOT is the ONLY warm element (statusError); the TIMER is THEME INK (onCanvas,
- * never red); the meter bars are accentPrimary (brand cyan). The pill carries the §2
+ * never red); the meter bars are accentPrimary (brand cyan). The pill carries the
  * floating accent edge (accentPrimary; statusWarning in the [phase] = error only).
  *
  * **Phases:** recording (pulsing dot → mono timer → live cyan meter) ·
@@ -69,7 +69,7 @@ import kotlin.math.ln
  * 24.dp band); only WIDTH animates ([Modifier.animateContentSize]): a smooth
  * grow/shrink to each phase's content. Only an error that needs more than one
  * line makes the pill higher, because nothing of it is cut off. The OPT-IN
- * entrance/exit is host-owned (the compose idiom, law §9): wrap the HUD in
+ * entrance/exit is host-owned (the compose idiom): wrap the HUD in
  * `AnimatedVisibility(visible, enter = slideInVertically { it } + fadeIn(), exit =
  * slideOutVertically { it } + fadeOut())`: it pops up from / shoots down to the
  * bottom edge, holding still while live. Default (no wrapper) = in place, unchanged.
@@ -91,7 +91,7 @@ import kotlin.math.ln
  * @param animate `false` freezes the dot pulse at peak (deterministic goldens).
  * @param animateBars opt-in ~80ms ease on each bar height (default off).
  * @param showCancel render the trailing ghost Cancel (default false, the host
- *   usually owns its own controls, law §9).
+ *   usually owns its own controls).
  * @param cancelLabel the ghost cancel's label.
  * @param onCancel fired when the ghost Cancel is tapped.
  */
@@ -331,7 +331,7 @@ enum class NockerlRecordingHudPhase {
     ERROR,
 
     /** Success: a checkmark → "Pasted"/"Copied" (drops dot/timer/meter, like
-     *  transcribing); the §2 accent edge stays. Pair with the `pasted` flag. */
+     *  transcribing); the floating accent edge stays. Pair with the `pasted` flag. */
     RESULT,
 }
 

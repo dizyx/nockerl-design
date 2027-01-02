@@ -49,8 +49,7 @@ private const val POP_RIPPLE_RADIUS_FACTOR = 1.15f
  * expanding translucent radial bubble that blooms from the touch point and
  * fades out, with an optional short haptic.
  *
- * The one long-press feedback for pressable Nockerl chrome (ratified from
- * client #1's session keycaps and input-bar mic/send toggle), pulled into one
+ * The one long-press feedback for pressable Nockerl chrome, pulled into one
  * reusable [Modifier] so the gesture always *looks* acknowledged, not just
  * silently handled. A normal tap is routed to [onTap]; the press-down/up drives
  * the scale pulse so the element also feels physical under the finger.

@@ -18,7 +18,7 @@ import com.dizyx.nockerl.design.tokens.NockerlTheme
  * with the libraries, not the consuming apps).
  *
  * The gallery has two consumers that render the *exact same* composables, so a
- * component is defined once and never drifts between them:
+ * component is defined once and never differs between them:
  *  - **Showkase** (on-device browser): each gallery entry is a
  *    `@ShowkaseComposable`, aggregated by [GalleryShowkaseRoot] into a browsable
  *    registry (host it from any dev app; this library module ships no Activity).

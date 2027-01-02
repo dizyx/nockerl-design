@@ -49,7 +49,7 @@ import com.dizyx.nockerl.design.tokens.softInk
  * @param contentPadding inner padding (defaults to a compact keycap padding).
  * @param leadingContent optional leading content (e.g. a status dot) before the label.
  * @param onRemove when non-null, the chip is REMOVABLE: a trailing ✕ renders with
- *   its own tap target (the ratified chip contract is the capability UNION
+ *   its own tap target (the chip contract is the capability UNION
  *   of selectable, removable, and disabled, on every platform).
  */
 @Composable
@@ -74,7 +74,7 @@ fun NockerlChip(
         enabled = enabled,
         fill = resolvedFill,
         shape = NockerlPillShape,
-        // Ratified: the SELECTED solid-accent keycap wears the top catch-light.
+        // The SELECTED solid-accent keycap wears the top catch-light.
         litHighlight = selected && enabled,
         modifier = modifier,
     ) {

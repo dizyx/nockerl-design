@@ -30,19 +30,19 @@ import com.dizyx.nockerl.design.tokens.nockerlLitSurface
 
 /**
  * The **floating action button**, the one floating affordance (fab.mdx), on the
- * RATIFIED solid treatment: a SOLID `accentPrimary` circle (never a
- * gradient, never the tonal scroll-chip drift) with an `onAccent` glyph, the
+ * solid treatment: a SOLID `accentPrimary` circle (never a
+ * gradient) with an `onAccent` glyph, the
  * level-3 floating-chrome drop + the shared `surfaceHighlight` catch-light.
  *
  * A round FAB is icon-only, so its accessible name is REQUIRED. The extended
  * form ([NockerlExtendedFab]) carries a visible label on the control radius
- * (extended FABs are not circles: law §4 keeps true circles rare).
+ * (extended FABs are not circles: true circles stay rare).
  *
  * @param icon the glyph.
  * @param contentDescription the REQUIRED accessible name (icon-only control).
- * @param onClick invoked on tap (platform ripple, law §9).
+ * @param onClick invoked on tap (platform ripple).
  * @param modifier outer modifier (position it from the host scaffold).
- * @param size the ratified ramp (defaults to [NockerlFabSize.STANDARD]).
+ * @param size the size ramp (defaults to [NockerlFabSize.STANDARD]).
  * @param enabled when `false`, dimmed, non-interactive, and grounded (no lift).
  */
 @Deprecated("Use the plus of NockerlSessionChipsBar, or NockerlButton. This one goes with 3.0.")
@@ -56,7 +56,7 @@ fun NockerlFab(
     enabled: Boolean = true,
 ) {
     require(contentDescription.isNotBlank()) {
-        "NockerlFab requires a non-empty accessible name: an icon-only control is unnamed otherwise (design-laws §13)."
+        "NockerlFab requires a non-empty accessible name: an icon-only control is unnamed otherwise."
     }
     val colors = LocalNockerlColors.current
     val fill =
@@ -240,7 +240,7 @@ private fun NockerlFabMenuRow(action: NockerlFabAction) {
     }
 }
 
-/** The ratified FAB size ramp (fab.mdx: 40 / 56 / 72 with 20 / 24 / 32 glyphs). */
+/** The FAB size ramp (fab.mdx: 40 / 56 / 72 with 20 / 24 / 32 glyphs). */
 enum class NockerlFabSize(
     /** Circle diameter. */
     val diameter: Dp,

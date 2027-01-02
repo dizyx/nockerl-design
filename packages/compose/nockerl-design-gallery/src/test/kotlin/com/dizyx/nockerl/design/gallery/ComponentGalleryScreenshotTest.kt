@@ -24,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
  * (`com.dizyx.nockerl.design.gallery.*`), each annotated `@ShowkaseComposable`.
  * This test does NOT re-list them: it reads the **Showkase-generated registry**
  * ([Showkase.getMetadata]) and renders every entry, so any Showkase browser
- * host and these PNGs can never drift out of sync. Adding a new
+ * host and these PNGs can never fall out of sync. Adding a new
  * `@ShowkaseComposable` to the gallery automatically adds it here.
  *
  * Each component is captured **once per theme** (dark + light): the parameter

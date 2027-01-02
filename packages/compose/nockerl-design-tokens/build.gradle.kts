@@ -27,7 +27,7 @@ android {
     }
 
     // AGP 9 built-in Kotlin: the kotlin {} block lives INSIDE android {} (no
-    // kotlin-android plugin). Warnings-as-errors from day one (inventory §4).
+    // kotlin-android plugin). Warnings-as-errors from day one.
     kotlin {
         // An app with Kotlin 2.3 can use this. The compiler here is newer, and the catalog says why.
         coreLibrariesVersion =
@@ -79,8 +79,8 @@ version = "2.24.0"
 // standard javadoc task over the Java stubs the Kotlin compiler already emits, which
 // produces real per class API pages (50 of them here, covering the public surface) rather
 // than the empty placeholder jar that is the usual answer for Kotlin. That is enough to
-// satisfy Central AND useful to a reader, without adding Dokka: a second documentation
-// pipeline that could drift from the docs site, for output this already covers.
+// satisfy Central AND useful to a reader, without adding Dokka, which would be a second
+// documentation pipeline to keep in step with the docs site, for what this already covers.
 mavenPublishing {
     coordinates("com.dizyx.nockerl", "design-tokens", version.toString())
 

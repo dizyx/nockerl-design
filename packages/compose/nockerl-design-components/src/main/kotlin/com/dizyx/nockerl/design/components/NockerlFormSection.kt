@@ -22,9 +22,9 @@ import com.dizyx.nockerl.design.tokens.NockerlElevation
 import com.dizyx.nockerl.design.tokens.NockerlEyebrow
 
 /**
- * The **form section**: the RATIFIED lifted-card treatment for grouped fields
+ * The **form section**: the lifted-card treatment for grouped fields
  * (form-layout.mdx): an uppercase eyebrow title (the sanctioned overline
- * exception, law §11) + optional description, with the fields on a [NockerlCard]
+ * exception) + optional description, with the fields on a [NockerlCard]
  * at the shared 12dp interior rhythm. This settles the Android flat-divider vs
  * Voice lifted-card split: the CARD wins on every platform.
  *
@@ -38,7 +38,7 @@ import com.dizyx.nockerl.design.tokens.NockerlEyebrow
  * @param description optional supporting line under the title.
  * @param elevation the wrapped [NockerlCard]'s ladder rung, letting a consumer place the
  *   section at any rung (e.g. [NockerlElevation.Level3] when it floats over other content).
- *   Default [NockerlElevation.Level2] preserves the ratified lifted-card lift.
+ *   Default [NockerlElevation.Level2] preserves the lifted-card lift.
  * @param headerAccessory optional trailing header slot (e.g. [NockerlInfoTip]).
  * @param footer optional card footer under a hairline (hint text / actions).
  * @param content the section's fields, stacked at the 12dp rhythm. Text without a color

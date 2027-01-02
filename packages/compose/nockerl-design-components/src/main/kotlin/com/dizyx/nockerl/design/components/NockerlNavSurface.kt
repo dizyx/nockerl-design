@@ -35,10 +35,10 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlOnTriangles
  * - [NockerlNavSurfaceMode.OVERLAY] is the drawer role: a palette scrim behind the
  *   panel (tap [onScrimClick] to dismiss).
  *
- * The panel offers **BOTH ratified surface options** (token-driven):
+ * The panel offers **BOTH surface options** (token-driven):
  *
  * - [NockerlNavSurfaceStyle.TRANSLUCENT] (default for a sidebar) is the single
- *   ratified translucent surface (a LAW-5 carve-out): `surfaceTranslucencySidebar`,
+ *   translucent surface (the one place that lets the ground through): `surfaceTranslucencySidebar`,
  *   a FIXED token alpha (never a slider), so a [NockerlFacetedBackground] behind
  *   it whispers through (the Nockerl-voice look). One-translucent-layer-max still
  *   holds: the facet is the OPAQUE ground, this panel is the ONE translucent
@@ -96,7 +96,7 @@ fun NockerlNavSurface(
             )
         }
 
-        // The panel itself: the ONE translucent layer (LAW-5), or the opaque
+        // The panel itself: the ONE translucent layer, or the opaque
         // chrome plane.
         Column(
             modifier =
@@ -137,14 +137,14 @@ fun NockerlNavSurface(
 }
 
 /**
- * The nav-surface **opacity options**: both ratified, token-driven,
+ * The nav-surface **opacity options**: both token-driven,
  * mirroring the web's `navSurface: 'solid' | 'translucent'`.
  */
 enum class NockerlNavSurfaceStyle {
     /** Opaque `chromeSurface`: matches the top bar, no see-through. */
     SOLID,
 
-    /** The sole LAW-5 carve-out: `surfaceTranslucencySidebar`, facet whispers through. */
+    /** The one place that lets the ground through: `surfaceTranslucencySidebar`, facet whispers through. */
     TRANSLUCENT,
 }
 

@@ -40,7 +40,7 @@ import androidx.compose.foundation.selection.triStateToggleable as foundationTri
 
 /**
  * The standardized **checkbox**, the Tier-1 tri-state selection control,
- * porting the RATIFIED web treatments 1:1 ( / web `Checkbox.tsx@5dadb82`):
+ * porting the web treatment 1:1 (`Checkbox.tsx@5dadb82`):
  *
  * - **Unchecked = a recessed WELL** ("fields sink"): `cardSurface3` under the
  *   shared [nockerlRecessedSurface] inner shade, ringed by the `divider` hairline.
@@ -51,10 +51,10 @@ import androidx.compose.foundation.selection.triStateToggleable as foundationTri
  *   never a soft cyan blob.
  * - **Mixed = a DISTINCT horizontal dash** (never a faded tick), same fill.
  * - The cyan layer **cross-fades by alpha** and marks draw with on-accent ink.
- *   Fills never hard-swap (law §7).
+ *   Fills never hard-swap.
  *
- * Square geometry (the ratified near-square 2dp track radius), 20dp box (md) /
- * 16dp (sm), and the module's shared minimum touch target regardless of box size (law §13).
+ * Square geometry (the near-square 2dp track radius), 20dp box (md) /
+ * 16dp (sm), and the module's shared minimum touch target regardless of box size.
  *
  * State cycling is the shared cross-platform contract [nockerlCheckboxNext]:
  * off → on, on → off, **mixed → on** (the parent tri-state resolves to all-on).
@@ -129,7 +129,7 @@ private fun CheckboxBox(
 ) {
     val colors = LocalNockerlColors.current
     val filled = state != ToggleableState.Off
-    // The cyan layer CROSS-FADES by alpha over the static well (law §7); the
+    // The cyan layer CROSS-FADES by alpha over the static well; the
     // disabled-on fill sits at half strength (the web ladder), disabled-off
     // dims the whole control.
     val fillAlpha by animateFloatAsState(
@@ -209,7 +209,7 @@ internal fun Modifier.checkboxFill(): Modifier {
 /**
  * The shared cross-platform cycle contract (identical on web + Swift):
  * off → on, on → off, and **mixed resolves to on** (the browser's native
- * indeterminate-click behavior, ratified as the family rule).
+ * indeterminate-click behavior, the family rule).
  */
 fun nockerlCheckboxNext(state: ToggleableState): ToggleableState =
     when (state) {
