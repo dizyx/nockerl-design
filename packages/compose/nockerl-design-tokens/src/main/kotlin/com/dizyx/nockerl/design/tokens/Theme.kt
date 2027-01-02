@@ -135,11 +135,13 @@ private fun pickOn(background: Color): Color =
  * mode and no-ops when the host view's context is not an [Activity].
  *
  * @param mode the selected theme mode (Light / Dark / System).
+ * @param ground the geometric ground drawn behind pages.
  * @param content the composable content to theme.
  */
 @Composable
 fun NockerlTheme(
     mode: ThemeMode = ThemeMode.DEFAULT,
+    ground: NockerlGround = NockerlGround.PLATES,
     content: @Composable () -> Unit,
 ) {
     val systemInDark = isSystemInDarkTheme()
@@ -174,6 +176,7 @@ fun NockerlTheme(
 
     CompositionLocalProvider(
         LocalNockerlColors provides colors,
+        LocalNockerlGround provides ground,
         LocalContentColor provides colors.onCanvas,
     ) {
         MaterialTheme(
