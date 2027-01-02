@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -147,6 +148,7 @@ fun NockerlCard(
     CompositionLocalProvider(
         LocalContentColor provides colors.onCard,
         LocalNockerlOnTriangles provides false,
+        LocalInCardChrome provides null,
     ) {
         val canStretchPanel = !expandable || (isOpen && opening.shown == Int.MAX_VALUE)
         Layout(
@@ -309,7 +311,7 @@ private fun CardPanel(
                         CompositionLocalProvider(
                             LocalContentColor provides colors.onCardMuted,
                             LocalTextStyle provides MaterialTheme.typography.bodySmall.withFullLines(),
-                            LocalInCardChrome provides true,
+                            LocalInCardChrome provides LocalView.current,
                         ) {
                             Row(
                                 modifier =

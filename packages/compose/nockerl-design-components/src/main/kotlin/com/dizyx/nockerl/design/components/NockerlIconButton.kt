@@ -134,7 +134,7 @@ internal fun NockerlIconButton(
     val glyph = if (isCircle) LocalNockerlColors.current.inkOn(resolvedFill) else tint
     val resolvedGlyph = if (enabled) glyph else glyph.copy(alpha = DISABLED_ALPHA)
 
-    val inCard = LocalInCardChrome.current
+    val inCard = isInCardChrome()
     val overhang = ((CARD_TOUCH_FLOOR - size) / 2).coerceAtLeast(0.dp)
     Box(
         modifier =

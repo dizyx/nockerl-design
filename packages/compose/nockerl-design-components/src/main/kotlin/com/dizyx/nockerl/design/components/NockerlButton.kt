@@ -238,7 +238,7 @@ private fun ButtonWithLook(
     val border =
         v.border?.let { if (enabled) it else it.copy(alpha = DISABLED_ALPHA) }
 
-    val inCard = LocalInCardChrome.current
+    val inCard = isInCardChrome()
     val touchModifier =
         if (inCard && size.height < CARD_TOUCH_FLOOR) {
             modifier

@@ -1,6 +1,7 @@
 package com.dizyx.nockerl.design.gallery
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -43,6 +45,8 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.Popup
 import com.dizyx.nockerl.design.components.NockerlButton
 import com.dizyx.nockerl.design.components.NockerlButtonSize
 import com.dizyx.nockerl.design.components.NockerlButtonVariant
@@ -425,6 +429,46 @@ class CardTest {
                 onNodeWithText("Save").performTouchInput { click(center + away) }
                 waitForIdle()
                 assertEquals("48dp touch area at offset $away", listOf("refresh", "more", "reset", "save"), hits)
+            }
+        }
+    }
+
+    @Test
+    fun `dialogs and popups opened from card actions or foot keep full 48dp button heights`() {
+        val controls: @Composable () -> Unit = {
+            Row {
+                Box(Modifier.testTag("b")) { NockerlButton("Save", onClick = {}, size = NockerlButtonSize.SM) }
+                Box(Modifier.testTag("i")) {
+                    NockerlIconButton(Icons.Filled.Refresh, "Ref", onClick = {}, size = 32.dp)
+                }
+            }
+        }
+        var refBtnH = 0f
+        var refIconH = 0f
+        showInChat(content = { Column { Dialog(onDismissRequest = {}) { controls() } } }) {
+            refBtnH = onNodeWithTag("b").fetchSemanticsNode().boundsInRoot.height
+            refIconH = onNodeWithTag("i").fetchSemanticsNode().boundsInRoot.height
+            assertTrue("reference dialog button height $refBtnH > 0", refBtnH > 0f)
+            assertEquals("reference dialog icon matches button", refBtnH, refIconH, 0.5f)
+        }
+        val overlay: @Composable (Boolean) -> Unit = { isDialog ->
+            if (isDialog) Dialog(onDismissRequest = {}) { controls() } else Popup { controls() }
+        }
+        for (fromActions in listOf(true, false)) {
+            for (isDialog in listOf(true, false)) {
+                val label = "${if (fromActions) "actions" else "foot"} ${if (isDialog) "Dialog" else "Popup"}"
+                showInChat(content = {
+                    NockerlCard(
+                        title = "Session settings",
+                        actions = if (fromActions) ({ overlay(isDialog) }) else null,
+                        foot = if (!fromActions) ({ overlay(isDialog) }) else null,
+                    ) { Text("Body") }
+                }) {
+                    val btnH = onNodeWithTag("b").fetchSemanticsNode().boundsInRoot.height
+                    val iconH = onNodeWithTag("i").fetchSemanticsNode().boundsInRoot.height
+                    assertEquals("$label NockerlButton", refBtnH, btnH, 0.5f)
+                    assertEquals("$label NockerlIconButton", refIconH, iconH, 0.5f)
+                }
             }
         }
     }

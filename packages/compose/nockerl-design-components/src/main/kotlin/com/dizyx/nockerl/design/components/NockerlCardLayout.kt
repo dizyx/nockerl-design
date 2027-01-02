@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.components
 
+import android.view.View
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,6 +20,7 @@ import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.ParentDataModifierNode
 import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -27,10 +29,18 @@ import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.Space
 
 /**
- * Inside a card head or foot, compact controls ([NockerlIconButton], [NockerlButton]) report their visual
- * height so they do not inflate the bar, while their 48dp touch area extends into the card's vertical padding.
+ * Holds the [View] of the card head or foot currently hosting compact controls ([NockerlIconButton],
+ * [NockerlButton]). Comparing against [LocalView] ensures dialogs, bottom sheets, menus, and popups opened
+ * from inside `actions` or `foot` (which live in their own window) do not inherit card-chrome touch bleeding.
  */
-internal val LocalInCardChrome = staticCompositionLocalOf { false }
+internal val LocalInCardChrome = staticCompositionLocalOf<View?> { null }
+
+/** Whether the caller is directly inside a card head or foot in the same window. */
+@Composable
+internal fun isInCardChrome(): Boolean {
+    val host = LocalInCardChrome.current
+    return host != null && host === LocalView.current
+}
 
 /** Horizontal touch-target overhang beyond a control's visual edges, read by [CardActionsRow]. */
 internal data class TouchOverhangData(
@@ -136,7 +146,7 @@ private class BleedTouchVerticallyNode(
  */
 @Composable
 internal fun CardActionsRow(content: @Composable RowScope.() -> Unit) {
-    CompositionLocalProvider(LocalInCardChrome provides true) {
+    CompositionLocalProvider(LocalInCardChrome provides LocalView.current) {
         Layout(
             content = { CardActionsScope.content() },
             measurePolicy = CardActionsLayout,

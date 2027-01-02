@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -105,57 +106,59 @@ fun NockerlDialogCard(
 ) {
     val colors = LocalNockerlColors.current
 
-    NockerlSurface(
-        modifier = modifier,
-        shape = NockerlCardShape,
-        color = colors.cardSurface1,
-        // The modal is the MOST lifted plane on screen, the sheet rung.
-        elevation = NockerlElevation.Level4,
-        border = colors.cardHairline,
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+    CompositionLocalProvider(LocalInCardChrome provides null) {
+        NockerlSurface(
+            modifier = modifier,
+            shape = NockerlCardShape,
+            color = colors.cardSurface1,
+            // The modal is the MOST lifted plane on screen, the sheet rung.
+            elevation = NockerlElevation.Level4,
+            border = colors.cardHairline,
         ) {
-            if (icon != null) {
-                // The INSET intent well sinks into the lifted card
-                // (a raised coin would compete with the card's lift).
-                NockerlStatusDisc(intent = icon, inset = true)
-            }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.onCard,
-            )
-            if (body != null) {
-                Text(
-                    text = body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onCardMuted,
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (dismissLabel != null && onDismiss != null) {
-                    NockerlButton(
-                        text = dismissLabel,
-                        onClick = onDismiss,
-                        variant = NockerlButtonVariant.GHOST,
+                if (icon != null) {
+                    // The INSET intent well sinks into the lifted card
+                    // (a raised coin would compete with the card's lift).
+                    NockerlStatusDisc(intent = icon, inset = true)
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.onCard,
+                )
+                if (body != null) {
+                    Text(
+                        text = body,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onCardMuted,
                     )
                 }
-                // The confirm is NEVER a filled primary, outline cyan
-                // by default, outline red when destructive (same treatment).
-                NockerlButton(
-                    text = confirmLabel,
-                    onClick = onConfirm,
-                    variant =
-                        when (tone) {
-                            NockerlDialogTone.DEFAULT -> NockerlButtonVariant.TERTIARY
-                            NockerlDialogTone.DESTRUCTIVE -> NockerlButtonVariant.DESTRUCTIVE
-                        },
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                ) {
+                    if (dismissLabel != null && onDismiss != null) {
+                        NockerlButton(
+                            text = dismissLabel,
+                            onClick = onDismiss,
+                            variant = NockerlButtonVariant.GHOST,
+                        )
+                    }
+                    // The confirm is NEVER a filled primary, outline cyan
+                    // by default, outline red when destructive (same treatment).
+                    NockerlButton(
+                        text = confirmLabel,
+                        onClick = onConfirm,
+                        variant =
+                            when (tone) {
+                                NockerlDialogTone.DEFAULT -> NockerlButtonVariant.TERTIARY
+                                NockerlDialogTone.DESTRUCTIVE -> NockerlButtonVariant.DESTRUCTIVE
+                            },
+                    )
+                }
             }
         }
     }
