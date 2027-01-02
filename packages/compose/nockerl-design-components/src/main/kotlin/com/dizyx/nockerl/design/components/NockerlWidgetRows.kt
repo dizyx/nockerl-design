@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
  * @property values small mountains, one for each number, from left to right. Behind a sign they take the place of the words, and
  *   only a screen reader hears the name. Without a sign they stand below the name.
  * @property canOpen with `false` it leads nowhere, and is no button when all others are.
+ * @property external it leads to another website: the name gets a small sign behind it, and what `onOpen` opens is the page of
+ *   that site. Without `onOpen` it draws nothing.
  */
 @Immutable
 data class NockerlWidgetRow(
@@ -34,6 +36,7 @@ data class NockerlWidgetRow(
     val state: NockerlWidgetState? = null,
     val values: List<Number>? = null,
     val canOpen: Boolean = true,
+    val external: Boolean = false,
 )
 
 /**

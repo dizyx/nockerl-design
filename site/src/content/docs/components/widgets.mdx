@@ -99,7 +99,7 @@ hears the smallest number, the largest and the last one. A table is a table: the
 its marks, or that there are none.
 
 With `onOpen` or an `href`, a whole row is a button or a link. The marks are one stop for the keyboard. It begins at the last one, and the arrow keys, Home and
-End go to the others.
+End go to the others. A row that leads to another website takes `external`: the name gets a small sign behind it, and on the web a click opens a tab of its own.
 </DocCallout>
 
 ## Code
@@ -376,6 +376,7 @@ Each `kind` of the table above is a type in `NockerlWidgetBody`, with the same n
     { name: 'state', type: 'NockerlWidgetState?', default: 'null', description: 'How it is doing: <code>DONE</code>, <code>RUNS</code>, <code>WAITS</code> or <code>FAILED</code>.' },
     { name: 'values', type: 'List<Number>?', default: 'null', description: 'Small mountains, one for each number, from left to right. Behind a sign they take the place of the words, and only TalkBack says the name. Without a sign they stand below the name.' },
     { name: 'canOpen', type: 'Boolean', default: 'true', description: 'With <code>false</code> it leads nowhere, and is no button when all others are.' },
+    { name: 'external', type: 'Boolean', default: 'false', description: 'It leads to another website: the name gets a small sign behind it. Without <code>onOpen</code> it draws nothing.' },
   ]}
 />
 
@@ -401,6 +402,7 @@ Each `kind` of the table above is a type in `NockerlWidgetBody`, with the same n
     { name: 'values', type: 'List<NockerlWidgetValue>', required: true, description: 'What stands behind the name, from left to right. A row may have fewer than the others.' },
     { name: 'says', type: 'String?', default: 'null', description: 'A second line below the name, small and gray, for a card with much room.' },
     { name: 'canOpen', type: 'Boolean', default: 'true', description: 'With <code>false</code> it leads nowhere, and is no button when all others are.' },
+    { name: 'external', type: 'Boolean', default: 'false', description: 'It leads to another website: the name gets a small sign behind it. Without <code>onOpen</code> it draws nothing.' },
   ]}
 />
 

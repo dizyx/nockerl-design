@@ -11,6 +11,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { moreWords } from '../moreRows.js';
 import { ONLY_SAID } from '../onlySaid.js';
+import { OUTSIDE_SIGN, OUTSIDE_WORDS } from '../primitives/goesOut.js';
 import { StateSign, stateWords } from '../primitives/StateSign.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
 import { highInLarge, useCardRoom } from '../useCardRoom.js';
@@ -40,12 +41,14 @@ export interface NockerlWidgetTableRow {
   values: readonly NockerlWidgetValue[];
   /** Makes the row a link. With `onOpen`, a plain click calls that, and any other one is for the browser. With `null` it leads nowhere, also when all others are buttons. */
   href?: string | null | undefined;
+  /** It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Without an `href` it draws nothing. */
+  external?: boolean | undefined;
 }
 
 export interface NockerlWidgetTableProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** The head: one sign above each column of values. Without it, there is none. */
   columns?: readonly NockerlWidgetColumn[] | undefined;
-  /** The rows, from the top to the bottom: `{ id, name, says, values, href }`. */
+  /** The rows, from the top to the bottom: `{ id, name, says, values, href, external }`. */
   rows: readonly NockerlWidgetTableRow[];
   /** How many there are besides these. The last line counts them with the ones that have no room. */
   more?: number | undefined;
@@ -70,6 +73,10 @@ export const NOCKERL_WIDGET_TABLE_STYLES = `
 .nk-wt__table[data-measured] .nk-wt__row { min-height: var(--space-6); }
 .nk-wt__table[data-few]:not([data-measured]) { grid-auto-rows: var(--space-12); align-content: start; }
 .nk-wt__name { all: unset; box-sizing: border-box; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A name that leads out has the small sign behind it. The name gives way first, and the sign is never cut off. */
+.nk-wt__line { display: flex; align-items: center; min-width: 0; }
+.nk-wt__out { flex: none; display: inline-flex; margin-inline-start: calc(var(--space-2) - var(--space-px)); color: var(--color-on-card-muted); }
+.nk-wt__out svg { display: block; width: var(--icon-sm); height: var(--icon-sm); stroke-width: 1.6; }
 .nk-wt__says { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--color-on-card-muted); font-size: var(--font-size-12); line-height: var(--font-line-height-16); white-space: nowrap; }
 .nk-wt__row > .nk-wt__column, .nk-wt__row > .nk-wt__value { display: flex; align-items: center; justify-self: end; max-width: 100%; gap: calc(var(--space-1) + var(--space-0-5)); color: var(--color-on-card-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .nk-wt__column svg { display: block; width: var(--icon-md); height: var(--icon-md); stroke-width: 1.5; }
@@ -146,11 +153,24 @@ export const NockerlWidgetTable = forwardRef<HTMLDivElement, NockerlWidgetTableP
           </thead>
         )}
         <tbody role="rowgroup">
-          {rows.slice(0, drawn).map((row, i) => (
+          {rows.slice(0, drawn).map((row, i) => {
+            // Without an address there is no other page, so the sign would say something that is not true.
+            const goesOut = Boolean(row.external) && typeof row.href === 'string';
+            return (
             <tr key={row.id} role="row" className="nk-wt__row" data-first={i === 0 && columns.length === 0 ? '' : undefined} data-row={row.name} data-away={i < shown ? undefined : ''}>
               <th role="rowheader" scope="row">
-                <Opens id={row.id} href={row.href} onOpen={onOpen} className="nk-wt__name">
-                  {row.name}
+                <Opens id={row.id} href={row.href} external={goesOut} onOpen={onOpen} className="nk-wt__name">
+                  {goesOut ? (
+                    <span className="nk-wt__line">
+                      <span className="nk-wt__text">{row.name}</span>
+                      <span className="nk-wt__out" aria-hidden="true">
+                        {OUTSIDE_SIGN}
+                      </span>
+                      <span className="nk-wt__said">{OUTSIDE_WORDS}</span>
+                    </span>
+                  ) : (
+                    row.name
+                  )}
                 </Opens>
                 {row.says && (
                   <span className="nk-wt__says">
@@ -163,7 +183,8 @@ export const NockerlWidgetTable = forwardRef<HTMLDivElement, NockerlWidgetTableP
                 <Value key={at} value={row.values[at]} />
               ))}
             </tr>
-          ))}
+            );
+          })}
           {more > 0 && (
             <tr role="row" className="nk-wt__row" data-more="">
               <td role="cell" colSpan={values + 1} className="nk-wt__more">
