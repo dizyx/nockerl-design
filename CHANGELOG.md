@@ -2,6 +2,63 @@
 
 What changed in each version, for somebody upgrading. Every platform shares one version number, so each entry says which platforms it affects. The same notes are on the [Releases page](https://github.com/dizyx/nockerl-design/releases).
 
+## 2.22.0
+
+Released 2027-01-02. The ground behind everything is a new one, and there are eight of it to choose from. What a project is has a place of its own, a fork flies into the pill, and the logo of a program can be the sign of its session. The web gets a search field and a combobox, and the message box on Android shows what a session has planned.
+
+### React
+
+- **The ground is another one, and there are eight of it:** Plates comes without anything else, and Folded paper, Lines, Mountains, Terraces, Twist, Needles or Ribbons can take its place. `ground` chooses one for a `NockerlFacetedBackground`, and `data-ground` on `<html>` chooses it for the whole page.
+- **It moves evenly,** 30 pictures a second from the graphics chip, and no gray jumps to the next one. After two minutes without anybody there it comes to rest, so a page that stays open costs nothing.
+- **A message sends a wave through the ground.** `NockerlChatInput` does that by itself, and an app calls `nockerlWave('answer')` when an answer comes.
+- **New: `NockerlGroundChoice`,** for the settings, right below light and dark. It is one picture, cut into eight, and the chosen ground opens. `NOCKERL_GROUND_LIST` has their names.
+- **A fork flies.** A session that has found two ideas gets a row for each of them in its panel, and one tap starts a session for each row. Every row then goes up into the pill and is the chip of its session from that moment on. `NockerlPanelRow` marks such a row, and `from` at a `NockerlSession` says which one it has come out of. The app gives the new sessions and takes `panel` away in one go. Without `from`, a session grows into the pill as before.
+- **The arrow of a `NockerlSessionPanel` can stand below its rows,** with `foot`. What an app gives there stands at the start of a last line, like the button for another row, and the arrow of `onStart` stands at its end. The line stays in view while the rows scroll.
+- **New: the logo of a program can be the sign of a session,** with `harness` (`NockerlHarness`: a `name` and a `logo`) at `NockerlSession` and `NockerlSessionChip`. A ring turns around it while the session works, and a cyan dot at its corner says that something is new. The yellow hand and the red x take its place. A screen reader says the name of the program right behind the name of the session.
+- **What a project is has a place of its own.** A `NockerlTool` with `isAbout: true` has no sign in the pill. A click on the name of the project opens it, in `NockerlProjectPage`, or in the open row of `NockerlNavLine` while the names stand beside the page, and a second click closes it.
+- **The list with all projects can lead to an organization,** with `onEditGroup` at `NockerlNavLine`: a pencil stands behind the name of the open one.
+- **New: `NockerlSearchField`,** for a list that gets shorter while somebody types: an x and Escape clear it, a hint says which key leads there, and a ring turns while the app still looks. It is a field or a pill, in two sizes.
+- **New: `NockerlCombobox`,** for one or several out of a long list. Somebody types, and only what fits stays in the list, also without the accents. Entries can have groups and a dot that says how each one is doing, and with `multiple` the chosen ones stand in the field as chips.
+- **New: `title` at `NockerlPageHead`,** for a page in a page, like one server of a list. With `back`, the name of the page stands as its heading below the way back, on two lines at most.
+- **A task with tasks below it has a sign of its own.** Two short lines stand below the line of its sign, and they grow out of the middle as soon as it gets the first task. They look the same in every state. A row in a list does that by itself, also when only `more` counts its tasks. A `NockerlTaskSign` that stands alone takes `hasTasks`, and a screen reader says "with tasks below it".
+- **The pill of the sessions is as wide as its words need:** from a width of 600 on, a label at its edge has 35 free on each side, and the chips stand in the middle. So a project with one session says in full what that session runs on.
+- **An open `NockerlListItem` shows all of its name,** on as many lines as it needs. Its first line holds its place, and the others come out below it while the row opens.
+- **A row of `NockerlWidgetRows` and `NockerlWidgetTable` can lead to another website,** with `external`: a small sign stands behind its name, and a click opens a tab of its own.
+- **A logo can stand before the words of a field of `NockerlOpeningFields`,** as an `<svg>` or an `<img>`. It keeps its own colors and is as large as every other sign there.
+- **A file that is only being written is no button yet** in `NockerlChanges`. It becomes one with its first line, and the cursor stays where it is.
+- **All headings of a `NockerlTable` stand on one line.** The ones with an arrow in front of them, above numbers, stood 3 pixels higher than the others.
+- **A short message of the inbox has no broken size in its style any more** (`--nk-ibw-end: undefinedpx`). Nobody saw it on the page, only with the tools of the browser.
+
+### Android
+
+- **The ground is another one, and there are eight of it,** the same as on the web: Plates comes without anything else, and Folded paper, Lines, Mountains, Terraces, Twist, Needles or Ribbons can take its place. `ground` at `NockerlTheme` chooses one for the whole app, and `ground` at a `NockerlFacetedBackground` for one place. `NockerlGround.of(id)` finds the one that an app has saved.
+- **It moves evenly,** 30 pictures a second, and the main thread only draws a finished mesh. After two minutes without anybody there it comes to rest, and then nothing runs any more. Before Android 14, and where no graphics chip draws, it stands still.
+- **A message sends a wave through the ground.** `NockerlChatInput` does that by itself, and an app calls `LocalNockerlWaves.current.answer()` when an answer comes.
+- **New: `NockerlGroundChoice`,** for the settings, right below light and dark. It is one picture, cut into eight, and the chosen ground opens. From a width of 560 on, the eight stand beside each other, and below that on top of each other.
+- **The package brings a baseline profile for the ground,** so it is quick from the first start of an app on.
+- **A fork flies.** A session that has found two ideas gets a row for each of them in its panel, and one tap starts a session for each row. Every row then goes up into the pill and is the chip of its session from that moment on. `Modifier.nockerlPanelRow(id)` marks such a row, and `from` at a `NockerlSession` says which one it has come out of. The app gives the new sessions and takes `panel` away in one go. Without `from`, a session grows into the pill as before.
+- **The arrow of a `NockerlSessionPanel` can stand below its rows,** with `foot`, as on the web.
+- **New: the logo of a program can be the sign of a session,** with `harness` (`NockerlHarness`: a `name` and a `logo`, drawn in its own colors) at `NockerlSession`. It looks and sounds as it does on the web.
+- **What a project is has a place of its own,** as on the web: a `NockerlTool` with `isAbout = true` has no sign in the pill, and a tap on the name of the project opens it.
+- **The list with all projects can lead to an organization,** with `onEditGroup` at `NockerlNavLine`: a pencil stands behind the name of the open one.
+- **New: `plan` (`NockerlPlan`) at `NockerlChatInput`,** what a session has planned, and how far it is. A tag on the line of the message box says "3 of 5" beside a small peak, and a tap opens the list of its steps, which follows the one that runs.
+- **New: `title` at `NockerlPageHead`,** for a page in a page, like one server of a list. With `back`, the name of the page stands as its heading below the way back, on two lines at most.
+- **A task with tasks below it has a sign of its own,** as on the web: two short lines below the line of its sign. A row in a list does that by itself, and a `NockerlTaskSign` that stands alone takes `hasTasks`.
+- **The pill of the sessions is as wide as its words need:** from a width of 600 on, a label at its edge has 35 free on each side, and the chips stand in the middle. So a project with one session says in full what that session runs on.
+- **A row of `NockerlWidgetRows` and `NockerlWidgetTable` can lead to another website,** with `external`: a small sign stands behind its name, and TalkBack says that it leads there.
+- **A logo can stand before the words of a `NockerlOpeningField`,** with `logo`. It keeps its own colors and takes the place of `icon`.
+- **A `NockerlButton` takes something behind its words,** with `trailingContent`, as with `trailingIcon` on the web: a small arrow that says that a menu opens, for example. Long words make room for it.
+- **An app can put the cursor into the message box,** with `focusRequester` at `NockerlChatInput`: when a message comes back because somebody wants to change it, for example. At the `modifier`, the focus went to whatever takes it first, and with a keyboard that was a tag on the line.
+- **A file that is only being written is no button yet** in `NockerlChanges`. It becomes one with its first line, and the focus stays where it is.
+- **The tags on the line of a message box keep their words in a narrower box,** as on the web. Before, each of them kept some room for the arrow that it only has while the box is open.
+
+### Swift
+
+- **The ground is another one, and there are eight of it,** the same as on the web: Plates comes without anything else, and Folded paper, Lines, Mountains, Terraces, Twist, Needles or Ribbons can take its place. `ground` chooses one for a `NockerlFacetedBackground`, and `.nockerlGround(_:)` for everything inside a view. `NockerlGround.of(_:)` finds the one that an app has saved.
+- **On the Mac it moves evenly,** 30 pictures a second, drawn by Metal. After two minutes without a key or the mouse it comes to rest, and nothing is drawn while its window is hidden, covered or minimized.
+- **New: `NockerlWaves`,** for a wave through every ground that can be seen. `NockerlWaves.shared.sent(from:)` is for a message that goes out, from a point in global coordinates, and `.answer(from:)` for one that comes. Without a point, a wave begins at the lower edge.
+- **New: `NockerlGroundChoice`,** for the settings, right below light and dark. It is one picture, cut into eight, and the chosen ground opens. The arrow keys and VoiceOver treat it as one group.
+
 ## 2.21.4
 
 Released 2027-01-01. Seven repairs for the web and Android, most of them for a phone. Nothing has to change in an app, and for Swift nothing is different.
