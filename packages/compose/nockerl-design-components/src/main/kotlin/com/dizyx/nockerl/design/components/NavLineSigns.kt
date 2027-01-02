@@ -151,10 +151,10 @@ private fun NavLineSign(
         }
     // Where a tap leads to no other page, a screen reader says what it does. Beside the names, the open one opens what the
     // page says the project is, or puts it away.
-    val about = model.aboutFirst?.takeIf { sign.kind == NavSignKind.PROJECT && sign.id == model.shown && model.isOut && model.room?.isBeside == true }
+    val about = model.aboutOf(sign)
     val does =
         when {
-            about != null -> if (about.isOpen) "Hide About" else "Show About"
+            about != null -> if (about.isOpen) "Hide ${about.label}" else "Show ${about.label}"
             model.isOut -> "Hide the names"
             else -> "Show the names"
         }

@@ -126,7 +126,8 @@ private fun Groups(
         for (name in names) {
             val isChosen = name == chosen
             Row(
-                horizontalArrangement = Arrangement.spacedBy(Space.space3),
+                horizontalArrangement = Arrangement.spacedBy(Space.space2),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = name,
@@ -149,9 +150,9 @@ private fun Groups(
                         icon = PencilSign,
                         contentDescription = "Edit $name",
                         onClick = { onEditGroup(name) },
-                        modifier = Modifier.align(Alignment.CenterVertically).size(18.dp),
+                        modifier = Modifier.size(24.dp),
                         tint = colors.onChromeMuted,
-                        size = 18.dp,
+                        size = 24.dp,
                         iconSize = 18.dp,
                     )
                 }

@@ -126,6 +126,7 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
   // What says what the project is. It has no sign in the pill: a click on the name opens it.
   const about = tools.find((one) => one.isAbout);
   const aboutId = about?.id;
+  const aboutLabel = about?.label;
   const pillTools = useMemo(() => (about ? tools.filter((one) => !one.isAbout) : tools), [tools, about]);
   if (asked.tool !== tool || asked.hasPane !== hasPane) setAsked({ tool, hasPane, is: !hasPane && asked.tool !== tool });
   const isInPane = hasPane && !!its;
@@ -152,25 +153,26 @@ export function NockerlProjectPage({ name, sessions, open, onOpen, onAdd, onHold
   toggleAbout.current = () => puts(isAboutOpen ? undefined : aboutId);
   const setAbout = frame?.setAbout;
   useEffect(() => {
-    if (!setAbout || aboutId === undefined) return;
-    return setAbout({ isOpen: isAboutOpen, toggle: () => toggleAbout.current() });
-  }, [setAbout, aboutId, isAboutOpen]);
+    if (!setAbout || aboutId === undefined || aboutLabel === undefined) return;
+    return setAbout({ isOpen: isAboutOpen, label: aboutLabel, toggle: () => toggleAbout.current() });
+  }, [setAbout, aboutId, aboutLabel, isAboutOpen]);
   // A tool goes from the pill into the pane, and back. The keyboard goes with it, but only when somebody has done that.
   useEffect(() => {
     if (!isHisDoing.current) return;
     isHisDoing.current = false;
-    if (!focusIsLost()) return;
+    if (!focusIsLost() || isInSheet) return;
     const page = whole.current!;
     const find = (what: string): HTMLElement | null => page.querySelector<HTMLElement>(what);
-    // The name of the project is the sign of the tool that says what it is. With all names beside the page, it stands there.
-    const nameAtPill = () => (frame?.hasNames ? document.querySelector<HTMLElement>('.nk-nl__signs .nk-nl-stop[aria-current="page"]') : find('.nk-edge--upper button'));
-    const goal = isInPane
-      ? (find('.nk-pp__pane [role="tab"][tabindex="0"]') ?? find('.nk-pp__pane button'))
-      : shown !== undefined && shown === aboutId
-        ? nameAtPill()
-        : find(`[data-tool="${CSS.escape(shown ?? '')}"]`);
-    goal?.focus({ preventScroll: true });
-  }, [isInPane, isInSheet, shown, aboutId, frame?.hasNames]);
+    if (isInPane) {
+      (find('.nk-pp__pane [role="tab"][tabindex="0"]') ?? find('.nk-pp__pane button'))?.focus({ preventScroll: true });
+    } else if (shown !== undefined && shown === aboutId) {
+      // The name of the project is the sign of the tool that says what it is. With all names beside the page, it stands there.
+      if (frame?.hasNames && frame.focusOpen) frame.focusOpen();
+      else find('.nk-edge--upper button')?.focus({ preventScroll: true });
+    } else {
+      find(`[data-tool="${CSS.escape(shown ?? '')}"]`)?.focus({ preventScroll: true });
+    }
+  }, [isInPane, isInSheet, shown, aboutId, frame]);
 
   const runsOn = sessions.find(({ id }) => id === open)?.runsOn;
   const top = PILL_AT[isSmall ? 'across' : 'side'] + PILL + (runsOn ? RUNS_ON : 0) + FREE;

@@ -8,6 +8,8 @@ import { createContext } from 'react';
 export interface NavAbout {
   /** Whether the tool is open now. */
   isOpen: boolean;
+  /** The word of the tool, like "About". */
+  label: string;
   /** Opens the tool, or puts it away when it is open already. */
   toggle: () => void;
 }
@@ -28,6 +30,8 @@ export interface NavFrame {
    * that goes away calls it.
    */
   setAbout?: ((about: NavAbout) => () => void) | undefined;
+  /** Puts the keyboard on the open project in the line, while its names stand beside the page. */
+  focusOpen?: (() => void) | undefined;
 }
 
 export const NavFrameContext = createContext<NavFrame | undefined>(undefined);

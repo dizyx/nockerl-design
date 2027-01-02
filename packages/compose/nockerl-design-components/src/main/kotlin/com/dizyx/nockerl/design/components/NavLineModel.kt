@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -66,9 +67,14 @@ internal class NavLineModel(
     /** The page beside the open one. */
     val second = NavLineSecond()
 
-    /** What the page in each of the two places says a tap on the open name does. A page that goes takes that back. */
-    var aboutFirst by mutableStateOf<NavAbout?>(null)
-    var aboutSecond by mutableStateOf<NavAbout?>(null)
+    /** What each page says a tap on its open name beside the names does. Keyed by page id so a leaving page never blocks the next one. */
+    val abouts = mutableStateMapOf<String, NavAbout>()
+
+    /** What the open project says a tap on its name beside the names does. */
+    fun aboutOf(sign: NavSign): NavAbout? =
+        abouts[shown]?.takeIf {
+            sign.kind == NavSignKind.PROJECT && sign.id == shown && isOut && !isAll && room?.isBeside == true
+        }
 
     /** The page that stands alone, or first. Where there is no room for two, that is the second one, because it came later. */
     val shown: String get() = second.id?.takeIf { room?.isBeside == false } ?: open
@@ -268,12 +274,12 @@ internal class NavLineModel(
 
     /** What a tap on a sign does. At the open one there is nowhere to go, so the names come, or they go. */
     fun tap(sign: NavSign) {
-        val about = aboutFirst
+        val about = aboutOf(sign)
         when {
             sign.kind == NavSignKind.PLUS -> goAll(!isAll)
             sign.kind == NavSignKind.DOTS && room?.shape == NavLineShape.SIDE -> goAll(!isAll)
             // Beside the names, the open one opens what the page says the project is, or puts it away.
-            about != null && sign.kind == NavSignKind.PROJECT && sign.id == shown && isOut && room?.isBeside == true -> about.toggle()
+            about != null -> about.toggle()
             sign.leads && sign.id != shown -> goTo(sign.id)
             else -> goOut(!isOut)
         }

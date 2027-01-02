@@ -37,12 +37,13 @@ export const NAV_ALL_STYLES = `
 /* All organizations stand on one line, also when none of them is large. More than there is room for scroll sideways. */
 .nk-na__groups { box-sizing: border-box; flex: 0 0 auto; display: flex; gap: var(--space-5); align-items: baseline; height: var(--space-12); padding-inline: var(--space-3); overflow: auto hidden; scrollbar-width: none; white-space: nowrap; }
 .nk-na__groups::before { content: "\\200b"; margin-inline-end: calc(-1 * var(--space-5)); font: var(--font-weight-extralight) var(--font-size-32)/var(--space-12) var(--font-family-sans); }
-.nk-na__group-cell { display: inline-flex; align-items: baseline; gap: var(--space-3); }
+.nk-na__group-cell { display: inline-flex; align-items: baseline; gap: var(--space-1); }
 .nk-na__group { all: unset; cursor: pointer; border-radius: var(--radius-control); color: var(--color-on-chrome-muted); font: var(--font-weight-light) var(--font-size-20)/var(--space-12) var(--font-family-sans); }
 .nk-na__group[aria-pressed="true"] { color: var(--color-accent-primary); font-size: var(--font-size-32); font-weight: var(--font-weight-extralight); }
 .nk-na__group:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 /* The pencil lies behind the name of the open one. It stands in the middle of its height and never joins the baseline of the words. */
-.nk-na__edit { align-self: center; }
+.nk-na__edit.nk-ico { align-self: center; margin-inline-end: calc(-1 * var(--space-2)); color: var(--color-on-chrome-muted); }
+.nk-na__edit.nk-ico:hover:not(:disabled) { color: var(--color-on-chrome); }
 .nk-na__edit.nk-ico svg { display: block; width: var(--icon-lg); height: var(--icon-lg); }
 .nk-well.nk-na__field { flex: 0 0 auto; min-height: var(--space-12); margin-block: var(--space-1) var(--space-2); padding-inline: var(--space-3) 0; gap: var(--space-3); cursor: text; }
 .nk-na__field > svg { flex: 0 0 auto; display: block; color: var(--color-on-chrome-muted); }
@@ -137,7 +138,7 @@ export const NavAll = memo(
                       {name}
                     </button>
                     {isChosen && onEditGroup && (
-                      <NockerlIconButton className="nk-na__edit" icon={<NockerlIcon size={18} strokeWidth={1.6} path={PENCIL} />} label={`Edit ${name}`} size={18} onClick={() => onEditGroup(name)} />
+                      <NockerlIconButton className="nk-na__edit" icon={<NockerlIcon size={18} strokeWidth={1.6} path={PENCIL} />} label={`Edit ${name}`} size={32} onClick={() => onEditGroup(name)} />
                     )}
                   </span>
                 );

@@ -133,10 +133,10 @@ fun NockerlNavLine(
     LaunchedEffect(model) { model.live() }
     val grown = LocalDensity.current.fontScale.coerceIn(1f, MOST_GROWN)
     val stays = setOfNotNull(open, beside)
-    val (first, card) = remember(model) { NavFrame(model, isSecond = false) to NavFrame(model, isSecond = true) }
     val pages =
         rememberNavLinePages { id ->
-            val frame = if (model.second.has(id)) card else first
+            val isSecond = model.second.has(id)
+            val frame = remember(model, isSecond, id) { NavFrame(model, isSecond = isSecond, pageId = id) }
             CompositionLocalProvider(LocalNavFrame provides frame) { page(id) }
         }
     // "Back" is for the pages first, so this comes before them. Then the second one goes, as with a tap on its sign.

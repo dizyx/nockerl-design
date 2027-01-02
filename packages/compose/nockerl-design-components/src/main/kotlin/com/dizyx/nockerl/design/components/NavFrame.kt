@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.dp
 internal class NavAbout(
     /** Whether the tool is open now. */
     val isOpen: Boolean,
+    /** The word of the tool, like "About". */
+    val label: String,
     /** Opens the tool, or puts it away when it is open already. */
     val toggle: () -> Unit,
 )
@@ -28,6 +30,7 @@ internal class NavAbout(
 internal class NavFrame(
     private val model: NavLineModel,
     val isSecond: Boolean,
+    private val pageId: String = "",
 ) {
     /** The line lies across the top, and its peak comes down into the page. In the first moment nobody knows it. */
     val isAcross: Boolean? by derivedStateOf { model.room?.let { it.shape != NavLineShape.SIDE } }
@@ -59,16 +62,20 @@ internal class NavFrame(
 
     /** Tells the line what a tap on the name of the open project does. */
     fun setsAbout(about: NavAbout) {
-        if (isSecond) model.aboutSecond = about else model.aboutFirst = about
+        model.abouts[pageId] = about
     }
 
     /** A page that goes takes back what it has told the line, as long as nobody else has told it something since. */
     fun takesBackAbout(about: NavAbout) {
-        if (isSecond) {
-            if (model.aboutSecond === about) model.aboutSecond = null
-        } else if (model.aboutFirst === about) {
-            model.aboutFirst = null
-        }
+        if (model.abouts[pageId] === about) model.abouts.remove(pageId)
+    }
+
+    /** Puts the keyboard on the open project in the line, while its names stand beside the page. */
+    fun focusOpen() {
+        model.signs
+            .firstOrNull { it.sign.id == model.shown }
+            ?.focus
+            ?.requestFocus()
     }
 }
 

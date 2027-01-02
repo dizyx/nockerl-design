@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -123,17 +124,27 @@ fun NockerlProjectPage(
     // What says what the project is. It has no sign in the pill: a tap on the name opens it.
     val about = tools.firstOrNull { it.isAbout }
     val aboutId = about?.id
+    val aboutLabel = about?.label
     val pillTools = if (about == null) tools else tools.filter { !it.isAbout }
     val isAboutOpen = aboutId != null && its == aboutId && (isInPane || isInSheet)
-    val keys = rememberKeysOfPane(isInPane, its, aboutId)
+    val keys = rememberKeysOfPane(isInPane, its, aboutId, frame)
     val puts = { id: String? ->
         keys.willMove()
         fromBelow.isAsked = id != null
         onTool(id)
     }
     // The line does the same with the open name while the names stand beside the page.
-    DisposableEffect(frame, aboutId, isAboutOpen) {
-        val mine = if (frame != null && aboutId != null) NavAbout(isAboutOpen) { puts(if (isAboutOpen) null else aboutId) } else null
+    val toggleAbout by rememberUpdatedState { puts(if (isAboutOpen) null else aboutId) }
+    DisposableEffect(frame, aboutId, aboutLabel, isAboutOpen) {
+        val mine =
+            if (frame != null &&
+                aboutId != null &&
+                aboutLabel != null
+            ) {
+                NavAbout(isAboutOpen, aboutLabel) { toggleAbout() }
+            } else {
+                null
+            }
         if (frame != null && mine != null) frame.setsAbout(mine)
         onDispose { if (frame != null && mine != null) frame.takesBackAbout(mine) }
     }
@@ -164,7 +175,7 @@ fun NockerlProjectPage(
                                 open = open,
                                 onOpen = onOpen,
                                 title = name,
-                                onTitle = if (aboutId != null) ({ puts(if (isAboutOpen) null else aboutId) }) else null,
+                                onTitle = if (aboutId != null) ({ toggleAbout() }) else null,
                                 onAdd = onAdd,
                                 onHold = onHold,
                                 tools = if (isInPane) emptyList() else pillTools,

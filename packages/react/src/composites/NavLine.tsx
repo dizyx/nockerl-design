@@ -211,7 +211,8 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
                 const leadsToList = kind === 'plus' || (kind === 'dots' && now.room.isSide);
                 // With the names beside it, a click on the open one opens what the page says the project is, or puts it away.
                 const aboutHere = now.about !== undefined && kind === 'project' && id === open && isOut && !isAll && now.room.isBeside;
-                const name = kind === 'logo' ? 'Nockerl, all names' : aboutHere ? `${saidOfSign(item)}, ${now.about!.isOpen ? 'hide' : 'show'} About` : saidOfSign(item);
+                const name = kind === 'logo' ? 'Nockerl, all names' : aboutHere ? `${saidOfSign(item)}, ${now.about!.label}` : saidOfSign(item);
+                const expanded = aboutHere ? now.about!.isOpen : kind !== 'project' && kind !== 'place' ? (leadsToList ? isAll : isOut) : undefined;
                 return (
                   <li key={id} data-sign={id} data-held={id === heldId ? (hasNames ? 'row' : 'sign') : undefined} inert={gone} onPointerEnter={({ pointerType }) => pointerType === 'mouse' && setPointed(id)} onPointerLeave={() => setPointed(undefined)}>
                     {id === now.raised && <NavRowUp sign={item} isOpen={isOpen(id)} room={now.room} isCrossed={wantsCross(item)} />}
@@ -222,7 +223,7 @@ export function NockerlNavLine({ projects, open: main, beside, onOpen, places = 
                         onGo={go}
                         tabIndex={isReached(id) ? 0 : -1}
                         aria-label={name}
-                        {...(kind !== 'project' && kind !== 'place' && { 'aria-expanded': leadsToList ? isAll : isOut })}
+                        {...(expanded !== undefined && { 'aria-expanded': expanded })}
                       >
                         {/* The peak of the open one is where its mark would be. */}
                         <NavSign sign={item} isOpen={hasPeak(id)} hasRing={hasRing(item, { room: now.room, open, second, isOut, isAll })} isMarkAtStart={hasPeak(id) && now.room.isSide} isLast={kind === 'dots' && !now.room.isSide} />
