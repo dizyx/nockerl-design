@@ -15,6 +15,8 @@ export interface Scene {
   waitFor?: string;
   /** The mouse stands on this, a selector, for something that only comes out under it. */
   mouse?: string;
+  /** The keyboard focus stands on this, a selector, for a `:focus-visible` picture. */
+  focus?: string;
   show: () => ReactNode;
 }
 

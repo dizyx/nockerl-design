@@ -25,9 +25,10 @@ export async function serve(page: string) {
 
 /**
  * The browser that takes the pictures. When something moves, a browser copies what stays and draws only the rest anew. At the edge of that, the finest line of a sign
- * comes out a little differently, and where the edge is depends on how quick the machine was. So this one draws everything itself each time.
+ * comes out a little differently, and where the edge is depends on how quick the machine was. So this one draws everything itself each time, and without a graphics chip
+ * so `fill()` draws every ground the same on every machine.
  */
-export const openCamera = (): Promise<Browser> => chromium.launch({ args: ['--disable-partial-raster'] });
+export const openCamera = (): Promise<Browser> => chromium.launch({ args: ['--disable-partial-raster', '--disable-3d-apis'] });
 
 /** The browser of the tests. It is Chromium on GitHub, and `BROWSER=firefox` or `webkit` tries the same in another one. */
 function launch(args: string[]) {

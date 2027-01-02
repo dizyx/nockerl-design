@@ -1,0 +1,10 @@
+---
+import { NOCKERL_GROUND_LIST } from '@dizyx/nockerl-react';
+---
+{NOCKERL_GROUND_LIST.map((ground, i) => (
+  <>
+    {i > 0 && (i === NOCKERL_GROUND_LIST.length - 1 ? ', and ' : ', ')}
+    <strong>{ground.name}</strong>
+    {i === 0 ? ' (the default)' : ''}
+  </>
+))}
