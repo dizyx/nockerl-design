@@ -55,7 +55,8 @@ import kotlin.math.roundToInt
  * @property id stable identifier passed to `open` and `onOpenChange`.
  * @property name the heading of the part.
  * @property sign a sign (an icon, drawn 48dp) or a photo (such as `NockerlAvatar`) that turns with the name.
- * @property content what stands inside the part while it is open. Not composed while closed.
+ * @property content what stands inside the part while it is open. Not composed while closed. The card asks it how high it
+ *   will be before it is there, so a lazy list cannot stand in it.
  */
 @Immutable
 data class NockerlCutPart(
@@ -116,7 +117,6 @@ fun NockerlCutCard(
     clock.scrollState = scrollState
     val viewport = remember { CutCardViewport() }
     val layoutState = remember { CutCardLayoutState(parts.size) }
-    layoutState.ensureSize(parts.size)
 
     val latestParts by rememberUpdatedState(parts)
     val latestOpen by rememberUpdatedState(currentOpen)
@@ -377,22 +377,16 @@ internal class CutCardStripMeasurePolicy(
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int,
-    ): Int = intrinsicHeight(measurables, width)
+    ): Int = contentHeight(measurables, width)
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int,
-    ): Int = intrinsicHeight(measurables, width)
+    ): Int = contentHeight(measurables, width)
 
-    private fun IntrinsicMeasureScope.intrinsicHeight(
+    /** How high its content is. The page adds the head by itself. */
+    private fun contentHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int,
-    ): Int {
-        val headPx =
-            layoutState.headHeights.getOrElse(index) {
-                (if (layoutState.isBeside) CUT_HEAD_BESIDE else CUT_HEAD_STACK).toPx()
-            }
-        val contentH = if (measurables.size > 1) measurables[1].maxIntrinsicHeight(width) else 0
-        return headPx.roundToInt() + contentH
-    }
+    ): Int = if (measurables.size > 1) measurables[1].maxIntrinsicHeight(width) else 0
 }

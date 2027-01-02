@@ -24,6 +24,8 @@ export interface CutCardNodes {
 export interface CutCardTargets {
   cut: number;
   cardHigh: number;
+  /** How high what stands in the open part is, or 0. */
+  contentHigh: number;
   sizes: number[];
   poses: HeadPose[];
   headHighs: number[];
@@ -107,20 +109,14 @@ export function measureCutCardTargets(
   }
 
   let cardHigh: number;
+  const contentHigh = nodes.rows[openIdx]?.offsetHeight ?? 0;
+  const openHigh = openIdx >= 0 ? headHighs[openIdx]! + contentHigh : 0;
   if (isBeside) {
-    const openRows = openIdx >= 0 ? nodes.rows[openIdx] : null;
-    const openHead = openIdx >= 0 ? headHighs[openIdx]! : CUT_HEAD_BESIDE;
-    const rowsH = openRows ? openRows.offsetHeight : 0;
-    cardHigh = Math.max(CUT_BESIDE_HIGH, openIdx >= 0 ? openHead + rowsH : 0);
+    cardHigh = Math.max(CUT_BESIDE_HIGH, openHigh);
     box.style.height = `${cardHigh}px`;
   } else {
-    if (openIdx >= 0) {
-      const openStrip = nodes.strips[openIdx];
-      const openRows = nodes.rows[openIdx];
-      const openHead = headHighs[openIdx]!;
-      const rowsH = openRows ? openRows.offsetHeight : 0;
-      if (openStrip) openStrip.style.height = `${openHead + rowsH}px`;
-    }
+    const openStrip = nodes.strips[openIdx];
+    if (openStrip) openStrip.style.height = `${openHigh}px`;
     cardHigh = box.offsetHeight;
   }
 
@@ -158,7 +154,7 @@ export function measureCutCardTargets(
     );
   }
 
-  return { cut, cardHigh, sizes, poses, headHighs, openIdx, openTop, openBottom, boxTop: boxRect.top };
+  return { cut, cardHigh, contentHigh, sizes, poses, headHighs, openIdx, openTop, openBottom, boxTop: boxRect.top };
 }
 
 /** Paints current `StripMotion` values onto DOM elements. */

@@ -185,6 +185,8 @@ NockerlCutCard(
 - **Lazy content:** a closed part does not mount or compose its `content` at all. Pass a function on the web (`content: () => ...`)
   when the content holds something heavy, like a live ground or a player. Closing keeps the content mounted until the fade finishes,
   then removes it.
+- **Content that arrives late:** rows that load while their part opens make it higher on its way, and the page goes along, so that
+  they are in view. Somebody who scrolls meanwhile has the page from then on.
 - **One width check:** switching between stacked (below each other) and side-by-side (beside each other) follows 980 of the card's
   own width, never the window width.
 - **Keyboard and touch:** each head is a heading with a button announcing its expanded state. Tab moves from head to head and into
@@ -234,7 +236,7 @@ Each part is a `NockerlCutPart`:
     { name: 'id', type: 'String', required: true, description: 'Stable identifier passed to <code>open</code> and <code>onOpenChange</code>.' },
     { name: 'name', type: 'String', required: true, description: 'The heading of the part.' },
     { name: 'sign', type: '@Composable () -> Unit', required: true, description: 'A sign (drawn 48 dp) or a photo, such as <code>NockerlAvatar</code>, that turns with the name.' },
-    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'What stands inside the part while it is open. Not composed while closed.' },
+    { name: 'content', type: '@Composable () -> Unit', required: true, description: 'What stands inside the part while it is open. Not composed while closed. The card asks it how high it will be before it is there, so a lazy list cannot stand in it.' },
   ]}
 />
 

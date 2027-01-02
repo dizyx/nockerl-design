@@ -229,6 +229,11 @@ let shown: MountOptions = { width: 0 };
 function renderCutCardAgain(): void {
   flushSync(() => root.render(<Harness key={mountSeq} {...shown} />));
 }
+/** What the app has loaded arrives: the last part has more rows than a moment ago. */
+function giveCutCardRows(moreRows: number): void {
+  shown = { ...shown, moreRows };
+  renderCutCardAgain();
+}
 function mountCutCard(options: MountOptions): void {
   mountLog.length = 0;
   mountSeq += 1;
@@ -236,4 +241,4 @@ function mountCutCard(options: MountOptions): void {
   renderCutCardAgain();
 }
 
-Object.assign(globalThis, { mountCutCard, renderCutCardAgain, getCutCardMounts: () => [...mountLog] });
+Object.assign(globalThis, { mountCutCard, renderCutCardAgain, giveCutCardRows, getCutCardMounts: () => [...mountLog] });

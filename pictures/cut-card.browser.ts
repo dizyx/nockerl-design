@@ -7,6 +7,7 @@
 // - quiet NockerlSelect trailing alignment matches switches, chevrons, and buttons, and opens cleanly
 // - fills remaining page height when closed, page scrolls when open content overflows, and opening scrolls into view
 // - a page that is scrolled to its end stays there when the app renders again, and only goes up as far as the card gets lower
+// - rows that arrive while a part opens, and a window that gets narrow in the middle of it
 // - RTL mirroring and 200% text scaling wrap without clipping
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { open } from './serve';
@@ -317,6 +318,77 @@ test('animates with springs on open and keeps closing content mounted until fade
     expect(end.soundsRows).toBe(false);
     expect(end.voiceRows).toBe(false);
     expect(end.accountRows).toBe(true);
+  } finally {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  }
+});
+
+test('rows that arrive while a part opens make it higher on its way, and the page goes along', async () => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  try {
+    await mount({ width: 419, pageHeight: 620 });
+    const seen = await page.evaluate(async () => {
+      const box = document.querySelector<HTMLElement>('#cut-page')!;
+      const strip = box.querySelector<HTMLElement>('.nk-cc__strip[data-id="server"]')!;
+      const highs: { at: number; high: number }[] = [];
+      strip.querySelector<HTMLElement>('.nk-cc__head')!.click();
+      const begin = performance.now();
+      let areHere = false;
+      await new Promise<void>((done) => {
+        const next = (now: number): void => {
+          highs.push({ at: now, high: strip.getBoundingClientRect().height });
+          if (!areHere && now - begin > 120) {
+            areHere = true;
+            (globalThis as unknown as { giveCutCardRows: (rows: number) => void }).giveCutCardRows(5);
+          }
+          if (now - begin > 1600) done();
+          else requestAnimationFrame(next);
+        };
+        requestAnimationFrame(next);
+      });
+      const [around, name] = [box.getBoundingClientRect(), strip.querySelector('.nk-cc__words')!.getBoundingClientRect()];
+      const rows = strip.querySelectorAll('.nk-li');
+      return {
+        fastest: Math.max(...highs.slice(1).map(({ at, high }, i) => (high - highs[i]!.high - 2) / (at - highs[i]!.at))),
+        grown: highs.at(-1)!.high - highs[0]!.high,
+        nameIsIn: name.top >= around.top && name.bottom <= around.bottom,
+        lastRowIsIn: rows[rows.length - 1]!.getBoundingClientRect().bottom <= around.bottom,
+      };
+    });
+    expect(seen.grown).toBeGreaterThan(250);
+    // Its spring never makes more than three pixels in a thousandth of a second. All at once is seven times that.
+    expect(seen.fastest).toBeLessThan(4);
+    expect(seen.nameIsIn).toBe(true);
+    expect(seen.lastRowIsIn).toBe(true);
+  } finally {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  }
+});
+
+test('a window that gets narrow while a part closes has everything below each other at once, and nothing left of that part', async () => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  try {
+    await mount({ width: 1200, pageHeight: 820, initial: 'voice' });
+    await page.locator('.nk-cc__strip[data-id="voice"] .nk-cc__head').click();
+    await page.waitForTimeout(60);
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>('#cut-page')!.style.width = '419px';
+    });
+    const look = (): Promise<unknown> =>
+      page.evaluate(() => {
+        const strips = [...document.querySelectorAll<HTMLElement>('.nk-cc__strip')].map((el) => el.getBoundingClientRect());
+        return {
+          left: [...new Set(strips.map(({ left }) => Math.round(left)))].length,
+          wide: [...new Set(strips.map(({ width }) => Math.round(width)))],
+          high: Math.round(document.querySelector('.nk-cc')!.getBoundingClientRect().height),
+          contents: document.querySelectorAll('.nk-cc__rows').length,
+        };
+      });
+    await page.waitForTimeout(100);
+    const now = await look();
+    expect(now).toEqual({ left: 1, wide: [419], high: 744, contents: 0 });
+    await page.waitForTimeout(900);
+    expect(await look()).toEqual(now);
   } finally {
     await page.emulateMedia({ reducedMotion: 'reduce' });
   }

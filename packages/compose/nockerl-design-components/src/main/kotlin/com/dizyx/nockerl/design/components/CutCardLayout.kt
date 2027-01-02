@@ -19,9 +19,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-internal data class CutCardPlan(
+/** Everything about one layout of a [NockerlCutCard], worked out at once for the sizes that it has at the end. */
+internal class CutCardPlan(
     val isBeside: Boolean,
     val openIndex: Int,
+    val openBesideWidthPx: Float,
     val cutPx: Float,
     val overlapPx: Float,
     val headHeights: FloatArray,
@@ -34,9 +36,9 @@ internal data class CutCardPlan(
  * Unified measure and intrinsic-height policy for the scrollable page holding optional `above`
  * content and the slanted strips of [NockerlCutCard].
  *
- * One helper ([computePlan]) calculates measured name heights, head heights, closed floors, content
+ * One function ([computePlan]) calculates measured name heights, head heights, closed floors, content
  * height, strip sizes, and head poses, so `measure` and `minIntrinsicHeight`/`maxIntrinsicHeight`
- * never drift.
+ * never drift. It writes nothing down, because a parent may ask for another width than the one it gives.
  */
 internal class CutCardPageMeasurePolicy(
     private val parts: List<NockerlCutPart>,
@@ -98,22 +100,11 @@ internal class CutCardPageMeasurePolicy(
             leastStacks[i] = max(baseLeastPx, nameH + 24f * density)
         }
 
-        // Write headHeights into state before probing strip intrinsic height so both sides use the same head.
-        state.isBeside = isBeside
-        state.openBesideWidthPx = openBesideW
-        for (i in 0 until count) state.headHeights[i] = headHeights[i]
-
         val openHeadPx = if (openIndex >= 0) headHeights[openIndex] else baseHeadPx
         val openContentH =
             if (openIndex >= 0) {
-                val probeW =
-                    if (isBeside) {
-                        (openBesideW - 2f * cutPx).roundToInt().coerceAtLeast(1)
-                    } else {
-                        cardWidth
-                    }
-                val intrinsic = strips[openIndex].maxIntrinsicHeight(probeW)
-                (intrinsic - openHeadPx.roundToInt()).coerceAtLeast(0).toFloat()
+                val contentW = if (isBeside) (openBesideW - 2f * cutPx).roundToInt().coerceAtLeast(1) else cardWidth
+                strips[openIndex].maxIntrinsicHeight(contentW).toFloat()
             } else {
                 0f
             }
@@ -151,6 +142,7 @@ internal class CutCardPageMeasurePolicy(
         return CutCardPlan(
             isBeside = isBeside,
             openIndex = openIndex,
+            openBesideWidthPx = openBesideW,
             cutPx = cutPx,
             overlapPx = overlapPx,
             headHeights = headHeights,
@@ -200,29 +192,20 @@ internal class CutCardPageMeasurePolicy(
             }
 
         val plan = computePlan(cardWidth, cardRoom, strips)
-        val modeChanged = clock.initialized && clock.isBeside != plan.isBeside
-        state.isBeside = plan.isBeside
-        state.isRtl = isRtl
-        state.cutPx = plan.cutPx
-        state.openIndex = plan.openIndex
-        state.cardWidePx = cardWidth.toFloat()
-        state.targetCardHigh = plan.cardHigh
-        for (i in 0 until count) state.targetSizes[i] = plan.sizes[i]
+        state.take(plan, cardWidth, isRtl)
 
+        val cardTopY = padTop + aboveH
+        val isTurned = clock.initialized && clock.isBeside != plan.isBeside
         val openChanged = clock.initialized && clock.lastOpenId != openId
         clock.lastOpenId = openId
-        if (!clock.initialized || modeChanged || openChanged || !clock.isAnimating) {
+        if (!clock.initialized || isTurned || (!openChanged && !clock.isAnimating)) {
+            clock.snap(plan, ids, openId, isCutShort = isTurned && closingIds.isNotEmpty())
+        } else {
             val scrollGoal =
-                if (openChanged &&
-                    !modeChanged &&
-                    viewport.ownsScroll &&
-                    viewport.roomHeightPx > 0 &&
-                    !plan.isBeside &&
-                    plan.openIndex >= 0
-                ) {
+                if (viewport.ownsScroll && viewport.roomHeightPx > 0 && !plan.isBeside && plan.openIndex >= 0) {
                     cutCardScrollGoal(
                         plan = plan,
-                        cardTopY = padTop + aboveH,
+                        cardTopY = cardTopY,
                         padBottom = padBottom,
                         viewportH = viewport.roomHeightPx,
                         currentScroll = scrollState.value.toFloat(),
@@ -231,20 +214,13 @@ internal class CutCardPageMeasurePolicy(
                 } else {
                     null
                 }
-            clock.retarget(
-                ids = ids,
-                sizes = plan.sizes,
-                poses = plan.poses,
-                openId = openId,
-                closingIds = closingIds,
-                cardHighTarget = plan.cardHigh.toDouble(),
-                beside = plan.isBeside,
-                animate = !modeChanged && openChanged,
-                scrollGoal = scrollGoal,
-            )
+            if (openChanged) {
+                clock.turn(plan, ids, openId, closingIds, scrollGoal)
+            } else {
+                clock.follow(plan, ids, openId, scrollGoal)
+            }
         }
 
-        val cardTopY = padTop + aboveH
         if (plan.isBeside) {
             val curH =
                 clock.cardHigh.at

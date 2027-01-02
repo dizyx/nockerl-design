@@ -24,10 +24,9 @@ import {
   still,
   type StripMotion,
 } from '../cutCardMotion.js';
-import { wayIntoView } from '../edgeScroll.js';
 import { isStill, play, pull, wantsLessMotion, type Moving } from '../spring.js';
-import { scrollerOf } from '../unfolds.js';
 import { measureCutCardTargets, paintCutCard, type CutCardNodes } from './cutCardLayout.js';
+import { goalOf, pageWay, placeOf, type PageWay } from './cutCardPage.js';
 import { NOCKERL_CUT_CARD_STYLES } from './cutCardStyles.js';
 
 export { NOCKERL_CUT_CARD_STYLES } from './cutCardStyles.js';
@@ -57,28 +56,6 @@ export interface NockerlCutCardProps extends Omit<HTMLAttributes<HTMLDivElement>
 }
 
 /**
- * To measure, everything gets its final size for a moment. A page that is shorter then scrolls up by
- * itself, so this remembers where it was, and `back` puts it there as soon as the sizes of now are back.
- */
-function placeOf(box: HTMLElement): { back: () => void } {
-  const scroller = scrollerOf(box);
-  const { scrollTop } = scroller;
-  return {
-    back: () => {
-      if (scroller.scrollTop !== scrollTop) scroller.scrollTop = scrollTop;
-    },
-  };
-}
-
-interface ScrollReveal {
-  scroller: Element;
-  left: Moving;
-  by: number;
-  to: number;
-  at: number;
-}
-
-/**
  * One card cut into parts by slanted lines. Closed parts show their name and sign along the slant;
  * tapping a part opens it in place, straightening its name and sign in cyan and revealing its content.
  */
@@ -105,7 +82,9 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
   const motionsRef = useRef<Map<string, StripMotion>>(new Map());
   const cardHighRef = useRef<Moving>(still(0));
   const cardHighToRef = useRef<number>(0);
-  const scrollRef = useRef<ScrollReveal | undefined>(undefined);
+  const pageRef = useRef<PageWay | undefined>(undefined);
+  /** How high the open part was when it was measured the last time. */
+  const contentHighRef = useRef(0);
   const stopRef = useRef<(() => void) | undefined>(undefined);
   const prevOpenRef = useRef<string | null | undefined>(undefined);
   const prevBesideRef = useRef<boolean | undefined>(undefined);
@@ -152,13 +131,14 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
       stopRef.current?.();
       stopRef.current = undefined;
       animatingRef.current = false;
-      scrollRef.current = undefined;
+      pageRef.current = undefined;
       const nodes = getNodes();
       if (!nodes) return;
       const ids = parts.map((p) => p.id);
       const place = placeOf(nodes.box);
       const t = measureCutCardTargets(nodes, ids, open, isBeside, wide, isRtl);
       if (!t) return;
+      contentHighRef.current = t.contentHigh;
       cardHighRef.current = still(t.cardHigh);
       cardHighToRef.current = t.cardHigh;
       const next = new Map<string, StripMotion>();
@@ -168,6 +148,29 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
       motionsRef.current = next;
       paintCutCard(nodes, ids, next, t.cardHigh, isBeside, false);
       place.back();
+    },
+    [open, parts],
+  );
+
+  /** What stands in the open part has another height now, in the middle of it: everything goes on to its new place. */
+  const follow = useCallback(
+    (isBeside: boolean, wide: number, isRtl: boolean) => {
+      const nodes = getNodes();
+      if (!nodes) return;
+      const ids = parts.map((p) => p.id);
+      const place = placeOf(nodes.box);
+      const t = measureCutCardTargets(nodes, ids, open, isBeside, wide, isRtl);
+      if (!t) return;
+      const goal = goalOf(nodes.box, t, isBeside);
+      contentHighRef.current = t.contentHigh;
+      cardHighToRef.current = t.cardHigh;
+      ids.forEach((id, i) => {
+        const m = motionsRef.current.get(id);
+        if (m) Object.assign(m, { sizeTo: t.sizes[i]!, poseTo: t.poses[i]! });
+      });
+      paintCutCard(nodes, ids, motionsRef.current, cardHighRef.current.at, isBeside, true);
+      place.back();
+      pageRef.current?.goesTo(goal);
     },
     [open, parts],
   );
@@ -195,7 +198,8 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
     prevBesideRef.current = isBeside;
 
     if (firstRun || modeChanged || !openChanged) {
-      if (!animatingRef.current) snapToRest(isBeside, wide, isRtl);
+      if (modeChanged || !animatingRef.current) snapToRest(isBeside, wide, isRtl);
+      if (modeChanged) setClosing((list) => (list.length > 0 ? [] : list));
       return;
     }
 
@@ -208,21 +212,18 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
     const t = measureCutCardTargets(nodes, ids, open, isBeside, wide, isRtl);
     if (!t) return;
 
-    // Where the page has to be at the end. While everything has its final size, it can already have moved there by itself.
-    let goal: { scroller: Element; to: number } | undefined;
-    if (open !== null && !isBeside && t.openIdx >= 0) {
-      const scroller = scrollerOf(nodes.box);
-      const by = wayIntoView(scroller, t.openTop, t.openBottom);
-      if (Math.abs(by) > 0.5) goal = { scroller, to: scroller.scrollTop + by };
-    }
+    const goal = goalOf(nodes.box, t, isBeside);
 
     if (wantsLessMotion()) {
       snapToRest(isBeside, wide, isRtl);
-      goal?.scroller.scrollTo({ top: goal.to, behavior: 'instant' });
+      const way = pageWay();
+      way.goesTo(goal);
+      way.end();
       setClosing([]);
       return;
     }
 
+    contentHighRef.current = t.contentHigh;
     cardHighToRef.current = t.cardHigh;
     if (cardHighRef.current.at <= 0) cardHighRef.current = still(t.cardHigh);
 
@@ -250,8 +251,9 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
 
     paintCutCard(nodes, ids, nextMap, cardHighRef.current.at, isBeside, true);
     place.back();
-    const at = goal?.scroller.scrollTop ?? 0;
-    scrollRef.current = goal && { ...goal, left: still(1), by: goal.to - at, at };
+    const way = pageWay();
+    way.goesTo(goal);
+    pageRef.current = way;
 
     const step = (): boolean => {
       let done = true;
@@ -262,34 +264,18 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
       for (const m of motionsRef.current.values()) {
         done = stepStripMotion(m, isBeside) && done;
       }
-      const s = scrollRef.current;
-      if (s) {
-        pull(s.left, 0, CUT_GOES);
-        done &&= isStill(s.left, 0, Math.abs(s.by));
-      }
-      return done;
+      return way.step() && done;
     };
 
     const draw = (): void => {
       const cur = getNodes();
       if (cur) paintCutCard(cur, ids, motionsRef.current, cardHighRef.current.at, isBeside, true);
-      const s = scrollRef.current;
-      if (s) {
-        const moved = Math.abs(s.scroller.scrollTop - s.at);
-        const atLimit = s.scroller.scrollTop + s.scroller.clientHeight >= s.scroller.scrollHeight - 1.5;
-        if (moved > 1.5 && !atLimit) {
-          scrollRef.current = undefined;
-        } else {
-          s.scroller.scrollTo({ top: s.to - s.by * s.left.at, behavior: 'instant' });
-          s.at = s.scroller.scrollTop;
-        }
-      }
+      way.draw();
     };
 
     const end = (): void => {
-      const s = scrollRef.current;
-      if (s) s.scroller.scrollTo({ top: s.to, behavior: 'instant' });
-      scrollRef.current = undefined;
+      way.end();
+      pageRef.current = undefined;
       animatingRef.current = false;
       stopRef.current = undefined;
       setClosing([]);
@@ -316,15 +302,15 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
           : { wide, isBeside, isRtl },
       );
       if (!animatingRef.current) snapToRest(isBeside, wide, isRtl);
+      else if (openRows && Math.abs(openRows.offsetHeight - contentHighRef.current) > 0.5) follow(isBeside, wide, isRtl);
     };
+    const openRows = rowsRefs.current[parts.findIndex((p) => p.id === open)];
     const ro = new ResizeObserver(check);
     ro.observe(box);
     if (box.parentElement) ro.observe(box.parentElement);
-    const openIdx = parts.findIndex((p) => p.id === open);
-    const openRows = openIdx >= 0 ? rowsRefs.current[openIdx] : null;
     if (openRows) ro.observe(openRows);
     return () => ro.disconnect();
-  }, [open, parts, snapToRest]);
+  }, [follow, open, parts, snapToRest]);
 
   useEffect(() => () => stopRef.current?.(), []);
 

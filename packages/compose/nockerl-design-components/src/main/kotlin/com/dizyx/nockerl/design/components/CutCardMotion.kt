@@ -139,20 +139,12 @@ internal class CutCardOuterMeasurePolicy(
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int,
-    ): Int {
-        viewport.ownsScroll = false
-        viewport.roomHeightPx = 0
-        return measurables.single().minIntrinsicHeight(width)
-    }
+    ): Int = measurables.single().minIntrinsicHeight(width)
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int,
-    ): Int {
-        viewport.ownsScroll = false
-        viewport.roomHeightPx = 0
-        return measurables.single().maxIntrinsicHeight(width)
-    }
+    ): Int = measurables.single().maxIntrinsicHeight(width)
 
     override fun IntrinsicMeasureScope.minIntrinsicWidth(
         measurables: List<IntrinsicMeasurable>,
@@ -170,171 +162,183 @@ internal class CutCardLayoutState(
     count: Int,
 ) {
     var stripRects: Array<Rect> = Array(count) { Rect.Zero }
+        private set
     var headHeights: FloatArray = FloatArray(count)
+        private set
     var targetSizes: FloatArray = FloatArray(count)
+        private set
     var targetCardHigh: Float = 0f
+        private set
     var cardWidePx: Float = 0f
+        private set
     var openBesideWidthPx: Float = 0f
+        private set
     var isBeside: Boolean = false
+        private set
     var isRtl: Boolean = false
+        private set
     var cutPx: Float = 0f
-    var openIndex: Int = -1
+        private set
 
-    fun ensureSize(count: Int) {
-        if (stripRects.size != count) {
-            stripRects = Array(count) { Rect.Zero }
-            headHeights = FloatArray(count)
-            targetSizes = FloatArray(count)
-        }
+    /** Only whoever really measures writes it down, never somebody who only asks how high it would be. */
+    fun take(
+        plan: CutCardPlan,
+        cardWidth: Int,
+        isMirrored: Boolean,
+    ) {
+        if (stripRects.size != plan.sizes.size) stripRects = Array(plan.sizes.size) { Rect.Zero }
+        headHeights = plan.headHeights
+        targetSizes = plan.sizes
+        targetCardHigh = plan.cardHigh
+        cardWidePx = cardWidth.toFloat()
+        openBesideWidthPx = plan.openBesideWidthPx
+        isBeside = plan.isBeside
+        isRtl = isMirrored
+        cutPx = plan.cutPx
     }
 }
 
 /**
- * Drives all strip springs, content fades, and page scroll-reveal on a single [SpringClock]
+ * Drives all strip springs, content fades, and the way of the page on a single [SpringClock]
  * without recomposing on each frame.
  */
 @Stable
 internal class CutCardClock : SpringClock(moves = false) {
     val strips = LinkedHashMap<String, CutStripMotion>()
     val cardHigh = Moving(0.0)
-    var cardHighTo = 0.0
+    private var cardHighTo = 0.0
     var isBeside = false
+        private set
     var initialized = false
+        private set
     var lastOpenId: String? = null
     val isAnimating: Boolean get() = moves
 
     var scrollState: ScrollState? = null
-    private val revealLeft = Moving(0.0)
-    private var revealTo = 0f
-    private var revealBy = 0f
-    private var revealAt = 0f
-    private var revealActive = false
-    private var settleScrollTo: Float? = null
+    private val page = Moving(0.0)
 
-    fun motionFor(
-        id: String,
-        size: Double,
-        pose: CutHeadPose,
-        isOpen: Boolean,
-    ): CutStripMotion = strips.getOrPut(id) { CutStripMotion(size, pose, isOpen) }
+    /** Where the page has to be at the end, or `null` while it stays where it is. */
+    private var pageTo: Double? = null
+    private var pageSeen = 0f
+    private var isTakenOver = false
 
-    fun takeSettleScroll(): Float? = settleScrollTo.also { settleScrollTo = null }
+    /** Where the page belongs once the card has its last size, asked for only once. */
+    fun takeSettleScroll(): Float? = pageTo?.toFloat().also { pageTo = null }
 
-    fun retarget(
+    /** Everything is where it has to be at once. [isCutShort] when something was still on its way, so that it ends, too. */
+    fun snap(
+        plan: CutCardPlan,
         ids: List<String>,
-        sizes: FloatArray,
-        poses: List<CutHeadPose>,
         openId: String?,
-        closingIds: Set<String>,
-        cardHighTarget: Double,
-        beside: Boolean,
-        animate: Boolean,
-        scrollGoal: Float? = null,
+        isCutShort: Boolean,
     ) {
-        isBeside = beside
-        cardHighTo = cardHighTarget
-        if (!initialized || !animate) {
-            initialized = true
-            revealActive = false
-            settleScrollTo = null
-            cardHigh.rest(cardHighTarget)
-            for (i in ids.indices) {
-                val id = ids[i]
-                motionFor(id, sizes[i].toDouble(), poses[i], id == openId).snap(
-                    sizes[i].toDouble(),
-                    poses[i],
-                    id == openId,
-                )
-            }
-            strips.keys.retainAll(ids.toSet())
-            moves = false
-            return
-        }
-        if (cardHigh.at <= 0.0) cardHigh.rest(cardHighTarget)
-        var changed = abs(cardHigh.at - cardHighTarget) > 0.5
+        initialized = true
+        isBeside = plan.isBeside
+        pageTo = null
+        cardHighTo = plan.cardHigh.toDouble()
+        cardHigh.rest(cardHighTo)
         for (i in ids.indices) {
-            val id = ids[i]
-            val isOpen = id == openId
-            val hasContent = isOpen || id in closingIds
-            val m = motionFor(id, sizes[i].toDouble(), poses[i], isOpen)
-            val wasOpen = m.isOpen
-            m.sizeTo = sizes[i].toDouble()
-            m.poseTo = poses[i]
-            m.isOpen = isOpen
-            m.hasContent = hasContent
-            if (wasOpen != isOpen) {
-                m.signWait = if (beside) 0 else CUT_SIGN_DELAY_MS
-                m.contentWait = if (isOpen && m.content <= 0.0) CUT_COMES_WAIT_MS else 0
-                changed = true
-            }
-            if (!m.isStill()) changed = true
+            motionFor(ids[i], i, plan, openId).snap(plan.sizes[i].toDouble(), plan.poses[i], ids[i] == openId)
         }
         strips.keys.retainAll(ids.toSet())
+        moves = isCutShort
+    }
 
-        val scroll = scrollState
-        if (scrollGoal != null && scroll != null) {
-            val cur = scroll.value.toFloat()
-            if (abs(scrollGoal - cur) > 0.5f) {
-                revealLeft.rest(1.0)
-                revealTo = scrollGoal
-                revealBy = scrollGoal - cur
-                revealAt = cur
-                revealActive = true
-                settleScrollTo = scrollGoal
-                changed = true
-            } else {
-                revealActive = false
-                settleScrollTo = null
+    /** Another part opens, or the open one closes. */
+    fun turn(
+        plan: CutCardPlan,
+        ids: List<String>,
+        openId: String?,
+        closingIds: Set<String>,
+        scrollGoal: Float?,
+    ) {
+        if (cardHigh.at <= 0.0) cardHigh.rest(plan.cardHigh.toDouble())
+        for (i in ids.indices) {
+            val isOpen = ids[i] == openId
+            val m = motionFor(ids[i], i, plan, openId)
+            if (m.isOpen != isOpen) {
+                m.signWait = if (isBeside) 0 else CUT_SIGN_DELAY_MS
+                m.contentWait = if (isOpen && m.content <= 0.0) CUT_COMES_WAIT_MS else 0
             }
-        } else {
-            revealActive = false
-            settleScrollTo = null
+            m.isOpen = isOpen
+            m.hasContent = isOpen || ids[i] in closingIds
+        }
+        if (isTakenOver || scrollGoal == null) pageTo = null
+        isTakenOver = false
+        pageSeen = scrollState?.value?.toFloat() ?: 0f
+        follow(plan, ids, openId, scrollGoal)
+        moves = true
+    }
+
+    /** What stands in a part, or the room for it, has changed in the middle of it: everything goes on to its new place. */
+    fun follow(
+        plan: CutCardPlan,
+        ids: List<String>,
+        openId: String?,
+        scrollGoal: Float?,
+    ) {
+        cardHighTo = plan.cardHigh.toDouble()
+        for (i in ids.indices) {
+            val m = motionFor(ids[i], i, plan, openId)
+            m.sizeTo = plan.sizes[i].toDouble()
+            m.poseTo = plan.poses[i]
+        }
+        if (strips.size != ids.size) strips.keys.retainAll(ids.toSet())
+        if (scrollGoal != null && !isTakenOver) pageGoes(scrollGoal)
+    }
+
+    private fun motionFor(
+        id: String,
+        index: Int,
+        plan: CutCardPlan,
+        openId: String?,
+    ): CutStripMotion =
+        strips.getOrPut(id) {
+            CutStripMotion(
+                plan.sizes[index].toDouble(),
+                plan.poses[index],
+                id == openId,
+            )
         }
 
-        if (changed) moves = true
+    private fun pageGoes(goal: Float) {
+        val at = scrollState?.value ?: return
+        if (pageTo == null) {
+            if (abs(goal - at) <= 0.5f) return
+            page.rest(at.toDouble())
+        }
+        pageTo = goal.toDouble()
     }
 
     override fun step() {
         cardHigh.step(cardHighTo, CUT_GOES)
         for (m in strips.values) m.step(isBeside)
-        if (revealActive) revealLeft.step(0.0, CUT_GOES)
+        pageTo?.let { page.step(it, CUT_GOES) }
     }
 
+    /** Whoever scrolls in the middle of it has the page from then on. A page that gets shorter goes up by itself. */
     override fun takesAlong() {
         val scroll = scrollState ?: return
-        if (!revealActive) return
-        if (scroll.isScrollInProgress) {
-            revealActive = false
-            settleScrollTo = null
-            return
+        val isAtEnd = scroll.value >= scroll.maxValue - 1
+        if (scroll.isScrollInProgress || (abs(scroll.value - pageSeen) > 1.5f && !isAtEnd)) {
+            isTakenOver = true
+            pageTo = null
         }
-        val cur = scroll.value.toFloat()
-        val moved = abs(cur - revealAt)
-        val atLimit = scroll.value >= scroll.maxValue - 1
-        if (moved > 1.5f && !atLimit) {
-            revealActive = false
-            settleScrollTo = null
-            return
+        if (pageTo != null) {
+            val delta = page.at.toFloat() - scroll.value
+            if (abs(delta) > 0.25f) scroll.dispatchRawDelta(delta)
         }
-        val desired = revealTo - revealBy * revealLeft.at.toFloat()
-        val delta = desired - cur
-        if (abs(delta) > 0.25f) scroll.dispatchRawDelta(delta)
-        revealAt = scroll.value.toFloat()
+        pageSeen = scroll.value.toFloat()
     }
 
-    override fun isStill(): Boolean {
-        val revealDone = !revealActive || revealLeft.isStill(0.0, close = 0.25 / max(1f, abs(revealBy)))
-        return revealDone &&
+    override fun isStill(): Boolean =
+        pageTo?.let { page.isStill(it, close = 0.25) } != false &&
             cardHigh.isStill(cardHighTo, close = 0.25) &&
             strips.values.all { it.isStill() }
-    }
 
     override fun rest() {
         cardHigh.rest(cardHighTo)
         for (m in strips.values) m.rest()
-        if (revealActive) {
-            revealLeft.rest(0.0)
-            revealActive = false
-        }
+        pageTo?.let(page::rest)
     }
 }

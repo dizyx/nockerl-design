@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -203,14 +202,9 @@ private fun CutCardHead(
                 .onFocusChanged { onFocusChange(it.isFocused) }
                 .focusable()
                 .onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when (event.key) {
-                        Key.Enter, Key.Spacebar -> {
-                            if (event.nativeKeyEvent.repeatCount == 0) onToggle()
-                            true
-                        }
-                        else -> false
-                    }
+                    if (event.type != KeyEventType.KeyDown || event.key !in Presses) return@onPreviewKeyEvent false
+                    if (event.nativeKeyEvent.repeatCount == 0) onToggle()
+                    true
                 }.semantics(mergeDescendants = true) {
                     heading()
                     role = Role.Button
