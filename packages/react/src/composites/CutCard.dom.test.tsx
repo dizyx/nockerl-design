@@ -57,6 +57,8 @@ test('renders each head as a heading with an aria-expanded button and keeps clos
   expect(host.querySelectorAll('.nk-cc__rows').length).toBe(0);
   expect(host.querySelector('.nk-cc__sign')?.getAttribute('aria-hidden')).toBe('true');
   expect(NOCKERL_CUT_CARD_STYLES).toContain('var(--color-card-surface1)');
+  // A filter around parts that move leaves one of them out now and then, for one frame.
+  expect(NOCKERL_CUT_CARD_STYLES).not.toMatch(/filter:/);
   expect(NOCKERL_CUT_CARD_STYLES).toContain('var(--color-surface-highlight)');
 });
 

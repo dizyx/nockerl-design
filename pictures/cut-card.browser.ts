@@ -6,6 +6,7 @@
 // - exact polygon hit-testing near slanted edges and in the 3px gap
 // - quiet NockerlSelect trailing alignment matches switches, chevrons, and buttons, and opens cleanly
 // - fills remaining page height when closed, page scrolls when open content overflows, and opening scrolls into view
+// - a page that is scrolled to its end stays there when the app renders again, and only goes up as far as the card gets lower
 // - RTL mirroring and 200% text scaling wrap without clipping
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { open } from './serve';
@@ -29,6 +30,7 @@ interface MountOpts {
   dir?: 'ltr' | 'rtl';
   fontScale?: number;
   longNames?: boolean;
+  moreRows?: number;
 }
 
 const mount = (opts: MountOpts): Promise<void> =>
@@ -165,7 +167,7 @@ test('slanted :focus-visible ring paints along the polygon without shifting the 
     const ir = inner.getBoundingClientRect();
     return {
       ringInset: Math.round(ir.left - sr.left),
-      beforeContent: getComputedStyle(strip, '::before').content,
+      beforeContent: getComputedStyle(strip.querySelector('.nk-cc__cut')!, '::before').content,
     };
   });
   expect(focusInfo.ringInset).toBe(4);
@@ -194,6 +196,51 @@ test('opening a tall part lets the page scroll and keeps its head in view with a
   expect(view.scrollTop).toBeGreaterThan(0);
   expect(view.headVisibleTop).toBe(true);
   expect(view.headVisibleBottom).toBe(true);
+});
+
+test('a page that is scrolled to its end stays there when the app renders again, below and beside each other', async () => {
+  for (const width of [419, 1160]) {
+    await mount({ width, pageHeight: 600, initial: 'server', moreRows: 16 });
+    const [before, after] = await page.evaluate(async () => {
+      const scroller = document.getElementById('cut-page')!;
+      scroller.scrollTop = scroller.scrollHeight;
+      const was = scroller.scrollTop;
+      (globalThis as unknown as { renderCutCardAgain: () => void }).renderCutCardAgain();
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return [was, scroller.scrollTop];
+    });
+    expect(before).toBeGreaterThan(200);
+    expect(after).toBe(before);
+  }
+});
+
+test('a page that is scrolled to its end goes up with the card that closes, and does not jump', async () => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  try {
+    for (const width of [419, 1160]) {
+      await mount({ width, pageHeight: 600, initial: 'server', moreRows: 16 });
+      const way = await page.evaluate(async () => {
+        const scroller = document.getElementById('cut-page')!;
+        scroller.scrollTop = scroller.scrollHeight;
+        const places = [scroller.scrollTop];
+        const highs = [scroller.scrollHeight];
+        document.querySelector<HTMLElement>('.nk-cc__strip[data-id="server"] .nk-cc__head')!.click();
+        for (let i = 0; i < 70; i++) {
+          await new Promise((done) => requestAnimationFrame(done));
+          places.push(scroller.scrollTop);
+          highs.push(scroller.scrollHeight);
+        }
+        return { places, highs, room: scroller.clientHeight };
+      });
+      // It is always as far down as the page is high, from the first picture to the last one.
+      const ahead = way.places.map((place, i) => way.highs[i]! - way.room - place);
+      expect(way.places[0]).toBeGreaterThan(200);
+      expect(Math.max(...ahead)).toBeLessThanOrEqual(2);
+      expect(way.places.at(-1)).toBeLessThan(way.places[0]! - 200);
+    }
+  } finally {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  }
 });
 
 test('supports RTL mirroring and 200% text scaling with wrapped headings and zero clipping', async () => {

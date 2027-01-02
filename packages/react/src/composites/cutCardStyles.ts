@@ -5,12 +5,13 @@ import {
   CUT_HEAD_STACK,
   CUT_LEAST_STACK,
 } from '../cutCardMotion.js';
-import { filterDropShadow } from '../dropShadow.js';
+import { shadowBelow } from '../dropShadow.js';
 import { IS_SOLID } from '../onTriangles.js';
 import { STRIP_GAP, slantedRowCss, slantedStackCss } from '../slantedStrips.js';
 
 const CC_STRIPS = {
   strip: '.nk-cc__strip',
+  cut: '.nk-cc__cut',
   inner: '.nk-cc__in',
   active: '[data-open="true"]',
   focus: ':has(.nk-cc__head:focus-visible)',
@@ -28,8 +29,8 @@ export const NOCKERL_CUT_CARD_STYLES = `
   flex: 1 0 auto;
   width: 100%;
   border-radius: var(--round);
-  filter: ${filterDropShadow('level2')};
 }
+/* A strip is its place and its shadow. One sees and touches what is cut in it, so a tap in the corner of a neighbour goes to that one. */
 .nk-cc__strip {
   --ring: var(--space-px);
   --rest-ring: var(--space-px);
@@ -37,10 +38,18 @@ export const NOCKERL_CUT_CARD_STYLES = `
   position: relative;
   flex: 1 0 auto;
   min-height: calc(${CUT_LEAST_STACK}px + var(--cut));
+  pointer-events: none;
+}
+.nk-cc__strip::before { content: ""; position: absolute; inset: 0; clip-path: var(--shape); border-radius: inherit; ${shadowBelow('level2')} }
+.nk-cc__cut {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   background:
     linear-gradient(180deg, var(--color-surface-highlight), transparent),
     linear-gradient(var(--color-card-hairline), var(--color-card-hairline)),
     var(--color-card-surface1);
+  pointer-events: auto;
 }
 ${slantedStackCss(CC_STRIPS)}
 .nk-cc__strip[data-open="true"] {
@@ -48,8 +57,8 @@ ${slantedStackCss(CC_STRIPS)}
   --rest-ring: var(--space-0-5);
   flex: 0 0 auto;
   min-height: calc(var(--nk-cc-head, ${CUT_HEAD_STACK}px) + var(--cut));
-  background: var(--color-accent-primary);
 }
+.nk-cc__strip[data-open="true"] > .nk-cc__cut { background: var(--color-accent-primary); }
 .nk-cc__in {
   ${IS_SOLID}
   background: var(--color-card-surface1);

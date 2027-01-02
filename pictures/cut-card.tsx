@@ -75,7 +75,7 @@ function AppearanceBody() {
   );
 }
 
-const makeParts = (longNames = false): NockerlCutPart[] => [
+const makeParts = (longNames = false, moreRows = 0): NockerlCutPart[] => [
   {
     id: 'look',
     name: longNames ? 'Appearance and background' : 'Appearance',
@@ -182,6 +182,9 @@ const makeParts = (longNames = false): NockerlCutPart[] => [
           secondary="The sessions go on by themselves"
           trailing={<NockerlButton text="Restart" size="sm" variant="secondary" />}
         />
+        {Array.from({ length: moreRows }, (_, i) => (
+          <NockerlListItem key={i} leadingIcon={sign('M4 4h16v16H4z')} primary={`Server ${i + 1}`} trailing={<RowSwitch label={`Server ${i + 1}`} />} />
+        ))}
       </Tracked>
     ),
   },
@@ -194,9 +197,11 @@ interface MountOptions {
   dir?: 'ltr' | 'rtl';
   fontScale?: number;
   longNames?: boolean;
+  /** More rows at the end of the last part. */
+  moreRows?: number;
 }
 
-function Harness({ width, pageHeight = 820, initial = null, dir = 'ltr', fontScale = 1, longNames = false }: MountOptions) {
+function Harness({ width, pageHeight = 820, initial = null, dir = 'ltr', fontScale = 1, longNames = false, moreRows = 0 }: MountOptions) {
   return (
     <div
       id="cut-page"
@@ -213,16 +218,22 @@ function Harness({ width, pageHeight = 820, initial = null, dir = 'ltr', fontSca
       }}
     >
       <div style={{ height: 56, flex: 'none' }}>Settings</div>
-      <NockerlCutCard parts={makeParts(longNames)} defaultOpen={initial} />
+      <NockerlCutCard parts={makeParts(longNames, moreRows)} defaultOpen={initial} />
     </div>
   );
 }
 
 let mountSeq = 0;
+let shown: MountOptions = { width: 0 };
+/** The app renders the same card again, as it does when something else on its page has changed. */
+function renderCutCardAgain(): void {
+  flushSync(() => root.render(<Harness key={mountSeq} {...shown} />));
+}
 function mountCutCard(options: MountOptions): void {
   mountLog.length = 0;
   mountSeq += 1;
-  flushSync(() => root.render(<Harness key={mountSeq} {...options} />));
+  shown = options;
+  renderCutCardAgain();
 }
 
-Object.assign(globalThis, { mountCutCard, getCutCardMounts: () => [...mountLog] });
+Object.assign(globalThis, { mountCutCard, renderCutCardAgain, getCutCardMounts: () => [...mountLog] });

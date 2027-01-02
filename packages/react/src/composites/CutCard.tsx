@@ -56,6 +56,20 @@ export interface NockerlCutCardProps extends Omit<HTMLAttributes<HTMLDivElement>
   headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined;
 }
 
+/**
+ * To measure, everything gets its final size for a moment. A page that is shorter then scrolls up by
+ * itself, so this remembers where it was, and `back` puts it there as soon as the sizes of now are back.
+ */
+function placeOf(box: HTMLElement): { back: () => void } {
+  const scroller = scrollerOf(box);
+  const { scrollTop } = scroller;
+  return {
+    back: () => {
+      if (scroller.scrollTop !== scrollTop) scroller.scrollTop = scrollTop;
+    },
+  };
+}
+
 interface ScrollReveal {
   scroller: Element;
   left: Moving;
@@ -142,6 +156,7 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
       const nodes = getNodes();
       if (!nodes) return;
       const ids = parts.map((p) => p.id);
+      const place = placeOf(nodes.box);
       const t = measureCutCardTargets(nodes, ids, open, isBeside, wide, isRtl);
       if (!t) return;
       cardHighRef.current = still(t.cardHigh);
@@ -152,6 +167,7 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
       });
       motionsRef.current = next;
       paintCutCard(nodes, ids, next, t.cardHigh, isBeside, false);
+      place.back();
     },
     [open, parts],
   );
@@ -188,22 +204,21 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
 
     const existing = motionsRef.current;
     const ids = parts.map((p) => p.id);
+    const place = placeOf(nodes.box);
     const t = measureCutCardTargets(nodes, ids, open, isBeside, wide, isRtl);
     if (!t) return;
 
-    let reveal: ScrollReveal | undefined;
+    // Where the page has to be at the end. While everything has its final size, it can already have moved there by itself.
+    let goal: { scroller: Element; to: number } | undefined;
     if (open !== null && !isBeside && t.openIdx >= 0) {
       const scroller = scrollerOf(nodes.box);
       const by = wayIntoView(scroller, t.openTop, t.openBottom);
-      if (Math.abs(by) > 0.5) {
-        const at = scroller.scrollTop;
-        reveal = { scroller, left: still(1), by, to: at + by, at };
-      }
+      if (Math.abs(by) > 0.5) goal = { scroller, to: scroller.scrollTop + by };
     }
 
     if (wantsLessMotion()) {
       snapToRest(isBeside, wide, isRtl);
-      if (reveal) reveal.scroller.scrollTo({ top: reveal.to, behavior: 'instant' });
+      goal?.scroller.scrollTo({ top: goal.to, behavior: 'instant' });
       setClosing([]);
       return;
     }
@@ -231,10 +246,12 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
       nextMap.set(id, m);
     });
     motionsRef.current = nextMap;
-    scrollRef.current = reveal;
     animatingRef.current = true;
 
     paintCutCard(nodes, ids, nextMap, cardHighRef.current.at, isBeside, true);
+    place.back();
+    const at = goal?.scroller.scrollTop ?? 0;
+    scrollRef.current = goal && { ...goal, left: still(1), by: goal.to - at, at };
 
     const step = (): boolean => {
       let done = true;
@@ -336,50 +353,52 @@ export const NockerlCutCard = forwardRef<HTMLDivElement, NockerlCutCardProps>(fu
             data-id={part.id}
             data-open={isOpen ? 'true' : 'false'}
           >
-            <div className="nk-cc__in">
-              <div className="nk-cc__stage">
-                <Heading className="nk-cc__heading">
-                  <button
-                    id={headId}
-                    type="button"
-                    className="nk-cc__head"
-                    aria-expanded={isOpen}
-                    aria-controls={isOpen ? panelId : undefined}
-                    onClick={() => toggle(part.id)}
-                  >
-                    <span
-                      ref={(el) => {
-                        wordsRefs.current[i] = el;
-                      }}
-                      className="nk-cc__words"
+            <div className="nk-cc__cut">
+              <div className="nk-cc__in">
+                <div className="nk-cc__stage">
+                  <Heading className="nk-cc__heading">
+                    <button
+                      id={headId}
+                      type="button"
+                      className="nk-cc__head"
+                      aria-expanded={isOpen}
+                      aria-controls={isOpen ? panelId : undefined}
+                      onClick={() => toggle(part.id)}
                     >
-                      {part.name}
-                    </span>
-                    <span
+                      <span
+                        ref={(el) => {
+                          wordsRefs.current[i] = el;
+                        }}
+                        className="nk-cc__words"
+                      >
+                        {part.name}
+                      </span>
+                      <span
+                        ref={(el) => {
+                          signRefs.current[i] = el;
+                        }}
+                        className="nk-cc__sign"
+                        aria-hidden="true"
+                      >
+                        {part.sign}
+                      </span>
+                    </button>
+                  </Heading>
+                  {showContent && (
+                    <div
                       ref={(el) => {
-                        signRefs.current[i] = el;
+                        rowsRefs.current[i] = el;
                       }}
-                      className="nk-cc__sign"
-                      aria-hidden="true"
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={headId}
+                      inert={!isOpen || undefined}
+                      className="nk-cc__rows"
                     >
-                      {part.sign}
-                    </span>
-                  </button>
-                </Heading>
-                {showContent && (
-                  <div
-                    ref={(el) => {
-                      rowsRefs.current[i] = el;
-                    }}
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={headId}
-                    inert={!isOpen || undefined}
-                    className="nk-cc__rows"
-                  >
-                    {typeof part.content === 'function' ? part.content() : part.content}
-                  </div>
-                )}
+                      {typeof part.content === 'function' ? part.content() : part.content}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </section>
