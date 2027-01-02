@@ -1,5 +1,5 @@
 {
-  "$description": "CORE / GLOBAL motion primitives. The Nockerl feel is physical, springy, choreographed (never pulsing/glowing). Durations and easings are ratified and emitted to all three platforms. Springs remain PROPOSED (physical params; platform mapping unratified) and are not yet emitted.",
+  "$description": "CORE / GLOBAL motion primitives. The Nockerl feel is physical, springy, choreographed (never pulsing/glowing). Durations and easings are settled and emitted to all three platforms. Springs are a proposal only (physical params, no mapping to a platform yet) and are not emitted.",
   "motion": {
     "duration": {
       "instant": {

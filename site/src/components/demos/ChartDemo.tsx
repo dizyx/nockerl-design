@@ -1,20 +1,18 @@
 /**
  * ChartDemo: the live, interactive Nockerl data-visualization island for web.
  *
- * Sourced from the shipped apps (never the web dashboard, never a chart library):
- *   • Android (canonical), `chat/ui/ClusterSheet.kt` `NockerlSparkline`: a stroked
- *     `Path` normalized to its own min/max with a filled "now" dot at the latest
- *     point ("Mirrors the web SVG version"). `SessionChipsBar.kt` context line:
- *     fills by a 0..1 ratio, colored cyan (< .60) → amber (< .85) → red usage
- *     bands over a faint empty track, NO number, just the colored fill. `StatTile`
- *     / token formatting: accent icon, muted label, MONOSPACE figure, compact
- *     `1.2M` / `42K` counts.
- *   • Voice/Swift (canonical), `UI/HomeSection.kt` chart card: Swift-Charts
- *     `BarMark` with a vertical cyan→accentDark gradient fill, `cornerRadius 2`,
- *     a LEADING y-axis (hairline grid lines + muted labels) and a strided x-axis.
- *     `StatCard`: accent icon chip + big monospaced number + muted label.
+ * What a chart is here:
+ *   • a sparkline is a stroked `Path` normalized to its own min and max, with a filled
+ *     "now" dot at the latest point. A usage line fills by a 0..1 ratio, cyan below
+ *     0.60 → amber below 0.85 → red above that, over a faint empty track, with no
+ *     number: just the colored fill. A stat tile is an accent icon, a muted label and a
+ *     MONOSPACE figure in a compact `1.2M` / `42K` form.
+ *   • a bar card is a `BarMark` with a vertical cyan→accentDark gradient fill and a
+ *     `cornerRadius` of 2, over a leading y-axis (hairline grid lines + muted labels)
+ *     and a strided x-axis. A stat card is an accent icon chip, a big monospaced number
+ *     and a muted label.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • the CARD lifts (neutral shadow + top catch-light, never a glow); the plot
  *     itself is FLAT inside it. Depth lives in the card. Card radius = 16.
  *   • brand cyan is the primary series; extra series use the CATEGORICAL ramp
@@ -27,7 +25,7 @@
  *     var(--color-on-accent).
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (see docs/demo-token-contract.md). The dark stage resolves them
+ * `var(--token)`. The dark stage resolves them
  * to the dark palette; change a token and this demo moves with it. Literals remain
  * only for SVG geometry (coordinate space, viewBox) + transition curves.
  */

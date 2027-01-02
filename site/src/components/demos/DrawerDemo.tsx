@@ -12,7 +12,7 @@
  * row), the session/file inspector. Two modes: MODAL (over a scrim, traps focus) vs
  * INLINE / PUSH (no scrim; the panel shoulders the app aside, app stays live).
  *
- * The drawer's design laws (the lifted cardAlt → canvasAlt panel, the flat scrim, the
+ * The drawer's rules (the lifted cardAlt → canvasAlt panel, the flat scrim, the
  * slide-X motion, the modal focus-trap + Esc, the role="dialog"/"region" split) are
  * ENCODED IN THE PACKAGE now; see packages/react/src/composites/Drawer.tsx. This harness
  * only supplies the stage chrome (the faux app shell it opens over/beside) and the
@@ -61,7 +61,7 @@ const STYLES = `
   color: var(--color-on-card-alt-muted); font-weight: var(--font-weight-label); padding: var(--space-3) var(--space-2) var(--space-1); }
 /* The nav ROWS are the NockerlNavItem primitive (.nk-nav*): it owns the row grammar, the
    lit-icon-stays active treatment (a cyan border + cyan ink + aria-current, with no fill and
-   no left rail per design-laws section 6), the status dot, the trailing count pill, and the focus
+   no left rail), the status dot, the trailing count pill, and the focus
    ring. The <nav> container above only stacks them. */
 
 /* DETAIL CONTENT (right inspector): a meta hero + labelled key/value rows + tags. */

@@ -6,13 +6,13 @@
  * keeps ONLY the showcase scaffolding: the page chrome (eyebrow labels + the live
  * state line) and the containing CARD (where depth lives, since the rows are flat).
  *
- * Mirrors the canonical Compose `NockerlListItemRow` + `NockerlLeadingStatusMark`
- * (core/ui/NockerlListItem.kt): a row is leading slot → primary + secondary text
+ * Mirrors the Compose `NockerlListItemRow` + `NockerlLeadingStatusMark`: a row is leading
+ * slot → primary + secondary text
  * → trailing slot, laid out ON a containing card. The depth lives in the CARD;
  * the rows themselves are FLAT.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)` (see
- * docs/demo-token-contract.md). The dark stage resolves them to the dark palette;
+ * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)`.
+ * The dark stage resolves them to the dark palette;
  * change a token and this demo moves with everything else. The trailing toggle is
  * the NockerlSwitch primitive (self-injects its own recipe + tokens).
  */

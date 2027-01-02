@@ -8,10 +8,10 @@
  * either single-select (a cyan ring + cyan ink, no wash) or multi-select tri-state checkboxes that
  * propagate parent↔child. It is DISTINCT from list (flat rows), accordion (a few stacked
  * sections), and sidebar (nav). The full WAI-ARIA tree keyboard pattern (roving tabindex, one
- * tab stop) + the laws (card depth, flat rows, cyan-wash selection, file-type-ramp icons,
+ * tab stop) + the look (card depth, flat rows, cyan-wash selection, file-type-ramp icons,
  * outline focus) are ENCODED IN THE PACKAGE now (packages/react/src/composites/Tree.tsx).
  *
- * Sourced from the shipped Android app (canonical, since Voice has no recursive tree): `FileTreeRow`
+ * Sourced from the shipped Android app, since Voice has no recursive tree: `FileTreeRow`
  * + `FileTreeViewModel` (files/*) flatten a recursive `FileTreeNode` depth-first into a
  * `LazyColumn`, each row indented by `depth * 20`, a folder carrying an `ExpandMore`/`ChevronRight`
  * disclosure, a `FolderOpen`/`Folder` or per-extension file icon from the `fileType` ramp, folder
@@ -21,8 +21,8 @@
  * This harness supplies only the sample DATA (the two node forests + the initial expand/select
  * state) + the demo layout chrome.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token)
- * (docs/demo-token-contract.md); literals are pure geometry only.
+ * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token);
+ * literals are pure geometry only.
  */
 import { useMemo, useState } from 'react';
 import { NockerlTree, type NockerlTreeFileType, type NockerlTreeNode } from '@dizyx/nockerl-react';

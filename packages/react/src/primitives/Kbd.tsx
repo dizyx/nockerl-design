@@ -5,8 +5,8 @@
  * across the demos.
  *
  * THE LOOK (per the design review): a real keycap with HEIGHT, not a flat badge with a
- * thick bottom border. Depth is built the same way every other lifted surface is (the
- * lift law): a mono legend on a raised surface, a 1px TOP catch-light (the lit edge), and
+ * thick bottom border. Depth is built the same way every other lifted surface is: a mono
+ * legend on a raised surface, a 1px TOP catch-light (the lit edge), and
  * a WEIGHTED BOTTOM built from NEUTRAL shadow, a hard bottom edge (the key's side
  * wall). No glow, no colored shadow, no fat border. On :active the cap DEPRESSES (translateY
  * down + the bottom weight collapses), the way a physical key travels, an interpolatable

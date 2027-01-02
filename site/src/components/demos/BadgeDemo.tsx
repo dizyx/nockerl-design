@@ -2,15 +2,14 @@
  * BadgeDemo: the live, interactive Nockerl badge island for the web platform.
  *
  * A badge is a PASSIVE indicator (not a chip; chips are interactive filters): a
- * tiny count, an unseen dot, or a compact status label. It mirrors the canonical
- * Compose `BadgedBox` + `NockerlBadge` in `core/ui/GlobalTopBar.kt` (the inbox bell that
- * carries an unread count → "99+" overflow → a bare 8dp dot when there is only
- * unseen-but-uncounted activity), plus the small tonal status pills the app uses
- * inline (`SpawnPriorityBadge`, `RiskBadge`, `SourceBadge`: a `statusColor @ 15%`
- * fill + a matching mid-tone label). Voice ships only the outlined `ProviderBadge`
- * (a tiny capsule label) and has no count/dot badge; see the drift note.
+ * tiny count, an unseen dot, or a compact status label. It mirrors the Compose
+ * `BadgedBox` and the inbox bell of the Android app (an unread count → "99+" overflow
+ * → a bare 8dp dot when there is only unseen-but-uncounted activity), plus the small
+ * tonal status pills that app uses inline (a `statusColor @ 15%` fill + a matching
+ * mid-tone label). Voice has only an outlined capsule label, and no count or dot
+ * badge.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • a count/anchored badge is a PILL (a count keycap / dot is the one place the
  *     stadium is allowed alongside chips + the input bar); a standalone label
  *     badge is also a compact pill, never the control radius of a button.
@@ -27,8 +26,8 @@
  *   • motion animates interpolatable props only: an anchored badge POPS in on
  *     mount (scale + opacity), frozen under prefers-reduced-motion.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)` (see
- * docs/demo-token-contract.md). The dark stage resolves them to the dark palette;
+ * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)`.
+ * The dark stage resolves them to the dark palette;
  * change a token and this demo moves with everything else. Literals remain only
  * for pure geometry (dot/anchor circle dimensions, transition curves, overlap
  * offsets that have no spacing token).
@@ -91,7 +90,7 @@ const STYLES = `
 .nk-badge-demo__live b { color: var(--color-accent-primary); }
 `;
 
-// Bell glyph (the canonical inbox host), currentColor so it tints from the host.
+// Bell glyph (the inbox host in the app), currentColor so it tints from the host.
 const IconBell = (
   <NockerlIcon>
     <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -155,7 +154,7 @@ export default function BadgeDemo() {
     <div className="nk-badge-demo">
       <style>{STYLES}</style>
 
-      {/* ── LIVE: the canonical inbox bell (BadgedBox) ───────────────────── */}
+      {/* ── LIVE: the inbox bell from the app (BadgedBox) ────────────────── */}
       <p className="nk-badge-demo__lbl">Try it: a dot at 0, then the number, and 99+ from 100 on</p>
       <div className="nk-badge-demo__row">
         <div className="nk-badge-demo__panel nk-badge-demo__panel-on">

@@ -289,7 +289,7 @@ async function buildAndroid(): Promise<string> {
     '\n\n/** Lift-shadow opacity ladder (Float 0..1): pair with Elevation blur; apply as\n' +
     ' *  shadowTint.copy(alpha = NockerlShadowTintAlpha.levelN). NOT a dimension. */\n' +
     shadowTintAlpha +
-    '\n\n/** Cyan-stroke weight scale (dp). The weight is SEMANTIC (design-laws §2):\n' +
+    '\n\n/** Cyan-stroke weight scale (dp). The weight says what a border is for:\n' +
     ' *  widthFloating = hovering ON TOP of content; widthSelection = a CHOICE state\n' +
     ' *  (pair with NockerlBorderOpacity.selection); widthIndicator = the sliding marker bar. */\n' +
     ktPathDimObject('NockerlBorder', d.border) +
@@ -337,7 +337,7 @@ async function buildSwift(): Promise<string> {
     '\n\n/// Lift-shadow opacity ladder (Double 0..1): pair with NockerlElevation blur;\n' +
     '/// apply as shadowTint.opacity(NockerlShadowTintAlpha.levelN). NOT a dimension.\n' +
     swiftNumberEnum('NockerlShadowTintAlpha', '', d.shadowTintAlpha) +
-    '\n\n/// Cyan-stroke weight scale (pt). The weight is SEMANTIC (design-laws §2):\n' +
+    '\n\n/// Cyan-stroke weight scale (pt). The weight says what a border is for:\n' +
     '/// widthFloating = hovering ON TOP of content; widthSelection = a CHOICE state\n' +
     '/// (pair with NockerlBorderOpacity.selection); widthIndicator = the sliding marker bar.\n' +
     swiftPathDimEnum('NockerlBorder', d.border) +

@@ -7,18 +7,17 @@
  * tab bar. This sidebar STAYS in the layout: flush beside the content, never floating
  * over it, never dimming it with a scrim.
  *
- * Sourced from the shipped canonical sidebar, Voice's DashboardView.swift (a fixed
- * 216pt panel: brand top → nav rows → spacer → a Settings cog PINNED to the bottom; a
- * row is icon[width 20] + title; a SELECTED row = cyan label + cyan@0.16 fill +
- * cyan@0.45 border, hover = onSurface@0.06, radius 8). We extend that one vocabulary
- * into the full sidebar the framework owns: grouped sections, a trailing count/badge,
- * an EXPANDABLE item with nested sub-items, a profile/settings FOOTER, and an expanded
- * <-> collapsed-RAIL toggle (rail = icon-only + tooltips). Extras beyond Voice's fixed
- * panel are framework-original, flagged as drift on the page.
+ * In Voice the sidebar is a fixed 216pt panel: brand at the top, then nav rows, then a
+ * spacer and a Settings cog pinned to the bottom. A row is a 20pt icon and a title; a
+ * selected row takes the cyan label, a 0.16 fill and a 0.45 border, and hover takes
+ * 0.06 of the on-surface color, at a radius of 8. This framework extends that one
+ * vocabulary into a full sidebar of its own: grouped sections, a trailing count or
+ * badge, an EXPANDABLE item with nested sub-items, a profile and settings FOOTER, and
+ * an expanded or collapsed RAIL toggle (a rail is icons only, with tooltips).
  *
- * Design laws, verbatim: the surface stands out from the content (chrome surface + an inner
+ * What it keeps to: the surface stands out from the content (chrome surface + an inner
  * edge catch-light + a trailing hairline), without a shadow, because one falls straight down
- * and never to the side. A SELECTED item = faint cyan wash + cyan icon/label (section 6: wash + tint, never a rail)
+ * and never to the side. A SELECTED item = faint cyan wash + cyan icon/label (wash + tint, never a rail)
  * (Voice's accent fill/border), and NEVER a full fill, glow, or fill swap;
  * --color-on-accent is used ONLY on the lone filled element (the footer avatar chip).
  * Motion animates TRANSFORM (width / chevron rotation / press scale) + a neutral WASH
@@ -32,7 +31,7 @@
  * activate, focus is an OUTLINE ring; the rail items expose their label via title +
  * aria-label (tooltips).
  *
- * TOKEN-REACTIVE (docs/demo-token-contract.md): every color / font / radius / spacing
+ * TOKEN-REACTIVE: every color / font / radius / spacing
  * / type is a var(--token); the dark stage resolves them. Literals remain only for
  * pure geometry (panel width, icon size, indicator width, dot size, blur, curves).
  */
@@ -62,7 +61,7 @@ export interface NavSection {
 }
 
 // ─── Inline stroke glyphs (currentColor, so each slot tints them from its token).
-//     The shared NockerlIcon primitive renders the canonical stroke shell; these carry the
+//     The shared NockerlIcon primitive renders the stroke shell; these carry the
 //     sidebar's 1.8 stroke weight. NockerlNavItem sizes them in its own .nk-nav__ico slot. ──
 const IHome = <NockerlIcon path="M4 11.5 12 4l8 7.5M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9" strokeWidth={1.8} />;
 const IChat = <NockerlIcon path="M21 11.5a8.4 8.4 0 0 1-11.9 7.6L3 21l1.9-6.1A8.4 8.4 0 1 1 21 11.5Z" strokeWidth={1.8} />;
@@ -126,7 +125,7 @@ const STYLES = `
 /* ── The contained STAGE: sidebar + content sit side by side, in layout ── */
 .nk-sb-stage { position: relative; display: flex; align-items: stretch; height: 432px; overflow: hidden; border-radius: var(--radius-card); border: var(--space-px) solid var(--color-card-hairline); background: var(--color-canvas);
   box-shadow: var(--nk-shadow-2), inset 0 var(--space-px) 0 var(--color-surface-highlight); }
-/* the sanctioned translucency surface (the LAW-5 carve-out): a faceted-background layer sits
+/* the one surface that may be see-through (the nav at the side lets the ground through): a faceted-background layer sits
    BEHIND the stage; the sidebar floats over it at the fixed --color-surface-translucency-sidebar
    tone so the facet WHISPERS through: one translucent layer (the content card stays opaque). */
 /* the facet IS the .nk-fb-surface root, so override its relative/aspect-ratio sizing (higher
@@ -137,7 +136,7 @@ const STYLES = `
       catch-light + a trailing hairline. ── */
 .nk-sb { position: relative; z-index: 1; flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; background: var(--color-surface-translucency-sidebar); border-right: var(--space-px) solid var(--color-chrome-hairline); transition: width .24s cubic-bezier(.2,0,0,1); overflow: hidden;
   box-shadow: inset calc(-1 * var(--space-px)) 0 0 var(--color-surface-highlight); }
-/* The OPAQUE two-state option (§5 deterministic, never a slider): solid
+/* The OPAQUE two-state option (deterministic, never a slider): solid
    chrome, no see-through; translucent (the token) stays the default above. */
 .nk-sb--solid { background: var(--color-chrome-surface); }
 .nk-sb--expanded { width: 232px; }    /* echoes Voice's 216pt panel */
@@ -219,7 +218,7 @@ export function Sidebar({
 }: {
   sections?: NavSection[];
   collapsed: boolean;
-  /** The two ratified surface states (§5, deterministic, never a slider) are
+  /** The two surface states (deterministic, never a slider) are
    *  translucent (the sanctioned sidebar-translucency token; the facet shows through)
    *  or solid (opaque chrome). */
   surface?: 'solid' | 'translucent';
@@ -402,7 +401,7 @@ export default function SidebarDemo() {
           onClick={() => setCollapsed((c) => !c)}
         />
         {/* The opaque↔translucent TOGGLE, OUTSIDE the stage (the AppShell
-            demo's Surface pattern): two deterministic states per §5, never a slider. */}
+            demo's Surface pattern): two deterministic states, never a slider. */}
         <NockerlSegmentedControl
           label="The ground of the sidebar"
           size="sm"

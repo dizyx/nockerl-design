@@ -24,7 +24,7 @@
  *   - cellMinHeight: the day-cell min-height (DatePicker 34, DateRangePicker 32).
  *   - outsideOpacity: the out-of-month dim (DatePicker .55, DateRangePicker .5).
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   - a SELECTED day / range endpoint is the cyan accent fill (STATIC) with on-accent text
  *     - the one brand accent. TODAY is a cyan RING (a shape, not a glow).
  *   - range = a soft cyan in-range TINT band between two accent endpoints; the live preview

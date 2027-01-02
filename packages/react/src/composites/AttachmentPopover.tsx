@@ -1,14 +1,14 @@
 /**
  * NockerlAttachmentPopover: the floating cluster of pending-image thumbnails that
- * appears ABOVE the chat pill the moment something is attached, brought up from the
- * Android app (chat/ui/ChatInputBar.kt · PendingImageRow) as design-system truth
- * and rebuilt here as the web mirror of the shipped Compose `NockerlAttachmentPopover`.
- * Canonical truth is the native component; this is 1:1 the same grammar.
+ * appears ABOVE the chat pill the moment something is attached. It is the web mirror
+ * of the shipped Compose `NockerlAttachmentPopover`, the pending-image row above the
+ * input bar of the Android app.
+ * The native component is the reference; this is 1:1 the same grammar.
  *
  * Each thumbnail is chrome that FLOATS on the same top layer as the input pill (the
  * L3 lift: message cards scroll UNDER it), traced by the WARM agent-family edge that
  * marks it as *dismissable transient chrome*, deliberately distinct from the
- * persistent cyan §2 edge of the pill itself (same --border-width-floating weight,
+ * persistent cyan edge of the pill itself (same --border-width-floating weight,
  * different hue: cyan = a fixed floating layer, warm = floating chrome that goes
  * away). A compact status-error badge overhanging the top-end corner removes it.
  * The row scrolls horizontally when the attachments overflow. The first one comes out from behind the

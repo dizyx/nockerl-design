@@ -6,12 +6,11 @@
  * (cyan accent color + underline + hover/visited/focus), not by a filled control.
  * (The button is a filled/outlined action; the link is text that goes somewhere.)
  *
- * Sourced from the apps: Android renders links through the markdown renderer's
- * `TextLinkStyles` + `LinkAnnotation`/`UriHandler` (chat/ui/MarkdownContent.kt),
- * and the brand link color is the single cyan accent. There is no bespoke link
- * color override there, so the canonical treatment is: accent text + underline.
+ * Links read as accent text with an underline. The markdown renderer of the Android app
+ * styles them the same way (`TextLinkStyles` + `LinkAnnotation`/`UriHandler`), and the
+ * brand accent is the only link color it uses.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • cyan accent is the only brand color: links use --color-accent-primary; the
  *     underline IS the affordance (color-alone is never the only signal).
  *   • flash-free feedback: hover/active animate color BRIGHTNESS + the underline
@@ -21,8 +20,8 @@
  *   • inline links flow on the prose baseline; icon links keep the glyph optically
  *     centered on the text via an em-sized currentColor glyph.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)` (see
- * docs/demo-token-contract.md). On-accent surface text uses --color-on-accent.
+ * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)`.
+ * On-accent surface text uses --color-on-accent.
  * Literals remain only for pure geometry (icon em-size, underline thickness/
  * offset, transition curves).
  */
@@ -40,7 +39,7 @@ const STYLES = `
 .nk-lnk-demo__lbl + * { margin-top: 0; }
 .nk-lnk-demo__group + .nk-lnk-demo__group { margin-top: var(--space-6); }
 
-/* the prose card: a lifted surface (card law) the inline links live inside */
+/* the prose card: a lifted surface the inline links live inside */
 .nk-lnk-demo__prose {
   background: var(--color-card-surface1);
   border: var(--space-px) solid var(--color-card-hairline);

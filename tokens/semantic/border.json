@@ -5,7 +5,7 @@
       "floating": {
         "$type": "dimension",
         "$value": "1.5px",
-        "$description": "The design-laws §2 SIGNATURE floating-over-content border width: any element fixed + floating over a scrollable/other-content area carries a THICK cyan (accent) border of this width on its floating PARENT container (reference weight: the native Kotlin ChatInputBar). Pair with color.accentPrimary at FULL opacity: the thickness + solidity is what says 'this floats above content'. The border rides the floating CONTAINER only, never every child. Native Compose currently hand-authors the same value as NockerlFloatingBorderWidth (1.5.dp) in NockerlSurface.kt. Binding that constant to this token is tracked; web consumes var(--border-width-floating)."
+        "$description": "The floating-over-content border width: any element fixed + floating over a scrollable/other-content area carries a THICK cyan (accent) border of this width on its floating PARENT container (reference weight: the native Kotlin ChatInputBar). Pair with color.accentPrimary at FULL opacity: the thickness + solidity is what says 'this floats above content'. The border rides the floating CONTAINER only, never every child. Native Compose currently hand-authors the same value as NockerlFloatingBorderWidth (1.5.dp) in NockerlSurface.kt. Binding that constant to this token is tracked; web consumes var(--border-width-floating)."
       },
       "selection": {
         "$type": "dimension",

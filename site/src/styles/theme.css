@@ -81,7 +81,7 @@
 /* The ACTIVE sidebar item reads the way our own nav row reads (NockerlNavItem's
    `.nk-nav--on`): a thin cyan edge at the selection weight and opacity, cyan ink, and a
    medium weight, with NO fill. Starlight ships a solid accent fill with inverted text,
-   which is the one treatment design law 6 rules out.
+   which is the one treatment a chosen item never uses: it reads by an outline, not a fill.
 
    Both of its colour declarations have to be answered, not just the fill: leaving
    `color: var(--sl-color-text-invert)` in place would paint invert-coloured ink on a
@@ -269,7 +269,7 @@
 
 /* == Asides / notes / callouts: rebuilt to BE our alert family (the Callout recipe).
    A RECESSED canvas-alt surface (fields/notes sink), an intent-tinted HAIRLINE (no colored
-   left-rail, per the no-rail law), an INNER top shadow (the sink), and the title icon
+   left-rail), an INNER top shadow (the sink), and the title icon
    rendered as our filled StatusDisc coin (knockout glyph, neutral drop + inner catch-light).
    Type is the ramp: the title is medium (our 500 cap), never browser-bold; inline emphasis
    is 500 too; this reaches the native-ref note that lives OUTSIDE .sl-markdown-content,
@@ -508,10 +508,10 @@ site-search .dialog-frame {
    16px gap the cascade was injecting between `__name` and `__val` inside `__meta`, which is
    the correct spacing, not a regression. */
 /* Each swatch IS a real card, built from the SAME tokens the Surface/Card primitive
-   composes (see components/primitives/Surface.tsx): the card-surface1 fill, the
+   composes (see packages/react/src/primitives/Surface.tsx): the card-surface1 fill, the
    card-hairline border at --space-px, the --radius-card radius, and the depth recipe =
    a NEUTRAL drop shadow (level-1 rung, shadow-tint, no color) + a 1px TOP catch-light
-   (inset surface-highlight sheen). No glow, no colored shadow (design law). The color
+   (inset surface-highlight sheen). No glow, no colored shadow. The color
    CHIP keeps its literal hex: it is a color sample, not a themed surface. */
 .nk-swatch {
   background: var(--color-card-surface1);

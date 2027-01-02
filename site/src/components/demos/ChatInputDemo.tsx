@@ -2,17 +2,17 @@
  * ChatInputDemo: the live island for the shipped NockerlChatInput composite.
  *
  * The reusable floating-pill chat input lives in the published package
- * (@dizyx/nockerl-react → NockerlChatInput; canonical truth = the native Compose
+ * (@dizyx/nockerl-react → NockerlChatInput; the reference is the native Compose
  * NockerlChatInput, itself brought up from the Android app's ChatInputBar). This file is
  * only the showcase harness that CONSUMES it: a contained chat-feed stage (real
- * messages scrolling UNDER the pill, which is what proves the §2 float) with the
+ * messages scrolling UNDER the pill, which is what proves the float) with the
  * pill pinned at the bottom. Type to watch the send↔mic morph; long-press the circle to
  * flip the mode manually; Enter sends (Shift+Enter breaks the line); sending appends a
  * real bubble to the feed, and a reply that asks something and that somebody can stop. The + adds pending attachments, and the shipped
  * NockerlAttachmentPopover floats them directly ABOVE the pill on the same
  * layer (warm dismissable edge vs the pill's persistent cyan); X removes; send consumes.
  *
- * The pill's design laws (chrome plane + the §2 signature --border-width-floating accent
+ * The pill's rules (chrome plane + the floating --border-width-floating accent
  * edge + the L3 lift, the transparent-in-pill field, the accent send/mic circle, the
  * cross-fade morph on the motion tokens) are ENCODED IN THE PACKAGE. See
  * packages/react/src/composites/ChatInput.tsx. This harness supplies only the stage.

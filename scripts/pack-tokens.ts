@@ -1,7 +1,7 @@
 // Assemble the @dizyx/nockerl-tokens package from the generated web build. Run AFTER the
 // Style Dictionary build (it is chained into `bun run build`). Ships FOUR files under dist/:
 //
-//   - tokens.css:    the CSS custom properties (the canonical web consumable, :root + dark).
+//   - tokens.css:    the CSS custom properties (the web consumable, :root + dark).
 //   - tokens.json:   { "<token-name>": { light, dark } }, the typed data map for tooling / the MCP.
 //   - index.js:      the SELF-CONTAINED typed token map + a cssVar() helper (inlines the data,
 //                    so there is no runtime JSON import), the app-code entry.

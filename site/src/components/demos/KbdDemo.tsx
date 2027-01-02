@@ -1,9 +1,9 @@
 /**
  * KbdDemo: the live showcase for the NockerlKbd primitive (a single RAISED KEYCAP).
  *
- * NockerlKbd is a LEAF: it renders a real <kbd> styled as a dimensional key (the lift law,
- * so a mono legend on a raised surface, a 1px top catch-light, a weighted NEUTRAL bottom,
- * and a :active DEPRESS), and it self-injects its own recipe. So there is nothing to
+ * NockerlKbd is a LEAF: it renders a real <kbd> styled as a dimensional key (a mono legend
+ * on a raised surface, a 1px top catch-light, a weighted NEUTRAL bottom, and a :active
+ * DEPRESS), and it self-injects its own recipe. So there is nothing to
  * wire here beyond arranging caps: single keys, a chord (several caps side by side in a
  * tight flex row), and inline-in-prose. The keycap look, the press travel, and the
  * theme-reactive surface all come from the primitive.

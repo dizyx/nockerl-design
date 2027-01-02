@@ -3,14 +3,14 @@
  * flash-free feedback, and the button RULE - so a future button-rule change is ONE
  * edit, not ~21. Composes ONLY tokens.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   - fill-ladder: primary (solid cyan) -> secondary (soft) -> tertiary (outline)
  *     -> ghost (text) -> destructive (outline red, fill reserved for the final confirm).
  *   - 12px control radius (never a pill); the fill is STATIC - hover/active animate
  *     brightness + transform + a NEUTRAL shadow only (no fill tween, no glow).
  *   - focus is an OUTLINE (focus-visible cyan ring), never a colored shadow.
- *   - the label is in normal words and light (300). Capitals are for small headings only
- *     (design-laws section 11).
+ *   - the label is in normal words and light (300). Capitals are for small headings only,
+ *     and nothing goes heavier than 500.
  */
 import { forwardRef, useRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
@@ -67,7 +67,7 @@ export interface NockerlButtonProps
   pressed?: boolean | undefined;
 }
 
-/** The .nk-btn recipe - the canonical ladder, in one place. */
+/** The .nk-btn recipe - the fill ladder, in one place. */
 export const NOCKERL_BUTTON_STYLES = `
 @property --nk-btn-wash { syntax: "<color>"; inherits: false; initial-value: transparent; }
 .nk-btn {
@@ -147,7 +147,7 @@ export const NOCKERL_BUTTON_STYLES = `
 .nk-btn--xs:hover:not(:disabled) { background: color-mix(in srgb, var(--color-on-card) 7%, transparent); }
 .nk-btn--xs:focus-visible { outline-offset: 0; }
 .nk-btn--xs:disabled { cursor: default; color: var(--color-on-card-muted); }
-/* pressed (toggle ON) reads by OUTLINE, not fill (design-laws section 6, reduce-fills):
+/* pressed (toggle ON) reads by OUTLINE, not fill:
    the selection-weight cyan border plus cyan ink, with no wash. Toggle ON is a STATE, so it
    converts, and the border already existed, so the box is unchanged. Sits after the variant
    rules so it still wins the treatment for whatever variant hosts the toggle. Hover keeps the

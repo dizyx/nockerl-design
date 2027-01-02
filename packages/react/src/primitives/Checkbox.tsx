@@ -12,18 +12,16 @@
  * vocabulary (recessed well, static cyan accent fill, focus-visible ring) but the
  * checkbox renders a BOX + TICK, never a track.
  *
- * Sourced from the shipped apps, never the web dashboard:
- *   • Android (Compose) Material3 `NockerlCheckbox(checked, onCheckedChange)`, used for
- *     multi-select option rows in chat/ui/AskUserQuestionSheet.kt (a MutableSet of
- *     selected labels; the parent Row owns the click, so onCheckedChange = null).
- *     The brand override is CheckboxDefaults.colors(checkedColor = accentPrimary),
- *     matching the NockerlSwitch's checkedTrackColor = accentPrimary.
- *   • Voice (Swift) has no checkbox; selection reads as Image(systemName:
- *     "checkmark") tinted NockerlTheme.accent (#0CC0DF). The real native control is
- *     Toggle(...).toggleStyle(.checkbox). Tri-state / multi-select list ship on
- *     neither app yet. They were designed here originally; see the drift note.
+ * How the apps do it:
+ *   • Android takes the Material3 checkbox with the brand accent (checkedColor =
+ *     accentPrimary, the same accent as the checked track of the switch), for
+ *     multi-select option rows: a set of the chosen labels, and the surrounding row
+ *     owns the click, so onCheckedChange = null.
+ *   • Voice reads a chosen row as a checkmark tinted with the accent (#0CC0DF). Its own
+ *     control for this is a toggle with the checkbox style. A tri-state box and a
+ *     multi-select list ship on neither app yet, so those were designed here.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • depth = neutral shadow + top catch-light, never a glow. The UNCHECKED box is
  *     a RECESSED WELL (darker than the card + inner shadow, because fields sink). The
  *     CHECKED box is a STATIC cyan gradient lit from above.
@@ -50,7 +48,7 @@ export type CheckedState = boolean | 'mixed';
 /**
  * NockerlCheckbox extends the native input attributes (minus the ones it owns) + forwards a ref
  * to the underlying <input>, so it works in a real form: `name`, `onBlur`, `required`,
- * and aria-* / data-* pass straight through to the <input> (convention §7), and a form
+ * and aria-* / data-* pass straight through to the <input>, and a form
  * library can register/focus the control via the ref. `onChange` keeps its value-first
  * `(next: boolean)` signature; `checked` is tri-state; `size` is the box-scale union.
  * All three are therefore Omitted from the DOM attributes.
@@ -129,7 +127,7 @@ export const NOCKERL_CHECKBOX_STYLES = `
 .nk-cb__box::after {
   content: ""; position: absolute; inset: calc(var(--space-px) * -1); border-radius: var(--radius-track);
   background: linear-gradient(180deg, var(--color-accent-primary-hi), var(--color-accent-primary));
-  /* Top catch-light (depth law) + a 1px inset ring of muted cyan: a DEFINING EDGE so the filled
+  /* Top catch-light + a 1px inset ring of muted cyan: a DEFINING EDGE so the filled
      box reads as a contained control, not a soft cyan blob. Shares the radio's
      depth language (fill + catch-light + edge); the on-accent tick stays for legibility rather
      than a knockout stroke. A thin knockout flips color across themes and collides with the

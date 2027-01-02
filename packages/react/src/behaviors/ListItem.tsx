@@ -4,12 +4,12 @@
  * flash-free hover/press feedback, the focus ring, and the accordion reveal, so a
  * future list-row change is ONE edit, not many. Composes ONLY tokens.
  *
- * Mirrors the canonical Compose `NockerlListItemRow` + `NockerlLeadingStatusMark`
- * (core/ui/NockerlListItem.kt): a row is leading slot -> primary + secondary text
+ * Mirrors the Compose `NockerlListItemRow` + `NockerlLeadingStatusMark`: a row is leading
+ * slot -> primary + secondary text
  * -> trailing slot, laid out ON a containing card. The depth lives in the CARD;
  * the rows themselves are FLAT.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   - rows are FLAT: no per-row shadow. Depth comes from the card the list sits
  *     on (lit-from-above: neutral shadow + top catch-light, never a glow).
  *   - flash-free feedback: the row fill is STATIC; hover/press animate a neutral
@@ -96,7 +96,7 @@ const STATUS_COLOR: Record<NockerlListItemStatus, string> = {
   idle: 'var(--color-dot-idle)',
 };
 
-// The leading status mark is an ICON: shape + color dual-coding (design law 6),
+// The leading status mark is an ICON: shape + color dual-coding,
 // NEVER a bare colored dot. Distinct silhouettes so the state reads without relying on hue alone:
 // ring+check (success), alert triangle (warning), x (error, as everywhere for what has failed), ring+i (info), a hollow ring (idle).
 // Canonicalized HERE so every consumer that passes `status` gets the dual-coded icon by default. The wrapper path
@@ -126,7 +126,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
   isolation: isolate;
   width: 100%;
   display: flex;
-  min-height: calc(var(--space-12) + var(--space-2));   /* 56, clears the 48dp law */
+  min-height: calc(var(--space-12) + var(--space-2));   /* 56, clears 48dp, the smallest target a finger hits */
   border-radius: var(--radius-none);
   color: var(--color-on-card);
   transition: transform .12s var(--motion-easing-standard);
@@ -158,7 +158,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
 .nk-li:has(> :is(button, a).nk-li__main:active:not(:disabled)) { transform: scale(.992); }
 .nk-li__main:focus-visible { outline: 0; }
 .nk-li__main:focus-visible::before { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: -2px; }
-/* SELECTED (LAW 6, reduce-fills): cyan INK plus the leading check the row already carries,
+/* SELECTED: cyan INK plus the leading check the row already carries,
    and a cyan EDGE bounding the run. No wash, so selection never reads as a fill. Hover keeps
    the same neutral highlight every other row uses: unlike the nav row, a list row does not own
    its own edge (the hairline belongs to the row below it), so there is no edge here to
@@ -172,7 +172,7 @@ export const NOCKERL_LIST_ITEM_STYLES = `
    radius - inset); default keeps rows square exactly as before. */
 .nk-li:nth-child(1 of .nk-li) { border-start-start-radius: var(--nk-nest-cap, var(--radius-none)); border-start-end-radius: var(--nk-nest-cap, var(--radius-none)); }
 .nk-li:nth-last-child(1 of .nk-li) { border-end-start-radius: var(--nk-nest-cap, var(--radius-none)); border-end-end-radius: var(--nk-nest-cap, var(--radius-none)); }
-/* No left rail (LAW 6): selection reads from the cyan edge, the cyan ink and the leading
+/* No left rail: selection reads from the cyan edge, the cyan ink and the leading
    check, never a vertical stripe.
    CONTIGUOUS RUN. Rows are square and full bleed, and the hairline between two rows belongs
    to the LOWER one, so the run's boundary is drawn by promoting exactly two of those shared
@@ -234,7 +234,7 @@ span.nk-li__end > :where(.nk-ico)::after { content: ""; position: absolute; inse
 /* NAV chevron: static, right-pointing; for genuinely navigational rows only. */
 .nk-li__chev { color: var(--color-on-card-muted); display: inline-flex; }
 .nk-li__chev svg, .nk-li__check svg { display: block; width: ${ARROW}px; height: ${ARROW}px; }
-/* The EXPAND chevron points DOWN at rest and ROTATES to UP when expanded (the canonical
+/* The EXPAND chevron points DOWN at rest and ROTATES to UP when expanded (the
    tree disclosure pattern, made interpolatable). Reused 1:1 from TreeDemo nk-tree__chev. */
 .nk-li__chev--expand { transition: transform .2s var(--motion-easing-standard), color .12s; }
 .nk-li__chev--open { transform: rotate(180deg); color: var(--color-on-card); }
@@ -246,7 +246,7 @@ span.nk-li__end > :where(.nk-ico)::after { content: ""; position: absolute; inse
 }
 /* The body REGION below the row. The reveal animates INTERPOLATED props only: a
    grid row track (0fr collapsed -> 1fr expanded) + opacity, never a display swap,
-   never a fill swap. Matches the canonical nk-acc__panel reveal. The grid outweighs the
+   never a fill swap. The grid outweighs the
    hidden attribute, so visibility keeps what is closed away from the keyboard and a
    screen reader. */
 .nk-li__body {

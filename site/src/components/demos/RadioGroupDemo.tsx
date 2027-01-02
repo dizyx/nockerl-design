@@ -10,22 +10,19 @@
  * above, focus ring) but the radio renders a CIRCLE + DOT, never a box, tick, or
  * track.
  *
- * Sourced from the shipped apps, never the web dashboard:
- *   • Android (Compose) Material3 `RadioButton(selected, onClick)` brand-themed
- *     via `RadioButtonDefaults.colors(selectedColor = accentPrimary)` (matching
- *     NockerlSwitch/NockerlCheckbox). Rows use the M3 idiom `Modifier.selectable(selected,
- *     onClick, role = Role.RadioButton)`, where the PARENT owns the click, the child
- *     `RadioButton(onClick = null)`, so the whole label is ONE a11y unit
- *     (chat/ui/SessionEngineSupport.kt `EngineSelector`; AskUserQuestionSheet.kt
- *     single-choice: `selected.clear(); selected.add(label)`). Options carry a
- *     label + optional description; a `multiSelect` flag is the only thing that
- *     swaps the RadioButton for a NockerlCheckbox.
- *   • Voice (Swift/macOS) has NO radio control: single choice is a custom
- *     `SegmentedSelector` (active = cyan OUTLINE) or a `NockerlMenu` whose chosen row
- *     gets a `checkmark`. Radio cards + an error/required group ship on neither
- *     app yet; they were designed here originally. See the drift note.
+ * How the apps do a choice:
+ *   • Android takes the Material3 radio button with the brand accent (selectedColor =
+ *     accentPrimary, as the switch and the checkbox take it), and a row is
+ *     `Modifier.selectable(…, role = Role.RadioButton)`: the parent owns the click and the
+ *     child radio takes none, so the whole label is one accessibility unit. Options carry
+ *     a label and an optional description; a `multiSelect` flag is the only thing that
+ *     swaps the radio button for a checkbox.
+ *   • Voice has no radio control at all: a single choice is a segmented selector (the
+ *     active one outlined in cyan) or a menu whose chosen row gets a checkmark. Radio
+ *     cards and an error or required group ship on neither app yet: those were designed
+ *     here.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • depth = neutral shadow + top catch-light, never a glow. The UNSELECTED
  *     circle is a RECESSED WELL (darker + inner shadow, because fields sink); the
  *     SELECTED ring is a STATIC cyan gradient lit from above.
@@ -42,7 +39,7 @@
  *     aria-labelledby (group label) + aria-describedby (error), ≥24px hit target.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (see docs/demo-token-contract.md). Literals remain only for pure
+ * `var(--token)`. Literals remain only for pure
  * geometry (circle / dot dimensions, transition curves).
  */
 import { useState } from 'react';

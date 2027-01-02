@@ -7,7 +7,7 @@
  * silhouette (the other is the input bar); every other control uses the 12px control
  * radius.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   - pill (RoundedCornerShape ~50%) - chips are the one place the pill is allowed.
  *   - selected -> solid cyan (#0CC0DF) fill + contrast label; unselected -> soft cyan
  *     tint + a label that is half cyan, half the ink of the card (a cohesive chip strip).

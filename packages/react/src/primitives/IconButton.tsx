@@ -5,7 +5,7 @@
  *   - filled-circle - a solid accent CIRCLE, the single true-circle affordance, reserved
  *                     for the prominent send / stop slot.
  *
- * Laws encoded here: flash-free feedback (fill STATIC; hover/active animate brightness +
+ * What it keeps to: flash-free feedback (fill STATIC; hover/active animate brightness +
  * transform + a NEUTRAL shadow only), focus is a cyan OUTLINE (never a colored shadow),
  * no glow/emission (the circle catch-light is a top inset sheen). Every icon button MUST
  * carry an accessible name (`label`) - icon-only controls have no visible text.
@@ -83,7 +83,7 @@ export const NOCKERL_ICON_BUTTON_STYLES = `
 .nk-ico--plain:hover:not(:disabled) { background: color-mix(in srgb, var(--color-on-card) 7%, transparent); }
 .nk-ico--plain:active:not(:disabled) { background: color-mix(in srgb, var(--color-on-card) 4%, transparent); transform: scale(.94); }
 .nk-ico--plain:disabled { opacity: .38; }
-/* pressed (toggle ON) reads by OUTLINE, not fill (design-laws section 6, reduce-fills): a
+/* pressed (toggle ON) reads by OUTLINE, not fill: a
    selection-weight cyan ring plus the cyan glyph, with no wash. Toggle ON is a STATE, so it
    converts; the chip keeps its fill because there the fill is identity. The ring is an inset
    shadow, so the control's box is identical pressed or not. Hover keeps the neutral raise the

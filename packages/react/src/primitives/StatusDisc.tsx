@@ -1,13 +1,13 @@
 /**
  * NockerlStatusDisc is the intent coin + glyph primitive of the alert family: a raised
  * FILLED coin (knockout glyph) by default, or an optional recessed INSET well (`inset`)
- * for the banner, with status color in the glyph + a soft wash, still a disc (Law 6).
+ * for the banner, with status color in the glyph + a soft wash, still a disc.
  *
  * THE SIGNATURE the alert family shares (Banner / Callout / Toast all draw it): a
  * SOLID circle filled in the intent color with the severity glyph KNOCKED OUT of it
  * (a dark-on-color stencil in the canvas ink), lifted off its host by a tiny neutral
  * drop + an inner top catch-light. No glow, no colored shadow: the color rides only
- * in the coin. This is the canonical disc, lifted VERBATIM from BannerDemo's
+ * in the coin. This is the disc, lifted VERBATIM from BannerDemo's
  * `.nk-bn__disc` recipe so the lit coin reads pixel-identical wherever it appears.
  *
  * SINGLE-SOURCED COLOR: the intent → color binding is the ALREADY-CENTRAL alert map
@@ -15,11 +15,11 @@
  * the coin cannot drift from Banner / Callout / Toast. Pass a raw `color` only for a
  * tone that has no shared-map peer (e.g. Banner's local `neutral` = on-card).
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • the color lives ONLY in the filled coin; the glyph is knocked out to the dark
  *     canvas ground (a stencil), never a second hue.
  *   • `success` has no color: its coin is the gray tile of a tool, with a light sign.
- *   • depth = a NEUTRAL drop + an inner top catch-light (the lift law). No glow, no
+ *   • depth = a NEUTRAL drop + an inner top catch-light. No glow, no
  *     colored shadow.
  *   • a true circle (flex:0 0 auto), sized to a token; the optional line-box nudge
  *     centres it on the first text line of a multi-line alert.
@@ -48,7 +48,7 @@ export interface NockerlStatusDiscProps extends Omit<HTMLAttributes<HTMLSpanElem
   inset?: boolean | undefined;
 }
 
-// The canonical disc recipe, lifted VERBATIM from BannerDemo's .nk-bn__disc so the
+// The disc recipe, lifted VERBATIM from BannerDemo's .nk-bn__disc so the
 // lit coin is pixel-identical across the alert family. The fill rides in on the
 // --nk-disc-c custom property (token-reactive); the glyph is knocked out to the dark
 // canvas ground. Depth = a NEUTRAL drop + an inner top catch-light (no glow). The
@@ -77,8 +77,8 @@ export const NOCKERL_STATUS_DISC_STYLES = `
   color: var(--color-canvas); }
 /* In the INSET variant (the banner) the coin SINKS into a recessed well: the intent color
    leaves the fill for the GLYPH + a soft status wash + a whisper status border, and the
-   lift flips to an inner top shade (recessed, not raised). Still a disc (Law 6), still
-   non-interactive / informational (the icon-interactivity canon). Mirrors the EmptyState
+   lift flips to an inner top shade (recessed, not raised). Still a disc, still
+   non-interactive / informational (nothing looks pressable unless it is). Mirrors the EmptyState
    .nk-es__well recipe. box-sizing keeps the border inside the token-sized circle. */
 .nk-disc.nk-disc--inset {
   box-sizing: border-box;

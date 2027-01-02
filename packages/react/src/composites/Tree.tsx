@@ -83,7 +83,7 @@ export const NOCKERL_TREE_STYLES = `
   background: ${PRESSED}; }
 .nk-tree__row:focus-visible { outline: var(--space-0-5) solid var(--color-accent-primary); outline-offset: calc(-1 * var(--space-0-5)); }
 /* SELECTED: a thin cyan ring + the selected file's own icon/label cyan. NO wash, no left
-   rail (LAW 6, reduce-fills: selection reads by outline + ink, never a fill and never a
+   rail (selection reads by outline + ink, never a fill and never a
    vertical stripe). The ring is an INSET box-shadow at the selection weight, so it costs no
    layout box and the row never shifts. Under the mouse it has the same ground as any other row. */
 .nk-tree__row--selected { box-shadow: inset 0 0 0 var(--space-px) color-mix(in srgb, var(--color-accent-primary) 45%, transparent); }
@@ -121,7 +121,7 @@ export const NOCKERL_TREE_STYLES = `
 .nk-tree__icon { flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
 .nk-tree__icon svg { display: block; width: 16px; height: 16px; }
 
-/* Label: folders read heavier than files (the canonical weight split). */
+/* Label: folders read heavier than files. */
 .nk-tree__label { flex: 1 1 auto; min-width: 0; font-size: var(--font-size-14); line-height: var(--font-line-height-20);
   color: var(--color-on-card); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nk-tree__label--folder { font-weight: var(--font-weight-label); }
@@ -155,11 +155,11 @@ export const NOCKERL_TREE_STYLES = `
 `;
 
 // ─── Inline glyphs (the shared NockerlIcon primitive: currentColor so each slot tints) ───
-// One chevron, rotated by CSS: right at rest, down when expanded (the canonical
+// One chevron, rotated by CSS: right at rest, down when expanded (the
 // ChevronRight → ExpandMore, made interpolatable).
 const IconChevron = <NockerlIcon path="m9 6 6 6-6 6" />;
 const IconCheck = <NockerlIcon path="M20 6 9 17l-5-5" />;
-// FolderOpen vs Folder: the open/closed disclosure icon (canonical FileTreeRow). Feather: folder.
+// FolderOpen vs Folder: the open/closed disclosure icon. Feather: folder.
 const IconFolder = (open: boolean) =>
   open ? (
     <NockerlIcon>

@@ -13,10 +13,10 @@
  *     red bands). This ring is task PROGRESS: role="progressbar", the plain cyan accent
  *     with NO band recolor (warm tones are status, not thresholds).
  * So it shares the tone vocabulary of NockerlProgressTrack (accent / success / error), the
- * card-hairline recessed track, and the "only the interpolatable offset animates, the
- * fill never tweens, freeze under reduced-motion" law.
+ * card-hairline recessed track, and the rule that only the interpolatable offset animates:
+ * the fill never tweens, and it freezes under reduced-motion.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • the TRACK circle is the recessed card-hairline ring (the inverse of a card):
  *     depth that sinks, never a glow.
  *   • the value ARC is FLAT, static color per tone; ONLY the interpolatable

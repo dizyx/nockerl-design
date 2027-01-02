@@ -1,5 +1,5 @@
 {
-  "$description": "CORE / GLOBAL typography primitives. Outfit (geometric sans) is the Nockerl UI face on every platform (self-hosted on web, bundled on Android); Space Mono is the monospace. Thin-forward system: headlines run thin (100-200), body 300, 500 is the bold cap (never heavier). Sizes/line-heights are the canonical ramp; on Android 1sp maps 1:1 to these px at default density.",
+  "$description": "CORE / GLOBAL typography primitives. Outfit (geometric sans) is the Nockerl UI face on every platform (self-hosted on web, bundled on Android); Space Mono is the monospace. Thin-forward system: headlines run thin (100-200), body 300, 500 is the bold cap (never heavier). Sizes/line-heights are the shared ramp; on Android 1sp maps 1:1 to these px at default density.",
   "font": {
     "family": {
       "sans": {

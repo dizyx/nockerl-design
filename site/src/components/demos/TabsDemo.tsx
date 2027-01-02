@@ -1,7 +1,7 @@
 /**
  * TabsDemo: the live, interactive Nockerl tabs island for the web platform.
  *
- * Composes the real `NockerlTabs` primitive (../primitives/NockerlTabs): the WAI-ARIA
+ * Composes the real `NockerlTabs` primitive (packages/react/src/composites/Tabs.tsx): the WAI-ARIA
  * tablist / tab / tabpanel switcher with a sliding cyan indicator, count badges, the
  * underline + enclosed variants, a disabled tab, a scrollable overflow row, and the
  * sm / md sizes. The primitive owns the role="tablist" keyboard model, the per-tab
@@ -11,15 +11,15 @@
  * (each tab owns a panel; indicator = a thin underline / enclosed pill), a segmented
  * control flips mutually-exclusive views/modes with no panels. See the primitive header.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a `var(--token)`
- * (see docs/demo-token-contract.md). Literals remain only for pure geometry (icon
+ * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a `var(--token)`.
+ * Literals remain only for pure geometry (icon
  * dimensions); the tablist behavior + chrome now live in the primitive.
  */
 import { useState } from 'react';
 import { NockerlIcon, NockerlTabs, type TabItemDef } from '@dizyx/nockerl-react';
 
 // ─── Inline glyphs (stroke icons on currentColor, so each tab tints) ──────────
-// Rendered via the shared NockerlIcon primitive (the canonical 0 0 24 24 / stroke-2 shell);
+// Rendered via the shared NockerlIcon primitive (the 0 0 24 24 / stroke-2 shell);
 // the primitive's CSS (.nk-tb__ico svg) sizes them inside a tab.
 const ICONS = {
   overview: (

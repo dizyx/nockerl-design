@@ -2,7 +2,7 @@
 /**
  * lint-tokens.ts: the token / hardcode contract gate (harness gate 1).
  *
- * Enforces docs/demo-token-contract.md AUTOMATICALLY: components must consume
+ * Enforces the token contract AUTOMATICALLY: components must consume
  * `var(--token)`s, not hardcoded values. Two severities:
  *
  *   HARD:    must always be 0 (these are already clean and must stay clean):
@@ -69,7 +69,7 @@ const RULES: Record<string, Rule> = {
   // item then rides higher, which has now happened more than once. Wrap the selector in :where() so the rule
   // drops to ZERO specificity and a row/grid container neutralizes it with a plain class (space via
   // gap). Scoped to the react package: demo group/section stacks are author-controlled + always
-  // vertical, so their bare `+` margins are fine. See docs/api-conventions.md (layout rhythm).
+  // vertical, so their bare `+` margins are fine.
   stackingMargin: { re: /\+\s*\.[\w-]+\s*\{[^}]*margin-top/g, hard: true, scope: (rel) => rel.startsWith('packages/react'), desc: 'bare adjacent-sibling stacking margin on a published component (.x + .x { margin-top }) → wrap the selector in :where() so a horizontal-row/grid container can neutralize it (space via gap)' },
 };
 

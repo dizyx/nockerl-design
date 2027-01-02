@@ -11,7 +11,7 @@
  *     grid + muted labels) is the Voice HomeSection chart-card vocabulary, redrawn by hand
  *     in SVG for web. Primary = brand cyan; extra series take the CATEGORICAL ramp.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • the plot is FLAT inside its card (no glow, no colored shadow); depth lives in the
  *     card the consumer wraps it in.
  *   • flash-free draw-in: the line strokes in via the interpolatable stroke-dashoffset
@@ -84,7 +84,7 @@ export const NOCKERL_LINE_CHART_STYLES = `
 .nk-plot__tick--y { text-anchor: end; }
 .nk-plot__tick--x { text-anchor: middle; }
 .nk-plot__area { stroke: none; }
-/* Draw-in: ONLY the interpolatable stroke-dashoffset animates (the law). The dash length
+/* Draw-in: ONLY the interpolatable stroke-dashoffset animates. The dash length
    is an author-time approximation, long enough to cover the path; it FREEZES under
    reduced-motion. */
 .nk-plot__line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;

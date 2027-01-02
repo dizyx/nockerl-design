@@ -10,7 +10,7 @@
  *     a small corner radius, over a baseline axis. Each bar takes a CATEGORICAL tint (a
  *     data color, never a second brand accent); brand cyan leads.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • the bars are FLAT color inside the card, no glow; the only lift is the top
  *     catch-light sheen (a highlight gradient), never a colored shadow.
  *   • flash-free rise-in: ONLY the interpolatable transform (scaleY) animates; the fill
@@ -49,7 +49,7 @@ export const NOCKERL_BAR_CHART_STYLES = `
 .nk-bars { box-sizing: border-box; display: grid; grid: minmax(0, 1fr) auto / auto-flow 1fr; gap: var(--space-2) var(--space-3); padding-top: var(--space-2);
   border-bottom: var(--space-px) solid var(--color-outline-subtle); }
 .nk-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--space-2); }
-/* Rise-in: ONLY the interpolatable transform (scaleY) animates (the law). The top
+/* Rise-in: ONLY the interpolatable transform (scaleY) animates. The top
    catch-light sheen is a static highlight gradient, never a glow. A bar takes its part of what the figure leaves over,
    so it is half as high for half the value. In percent of the whole strip, every large bar would be squeezed to the same height. */
 .nk-bar__fill { flex: var(--nk-bar-part) 1 0; width: 100%; border-radius: var(--radius-track) var(--radius-track) 0 0; min-height: var(--space-1);

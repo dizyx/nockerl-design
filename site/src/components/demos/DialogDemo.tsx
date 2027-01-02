@@ -5,12 +5,11 @@
  * (@dizyx/nockerl-react → NockerlDialog); this file is only the showcase harness that
  * CONSUMES it: a contained stage + faux app, chips that pick the variant (alert ·
  * confirm · destructive · form · header-icon), and a trigger that opens NockerlDialog
- * centred over a dimmed scrim. Mirrors the canonical Compose `AlertDialog` call-sites in
- * chat/ui/SessionChipsDialogs.kt: RenameSubSessionDialog (short form),
- * DeleteSubSessionDialog (DESTRUCTIVE confirm), ClearContextConfirmDialog (neutral
- * confirm), the primary-guard alert (single OK), ForkSubSessionDialog (icon header).
+ * centred over a dimmed scrim. It covers the dialogs the Android app opens the same way:
+ * a short rename form, a destructive confirm, a neutral confirm, an alert with a single
+ * OK, and one with an icon in its header.
  *
- * The dialog's design laws (lifted card, flat scrim, scale+opacity motion, recessed
+ * The dialog's rules (lifted card, flat scrim, scale+opacity motion, recessed
  * form well, the shared NockerlStatusDisc header coin) are ENCODED IN THE PACKAGE now; see
  * packages/react/src/composites/Dialog.tsx. This harness only supplies the stage chrome
  * (canvas, faux app, variant chips) that sits UNDER the scrim.

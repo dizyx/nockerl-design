@@ -14,7 +14,7 @@
  *     seen-vs-unseen ink rule as NockerlJobRow); the running row keeps full ink;
  *     a blocked row voices its reason in a warm detail line.
  *
- * Laws: the card lifts (neutral shadow + catch-light); state lives in the GLYPH,
+ * What it keeps to: the card lifts (neutral shadow + catch-light); state lives in the GLYPH,
  * never a rail or a row wash; the meter fill is cyan (progress is progress, not a
  * status). TOKEN-REACTIVE; literals are pure glyph geometry. No backticks in STYLES.
  */
@@ -144,7 +144,7 @@ export function NockerlTodoWidget({ title = 'Plan', items, headerAccessory, clas
 }
 
 // A fixed composition of NockerlProgressSegments + NockerlSpinner over its own quiet
-// list markup, with one open header ACCESSORY seat for host chrome (the ratified name).
+// list markup, with one open header ACCESSORY seat for host chrome.
 export const compose = {
   slots: { headerAccessory: { accepts: '*', required: false } },
 } satisfies ComposeContract;

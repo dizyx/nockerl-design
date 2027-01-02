@@ -10,7 +10,7 @@
  * spinning cyan arc that says "still working".
  *
  * Sourced from the real apps, never the web dashboard:
- *   • Android (canonical): Material `CircularProgressIndicator`, indeterminate,
+ *   • Android: Material `CircularProgressIndicator`, indeterminate,
  *     across the app: 12dp (stroke 1.5dp), 20 to 24dp (stroke 2dp), and a larger
  *     centered form. Color defaults to the cyan accent; in-card it is `accent`,
  *     in-button it is `LocalContentColor.current` (the button's own content
@@ -19,7 +19,7 @@
  *   • Voice (Swift): `ProgressView().controlSize(.small).tint(accent)` beside a
  *     "Transcribing…" label in the RecordingHUD.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • the arc is the cyan accent; the (optional) track is a recessed muted ring,
  *     NOT a glow. Depth on the OVERLAY comes from a neutral shadow + a scrim,
  *     never a colored halo.
@@ -227,7 +227,7 @@ export default function SpinnerDemo() {
         </div>
         <div className="nk-spin-demo__row" style={{ marginTop: 'var(--space-3)' }}>
           {/* Genuine on/off toggle → the <NockerlButton> TOGGLE mode: pressed renders
-              aria-pressed + the cyan SELECTION wash (design-laws section 6). */}
+              aria-pressed + the cyan SELECTION wash. */}
           <NockerlButton
             text="Loading"
             variant="tertiary"

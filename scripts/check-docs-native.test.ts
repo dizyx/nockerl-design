@@ -116,7 +116,7 @@ test('reference: a tab that is not our package says so, and shows nothing privat
   const silent = ['the tab does not use our package, and its first line does not say so. Start it with "// There is no …" or "// A proposal"'];
   expect(checkPage('menu', page('// There is no menu of ours on Swift. This is the system\'s.\nMenu { }'), 'swift', swift)).toEqual([]);
   expect(checkPage('menu', page('// A proposal. There is no menu on Swift yet.\nMenu { }'), 'swift', swift)).toEqual([]);
-  expect(checkPage('menu', page('// macOS: SwiftUI (canonical).\nMenu { }'), 'swift', swift)).toEqual(silent);
+  expect(checkPage('menu', page('// macOS: SwiftUI.\nMenu { }'), 'swift', swift)).toEqual(silent);
   expect(checkPage('menu', page('Menu { }\n// There is no menu of ours on Swift.'), 'swift', swift)).toEqual(silent);
   expect(checkNames('// com.nockerl.app is only mentioned here\nimport com.nockerl.app.ui.MenuRow\nMenuRow()', 'kotlin', kotlin)).toEqual(['imports com.nockerl.app.ui.MenuRow, which is private code of ours']);
 });

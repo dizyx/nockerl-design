@@ -12,7 +12,7 @@
  * spinning cyan arc that says "still working".
  *
  * Sourced from the real apps, never the web dashboard:
- *   • Android (canonical): Material CircularProgressIndicator, indeterminate,
+ *   • Android: Material CircularProgressIndicator, indeterminate,
  *     across the app: 12dp (stroke 1.5dp), 20-24dp (stroke 2dp), and a larger
  *     centered form. Color defaults to the cyan accent; in-card it is accent,
  *     in-button it is LocalContentColor.current (the button's own content
@@ -21,7 +21,7 @@
  *   • Voice (Swift): ProgressView().controlSize(.small).tint(accent) beside a
  *     "Transcribing…" label in the RecordingHUD.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • the arc is the cyan accent; the (optional) track is a recessed muted ring,
  *     NOT a glow. Depth on an overlay comes from a neutral shadow + a scrim,
  *     never a colored halo.

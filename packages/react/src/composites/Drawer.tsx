@@ -16,7 +16,7 @@
  * interactive. It keeps its own light mount/slide lifecycle and renders as a live region.
  * It also composes NockerlIconButton (close). The header title/subtitle are plain text.
  *
- * Design laws encoded here (do not re-derive in a demo): the panel GROUND is the cardAlt →
+ * What it keeps to: the panel GROUND is the cardAlt →
  * canvasAlt gradient (the alternate plane), one solid surface set off from the app by its
  * hairline + an inner edge catch-light, and by the dimmed page when it is modal. It has NO drop
  * shadow: a shadow falls straight down, never to the side. The scrim (owned by NockerlOverlay)

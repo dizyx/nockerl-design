@@ -1,6 +1,6 @@
 # @dizyx/nockerl-tokens
 
-The canonical Nockerl design tokens, web build (CSS custom properties), generated from the
+The Nockerl design tokens, web build (CSS custom properties), generated from the
 DTCG source in this repo (`tokens/` → Style Dictionary → `build/web/tokens.css`).
 Consumed as a versioned dependency: **never vendored, never hardcoded**.
 

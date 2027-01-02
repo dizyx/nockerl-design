@@ -45,7 +45,7 @@ const SEED = [
   '}',
 ].join('\n');
 
-// (No compose contract: demo-canonical; the chrome composes NockerlLanguageBadge + the
+// (No compose contract: the demos are the only home; the chrome composes NockerlLanguageBadge + the
 // shared CopyButton, and CodeMirror owns its own editor DOM.)
 
 export default function CodePanelDemo() {

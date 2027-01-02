@@ -5,7 +5,7 @@
  * this is a `role="group"` of page-marker <button>s with `aria-current` on the active dot,
  * NOT the tab pattern (no associated panels). Owns its dot buttons; composes ONLY tokens.
  *
- * Design laws: the fill is STATIC per state; only the active dot's WIDTH animates
+ * What it keeps to: the fill is STATIC per state; only the active dot's WIDTH animates
  * (interpolatable), never a fill tween; focus is an OUTLINE ring; freezes under
  * prefers-reduced-motion.
  */

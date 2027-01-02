@@ -14,22 +14,19 @@
  * above, focus ring) but the radio renders a CIRCLE + DOT. Never a box, tick, or
  * track.
  *
- * Sourced from the shipped apps, never the web dashboard:
- *   • Android (Compose) Material3 `RadioButton(selected, onClick)` brand-themed
- *     via `RadioButtonDefaults.colors(selectedColor = accentPrimary)` (matching
- *     NockerlSwitch/NockerlCheckbox). Rows use the M3 idiom `Modifier.selectable(selected,
- *     onClick, role = Role.RadioButton)`: the PARENT owns the click, the child
- *     `RadioButton(onClick = null)`, so the whole label is ONE a11y unit
- *     (chat/ui/SessionEngineSupport.kt `EngineSelector`; AskUserQuestionSheet.kt
- *     single-choice: `selected.clear(); selected.add(label)`). Options carry a
- *     label + optional description; a `multiSelect` flag is the only thing that
- *     swaps the RadioButton for a NockerlCheckbox.
- *   • Voice (Swift/macOS) has NO radio control: single choice is a custom
- *     `SegmentedSelector` (active = cyan OUTLINE) or a `NockerlMenu` whose chosen row
- *     gets a `checkmark`. Radio cards + an error/required group ship on neither
- *     app yet (designed here originally); see the drift note.
+ * How the apps do a choice:
+ *   • Android takes the Material3 radio button with the brand accent (selectedColor =
+ *     accentPrimary, as the switch and the checkbox take it), and a row is
+ *     `Modifier.selectable(…, role = Role.RadioButton)`: the parent owns the click and the
+ *     child radio takes none, so the whole label is one accessibility unit. Options carry
+ *     a label and an optional description; a `multiSelect` flag is the only thing that
+ *     swaps the radio button for a checkbox.
+ *   • Voice has no radio control at all: a single choice is a segmented selector (the
+ *     active one outlined in cyan) or a menu whose chosen row gets a checkmark. Radio
+ *     cards and an error or required group ship on neither app yet: those were designed
+ *     here.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • depth = neutral shadow + top catch-light, never a glow. The UNSELECTED
  *     circle is a RECESSED WELL (darker + inner shadow: fields sink); the
  *     SELECTED ring is a STATIC cyan gradient lit from above.
@@ -196,7 +193,7 @@ export const NOCKERL_RADIO_GROUP_STYLES = `
 /* A chosen card: the cyan ring alone (a SHAPE, not a halo, and not a fill).
    The ring states a CHOICE, so it carries the SELECTION weight at 45%. The
    thicker floating weight is reserved for surfaces that sit ON TOP of content. */
-/* The chosen card reads by OUTLINE only (LAW 6, reduce-fills): the selection-weight cyan
+/* The chosen card reads by OUTLINE only: the selection-weight cyan
    ring plus the filled dot, with no wash behind it. */
 .nk-ro--card:has(.nk-ro__input:checked) {
   border-width: var(--border-width-selection);

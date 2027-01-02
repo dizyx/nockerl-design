@@ -1,7 +1,7 @@
 /**
  * TextFieldDemo: the live, interactive Nockerl text field island for the web.
  *
- * Implements the input laws verbatim, the inverse of the button:
+ * What it keeps to, the inverse of the button:
  *   • fields SINK: a recessed well (darker inset surface + INNER shadow), never
  *     a raised/lifted surface and never a colored glow
  *   • 12px control radius: a rounded rectangle, never a pill

@@ -14,7 +14,7 @@
  * Anatomy: [start segments] ······ [end segments]. Each segment = optional icon ·
  * optional status dot · label · optional keycap(s). A segment with `onSelect` renders
  * a real <button> (focus ring, hover wash); otherwise a plain, non-interactive span.
- * Per the icon-interactivity canon, nothing looks pressable unless it is.
+ * Nothing looks pressable unless it is.
  *
  * TOKEN-REACTIVE: every color / font / spacing value is a var(--token); literals are
  * pure geometry only. No backticks in STYLES.

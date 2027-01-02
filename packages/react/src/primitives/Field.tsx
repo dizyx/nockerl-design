@@ -5,7 +5,7 @@
  * only divergence between the two wells is LAYOUT (NockerlWell's layout prop). Composes ONLY
  * tokens.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   - fields SINK: a recessed well (darker inset surface + INNER shadow), never
  *     a raised/lifted surface and never a colored glow. (recipe: see NockerlWell)
  *   - 12px control radius - a rounded rectangle, never a pill.
@@ -32,7 +32,7 @@ export type FieldStatus = 'error' | 'warning' | 'success';
 /**
  * NockerlTextField extends the native input attributes (minus the ones it redefines) + forwards
  * a ref to the underlying <input>, so it works in a real form: `name`, `onBlur`,
- * `required`, and aria-* / data-* pass straight through to the <input> (convention §7),
+ * `required`, and aria-* / data-* pass straight through to the <input>,
  * and a form library can register/focus it via the ref. `value` is narrowed to `string`
  * and `type` is its own string, so both are Omitted; the value-change callback is the
  * unified `onChange` (value-first `(value) => void`). The native DOM `onChange` is also

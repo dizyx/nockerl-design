@@ -2,7 +2,7 @@
  * ClusterGridDemo: the live island for the shipped NockerlClusterGrid +
  * NockerlNodeCell (composite). The fleet wall: the 4-node compute cluster as
  * an auto-fill mosaic of node tiles, with health on the shared StatusDot ladder, mono
- * tabular metrics, sparkline trends, and memory-pressure bars toned by the ratified
+ * tabular metrics, sparkline trends, and memory-pressure bars toned by the
  * gauge band ladder (cyan < .60 → amber < .85 → red).
  *
  * The load presets cycle a node through the whole band ladder LIVE. Watch node-3's

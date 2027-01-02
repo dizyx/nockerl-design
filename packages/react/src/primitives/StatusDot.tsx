@@ -5,17 +5,14 @@
  * edit, not many. Composes ONLY tokens.
  *
  * This is the DEDICATED semantic STATE dot, distinct from `badge` (a count /
- * notification overlay). It mirrors the canonical Compose `NockerlStatusDot` +
- * `PulsingDot` / `PulsingChipDot` (`chat/ui/SessionChipsBar.kt`,
- * `chat/ui/ChatIndicators.kt`) and the Voice `PulsingDot`
- * (`UI/RecordingHUD.swift`): a small filled circle whose color encodes one state,
- * 8px when "loud" (streaming / attention / unread) and 6px when idle, that pulses
- * by fading its OPACITY (1 → ~0.3) when live. The semantic color set + presence
- * states reuse the exact dot/status tokens the apps use (see
- * `core/theme/NockerlColors.kt` dot states + the `--color-status-*` ramp), so the
- * vocabulary stays consistent with avatar presence + the session chips.
+ * notification overlay). It mirrors the Compose `NockerlStatusDot` and the pulsing
+ * dots of the apps: a small filled circle whose color encodes one state, 8px when
+ * "loud" (streaming / attention / unread) and 6px when idle, that pulses by fading its
+ * OPACITY (1 → ~0.3) when live. The semantic color set and the presence states use the
+ * same dot and status tokens as the rest of the system (the `--color-status-*` ramp),
+ * so the vocabulary stays consistent with the presence dot and the session chips.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • a status dot is a SHAPE, never a glow. Depth is read by the dot sitting in a
  *     surface-colored NOTCH (a ring punched the color of the host), not by emission.
  *     No colored shadow / halo anywhere; the "live" ring is the SAME token at low
@@ -126,7 +123,7 @@ export const NOCKERL_STATUS_DOT_STYLES = `
 .nk-sd--pulse .nk-sd__disc { animation: nk-sd-pulse .8s ease-in-out infinite alternate; }
 @keyframes nk-sd-pulse { from { opacity: 1; } to { opacity: .3; } }
 /* the optional PING ring: a concentric circle in the same hue that expands + fades.
-   It is web-original (see the drift note). A real ring, NOT a blurred halo. */
+   It is web-original. A real ring, NOT a blurred halo. */
 .nk-sd__ping {
   box-sizing: border-box;
   position: absolute; inset: 0; border-radius: var(--radius-pill);

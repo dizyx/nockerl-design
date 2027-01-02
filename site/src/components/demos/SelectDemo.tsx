@@ -12,23 +12,20 @@
  *   • multi-select = token chips + per-row CHECKBOXES + Select-all (manage a SET).
  *   • menu         = action items (icons + hints + submenus), not a value picker.
  *
- * Sourced from the REAL apps (read-only). Android `chat/ui/SessionCreationDropdowns.kt`
- * gives the canonical `DropdownAnchor` (label + value + `ArrowDropDown`, placeholder /
- * loading / disabled) + `DropdownMenu` of `DropdownMenuItem`s (provider / model /
- * tool-mode / thinking pickers); `core/theme/NockerlShapes.kt` `NockerlControlShape`
- * (the 12dp control radius). Voice `UI/AppSettingsView.swift` has the mic picker:
- * `NockerlMenu { NockerlButton { Label(name, systemImage: "checkmark") } }`, a
- * `chevron.up.chevron.down` trigger, `.menuStyle(.borderlessButton)`.
+ * In Android the trigger is a `DropdownAnchor` (label + value + `ArrowDropDown`, with
+ * placeholder, loading and disabled states) above a menu of items, for the provider,
+ * model, tool-mode and thinking pickers, and the control radius is 12dp. In Voice the
+ * mic picker is a menu behind a `chevron.up.chevron.down` trigger.
  *
- * The Select's design laws (the trigger SINKS / the popover LIFTS, neutral drop shadow +
+ * The Select's rules (the trigger SINKS / the popover LIFTS, neutral drop shadow +
  * top catch-light, the SELECTED cyan edge + trailing check, the ACTIVE neutral wash +
  * cyan ring, the warm error border + icon + message, the flash-free static fills, and the
  * full keyboard model) are ENCODED IN THE PACKAGE now; see
  * packages/react/src/composites/Select.tsx. This harness only supplies the option DATA
  * (providers, models, sessions, themes) and the demo layout chrome.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token)
- * (docs/demo-token-contract.md); literals are pure geometry only.
+ * TOKEN-REACTIVE: every color / font / radius / spacing is a var(--token);
+ * literals are pure geometry only.
  */
 import { useState } from 'react';
 import { NockerlSelect, type NockerlSelectOption } from '@dizyx/nockerl-react';
@@ -62,7 +59,7 @@ const MODELS: NockerlSelectOption[] = [
   { value: 'embed-4b', label: 'Qwen3-Embedding 4B', secondary: 'local cluster · 2560-dim', group: 'Local' },
 ];
 
-// Voice mic-picker parity (AppSettingsView.swift) + the tri-state tool/thinking pickers.
+// The Voice mic picker, and the tri-state tool and thinking pickers.
 const THINKING: NockerlSelectOption[] = [
   { value: 'off', label: 'Off' },
   { value: 'low', label: 'Low' },

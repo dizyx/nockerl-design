@@ -5,7 +5,7 @@
  * + the 1px top catch-light, and the full state ladder (hover / focus cyan-OUTLINE /
  * error red-border / disabled / read-only). Composes ONLY tokens.
  *
- * Design laws encoded here (do not re-derive in a consumer):
+ * What it keeps to:
  *   - fields SINK: a recessed well (darker inset surface + INNER shadow), never a
  *     raised/lifted surface and never a colored glow.
  *   - 12px control radius (--radius-control) - a rounded rectangle, never a pill.

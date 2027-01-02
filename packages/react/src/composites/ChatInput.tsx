@@ -1,11 +1,10 @@
 /**
- * NockerlChatInput: the canonical FLOATING PILL bottom-of-chat input, brought up from
- * the Android app (chat/ui/ChatInputBar.kt) as design-system truth. The
- * web mirror of the shipped Compose `NockerlChatInput`. Canonical truth is the native
- * component; this is 1:1 the same grammar.
+ * NockerlChatInput: the FLOATING PILL bottom-of-chat input. It is the web mirror of the
+ * shipped Compose `NockerlChatInput`, the input bar of the Android app; the native
+ * component is the reference, and this is 1:1 the same grammar.
  *
  * The praised design is KEPT verbatim: a large, fully-rounded pill that FLOATS above
- * the message cards: chrome plane + the design-laws §2 SIGNATURE floating border
+ * the message cards: chrome plane + the floating border of a layer over content
  * (--border-width-floating in the full accent) + the Level3 lift, never a glow. It is laid
  * out `[attach] [text field] [send/mic]`.
  *
@@ -14,7 +13,7 @@
  * long-press flips a manual override (until the words change, or a send fires). Where the app
  * hard-swapped two same-color glyphs (busy, ambiguous), the glyph now CROSS-FADES +
  * scales between mic and send on the fast/standard motion tokens: one legible morph,
- * an interpolatable-props transition (design-laws §4), frozen under
+ * an interpolatable-props transition, frozen under
  * prefers-reduced-motion. Tap fires the current mode.
  *
  * This is the DESIGN grammar (pill + attach + field + send/mic); the app's voice state
@@ -121,11 +120,11 @@ export interface NockerlChatInputProps {
   className?: string | undefined;
 }
 
-// The floating pill recipe. Chrome surface + the §2 signature accent floating border +
-// the L3 neutral lift with a top catch-light (solid depth, no glow per design-laws §1).
+// The floating pill recipe. Chrome surface + the accent floating border of a layer over content +
+// the L3 neutral lift with a top catch-light (solid depth, no glow).
 // The field is transparent INSIDE the pill (part of the pill, never a box-in-a-box);
 // the trailing send/mic circle is solid accent with an on-accent glyph. The send↔mic
-// morph animates opacity + scale only (interpolatable props per §4) on the fast/standard
+// morph animates opacity + scale only (both interpolatable) on the fast/standard
 // motion tokens, frozen under reduced motion.
 export const NOCKERL_CHAT_INPUT_STYLES = `
 .nk-ci {
@@ -143,8 +142,8 @@ export const NOCKERL_CHAT_INPUT_STYLES = `
   gap: var(--space-1);
   background: var(--color-chrome-surface);
   border-radius: var(--radius-pill);
-  /* design-laws §2, the SIGNATURE floating-over-content border on the pill CONTAINER:
-     the ratified --border-width-floating in the full accent (the web echo of native
+  /* the floating-over-content border on the pill CONTAINER: --border-width-floating
+     in the full accent (the web echo of native
      ChatInputBar's BorderStroke(NockerlFloatingBorderWidth, accent)). */
   border: var(--border-width-floating) solid var(--color-accent-primary);
   /* Level3: floating chrome the message cards scroll UNDER; lit from above. */
@@ -184,8 +183,8 @@ export const NOCKERL_CHAT_INPUT_STYLES = `
 .nk-ci-host__ctx { display: flex; justify-content: center; }
 .nk-ci__field::placeholder { color: var(--color-on-chrome-muted); }
 .nk-ci__field:disabled { cursor: not-allowed; }
-/* FIELD FOCUS reads on the pill's OWN §2 edge: the border BRIGHTENS to the accent-hi
-   tone (an interpolatable border-color shift, §4) instead of drawing a second concentric
+/* FIELD FOCUS reads on the pill's own floating edge: the border BRIGHTENS to the accent-hi
+   tone (an interpolatable border-color shift) instead of drawing a second concentric
    ring that would double the signature edge (text fields always match :focus-visible, so
    an outline would halo on every click). The caret + the brightened edge carry focus;
    the attach + send controls keep their own :focus-visible outlines. */
@@ -193,7 +192,7 @@ export const NOCKERL_CHAT_INPUT_STYLES = `
 .nk-ci:has(.nk-ci__field:focus) { border-color: var(--color-accent-primary-hi); }
 
 /* THE SEND/MIC CIRCLE: a solid accent key (48px), lit from above; the glyph is
-   knocked to on-accent. Feedback animates brightness/transform only (§4). */
+   knocked to on-accent. Feedback animates brightness/transform only. */
 .nk-ci__action {
   flex: 0 0 auto; position: relative; display: inline-flex; align-items: center; justify-content: center;
   width: var(--space-12); height: var(--space-12); border-radius: var(--radius-pill);

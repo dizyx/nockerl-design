@@ -4,7 +4,7 @@
  *
  * The code-derived, enforceable replacement for the old hand-maintained dependency
  * map. It reads every component's `export const compose` contract (see
- * site/src/components/compose-contract.ts), parses the REAL JSX composition graph with
+ * packages/react/src/compose-contract.ts), parses the REAL JSX composition graph with
  * the TypeScript compiler, and emits build/compose-graph.json + a console census:
  *
  *   • tiers          leaf / optional / required, derived per contract.
@@ -24,7 +24,8 @@
  * Report mode (default) prints + writes the JSON and exits 0. `--strict` exits 1 on any
  * violation (the Phase-4 blocking gate). `--json` prints only the JSON.
  *
- * Contracts live on the CANONICAL file (primitives/X.tsx if it exists, else demos/XDemo);
+ * Contracts live on the one file that holds the part (the primitive of that name if it
+ * exists, else its demo);
  * facsimile checks are per-FILE (a demo page that hand-rolls a control is flagged too;
  * "demos use real components" is the invariant). Usage-site slot checks fire on LITERAL
  * JSX only; content reached via a const/helper/`.map()` is opaque (reported, never flagged).

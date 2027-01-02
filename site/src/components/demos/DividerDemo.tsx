@@ -13,7 +13,7 @@
  *     .frame(width: 1, height: 22)` (RecordingHUD pill), `.frame(width: 1)`
  *     (DashboardView sidebar).
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • A divider is a crisp HAIRLINE, never a shadow, never a glow. Structure only.
  *   • Standard rule = `--color-divider`; on the alternate (sheet) plane =
  *     `--color-alt-hairline`; the inverse, the SIGNATURE boundary line, is the one
@@ -22,8 +22,8 @@
  *   • Labels ride muted-on-surface type; rules stay balanced on each side of a label.
  *   • Presentational: `role="separator"` + correct `aria-orientation`, never focusable.
  *
- * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)` (see
- * docs/demo-token-contract.md). The dark stage resolves them to the dark palette;
+ * TOKEN-REACTIVE: every color / font / radius / spacing is a `var(--token)`.
+ * The dark stage resolves them to the dark palette;
  * change a token and this demo moves with everything else. Literals remain only for
  * pure geometry (the 1px / 1.5px hairline thickness, the vertical-rule height,
  * transition curves). A hairline's crispness is geometry, not a token.

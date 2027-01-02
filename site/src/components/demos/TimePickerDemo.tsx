@@ -7,15 +7,13 @@
  * surface inside is a CLOCK DIAL + hour/minute spinbuttons + an AM/PM toggle,
  * never a month grid. (DatePicker = which day; TimePicker = what time.)
  *
- * NOTE on cross-platform truth: neither shipped app carries a CUSTOM time picker.
- * Android (chat/ui/ChatUtils.kt, inbox/ui/NotificationRow.kt) only FORMATS times
- * (SimpleDateFormat("h:mm a") / DateTimeFormatter "MMM d, yyyy h:mm a"); Voice's
- * "clock" is just an SF Symbol + a duration() seconds formatter. So Kotlin/Swift
- * document the STOCK pickers (Material 3 TimePicker / rememberTimePickerState,
- * SwiftUI DatePicker(.hourAndMinute)) and this web island is designed ORIGINALLY
- * from the design laws using the shared control vocabulary.
+ * Neither app has a time picker of its own: Android only formats times
+ * (SimpleDateFormat("h:mm a") and "MMM d, yyyy h:mm a"), and the clock of Voice is a
+ * symbol plus a duration formatter. So Kotlin and Swift show the stock pickers (Material
+ * 3 TimePicker, SwiftUI DatePicker(.hourAndMinute)), and this dial is designed here,
+ * from the shared control vocabulary.
  *
- * Laws, verbatim:
+ * What it keeps to:
  *   • the popover PANEL is a CARD that LIFTS (lighter + neutral drop shadow + top
  *     catch-light); the trigger FIELD + the dial FACE SINK (recessed wells).
  *   • the SELECTED hour/minute + the clock HAND are the cyan accent (static fill)
@@ -31,7 +29,7 @@
  *   • prefers-reduced-motion freezes the hand rotation + popover animation.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (see docs/demo-token-contract.md); literals remain only for pure
+ * `var(--token)`; literals remain only for pure
  * SVG clock geometry (circle radii, number placement) + transition curves. To
  * stay deterministic, "now" is pinned to a FIXED demo time, not the real clock.
  */
@@ -139,7 +137,7 @@ const STYLES = `
   transform-origin: 94px 94px; }
 .nk-tp-dial__hub { fill: var(--color-accent-primary); }
 /* THE SELECTOR: one coherent SOLID accent disc at the hand's end, joined to the hub by
-   the hand line (Android M3 canon). It sits BEHIND the numbers, so the selected number
+   the hand line (as Material 3 draws it). It sits BEHIND the numbers, so the selected number
    knocks out of it in on-accent ink. No separate ring. */
 .nk-tp-dial__knob { fill: var(--color-accent-primary); }
 /* hand + its disc glide together on ONE shared overshoot curve (single easing literal). */

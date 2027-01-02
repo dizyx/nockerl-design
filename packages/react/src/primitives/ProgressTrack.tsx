@@ -10,19 +10,13 @@
  * demo, and NOT the context-gauge's threshold-banded meter). The fill is the plain
  * cyan accent with NO threshold banding.
  *
- * Sourced from the shipped Android app (never the web dashboard):
- *   • LinearProgressIndicator in chat/ui/TodoWidget.kt + AgentWidget.kt +
- *     ClusterSheet.kt: a DETERMINATE bar, progress = animatedProgress (the value
- *     interpolates via animateFloatAsState), .height(3.dp)/4.dp,
- *     .clip(NockerlProgressTrackShape) (= RoundedCornerShape(2.dp); see
- *     NockerlShapes.kt NockerlProgressTrackRadius = 2.dp), color = accent,
- *     trackColor = colors.cardHairline. So the REAL bar is squared-off (2px track
- *     radius, the --radius-track token), NOT a pill, and the track is the card
- *     hairline. The indeterminate / buffer / segmented forms are NOT shipped on
- *     Android (its CircularProgressIndicator is indeterminate-only = the spinner).
- *     They were designed ORIGINALLY here from the laws; drift is flagged.
+ * A determinate bar, 3 or 4px tall, squared off with a 2px track radius (the
+ * --radius-track token) and never a pill, on a card-hairline track, with the accent as
+ * the fill. The value animates into place. The apps ship only that form, and a spinner
+ * for what is not known yet: the indeterminate, buffer and segmented forms were
+ * designed here.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • the TRACK is a recessed WELL (card-hairline base + inner shadow), the inverse
  *     of a card: depth that sinks, never a glow.
  *   • the FILL is FLAT cyan (a subtle top catch-light, NOT a glow); only the
@@ -110,7 +104,7 @@ export const NOCKERL_PROGRESS_TRACK_STYLES = `
 .nk-pb-buffer { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--radius-track);
   background: var(--color-accent-primary-soft); transition: width .35s var(--motion-easing-standard); }
 
-/* INDETERMINATE: a sliding segment travels the track (transform only, the law).
+/* INDETERMINATE: a sliding segment travels the track (transform only).
    No valuenow; aria-busy. Freezes to a quiet static state under reduced-motion. */
 .nk-pb-track--indet .nk-pb-indet { position: absolute; inset-block: 0; width: 40%; border-radius: var(--radius-track);
   background: linear-gradient(90deg, transparent, var(--color-accent-primary), transparent);

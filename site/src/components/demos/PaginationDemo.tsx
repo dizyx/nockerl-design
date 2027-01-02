@@ -18,12 +18,11 @@
  * `TaskListResponse(data, total)`); Voice's History is an in-memory SwiftData
  * `@Query` rendered in a `LazyVStack` (load-on-scroll, no page numbers). NUMBERED
  * pagination is a web/dashboard pattern, so the numbered UI is designed
- * ORIGINALLY here from the laws + the button vocabulary; the "showing X to Y of Z"
- * summary and the page-size selector speak the SAME limit/offset/total vocabulary
- * the apps use. See the drift Aside on the page.
+ * ORIGINALLY here from the button vocabulary; the "showing X to Y of Z" summary and
+ * the page-size selector speak the SAME limit/offset/total vocabulary the apps use.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (docs/demo-token-contract.md). The dark stage resolves them to
+ * `var(--token)`. The dark stage resolves them to
  * the dark palette; change a token and this demo moves with everything else.
  * Literals remain only for pure geometry (icon box sizes, transition curves).
  *

@@ -8,18 +8,15 @@
  * vocabulary (recessed well, static cyan accent fill, focus-visible ring) but the
  * checkbox renders a BOX + TICK, never a track.
  *
- * Sourced from the shipped apps, never the web dashboard:
- *   • Android (Compose) Material3 `NockerlCheckbox(checked, onCheckedChange)`, used for
- *     multi-select option rows in chat/ui/AskUserQuestionSheet.kt (a MutableSet of
- *     selected labels; the parent Row owns the click, so onCheckedChange = null).
- *     The brand override is CheckboxDefaults.colors(checkedColor = accentPrimary),
- *     matching the NockerlSwitch's checkedTrackColor = accentPrimary.
- *   • Voice (Swift) has no checkbox; selection reads as Image(systemName:
- *     "checkmark") tinted NockerlTheme.accent (#0CC0DF). The real native control is
- *     Toggle(...).toggleStyle(.checkbox). Tri-state / multi-select list ship on
- *     neither app yet, so they are designed here originally; see the drift note.
+ * How the apps do it:
+ *   • Android takes the Material3 checkbox with the brand accent (that same accent as
+ *     the checked track of the switch), for multi-select option rows: a set of the
+ *     chosen labels, and the surrounding row owns the click.
+ *   • Voice reads a chosen row as a checkmark tinted with the accent (#0CC0DF). Its own
+ *     control for this is a toggle with the checkbox style. A tri-state box and a
+ *     multi-select list ship on neither app yet, so those were designed here.
  *
- * Implements the design laws verbatim:
+ * What it keeps to:
  *   • depth = neutral shadow + top catch-light, never a glow. The UNCHECKED box is
  *     a RECESSED WELL (darker than the card + inner shadow, because fields sink). The
  *     CHECKED box is a STATIC cyan gradient lit from above.
@@ -34,7 +31,7 @@
  *     ≥24px hit target, persistent labels.
  *
  * TOKEN-REACTIVE: every color / font / radius / spacing / type size is a
- * `var(--token)` (see docs/demo-token-contract.md). The dark stage resolves them
+ * `var(--token)`. The dark stage resolves them
  * to the dark palette; change a token and this demo moves with everything else.
  * Literals remain only for pure geometry (box dimensions, the tick path / dash
  * lengths, transition curves), never for color, type, radius, or spacing.

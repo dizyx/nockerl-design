@@ -4,24 +4,21 @@
  * step/tick model, and the full drag + keyboard logic, so a future slider change
  * is ONE edit, not many. Composes ONLY tokens.
  *
- * The DEDICATED, canonical slider: a recessed track + a draggable lifted thumb that
+ * The slider: a recessed track + a draggable lifted thumb that
  * SETS a value (an INPUT), distinct from the progress-bar (output/status) and the
  * context-gauge (banded token-budget meter). It reuses their shared vocabulary (the
  * recessed well + the cyan active fill); the new piece is the THUMB, a lifted disc
  * (neutral shadow + top catch-light + a cyan core, never a glow).
  *
- * Sourced from the shipped Android app (never the web dashboard):
- *   • Material `NockerlSlider` (chat/ui/SamplingAdvancedSettings.kt): `value`/`onValueChange`,
- *     `valueRange = min..max`, `steps = ((max-min)/step) - 1` (Material counts steps
- *     BETWEEN the endpoints), default `SliderColors` → active track + thumb are the theme
- *     `primary` (= brand cyan). Value snapped to the step + shown in a MONO readout.
- *   • REAL sampling ranges (chat/domain/Sampling.kt `SAMPLING_KNOB_SPECS`): Temperature
- *     0.1-2.0/0.05, Top-P (nucleus) 0-1/0.01, Top-K 0-200/1 (int).
- *   • The two-thumb RANGE, the value bubble, and explicit tick marks are NOT shipped on
- *     Android (single-thumb Material NockerlSlider only). They were designed ORIGINALLY
- *     here and are flagged as such.
+ * The control takes `value`/`onValueChange` and `valueRange = min..max`, with `steps`
+ * counted BETWEEN the endpoints (`((max-min)/step) - 1`), as Material counts them. The
+ * active track and the thumb carry the brand cyan. The value snaps to the step and is
+ * shown in a MONO readout. The real ranges are Temperature 0.1-2.0 in steps of 0.05,
+ * Top-P (nucleus) 0-1 in steps of 0.01, and Top-K 0-200 in steps of 1 (a whole number).
+ * The apps ship only the single thumb: the two-thumb RANGE, the value bubble and the
+ * tick marks were designed here.
  *
- * Design laws encoded here (do not re-derive in a demo):
+ * What it keeps to:
  *   • the TRACK is a recessed WELL (darkest edge token + inner shadow, the inverse of a
  *     card); the active FILL is FLAT cyan + a top catch-light (never a glow); the THUMB
  *     is a lifted disc: only interpolatable props move (transform / brightness / shadow),
@@ -53,7 +50,7 @@ function assignRoot(
   else if (forwarded) forwarded.current = el;
 }
 
-// ── Pure value helpers (snap to step, clamp, format), mirroring SamplingHelpers.kt ──
+// ── Pure value helpers (snap to step, clamp, format) ──
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
 /** How many digits a number has behind its point: 2 for 0.25. */
@@ -81,7 +78,7 @@ const ratioOf = (v: number, min: number, max: number) => (max > min ? (v - min) 
 
 /** The .nk-sl recipe: the recessed track + cyan fill + lifted thumb + bubble + ticks, in one place. */
 export const NOCKERL_SLIDER_STYLES = `
-/* ── The slider root, a horizontal lane sized to clear the 24px target law ─────── */
+/* ── The slider root, a horizontal lane sized to clear a 24px target ─────── */
 .nk-sl { position: relative; width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
 .nk-sl--sm { height: 24px; }
 .nk-sl--md { height: 28px; }
@@ -100,7 +97,7 @@ export const NOCKERL_SLIDER_STYLES = `
 .nk-sl--disabled .nk-sl__fill { background: var(--color-on-card-muted); box-shadow: none; }
 
 /* The THUMB is a lifted disc: neutral drop shadow + top catch-light (NEVER a glow).
-   Centered on the track; only transform/shadow/brightness move (the law). */
+   Centered on the track; only transform/shadow/brightness move. */
 .nk-sl__thumb { position: absolute; top: 50%; width: 20px; height: 20px; border-radius: var(--radius-pill);
   transform: translate(-50%, -50%); cursor: grab; padding: 0; border: 0; font: inherit;
   background: radial-gradient(circle at 50% 32%, var(--color-card-surface3), var(--color-card-surface1));
