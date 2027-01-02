@@ -219,12 +219,12 @@
     "engineCloudSoft": {
       "$type": "color",
       "$value": "#0e749029",
-      "$description": "Engine wash (base at the canon 16%) for engine-tinted chips/tiles."
+      "$description": "Engine wash (base at 16 %) for engine-tinted chips/tiles."
     },
     "engineNockerlSoft": {
       "$type": "color",
       "$value": "#0d948829",
-      "$description": "Local Engine engine wash (base at the canon 16%) for engine-tinted chips/tiles."
+      "$description": "Local Engine wash (base at 16 %) for engine-tinted chips/tiles."
     },
     "statusSuccess": {
       "$type": "color",

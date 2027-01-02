@@ -4,7 +4,7 @@
     "gutter": {
       "$type": "dimension",
       "$value": "{space.5}",
-      "$description": "The gap between page-grid columns: 20px, the shipped two-column FormLayout column-gap precedent (the system's only multi-column canon)."
+      "$description": "The gap between page-grid columns: 20px, the shipped two-column FormLayout column-gap precedent (the only multi-column layout the system has)."
     },
     "margin": {
       "$type": "dimension",

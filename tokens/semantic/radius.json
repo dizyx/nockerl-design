@@ -1,5 +1,5 @@
 {
-  "$description": "SEMANTIC radius intents. Values are the canonical Nockerl (Android-lead) geometry; the WEB platform layer overrides `card` to its sharper container radius, the one legitimate platform delta. Stored in px; the Compose build emits dp. `pill` is the full-stadium idiom.",
+  "$description": "SEMANTIC radius intents. Values are the Nockerl geometry, led by Android; the WEB platform layer overrides `card` to its sharper container radius, the one legitimate platform delta. Stored in px; the Compose build emits dp. `pill` is the full-stadium idiom.",
   "radius": {
     "none": { "$type": "dimension", "$value": "0px" },
     "track": { "$type": "dimension", "$value": "2px", "$description": "Progress tracks / hairline rails." },
