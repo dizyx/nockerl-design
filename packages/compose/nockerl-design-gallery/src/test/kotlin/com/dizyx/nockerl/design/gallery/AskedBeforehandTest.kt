@@ -87,6 +87,8 @@ import com.dizyx.nockerl.design.components.NockerlRadioVariant
 import com.dizyx.nockerl.design.components.NockerlRecordingHud
 import com.dizyx.nockerl.design.components.NockerlRecordingHudPhase.ERROR
 import com.dizyx.nockerl.design.components.NockerlSegmented
+import com.dizyx.nockerl.design.components.NockerlSelect
+import com.dizyx.nockerl.design.components.NockerlSelectChosen
 import com.dizyx.nockerl.design.components.NockerlSessionChipsBar
 import com.dizyx.nockerl.design.components.NockerlSessionPanel
 import com.dizyx.nockerl.design.components.NockerlSlider
@@ -121,6 +123,7 @@ import com.dizyx.nockerl.design.components.NockerlToolSecondLine
 import com.dizyx.nockerl.design.components.NockerlToolStatus.DONE
 import com.dizyx.nockerl.design.components.NockerlToolStatus.RUNNING
 import com.dizyx.nockerl.design.components.NockerlToolStatus.STOPPED
+import com.dizyx.nockerl.design.components.NockerlTree
 import com.dizyx.nockerl.design.components.NockerlWaits.NEXT_STEP
 import com.dizyx.nockerl.design.components.nockerlPanelRow
 import com.dizyx.nockerl.design.tokens.NockerlGround
@@ -319,6 +322,12 @@ class AskedBeforehandTest {
                 { NockerlChanges(ChangesFixtures.SAMPLE, onOpen = { _, _ -> }, open = "pictures/pump.png") },
             "what has changed in many files" to { NockerlChanges(ChangesFixtures.SIXTY, onOpen = { _, _ -> }) },
             "what has changed in no files" to { NockerlChanges(emptyList<NockerlChangedFile>(), onOpen = { _, _ -> }) },
+            "the files of a project" to {
+                NockerlTree(TreeFixtures.FILES, TreeFixtures.OPEN, {}, "All files", selectedId = "packages/garden.ts")
+            },
+            "the files of a project with a folder that loads and an empty one" to {
+                NockerlTree(TreeFixtures.MORE, TreeFixtures.MORE_OPEN, {}, "All files")
+            },
             "a menu around its button" to { NockerlMenu(expanded = false, {}, emptyList(), {}) { Text("More") } },
             "photos" to { NockerlPhotos(Photos.of(Photos.TEN)) },
             "one photo" to { NockerlPhotos(Photos.of(listOf(Photos.WINDOW))) },
@@ -382,6 +391,18 @@ class AskedBeforehandTest {
             "a select that loads" to { SampleModelSelect(emptyList(), SampleModels[0], isLoading = true) },
             "a select that could not load" to
                 { SampleModelSelect(emptyList(), null, errorText = REASON, onRetry = {}) },
+            "a quiet select" to {
+                NockerlSelect(
+                    label = "Account",
+                    options = SampleForkAccounts,
+                    selected = SampleForkAccounts[0],
+                    onSelect = {},
+                    optionLabel = { it.name },
+                    optionSecondary = { it.secondary },
+                    optionWhenChosen = { NockerlSelectChosen(it.name, it.note) },
+                    quiet = true,
+                )
+            },
             "a field that is open" to { SampleOpeningFields(SampleFields, "work") },
             "several numbers" to { NockerlNumberTiles("Sampling", SampleNumbers, { _, _ -> }, {}) },
             "a slider" to { NockerlSlider(3f, {}, "Quality", valueRange = 0f..6f, ticks = true) },

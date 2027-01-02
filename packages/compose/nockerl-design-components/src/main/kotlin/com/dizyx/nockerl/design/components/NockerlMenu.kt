@@ -208,7 +208,7 @@ internal fun OpensAtButton(
 internal fun rememberMenuPlacing(isOfField: Boolean = false): MenuPlacing {
     val view = LocalView.current
     val density = LocalDensity.current
-    return remember(view, density) { MenuPlacing(view, density, isOfField) }
+    return remember(view, density, isOfField) { MenuPlacing(view, density, isOfField) }
 }
 
 /** Remembers where the button is, and what has touched it last. It takes nothing away from the button. */

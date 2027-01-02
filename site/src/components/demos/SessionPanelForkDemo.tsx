@@ -10,9 +10,11 @@ import {
   NockerlIconButton,
   NockerlMessage,
   NockerlPanelRow,
+  NockerlSelect,
   NockerlSessionChipsBar,
   NockerlSessionPanel,
   NockerlTextArea,
+  type NockerlSelectOption,
   type NockerlSession,
 } from '@dizyx/nockerl-react';
 
@@ -35,7 +37,6 @@ const STYLES = `
 @container nk-session-panel (width >= ${PANEL_WIDE}px) {
   .nk-fkdemo__rows { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 }
-.nk-fkdemo__acc { display: inline-flex; align-items: center; padding-inline-start: var(--space-2); color: var(--color-on-chrome-muted); font: var(--font-weight-light) var(--font-size-12)/var(--font-line-height-16) var(--font-family-sans); }
 .nk-fkdemo__again { align-self: flex-start; margin-top: var(--space-2); }
 @media (width < ${PANEL_WIDE}px) { .nk-fkdemo { height: ${STAGE_HEIGHT_PHONE}px; } }
 `;
@@ -47,6 +48,12 @@ interface DraftRow {
   account: string;
 }
 
+const ACCOUNTS: NockerlSelectOption[] = [
+  { value: 'p2', label: 'Personal 2', note: '38% left', secondary: '38% left' },
+  { value: 'p1', label: 'Personal 1', note: '26% left', secondary: '26% left, reads the whole chat once' },
+  { value: 'club', label: 'Alpine Club', note: '100% left', secondary: '100% left, reads the whole chat once' },
+];
+
 const INITIAL_SESSIONS: NockerlSession[] = [
   { id: 'main', name: 'Main', state: 'works', context: 0.44, runsOn: { model: 'Large 2.1', account: 'Personal 2', icon: CLOUD, left: 0.71 } },
   { id: 'meadow', name: 'Meadow', state: 'new', context: 0.31, runsOn: { model: 'Large 2.1', account: 'Personal 2', icon: CLOUD, left: 0.71 } },
@@ -54,8 +61,8 @@ const INITIAL_SESSIONS: NockerlSession[] = [
 ];
 
 const INITIAL_ROWS: DraftRow[] = [
-  { id: 'south', name: 'South Ridge', text: 'Check the rain gauge along the south ridge', account: 'Personal 2' },
-  { id: 'east', name: 'East Fence', text: 'Read the soil sensors by the east fence', account: 'Alpine Club' },
+  { id: 'south', name: 'South Ridge', text: 'Check the rain gauge along the south ridge', account: 'p2' },
+  { id: 'east', name: 'East Fence', text: 'Read the soil sensors by the east fence', account: 'club' },
 ];
 
 const EXTRA_NAMES = ['West Cistern', 'Pine Trail', 'Wind Vane'];
@@ -96,7 +103,7 @@ export default function SessionPanelForkDemo() {
   const addRow = (): void => {
     const idx = rows.length;
     const name = EXTRA_NAMES[(idx - 2) % EXTRA_NAMES.length] ?? `Station ${idx + 1}`;
-    setRows((prev) => [...prev, { id: `row-${Date.now()}-${idx}`, name, text: '', account: 'Personal 2' }]);
+    setRows((prev) => [...prev, { id: `row-${Date.now()}-${idx}`, name, text: '', account: 'p2' }]);
   };
 
   // A new row stands at the end, where the last line of the page may cover it, so it comes into view. A NockerlPanelRow has no box of its own, and what it holds has one.
@@ -142,7 +149,15 @@ export default function SessionPanelForkDemo() {
                   />
                 ) : undefined
               }
-              accessory={<span className="nk-fkdemo__acc">{r.account}</span>}
+              accessory={
+                <NockerlSelect
+                  quiet
+                  label={`Account for ${r.name}`}
+                  options={ACCOUNTS}
+                  value={r.account}
+                  onChange={(next) => setRows((prev) => prev.map((one) => (one.id === r.id ? { ...one, account: next } : one)))}
+                />
+              }
             />
           </NockerlPanelRow>
         ))}

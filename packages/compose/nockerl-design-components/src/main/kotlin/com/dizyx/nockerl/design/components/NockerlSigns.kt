@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
  * Lucide: plus, search, rotate-cw, circle-check, alarm-clock, archive, flag, check-check, ellipsis, inbox, arrow-down.
  * Lucide: arrow-left, arrow-right, file, file-text, file-exclamation-point, file-question-mark, file-x, layout-grid, layers, undo-2.
  * Lucide: refresh-cw, maximize-2, minimize-2, pencil, mic, move, minus, external-link.
- * Feather: message-square.
+ * Feather: folder, message-square.
  */
 
 /** Done, arrived, or fine. */
@@ -322,6 +322,17 @@ internal val LayersSign: ImageVector =
             "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" +
             "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
         thick = 1.5f,
+    )
+
+/** A folder, closed. */
+internal val FolderSign: ImageVector =
+    sign("Folder", "M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z")
+
+/** The same, open: somebody has opened it, and what is in it stands below. */
+internal val OpenFolderSign: ImageVector =
+    sign(
+        "OpenFolder",
+        "M3 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2H6l-2 9M4 18h14l2-7H6z",
     )
 
 /** A file whose language has no sign of its own. */
