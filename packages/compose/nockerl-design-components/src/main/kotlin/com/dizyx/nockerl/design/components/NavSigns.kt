@@ -94,7 +94,7 @@ internal class NavSigns(
             groups
                 .map { group -> group.copy(projects = group.projects.filter { canAdd || it.id in onLine }) }
                 .filter { it.projects.isNotEmpty() }
-                .map { group -> NavGroup(group.name, group.projects.map { (onLine[it.id] ?: it).asProject() }) }
+                .map { group -> NavGroup(group.id, group.name, group.projects.map { (onLine[it.id] ?: it).asProject() }) }
         on = OnNavLine(projects.map { it.asProject() }, places.asSigns(NavSignKind.PLACE, emptyMap()))
     }
 

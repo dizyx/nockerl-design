@@ -313,8 +313,8 @@ internal class NavLineModel(
         out.isAll = isAll
     }
 
-    /** The organization of the open project. */
-    fun groupOfOpen(): String? = groups.firstOrNull { group -> group.projects.any { it.id == open } }?.name
+    /** The id of the organization of the open project. */
+    fun groupOfOpen(): String? = groups.firstOrNull { group -> group.projects.any { it.id == open } }?.id
 
     /** What stands in the list of all projects, see [findAll]. While it goes, everybody in it stays where he was. */
     fun find(

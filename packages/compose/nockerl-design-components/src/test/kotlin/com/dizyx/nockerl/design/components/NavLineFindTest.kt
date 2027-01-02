@@ -78,4 +78,22 @@ class NavLineFindTest {
         assertEquals("Seeds and herbs" to "Garden", find("sa").first())
         assertEquals("Pond" to "Garden", find("po").first())
     }
+
+    @Test
+    fun `two organizations with the same name stay distinct by id`() {
+        val same =
+            NavSigns(
+                projects = stops("Greenhouse"),
+                groups =
+                    listOf(
+                        NockerlNavGroup("Shared", stops("Greenhouse", "Pond"), id = "org-1"),
+                        NockerlNavGroup("Shared", stops("Kitchen"), id = "org-2"),
+                    ),
+                canAdd = true,
+            )
+        val first = findAll("", "org-1", same.on, same.groups, emptyList()).map { it.sign.stop.name }
+        val second = findAll("", "org-2", same.on, same.groups, emptyList()).map { it.sign.stop.name }
+        assertEquals(listOf("Pond", "Greenhouse"), first)
+        assertEquals(listOf("Kitchen"), second)
+    }
 }

@@ -43,6 +43,8 @@ export interface NockerlNavStop {
 
 /** An organization, or whatever else the projects of an app belong to. */
 export interface NockerlNavGroup {
+  /** Stable identifier of the organization. Without it, `name` is used. */
+  id?: string | undefined;
   /** Its name stands below the one of each of its projects. */
   name: string;
   /** All of its projects, also the ones on the line. Those have the same `id` here. */
@@ -82,6 +84,7 @@ export interface OnNavLine {
 }
 
 export interface NavSignGroup {
+  id: string;
   name: string;
   projects: readonly NavSign[];
 }
@@ -111,7 +114,7 @@ export function signsOf(projects: readonly NockerlNavStop[], places: readonly No
   return {
     projects: projects.map(project),
     places: places.map((stop) => ({ kind: 'place', id: stop.id, stop, letters: ofPlaces.get(stop.id) })),
-    groups: groups.map((group) => ({ name: group.name, projects: group.projects.map(project) })),
+    groups: groups.map((group) => ({ id: group.id ?? group.name, name: group.name, projects: group.projects.map(project) })),
     hasPlus: !!can.add && groups.length > 0,
     hasCrosses: !!can.close && projects.length > 1,
   };

@@ -3840,10 +3840,10 @@
         },
         {
           "name": "onEditGroup",
-          "type": "(name: string) => void",
+          "type": "(id: string) => void",
           "optional": true,
           "default": null,
-          "description": "Somebody wants to change an organization. A pencil stands behind the name of the open one then, in the list with all projects."
+          "description": "Somebody wants to change an organization. A pencil stands behind the name of the open one then, in the list with all projects, and calls this with its <code>id</code> (or its <code>name</code> when it has none)."
         },
         {
           "name": "onMove",
@@ -9539,6 +9539,13 @@
       "propsType": "NockerlNavGroup",
       "extendsClause": null,
       "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Stable identifier of the organization. Without it, <code>name</code> is used."
+        },
         {
           "name": "name",
           "type": "string",

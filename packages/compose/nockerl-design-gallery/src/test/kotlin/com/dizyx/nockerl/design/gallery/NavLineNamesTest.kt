@@ -274,6 +274,46 @@ class NavLineNamesTest {
     }
 
     @Test
+    fun `the list of all projects keeps the open organization by id across renames and duplicate names`() {
+        val garden = Garden(1280, 800)
+        val gardenProjects = Garden.stops("Greenhouse", "Watering", "Weather")
+        val houseProjects = Garden.stops("Kitchen")
+        garden.groups =
+            listOf(
+                NockerlNavGroup("Garden", gardenProjects, id = "org-1"),
+                NockerlNavGroup("House", houseProjects, id = "org-2"),
+            )
+        garden.editsGroups = true
+        show(garden) {
+            button("Add a project").performClick()
+            waitForIdle()
+            button("House").performClick()
+            waitForIdle()
+            row("Kitchen, House").assertExists()
+            // Rename the open organization while the list stays open.
+            garden.groups =
+                listOf(
+                    NockerlNavGroup("Garden", gardenProjects, id = "org-1"),
+                    NockerlNavGroup("Home", houseProjects, id = "org-2"),
+                )
+            waitForIdle()
+            button("Edit Home").assertExists()
+            row("Kitchen, Home").assertExists()
+            // Two organizations with the same name stay distinct by id.
+            garden.groups =
+                listOf(
+                    NockerlNavGroup("Shared", gardenProjects, id = "org-1"),
+                    NockerlNavGroup("Shared", houseProjects, id = "org-2"),
+                )
+            waitForIdle()
+            assertEquals(1, onAllNodes(hasContentDescription("Edit Shared")).count())
+            row("Kitchen, Shared").assertExists()
+            button("Edit Shared").performClick()
+            assertEquals(listOf("org-2"), garden.editedGroups)
+        }
+    }
+
+    @Test
     fun `without room for the logo, the name of the app does not stand there either`() {
         for ((high, hasLogo) in listOf(1200 to true, 500 to false)) {
             val garden = Garden(1300, high)

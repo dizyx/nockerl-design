@@ -484,7 +484,7 @@ What belongs together is a `NockerlNavGroup`:
     { name: 'onAdd', type: '((String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a project that somebody wants to have on the line. The app puts it at the end of <code>projects</code> and opens it. Without this, there is no plus.' },
     { name: 'onClose', type: '((String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of a project that somebody takes off the line, with the x behind its name. The app then opens another one. Without this, nobody can. The last one has no x.' },
     { name: 'onMove', type: '((List<String>) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of all projects in a new order, after somebody has put one somewhere else on the line. The app keeps that. Without this, nobody can.' },
-    { name: 'onEditGroup', type: '((String) -> Unit)?', default: 'null', description: 'Called with the name of an organization that somebody wants to change. A pencil stands behind the name of the open one then, in the list with all projects. Without this, there is no pencil.' },
+    { name: 'onEditGroup', type: '((String) -> Unit)?', default: 'null', description: 'Called with the <code>id</code> of an organization (or its name when it has none) that somebody wants to change. A pencil stands behind the name of the open one then, in the list with all projects. Without this, there is no pencil.' },
     { name: 'beside', type: 'String?', default: 'null', description: 'The <code>id</code> of a second page. From 1000dp on it stands beside the open one, as a card. A tap on its sign or "Back" calls <code>onOpen</code> with its <code>id</code> once more, so that the app can close it. On a smaller screen it stands there alone, and "Back" calls <code>onOpen</code> with the <code>id</code> of the first one.' },
     { name: 'defaultOut', type: 'Boolean', default: 'false', description: 'Whether the names stand beside the page in the beginning, on a screen that is wide enough.' },
     { name: 'onOutChange', type: '(Boolean) -> Unit', default: '{}', description: 'Called when somebody lets the names stand there, or pushes them back, so that the app can remember it.' },
@@ -514,7 +514,7 @@ Each sign is a `NockerlNavStop`:
   ]}
 />
 
-A `NockerlNavGroup` has a `name` and its `projects`. What stands on the line has the same `id` there.
+A `NockerlNavGroup` has a `name`, its `projects`, and an optional stable `id` (which defaults to `name`). What stands on the line has the same `id` there.
 
 </Fragment>
 </DocTabs>
