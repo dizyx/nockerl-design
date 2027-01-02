@@ -9,23 +9,29 @@ import XCTest
 final class InAWindow {
     /// A window without a bar takes no keyboard by itself.
     final class Window: NSWindow {
-        override var canBecomeKey: Bool { !isClicked }
-        /// The app of the tests is never in front. So AppKit takes a click on a window that could have the keyboard as one that only
-        /// brings it there, and nobody in the window hears of it.
-        fileprivate var isClicked = false
+        override var canBecomeKey: Bool { true }
+        /// The app of the tests is never in front, and AppKit only leads on with Tab in a window that has the keyboard.
+        override var isKeyWindow: Bool { true }
         /// The keys that nobody in the window has taken. They are the window's: Tab leads on, and Escape closes.
         fileprivate(set) var left: [String] = []
+        fileprivate var leadsOn = false
 
         override func keyDown(with event: NSEvent) {
             left.append(event.charactersIgnoringModifiers ?? "")
+            if leadsOn { super.keyDown(with: event) }
         }
+    }
+
+    /// Without this, AppKit takes a click as one that only brings the window in front.
+    private final class Page<Content: View>: NSHostingView<Content> {
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     }
 
     let window: Window
     private let page: NSView
 
     init(width: CGFloat = 400, height: CGFloat = 300, @ViewBuilder _ content: () -> some View) {
-        page = NSHostingView(rootView: content().frame(width: width, height: height))
+        page = Page(rootView: content().frame(width: width, height: height))
         window = Window(
             contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: .borderless, backing: .buffered, defer: false
         )
@@ -104,18 +110,23 @@ final class InAWindow {
     /// Who has the keyboard, by the name that VoiceOver says.
     var atKeyboard: String? { (window.accessibilityFocusedUIElement as? NSObject).flatMap { Heard(node: $0).name } }
 
-    /// Tab, or Shift and Tab. A window does that by itself as soon as nobody in it has taken the key.
-    func tab(back: Bool = false) {
-        back ? window.selectPreviousKeyView(nil) : window.selectNextKeyView(nil)
-        settle()
+    /// Tab, or Shift and Tab, and the window leads on. macOS 27 only does that in an app that is in front, so there it is one step by hand.
+    /// Before that, a step by hand can go wrong where the key does not.
+    func tab(back: Bool = false) throws {
+        if #available(macOS 27.0, *) {
+            back ? window.selectPreviousKeyView(nil) : window.selectNextKeyView(nil)
+            settle()
+        } else {
+            window.leadsOn = true
+            defer { window.leadsOn = false }
+            try type(back ? "\u{19}" : "\t", code: 48, with: back ? .shift : [])
+        }
     }
 
-    /// A click of the mouse in the middle of what has this name.
+    /// A click of the mouse in the middle of what has this name. It does not get into something that scrolls, and `press` does.
     func click(_ name: String) throws {
         let frame = try heard(name).frame
         let place = window.convertPoint(fromScreen: NSPoint(x: frame.midX, y: frame.midY))
-        window.isClicked = true
-        defer { window.isClicked = false }
         for kind in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             window.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
                 with: kind, location: place, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,

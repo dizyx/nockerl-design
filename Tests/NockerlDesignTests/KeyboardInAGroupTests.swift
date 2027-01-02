@@ -123,13 +123,13 @@ final class KeyboardInAGroupTests: XCTestCase {
         page = InAWindow(width: 800, height: 360) { Grounds(chosen: chosen, wide: 760) }
         try page.click("Lines")
         try press(.right)
-        page.tab()
+        try page.tab()
         XCTAssertEqual(page.atKeyboard, "Below")
-        page.tab(back: true)
+        try page.tab(back: true)
         expect("Mountains", chosen.value == .mountains, "Tab back")
         try press(.right)
         expect("Terraces", chosen.value == .terraces, "an arrow after Tab")
-        page.tab(back: true)
+        try page.tab(back: true)
         XCTAssertEqual(page.atKeyboard, "Above")
     }
 
@@ -141,7 +141,7 @@ final class KeyboardInAGroupTests: XCTestCase {
         page.settle()
         expect("Needles", true, "the app has chosen something")
 
-        page.tab()
+        try page.tab()
         chosen.value = .paper
         page.settle()
         XCTAssertEqual(page.atKeyboard, "Below", "the app takes the keyboard from nobody")
@@ -169,7 +169,9 @@ final class KeyboardInAGroupTests: XCTestCase {
         for variant in [NockerlTabsVariant.underline, .enclosed] {
             let chosen = Chosen("one")
             page = InAWindow(width: 500, height: 300) { Tabs(chosen: chosen, variant: variant) }
-            try page.click("Activity")
+            // The first one scrolls, and the second one does not.
+            if variant == .underline { XCTAssertTrue(try page.heard("Activity").press()) } else { try page.click("Activity") }
+            page.settle()
             expect("Activity", chosen.value == "two", "a click, \(variant)")
             try press(.right)
             expect("Settings", chosen.value == "three", "an arrow after the click, past one that is off, \(variant)")
@@ -179,11 +181,11 @@ final class KeyboardInAGroupTests: XCTestCase {
             expect("Overview", chosen.value == "one", "one more, \(variant)")
             try press(.end)
             expect("Settings", chosen.value == "three", "End, \(variant)")
-            page.tab()
+            try page.tab()
             XCTAssertEqual(page.atKeyboard, "Below", "Tab leaves the tabs in one step, \(variant)")
-            page.tab(back: true)
+            try page.tab(back: true)
             expect("Settings", chosen.value == "three", "Tab back, \(variant)")
-            page.tab(back: true)
+            try page.tab(back: true)
             XCTAssertEqual(page.atKeyboard, "Above", "and out at the top, \(variant)")
             page.close()
         }
@@ -191,7 +193,7 @@ final class KeyboardInAGroupTests: XCTestCase {
 
     func testTheKeyboardGoesToTheNextOneWhenATabIsClosed() throws {
         let chosen = Chosen("one")
-        page = InAWindow(width: 500, height: 300) { Tabs(chosen: chosen, variant: .underline) }
+        page = InAWindow(width: 500, height: 300) { Tabs(chosen: chosen, variant: .enclosed) }
         try page.click("Activity")
         try press(.delete)
         XCTAssertEqual(chosen.closed, ["two"])
