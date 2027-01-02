@@ -75,6 +75,7 @@ ZStack {
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier. Without a size of its own, the field is as large as its content.' },
     { name: 'animate', type: 'Boolean', default: 'true', description: '<code>false</code> shows one still frame, for a switch in the app or for screenshots. It can only stop the motion: with the animations of the system turned off, the field stands still anyway.' },
     { name: 'paused', type: 'Boolean', default: 'false', description: '<code>true</code> stops the motion and keeps the field on screen. Use it while the window is hidden, so it costs no CPU.' },
+    { name: 'ground', type: 'NockerlGround', default: 'LocalNockerlGround.current', description: 'Which of the eight grounds to draw.' },
     { name: 'content', type: '@Composable BoxScope.() -> Unit', required: true, description: 'What stands on the ground, and every part of it knows that. It can be left out, and then only the ground is there.' },
   ]}
 />
@@ -96,11 +97,20 @@ ZStack {
 
 ## Choosing a ground
 
-There are eight grounds across all platforms: <GroundNames />. `NOCKERL_GROUND_LIST` on the web and `NockerlGround.allCases` in Swift export all eight in display order with their `id` and `name`.
+There are eight grounds, and they are the same on every platform: <GroundNames />. Each platform has a list of all eight in this order, with
+the `id` and the name of each one: `NOCKERL_GROUND_LIST` on the web, `NockerlGround.entries` on Android and `NockerlGround.allCases` in Swift.
 
 In settings, right below light and dark, `NockerlGroundChoice` shows all eight live in one frame cut into slanted strips. The chosen strip opens with a cyan edge and a cyan name. Below 560 of its own width the strips stack; from 560 on they sit beside each other with the unchosen names along the cut.
 
-An app keeps the chosen `id` itself. On the web it sets `data-ground` on `<html>` (as it sets `data-theme`); in Swift it applies `.nockerlGround(_:)` to the root view and restores a stored `id` with `NockerlGround.of(_:)`. Every `NockerlFacetedBackground` without an explicit `ground` follows that setting live and falls back to `plates` for an unknown name. Switching costs nothing: there is nothing to load and nothing to wait for.
+An app keeps the chosen `id` itself, and says it once for everything:
+
+| Platform | Where the choice goes | A ground out of a stored `id` |
+| --- | --- | --- |
+| Web | `data-ground` on `<html>`, as `data-theme` | the `id` itself |
+| Android | `NockerlTheme(mode = ..., ground = ...)` | `NockerlGround.of(id)` |
+| Swift | `.nockerlGround(_:)` on the root view | `NockerlGround.of(id)` |
+
+Every `NockerlFacetedBackground` without a `ground` of its own follows that choice at once, and an unknown name gives Plates. Switching costs nothing: there is nothing to load and nothing to wait for.
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
@@ -122,6 +132,39 @@ export function BackgroundSetting() {
 ```
 
 <PropsTable nameLabel="Prop" component="NockerlGroundChoice" />
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import com.dizyx.nockerl.design.components.NockerlGroundChoice
+import com.dizyx.nockerl.design.tokens.NockerlGround
+import com.dizyx.nockerl.design.tokens.NockerlTheme
+import com.dizyx.nockerl.design.tokens.ThemeMode
+
+var ground by remember { mutableStateOf(NockerlGround.of(savedGroundId)) }
+
+NockerlTheme(mode = ThemeMode.DEFAULT, ground = ground) {
+    NockerlGroundChoice(
+        value = ground,
+        onChange = { next ->
+            ground = next
+            saveGroundId(next.id)
+        },
+    )
+}
+```
+
+<PropsTable
+  of="NockerlGroundChoice"
+  nameLabel="Parameter"
+  rows={[
+    { name: 'value', type: 'NockerlGround', required: true, description: 'The chosen ground.' },
+    { name: 'onChange', type: '(NockerlGround) -> Unit', required: true, description: 'Called when somebody picks a ground.' },
+    { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier.' },
+    { name: 'label', type: 'String', default: '"Background"', description: 'Accessible name of the radio group, for TalkBack.' },
+  ]}
+/>
 
 </Fragment>
 <Fragment slot="swift">
@@ -156,7 +199,9 @@ struct BackgroundSetting: View {
 
 ## Waves
 
-When somebody sends a message in [`NockerlChatInput`](/components/chat-input/) on the web, the ground reacts by itself with a wave running out from the message box, and the app calls `nockerlWave('answer')` when an answer arrives. In Swift, the app calls `NockerlWaves.shared.sent(from:)` (strength 1) and `NockerlWaves.shared.answer(from:)` (strength 0.7) on the main actor. Without a point, a wave begins at the lower edge of each ground (80 % width for a sent message, 10 % for an answer).
+When somebody sends a message in [`NockerlChatInput`](/components/chat-input/), the ground reacts by itself with a wave running out from the message box, on the web and on Android. When an answer arrives, the app says so, and a smaller wave begins at the last-used visible message box. Without one, a wave begins at the lower edge of the ground.
+
+Swift has no message box, so there an app calls both waves itself, each with a point or without one.
 
 <DocTabs surface={false}>
 <Fragment slot="typescript">
@@ -169,6 +214,22 @@ nockerlWave('answer');
 
 // Or from an explicit element or window coordinate:
 nockerlWave('sent', { x: 480, y: 640 });
+```
+
+</Fragment>
+<Fragment slot="kotlin">
+
+```kotlin
+import androidx.compose.ui.geometry.Offset
+import com.dizyx.nockerl.design.components.LocalNockerlWaves
+
+val waves = LocalNockerlWaves.current
+
+// When an answer starts arriving:
+waves.answer()
+
+// Or from an explicit window coordinate:
+waves.sent(at = Offset(480f, 640f))
 ```
 
 </Fragment>
@@ -190,11 +251,17 @@ A wave runs in real time and wakes a resting ground for the duration of the wave
 
 ## How it is made
 
-Every ground is built from plain triangle lists in nearly the same gray around `--color-surface-facet-base` (`surfaceFacetBase` in Swift), with straight edges, light from above, and hard shadows. On the web, one shared WebGL 2 `OffscreenCanvas` paints every ground on the page, transferring each frame to its canvas. On macOS, one shared Metal device, command queue, pipeline, and serial render queue paint each ground into a `CAMetalLayer` (`bgra8Unorm`, sRGB) in one draw call per frame, keeping triangle arithmetic and drawable acquisition off the main thread. Every pixel is dithered so slow changes never jump from one gray step to the next.
+Every ground is built from plain triangle lists in nearly the same gray around `--color-surface-facet-base` (`chatBg` on Android, `surfaceFacetBase` in Swift), with straight edges, light from above, and hard shadows. The numbers of a triangle are the same on all three platforms, and every pixel is dithered, so slow changes never jump from one gray step to the next. What paints them is another one on each platform:
 
-- **30 pictures a second, at most.** One shared clock drives all visible grounds together (`requestAnimationFrame` on the web, `NSView.displayLink` at 30 Hz on macOS 14+, and a 30 Hz timer on macOS 12 and 13) and stops completely while the tab or window is hidden, covered, minimized, on another space, or paused.
-- **Rest after two minutes.** After 120 seconds without real input inside the app (moving the mouse, a press, a key, the wheel, touch, or focusing the window), the motion eases down and stops with no timer, display link, or animation frame left running. Programmatic `scroll` on the web never wakes it, and macOS monitors only app-local events.
-- **No graphics chip.** Without WebGL 2 or `OffscreenCanvas` on the web, or without Metal on macOS (previews, tests, or iOS), a ground renders once as a crisp still picture from the same triangle arithmetic and redraws only when its size, density, theme, or ground changes.
+- **Web:** one shared WebGL 2 `OffscreenCanvas` paints every ground on the page and hands each frame to its canvas.
+- **Android 14 and later:** each ground builds its next `android.graphics.Mesh` on a worker thread while the last one is on screen, so drawing it is a single call. A baseline profile in the package compiles all of it when the app is installed.
+- **macOS:** one shared Metal device and one queue for it paint each ground into a `CAMetalLayer`, in one draw call per frame and away from the main thread.
+
+And everywhere:
+
+- **30 pictures a second, at most.** One shared clock drives all visible grounds together, and stops completely while the tab or the window is hidden or no ground is in view.
+- **Rest after two minutes.** After 120 seconds without real input (moving the mouse, a press, a key, the wheel, touch, or returning to the tab or the window), the motion eases down and stops, with no timer, worker job or animation frame left running. A program that scrolls never wakes it.
+- **No graphics chip, no motion.** Then a ground is one crisp still picture, and it is drawn again only when its size, its theme or the ground itself changes. That goes for a browser without WebGL 2 or `OffscreenCanvas`, for Android before 14, for a Mac without Metal, and for iOS.
 
 ## What stands on it
 

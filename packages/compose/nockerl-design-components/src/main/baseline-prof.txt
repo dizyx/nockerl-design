@@ -1,0 +1,29 @@
+# Baseline profile for the eight grounds, their shared clock, off-thread frame queue, and painter.
+# Compiled ahead of time on install so the first frames avoid cold interpreter stalls.
+
+Lcom/dizyx/nockerl/design/components/ground/**;
+HSPLcom/dizyx/nockerl/design/components/ground/**;->**(**)**
+
+Lcom/dizyx/nockerl/design/components/GroundClock*;
+HSPLcom/dizyx/nockerl/design/components/GroundClock*;->**(**)**
+
+Lcom/dizyx/nockerl/design/components/GroundFrameQueue*;
+HSPLcom/dizyx/nockerl/design/components/GroundFrameQueue*;->**(**)**
+
+Lcom/dizyx/nockerl/design/components/GroundInstanceState*;
+HSPLcom/dizyx/nockerl/design/components/GroundInstanceState*;->**(**)**
+
+Lcom/dizyx/nockerl/design/components/GroundMeshDrawer*;
+HSPLcom/dizyx/nockerl/design/components/GroundMeshDrawer*;->**(**)**
+
+Lcom/dizyx/nockerl/design/components/GroundStillCache*;
+HSPLcom/dizyx/nockerl/design/components/GroundStillCache*;->**(**)**
+
+Lcom/dizyx/nockerl/design/components/GroundWorker*;
+HSPLcom/dizyx/nockerl/design/components/GroundWorker*;->**(**)**
+
+Lcom/dizyx/nockerl/design/components/NockerlFacetedBackgroundKt*;
+HSPLcom/dizyx/nockerl/design/components/NockerlFacetedBackgroundKt*;->**(**)**
+
+Lcom/dizyx/nockerl/design/components/NockerlWaves*;
+HSPLcom/dizyx/nockerl/design/components/NockerlWaves*;->**(**)**
