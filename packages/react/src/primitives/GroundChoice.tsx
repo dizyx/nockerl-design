@@ -35,6 +35,7 @@ const STRIP_THIN = 58;
 const STRIP_OPEN = 168;
 const ROW_HIGH = 220;
 const ROW_MIN_WIDTH = 560;
+const ROW_OPEN_MIN = 230;
 
 export const NOCKERL_GROUND_CHOICE_STYLES = `
 /* Outer container measures its own width so the strips switch from stacked to side-by-side at 560 wide. */
@@ -108,7 +109,10 @@ export const NOCKERL_GROUND_CHOICE_STYLES = `
     height: 100%;
     flex: 1 1 0;
   }
-  .nk-gc__strip[aria-checked="true"] { flex-grow: 2.7; }
+  /* Keep the open strip at least 230 wide so the longest name clears the slanted cut; above 637 this equals 2.7. */
+  .nk-gc__strip[aria-checked="true"] {
+    flex-grow: max(2.7, tan(atan2(7 * ${ROW_OPEN_MIN}px, 100cqw + 7 * (var(--cut) - var(--gap)) - ${ROW_OPEN_MIN}px)));
+  }
   .nk-gc__strip:not(:first-child) { margin-top: 0; margin-inline-start: calc(var(--gap) - var(--cut)); }
   .nk-gc__strip:first-child { --shape: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
   .nk-gc__strip:last-child { --shape: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%); }
@@ -118,7 +122,7 @@ export const NOCKERL_GROUND_CHOICE_STYLES = `
   .nk-gc__strip:last-child:focus-visible::before { border-radius: 0 calc(var(--round) - var(--space-0-5)) calc(var(--round) - var(--space-0-5)) 0; }
   .nk-gc__strip[aria-checked="true"]:first-child:focus-visible::after { border-radius: calc(var(--round) - var(--space-1)) 0 0 calc(var(--round) - var(--space-1)); }
   .nk-gc__strip[aria-checked="true"]:last-child:focus-visible::after { border-radius: 0 calc(var(--round) - var(--space-1)) calc(var(--round) - var(--space-1)) 0; }
-  .nk-gc__behind { inset-inline: 0 auto; width: 46cqw; height: 100%; }
+  .nk-gc__behind { inset-inline: 0 auto; width: 46cqw; height: var(--high); }
   /* A narrow strip cannot hold its name horizontally, so the name lies along the cut and settles flat when opened. */
   .nk-gc__name, .nk-gc__strip:last-child .nk-gc__name {
     inset-inline-start: calc(50% - var(--cut) / 2 + var(--space-2) + var(--space-px));
