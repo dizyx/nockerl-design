@@ -85,6 +85,8 @@ import com.dizyx.nockerl.design.tokens.LocalNockerlOnTriangles
  *   everything in a list is a button, too, and that gives its `id`.
  * @param canOpen whether something leads somewhere, by the same `id`, and by none for the whole card. What does not is no
  *   button.
+ * @param isExternal whether a row of a [body] or [largeBody] leads to another website, by the `id` that the server has sent.
+ *   A row without an `id`, or one that [canOpen] refuses, gets no sign.
  * @param content what stands in it, in place of a [body]. It gets all of the height that is left.
  */
 @Composable
@@ -105,6 +107,7 @@ fun NockerlWidget(
     onRetry: (() -> Unit)? = null,
     onOpen: ((id: String?) -> Unit)? = null,
     canOpen: (id: String?) -> Boolean = { true },
+    isExternal: ((id: String) -> Boolean)? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
     val place = LocalWidgetPlace.current
@@ -175,6 +178,7 @@ fun NockerlWidget(
                         picture = picture,
                         onOpen = onOpen,
                         canOpen = canOpen,
+                        isExternal = isExternal,
                     )
                 }
             }

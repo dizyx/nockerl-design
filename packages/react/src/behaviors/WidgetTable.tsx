@@ -11,7 +11,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { moreWords } from '../moreRows.js';
 import { ONLY_SAID } from '../onlySaid.js';
-import { OUTSIDE_SIGN, OUTSIDE_WORDS } from '../primitives/goesOut.js';
+import { leadsOutside, OUTSIDE_SIGN, OUTSIDE_WORDS, usePageAddress } from '../primitives/goesOut.js';
 import { StateSign, stateWords } from '../primitives/StateSign.js';
 import { PRESSED, UNDER_THE_MOUSE } from '../underTheMouse.js';
 import { highInLarge, useCardRoom } from '../useCardRoom.js';
@@ -41,7 +41,10 @@ export interface NockerlWidgetTableRow {
   values: readonly NockerlWidgetValue[];
   /** Makes the row a link. With `onOpen`, a plain click calls that, and any other one is for the browser. With `null` it leads nowhere, also when all others are buttons. */
   href?: string | null | undefined;
-  /** It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Without an `href` it draws nothing. */
+  /**
+   * It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Left out, a full
+   * `http:`, `https:` or `//` address of another origin does this by itself. Without an `href` it draws nothing.
+   */
   external?: boolean | undefined;
 }
 
@@ -126,6 +129,7 @@ function Value({ value }: { value: NockerlWidgetValue | undefined }) {
  * <NockerlWidgetTable ariaLabel="Domains" rows={[{ id: 'hut', name: 'hut.example', values: [{ text: '9 days', state: 'waits' }] }]} />
  */
 export const NockerlWidgetTable = forwardRef<HTMLDivElement, NockerlWidgetTableProps>(function NockerlWidgetTable({ columns = [], rows, more: besides = 0, onOpen, ariaLabel, className, style, ...rest }, ref) {
+  const page = usePageAddress();
   const { list, drawn, shown, isFew, isLarge } = useCardRoom<HTMLTableElement>(rows.length, { hasMore: besides > 0 });
   const values = Math.max(1, columns.length, ...rows.slice(0, drawn).map((row) => row.values.length));
   const every = Array.from({ length: values }, (_, i) => i);
@@ -155,7 +159,7 @@ export const NockerlWidgetTable = forwardRef<HTMLDivElement, NockerlWidgetTableP
         <tbody role="rowgroup">
           {rows.slice(0, drawn).map((row, i) => {
             // Without an address there is no other page, so the sign would say something that is not true.
-            const goesOut = Boolean(row.external) && typeof row.href === 'string';
+            const goesOut = typeof row.href === 'string' && (row.external ?? leadsOutside(row.href, page));
             return (
             <tr key={row.id} role="row" className="nk-wt__row" data-first={i === 0 && columns.length === 0 ? '' : undefined} data-row={row.name} data-away={i < shown ? undefined : ''}>
               <th role="rowheader" scope="row">

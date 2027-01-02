@@ -36,6 +36,7 @@ import kotlin.math.roundToInt
  * @param picture loads a picture of the body.
  * @param onOpen called with the `id` that a server has sent for a row, a line or a picture.
  * @param canOpen whether that leads somewhere.
+ * @param isExternal whether a row of a list or a table leads to another website, by the `id` that a server has sent.
  */
 @Composable
 internal fun WidgetBodies(
@@ -48,12 +49,13 @@ internal fun WidgetBodies(
     picture: (@Composable (src: String) -> Unit)?,
     onOpen: ((id: String) -> Unit)?,
     canOpen: (id: String) -> Boolean,
+    isExternal: ((id: String) -> Boolean)? = null,
 ) {
     val isLarge = LocalWidgetIsLarge.current
     if (!isLarge && bodies.size == 1 && bodies[0].title == null) {
         val body = bodies[0].body
         CompositionLocalProvider(LocalGlideBodySlot provides "${body.kindName()}:0") {
-            SingleBody(body, title, isOnlyChild = true, inScroll = false, picture, onOpen, canOpen)
+            SingleBody(body, title, isOnlyChild = true, inScroll = false, picture, onOpen, canOpen, isExternal)
         }
         return
     }
@@ -131,6 +133,7 @@ internal fun WidgetBodies(
                                         picture = picture,
                                         onOpen = onOpen,
                                         canOpen = canOpen,
+                                        isExternal = isExternal,
                                     )
                                 }
                             }
@@ -164,6 +167,7 @@ internal fun WidgetBodies(
                                             picture = picture,
                                             onOpen = onOpen,
                                             canOpen = canOpen,
+                                            isExternal = isExternal,
                                         )
                                     }
                                 }
@@ -206,8 +210,11 @@ private fun SingleBody(
     picture: (@Composable (src: String) -> Unit)?,
     onOpen: ((id: String) -> Unit)?,
     canOpen: (id: String) -> Boolean,
+    isExternal: ((id: String) -> Boolean)?,
 ) {
     fun leads(id: String): Boolean = sentId(id)?.let(canOpen) ?: false
+
+    fun outside(id: String): Boolean = sentId(id)?.let { isExternal?.invoke(it) } ?: false
     val opens: ((String) -> Unit)? = onOpen?.let { open -> { id -> sentId(id)?.let(open) } }
     val isLarge = LocalWidgetIsLarge.current
     val glide = LocalCardGlide.current
@@ -244,7 +251,12 @@ private fun SingleBody(
 
         is NockerlWidgetBody.Rows ->
             NockerlWidgetRows(
-                rows = body.rows.map { if (it.canOpen && !leads(it.id)) it.copy(canOpen = false) else it },
+                rows =
+                    body.rows.map { row ->
+                        val can = row.canOpen && leads(row.id)
+                        val out = can && (row.external || outside(row.id))
+                        if (can != row.canOpen || out != row.external) row.copy(canOpen = can, external = out) else row
+                    },
                 lines = body.lines,
                 more = body.more,
                 onOpen = opens,
@@ -252,7 +264,12 @@ private fun SingleBody(
 
         is NockerlWidgetBody.Table ->
             NockerlWidgetTable(
-                rows = body.rows.map { if (it.canOpen && !leads(it.id)) it.copy(canOpen = false) else it },
+                rows =
+                    body.rows.map { row ->
+                        val can = row.canOpen && leads(row.id)
+                        val out = can && (row.external || outside(row.id))
+                        if (can != row.canOpen || out != row.external) row.copy(canOpen = can, external = out) else row
+                    },
                 columns = body.columns,
                 more = body.more,
                 onOpen = opens,

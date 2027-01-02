@@ -13,7 +13,7 @@ import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { MORE_STYLES, moreSaid } from '../moreRows.js';
 import { ONLY_SAID } from '../onlySaid.js';
-import { OUTSIDE_SIGN, OUTSIDE_WORDS } from '../primitives/goesOut.js';
+import { leadsOutside, OUTSIDE_SIGN, OUTSIDE_WORDS, usePageAddress } from '../primitives/goesOut.js';
 import { Mountains } from '../primitives/Mountains.js';
 import { NOCKERL_PEAK_CHART_STYLES } from '../primitives/PeakChart.js';
 import { StateSign, stateWords } from '../primitives/StateSign.js';
@@ -43,7 +43,10 @@ export interface NockerlWidgetRow {
   values?: readonly number[] | undefined;
   /** Makes the row a link. With `onOpen`, a plain click calls that, and any other one is for the browser. With `null` it leads nowhere, also when all others are buttons. */
   href?: string | null | undefined;
-  /** It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Without an `href` it draws nothing. */
+  /**
+   * It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Left out, a full
+   * `http:`, `https:` or `//` address of another origin does this by itself. Without an `href` it draws nothing.
+   */
   external?: boolean | undefined;
 }
 
@@ -130,12 +133,12 @@ const inWords = (values: readonly number[]): string => {
 /** One mountain alone has no distance to the next one, and none at all has no line. */
 const enough = (values: readonly number[]): readonly number[] => (values.length > 1 ? values : [0, 0, ...values].slice(-2));
 
-function Row({ row, onOpen }: { row: NockerlWidgetRow } & Pick<NockerlWidgetRowsProps, 'onOpen'>) {
+function Row({ row, page, onOpen }: { row: NockerlWidgetRow; page: string } & Pick<NockerlWidgetRowsProps, 'onOpen'>) {
   const { id, sign, name, says, end, state, values, href, external } = row;
   const isSigned = Boolean(sign);
   const isBelow = values && !isSigned;
   // Without an address there is no other page, so the sign would say something that is not true.
-  const goesOut = Boolean(external) && typeof href === 'string';
+  const goesOut = typeof href === 'string' && (external ?? leadsOutside(href, page));
   // With a sign and something at the end, both take the color. With only one of them, the sign of the state has the other place. Above mountains it has none of its
   // own, so there it stands in front of what is at the end.
   const its = state && <StateSign state={state} />;
@@ -213,6 +216,7 @@ const Range = ({ values }: { values: readonly number[] }) => (
  * <NockerlWidgetRows ariaLabel="Services" rows={[{ id: 'web', name: 'Website', state: 'done', end: '5 hours' }, { id: 'mail', name: 'Mail', state: 'failed', end: '4 min' }]} />
  */
 export const NockerlWidgetRows = forwardRef<HTMLDivElement, NockerlWidgetRowsProps>(function NockerlWidgetRows({ rows, lines = 1, more = 0, onOpen, ariaLabel, className, style, ...rest }, ref) {
+  const page = usePageAddress();
   const { list, drawn, shown, isFew, isLarge } = useCardRoom<HTMLUListElement>(rows.length, { hasMore: more > 0 });
   const hasValues = rows.some(({ values }) => values);
   const isWide = hasValues || rows.some(({ says }) => says);
@@ -226,7 +230,7 @@ export const NockerlWidgetRows = forwardRef<HTMLDivElement, NockerlWidgetRowsPro
       <ul ref={list} className="nk-wr__rows" role="list" aria-label={ariaLabel} data-few={isFew && !hasValues ? '' : undefined}>
         {rows.slice(0, drawn).map((row, i) => (
           <li key={row.id} className={row.values && !row.sign ? 'nk-wr__below' : undefined} data-row={row.name} data-away={i < shown ? undefined : ''}>
-            <Row row={row} onOpen={onOpen} />
+            <Row row={row} page={page} onOpen={onOpen} />
           </li>
         ))}
         {moreSaid(rows.length - shown + more)}

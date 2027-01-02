@@ -8105,7 +8105,7 @@
           "type": "(id?: string) => string | undefined",
           "optional": true,
           "default": null,
-          "description": "The same for everything in a <code>body</code>: called with an <code>id</code> for a row, a line or a picture, and without one for the whole card. What gets no address leads nowhere."
+          "description": "The same for everything in a <code>body</code>: called with an <code>id</code> for a row, a line or a picture, and without one for the whole card. What gets no address leads nowhere, and a full address of another origin gets the external sign and opens a tab of its own in rows and tables."
         },
         {
           "name": "children",
@@ -11002,7 +11002,7 @@
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Without an <code>href</code> it draws nothing."
+          "description": "It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Left out, a full <code>http:</code>, <code>https:</code> or <code>//</code> address of another origin does this by itself. Without an <code>href</code> it draws nothing."
         }
       ]
     },
@@ -11051,7 +11051,7 @@
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": "It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Without an <code>href</code> it draws nothing."
+          "description": "It leads to another website: the name gets a small sign behind it, and a click opens a tab of its own. Left out, a full <code>http:</code>, <code>https:</code> or <code>//</code> address of another origin does this by itself. Without an <code>href</code> it draws nothing."
         }
       ]
     },
