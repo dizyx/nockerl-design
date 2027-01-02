@@ -70,7 +70,7 @@ fun GalleryGroundsAll() {
 }
 
 /** The ground choice in its stacked phone form, inside a card as in settings. */
-@ShowkaseComposable(name = "Ground · Choice (narrow)", group = GROUP, widthDp = 411, heightDp = 700)
+@ShowkaseComposable(name = "Ground · Choice (narrow)", group = GROUP, widthDp = 411, heightDp = 720)
 @Preview
 @Composable
 fun GalleryGroundChoiceNarrow() {
@@ -84,7 +84,7 @@ fun GalleryGroundChoiceNarrow() {
 }
 
 /** The ground choice in its side-by-side form (from 560 dp wide), inside a card as in settings. */
-@ShowkaseComposable(name = "Ground · Choice (wide)", group = GROUP, widthDp = 792, heightDp = 310)
+@ShowkaseComposable(name = "Ground · Choice (wide)", group = GROUP, widthDp = 792, heightDp = 320)
 @Preview
 @Composable
 fun GalleryGroundChoiceWide() {
