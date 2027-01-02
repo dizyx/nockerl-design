@@ -113,4 +113,33 @@ const search: Scene = {
   ),
 };
 
-export const PAGE_SCENES: Scene[] = [page, more, search];
+/** A page inside of another one: the way back stands above, and the name of the page on a line of its own below it. */
+const subpage: Scene = {
+  name: 'page-head-subpage',
+  widths: [443, 1440],
+  show: () => (
+    <div style={{ height: 520, margin: -16 }}>
+      <NockerlNavLine projects={PROJECTS} groups={GROUPS} places={PLACES} open="settings" onOpen={nothing} onAdd={nothing} animateBackground={false}>
+        {() => {
+          const isPhone = innerWidth < 600;
+          return (
+            <>
+              <NockerlPageHead pages={[{ id: 'settings', label: 'Settings' }]} open="settings" back="Settings" onBack={nothing} title="Projects" actions={plus} onSearch={nothing} style={{ maxWidth: WIDE }} />
+              <div style={{ boxSizing: 'border-box', maxWidth: WIDE, padding: isPhone ? 12 : '20px 32px 32px 24px' }}>
+                <NockerlSurface level={2} style={{ overflow: 'hidden' }}>
+                  {[
+                    <NockerlListItem key="gh" leadingIcon={<span style={{ fontSize: 16, fontWeight: 300, color: 'var(--color-on-card-muted)' }}>Gr</span>} primary="Greenhouse" secondary="Garden, 4 sessions" chevron onSelect={nothing} />,
+                    <NockerlListItem key="po" leadingIcon={<span style={{ fontSize: 16, fontWeight: 300, color: 'var(--color-on-card-muted)' }}>Po</span>} primary="Pond" secondary="Garden, 1 session" chevron onSelect={nothing} />,
+                    <NockerlListItem key="ki" leadingIcon={<span style={{ fontSize: 16, fontWeight: 300, color: 'var(--color-on-card-muted)' }}>Ki</span>} primary="Kitchen" secondary="House, 2 sessions" chevron onSelect={nothing} />,
+                  ]}
+                </NockerlSurface>
+              </div>
+            </>
+          );
+        }}
+      </NockerlNavLine>
+    </div>
+  ),
+};
+
+export const PAGE_SCENES: Scene[] = [page, more, search, subpage];

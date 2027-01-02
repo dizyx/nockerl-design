@@ -5,7 +5,6 @@
 import type { ReactNode } from 'react';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
-import { PANEL_WIDE } from '../sessionPanelMovement.js';
 import { TAG_LOOK } from './LineTag.js';
 
 export interface EdgeLabelProps {
@@ -24,14 +23,12 @@ export interface EdgeLabelProps {
 }
 
 export const EDGE_LABEL_STYLES = `
-/* A row that ends where the pill begins to get round. So its label stands exactly in the middle, on whole pixels. */
-.nk-edge { position: absolute; z-index: 2; left: calc(var(--space-8) + var(--space-0-5)); right: calc(var(--space-8) + var(--space-0-5)); display: flex; justify-content: center; pointer-events: none; transition: opacity var(--motion-duration-base) var(--motion-easing-standard), visibility var(--motion-duration-base); }
+/* Spans the pill's outer width so the label stays centered and only truncates when wider than all of the room. */
+.nk-edge { position: absolute; z-index: 2; inset-inline: calc(-1 * var(--border-width-floating)); display: flex; justify-content: center; pointer-events: none; transition: opacity var(--motion-duration-base) var(--motion-easing-standard), visibility var(--motion-duration-base); }
 .nk-edge--away { visibility: hidden; opacity: 0; }
 .nk-edge--upper { top: calc(var(--space-px) - var(--space-3) - var(--border-width-floating)); }
 .nk-edge--lower { bottom: calc(var(--space-px) - var(--space-3) - var(--border-width-floating)); }
-.nk-edge__label { border: 0; margin: 0; min-width: 0; ${TAG_LOOK} pointer-events: auto; }
-/* From 600 on, a pill is only as wide as its sessions. With a single short one its edge is shorter than these words, and then they reach out of it at both ends. */
-@media (width >= ${PANEL_WIDE}px) { .nk-edge__label { flex: 0 0 auto; max-width: max(100%, calc(5 * var(--space-16))); } }
+.nk-edge__label { flex: 0 0 auto; max-width: var(--nk-edge-cap, 100%); border: 0; margin: 0; min-width: 0; ${TAG_LOOK} pointer-events: auto; }
 .nk-edge__label::after { content: ""; box-sizing: border-box; position: absolute; inset: 0; border: var(--border-width-floating) solid var(--nk-edge-tone, var(--color-accent-primary)); border-radius: inherit; pointer-events: none; }
 .nk-edge__label--quiet { color: var(--color-on-chrome-muted); }
 .nk-edge__label b { color: var(--color-on-chrome); font-weight: inherit; }
