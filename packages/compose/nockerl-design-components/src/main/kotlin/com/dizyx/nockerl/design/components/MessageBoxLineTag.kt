@@ -122,36 +122,37 @@ private class TagLayout(
         val forArrow = room - edge - withSign - withArrow
         val isUp = state.isUpFor(tag) >= 0.05
 
-        // First all of the words, then their number, and without room for that the tag goes back into the line. When
-        // open, the arrow only comes when it fits in the given room without hiding or cutting the tag.
-        val (fitting, fitArrow) =
-            if (isOpen && chevron != null) {
-                val withIt =
-                    listOfNotNull(words, short).firstOrNull {
-                        it.maxIntrinsicWidth(Constraints.Infinity) <= forArrow
-                    }
-                if (withIt != null) {
-                    withIt to true
-                } else {
-                    listOfNotNull(words, short).firstOrNull {
-                        it.maxIntrinsicWidth(Constraints.Infinity) <= forPlain
-                    } to false
-                }
-            } else {
-                listOfNotNull(words, short).firstOrNull {
-                    it.maxIntrinsicWidth(Constraints.Infinity) <= forPlain
-                } to false
+        // First all of the words, then their number, and without room for that the tag goes back into the line. Words
+        // without a number end with "…", and at last only the sign is left.
+        fun fitting(most: Int) =
+            listOfNotNull(words, short).firstOrNull {
+                it.maxIntrinsicWidth(Constraints.Infinity) <=
+                    most
             }
-        val hasRoom = fitting != null || short == null
-        val isCut = canEndEarly && (mark == null || forPlain >= LEAST_TAG_WORDS.roundToPx())
+
+        fun canCut(most: Int) = short == null && canEndEarly && (mark == null || most >= LEAST_TAG_WORDS.roundToPx())
+
+        fun cut(most: Int) = words?.measure(Constraints(maxWidth = most.coerceAtLeast(0)))
+
+        // The arrow only comes when there is room for it. Words that end with "…" anyway give it a few of their letters,
+        // and so do the ones of a notice, because the open box has all of them.
+        val opens = isOpen && chevron != null
+        val withIt = if (opens) fitting(forArrow) else null
+        val fits = withIt ?: fitting(forPlain)
+        val givesRoom = opens && withIt == null && (fits == null || tag === state.notice) && canCut(forArrow)
+        val hasRoom = fits != null || short == null
         val label =
-            (fitting ?: short)?.measure(free)
-                ?: if (isCut) words?.measure(Constraints(maxWidth = forPlain.coerceAtLeast(0))) else null
+            when {
+                givesRoom -> cut(forArrow)
+                fits != null -> fits.measure(free)
+                canCut(forPlain) -> cut(forPlain)
+                else -> short?.measure(free)
+            }
         val before = edge + if (label == null) mark?.width ?: 0 else withSign + label.width
         val withTime = if (clock == null) 0 else BEFORE_TIME.roundToPx() + clock.width
         val hasTime = clock != null && before + withTime + plain <= room
         val closed = before + (if (hasTime) withTime else 0) + plain
-        val hasArrow = isOpen && chevron != null && (fitArrow || before + withArrow <= room)
+        val hasArrow = opens && before + withArrow <= room
         val open = if (hasArrow) before + withArrow else closed
         tag.measured(
             closed = inDp(closed),

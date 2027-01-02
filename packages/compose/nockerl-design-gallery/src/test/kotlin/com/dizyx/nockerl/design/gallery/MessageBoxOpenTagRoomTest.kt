@@ -1,5 +1,6 @@
 package com.dizyx.nockerl.design.gallery
 
+import android.graphics.Color
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -8,12 +9,14 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.performClick
+import com.dizyx.nockerl.design.components.NockerlNotice
 import com.dizyx.nockerl.design.components.NockerlPlan
 import com.dizyx.nockerl.design.components.NockerlTodoItem
 import com.dizyx.nockerl.design.components.NockerlTodoState.DONE
 import com.dizyx.nockerl.design.components.NockerlTodoState.PENDING
 import com.dizyx.nockerl.design.components.NockerlTodoState.RUNNING
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -267,6 +270,51 @@ class MessageBoxOpenTagRoomTest {
             }
         }
     }
+
+    @Test
+    fun `words that end with dots anyway give the arrow a few of their letters, and so do the ones of a notice`() {
+        val long = "No connection to the shop with the roses, and nobody there picks up the phone today or tomorrow"
+        val notice = NockerlNotice(long, isError = true, onDismiss = {}, fullText = long)
+        for (tag in listOf(NoticeTag, RunningTag)) {
+            val box = BoxOverChat()
+            if (tag === NoticeTag) box.notice = notice
+            box.running = if (tag === NoticeTag) null else box.running!!.copy(line = long, time = null)
+            var wide by mutableStateOf(876)
+            showInChat(content = { box.Chat(wide) }) {
+                onNode(tag).performClick()
+                waitForIdle()
+                val (arrow, room) = endOf(tag) to pill(tag).width
+                // In the first one, all words of the notice have room, but not with the arrow.
+                val narrow = listOf(418, 336)
+                for (boxW in if (tag === NoticeTag) listOf((room.toInt() + 2 * 34) / 2 * 2 - 2) + narrow else narrow) {
+                    wide = boxW
+                    waitForIdle()
+                    assertTrue("$boxW: open", isOpen(tag))
+                    assertTrue("$boxW: inside", pill(tag).right <= (900f + boxW) / 2 - 33.5f)
+                    assertTrue("$boxW: the arrow is there", arrow.isLike(endOf(tag)))
+                    onNode(tag).performClick()
+                    waitForIdle()
+                    assertFalse("$boxW: closed without an arrow", arrow.isLike(endOf(tag)))
+                    onNode(tag).performClick()
+                    waitForIdle()
+                    assertTrue("$boxW: and there again", arrow.isLike(endOf(tag)))
+                }
+            }
+        }
+    }
+
+    /** How bright each pixel is at the end of a tag, where its arrow or its cross stands. */
+    private fun ComposeUiTest.endOf(tag: SemanticsMatcher): List<Int> {
+        val (at, picture) = pill(tag) to screenshot()
+        val (right, middle) = at.right.toInt() to at.center.y.toInt()
+        return (right - 24..right - 3).flatMap { x ->
+            (middle - 6..middle + 6).map { y -> Color.green(picture.getPixel(x, y)) }
+        }
+    }
+
+    /** At another place, a pixel can be a tiny bit brighter. */
+    private fun List<Int>.isLike(other: List<Int>): Boolean =
+        zip(other).all { (one, another) -> abs(one - another) < 8 }
 
     private fun configure(
         box: BoxOverChat,

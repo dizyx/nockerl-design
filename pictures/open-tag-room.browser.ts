@@ -239,3 +239,44 @@ test('without room for the arrow at 443, nothing about the tag moves while openi
     await drawn();
   }
 });
+
+const LONG = 'The delivery of the roses did not arrive, and nobody at the shop picks up the phone today';
+
+test('words that end with … anyway give the arrow a few of their letters, and so do the ones of a notice', async () => {
+  const notice = { line: LONG, fullText: LONG, isError: true, goes: true };
+  const sets: [string, 'notice' | 'running', Given][] = [
+    ['a notice alone', 'notice', { jobs: [], notice }],
+    ['a notice that just has room', 'notice', { jobs: [], notice: { ...notice, line: 'The delivery did not arrive' } }],
+    ['a notice beside the others', 'notice', { ...TWO, reply: 'runs', notice: { ...notice, goes: false } }],
+    ['what runs, without a number', 'running', { ...TWO, line: LONG, reply: 'runs' }],
+  ];
+  for (const width of [852, 443, 360])
+    for (const [name, id, given] of sets) {
+      const label = `w=${width} ${name}`;
+      await page.setViewportSize({ width, height: 700 });
+      await show(given);
+      const closed = await snap();
+      // The narrowest window in which the whole notice has room, and no arrow.
+      if (name === 'a notice that just has room') {
+        const spare = closed.boxW - 34 - closed.tags.at(-1)!.right;
+        await page.setViewportSize({ width: Math.ceil(width - spare), height: 700 });
+        await drawn();
+      }
+      const before = await snap();
+      await page.evaluate((tag) => document.querySelector<HTMLElement>(`[data-tag="${tag}"]:not(div), [data-tag="${tag}"] .nk-ci-tag__all`)!.click(), id);
+      await drawn();
+      const opened = await snap();
+      expect(opened.tags.find((tag) => tag.id === id)?.arrow, `${label}: arrow`).toBe(true);
+      expect(opened.tags.map((tag) => tag.id), `${label}: nobody goes away`).toEqual(before.tags.map((tag) => tag.id));
+      expect(opened.tags.length < 2 ? 8 : minGap(opened.tags), `${label}: gap`).toBeGreaterThanOrEqual(7.5);
+      expect(opened.tags.at(-1)!.right, `${label}: inside`).toBeLessThanOrEqual(opened.boxW - 33.5);
+      // The arrow stands in the place of the cross, and the words never run out of their tag.
+      const { cross, runsOut } = await page.evaluate((id) => {
+        const tag = document.querySelector<HTMLElement>(`[data-tag="${id}"]`)!;
+        const [cross, text] = [tag.querySelector('.nk-ci-tag__cross'), tag.querySelector('.nk-ci-tag__text')!];
+        return { cross: cross ? getComputedStyle(cross).display : 'none', runsOut: text.getBoundingClientRect().right - tag.getBoundingClientRect().right };
+      }, id);
+      expect(cross, `${label}: cross`).toBe('none');
+      expect(runsOut, `${label}: inside of its tag`).toBeLessThan(0);
+    }
+});
