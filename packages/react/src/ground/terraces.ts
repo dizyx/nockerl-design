@@ -9,6 +9,7 @@ const JITTER = 0.3;
 const STEPS = 7;
 const LOW = -0.036;
 const EACH = 0.0135; // how much brighter one step is than the one below
+const SHADE = -0.09; // a shadow. Darker than this would be less than black on the dark ground, and a graphics chip cuts that off before it lays it over the picture
 
 /** How high the land is there, from 0 to 1. */
 function land(x: number, y: number, view: View): number {
@@ -78,7 +79,7 @@ export function terraces(s: Shapes, view: View): void {
       const isOver = (edge.x1 - edge.x0) * (ys[p]! - edge.y0) - (edge.y1 - edge.y0) * (xs[p]! - edge.x0) < 0;
       edges.push({ ...edge, isAbove: isOver === isAlone });
     }
-    for (const { x0, y0, x1, y1, isAbove } of edges) if (isAbove) s.shadow(x0, y0, x1, y1, 3, 10, -0.12, 0.34);
+    for (const { x0, y0, x1, y1, isAbove } of edges) if (isAbove) s.shadow(x0, y0, x1, y1, 3, 10, SHADE, 0.45);
     for (let i = 0; i < flat.length; i += 6) s.tri(flat[i]!, flat[i + 1]!, flat[i + 2]!, flat[i + 3]!, flat[i + 4]!, flat[i + 5]!, gray);
     for (const { x0, y0, x1, y1, isAbove } of edges) {
       const up = isAbove ? 0 : clamp(((x1 - x0) / (Math.hypot(x1 - x0, y1 - y0) || 1)) * 1.4 - 0.2);
