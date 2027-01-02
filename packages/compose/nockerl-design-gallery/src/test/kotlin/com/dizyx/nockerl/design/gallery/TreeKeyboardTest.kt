@@ -39,24 +39,24 @@ class TreeKeyboardTest {
         tree.showKeys { _ ->
             runOnIdle { tree.mode?.requestInputMode(InputMode.Keyboard) }
             onNodeWithTag("before").requestFocus()
-            press(Key.Tab)
+            pressInTree(Key.Tab)
             assertEquals("packages", focusedRow())
-            press(Key.DirectionDown)
+            pressInTree(Key.DirectionDown)
             assertEquals("garden", focusedRow())
-            press(Key.DirectionDown)
+            pressInTree(Key.DirectionDown)
             assertEquals("garden.ts", focusedRow())
-            press(Key.DirectionUp)
+            pressInTree(Key.DirectionUp)
             assertEquals("garden", focusedRow())
-            press(Key.MoveEnd)
+            pressInTree(Key.MoveEnd)
             assertEquals("package.json", focusedRow())
-            press(Key.DirectionDown)
+            pressInTree(Key.DirectionDown)
             assertEquals("it stops at the last row", "package.json", focusedRow())
-            press(Key.MoveHome)
+            pressInTree(Key.MoveHome)
             assertEquals("packages", focusedRow())
-            press(Key.DirectionUp)
+            pressInTree(Key.DirectionUp)
             assertEquals("it stops at the first row", "packages", focusedRow())
             // The whole tree is one stop for Tab.
-            press(Key.Tab)
+            pressInTree(Key.Tab)
             assertEquals("after", focusedRow())
         }
 
@@ -65,29 +65,29 @@ class TreeKeyboardTest {
         tree.showKeys { _ ->
             runOnIdle { tree.mode?.requestInputMode(InputMode.Keyboard) }
             goToRow("notes")
-            press(Key.DirectionRight)
+            pressInTree(Key.DirectionRight)
             assertEquals("it opened", setOf("packages", "notes"), tree.asked.last())
             assertEquals("notes", focusedRow())
-            press(Key.DirectionRight)
+            pressInTree(Key.DirectionRight)
             assertEquals("it went into it", "plan.md", focusedRow())
-            press(Key.DirectionLeft)
+            pressInTree(Key.DirectionLeft)
             assertEquals("it climbed out", "notes", focusedRow())
-            press(Key.DirectionLeft)
+            pressInTree(Key.DirectionLeft)
             assertEquals("it closed", setOf("packages"), tree.asked.last())
             assertEquals("notes", focusedRow())
-            press(Key.DirectionLeft)
+            pressInTree(Key.DirectionLeft)
             assertEquals("nothing is around it", "notes", focusedRow())
             // On a file the sideways arrows do nothing, and Enter and the space bar do what a tap does.
             goToRow("README.md")
-            press(Key.DirectionRight)
+            pressInTree(Key.DirectionRight)
             assertEquals("README.md", focusedRow())
-            press(Key.Enter)
+            pressInTree(Key.Enter)
             assertEquals(listOf("README.md"), tree.chose)
-            press(Key.Spacebar)
+            pressInTree(Key.Spacebar)
             assertEquals(listOf("README.md", "README.md"), tree.chose)
             // The space bar opens a folder, too.
             goToRow("garden")
-            press(Key.Spacebar)
+            pressInTree(Key.Spacebar)
             assertEquals(setOf("packages", "packages/garden"), tree.asked.last())
             onNodeWithText("bed.ts").assertExists()
             assertEquals("garden", focusedRow())
@@ -105,11 +105,11 @@ class TreeKeyboardTest {
         tree.showKeys { _ ->
             runOnIdle { tree.mode?.requestInputMode(InputMode.Keyboard) }
             goToRow("bed.ts")
-            press(Key.DirectionDown)
+            pressInTree(Key.DirectionDown)
             assertEquals("the row that nobody can use has the keyboard", "seal.ts", focusedRow())
-            press(Key.Enter)
+            pressInTree(Key.Enter)
             assertEquals("and there it does nothing", emptyList<String>(), tree.chose)
-            press(Key.DirectionDown)
+            pressInTree(Key.DirectionDown)
             assertEquals("wheel.ts", focusedRow())
         }
     }
@@ -130,11 +130,11 @@ class TreeKeyboardTest {
             assertTrue("taller than wide: $shut", shut.height > shut.width)
             runOnIdle { tree.mode?.requestInputMode(InputMode.Keyboard) }
             goToRow("notes")
-            press(Key.DirectionLeft)
+            pressInTree(Key.DirectionLeft)
             assertEquals("the arrow of the start opened it", setOf("packages", "notes"), tree.asked.last())
-            press(Key.DirectionLeft)
+            pressInTree(Key.DirectionLeft)
             assertEquals("plan.md", focusedRow())
-            press(Key.DirectionRight)
+            pressInTree(Key.DirectionRight)
             assertEquals("notes", focusedRow())
         }
 }

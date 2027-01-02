@@ -261,7 +261,7 @@ internal fun ComposeUiTest.focusedRow(): String {
 
 /** Presses one key, on whatever has the keyboard. */
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.press(key: Key) {
+internal fun ComposeUiTest.pressInTree(key: Key) {
     onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(key) }
     waitForIdle()
 }
@@ -270,8 +270,8 @@ internal fun ComposeUiTest.press(key: Key) {
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.goToRow(name: String) {
     onNodeWithTag("before").requestFocus()
-    press(Key.Tab)
-    press(Key.MoveHome)
-    repeat(12) { if (focusedRow() != name) press(Key.DirectionDown) }
+    pressInTree(Key.Tab)
+    pressInTree(Key.MoveHome)
+    repeat(12) { if (focusedRow() != name) pressInTree(Key.DirectionDown) }
     assertEquals(name, focusedRow())
 }
