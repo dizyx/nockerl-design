@@ -12,6 +12,7 @@ import { BOX } from './scenes-box';
 import { CHANGES } from './scenes-changes';
 import { CHAT } from './scenes-chat';
 import { CONSOLE } from './scenes-console';
+import { CUT_CARD_SCENES } from './scenes-cut-card';
 import { DIFFS } from './scenes-diff';
 import { FIELDS } from './scenes-fields';
 import { FILES as FILE_SCENES } from './scenes-files';
@@ -305,5 +306,6 @@ export const SCENES: Scene[] = [
   ...WIDGET_CARDS,
   ...TRIANGLES,
   ...GROUND_SCENES,
+  ...CUT_CARD_SCENES,
   ...PAGE_SCENES,
 ];

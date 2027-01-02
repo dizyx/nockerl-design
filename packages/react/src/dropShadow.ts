@@ -17,6 +17,13 @@ export const dropShadow = (rung: ElevationRung, toward: 'down' | 'up' = 'down'):
   return `0 ${toward === 'up' ? `calc(-1 * ${offset})` : offset} var(--elevation-blur) 0 color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-${rung}) * 100%), transparent)`;
 };
 
+/**
+ * The same hard drop shadow for `filter: drop-shadow(...)`, where `clip-path` removes a `box-shadow`.
+ * CSS `drop-shadow()` takes no spread length, only offset-x, offset-y, blur, and color.
+ */
+export const filterDropShadow = (rung: ElevationRung): string =>
+  `drop-shadow(0 var(--elevation-${rung}) var(--elevation-blur) color-mix(in srgb, var(--color-shadow-tint) calc(var(--elevation-shadow-tint-alpha-${rung}) * 100%), transparent))`;
+
 /** The same on its way from one rung to another one. `part` says in CSS how far it is, from 0 to 1. */
 export const risingShadow = (from: ElevationRung, to: ElevationRung, part: string): string => {
   const between = (name: string): string => `calc(var(--elevation-${name}${from}) + ${part} * (var(--elevation-${name}${to}) - var(--elevation-${name}${from})))`;
