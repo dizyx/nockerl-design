@@ -156,7 +156,8 @@ On the web, a row gets what a click on it should do. All of the row is one targe
 
 - **A button of its own** stands at the end, in `trailing`: an x that takes something away, or a [menu](/components/menu/). A click on it does
   not press the row. An icon button there is as quiet as the arrow and stands in its place, and a finger hits more than one sees.
-- **A name without enough room** is cut off. The browser shows all of it under the mouse.
+- **A name without enough room** is cut off. The browser shows all of it under the mouse. An `expandable` row that is open shows all of it, on as many
+  lines as it needs, and the row gets higher in the same movement with `details`.
 
 ```tsx
 import { NockerlIcon, NockerlIconButton, NockerlListItem, NockerlSurface } from '@dizyx/nockerl-react';

@@ -24,6 +24,7 @@ const CASES: readonly [what: string, sent: string, read: NockerlWidgetBody | und
   ['words that nobody knows', '{ "kind": "rows", "lines": 7, "more": -3, "rows": [{ "id": "a", "name": "A", "state": "tired", "values": "all" }] }', { kind: 'rows', lines: 1, more: 0, rows: [{ id: 'a', name: 'A' }] }],
   ['something else where a text belongs', '{ "kind": "rows", "rows": [{ "id": "a", "name": { "en": "A" }, "says": ["b"], "end": true }] }', { kind: 'rows', lines: 1, more: 0, rows: [{ id: 'a', name: '' }] }],
   ['an address, which only the app may say', '{ "kind": "rows", "rows": [{ "id": "a", "name": "A", "href": "javascript:alert(1)", "onOpen": "x" }] }', { kind: 'rows', lines: 1, more: 0, rows: [{ id: 'a', name: 'A' }] }],
+  ['and the sign that it leads out, which only the app may say too', '{ "kind": "rows", "rows": [{ "id": "a", "name": "A", "external": true }] }', { kind: 'rows', lines: 1, more: 0, rows: [{ id: 'a', name: 'A' }] }],
 
   // Every thing has an id of its own
   ['one id twice', '{ "kind": "log", "lines": [{ "id": "shop", "of": "a" }, { "id": "shop", "of": "b" }, { "id": "shop", "of": "c" }] }', { kind: 'log', more: 0, lines: [{ id: 'shop', of: 'a', at: '', text: '' }, { id: 'shop\n1', of: 'b', at: '', text: '' }, { id: 'shop\n2', of: 'c', at: '', text: '' }] }],
