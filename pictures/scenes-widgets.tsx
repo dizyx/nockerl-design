@@ -153,6 +153,15 @@ const rows: Scene = {
           ]}
         />
       </Card>
+      <Card title="Leads out">
+        <NockerlWidgetRows
+          rows={[
+            { id: 'a', name: 'garden.example', href: 'https://garden.example', external: true },
+            { id: 'b', name: 'pond.example', href: 'https://pond.example', external: true, end: '12 GB' },
+            { id: 'c', name: 'A name much too long for this card', href: 'https://greenhouse.example', external: true },
+          ]}
+        />
+      </Card>
     </Cards>
   ),
 };
@@ -222,6 +231,15 @@ const table: Scene = {
           columns={[{ sign: load, label: 'Load' }, { sign: memory, label: 'Memory' }, { sign: warmth, label: 'How warm it is' }]}
           rows={NODES.slice(0, 3)}
           more={3}
+        />
+      </Card>
+      <Card title="Sites">
+        <NockerlWidgetTable
+          rows={[
+            { id: 'a', name: 'garden.example', values: ['41 GB', '94 %'], href: 'https://garden.example', external: true },
+            { id: 'b', name: 'pond.example', values: ['12 GB', '88 %'], href: 'https://pond.example', external: true },
+            { id: 'c', name: 'greenhouse.example', values: ['1 GB', '90 %'], href: 'https://greenhouse.example', external: true },
+          ]}
         />
       </Card>
     </Cards>

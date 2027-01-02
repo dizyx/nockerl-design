@@ -24,6 +24,7 @@ import com.dizyx.nockerl.design.components.NockerlWidgetValue
 fun GalleryWidgetRows() =
     WidgetCards {
         WidgetCard(0, 0, "Services") { NockerlWidgetRows(SERVICES) }
+        WidgetCard(1, 1, "A row that leads out") { NockerlWidgetRows(SITES, onOpen = {}) }
         WidgetCard(1, 0, "Open changes", number = "6", high = 2) { NockerlWidgetRows(OPEN_CHANGES, lines = 2) }
         WidgetCard(2, 0, "Newest changes", high = 2) { NockerlWidgetRows(NEWEST_CHANGES) }
         WidgetCard(3, 0, "Keys") { NockerlWidgetRows(KEYS) }
