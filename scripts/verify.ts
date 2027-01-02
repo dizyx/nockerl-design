@@ -1,7 +1,7 @@
 /**
  * Round-trip guard for the token build. Asserts that the GENERATED outputs
  * (build/) still match the authoritative hexes/dimensions extracted from the
- * canonical apps. Run after `bun run build`:  `bun run verify`.
+ * shipped apps. Run after `bun run build`:  `bun run verify`.
  *
  * Drift protection: if a token edit or a build change silently shifts one of
  * these load-bearing values, this fails loudly instead of shipping a wrong
@@ -126,7 +126,7 @@ check('kt NockerlSize.sheetMax', ktDim('NockerlSize','sheetMax'), '640.dp');
 check('swift NockerlSize.sheetMax',
   swift.split('enum NockerlSize {')[1]?.split('\n}')[0]?.match(/static let sheetMax: CGFloat = ([0-9.]+)/)?.[1], '640');
 
-console.log('--- Border (design-laws §2: cyan-stroke weight is SEMANTIC) ---');
+console.log('--- Border (the weight of a cyan stroke says what it is for) ---');
 // The three weights must stay DISTINCT and must agree across all three platforms: collapsing
 // selection onto floating is exactly the drift this check normalizes away.
 check('web --border-width-floating', cssVar(':root','--border-width-floating'), '1.5px');

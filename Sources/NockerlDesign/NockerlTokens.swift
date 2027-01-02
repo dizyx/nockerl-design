@@ -370,7 +370,7 @@ public enum NockerlShadowTintAlpha {
     public static let sheet: Double = 0.35
 }
 
-/// Cyan-stroke weight scale (pt). The weight is SEMANTIC (design-laws §2):
+/// Cyan-stroke weight scale (pt). The weight says what a border is for:
 /// widthFloating = hovering ON TOP of content; widthSelection = a CHOICE state
 /// (pair with NockerlBorderOpacity.selection); widthIndicator = the sliding marker bar.
 public enum NockerlBorder {

@@ -377,7 +377,7 @@ object NockerlShadowTintAlpha {
     val sheet = 0.35f
 }
 
-/** Cyan-stroke weight scale (dp). The weight is SEMANTIC (design-laws §2):
+/** Cyan-stroke weight scale (dp). The weight says what a border is for:
  *  widthFloating = hovering ON TOP of content; widthSelection = a CHOICE state
  *  (pair with NockerlBorderOpacity.selection); widthIndicator = the sliding marker bar. */
 object NockerlBorder {
