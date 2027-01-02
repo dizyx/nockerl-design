@@ -185,6 +185,20 @@ public struct NockerlGroundChoice: View {
         }
     }
 
+    /// Exact slanted polygon shape for strip `index`, used both to clip the strip and as its
+    /// hit area in `nockerlOnPress(in:)`.
+    static func stripShape(at index: Int, isRow: Bool, inset: CGFloat = 0) -> GroundStripShape {
+        let count = NockerlGround.allCases.count
+        let position: StripPosition = index == 0 ? .first : (index == count - 1 ? .last : .middle)
+        return GroundStripShape(
+            isRow: isRow,
+            position: position,
+            cut: isRow ? cutRow : cutStack,
+            inset: inset,
+            cornerRadius: NockerlRadius.control
+        )
+    }
+
     /// Computes exact overlapping frames for all eight strips inside `containerWidth`.
     static func stripFrames(containerWidth: CGFloat, selectedIndex: Int) -> [CGRect] {
         let count = NockerlGround.allCases.count
@@ -218,7 +232,7 @@ public struct NockerlGroundChoice: View {
 
 // MARK: - Strip position & polygon shape
 
-private enum StripPosition {
+enum StripPosition {
     case first
     case middle
     case last
@@ -226,7 +240,7 @@ private enum StripPosition {
 
 /// Slanted parallelogram (with rounded outer corners on the first and last strip) matching the
 /// `clip-path: polygon(...)` geometry of the web ground choice.
-private struct GroundStripShape: Shape {
+struct GroundStripShape: Shape {
     let isRow: Bool
     let position: StripPosition
     let cut: CGFloat
@@ -333,20 +347,8 @@ private struct GroundChoiceStrip: View {
             let h = geo.size.height
             let isRow = overrideIsRow ?? (abs(h - NockerlGroundChoice.rowHigh) < 1.0 && w > 0)
             let cut = isRow ? NockerlGroundChoice.cutRow : NockerlGroundChoice.cutStack
-            let outerShape = GroundStripShape(
-                isRow: isRow,
-                position: position,
-                cut: cut,
-                inset: 0,
-                cornerRadius: NockerlRadius.control
-            )
-            let innerShape = GroundStripShape(
-                isRow: isRow,
-                position: position,
-                cut: cut,
-                inset: ringInset,
-                cornerRadius: NockerlRadius.control
-            )
+            let outerShape = NockerlGroundChoice.stripShape(at: index, isRow: isRow)
+            let innerShape = NockerlGroundChoice.stripShape(at: index, isRow: isRow, inset: ringInset)
             let logicalSize = fixedGroundSize(isRow: isRow, stripWidth: w)
 
             ZStack(alignment: .bottomLeading) {

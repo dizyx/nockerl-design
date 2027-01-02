@@ -195,13 +195,15 @@ final class FacetedBackgroundTests: XCTestCase {
         guard GroundMetalEngine.shared != nil else { throw XCTSkip("No Metal device available") }
         let host = InAWindow(width: 300, height: 200) {
             NockerlFacetedBackground(ground: .plates)
+                .environment(\._accessibilityReduceMotion, false)
         }
         defer {
             host.window.contentView = nil
             host.close()
         }
 
-        XCTAssertTrue(GroundHostClock.shared.isRunning, "clock must run while window is visible")
+        let envInfo = "reduceMotion=\(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion) isVisible=\(host.window.isVisible) isHidden=\(NSApp.isHidden)"
+        XCTAssertTrue(GroundHostClock.shared.isRunning, "clock must run while window is visible (\(envInfo))")
 
         // Closing a retained window (`isReleasedWhenClosed = false`) stops the clock, and reopening resumes it.
         host.window.close()
@@ -297,8 +299,68 @@ final class FacetedBackgroundTests: XCTestCase {
         }
     }
 
+    /// Proves that the slanted `GroundStripShape` passed to `nockerlOnPress(in:)` contains the
+    /// visible side of each overlap wedge and excludes the hidden side, in both row and stacked
+    /// layouts. Runs everywhere, including headless hosts where synthetic mouse events do not reach
+    /// SwiftUI tap gestures.
+    func testGroundChoiceSlantedStripAreasSeparateOverlapWedges() {
+        func stripContains(_ frames: [CGRect], isRow: Bool, index: Int, point: CGPoint) -> Bool {
+            let rect = frames[index]
+            let local = CGPoint(x: point.x - rect.minX, y: point.y - rect.minY)
+            return NockerlGroundChoice
+                .stripShape(at: index, isRow: isRow)
+                .path(in: CGRect(origin: .zero, size: rect.size))
+                .contains(local)
+        }
+
+        // Row mode (760 x 220), Plates (index 0) selected: strip 1 (Folded paper) and strip 2 (Lines)
+        // share an overlap rectangle where a rectangular hit area lets Lines steal clicks on Folded paper.
+        let rowFrames = NockerlGroundChoice.stripFrames(containerWidth: 760, selectedIndex: 0)
+        let rowTop = CGPoint(x: 320, y: 20)
+        let rowBottom = CGPoint(x: 325, y: 200)
+        XCTAssertTrue(rowFrames[1].contains(rowTop) && rowFrames[2].contains(rowTop), "point must lie in the overlap box")
+        XCTAssertTrue(stripContains(rowFrames, isRow: true, index: 1, point: rowTop), "upper wedge belongs to Folded paper")
+        XCTAssertFalse(stripContains(rowFrames, isRow: true, index: 2, point: rowTop), "Lines' slanted area must exclude upper wedge")
+        XCTAssertTrue(rowFrames[1].contains(rowBottom) && rowFrames[2].contains(rowBottom), "point must lie in the overlap box")
+        XCTAssertFalse(stripContains(rowFrames, isRow: true, index: 1, point: rowBottom), "Folded paper's slanted area must exclude lower wedge")
+        XCTAssertTrue(stripContains(rowFrames, isRow: true, index: 2, point: rowBottom), "lower wedge belongs to Lines")
+
+        // Stacked mode (360 x 617), Plates (index 0) selected: strip 1 (Folded paper) and strip 2 (Lines).
+        let stackFrames = NockerlGroundChoice.stripFrames(containerWidth: 360, selectedIndex: 0)
+        let stackLeft = CGPoint(x: 30, y: 240)
+        let stackRight = CGPoint(x: 330, y: 240)
+        XCTAssertTrue(stackFrames[1].contains(stackLeft) && stackFrames[2].contains(stackLeft), "point must lie in the overlap box")
+        XCTAssertTrue(stripContains(stackFrames, isRow: false, index: 1, point: stackLeft), "left wedge belongs to Folded paper")
+        XCTAssertFalse(stripContains(stackFrames, isRow: false, index: 2, point: stackLeft), "Lines' slanted area must exclude left wedge")
+        XCTAssertTrue(stackFrames[1].contains(stackRight) && stackFrames[2].contains(stackRight), "point must lie in the overlap box")
+        XCTAssertFalse(stripContains(stackFrames, isRow: false, index: 1, point: stackRight), "Folded paper's slanted area must exclude right wedge")
+        XCTAssertTrue(stripContains(stackFrames, isRow: false, index: 2, point: stackRight), "right wedge belongs to Lines")
+    }
+
+    @MainActor
+    private func hostDeliversSyntheticClicks() throws -> Bool {
+        var tapped = false
+        let win = clickWindow(width: 120, height: 120) {
+            Color.clear
+                .frame(width: 120, height: 120)
+                .contentShape(Rectangle())
+                .onTapGesture { tapped = true }
+        }
+        defer {
+            win.contentView = nil
+            win.orderOut(nil)
+            win.close()
+        }
+        try click(win, x: 60, y: 60)
+        return tapped
+    }
+
     @MainActor
     func testGroundChoiceClickHitsSlantedWedgeInRowAndStackedModes() throws {
+        try XCTSkipUnless(
+            try hostDeliversSyntheticClicks(),
+            "This host does not deliver synthetic mouse events to SwiftUI tap gestures in a background window."
+        )
         // Row mode (760 x 220): with Plates (strip 0) selected, strip 1 (Folded paper) and strip 2 (Lines)
         // overlap horizontally across x in [308, 335]. Near the top (320, 20) is visually Folded paper
         // inside Lines' bounding rectangle; near the bottom (325, 200) is visually Lines.
