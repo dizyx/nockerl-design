@@ -284,7 +284,7 @@ test('the list of all projects keeps the open organization by id across renames 
   const edited: string[] = [];
   host = document.body.appendChild(document.createElement('div'));
   root = createRoot(host);
-  const renderGroups = async (groups: { id?: string; name: string; projects: { id: string; name: string }[] }[]): Promise<void> => {
+  const renderGroups = async (groups: { id?: string | undefined; name: string; projects: { id: string; name: string }[] }[]): Promise<void> => {
     await act(() =>
       root!.render(
         <NockerlNavLine
