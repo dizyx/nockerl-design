@@ -251,10 +251,10 @@ async function testMessageWave(): Promise<{ ringMean: number; farMean: number; r
   };
 }
 
-function mountOne(width: number, height: number): Promise<{ cssW: number; cssH: number; pw: number; ph: number; dpr: number }> {
+function mountOne(width: number, height: number, scale = 1): Promise<{ cssW: number; cssH: number; pw: number; ph: number; dpr: number }> {
   flushSync(() =>
     root.render(
-      <div style={{ width, height, position: 'relative' }}>
+      <div style={{ width, height, position: 'relative', transform: scale === 1 ? undefined : `scale(${scale})` }}>
         <NockerlFacetedBackground bare reduced ground="plates" />
       </div>,
     ),

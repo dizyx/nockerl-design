@@ -116,10 +116,17 @@ test('with emulated deviceScaleFactor 2, the ground draws at full backing pixel 
   try {
     await scaled.goto(page.url());
     const res = await scaled.evaluate(() =>
-      (globalThis as unknown as { mountOne: (w: number, h: number) => Promise<{ cssW: number; cssH: number; pw: number; ph: number; dpr: number }> }).mountOne(443, 900),
+      (globalThis as unknown as { mountOne: (w: number, h: number, s?: number) => Promise<{ cssW: number; cssH: number; pw: number; ph: number; dpr: number }> }).mountOne(443, 900),
     );
     expect(res).toEqual({ cssW: 443, cssH: 900, pw: 886, ph: 1800, dpr: 2 });
   } finally {
     await scaled.close();
   }
+}, 30_000);
+
+test('a ground inside a box with scale(0.9) keeps its layout backing pixel size', async () => {
+  const res = await page.evaluate(() =>
+    (globalThis as unknown as { mountOne: (w: number, h: number, s?: number) => Promise<{ cssW: number; cssH: number; pw: number; ph: number; dpr: number }> }).mountOne(400, 300, 0.9),
+  );
+  expect([Math.round(res.cssW), Math.round(res.cssH), res.pw, res.ph]).toEqual([360, 270, 400, 300]);
 }, 30_000);

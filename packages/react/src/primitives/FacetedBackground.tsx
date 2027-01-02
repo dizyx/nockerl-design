@@ -140,7 +140,24 @@ function watchPaintInputs(
           watchAncestors();
           const last = entries[entries.length - 1];
           const box = last?.devicePixelContentBoxSize?.[0];
-          onChange(box && box.inlineSize > 0 && box.blockSize > 0 ? { w: box.inlineSize, h: box.blockSize } : null);
+          if (!box || box.inlineSize <= 0 || box.blockSize <= 0) {
+            onChange(null);
+            return;
+          }
+          const cssBox = last?.contentBoxSize?.[0];
+          const cssW = cssBox ? cssBox.inlineSize : last?.contentRect?.width;
+          const cssH = cssBox ? cssBox.blockSize : last?.contentRect?.height;
+          const rawDpr = window.devicePixelRatio || 1;
+          // Real screens agree with CSS * dpr apart from subpixel edge snapping (at most 2 device px).
+          // Browsers emulating deviceScaleFactor can report CSS pixels in devicePixelContentBoxSize; drop it then.
+          const agrees =
+            cssW === undefined ||
+            cssH === undefined ||
+            cssW <= 0 ||
+            cssH <= 0 ||
+            (Math.abs(box.inlineSize - Math.round(cssW * rawDpr)) <= 2 &&
+              Math.abs(box.blockSize - Math.round(cssH * rawDpr)) <= 2);
+          onChange(agrees ? { w: box.inlineSize, h: box.blockSize } : null);
         })
       : null;
 
@@ -185,25 +202,14 @@ export function GroundCanvas({ ground, reduced = false, zoom = 1, stillAt, class
     const measure = (): { pw: number; ph: number; drawDpr: number } => {
       const rawDpr = window.devicePixelRatio || 1;
       const screenDpr = Math.min(rawDpr, 3);
-      const rect = canvas.getBoundingClientRect();
-      const expectedW = Math.round(rect.width * rawDpr);
-      const expectedH = Math.round(rect.height * rawDpr);
-      // Real screens agree with CSS * dpr apart from subpixel edge snapping (at most 2 device px).
-      // Browsers emulating deviceScaleFactor can report CSS pixels in devicePixelContentBoxSize; ignore it then.
-      const trustDevPx =
-        devPx !== null &&
-        devPx.w > 0 &&
-        devPx.h > 0 &&
-        (rect.width <= 0 ||
-          rect.height <= 0 ||
-          (Math.abs(devPx.w - expectedW) <= 2 && Math.abs(devPx.h - expectedH) <= 2));
       let pw: number;
       let ph: number;
-      if (trustDevPx) {
+      if (devPx) {
         const cap = rawDpr > 3 ? 3 / rawDpr : 1;
         pw = Math.max(1, Math.round(devPx.w * cap));
         ph = Math.max(1, Math.round(devPx.h * cap));
       } else {
+        const rect = canvas.getBoundingClientRect();
         pw = Math.max(1, Math.round(rect.width * screenDpr));
         ph = Math.max(1, Math.round(rect.height * screenDpr));
       }

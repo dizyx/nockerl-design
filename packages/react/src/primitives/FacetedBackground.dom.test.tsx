@@ -155,11 +155,21 @@ function setRect(el: Element, rect: { left?: number | undefined; top?: number | 
   } as DOMRect);
 }
 
-function fireResize(canvas: HTMLCanvasElement, width: number, height: number, devBox?: { inlineSize: number; blockSize: number }): void {
-  setRect(canvas, { width, height });
+function fireResize(
+  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
+  devBox?: { inlineSize: number; blockSize: number },
+  rectSize?: { width: number; height: number },
+): void {
+  setRect(canvas, rectSize ?? { width, height });
   const cb = resizeCallbacks.get(canvas);
   if (!cb) return;
-  const entry = (devBox ? { target: canvas, devicePixelContentBoxSize: [devBox] } : { target: canvas }) as unknown as ResizeObserverEntry;
+  const contentBoxSize = [{ inlineSize: width, blockSize: height }];
+  const contentRect = { width, height };
+  const entry = (
+    devBox ? { target: canvas, contentBoxSize, contentRect, devicePixelContentBoxSize: [devBox] } : { target: canvas, contentBoxSize, contentRect }
+  ) as unknown as ResizeObserverEntry;
   act(() => cb([entry]));
 }
 
@@ -705,6 +715,12 @@ test('keeps exact devicePixelContentBoxSize on real screens across all scales, a
       dpr,
     });
   }
+
+  // Inside a transformed container (e.g. scale(0.9)), getBoundingClientRect shrinks while layout contentBoxSize and
+  // devicePixelContentBoxSize still agree: the canvas keeps its layout backing pixels and does not jump.
+  (window as unknown as { devicePixelRatio: number }).devicePixelRatio = 2;
+  fireResize(canvas, 400, 300, { inlineSize: 800, blockSize: 600 }, { width: 360, height: 270 });
+  expect(sizeOf(), 'scaled container').toEqual({ pw: 800, ph: 600, dpr: 2 });
 });
 
 // ─── less motion ──────────────────────────────────────────────────────────────
