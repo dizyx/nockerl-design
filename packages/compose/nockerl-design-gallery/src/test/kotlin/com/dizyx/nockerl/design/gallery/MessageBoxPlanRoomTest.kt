@@ -15,6 +15,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
@@ -255,6 +256,23 @@ class MessageBoxPlanRoomTest {
                 "inside 240: ${at240.first().second.left}..${at240.last().second.right} vs $boxLeft..${boxLeft + 240}",
                 at240.first().second.left >= boxLeft && at240.last().second.right <= boxLeft + 240f,
             )
+        }
+    }
+
+    @Test
+    fun `open for what runs, with all four tags at 443, it comes to rest and keeps its tag`() {
+        box.running = BoxOverChat().running
+        box.question = box.asks("q1").copy(expanded = false)
+        box.plan = NockerlPlan(Five)
+        box.stops = true
+        showBox {
+            runningTag().performClick()
+            // This waits until nobody asks for a next picture, and gives up after a minute.
+            waitForIdle()
+            assertTrue("open", isOpen(RunningTag))
+            runningTag().performClick()
+            waitForIdle()
+            assertEquals("closed again", false, isOpen(RunningTag))
         }
     }
 
