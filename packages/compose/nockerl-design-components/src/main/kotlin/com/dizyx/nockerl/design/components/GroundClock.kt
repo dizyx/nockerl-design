@@ -50,6 +50,18 @@ internal class GroundClock(
     var currentFrameNanos: Long = INVALID_NANOS
         private set
 
+    /** Predicted ground time for the next tick (1/30 s ahead), used by the off-thread builder. */
+    var nextTime: Double = STILL
+        private set
+
+    /** Predicted frame timestamp for the next tick (1/30 s ahead), so waves match when shown. */
+    var nextTickNanos: Long = INVALID_NANOS
+        private set
+
+    /** False on the final tick before entering rest, so no speculative next frame is queued. */
+    var hasNextTick: Boolean = true
+        private set
+
     /** Monotonic counter incremented on each rendered frame; read only inside draw blocks. */
     var tick: Int by mutableIntStateOf(0)
         private set
@@ -97,6 +109,9 @@ internal class GroundClock(
                 lastActivityNanos = INVALID_NANOS
                 lastWaveNanos = INVALID_NANOS
                 currentFrameNanos = INVALID_NANOS
+                nextTickNanos = INVALID_NANOS
+                nextTime = time
+                hasNextTick = true
                 speed = 1.0
                 pendingWake = true
                 pendingWave = false
@@ -123,6 +138,24 @@ internal class GroundClock(
         }
     }
 
+    private fun updatePrediction(now: Long) {
+        val runsNext = shouldRun(now)
+        hasNextTick = runsNext
+        if (!runsNext) {
+            nextTime = time
+            nextTickNanos = now
+            return
+        }
+        val activeNext = isActive(now + TARGET_STEP_NANOS)
+        val goal = if (activeNext) 1.0 else 0.0
+        var predictedSpeed = speed + (goal - speed) * (1.0 - exp(-TARGET_STEP_SECONDS / SPEED_TAU_SECONDS))
+        if (!activeNext && predictedSpeed < STOP_SPEED) {
+            predictedSpeed = 0.0
+        }
+        nextTime = time + TARGET_STEP_SECONDS * predictedSpeed
+        nextTickNanos = now + TARGET_STEP_NANOS
+    }
+
     private suspend fun loop() {
         while (true) {
             wakeSignal.tryReceive()
@@ -133,17 +166,20 @@ internal class GroundClock(
                 currentFrameNanos = now
                 if (!shouldRun(now)) {
                     speed = 0.0
+                    hasNextTick = false
                     isResting = true
                     lastFrameNanos = INVALID_NANOS
                     wakeSignal.receive()
                     isResting = false
                     continue
                 }
+                updatePrediction(now)
                 tick++
                 continue
             }
             if (!shouldRun(lastFrameNanos)) {
                 speed = 0.0
+                hasNextTick = false
                 isResting = true
                 lastFrameNanos = INVALID_NANOS
                 wakeSignal.receive()
@@ -171,6 +207,7 @@ internal class GroundClock(
                 speed = 0.0
             }
             time += past * speed
+            updatePrediction(frame)
             tick++
         }
     }
@@ -182,6 +219,8 @@ internal class GroundClock(
         const val WAVE_LASTS_NANOS: Long = (WAVE_LASTS * 1_000_000_000.0).toLong()
         const val DELAY_MILLIS: Long = 24L
         const val MIN_FRAME_NANOS: Long = 31_800_000L
+        const val TARGET_STEP_NANOS: Long = 33_333_333L
+        const val TARGET_STEP_SECONDS: Double = 1.0 / 30.0
         const val MAX_STEP_SECONDS: Double = 0.120
         const val SPEED_TAU_SECONDS: Double = 0.9
         const val STOP_SPEED: Double = 0.004

@@ -28,11 +28,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.preferredFrameRate
 import androidx.compose.ui.unit.IntSize
 import com.dizyx.nockerl.design.components.ground.STILL
-import com.dizyx.nockerl.design.components.ground.Shapes
-import com.dizyx.nockerl.design.components.ground.View
-import com.dizyx.nockerl.design.components.ground.WAVE_LASTS
-import com.dizyx.nockerl.design.components.ground.Wave
-import com.dizyx.nockerl.design.components.ground.buildGround
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.LocalNockerlGround
 import com.dizyx.nockerl.design.tokens.LocalNockerlOnTriangles
@@ -47,9 +42,10 @@ import kotlin.math.roundToInt
  * graphics chip, carrying waves from [LocalNockerlWaves], and resting after two minutes without
  * activity.
  *
- * On older Android, in previews, on software bitmaps, and in Robolectric tests it draws one still
- * picture at 24 seconds from the software rasterizer, kept while size, density, color, and ground
- * stay the same.
+ * While moving, the next frame's arithmetic and mesh are built on a worker thread so `drawBehind`
+ * only calls `drawMesh`. On older Android, in previews, on software bitmaps, and in Robolectric
+ * tests it draws one still picture at 24 seconds from the software rasterizer, kept while size,
+ * density, color, and ground stay the same.
  *
  * Motion stops automatically when system animations are turned off, and follows changes to that
  * setting while on screen.
@@ -129,6 +125,10 @@ internal fun GroundSurface(
     val canRun = animate && !paused && !isInspection && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
     var runs by remember { mutableStateOf(false) }
 
+    DisposableEffect(state) {
+        onDispose { state.dispose() }
+    }
+
     DisposableEffect(waves, clock, state) {
         val listener =
             NockerlWaves.WaveListener { event ->
@@ -189,10 +189,8 @@ internal fun GroundSurface(
                     if (widthPx <= 0 || heightPx <= 0) return@drawBehind
                     val effectiveDpr = (density * zoom).toDouble().coerceAtLeast(0.01)
                     val active = runs
-                    if (active) {
-                        // Reading tick here subscribes only the draw phase, never recomposition.
-                        clock.tick
-                    }
+                    // Reading tick here subscribes only the draw phase, never recomposition.
+                    val currentTick = if (active) clock.tick else STILL_TICK
                     val nativeCanvas = drawContext.canvas.nativeCanvas
                     val useMesh =
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
@@ -201,28 +199,20 @@ internal fun GroundSurface(
                             nativeCanvas.isHardwareAccelerated
                     var drewMesh = false
                     if (useMesh) {
-                        val w = size.width / effectiveDpr
-                        val h = size.height / effectiveDpr
-                        val view = state.view
-                        view.w = w
-                        view.h = h
-                        view.dpr = effectiveDpr
-                        if (active) {
-                            view.time = clock.time
-                            state.fillViewWaves(clock.currentFrameNanos, w, h, effectiveDpr)
-                        } else {
-                            view.time = STILL
-                            view.waveCount = 0
-                        }
-                        state.shapes.begin(effectiveDpr)
-                        buildGround(ground, state.shapes, view)
                         drewMesh =
-                            state.meshDrawer().draw(
+                            state.drawHardware(
                                 canvas = nativeCanvas,
-                                shapes = state.shapes,
-                                widthPx = size.width,
-                                heightPx = size.height,
-                                dpr = effectiveDpr.toFloat(),
+                                tick = currentTick,
+                                ground = ground,
+                                widthPx = widthPx,
+                                heightPx = heightPx,
+                                dpr = effectiveDpr,
+                                nowTime = if (active) clock.time else STILL,
+                                nowFrameNanos = if (active) clock.currentFrameNanos else GroundClock.INVALID_NANOS,
+                                nextTime = clock.nextTime,
+                                nextFrameNanos = clock.nextTickNanos,
+                                running = active,
+                                scheduleNext = active && clock.hasNextTick,
                                 baseR = srgb.red,
                                 baseG = srgb.green,
                                 baseB = srgb.blue,
@@ -251,171 +241,6 @@ internal fun GroundSurface(
     )
 }
 
-/** Per-ground mutable buffers and wave list; kept across frames so drawing allocates nothing. */
-internal class GroundInstanceState {
-    val shapes = Shapes()
-    val view = View(waves = Array(MAX_WAVES) { Wave() }, waveCount = 0)
-    val stillCache = GroundStillCache()
-    private var mesh: Any? = null
-
-    var windowPosX: Float = 0f
-    var windowPosY: Float = 0f
-    var hasPosition: Boolean = false
-    var isRunning: Boolean = false
-
-    private var lastW: Double = 0.0
-    private var lastH: Double = 0.0
-    private var lastDpr: Double = 1.0
-
-    fun updateGeometry(
-        windowX: Float,
-        windowY: Float,
-        w: Double,
-        h: Double,
-        dpr: Double,
-    ) {
-        windowPosX = windowX
-        windowPosY = windowY
-        hasPosition = true
-        lastW = w
-        lastH = h
-        lastDpr = dpr
-    }
-
-    private val waveX = DoubleArray(MAX_WAVES)
-    private val waveY = DoubleArray(MAX_WAVES)
-    private val waveStartNanos = LongArray(MAX_WAVES)
-    private val waveMuch = DoubleArray(MAX_WAVES)
-    private val wavePending = BooleanArray(MAX_WAVES)
-    private val waveFraction = FloatArray(MAX_WAVES)
-    private var activeCount = 0
-
-    internal val activeWaveCount: Int get() = activeCount
-
-    @androidx.annotation.RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    fun meshDrawer(): GroundMeshDrawer {
-        val existing = mesh
-        if (existing != null) return existing as GroundMeshDrawer
-        val created = GroundMeshDrawer()
-        mesh = created
-        return created
-    }
-
-    fun clearWaves() {
-        activeCount = 0
-        view.waveCount = 0
-    }
-
-    fun onWave(
-        event: NockerlWaves.WaveEvent,
-        nowNanos: Long,
-    ) {
-        if (nowNanos != GroundClock.INVALID_NANOS) prune(nowNanos)
-        val idx =
-            if (activeCount < MAX_WAVES) {
-                activeCount++
-            } else {
-                // Drop the oldest wave when the small ring buffer is full.
-                for (i in 1 until MAX_WAVES) {
-                    waveX[i - 1] = waveX[i]
-                    waveY[i - 1] = waveY[i]
-                    waveStartNanos[i - 1] = waveStartNanos[i]
-                    waveMuch[i - 1] = waveMuch[i]
-                    wavePending[i - 1] = wavePending[i]
-                    waveFraction[i - 1] = waveFraction[i]
-                }
-                MAX_WAVES - 1
-            }
-        val pos = event.windowPosition
-        if (pos != null && hasPosition && lastW > 0.0) {
-            waveX[idx] = (pos.x - windowPosX).toDouble() / lastDpr
-            waveY[idx] = (pos.y - windowPosY).toDouble() / lastDpr
-            wavePending[idx] = false
-        } else if (pos == null && lastW > 0.0 && lastH > 0.0) {
-            waveX[idx] = lastW * event.widthFraction
-            waveY[idx] = lastH
-            wavePending[idx] = false
-        } else {
-            waveX[idx] = (pos?.x ?: Float.NaN).toDouble()
-            waveY[idx] = (pos?.y ?: Float.NaN).toDouble()
-            waveFraction[idx] = event.widthFraction
-            wavePending[idx] = true
-        }
-        waveStartNanos[idx] = GroundClock.INVALID_NANOS
-        waveMuch[idx] = event.much
-    }
-
-    fun fillViewWaves(
-        nowNanos: Long,
-        w: Double,
-        h: Double,
-        dpr: Double,
-    ) {
-        lastW = w
-        lastH = h
-        lastDpr = dpr
-        if (nowNanos == GroundClock.INVALID_NANOS) {
-            view.waveCount = 0
-            return
-        }
-        var keep = 0
-        val dst = view.waves
-        for (i in 0 until activeCount) {
-            if (waveStartNanos[i] == GroundClock.INVALID_NANOS) {
-                waveStartNanos[i] = nowNanos
-            }
-            val age = ((nowNanos - waveStartNanos[i]) / 1e9).coerceAtLeast(0.0)
-            if (age > WAVE_LASTS) continue
-            if (wavePending[i]) {
-                if (!waveX[i].isNaN() && hasPosition) {
-                    waveX[i] = (waveX[i] - windowPosX) / dpr
-                    waveY[i] = (waveY[i] - windowPosY) / dpr
-                } else {
-                    waveX[i] = w * waveFraction[i]
-                    waveY[i] = h
-                }
-                wavePending[i] = false
-            }
-            if (keep != i) {
-                waveX[keep] = waveX[i]
-                waveY[keep] = waveY[i]
-                waveStartNanos[keep] = waveStartNanos[i]
-                waveMuch[keep] = waveMuch[i]
-                wavePending[keep] = false
-            }
-            val target = dst[keep]
-            target.x = waveX[keep]
-            target.y = waveY[keep]
-            target.age = age
-            target.much = waveMuch[keep]
-            keep++
-        }
-        activeCount = keep
-        view.waveCount = keep
-    }
-
-    private fun prune(nowNanos: Long) {
-        var keep = 0
-        for (i in 0 until activeCount) {
-            val started = waveStartNanos[i]
-            if (started != GroundClock.INVALID_NANOS && ((nowNanos - started) / 1e9) > WAVE_LASTS) continue
-            if (keep != i) {
-                waveX[keep] = waveX[i]
-                waveY[keep] = waveY[i]
-                waveStartNanos[keep] = waveStartNanos[i]
-                waveMuch[keep] = waveMuch[i]
-                wavePending[keep] = wavePending[i]
-                waveFraction[keep] = waveFraction[i]
-            }
-            keep++
-        }
-        activeCount = keep
-    }
-
-    private companion object {
-        const val MAX_WAVES = 8
-    }
-}
-
+private const val STILL_TICK = -1
 private const val TARGET_FRAME_RATE = 30f
 private val IS_ROBOLECTRIC: Boolean = Build.FINGERPRINT.equals("robolectric", ignoreCase = true)

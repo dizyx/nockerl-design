@@ -22,11 +22,14 @@ import com.dizyx.nockerl.design.tokens.NockerlGround
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import kotlin.math.floor
 
 /**
- * Hardware renderer for Android 14+ (API 34+): draws the triangle list of [Shapes] in a single
- * [Mesh] call from a persistent direct [FloatBuffer].
+ * Hardware renderer for Android 14+ (API 34+): builds an [android.graphics.Mesh] from [Shapes] in
+ * a persistent direct [FloatBuffer] (safe to run on a background thread) and draws a built [Mesh]
+ * on the main thread by setting only the `base` color uniform and calling `drawMesh`.
  *
  * Each vertex carries 6 floats: `(x, y)` in points, `gray` offset, `solid` opacity, and `(inside,
  * also)` distances to two smooth edges. Fragment shading matches `fill.ts` (`dot` noise on pixel
@@ -42,19 +45,16 @@ internal class GroundMeshDrawer {
             isDither = false
         }
 
-    fun draw(
-        canvas: Canvas,
+    /** Copies [shapes] into the persistent direct buffer and builds one immutable [Mesh]. */
+    fun buildMesh(
         shapes: Shapes,
         widthPx: Float,
         heightPx: Float,
         dpr: Float,
-        baseR: Float,
-        baseG: Float,
-        baseB: Float,
-    ): Boolean {
-        val spec = specification ?: return false
+    ): Mesh? {
+        val spec = specification ?: return null
         val vertexCount = shapes.many
-        if (vertexCount <= 0 || widthPx <= 0f || heightPx <= 0f) return true
+        if (vertexCount <= 0 || widthPx <= 0f || heightPx <= 0f) return null
         val floatCount = vertexCount * SIZE
         if (buffer.capacity() < floatCount) {
             var next = buffer.capacity()
@@ -67,10 +67,36 @@ internal class GroundMeshDrawer {
         bounds.set(0f, 0f, widthPx, heightPx)
         val mesh = Mesh(spec, Mesh.TRIANGLES, buffer, vertexCount, bounds)
         mesh.setFloatUniform("dpr", dpr)
+        return mesh
+    }
+
+    /** Draws a pre-built [mesh] on the main thread. A color change updates only the uniform. */
+    fun drawMesh(
+        canvas: Canvas,
+        mesh: Mesh,
+        baseR: Float,
+        baseG: Float,
+        baseB: Float,
+    ) {
         mesh.setFloatUniform("base", baseR, baseG, baseB)
         // BlendMode.DST passes the mesh's premultiplied fragment output straight to the canvas
         // (ignoring Paint color), then composites with Paint's default SRC_OVER.
         canvas.drawMesh(mesh, BlendMode.DST, paint)
+    }
+
+    /** Convenience for building and drawing in one call. */
+    fun draw(
+        canvas: Canvas,
+        shapes: Shapes,
+        widthPx: Float,
+        heightPx: Float,
+        dpr: Float,
+        baseR: Float,
+        baseG: Float,
+        baseB: Float,
+    ): Boolean {
+        val mesh = buildMesh(shapes, widthPx, heightPx, dpr) ?: return false
+        drawMesh(canvas, mesh, baseR, baseG, baseB)
         return true
     }
 
@@ -126,6 +152,15 @@ internal class GroundMeshDrawer {
                     MeshSpecification.ALPHA_TYPE_PREMULTIPLIED,
                 )
             }.getOrNull()
+        }
+    }
+}
+
+/** Shared single-thread daemon executor for off-main-thread ground arithmetic and Mesh building. */
+internal object GroundWorker {
+    val executor: ExecutorService by lazy {
+        Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "nockerl-ground").apply { isDaemon = true }
         }
     }
 }
