@@ -181,6 +181,8 @@ var expanded by mutableStateOf(false)
 
 // == faceted-background
 @Composable fun ChatFeed() {}
+val savedGroundId: String? = null
+fun saveGroundId(id: String) {}
 
 // == file-viewer
 class Word(val text: String, val isCode: Boolean)

@@ -8,8 +8,8 @@ never re-invent the tokens/theme.
 
 | Coordinate | What |
 |---|---|
-| `com.dizyx.nockerl:design-tokens` | The token + theme layer: `NockerlColors` + palettes, `ThemeMode` / `LocalNockerlColors`, `NockerlTheme` (Activity-safe), `NockerlTypography` (**Outfit**, thin-forward), `NockerlShapes` (**card = 16**), and the "lit from above" material (`NockerlElevation`, `nockerlShadow`, `nockerlLitSurface`, `NockerlSurface`, `NockerlCard`). Two fonts are bundled in the library: Outfit for text, and Space Mono for code (`nockerlMono()` on any text style). |
-| `com.dizyx.nockerl:design-components` | The component layer: buttons and controls (`NockerlButton`, `NockerlIconButton`, `NockerlChip`, `NockerlSegmented`, `NockerlSwitch`), inputs and form rows (`NockerlTextField`, `NockerlTextArea`, `NockerlSelect`, `NockerlCombobox`, `NockerlCheckbox`, `NockerlFormSection`, `NockerlSettingsRow`), what opens above the page (`NockerlBottomSheet`, `NockerlDialog`, `NockerlMenu`, `NockerlFileViewer`), rows (`NockerlListItemRow`), lists (`NockerlChanges`), navigation (`NockerlNavLine`, `NockerlProjectPage`, `NockerlSessionChipsBar`, `NockerlPageHead`, `NockerlTabs`, `NockerlNavSurface`), feedback (`NockerlBanner`, `NockerlCallout`, `NockerlToast`, `NockerlSpinner`, `NockerlStatusDot`), a chat (`NockerlMessage`, `NockerlSystemLine`, `NockerlCodeBlock`, `NockerlToolCard`, `NockerlThinking`, `NockerlKeyValue`, `NockerlDiff`, `NockerlSubagentCard`, `nockerlProseStyle` for text from a parser, `NockerlChatInput`, `NockerlApprovalContent`), and a recording (`NockerlRecordingHud`). Plus `Modifier.longPressPop`. This layer depends on `design-tokens`. |
+| `com.dizyx.nockerl:design-tokens` | The token + theme layer: `NockerlColors` + palettes, `ThemeMode` / `LocalNockerlColors`, `NockerlGround` / `LocalNockerlGround`, `NockerlTheme` (Activity-safe), `NockerlTypography` (**Outfit**, thin-forward), `NockerlShapes` (**card = 16**), and the "lit from above" material (`NockerlElevation`, `nockerlShadow`, `nockerlLitSurface`, `NockerlSurface`, `NockerlCard`). Two fonts are bundled in the library: Outfit for text, and Space Mono for code (`nockerlMono()` on any text style). |
+| `com.dizyx.nockerl:design-components` | The component layer: buttons and controls (`NockerlButton`, `NockerlIconButton`, `NockerlChip`, `NockerlSegmented`, `NockerlSwitch`), inputs and form rows (`NockerlTextField`, `NockerlTextArea`, `NockerlSelect`, `NockerlCombobox`, `NockerlCheckbox`, `NockerlFormSection`, `NockerlSettingsRow`), the eight geometric grounds (`NockerlFacetedBackground`, `NockerlGroundChoice`, `LocalNockerlWaves`), what opens above the page (`NockerlBottomSheet`, `NockerlDialog`, `NockerlMenu`, `NockerlFileViewer`), rows (`NockerlListItemRow`), lists (`NockerlChanges`), navigation (`NockerlNavLine`, `NockerlProjectPage`, `NockerlSessionChipsBar`, `NockerlPageHead`, `NockerlTabs`, `NockerlNavSurface`), feedback (`NockerlBanner`, `NockerlCallout`, `NockerlToast`, `NockerlSpinner`, `NockerlStatusDot`), a chat (`NockerlMessage`, `NockerlSystemLine`, `NockerlCodeBlock`, `NockerlToolCard`, `NockerlThinking`, `NockerlKeyValue`, `NockerlDiff`, `NockerlSubagentCard`, `nockerlProseStyle` for text from a parser, `NockerlChatInput`, `NockerlApprovalContent`), and a recording (`NockerlRecordingHud`). Plus `Modifier.longPressPop`. This layer depends on `design-tokens`. |
 | `:nockerl-design-gallery` *(never published)* | The maintained Showkase gallery + the Roborazzi golden rail (galleries live with the libraries). Every shipped component has a curated `@ShowkaseComposable` entry; the screenshot test renders each entry to a version-controlled golden PNG in dark + light (headless, no emulator). |
 
 ## The visual-regression rail (goldens)
@@ -62,13 +62,14 @@ The app needs **Kotlin 2.3** or newer. An older compiler cannot read the package
 ### 3. Theme the app
 
 ```kotlin
+import com.dizyx.nockerl.design.tokens.NockerlGround
 import com.dizyx.nockerl.design.tokens.NockerlTheme
 import com.dizyx.nockerl.design.tokens.ThemeMode
 
 setContent {
-    NockerlTheme(mode = ThemeMode.DEFAULT) {
-        // The screens of the app: MaterialTheme is themed; LocalNockerlColors is provided;
-        // Outfit is the type ramp; cards use the 16dp radius; text and icons without
+    NockerlTheme(mode = ThemeMode.DEFAULT, ground = NockerlGround.PLATES) {
+        // The screens of the app: MaterialTheme is themed; LocalNockerlColors and LocalNockerlGround
+        // are provided; Outfit is the type ramp; cards use the 16dp radius; text and icons without
         // a color of their own use onCanvas.
     }
 }

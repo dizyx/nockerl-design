@@ -51,6 +51,7 @@ const SHOWN_AS: Record<string, Partial<Record<Lang, string[]>>> = {
   drawer: { kotlin: ['NockerlNavSurface'] },
   'empty-state': { kotlin: ['NockerlInsetIcon'], swift: ['NockerlInsetIcon'] },
   fab: { kotlin: ['NockerlExtendedFab', 'NockerlFabMenu'] },
+  'faceted-background': { kotlin: ['NockerlGroundChoice'] },
   'form-layout': { kotlin: ['NockerlFormSection', 'NockerlSettingsRow'], swift: ['NockerlFormSection'] },
   'icon-button': { kotlin: ['NockerlCopyButton'] },
   'list-item': { kotlin: ['NockerlListItemRow', 'NockerlLeadingStatusMark'], swift: ['NockerlGroupHeader'] },
