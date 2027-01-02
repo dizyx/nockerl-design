@@ -20,12 +20,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -41,7 +37,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.lerp
 import com.dizyx.nockerl.design.tokens.FontSize
@@ -182,31 +177,13 @@ private fun GroundChoiceStrip(
 
     val stripShape =
         remember(layoutState, isFirst, isLast) {
-            object : Shape {
-                override fun createOutline(
-                    size: Size,
-                    layoutDirection: LayoutDirection,
-                    density: Density,
-                ): Outline {
-                    val isRow = layoutState.isRow
-                    val isRtl = layoutDirection == LayoutDirection.Rtl
-                    val cutPx = with(density) { (if (isRow) CUT_ROW else CUT_STACK).toPx() }
-                    val radiusPx = with(density) { NockerlButtonRadius.toPx() }
-                    return Outline.Generic(
-                        stripPath(
-                            width = size.width,
-                            height = size.height,
-                            cut = cutPx,
-                            isRow = isRow,
-                            isFirst = isFirst,
-                            isLast = isLast,
-                            inset = 0f,
-                            cornerRadius = radiusPx,
-                            isRtl = isRtl,
-                        ),
-                    )
-                }
-            }
+            SlantedStripShape(
+                isFirst = isFirst,
+                isLast = isLast,
+                cornerRadius = NockerlButtonRadius,
+                isRow = { layoutState.isRow },
+                cutPx = { (if (layoutState.isRow) CUT_ROW else CUT_STACK).toPx() },
+            )
         }
 
     val ringStep = Space.space05
@@ -268,44 +245,18 @@ private fun GroundChoiceStrip(
                     }
                 }.drawWithContent {
                     val isRow = layoutState.isRow
-                    val isRtl = layoutDirection == LayoutDirection.Rtl
-                    val cutPx = (if (isRow) CUT_ROW else CUT_STACK).toPx()
-                    val radiusPx = NockerlButtonRadius.toPx()
-                    val stepPx = ringStep.toPx()
-                    val innerInset =
-                        when {
-                            isSelected && isFocused -> stepPx * 3f
-                            isFocused -> stepPx * 2f
-                            isSelected -> stepPx
-                            else -> 0f
-                        }
-
-                    if (innerInset > 0f) {
-                        fun insetPath(inset: Float) =
-                            stripPath(
-                                width = size.width,
-                                height = size.height,
-                                cut = cutPx,
-                                isRow = isRow,
-                                isFirst = isFirst,
-                                isLast = isLast,
-                                inset = inset,
-                                cornerRadius = radiusPx,
-                                isRtl = isRtl,
-                            )
-                        drawPath(insetPath(0f), color = accentColor)
-                        if (isFocused) {
-                            drawPath(insetPath(stepPx), color = canvasColor)
-                            if (isSelected) {
-                                drawPath(insetPath(stepPx * 2f), color = accentColor)
-                            }
-                        }
-                        clipPath(insetPath(innerInset)) {
-                            this@drawWithContent.drawContent()
-                        }
-                    } else {
-                        drawContent()
-                    }
+                    drawSlantedStripFrame(
+                        cutPx = (if (isRow) CUT_ROW else CUT_STACK).toPx(),
+                        isRow = isRow,
+                        isFirst = isFirst,
+                        isLast = isLast,
+                        isActive = isSelected,
+                        isFocused = isFocused,
+                        cornerRadiusPx = NockerlButtonRadius.toPx(),
+                        ringStepPx = ringStep.toPx(),
+                        accentColor = accentColor,
+                        canvasColor = canvasColor,
+                    )
                 },
     ) { measurables, constraints ->
         val stripW = constraints.maxWidth
@@ -359,7 +310,13 @@ private fun GroundChoiceStrip(
                 val bottomPad = closedBottom + (openBottom - closedBottom) * open
                 val placeX = if (isRtl) stripW - startPad - labelPlaceable.width else startPad
                 val placeY = (stripH - bottomPad - labelPlaceable.height).roundToInt()
-                labelPlaceable.place(placeX, placeY)
+                val cutPx = CUT_STACK.toPx()
+                val slantDeg = -(atan2(cutPx.toDouble(), stripW.coerceAtLeast(1).toDouble()) * 180.0 / PI).toFloat()
+                val rotation = slantDeg * (1f - open)
+                labelPlaceable.placeWithLayer(placeX, placeY) {
+                    transformOrigin = if (isRtl) TransformOrigin(1f, 1f) else TransformOrigin(0f, 1f)
+                    rotationZ = if (isRtl) -rotation else rotation
+                }
             }
         }
     }

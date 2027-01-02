@@ -42,6 +42,7 @@ import com.dizyx.nockerl.design.components.NockerlChatInput
 import com.dizyx.nockerl.design.components.NockerlCodeBlock
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.PAGE
 import com.dizyx.nockerl.design.components.NockerlCodeBlockSize.SLIM
+import com.dizyx.nockerl.design.components.NockerlCutCard
 import com.dizyx.nockerl.design.components.NockerlDiff
 import com.dizyx.nockerl.design.components.NockerlFieldRecordingPhase
 import com.dizyx.nockerl.design.components.NockerlFilterPill
@@ -54,6 +55,7 @@ import com.dizyx.nockerl.design.components.NockerlKeyValueItem
 import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.ALIGNED
 import com.dizyx.nockerl.design.components.NockerlKeyValueLayout.STACKED
 import com.dizyx.nockerl.design.components.NockerlKeyValueSize.COMPACT
+import com.dizyx.nockerl.design.components.NockerlListItem
 import com.dizyx.nockerl.design.components.NockerlMenu
 import com.dizyx.nockerl.design.components.NockerlMessage
 import com.dizyx.nockerl.design.components.NockerlMessageAction
@@ -507,6 +509,9 @@ class AskedBeforehandTest {
             "the filter of a page" to { FilteredPage(expanded = false) },
             "the open filter of a page" to { FilteredPage(expanded = true) },
             "the choice of a ground" to { NockerlGroundChoice(NockerlGround.PLATES, onChange = {}) },
+            "a cut card" to { NockerlCutCard(parts = sampleCutCardParts()) },
+            "an open cut card" to { NockerlCutCard(parts = sampleCutCardParts(), defaultOpen = "voice") },
+            "a list item" to { NockerlListItem(primary = "Backup", secondary = REASON, chevron = true, onClick = {}) },
         )
 
     @Test

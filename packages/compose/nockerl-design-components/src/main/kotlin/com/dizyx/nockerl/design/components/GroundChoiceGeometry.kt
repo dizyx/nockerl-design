@@ -2,7 +2,6 @@ package com.dizyx.nockerl.design.components
 
 import androidx.compose.runtime.State
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Measurable
@@ -18,7 +17,6 @@ import kotlin.math.roundToInt
 /** Structural dimensions shared between [NockerlGroundChoice] layout, clipping, and hit testing. */
 internal val CUT_STACK = 22.dp
 internal val CUT_ROW = 30.dp
-internal val STRIP_GAP = 3.dp
 internal val STRIP_THIN = 58.dp
 internal val STRIP_OPEN = 168.dp
 internal val ROW_HIGH = 220.dp
@@ -189,124 +187,4 @@ internal fun hitTestGroundStrip(
     cutPx: Float,
     isRow: Boolean,
     isRtl: Boolean = false,
-): Int {
-    val last = rects.size - 1
-    for (i in 0..last) {
-        val r = rects[i]
-        if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue
-        val w = r.width
-        val h = r.height
-        if (w <= 0f || h <= 0f) continue
-        val lx = if (isRtl) r.right - x else x - r.left
-        val ly = y - r.top
-        val isFirst = i == 0
-        val isLast = i == last
-        if (isRow) {
-            val leftEdge = if (isFirst) 0f else cutPx * (1f - ly / h)
-            val rightEdge = if (isLast) w else w - cutPx * (ly / h)
-            if (lx >= leftEdge && lx <= rightEdge) return i
-        } else {
-            val topEdge = if (isFirst) 0f else cutPx * (1f - lx / w)
-            val bottomEdge = if (isLast) h else h - cutPx * (lx / w)
-            if (ly >= topEdge && ly <= bottomEdge) return i
-        }
-    }
-    return -1
-}
-
-/** Builds the slanted strip polygon with rounded outer corners at [inset] from the strip box. */
-internal fun stripPath(
-    width: Float,
-    height: Float,
-    cut: Float,
-    isRow: Boolean,
-    isFirst: Boolean,
-    isLast: Boolean,
-    inset: Float,
-    cornerRadius: Float,
-    isRtl: Boolean = false,
-): Path {
-    val l = inset
-    val t = inset
-    val r = (width - inset).coerceAtLeast(l)
-    val b = (height - inset).coerceAtLeast(t)
-    val cr = (cornerRadius - inset).coerceAtLeast(0f).coerceAtMost(minOf(r - l, b - t) * 0.5f)
-    val c = cut.coerceAtMost(if (isRow) (r - l) else (b - t))
-    val path = Path()
-    if (isRow) {
-        if (!isRtl) {
-            val tlX = if (isFirst) l else l + c
-            val brX = if (isLast) r else r - c
-            if (isFirst && cr > 0f) {
-                path.moveTo(l, t + cr)
-                path.arcTo(Rect(l, t, l + 2f * cr, t + 2f * cr), 180f, 90f, false)
-            } else {
-                path.moveTo(tlX, t)
-            }
-            if (isLast && cr > 0f) {
-                path.lineTo(r - cr, t)
-                path.arcTo(Rect(r - 2f * cr, t, r, t + 2f * cr), 270f, 90f, false)
-                path.lineTo(r, b - cr)
-                path.arcTo(Rect(r - 2f * cr, b - 2f * cr, r, b), 0f, 90f, false)
-            } else {
-                path.lineTo(r, t)
-                path.lineTo(brX, b)
-            }
-            if (isFirst && cr > 0f) {
-                path.lineTo(l + cr, b)
-                path.arcTo(Rect(l, b - 2f * cr, l + 2f * cr, b), 90f, 90f, false)
-            } else {
-                path.lineTo(l, b)
-            }
-            path.close()
-        } else {
-            val trX = if (isFirst) r else r - c
-            val blX = if (isLast) l else l + c
-            if (isLast && cr > 0f) {
-                path.moveTo(l, t + cr)
-                path.arcTo(Rect(l, t, l + 2f * cr, t + 2f * cr), 180f, 90f, false)
-            } else {
-                path.moveTo(l, t)
-            }
-            if (isFirst && cr > 0f) {
-                path.lineTo(r - cr, t)
-                path.arcTo(Rect(r - 2f * cr, t, r, t + 2f * cr), 270f, 90f, false)
-                path.lineTo(r, b - cr)
-                path.arcTo(Rect(r - 2f * cr, b - 2f * cr, r, b), 0f, 90f, false)
-            } else {
-                path.lineTo(trX, t)
-                path.lineTo(r, b)
-            }
-            if (isLast && cr > 0f) {
-                path.lineTo(l + cr, b)
-                path.arcTo(Rect(l, b - 2f * cr, l + 2f * cr, b), 90f, 90f, false)
-            } else {
-                path.lineTo(blX, b)
-            }
-            path.close()
-        }
-    } else {
-        val tlY = if (isFirst) t else t + c
-        val brY = if (isLast) b else b - c
-        if (isFirst && cr > 0f) {
-            path.moveTo(l, t + cr)
-            path.arcTo(Rect(l, t, l + 2f * cr, t + 2f * cr), 180f, 90f, false)
-            path.lineTo(r - cr, t)
-            path.arcTo(Rect(r - 2f * cr, t, r, t + 2f * cr), 270f, 90f, false)
-        } else {
-            path.moveTo(l, tlY)
-            path.lineTo(r, t)
-        }
-        if (isLast && cr > 0f) {
-            path.lineTo(r, b - cr)
-            path.arcTo(Rect(r - 2f * cr, b - 2f * cr, r, b), 0f, 90f, false)
-            path.lineTo(l + cr, b)
-            path.arcTo(Rect(l, b - 2f * cr, l + 2f * cr, b), 90f, 90f, false)
-        } else {
-            path.lineTo(r, brY)
-            path.lineTo(l, b)
-        }
-        path.close()
-    }
-    return path
-}
+): Int = hitTestSlantedStrip(x = x, y = y, rects = rects, cutPx = cutPx, isRow = isRow, isRtl = isRtl)

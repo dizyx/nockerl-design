@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +41,9 @@ import com.dizyx.nockerl.design.tokens.NockerlButtonRadius
 import com.dizyx.nockerl.design.tokens.NockerlControlShape
 import com.dizyx.nockerl.design.tokens.Space
 
+/** True inside [NockerlListItem]'s trailing slot so a quiet select's arrow aligns flush with other ends. */
+internal val LocalInListItemEnd = staticCompositionLocalOf { false }
+
 /**
  * Quiet trigger for [NockerlSelect]: only the chosen words (14/20 light), their muted note (12/16 on the same
  * baseline), and a 16dp arrow (drawn 8dp wide), 32dp high with a 48dp touch target that does not inflate its line.
@@ -53,6 +57,7 @@ internal fun SelectQuietField(
     onOpen: () -> Unit,
 ) {
     val colors = LocalNockerlColors.current
+    val inRowEnd = LocalInListItemEnd.current
     val touches = remember { MutableInteractionSource() }
     val nameStyle = MaterialTheme.typography.bodyMedium.withFullLines()
     val noteStyle = MaterialTheme.typography.bodySmall.withFullLines()
@@ -97,7 +102,7 @@ internal fun SelectQuietField(
                     .ringForKeys(touches, corner = NockerlButtonRadius)
                     .clip(NockerlControlShape)
                     .indication(touches, if (look.canOpen) LocalIndication.current else null),
-            measurePolicy = QuietSelectLayout,
+            measurePolicy = if (inRowEnd) QuietSelectRowEndLayout else QuietSelectLayout,
         )
         Box(
             modifier =
@@ -151,7 +156,13 @@ private fun SelectQuietArrow(
  * Lays out label, optional note, and arrow at their natural width up to the available room. When room runs out, the
  * note shrinks and ellipsizes first; once no room remains for the note, it drops out and the label ellipsizes.
  */
-private object QuietSelectLayout : ArrangedLayout() {
+private object QuietSelectLayout : BaseQuietSelectLayout(trimEnd = false)
+
+private object QuietSelectRowEndLayout : BaseQuietSelectLayout(trimEnd = true)
+
+private open class BaseQuietSelectLayout(
+    private val trimEnd: Boolean,
+) : ArrangedLayout() {
     override fun Density.arrange(
         parts: List<List<Part>>,
         width: Int,
@@ -160,14 +171,16 @@ private object QuietSelectLayout : ArrangedLayout() {
         val note = parts[1].singleOrNull()
         val arrow = parts[2].single()
 
-        val padX = QUIET_PAD_X.roundToPx()
+        val padStart = QUIET_PAD_X.roundToPx()
+        val padEnd = (if (trimEnd) QUIET_PAD_X - QUIET_END_TRIM else QUIET_PAD_X).roundToPx()
+        val padXTotal = padStart + padEnd
         val padY = QUIET_PAD_Y.roundToPx()
         val noteGap = QUIET_NOTE_GAP.roundToPx()
         val arrowGap = QUIET_ARROW_GAP.roundToPx()
         val minH = NockerlButtonSize.SM.height.roundToPx()
 
-        arrow.fit(width.without(2 * padX))
-        val avail = width.without(2 * padX + arrowGap + arrow.width)
+        arrow.fit(width.without(padXTotal))
+        val avail = width.without(padXTotal + arrowGap + arrow.width)
 
         var showNote = false
         val contentW: Int
@@ -199,12 +212,12 @@ private object QuietSelectLayout : ArrangedLayout() {
 
         val innerH = maxOf(label.height, if (showNote) note!!.height else 0, arrow.height)
         val totalH = maxOf(minH, 2 * padY + innerH)
-        val totalW = if (width == Constraints.Infinity) 2 * padX + contentW else minOf(width, 2 * padX + contentW)
+        val totalW = if (width == Constraints.Infinity) padXTotal + contentW else minOf(width, padXTotal + contentW)
 
         val labelY = (totalH - label.height) / 2
-        label.at(padX, labelY)
+        label.at(padStart, labelY)
         if (showNote) {
-            val noteX = padX + label.width + noteGap
+            val noteX = padStart + label.width + noteGap
             val noteY =
                 if (label.feet != null && note!!.feet != null) {
                     labelY + label.feet!! - note.feet!!
@@ -214,13 +227,14 @@ private object QuietSelectLayout : ArrangedLayout() {
             note.at(noteX, noteY)
             arrow.at(noteX + note.width + arrowGap, (totalH - arrow.height) / 2)
         } else {
-            arrow.at(padX + label.width + arrowGap, (totalH - arrow.height) / 2)
+            arrow.at(padStart + label.width + arrowGap, (totalH - arrow.height) / 2)
         }
         return IntSize(totalW, totalH)
     }
 }
 
 private val QUIET_PAD_X = Space.space3
+private val QUIET_END_TRIM = Space.space2
 private val QUIET_PAD_Y = Space.space1
 private val QUIET_NOTE_GAP = Space.space2
 private val QUIET_ARROW_GAP = 6.dp
