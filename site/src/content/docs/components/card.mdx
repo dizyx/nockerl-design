@@ -1,6 +1,6 @@
 ---
 title: Card
-description: Lies on the page and holds one thing, with an optional head, foot, disclosure, and link or button behavior.
+description: Lies on the page and holds one thing, or a whole area with a head and a foot.
 ---
 
 import PropsTable from '../../../components/PropsTable.astro';
@@ -14,7 +14,7 @@ For one thing that stands for itself, like a session, a project, or a number. A 
 [head and a foot](#with-a-head-and-a-foot) as well. Many things of the same kind are [rows](/components/list-item/), and all of them
 lie on one card.
 
-Without a `title`, a card has 16px corners and no head. With a `title`, corners tighten to 12px and a head holds the title, optional sunken icon, count badge, supporting note, and trailing actions.
+Without a `title`, a card has corners of 16 and no head. With one, its corners are 12, and the head has room for a sign, a number, a smaller line and buttons.
 
 <Example caption="Live · web">
   <CardDemo client:visible />
@@ -100,7 +100,7 @@ NockerlCard(selected: plan == .team, onTap: { plan = .team }) {
 ## With a head and a foot
 
 For an area of the page that stays where it is and has a heading of its own, like session settings or file details.
-The head carries an optional 32px round sunken icon, a single-line heading, an optional soft count badge, a smaller muted note, and trailing actions. The foot sits at the bottom, one step lighter, and stays pinned to the lower edge when the card stretches in a grid. Passing `expandable` makes the whole head open and close the card while controls in `actions` remain independently pressable.
+The head has its name on one line, a round sunken sign in front of it, a number behind it, a smaller line below it, and buttons at the end. The foot is a row at the bottom, one step lighter. It stays there when the card is stretched beside a higher one. With `expandable`, the whole head opens and closes the card, and what stands in `actions` is still pressed on its own.
 
 <Example caption="Live · web">
   <CardWithHeadDemo client:visible />
@@ -180,7 +180,7 @@ NockerlCard(
 ```swift
 import NockerlDesign
 
-// Swift currently provides NockerlCard without a head or foot. Compose a headed card on NockerlSurface.
+// The card for Swift has no head of its own. This one stands on the same ground.
 VStack(alignment: .leading, spacing: NockerlSpace.space3) {
     Text("Session settings").nockerlType(.titleSmall)
     SessionSettings()
@@ -202,12 +202,12 @@ A group of settings with a heading is a [part of a form](/components/form-layout
 
 <PropsTable nameLabel="Prop" component="NockerlCard" of="NockerlCard" />
 
-For a raw lifted surface without padding, head, foot, or link/disclosure behavior, use `NockerlSurface`.
+`NockerlSurface` is only the ground of a card: its color, the thin line around it, the shadow and the corners.
 
 </Fragment>
 <Fragment slot="kotlin">
 
-In `com.dizyx.nockerl.design.components`, `NockerlCard` takes a `title` for a card with a head, optional foot, and disclosure:
+The one with a head, in `com.dizyx.nockerl.design.components`:
 
 <PropsTable
   of="NockerlCard"
@@ -217,11 +217,11 @@ In `com.dizyx.nockerl.design.components`, `NockerlCard` takes a `title` for a ca
     { name: 'modifier', type: 'Modifier', default: 'Modifier', description: 'Outer modifier, for size and placement.' },
     { name: 'note', type: 'String?', default: 'null', description: 'Smaller, muted line below the title.' },
     { name: 'icon', type: 'ImageVector?', default: 'null', description: 'Informational sign drawn in a 32dp round sunken well.' },
-    { name: 'count', type: 'Int?', default: 'null', description: 'Soft neutral count badge placed right behind the title.' },
+    { name: 'count', type: 'Int?', default: 'null', description: 'A number right behind the title, as a gray badge.' },
     { name: 'actions', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'Trailing controls in the head. Still tappable on their own when expandable.' },
     { name: 'foot', type: '(@Composable RowScope.() -> Unit)?', default: 'null', description: 'Bottom row, one step lighter, pinned to the lower edge when stretched.' },
     { name: 'flush', type: 'Boolean', default: 'false', description: 'Removes the 16dp content padding so rows, tables, or images reach the clipped edges.' },
-    { name: 'expandable', type: 'Boolean', default: 'false', description: 'Makes the whole head open and close the card, with a rotating trailing chevron.' },
+    { name: 'expandable', type: 'Boolean', default: 'false', description: 'The whole head opens and closes the card, with an arrow at its end.' },
     { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Controlled expansion state; overrides internal state when non-null.' },
     { name: 'defaultExpanded', type: 'Boolean', default: 'false', description: 'Initial expansion state when uncontrolled.' },
     { name: 'onExpandedChange', type: '((Boolean) -> Unit)?', default: 'null', description: 'Called with the next expansion state when the head is tapped.' },
@@ -231,7 +231,7 @@ In `com.dizyx.nockerl.design.components`, `NockerlCard` takes a `title` for a ca
   ]}
 />
 
-In `com.dizyx.nockerl.design.tokens`, the bare `NockerlCard` provides the lifted ground without a head (16dp corners):
+The one without a head, in `com.dizyx.nockerl.design.tokens`:
 
 <PropsTable
   of="NockerlCard"
@@ -286,7 +286,7 @@ In `com.dizyx.nockerl.design.tokens`, the bare `NockerlCard` provides the lifted
 </DocTabs>
 
 <DocCallout tone="note" title="Where the platforms differ">
-- **Head, foot, and disclosure:** Web and Kotlin ship `NockerlCard` with a head, sunken icon, count badge, actions, foot, flush content, and expandable disclosure. Swift currently ships `NockerlCard` without a head or foot.
-- **Selecting one of several cards:** Swift has `selected`. On Kotlin, cyan goes into `border`. On the web, a [radio group](/components/radio-group/) can look like cards.
-- **Links:** Web supports `href` and `onSelect` together for router links; Kotlin and Swift use `onClick` / `onTap`.
+- **A head and a foot:** React and Android have them, and there a card can open and close. The one for Swift has neither.
+- **One of several cards that somebody can choose:** Swift has `selected`. On Android, cyan goes into `border`. On the web, a [radio group](/components/radio-group/) can look like cards.
+- **A card that leads somewhere:** on the web it is a real link with `href`, and together with `onSelect` it works with a router. On Android it is `onClick`, and for Swift `onTap`.
 </DocCallout>

@@ -1,7 +1,7 @@
 ### React
 
-- **New: `NockerlCard`,** a lifted card with optional head (32px round sunken icon, heading, soft count badge, note, trailing actions), foot, `flush` content clipping, spring disclosure (`expandable`), and whole-card `href`/`onSelect` navigation while inner buttons stay independent.
+- **New: `NockerlCard`,** a card for one thing, or for a whole area of a page. With a `title` it has a head: a sign, a number behind the name, a smaller line below it, and buttons at the end. `foot` is a row at its bottom, and with `flush` rows and pictures reach its edges. With `expandable`, its head opens and closes it. With `href` or `onSelect`, the whole card leads somewhere, and a button in it is still pressed on its own.
 
 ### Android
 
-- **New: `NockerlCard` with a head and foot** in `design-components`, taking `title`, `note`, `icon`, `count`, `actions`, `foot`, `flush`, `expandable`, `expanded`, `defaultExpanded`, `onExpandedChange`, `onClick`, and `elevation`, while keeping the bare `design-tokens` `NockerlCard` unchanged.
+- **New: `NockerlCard` with a head and a foot,** in `design-components`. It takes the same as the one for React, with `onClick` in place of `href` and `onSelect`. The card without a head, in `design-tokens`, stays as it is.
