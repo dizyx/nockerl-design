@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dizyx.nockerl.design.tokens.LocalNockerlColors
 import com.dizyx.nockerl.design.tokens.NockerlLabelWeight
@@ -34,6 +35,9 @@ import com.dizyx.nockerl.design.tokens.softInk
  * - **unselected**: a soft accentPrimarySoft fill with a label that is half cyan,
  *   half `onCard`, so the row reads as a cohesive chip strip while the selected one
  *   dominates.
+ *
+ * The label stands on one line: a word is never broken, and where the chip has no room for it, the label ends with
+ * three dots.
  *
  * Color flows entirely from the palette; the shape flows from [NockerlPillShape].
  *
@@ -85,6 +89,8 @@ fun NockerlChip(
                 style = NockerlControlTextStyle,
                 fontWeight = NockerlLabelWeight,
                 color = resolvedContent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             if (onRemove != null) {
                 Icon(
