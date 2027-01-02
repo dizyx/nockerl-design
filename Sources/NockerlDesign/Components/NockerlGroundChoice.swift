@@ -95,7 +95,7 @@ public struct NockerlGroundChoice: View {
     @ViewBuilder
     private func keyboardGroup(_ palette: NockerlPalette) -> some View {
         let group = layoutBody(palette)
-            .overlay(alignment: .topLeading) { chosenOne }
+            .nockerlDrawnOver(.topLeading) { chosenOne }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
             .onChange(of: isFocused) { now in
