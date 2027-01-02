@@ -42,6 +42,7 @@ export type { NockerlRunningJob } from './behaviors/RunningJob.js';
 export { NOCKERL_CHANGES_STYLES, NockerlChanges, type NockerlChangedFile, type NockerlChangesProps } from './composites/Changes.js';
 export { NOCKERL_CLUSTER_GRID_STYLES, NockerlClusterGrid, type NockerlClusterGridProps } from './composites/ClusterGrid.js';
 export { NOCKERL_CODE_BLOCK_STYLES, NockerlCodeBlock, type NockerlCodeBlockProps, type NockerlCodeKind, type NockerlCodePiece } from './composites/CodeBlock.js';
+export { NOCKERL_COMBOBOX_STYLES, NockerlCombobox, type NockerlComboboxOption, type NockerlComboboxProps, type NockerlComboboxSize, type NockerlComboboxStatus } from './composites/Combobox.js';
 export { NOCKERL_DEV_STATUS_BAR_STYLES, NockerlDevStatusBar, NockerlDevStatusSegment, type NockerlDevStatusBarProps, type NockerlDevStatusSegmentProps } from './composites/DevStatusBar.js';
 export { NOCKERL_DIALOG_STYLES, NockerlDialog, type NockerlDialogProps } from './composites/Dialog.js';
 export { nockerlIsCovered } from './layers.js';
@@ -76,6 +77,7 @@ export { NOCKERL_NUMBER_TILES_STYLES, NockerlNumberTiles, type NockerlNumber, ty
 export { NOCKERL_RADIO_GROUP_STYLES, NockerlRadioGroup, type NockerlRadioGroupProps, type RadioSize } from './composites/RadioGroup.js';
 export type { RadioOption } from './radioOption.js';
 export { NOCKERL_RECORDING_HUD_STYLES, NockerlRecordingHud, type NockerlRecordingHudPhase, type NockerlRecordingHudProps } from './composites/RecordingHud.js';
+export { NOCKERL_SEARCH_FIELD_STYLES, NockerlSearchField, type NockerlSearchFieldProps, type NockerlSearchFieldShape, type NockerlSearchFieldSize } from './composites/SearchField.js';
 export { NOCKERL_SELECT_STYLES, NockerlSelect, type NockerlSelectProps, type NockerlSelectOption, type NockerlSelectSize, type NockerlSelectStatus } from './composites/Select.js';
 export { NOCKERL_PANEL_ROW_STYLES, NockerlPanelRow, type NockerlPanelRowProps } from './composites/PanelRow.js';
 export { NOCKERL_SESSION_CHIP_STYLES, NockerlContextChip, NockerlSessionChip, contextLineColor, type NockerlContextChipProps, type NockerlSessionChipDot, type NockerlSessionChipProps } from './composites/SessionChip.js';
