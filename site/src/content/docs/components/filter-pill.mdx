@@ -24,6 +24,8 @@ few choices above a single list, a row of [chips](/components/chip/) is enough.
 - **What is chosen has a cyan outline,** which glides to the next thing. A kind that has nothing for the chosen project is pale, and
   one can still choose it.
 - **It falls off the page when somebody scrolls down,** and comes back when he scrolls up. At the top it is always there.
+- **The page gets fainter towards it,** so that no words stand right beside its own. While it has fallen, and at the end of the page,
+  all of the page is whole.
 </DocCallout>
 
 ## Choosing
@@ -50,6 +52,10 @@ middle of that, and keeps the end of the page free. On a page that is not full i
 
 **In Kotlin it lies around the page.** The page gets `free`, the room that it has to leave free at its end, and what the system needs there
 is a part of that.
+
+**The ground stays as it is where the page gets fainter.** On the web it finds by itself what lies behind the page, a ground or a color. In
+Kotlin, all of `page` gets fainter, so the ground lies around the filter and not in there. And only with `pageState` it knows where the
+page ends.
 
 **A keyboard on the screen lifts it,** and it goes down again together with that.
 
@@ -201,7 +207,7 @@ out: "Everything from Shop", or "All of Web".
     { name: 'projects', type: 'List<NockerlFilterProject>', default: 'emptyList()', description: 'All projects, in the order of the app.' },
     { name: 'last', type: 'List<String>', default: 'emptyList()', description: 'The ids of the ones that were used last, the newest one first. On a phone, six of them stand below "All".' },
     { name: 'onTry', type: '((NockerlFilterValue?) -> Unit)?', default: 'null', description: 'Called when somebody rests on something and has not taken it yet, so that the page can show it already. It hears <code>null</code> as soon as nobody does any more. Without it, the page only changes with a choice.' },
-    { name: 'pageState', type: 'ScrollableState?', default: 'null', description: 'What scrolls on the page: the state of a list, a grid or a column. With it, the page begins at its top for something new, and goes back to where it was as soon as nothing is chosen any more.' },
+    { name: 'pageState', type: 'ScrollableState?', default: 'null', description: 'What scrolls on the page: the state of a list, a grid or a column. With it, the page begins at its top for something new, and goes back to where it was as soon as nothing is chosen any more. Without it, the last thing of the page stays faint.' },
     { name: 'expanded', type: 'Boolean?', default: 'null', description: 'Whether it is open, when the app decides that.' },
     { name: 'defaultExpanded', type: 'Boolean', default: 'false', description: 'Whether it is open in the beginning.' },
     { name: 'onExpandedChange', type: '(Boolean) -> Unit', default: '{}', description: 'Called when somebody opens it, or closes it.' },

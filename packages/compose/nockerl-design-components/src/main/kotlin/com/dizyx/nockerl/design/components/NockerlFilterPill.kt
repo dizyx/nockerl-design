@@ -73,7 +73,7 @@ import kotlinx.coroutines.delay
  * @param onTry called when somebody rests on something and has not taken it yet, so that the page can show it already. It
  * hears `null` as soon as nobody does any more. Without it, the page only changes with a choice.
  * @param pageState what scrolls on the page. With it, the page begins at its top for something new, and goes back to where
- * it was as soon as nothing is chosen any more.
+ * it was as soon as nothing is chosen any more. Without it, the last thing of the page stays faint.
  * @param expanded whether it is open, when the app decides that.
  * @param defaultExpanded whether it is open in the beginning.
  * @param onExpandedChange called when somebody opens it, or closes it.
