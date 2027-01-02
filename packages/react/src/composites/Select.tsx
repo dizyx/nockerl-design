@@ -24,16 +24,14 @@
  *
  * Every color, size and font is a token. The few numbers are only geometry.
  */
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { NockerlIcon } from '../primitives/Icon.js';
-import { NockerlSurface } from '../primitives/Surface.js';
 import { NockerlWell } from '../primitives/Well.js';
-import { AboveAll } from '../behaviors/Above.js';
+import { FieldDropdown } from '../behaviors/FieldDropdown.js';
 import { NockerlListboxOption } from '../behaviors/ListboxOption.js';
 import { ComponentStyles } from '../ComponentStyles.js';
 import type { ComposeContract } from '../compose-contract.js';
 import { useOpening } from '../opening.js';
-import { alongside, dropdown, follow } from '../place.js';
 import { isLetter, Typed } from '../typing.js';
 
 export type NockerlSelectStatus = 'success' | 'warning' | 'error' | 'info' | 'idle';
@@ -64,19 +62,11 @@ const STATUS_COLOR: Record<NockerlSelectStatus, string> = {
   idle: 'var(--color-divider)',
 };
 
-/** How high the list gets, in pixels. A longer one scrolls. */
-const HIGH = 248;
-/** How wide its names make it, at most. A field that is wider has a list of the same width. */
-const WIDE = 360;
-/** What stays free between it and its field, and at each edge of the window. */
-const GAP = 4;
-const EDGE = 8;
-
 // The trigger WELL sinks; the popover CARD lifts. Fills are static: only brightness /
 // transform / opacity animate. All values are tokens; the dark stage resolves cyan to #0cc0df.
-// The recessed-well recipe lives in NockerlWell; the lifted-panel recipe lives in NockerlSurface;
-// the option-row recipe lives in NockerlListboxOption. This block keeps ONLY the chrome those
-// primitives do not set.
+// The recessed-well recipe lives in NockerlWell; the lifted-panel and listbox recipe lives in
+// FieldDropdown; the option-row recipe lives in NockerlListboxOption. This block keeps ONLY
+// the chrome those primitives do not set.
 export const NOCKERL_SELECT_STYLES = `
 /* In a row, it gets as narrow as the row wants it, and its words are cut. */
 .nk-sel { min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); position: relative; overflow-wrap: break-word; }
@@ -120,22 +110,8 @@ export const NOCKERL_SELECT_STYLES = `
 .nk-well.nk-sel__trigger.is-open { border-width: var(--border-width-selection); border-color: color-mix(in srgb, var(--color-accent-primary) 45%, transparent); }
 .nk-sel__chev svg { display: block; width: 18px; height: 18px; }
 .nk-sel__trigger--sm .nk-sel__chev svg { width: 16px; height: 16px; }
-/* The LIFTED popover CARD: depth lives here (neutral drop shadow + top catch-light, never a glow).
-   all of it comes from <NockerlSurface variant="panel" level={3}>; this rule adds only the motion. It comes out of
-   its field and goes back into it, so above it, it comes from below. */
-.nk-sel__pop { position: absolute; width: max-content; overflow: hidden; transform-origin: top center; transform: translateY(-4px) scale(.985); opacity: 0; }
-.nk-sel__pop[data-side="top"] { transform-origin: bottom center; transform: translateY(4px) scale(.985); }
-.nk-sel__pop.nk-sel__pop[data-shown="true"] { transform: none; opacity: 1; }
-/* On which side it stands is known a moment after it is there. That is no movement, so only its way in and its way out are one. */
-@media (prefers-reduced-motion: no-preference) {
-  .nk-sel__pop[data-shown="true"], [inert] > .nk-sel__pop { transition: transform .14s var(--motion-easing-standard), opacity .14s var(--motion-easing-standard); }
-}
-.nk-sel__list { box-sizing: border-box; list-style: none; margin: 0; padding: var(--space-1); max-height: ${HIGH}px; overflow-y: auto; }
-.nk-sel__list .nk-opt__primary, .nk-sel__list .nk-opt__secondary { white-space: normal; overflow-wrap: anywhere; }
-/* group header: a quiet caption above its bucket of options (aligns over the option text column) */
-.nk-sel__group { box-sizing: border-box; font-size: var(--font-size-10); line-height: 1.75; letter-spacing: var(--font-tracking-eyebrow); text-transform: uppercase; color: var(--color-on-card-muted); font-weight: var(--font-weight-label); padding: var(--space-2) var(--space-2) var(--space-1); }
-.nk-sel__group:not(:first-child) { border-top: var(--space-px) solid var(--color-card-hairline); margin-top: var(--space-1); }
-/* the option ROW is the NockerlListboxOption primitive (the .nk-opt* recipe). */
+/* the option ROW is the NockerlListboxOption primitive (the .nk-opt* recipe); the popup panel
+   and group header recipes live in FieldDropdown (.nk-dd*). */
 /* helper / error line under the well. Error turns warm and leads with an icon (color + icon + text). */
 .nk-sel__help { margin: 0; overflow-wrap: anywhere; font-size: var(--font-size-12); line-height: var(--font-line-height-16); color: var(--color-on-card-muted); min-height: var(--font-line-height-16); display: inline-flex; align-items: center; gap: var(--space-1); }
 .nk-sel__help.is-error { color: var(--color-on-card-error); }
@@ -213,9 +189,6 @@ export function NockerlSelect({
   const errId = `${id}-err`;
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const layerRef = useRef<HTMLDivElement>(null);
-  const popRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
   const [typed] = useState(() => new Typed());
   // While it goes away, one still sees the list, but it is not open any more.
   const { open: opened, shown, leaves, show, hide } = useOpening<object>();
@@ -277,36 +250,6 @@ export function NockerlSelect({
     }
   };
 
-  // Right below the field, or right above it when there is no room, and lower when there is none anywhere. The label and the
-  // line of help belong to the field, so the list never covers them. A list that is wider than its field begins in line with
-  // it, or ends in line with it when it would leave the window.
-  useLayoutEffect(() => {
-    const [root, layer, pop, list] = [rootRef.current, layerRef.current, popRef.current, listRef.current];
-    if (!isThere || !root || !layer || !pop || !list) return;
-    const put = (): void => {
-      const field = root.getBoundingClientRect();
-      const room = layer.getBoundingClientRect();
-      // Its width comes first, because a name in two lines is higher.
-      pop.style.minWidth = `${field.width}px`;
-      pop.style.maxWidth = `${Math.max(field.width, Math.min(WIDE, room.width - 2 * EDGE))}px`;
-      const edges = pop.offsetHeight - list.offsetHeight;
-      const { side, from, high } = dropdown(field, Math.min(list.scrollHeight, HIGH) + edges, room.height, { gap: GAP, edge: EDGE });
-      const left = pop.offsetWidth > Math.ceil(field.width) ? alongside(field, pop.offsetWidth, room.width, EDGE, false) : field.left;
-      pop.dataset['side'] = side;
-      pop.style.inset = side === 'bottom' ? `${from}px auto auto ${left}px` : `auto auto ${room.height - from}px ${left}px`;
-      list.style.maxHeight = `${Math.min(HIGH, high - edges)}px`;
-    };
-    put();
-    return follow(root, pop, put, close);
-  }, [isThere, options, close]);
-
-  // Keep the active row scrolled into view as the cursor moves.
-  useEffect(() => {
-    if (!open || !navigable[active]) return;
-    listRef.current?.querySelector<HTMLDivElement>(`#${CSS.escape(`${id}-opt-${navigable[active]!.value}`)}`)
-      ?.scrollIntoView({ block: 'nearest' });
-  }, [active, open, navigable, id]);
-
   const activeId = open && navigable[active] ? `${id}-opt-${navigable[active]!.value}` : undefined;
 
   // Build the rendered list (with optional group headers), tracking the running
@@ -319,7 +262,7 @@ export function NockerlSelect({
     const header = grouped && o.group && o.group !== lastGroup ? ((lastGroup = o.group), o.group) : null;
     return (
       <li key={o.value} role="presentation" style={{ listStyle: 'none' }}>
-        {header && <div className="nk-sel__group" role="presentation">{header}</div>}
+        {header && <div className="nk-dd__group nk-sel__group" role="presentation">{header}</div>}
         <OptionRow
           option={o}
           id={`${id}-opt-${o.value}`}
@@ -375,16 +318,22 @@ export function NockerlSelect({
         <span className="nk-sel__chev" aria-hidden="true">{IconChevron}</span>
       </NockerlWell>
 
-      {isThere && !disabled && (
-        <AboveAll layerRef={layerRef} buttonRef={triggerRef} open={open} onDismiss={close}>
-          {/* The focus stays on the button, whatever somebody presses in here: a heading, or the bar on the right. */}
-          <NockerlSurface ref={popRef} variant="panel" level={3} className="nk-sel__pop" data-shown={shown} onMouseDown={(e) => e.preventDefault()}>
-            <ul ref={listRef} className="nk-sel__list" id={listId} role="listbox" aria-labelledby={`${id}-lbl`}>
-              {rows}
-            </ul>
-          </NockerlSurface>
-        </AboveAll>
-      )}
+      <FieldDropdown
+        isThere={isThere && !disabled}
+        open={open}
+        shown={shown}
+        anchorRef={rootRef}
+        buttonRef={triggerRef}
+        onDismiss={close}
+        listId={listId}
+        labelledBy={`${id}-lbl`}
+        activeId={activeId}
+        measureKey={options}
+        popClassName="nk-sel__pop"
+        listClassName="nk-sel__list"
+      >
+        {rows}
+      </FieldDropdown>
 
       {(errorText || helperText) && (
         <p className={['nk-sel__help', invalid ? 'is-error' : ''].filter(Boolean).join(' ')} id={invalid ? errId : undefined}>
